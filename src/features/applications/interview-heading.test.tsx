@@ -59,7 +59,9 @@ describe("the Interview page heading", () => {
   it("shows the company and role, the title with its category, and the date and time", () => {
     openPage();
     expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Birch · Senior Engineer")).toBeInTheDocument();
-    expect(screen.getByText("Round 1", { selector: "p > span" })).toBeInTheDocument();
+    // Brand pink only where it's a link (BIG-257): the company opens its Application page; the Round is heading colour.
+    expect(screen.getByRole("link", { name: "Birch" })).toHaveAttribute("href", `/applications/${birch.id}`);
+    expect(screen.getByText("Round 1", { selector: "p > span" })).toHaveClass("text-heading");
     expect(screen.getByRole("heading", { level: 1, name: "Round 1 · Technical" })).toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-node-access -- the date is a <time>, which has no role to query by.
     expect(document.querySelector("h1 ~ div time")).toHaveAttribute("datetime", technical.at);

@@ -25,6 +25,8 @@ const none: Story = {
     await expect(canvas.queryByText("Mom & Dad")).not.toBeInTheDocument();
     // Before any link, the job seeker can still check what a Viewer would see (BIG-198).
     await expect(canvas.getByRole("link", { name: "Preview Alex’s Journey" })).toHaveAttribute("href", "/account/journey-preview");
+    // Underlined at rest, as phones don't hover (BIG-257).
+    await expect(canvas.getByRole("link", { name: "Preview Alex’s Journey" })).toHaveClass("underline");
   },
 };
 export const NoneDesktop: Story = { ...none, ...DESKTOP };

@@ -174,7 +174,8 @@ export const LongText: Story = {
 const phone = { viewport: { value: "mobile1", isRotated: false } };
 
 /**
- * On a phone (BIG-195): this week's row of days, Monday first, with "Show month". The agenda puts
+ * On a phone (BIG-195): this week's row of days, Monday first, with "Show month", underlined at rest
+ * as phones don't hover (BIG-257). The agenda puts
  * how far off each Interview is over its time; the soonest one's date is filled in the brand
  * colour, and "Tomorrow" is in the brand colour too.
  */
@@ -184,7 +185,7 @@ export const Phone: Story = {
     const week = canvas.getByRole("table", { name: "This week" });
     await expect(week).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: /\d{4}$/ })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Show month" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Show month" })).toHaveClass("underline");
     await expect(canvas.getByText("Tomorrow")).toHaveClass("text-fg-brand");
     await expect(canvas.getAllByText(/^In \d+ days$/).length).toBeGreaterThan(0);
   },
@@ -197,7 +198,7 @@ export const PhoneMonth: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Next month" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Show this week" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Show this week" })).toHaveClass("underline");
   },
 };
 

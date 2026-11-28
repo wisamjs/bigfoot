@@ -55,7 +55,7 @@ export type JourneyNext =
 
 /**
  * An Offer is "Thinking it over"; otherwise its next Scheduled Interview's title and when:
- * "Tomorrow, 2:00 PM" (`soon`, in the brand colour), "Wed 11:00 AM" within the week, or "Fri, Dec
+ * "Tomorrow, 2:00 PM" (`soon`, in a brand badge), "Wed 11:00 AM" within the week, or "Fri, Dec
  * 4" later; with only Unscheduled ones ahead, the first one's title over "Date TBD" (BIG-221);
  * "Nothing booked yet" without any.
  */

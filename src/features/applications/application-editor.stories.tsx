@@ -206,7 +206,7 @@ export const Offer: Story = {
     await expect(completedBars(canvas, "bg-fg-success-strong")).toHaveLength(0);
     await expect(canvas.getByRole("heading", { level: 2, name: "Offer" })).toBeVisible();
     await expect(canvas.getByText("After 4 Interviews.")).toBeVisible();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Not added · Offer");
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add Done date · Offer");
   },
 };
 
@@ -224,7 +224,7 @@ export const Done: Story = {
     await expect(canvas.getByText("From Hiring Manager", { exact: false })).toBeVisible();
     const ended = canvas.getByText("Ended").nextElementSibling;
     await expect(ended).toHaveTextContent(/ · Rejected$/);
-    await expect(ended).not.toHaveTextContent("Not added");
+    await expect(ended).not.toHaveTextContent("Add Done date");
     // The Outcome card comes before the Interviews card.
     const outcome = canvas.getByRole("region", { name: "Rejected" });
     const interviews = canvas.getByRole("region", { name: "Interviews" });
@@ -245,7 +245,7 @@ export const DoneWithNothingAdded: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("After 2 Interviews.")).toBeVisible();
     await expect(canvas.queryByText("What you’re taking from it")).not.toBeInTheDocument();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Not added · Rejected");
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add Done date · Rejected");
   },
 };
 
@@ -415,11 +415,17 @@ export const RevealSalary: Story = {
   },
 };
 
-/** No salary or job posting: each reads Not added. */
+/**
+ * No salary or job posting: each is an add link, lighter than a value, underlined at rest. Add job
+ * posting opens Edit details at the job posting's field.
+ */
 export const NothingAdded: Story = {
   args: { app: { ...quillon, salary: null, posting_url: null } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("Not added")).toHaveLength(2);
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("button", { name: "Add salary" })).toHaveClass("underline", "text-sm");
+    await userEvent.click(canvas.getByRole("button", { name: "Add job posting" }));
+    await expect(canvas.getByRole("heading", { name: "Edit details" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("textbox", { name: /^Job posting/ })).toHaveFocus());
   },
 };
 

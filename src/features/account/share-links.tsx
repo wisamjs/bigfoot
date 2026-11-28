@@ -50,7 +50,7 @@ export function PreviewJourneyLink({ firstName }: { firstName: string }) {
   return (
     <Link
       href={JOURNEY_PREVIEW_PATH}
-      className="touch-target inline-flex items-center gap-1.5 rounded-control text-sm font-medium text-fg-brand hover:text-fg-brand-strong hover:underline hover:underline-offset-4"
+      className="touch-target inline-flex items-center gap-1.5 rounded-control text-sm font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
     >
       <Eye className="size-4 shrink-0" aria-hidden />
       Preview {firstName}’s Journey

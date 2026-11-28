@@ -119,9 +119,18 @@ function Next({ app, now }: { app: JourneyApplication; now: Date }) {
       </p>
     );
   }
+  const when = <time dateTime={next.at}>{next.when}</time>;
+  // Soon stands out as a filled badge: brand-pink words alone would read as a link (hierarchy.md, Signifiers 1).
   return (
-    <p className={`m-0 font-semibold ${next.soon ? "text-fg-brand" : "text-heading"}`}>
-      {next.title} · <time dateTime={next.at}>{next.when}</time>
+    <p className="m-0 font-semibold text-heading">
+      {next.title} ·{" "}
+      {next.soon ? (
+        <Badge tone="brand" nowrap>
+          {when}
+        </Badge>
+      ) : (
+        when
+      )}
     </p>
   );
 }
