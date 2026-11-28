@@ -34,13 +34,16 @@ targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI 
 
 Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
 beside it (what makes a control look like one) have the rules; in short: each view (a page, or a dialog
-over it) has at most one brand button, for its main job, and may have none. Other adds, such as
-Add Prep notes and Add Interview, are secondary, and sibling cards' adds look alike.
+over it) has at most one brand button, for its main job, and may have none, as the dashboard does.
+Other adds, such as Add Prep notes, are secondary, and sibling cards' adds look alike: the
+dashboard's Add Application and Add Interview are both secondary, with a +, on the right of their
+card's heading row, the + alone where the label doesn't fit. A group's least important action is a
+CTA link, such as the Next up card's "Open Interview →" on a phone, rather than another button.
 A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary
 button. On a phone, a card's buttons share one row, splitting it equally, at most two to a row; a
 label too long for its half shortens to words from its full name, which stays its accessible name
-(axe's label-content-name-mismatch); a lone button keeps its own width. A second brand button in
+(axe's label-content-name-mismatch); a lone button keeps its own width and its full label. A second brand button in
 one view is a defect.
 
 ## A new colour reuses the palette

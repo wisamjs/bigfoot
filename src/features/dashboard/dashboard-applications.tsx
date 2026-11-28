@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AddApplicationLink } from "@/features/applications/add-links";
+import { AddApplicationLink, EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { EmptyApplications, NoApplications } from "@/features/applications/no-applications";
 import { applicationHref, applicationsHref } from "@/features/applications/routes";
 import { GROUP_TONE } from "@/features/applications/status-tone";
@@ -26,7 +26,8 @@ const NAMES_SHOWN = 3;
  * to three company names, and a link to the Applications behind it. "View all" opens the
  * Applications list: in the heading on wide screens, at the card's foot on a phone. With no
  * Applications, Bigfoot and a first Add button; with every one Done and none an Offer, Bigfoot,
- * "Every Application is wrapped up", and Add Application. Either way, one brand button.
+ * "Every Application is wrapped up", and Add Application, the empty view's one brand button. With
+ * Applications, Add Application is secondary, matching the Interviews card's Add Interview (BIG-258).
  */
 export function DashboardApplications({ applications }: { applications: Application[] }) {
   if (applications.length === 0) {
@@ -54,7 +55,7 @@ export function DashboardApplications({ applications }: { applications: Applicat
           <span className="hidden sm:contents">
             <ViewAll count={all} />
           </span>
-          <AddApplicationLink />
+          <AddApplicationLink place="card" />
         </>
       }
     >
@@ -173,7 +174,7 @@ function AllWrappedUp({ done }: { done: number }) {
       heading="Every Application is wrapped up"
       action={
         <div className="flex flex-col items-center gap-2">
-          <AddApplicationLink />
+          <EmptyAddApplicationLink />
           <ViewAllLink href={applicationsHref("done")}>
             View all {done}
             <span className="sr-only"> Done Applications</span>
@@ -189,7 +190,7 @@ function AllWrappedUp({ done }: { done: number }) {
 /** The card while the Applications load: its real heading, then four group rows in skeleton shapes. */
 export function DashboardApplicationsSkeleton() {
   return (
-    <ApplicationsCard actions={<Skeleton className="h-11 w-44" />}>
+    <ApplicationsCard actions={<Skeleton className="size-11 sm:w-44" />}>
       <ul aria-hidden className="m-0 list-none p-0">
         {[0, 1, 2, 3].map((row) => (
           <li key={row} className={`flex min-h-12 items-center gap-2 border-t border-line px-4 py-2 sm:px-6 ${rowGrid}`}>

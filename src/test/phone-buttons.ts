@@ -27,3 +27,19 @@ export async function expectButtonsShareARow(region: HTMLElement, [first, second
   await expect(b.right - a.left).toBeGreaterThan(row.width - 1);
   await expectLabelsFit(buttons);
 }
+
+/**
+ * A CTA link, the lightest action in its group (buttons.md, Action Hierarchy, BIG-258): underlined
+ * at rest, not a bordered button, a touch target (44 px on a touch screen), below every button in `region`.
+ */
+export async function expectCtaLinkBelowButtons(region: HTMLElement, name: string) {
+  const link = visibleLink(region, name);
+  await expect(link).not.toHaveClass("btn");
+  await expect(getComputedStyle(link).textDecorationLine).toContain("underline");
+  await expect(link).toHaveClass("touch-target");
+  const buttons = within(region)
+    .queryAllByRole("link")
+    .filter((l) => l.classList.contains("btn") && l.checkVisibility());
+  const top = link.getBoundingClientRect().top;
+  await expect(buttons.filter((button) => button.getBoundingClientRect().bottom > top)).toEqual([]);
+}

@@ -3,7 +3,7 @@ import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { expectButtonsShareARow } from "@/test/phone-buttons";
+import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { ApplicationEditor } from "./application-editor";
 
 // The Application page under its "← Dashboard" link (BIG-174). Dates are counted from today, so
@@ -336,24 +336,24 @@ export const NextHasPrepNotes: Story = {
 };
 
 /**
- * A 320 px phone: Add Prep notes and Open Interview share one row, splitting it equally, their
- * labels fitting their halves (BIG-254).
+ * A 320 px phone (BIG-258): Add Prep notes is the lone button, in full, and Open Interview is a CTA
+ * link under it.
  */
 export const NextUpOnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
     const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    await expectButtonsShareARow(next, ["Add Prep notes", "Open Interview"]);
+    const add = visibleLink(next, "Add Prep notes");
+    await expect(add.innerText).toBe("Add Prep notes");
+    await expectLabelsFit([add]);
+    await expectCtaLinkBelowButtons(next, "Open Interview");
   },
 };
 
 /** The same on a 375 px phone. */
 export const NextUpOnA375Phone: Story = {
+  ...NextUpOnAPhone,
   globals: { viewport: { value: "phone", isRotated: false } },
-  play: async ({ canvas }) => {
-    const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    await expectButtonsShareARow(next, ["Add Prep notes", "Open Interview"]);
-  },
 };
 
 /** An Unscheduled Interview (BIG-221): through to the next round, with no date yet. */
@@ -387,7 +387,7 @@ export const NextUpDateTbd: Story = {
   },
 };
 
-/** The same on a phone: the strip's line, and Add the date and Open Interview fitting their labels. */
+/** The same on a phone: the strip's line, Add the date in full, and Open Interview a CTA link under it. */
 export const NextUpDateTbdOnAPhone: Story = {
   ...NextUpDateTbd,
   globals: { viewport: { value: "mobile1", isRotated: false } },

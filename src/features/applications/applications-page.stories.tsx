@@ -23,6 +23,23 @@ function at(query: Record<string, string>) {
   return { parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications", query } } } };
 }
 
+/**
+ * Add Application on the right of the "Applications" heading (BIG-258), the + alone on a phone,
+ * a 44 px touch target, and the page's one brand button.
+ */
+async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const add = canvas.getByRole("link", { name: "Add Application" });
+  await expect(add).toHaveClass("btn-brand");
+  const box = add.getBoundingClientRect();
+  const heading = canvas.getByRole("heading", { level: 1, name: "Applications" }).getBoundingClientRect();
+  await expect(box.top).toBeLessThan(heading.bottom);
+  await expect(box.bottom).toBeGreaterThan(heading.top);
+  await expect(box.left).toBeGreaterThan(heading.right);
+  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(1);
+}
+
 /** All: In Progress Applications and Offers, the filter's counts, and a line pointing to Done. */
 const all: Story = {
   play: async ({ canvas }) => {
@@ -40,6 +57,7 @@ export const AllDesktop: Story = {
     await all.play!(context);
     const filter = context.canvas.getByRole("radiogroup", { name: "Progress" });
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
+    await expectAddInTheHeadingRow(context.canvasElement);
   },
 };
 export const AllMobile: Story = {
@@ -48,10 +66,10 @@ export const AllMobile: Story = {
   play: async (context) => {
     await all.play!(context);
     await expect(context.canvas.getByRole("button", { name: "Filter: All" })).toBeVisible();
-    await expect(context.canvas.getByRole("link", { name: "Add Application" })).toBeVisible();
+    await expectAddInTheHeadingRow(context.canvasElement);
   },
 };
-/** The narrowest phone, 320px: the toolbar wraps, nothing scrolls sideways. */
+/** The narrowest phone, 320px: nothing scrolls sideways, and Add Application stays beside the heading. */
 export const AllNarrow: Story = {
   ...all,
   ...NARROW,
@@ -59,6 +77,7 @@ export const AllNarrow: Story = {
     await all.play!(context);
     const doc = context.canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+    await expectAddInTheHeadingRow(context.canvasElement);
   },
 };
 
