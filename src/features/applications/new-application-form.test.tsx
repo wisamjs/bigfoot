@@ -26,7 +26,7 @@ function openAdd() {
 
 describe("Add Application", () => {
   it("is a link from the dashboard to its own page", () => {
-    render(<AddApplicationLink />);
+    render(<AddApplicationLink place="card" />);
     expect(screen.getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
   });
 

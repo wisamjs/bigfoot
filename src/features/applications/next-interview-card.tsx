@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarPlus, Plus } from "lucide-react";
+import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
@@ -53,13 +53,7 @@ export function NextInterviewCard({
             <Where app={app} at={interview.at} dashboard={dashboard} />
           </p>
         </div>
-        <Link
-          href={href}
-          className="touch-target hidden shrink-0 items-center gap-1.5 rounded-control font-medium text-fg-brand transition-colors hover:text-fg-brand-strong sm:inline-flex"
-        >
-          Open Interview
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
+        <OpenInterviewLink href={href} className="hidden shrink-0 sm:inline-flex" />
       </div>
 
       <PrepLookBack lookBack={lookBack} />
@@ -92,15 +86,31 @@ function Where({ app, at, dashboard }: { app: Application; at: string | null; da
 }
 
 /**
+ * "Open Interview →": a CTA link, the card's least important action (buttons.md, Action Hierarchy),
+ * as it goes where the title does. Beside the title on wide screens, under the buttons on a phone.
+ */
+function OpenInterviewLink({ href, className }: { href: string; className: string }) {
+  return (
+    <Link
+      href={href}
+      className={`touch-target items-center gap-1.5 rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${className}`}
+    >
+      Open Interview
+      <ArrowRight className="size-4" aria-hidden />
+    </Link>
+  );
+}
+
+/**
  * The card's buttons: Add the date for an Unscheduled Interview (`addDateHref`, BIG-221), which
- * opens Edit details on its page; Add Prep notes while it has none; and on a phone, Open Interview.
- * One brand button per page (BIG-240): Add the date is brand on the Application page, but the
- * dashboard's is Add Application, so there every button here is secondary, and Add Prep notes always
- * is.
+ * opens Edit details on its page, and Add Prep notes while it has none; then on a phone, Open
+ * Interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
+ * brand on the Application page, but the dashboard has none, so there it is secondary, and Add
+ * Prep notes always is.
  *
- * On a phone they share one row, splitting it equally, two to a row (BIG-254): of three, Open
- * Interview takes the row below, and a lone one keeps its own width. Their icons give way to the
- * label there, and a label too long for its half shortens (`ButtonLabel`).
+ * On a phone two buttons share one row, splitting it equally (BIG-254), and their icons give way to
+ * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
+ * row is too narrow for a full label (`ButtonLabel`).
  */
 function Actions({
   href,
@@ -113,35 +123,53 @@ function Actions({
   prepNotes: boolean;
   dashboard: boolean;
 }) {
-  const onAPhone = (addDateHref ? 1 : 0) + (prepNotes ? 0 : 1) + 1;
-  const openWidth = onAPhone === 1 ? "col-span-2 justify-self-start" : onAPhone === 3 ? "col-span-2" : "";
+  const pair = addDateHref !== null && !prepNotes;
   return (
-    <div className="@container grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
-      {addDateHref && (
-        <Link href={addDateHref} aria-label="Add the date" className={buttonClasses(dashboard ? "secondary" : "brand")}>
-          <CalendarPlus className="size-4 max-sm:hidden" aria-hidden />
-          <ButtonLabel full="Add the date" short="Date" />
-        </Link>
+    <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      {(addDateHref !== null || !prepNotes) && (
+        <div className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:@container" : ""}`}>
+          {addDateHref && (
+            <ActionButton href={addDateHref} variant={dashboard ? "secondary" : "brand"} icon={CalendarPlus} full="Add the date" short="Date" pair={pair} />
+          )}
+          {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add Prep notes" short="Prep notes" pair={pair} />}
+        </div>
       )}
-      {!prepNotes && (
-        <>
-          <Link href={href} aria-label="Add Prep notes" className={buttonClasses("secondary")}>
-            <Plus className="size-4 max-sm:hidden" aria-hidden />
-            <ButtonLabel full="Add Prep notes" short="Prep notes" />
-          </Link>
-          <span className="hidden text-sm text-body sm:inline">No Prep notes yet.</span>
-        </>
-      )}
-      <Link href={href} aria-label="Open Interview" className={`${buttonClasses("secondary")} ${openWidth} sm:hidden`}>
-        {onAPhone === 2 ? <ButtonLabel full="Open Interview" short="Open" /> : "Open Interview"}
-      </Link>
+      {!prepNotes && <span className="hidden text-sm text-body sm:inline">No Prep notes yet.</span>}
+      <OpenInterviewLink href={href} className="inline-flex sm:hidden" />
     </div>
   );
 }
 
 /**
- * The label of a button sharing a phone's row: the full one, or the short one where half the row is
- * too narrow for it (BIG-254). Under 18rem, as on 375 px and 320 px phones, "Add Prep notes"
+ * One of the card's buttons, named by its full label. In a `pair` on a phone, its icon gives way to
+ * the label, which may shorten to `short` (`ButtonLabel`); alone, it shows both in full.
+ */
+function ActionButton({
+  href,
+  variant,
+  icon: Icon,
+  full,
+  short,
+  pair,
+}: {
+  href: string;
+  variant: "brand" | "secondary";
+  icon: LucideIcon;
+  full: string;
+  short: string;
+  pair: boolean;
+}) {
+  return (
+    <Link href={href} aria-label={full} className={buttonClasses(variant)}>
+      <Icon className={`size-4 ${pair ? "max-sm:hidden" : ""}`} aria-hidden />
+      {pair ? <ButtonLabel full={full} short={short} /> : full}
+    </Link>
+  );
+}
+
+/**
+ * The label of a button in a pair sharing a phone's row: the full one, or the short one where half
+ * the row is too narrow for it (BIG-254). Under 18rem, as on a 320 px phone, "Add Prep notes"
  * (101 px) no longer fits its half, and both halves shorten together. The button's `aria-label`
  * keeps the full name either way.
  */

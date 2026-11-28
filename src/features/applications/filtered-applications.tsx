@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AddApplicationLink } from "@/features/applications/add-links";
 import { ApplicationList } from "@/features/applications/application-list";
 import { useApplicationsView } from "@/features/applications/applications-view";
 import { NoApplications, NoMatchingApplications } from "@/features/applications/no-applications";
@@ -18,8 +17,8 @@ import { progressCounts, type Application } from "@/lib/applications";
 /**
  * The Applications page's list (BIG-252), below its heading: the Progress filter (a toggle group
  * over the card on wide screens), then the card with the table. Below `lg` the card opens with a
- * toolbar: Sort by (on a phone, where the column headers are hidden), the filter's menu button, and
- * Add Application. Filter and sort are in the URL (useApplicationsView). A line under the table says
+ * toolbar: Sort by (on a phone, where the column headers are hidden) and the filter's menu button;
+ * Add Application is in the page's heading row at every width (BIG-258). Filter and sort are in the URL (useApplicationsView). A line under the table says
  * how many Done Applications the Done filter would show.
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {
@@ -50,7 +49,6 @@ export function FilteredApplications({ applications }: { applications: Applicati
           <div className="flex flex-wrap items-center gap-3">
             {applications.length > 1 && <SortMenu sort={sort} onSort={setSort} />}
             <ProgressMenu {...filter} />
-            <AddApplicationLink />
           </div>
           {/* Empty while unfiltered: the live region stays, without the gap. */}
           <FilterStatus {...filter} shown={shown} className={progress === "all" ? "" : "mt-3 justify-between"} />

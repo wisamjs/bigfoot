@@ -21,7 +21,7 @@ export function ApplicationsPage({ user, applications }: { user: CurrentUser; ap
       header={<AppHeader user={user} current="/applications" />}
       summary={<SummaryLine counts={applicationsSummary(applications)} />}
       // With no Applications, the empty card's own "Add your first Application" is the one brand button.
-      add={applications.length > 0 ? <AddApplicationLink /> : undefined}
+      add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
     >
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>
@@ -42,7 +42,7 @@ export function ApplicationsPageSkeleton() {
             <Skeleton className="inline-block h-4 w-56 max-w-full align-middle" />
           </p>
         }
-        add={<Skeleton className="h-11 w-44" />}
+        add={<Skeleton className="size-11 sm:w-44" />}
       >
         <div className="hidden items-center gap-3 lg:flex">
           <span className="text-sm font-medium text-heading">Progress</span>
@@ -63,9 +63,9 @@ export function ApplicationsPageSkeleton() {
 }
 
 /**
- * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading
- * and summary line, with Add Application on their right on wide screens (below `lg` it moves into
- * the card's toolbar), then the filter and the card.
+ * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading,
+ * with Add Application on its right at every width (BIG-258), the summary line, then the filter and
+ * the card.
  */
 function ApplicationsLayout({
   header,
@@ -83,12 +83,12 @@ function ApplicationsLayout({
       {header}
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-4">
               <h1 className="m-0 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading">Applications</h1>
-              {summary}
+              {add}
             </div>
-            {add !== undefined && <div className="hidden lg:flex">{add}</div>}
+            {summary}
           </div>
           {children}
         </Container>

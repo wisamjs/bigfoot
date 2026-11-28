@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { prepTakeaways } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { expectButtonsShareARow, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
+import { expectButtonsShareARow, expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { NextInterviewCard } from "./next-interview-card";
 
 // The Next up card. On the Application page it is shown through application-editor.stories.tsx;
@@ -177,18 +177,20 @@ const onAPhone = (value: "mobile1" | "phone") => ({
 });
 
 /**
- * A 375 px phone (BIG-254): Add Prep notes and Open Interview share one row, splitting it equally,
- * without their icons. Half the row is too narrow for "Add Prep notes", so both shorten, to "Prep
- * notes" and "Open", keeping their full names for screen readers.
+ * A 375 px phone (BIG-258): Add Prep notes is the lone button, keeping its own width and its full
+ * label, and Open Interview is a CTA link under it.
  */
 export const ButtonsOnAPhone: Story = {
   ...onAPhone("phone"),
   args: WithoutTakeawaysOrPrepNotes.args,
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    await expectButtonsShareARow(card, ["Add Prep notes", "Open Interview"]);
-    await expect(visibleLink(card, "Add Prep notes").innerText).toBe("Prep notes");
-    await expect(visibleLink(card, "Open Interview").innerText).toBe("Open");
+    const add = visibleLink(card, "Add Prep notes");
+    await expect(add.innerText).toBe("Add Prep notes");
+    await expect(add.getBoundingClientRect().width).toBeLessThan(add.parentElement!.parentElement!.getBoundingClientRect().width - 1);
+    await expectLabelsFit([add]);
+    await expectCtaLinkBelowButtons(card, "Open Interview");
+    await expect(visibleLink(card, "Open Interview").innerText).toBe("Open Interview");
   },
 };
 
@@ -199,31 +201,26 @@ export const ButtonsOnANarrowPhone: Story = {
 };
 
 /**
- * Three buttons on a 320 px phone, for an Unscheduled Interview with no Prep notes: Add the date
- * and Add Prep notes share a row, shortened, and Open Interview takes the full row below, in full.
+ * Two buttons on a 320 px phone, for an Unscheduled Interview with no Prep notes (BIG-254): Add the
+ * date and Add Prep notes share a row, shortened to fit their halves, and Open Interview is a CTA
+ * link under them.
  */
-export const ThreeButtonsOnAPhone: Story = {
+export const TwoButtonsOnAPhone: Story = {
   ...onAPhone("mobile1"),
   args: DateTbdWithoutPrepNotes.args,
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
     await expectButtonsShareARow(card, ["Add the date", "Add Prep notes"]);
-    const open = visibleLink(card, "Open Interview");
-    await expect(open.getBoundingClientRect().top).toBeGreaterThan(visibleLink(card, "Add the date").getBoundingClientRect().bottom);
-    await expect(open.getBoundingClientRect().width).toBeCloseTo(open.parentElement!.getBoundingClientRect().width, 0);
-    await expect(open.innerText).toBe("Open Interview");
-    await expectLabelsFit([open]);
+    await expectCtaLinkBelowButtons(card, "Open Interview");
   },
 };
 
-/** With Prep notes, Open Interview is the phone's lone button and keeps its own width. */
-export const LoneButtonOnAPhone: Story = {
+/** With Prep notes, there's no button: only the Open Interview link. */
+export const OnlyTheLinkOnAPhone: Story = {
   ...onAPhone("mobile1"),
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    const open = visibleLink(card, "Open Interview");
-    await expect(open.getBoundingClientRect().width).toBeLessThan(open.parentElement!.getBoundingClientRect().width - 1);
-    await expect(open.innerText).toBe("Open Interview");
-    await expectLabelsFit([open]);
+    await expect(within(card).queryAllByRole("link").filter((l) => l.classList.contains("btn"))).toEqual([]);
+    await expectCtaLinkBelowButtons(card, "Open Interview");
   },
 };

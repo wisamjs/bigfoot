@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AddApplicationLink } from "@/features/applications/add-links";
+import { EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/features/shell/illustrations";
 
 /**
@@ -14,7 +14,7 @@ export function NoApplications({ className, level = 2 }: { className?: string; l
       level={level}
       bigfoot={<ClipboardBigfoot className="h-auto w-[300px] max-w-full" />}
       heading="Your search starts here"
-      action={<AddApplicationLink>Add your first Application</AddApplicationLink>}
+      action={<EmptyAddApplicationLink>Add your first Application</EmptyAddApplicationLink>}
     >
       Add each role as you apply. Bigfoot keeps every Application and what’s next for it in one place, until you find
       yours.

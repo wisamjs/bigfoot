@@ -31,6 +31,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The two cards' adds look the same (BIG-258): secondary, with a +, on the right of their card's
+ * heading row, the + alone on a phone with the label as its name, each a 44 px touch target. And the
+ * dashboard has no brand button: it's for reading what's next.
+ */
+async function expectMatchingAdds(canvasElement: HTMLElement) {
+  await expectAddInHeadingRow(canvasElement, "Applications", "Add Application");
+  await expectAddInHeadingRow(canvasElement, "Interviews", "Add Interview");
+  await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(0);
+}
+
+async function expectAddInHeadingRow(canvasElement: HTMLElement, title: string, name: string) {
+  const card = within(canvasElement).getByRole("region", { name: title });
+  const add = within(card).getByRole("link", { name });
+  await expect(add).toHaveClass("btn-secondary");
+  const box = add.getBoundingClientRect();
+  const heading = within(card).getByRole("heading", { level: 2, name: title }).getBoundingClientRect();
+  await expect(box.top).toBeLessThan(heading.bottom);
+  await expect(box.bottom).toBeGreaterThan(heading.top);
+  await expect(box.right).toBeGreaterThan(card.getBoundingClientRect().right - 32);
+  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await expect(add.scrollWidth).toBeLessThanOrEqual(add.clientWidth);
+}
+
 /** A new job seeker who deleted the samples: no Applications, and nothing on the calendar. */
 const empty: Story = {
   args: { applications: [] },
@@ -71,7 +95,7 @@ export const SamplesMobile: Story = { ...samplesOnly, ...MOBILE };
  * afternoon, with a takeaway from another Application; the calendar has past and upcoming Interviews.
  */
 const inFlight: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const next = canvas.getByRole("region", { name: /Hiring Manager/ });
     await waitFor(() => expect(next).toHaveTextContent(/Next up · today/));
     await expect(next).toHaveTextContent("Tilth Agritech · Head of Engineering");
@@ -80,6 +104,7 @@ const inFlight: Story = {
     const card = canvas.getByRole("region", { name: "Applications" });
     await expect(within(card).getByRole("link", { name: /^Show the 3 Applications with an Interview scheduled\./ })).toBeVisible();
     await expect(within(card).queryByText(/^Done/)).not.toBeInTheDocument();
+    await expectMatchingAdds(canvasElement);
   },
 };
 export const InFlightDesktop: Story = { ...inFlight, ...DESKTOP };
@@ -93,14 +118,16 @@ export const InFlightNarrow: Story = { ...inFlight, ...NARROW };
  */
 const dateTbd: Story = {
   args: { applications: unscheduledApplications },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText(/2 awaiting a date/)).toBeVisible();
     await expect(canvas.getByRole("link", { name: /^Open Harbour Analytics, Senior Engineering Manager\./ })).toBeVisible();
     await expect(await canvas.findByRole("region", { name: "Date TBD" })).toBeVisible();
+    await expectMatchingAdds(canvasElement);
   },
 };
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };
 export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
+export const DateTbdNarrow: Story = { ...dateTbd, ...NARROW };
 
 /**
  * Every Progress group on the Applications card (BIG-253): Interview scheduled, Next round · date
@@ -110,7 +137,7 @@ export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
  */
 const everyGroup: Story = {
   args: { applications: everyGroupApplications },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const card = canvas.getByRole("region", { name: "Applications" });
     const rows = within(within(card).getByRole("list")).getAllByRole("link");
     // Each row's name: where it goes, then what it shows.
@@ -127,6 +154,7 @@ const everyGroup: Story = {
     // Each row and View all is a 44px touch target.
     const heights = [...rows, ...viewAll.filter((link) => link.checkVisibility())].map((target) => target.getBoundingClientRect().height);
     await expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    await expectMatchingAdds(canvasElement);
   },
 };
 export const EveryGroupDesktop: Story = { ...everyGroup, ...DESKTOP };
