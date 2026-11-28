@@ -289,9 +289,9 @@ function AddDetail({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="touch-target inline-flex pointer-fine:min-h-6 items-center gap-1 rounded-control text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className="touch-target inline-flex pointer-fine:min-h-6 items-start gap-1 rounded-control text-left text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
-      <Plus className="size-4 shrink-0" aria-hidden />
+      <Plus className="mt-0.5 size-4 shrink-0" aria-hidden />
       Add {label}
     </button>
   );
