@@ -45,13 +45,18 @@ function useRememberedHref(page: RememberedPage, path: string): string {
   return `${path}${search}`;
 }
 
+/**
+ * How every way back above a heading looks, the back link and the breadcrumb alike (BIG-256): brand
+ * pink, medium weight, 16px, with its ← or `/`, so it reads as a link at rest, with nothing hovered
+ * (hierarchy.md, Signifiers 2).
+ */
+const WAY_BACK =
+  "touch-target inline-flex w-fit min-w-0 items-center gap-1.5 rounded-control text-base font-medium wrap-anywhere text-fg-brand transition-colors hover:text-fg-brand-strong";
+
 /** "← <page>": the link over a page's heading, back to the page it belongs to. */
 export function BackLink({ href, children }: { href: string; children: string }) {
   return (
-    <Link
-      href={href}
-      className="touch-target inline-flex w-fit items-center gap-1.5 rounded-control text-sm font-medium text-body transition-colors hover:text-heading"
-    >
+    <Link href={href} className={WAY_BACK}>
       <ArrowLeft className="size-4" aria-hidden />
       {children}
     </Link>
@@ -70,26 +75,24 @@ export function ApplicationsBackLink() {
 
 /**
  * "Applications / <page>", over the heading of a page two steps from the Applications list, such as
- * an Interview page under its Application (BIG-202): both links in the brand colour, Applications
+ * an Interview page under its Application (BIG-202): both links styled as BackLink is, Applications
  * back to the filter and sort the job seeker left, as ApplicationsBackLink does.
  */
 export function ApplicationsBreadcrumb({ href, children }: { href: string; children: string }) {
   const applications = useRememberedHref("applications", "/applications");
-  const link =
-    "touch-target inline-flex items-center rounded-control font-medium text-fg-brand transition-colors hover:text-fg-brand-strong";
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="m-0 flex list-none flex-wrap items-center gap-x-1.5 p-0 text-base">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-x-1.5 p-0">
         <li>
-          <Link href={applications} className={link}>
+          <Link href={applications} className={WAY_BACK}>
             Applications
           </Link>
         </li>
-        <li className="flex items-center gap-x-1.5">
-          <span aria-hidden className="text-body">
+        <li className="flex min-w-0 items-center gap-x-1.5">
+          <span aria-hidden className="text-base text-body">
             /
           </span>
-          <Link href={href} className={link}>
+          <Link href={href} className={WAY_BACK}>
             {children}
           </Link>
         </li>

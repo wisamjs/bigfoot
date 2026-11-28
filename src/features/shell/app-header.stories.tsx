@@ -24,13 +24,14 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * On the dashboard, with initials where Google has no photo, and Bigfoot beside the name: decorative,
- * so an empty alt. Bigfoot's link is the way to the Dashboard (BIG-252), marked current here.
+ * so an empty alt. The Dashboard pill is current (BIG-256); Bigfoot's link opens the Dashboard too.
  */
 export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('img[src*="bigfoot-welcome"]')).toHaveAttribute("alt", "");
-    await expect(canvas.getByRole("link", { name: "Bigfoot dashboard" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: "Bigfoot dashboard" })).toHaveAttribute("href", "/dashboard");
     await expect(canvas.getByRole("button", { name: "Account menu, Alex Morgan" })).toHaveTextContent("AM");
     // The dark mode toggle sits just before the avatar (BIG-251).
     await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
@@ -42,38 +43,80 @@ export const Applications: Story = {
   args: { current: "/applications" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: "Bigfoot dashboard" })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
   },
 };
 
-/** On a 320 px phone: the wordmark, Applications, the dark mode toggle and the avatar all fit in the bar. */
+/** The header's controls, left to right, each ending before the next begins and inside the bar. */
+async function expectOneLine(canvasElement: HTMLElement, names: string[]) {
+  const header = canvasElement.querySelector("header")!;
+  const bar = header.getBoundingClientRect();
+  const boxes = names.map((name) =>
+    within(header)
+      .getByRole(name.startsWith("Account menu") ? "button" : "link", { name })
+      .getBoundingClientRect(),
+  );
+  const misplaced = names.filter((_, index) => {
+    const box = boxes[index];
+    const start = index === 0 ? bar.left : boxes[index - 1].right;
+    return box.left < start || box.right > bar.right || box.top < bar.top || box.bottom > bar.bottom;
+  });
+  await expect(misplaced).toEqual([]);
+}
+
+/**
+ * On a 320 px phone, on the Applications page, where its pill is at its widest (BIG-256): Bigfoot,
+ * both pills, and the avatar fit on one line. The dark mode toggle has no room, so it waits in the
+ * avatar's menu.
+ */
 export const Phone: Story = {
+  args: { current: "/applications" },
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-    await expect(canvas.getByRole("link", { name: "Applications" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Account menu, Alex Morgan" })).toBeVisible();
+    await expectOneLine(canvasElement, ["Bigfoot dashboard", "Dashboard", "Applications", "Account menu, Alex Morgan"]);
+    await expect(canvas.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
+    await expect(within(screen.getByRole("menu")).getByRole("menuitemcheckbox", { name: "Dark mode" })).toBeVisible();
   },
 };
 
-/** On the Account page, which isn't in the nav (it's in the avatar's menu): nothing is highlighted, and the wordmark leads back to the Dashboard. */
+/** The dark mode item in a phone's menu switches the mode, and stays open to show it (BIG-256). */
+export const PhoneDarkMode: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    const html = canvasElement.ownerDocument.documentElement;
+    const before = html.dataset.theme;
+    await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
+    const item = within(screen.getByRole("menu")).getByRole("menuitemcheckbox", { name: "Dark mode" });
+    await expect(item).toHaveAttribute("aria-checked", String(before === "dark"));
+    await userEvent.click(item);
+    await expect(html.dataset.theme).toBe(before === "dark" ? "light" : "dark");
+    await expect(item).toHaveAttribute("aria-checked", String(before !== "dark"));
+    // Put the mode back, so the stories after this one open as they were.
+    await userEvent.click(item);
+    localStorage.removeItem("theme");
+  },
+};
+
+/** On the Account page, which isn't in the nav (it's in the avatar's menu): nothing is highlighted. */
 export const Account: Story = {
   args: { current: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Bigfoot dashboard" })).toHaveAttribute("href", "/dashboard");
-    await expect(canvas.getByRole("link", { name: "Bigfoot dashboard" })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
     await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
     await expect(canvas.queryByRole("link", { name: "Account" })).not.toBeInTheDocument();
   },
 };
 
-/** The avatar's menu, open: who is signed in, Account and Sign out. Sign out calls its action. */
+/** The avatar's menu, open: who is signed in, Account and Sign out, and no dark mode item, as the header has the toggle. Sign out calls its action. */
 export const MenuOpen: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
     const menu = screen.getByRole("menu");
+    await expect(within(menu).queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
     await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
     await expect(within(menu).getByRole("menuitem", { name: "Account" })).toHaveAttribute("href", "/account");
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));

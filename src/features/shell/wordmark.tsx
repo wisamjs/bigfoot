@@ -19,7 +19,8 @@ export function Wordmark({ compact = false, mark = "footprint" }: { compact?: bo
 }
 
 function WordmarkMark({ mark }: { mark: Mark }) {
-  if (mark === "bigfoot") return <HeaderBigfoot className="h-12 w-auto" />;
+  // Smaller on a phone, where the signed-in header holds two pills beside it (BIG-256).
+  if (mark === "bigfoot") return <HeaderBigfoot className="h-10 w-auto sm:h-12" />;
   const footprint = <Footprints className="size-5 text-fg-brand" aria-hidden />;
   if (mark === "tile") return <span className="grid size-8 place-items-center rounded-control bg-card-strong">{footprint}</span>;
   return footprint;
