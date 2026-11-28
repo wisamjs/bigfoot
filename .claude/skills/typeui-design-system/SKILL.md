@@ -24,7 +24,8 @@ A playful candy-shop interface built on a deep wine + bubblegum-pink palette —
 
 ## Before Writing Any Code
 
-1. **Read every module that applies.** For a landing page, read at minimum: `layout.md`, `typography.md`, `colors.md`, `buttons.md`, `cards.md`, `shadows.md`, `radius.md`, `borders.md`. Do NOT write JSX until you have loaded all relevant modules.
+1. **Read every module that applies.** For a landing page, read at minimum: `layout.md`, `typography.md`, `colors.md`, `buttons.md`, `cards.md`, `shadows.md`, `radius.md`, `borders.md`. For any UI work, also `hierarchy.md` and `buttons.md`'s Action Hierarchy. Do NOT write JSX until you have loaded all relevant modules.
+2. **Follow the behaviour guidelines** in `docs/guidelines/`: `ux.md` (navigation, content) and `mobile.md` (phones).
 
 ## Critical Rules
 
@@ -44,6 +45,7 @@ A playful candy-shop interface built on a deep wine + bubblegum-pink palette —
 - [brand.md](brand.md) — Brand
 - [colors.md](colors.md) — Color
 - [typography.md](typography.md) — Typography
+- [hierarchy.md](hierarchy.md) — Visual Hierarchy and Signifiers
 - [layout.md](layout.md) — Layout
 - [radius.md](radius.md) — Radius
 - [shadows.md](shadows.md) — Shadow

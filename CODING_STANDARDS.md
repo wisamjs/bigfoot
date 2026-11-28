@@ -25,14 +25,17 @@ screen, in the same PR. A definition that names a removed view, column, or contr
 
 ## UI works on a phone
 
-Read [`docs/guidelines/mobile.md`](docs/guidelines/mobile.md). `npm run a11y` fails on touch
+Read [`docs/guidelines/mobile.md`](docs/guidelines/mobile.md) and
+[`docs/guidelines/ux.md`](docs/guidelines/ux.md) (navigation and content). `npm run a11y` fails on touch
 targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI attaches
 `npm run capture -- <page> --width 375` images (light and dark) for each page or state it touches.
 
 ## Buttons follow importance
 
-Each view (a page, or a dialog over it) has at most one brand button, for its main job: Add
-Application on the dashboard. Other adds, such as Add Prep notes and Add Interview, are secondary.
+Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
+beside it (what makes a control look like one) have the rules; in short: each view (a page, or a dialog
+over it) has at most one brand button, for its main job, and may have none. Other adds, such as
+Add Prep notes and Add Interview, are secondary, and sibling cards' adds look alike.
 A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary
 button. On a phone, a card's buttons share one row, splitting it equally, at most two to a row; a
