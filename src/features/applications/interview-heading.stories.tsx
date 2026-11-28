@@ -48,11 +48,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Coming up: "Round 2 · " and its title (its Round number, BIG-190), who the job seeker is meeting
- * (BIG-191), its date and time with the year, and its category tag beside a blue "Upcoming · in 2 days".
+ * Coming up: the company as a link to its Application page (BIG-257), "Round 2 · " and its title
+ * (its Round number, BIG-190), who the job seeker is meeting (BIG-191), its date and time with the
+ * year, and its category tag beside a blue "Upcoming · in 2 days".
  */
 export const Upcoming: Story = {
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Lumen Bio" })).toHaveClass("underline");
     await expect(canvas.getByRole("heading", { level: 1, name: "Round 2 · Technical Deep-Dive" })).toBeVisible();
     await expect(canvas.getByText("With Inés Ortega (Engineering Manager), Staff Engineer")).toBeVisible();
     await expect(canvas.getByText("Project Deep-dive")).toBeVisible();

@@ -285,10 +285,12 @@ describe("the details", () => {
     expect(details()).toHaveTextContent("$150k");
   });
 
-  it("read Not added when empty", () => {
-    open({ ...birch, salary: null, posting_url: null });
-    expect(within(details()).getAllByText("Not added")).toHaveLength(2);
+  it("offer an add link for each empty one, which opens its field", async () => {
+    const { user } = open({ ...birch, salary: null, posting_url: null });
+    expect(within(details()).getByRole("button", { name: "Add job posting" })).toBeInTheDocument();
     expect(within(details()).queryByRole("button", { name: "Reveal salary" })).not.toBeInTheDocument();
+    await user.click(within(details()).getByRole("button", { name: "Add salary" }));
+    await waitFor(() => expect(screen.getByLabelText("Salary")).toHaveFocus());
   });
 
   it("become fields, company and title included, with the salary masked until Show", async () => {

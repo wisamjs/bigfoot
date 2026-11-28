@@ -218,13 +218,13 @@ function MonthHeader({ start, onGo }: { start: Date; onGo: (step: number) => voi
   );
 }
 
-/** "Show month" under the phone's week row, or "Show this week" under the grid it opened. */
+/** "Show month" under the phone's week row, or "Show this week" under the grid it opened: underlined at rest, as phones don't hover. */
 function ViewToggle({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="touch-target self-start rounded-control font-medium text-fg-brand underline-offset-4 transition-colors hover:text-fg-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className="touch-target self-start rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
       {children}
     </button>

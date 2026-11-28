@@ -93,7 +93,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * With an Offer, Applications Interviewing and Waiting: the counts, the next Interview with what it
- * is, the calendar and After that, and Where things stand.
+ * is, the calendar and After that, and Where things stand, with tomorrow's Interview in a brand badge.
  */
 export const WithOffers: Story = {
   play: async ({ canvas }) => {
@@ -118,6 +118,9 @@ export const WithOffers: Story = {
     const once = ["Thinking it over", "2 of 4 done", "All 4 done", "Waiting · 5 days"];
     await expect(once.map((text) => showing(where.getAllByText(text)).length)).toEqual([1, 1, 1, 1]);
     await expect(showing(where.getAllByText("Nothing booked yet"))).toHaveLength(2);
+    // Tomorrow's Interview stands out as a filled badge, not brand-pink words that read as a link (BIG-257).
+    const soon = showing(where.getAllByText(/^Tomorrow, /))[0];
+    await expect(soon.parentElement).toHaveClass("bg-brand-softer");
 
     await expect(canvas.getByText("Interviews")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "After that" })).toBeVisible();
@@ -158,6 +161,8 @@ export const Phone: Story = {
     await expect(canvas.getByRole("heading", { name: "After that" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Coming up" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table", { name: /\d{4}$/ })).not.toBeInTheDocument();
+    // Underlined at rest: phones don't hover (BIG-257).
+    await expect(canvas.getByRole("button", { name: "Show month" })).toHaveClass("underline");
     await userEvent.click(canvas.getByRole("button", { name: "Show month" }));
     await expect(canvas.getByRole("table", { name: /\d{4}$/ })).toBeVisible();
   },

@@ -67,9 +67,9 @@ type Story = StoryObj<typeof meta>;
 /** In two days: Prep notes, the takeaways that apply, and They asked last time. */
 const upcoming: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Lumen Bio" })).toBeVisible();
     // "Applications / Lumen Bio" (BIG-252).
     const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(within(breadcrumb).getByRole("link", { name: "Lumen Bio" })).toBeVisible();
     await expect(within(breadcrumb).getByRole("link", { name: "Applications" })).toHaveAttribute("href", "/applications");
     await expect(canvas.getByText("Draw the system before talking through it.")).toBeVisible();
   },

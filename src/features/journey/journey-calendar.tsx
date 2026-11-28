@@ -48,7 +48,7 @@ export function JourneyCalendar({
           aria-expanded={showMonth}
           aria-controls="journey-month"
           onClick={() => setShowMonth(!showMonth)}
-          className="touch-target rounded-control font-medium text-fg-brand underline-offset-4 hover:text-fg-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:hidden"
+          className="touch-target rounded-control font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:hidden"
         >
           {showMonth ? "Hide month" : "Show month"}
         </button>

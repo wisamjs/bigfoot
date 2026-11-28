@@ -1,6 +1,7 @@
 "use client";
 
 import { Ellipsis, Pencil, Trash2, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { useId, useRef, useState, type RefObject } from "react";
 import { deleteInterviewAndLeaveAction, updateInterviewAction } from "@/app/applications/actions";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import { CategoryBadge } from "@/features/applications/category-badge";
 import { InterviewWhenLong } from "@/features/applications/application-when";
 import { EditableHeading } from "@/features/applications/editable-heading";
 import { fromLocalInput, toLocalInput } from "@/features/applications/local-datetime";
+import { applicationHref } from "@/features/applications/routes";
 import {
   ParticipantsField,
   blankDraft,
@@ -119,8 +121,8 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
 }
 
 /**
- * The Interview page's heading (BIG-178, restyled in BIG-202): the company (in the brand colour) and
- * role, then its Round number ("Round 3", BIG-190) beside its Interview category, the Interview title,
+ * The Interview page's heading (BIG-178, restyled in BIG-202): the company, as a link to its
+ * Application page (BIG-257), and role, then its Round number ("Round 3", BIG-190) beside its Interview category, the Interview title,
  * and a line with its day and time ("Fri, Nov 13, 2026 · 11:00 AM") and badges for where it stands
  * ("Upcoming · in 2 days", "Completed · 10 days ago") and, once the Application is Done, its
  * "Done · Rejected". Under the title, who the job seeker is meeting ("With Dana Lee (Recruiter), Sam (EM)", BIG-191),
@@ -267,10 +269,17 @@ export function InterviewHeading({
     <div className="flex items-start justify-between gap-3 sm:items-end">
       <div className="min-w-0">
         <p className="m-0 break-words text-base leading-[1.6] text-body">
-          <span className="font-medium text-fg-brand">{app.company}</span> · {app.title}
+          {/* Brand pink, so a link (hierarchy.md, Signifiers 1). */}
+          <Link
+            href={applicationHref(app.id)}
+            className="rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            {app.company}
+          </Link>{" "}
+          · {app.title}
         </p>
         <p className="m-0 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xl font-bold leading-[1.3] text-fg-brand md:text-2xl">Round {round}</span>
+          <span className="text-xl font-bold leading-[1.3] text-heading md:text-2xl">Round {round}</span>
           <CategoryBadge category={shown.category} />
         </p>
         <h1 className="m-0 mt-1 break-words text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading md:text-[52px]">

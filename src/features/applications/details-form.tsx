@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
 import { Button } from "@/components/ui/button";
@@ -102,6 +102,12 @@ export function DetailsCard({ app }: { app: Application }) {
     if (unsavedDetail) focusDetail(unsavedDetail);
   });
 
+  // An add link opens the fields at its detail.
+  function add(name: DetailField) {
+    setEditing(true);
+    requestAnimationFrame(() => focusDetail(name));
+  }
+
   // Back from the fields, focus returns to the edit button that opened them.
   useEffect(() => {
     if (wasEditingRef.current && !editing) editRef.current?.focus();
@@ -160,7 +166,7 @@ export function DetailsCard({ app }: { app: Application }) {
           </Button>
         </>
       ) : (
-        <DetailsText app={app} />
+        <DetailsText app={app} onAdd={add} />
       )}
     </section>
   );
@@ -168,9 +174,10 @@ export function DetailsCard({ app }: { app: Application }) {
 
 /**
  * The details as text: the applied date and how long ago, when a Done Application ended, the salary
- * behind Reveal, and the job posting.
+ * behind Reveal, and the job posting. A detail not added yet is an add link (hierarchy.md,
+ * Hierarchy 5), which `onAdd` opens the fields at.
  */
-function DetailsText({ app }: { app: Application }) {
+function DetailsText({ app, onAdd }: { app: Application; onAdd: (name: DetailField) => void }) {
   return (
     <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-1">
       <Detail term="Applied">
@@ -178,14 +185,14 @@ function DetailsText({ app }: { app: Application }) {
       </Detail>
       {app.status === "done" && (
         <Detail term="Ended">
-          <Ended app={app} />
+          <Ended app={app} onAdd={() => onAdd("done_on")} />
         </Detail>
       )}
       <Detail term="Salary" className="order-last col-span-2 lg:order-none lg:col-span-1">
-        <Salary salary={app.salary} />
+        <Salary salary={app.salary} onAdd={() => onAdd("salary")} />
       </Detail>
       <Detail term="Job posting">
-        <Posting url={app.posting_url} />
+        <Posting url={app.posting_url} onAdd={() => onAdd("posting_url")} />
       </Detail>
     </dl>
   );
@@ -217,15 +224,15 @@ function AppliedOn({ date }: { date: string }) {
   );
 }
 
-/** "Nov 16, 2026 · Rejected": the Done date ("Not added" without one) and the Outcome. */
-function Ended({ app }: { app: Application }) {
+/** "Nov 16, 2026 · Rejected": the Done date ("Add Done date" without one) and the Outcome. */
+function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
   const isClient = useIsClient();
   return (
     <>
       {app.done_on ? (
         <time dateTime={app.done_on}>{isClient ? appliedFormat.format(parseDay(app.done_on)) : app.done_on}</time>
       ) : (
-        <NotAdded />
+        <AddDetail label="Done date" onClick={onAdd} />
       )}
       {app.outcome && ` · ${OUTCOME_OPTIONS[app.outcome].label}`}
     </>
@@ -233,9 +240,9 @@ function Ended({ app }: { app: Application }) {
 }
 
 /** Dots and Reveal, against someone looking at the screen; the salary once revealed, and Hide. */
-function Salary({ salary }: { salary: string | null }) {
+function Salary({ salary, onAdd }: { salary: string | null; onAdd: () => void }) {
   const [revealed, setRevealed] = useState(false);
-  if (!salary) return <NotAdded />;
+  if (!salary) return <AddDetail label="salary" onClick={onAdd} />;
   return (
     <span className="flex items-center justify-between gap-3">
       {revealed ? (
@@ -256,9 +263,9 @@ function Salary({ salary }: { salary: string | null }) {
 }
 
 /** The posting's host name ("careers.example.com"), opening the posting in a new tab. */
-function Posting({ url }: { url: string | null }) {
+function Posting({ url, onAdd }: { url: string | null; onAdd: () => void }) {
   const host = hostName(url);
-  if (!url || !host) return <NotAdded />;
+  if (!url || !host) return <AddDetail label="job posting" onClick={onAdd} />;
   return (
     <ExternalLink href={url} className="font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong">
       {host}
@@ -276,6 +283,16 @@ function hostName(url: string | null): string | null {
   }
 }
 
-function NotAdded() {
-  return <span className="font-normal text-body">Not added</span>;
+/** "+ Add salary": a detail not added yet, lighter than a value, as a link that opens its field. */
+function AddDetail({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="touch-target inline-flex pointer-fine:min-h-6 items-start gap-1 rounded-control text-left text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
+      <Plus className="mt-0.5 size-4 shrink-0" aria-hidden />
+      Add {label}
+    </button>
+  );
 }
