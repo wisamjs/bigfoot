@@ -42,9 +42,14 @@ const preview: Preview = {
     },
   },
   initialGlobals: { theme: "dark" },
-  // A story with `parameters.now` (an ISO timestamp) runs at that time: the Pages stories use it so
-  // relative dates never drift (fixed-now.ts).
-  beforeEach: ({ parameters }) => (typeof parameters.now === "string" ? fixNow(parameters.now) : undefined),
+  // Every story starts with an empty sessionStorage, so a view one story remembers (back-links.tsx,
+  // such as the Applications list's `?progress=waiting`) can't leak into the next story's links when
+  // the test runner shares a browser between them. A story with `parameters.now` (an ISO timestamp)
+  // runs at that time: the Pages stories use it so relative dates never drift (fixed-now.ts).
+  beforeEach: ({ parameters }) => {
+    sessionStorage.clear();
+    return typeof parameters.now === "string" ? fixNow(parameters.now) : undefined;
+  },
   // The same classes src/app/layout.tsx puts on <html> and <body>.
   decorators: [
     (Story, context) => {
