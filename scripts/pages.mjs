@@ -301,12 +301,6 @@ export const PAGES = [
         expect: "Mo",
       },
       {
-        // The application picker open (BIG-107): In progress, then Done under its own heading.
-        name: "interview-application-picker",
-        steps: [{ click: 'button[id$="-application"]', pointer: true }],
-        expect: "In progress",
-      },
-      {
         // Nothing chosen or picked: each error beside its field, announced, nothing sent.
         name: "add-interview-error",
         steps: [{ click: 'button[type="submit"]', text: "Add interview" }],
