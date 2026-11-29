@@ -6,8 +6,8 @@ import { ShareLinkFrame } from "@/features/journey/share-link-frame";
 import type { SharedPage as Page } from "@/lib/viewer";
 
 /**
- * A Share link's page (/journey/[id], GLOSSARY.md, docs/adr/0008) for what the route found out
- * about link `id`: the Journey when the Viewer's cookie still opens it; otherwise the Passcode page,
+ * A share link's page (/journey/[id], GLOSSARY.md, docs/adr/0008) for what the route found out
+ * about link `id`: the journey when the viewer's cookie still opens it; otherwise the passcode page,
  * or why the link no longer opens. The Pages/Journey stories pass each `page` (BIG-203).
  */
 export function SharedPage({ id, page }: { id: string; page: Page }) {

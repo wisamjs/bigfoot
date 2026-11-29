@@ -1,12 +1,12 @@
-"""The API's rate limits (BIG-88): how many requests a job seeker and each of their Access tokens can
+"""The API's rate limits (BIG-88): how many requests a job seeker and each of their access tokens can
 make a minute. Every limit is set here, and the OpenAPI description lists them from LIMITS.
 
 A job seeker's requests count against their own limits, for reads and writes separately. A request
-with an Access token also counts against that token's limits, which are lower, so one script can't
+with an access token also counts against that token's limits, which are lower, so one script can't
 spend its job seeker's whole budget, and several can't add up to more than it.
 
 Limits per IP address are the Vercel Firewall's (BIG-19), at the edge, where the caller's own
-address is known: a Viewer's requests reach this API from the Next.js server. So a Share link's
+address is known: a viewer's requests reach this API from the Next.js server. So a share link's
 routes, which no job seeker signs, and `/health` aren't limited here.
 
 Counts live in Postgres (rate_limit_counts), so every serverless instance shares them. Callers are
@@ -29,8 +29,8 @@ class Limit:
 
 JOB_SEEKER_READS = Limit("job_seeker_reads", 600, "Reads (`GET`) by one job seeker, with any of their tokens")
 JOB_SEEKER_WRITES = Limit("job_seeker_writes", 120, "Writes (any other method) by one job seeker")
-ACCESS_TOKEN_READS = Limit("access_token_reads", 300, "Reads by one Access token")
-ACCESS_TOKEN_WRITES = Limit("access_token_writes", 60, "Writes by one Access token")
+ACCESS_TOKEN_READS = Limit("access_token_reads", 300, "Reads by one access token")
+ACCESS_TOKEN_WRITES = Limit("access_token_writes", 60, "Writes by one access token")
 LIMITS = (JOB_SEEKER_READS, JOB_SEEKER_WRITES, ACCESS_TOKEN_READS, ACCESS_TOKEN_WRITES)
 
 READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -79,7 +79,7 @@ def count(request: Request, callers: list[tuple[Limit, str]]) -> None:
 
 
 def count_job_seeker(request: Request, job_seeker: str, access_token_id: str | None = None) -> None:
-    """A job seeker's request, and their Access token's when one made it."""
+    """A job seeker's request, and their access token's when one made it."""
     read = is_read(request.method)
     callers = [(JOB_SEEKER_READS if read else JOB_SEEKER_WRITES, job_seeker)]
     if access_token_id is not None:
@@ -93,8 +93,8 @@ def description() -> str:
     return (
         "## Rate limits\n\n"
         "Requests are counted per calendar minute. A request over any limit gets `429 Too Many Requests`, with "
-        "`Retry-After` saying how many seconds are left in the minute. A request with an Access token counts "
-        "against both the token's limit and its job seeker's. A Share link's routes and `/health` aren't limited "
+        "`Retry-After` saying how many seconds are left in the minute. A request with an access token counts "
+        "against both the token's limit and its job seeker's. A share link's routes and `/health` aren't limited "
         "here: limits per IP address are set at Vercel's firewall.\n\n"
         "| Requests | A minute |\n|---|---|\n"
         f"{rows}\n"

@@ -8,8 +8,8 @@ import { interviewHref } from "@/features/applications/routes";
 import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";
 
 /**
- * What an upcoming Interview's prep looks back at (BIG-181), on its Interview page's Prep notes
- * card and its Application page's Next up card: up to two takeaways, each in a box with a
+ * What an upcoming interview's prep looks back at (BIG-181), on its interview page's prep notes
+ * card and its application page's next up card: up to two takeaways, each in a box with a
  * lightbulb and where it came from ("Takeaway from Hiring Manager · Nov 13", "From your last
  * Hiring Manager · Lumen Bio"), then They asked last time. Nothing when there is neither.
  */
@@ -19,7 +19,7 @@ export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {takeaways.length > 0 && (
-        <ul aria-label="Takeaways for this Interview" className="m-0 flex list-none flex-col gap-3 p-0">
+        <ul aria-label="Takeaways for this interview" className="m-0 flex list-none flex-col gap-3 p-0">
           {takeaways.map((takeaway) => (
             <TakeawayBox key={takeaway.rule} takeaway={takeaway} />
           ))}
@@ -31,8 +31,8 @@ export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
 }
 
 /**
- * One takeaway in its box: where it came from, then the takeaway. One from this Application names
- * its Interview by title; one from elsewhere by the category they share: "From your last Hiring
+ * One takeaway in its box: where it came from, then the takeaway. One from this application names
+ * its interview by title; one from elsewhere by the category they share: "From your last Hiring
  * Manager · Lumen Bio".
  */
 function TakeawayBox({ takeaway: { rule, application, interview } }: { takeaway: PrepTakeaway }) {
@@ -69,7 +69,7 @@ function Dot() {
   return <span aria-hidden> · </span>;
 }
 
-/** What they asked at the Application's latest completed Interview, as a list. */
+/** What they asked at the application's latest completed interview, as a list. */
 function TheyAskedLastTime({ questions }: { questions: string[] }) {
   const headingId = useId();
   // Keyed by their text, numbered when one repeats.
@@ -96,9 +96,9 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
 }
 
 /**
- * Where a completed Interview's Takeaway for next time shows (BIG-181), one link per upcoming
- * Interview, to its page: "Shows on Round 3 · Technical Deep-Dive, in 2 days →" (the next
- * Interview of this Application) and "Shows on your next Hiring Manager: Tilth Agritech,
+ * Where a completed interview's takeaway for next time shows (BIG-181), one link per upcoming
+ * interview, to its page: "Shows on Round 3 · Technical Deep-Dive, in 2 days →" (the next
+ * interview of this application) and "Shows on your next Hiring manager: Tilth Agritech,
  * tomorrow →" (the next of the same category elsewhere, BIG-202). Nothing when neither exists yet.
  */
 export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
@@ -117,7 +117,7 @@ export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
                 {rule === "same_application"
                   ? `Shows on ${roundTitle(round, interview.title)}, `
                   : `Shows on your next ${categoryLabel(interview.category)}: ${application.company}, `}
-                {/* An Unscheduled Interview says "date TBD" where a scheduled one says how far off it is. */}
+                {/* An Unscheduled interview says "date TBD" where a scheduled one says how far off it is. */}
                 {interview.at === null ? "date TBD" : <DaysFromToday date={interview.at} />}
                 <ArrowRight className="ml-1 inline size-4 align-[-0.2em]" aria-hidden />
               </span>

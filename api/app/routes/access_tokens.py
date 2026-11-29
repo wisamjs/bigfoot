@@ -13,9 +13,9 @@ router = APIRouter(
 )
 
 
-@router.get("", summary="List the job seeker's Access tokens")
+@router.get("", summary="List the job seeker's access tokens")
 def list_access_tokens(request: Request, job_seeker: SignedInJobSeekerId) -> list[AccessToken]:
-    """Every Access token of the job seeker that hasn't been revoked, oldest first, expired ones
+    """Every access token of the job seeker that hasn't been revoked, oldest first, expired ones
     included. Never the secrets."""
     with pool(request).connection() as conn:
         rows = conn.execute(
@@ -27,9 +27,9 @@ def list_access_tokens(request: Request, job_seeker: SignedInJobSeekerId) -> lis
     return [AccessToken(**row) for row in rows]
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="Create an Access token")
+@router.post("", status_code=status.HTTP_201_CREATED, summary="Create an access token")
 def create_access_token(request: Request, job_seeker: SignedInJobSeekerId, body: AccessTokenCreate) -> NewAccessToken:
-    """Create an Access token and return its secret, this once. Bigfoot stores only a hash of
+    """Create an access token and return its secret, this once. Bigfoot stores only a hash of
     the secret, so a lost one can't be shown again: revoke the token and create another."""
     token = new_access_token()
     with pool(request).connection() as conn:
@@ -45,11 +45,11 @@ def create_access_token(request: Request, job_seeker: SignedInJobSeekerId, body:
 @router.delete(
     "/{access_token_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Revoke an Access token",
-    responses={404: {"model": ErrorMessage, "description": "No Access token with this id belongs to the job seeker."}},
+    summary="Revoke an access token",
+    responses={404: {"model": ErrorMessage, "description": "No access token with this id belongs to the job seeker."}},
 )
 def revoke_access_token(request: Request, job_seeker: SignedInJobSeekerId, access_token_id: AccessTokenId) -> None:
-    """Revoke an Access token: it stops working straight away and leaves the list. This can't be undone."""
+    """Revoke an access token: it stops working straight away and leaves the list. This can't be undone."""
     with pool(request).connection() as conn:
         deleted = conn.execute(
             "delete from access_tokens where id = %s and job_seeker_id = %s", (access_token_id, job_seeker)

@@ -68,7 +68,7 @@ describe("times", () => {
     expect(shortDay(midnight)).toBe("Nov 21");
   });
 
-  it("writes Date TBD for an Unscheduled Interview", () => {
+  it("writes Date TBD for an Unscheduled interview", () => {
     expect(dayTimeOrTbd(null)).toBe(DATE_TBD);
     expect(DATE_TBD).toBe("Date TBD");
     expect(dayTimeOrTbd(FRI.toISOString())).toBe("Fri, Nov 20 · 11:00 AM");

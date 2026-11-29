@@ -1,4 +1,4 @@
-"""Share links: private links a job seeker makes so a Viewer can follow their search (docs/adr/0008)."""
+"""Share links: private links a job seeker makes so a viewer can follow their search (docs/adr/0008)."""
 
 from fastapi import APIRouter, HTTPException, Request, status
 from psycopg import sql
@@ -21,15 +21,15 @@ router = APIRouter(
     prefix="/me/share-links", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS}
 )
 
-NOT_FOUND = {404: {"model": ErrorMessage, "description": "No Share link with this id belongs to the job seeker."}}
+NOT_FOUND = {404: {"model": ErrorMessage, "description": "No share link with this id belongs to the job seeker."}}
 LIMIT_REACHED = f"You can share with up to {SHARE_LINKS_MAX} people. Stop sharing one to add another."
 # A new id that is already taken is drawn again; with 60 random bits, more than once is a broken generator.
 ID_ATTEMPTS = 3
 
 
-@router.get("", summary="List the job seeker's Share links")
+@router.get("", summary="List the job seeker's share links")
 def list_share_links(request: Request, job_seeker: SignedInJobSeekerId) -> list[ShareLink]:
-    """Every Share link of the job seeker, oldest first, expired ones included. Never the Passcodes."""
+    """Every share link of the job seeker, oldest first, expired ones included. Never the passcodes."""
     with pool(request).connection() as conn:
         rows = conn.execute(
             sql.SQL("select {} from share_links where job_seeker_id = %s order by created_at, id").format(
@@ -43,12 +43,12 @@ def list_share_links(request: Request, job_seeker: SignedInJobSeekerId) -> list[
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    summary="Create a Share link",
+    summary="Create a share link",
     responses={409: {"model": ErrorMessage, "description": f"The job seeker already has {SHARE_LINKS_MAX}."}},
 )
 def create_share_link(request: Request, job_seeker: SignedInJobSeekerId, body: ShareLinkCreate) -> NewShareLink:
-    """Create a Share link that expires in 7 days, and return its Passcode, this once. Bigfoot stores
-    only a hash of the Passcode, so a forgotten one can't be shown again: change it instead."""
+    """Create a share link that expires in 7 days, and return its passcode, this once. Bigfoot stores
+    only a hash of the passcode, so a forgotten one can't be shown again: change it instead."""
     hashed = passcode_hash(body.passcode)
     with pool(request).connection() as conn, conn.transaction():
         # Concurrent creates for one job seeker take turns, so they can't both see 9 and make 11.
@@ -67,13 +67,13 @@ def create_share_link(request: Request, job_seeker: SignedInJobSeekerId, body: S
             ).fetchone()
             if row is not None:
                 return NewShareLink(**row, passcode=body.passcode)
-    raise RuntimeError(f"No free Share link id after {ID_ATTEMPTS} tries")
+    raise RuntimeError(f"No free share link id after {ID_ATTEMPTS} tries")
 
 
-@router.post("/{share_link_id}/renew", summary="Renew a Share link", responses=NOT_FOUND)
+@router.post("/{share_link_id}/renew", summary="Renew a share link", responses=NOT_FOUND)
 def renew_share_link(request: Request, job_seeker: SignedInJobSeekerId, share_link_id: ShareLinkId) -> ShareLink:
-    """Make the Share link work for 7 days from now (not 7 more days), expired or not. Its link and
-    Passcode stay the same."""
+    """Make the share link work for 7 days from now (not 7 more days), expired or not. Its link and
+    passcode stay the same."""
     with pool(request).connection() as conn:
         row = conn.execute(
             sql.SQL(
@@ -87,11 +87,11 @@ def renew_share_link(request: Request, job_seeker: SignedInJobSeekerId, share_li
     return ShareLink(**row)
 
 
-@router.put("/{share_link_id}/passcode", summary="Change a Share link's Passcode", responses=NOT_FOUND)
+@router.put("/{share_link_id}/passcode", summary="Change a share link's passcode", responses=NOT_FOUND)
 def change_passcode(
     request: Request, job_seeker: SignedInJobSeekerId, share_link_id: ShareLinkId, body: PasscodeChange
 ) -> NewShareLink:
-    """Set a new Passcode and return it, this once. Every Viewer of the link is signed out: their
+    """Set a new passcode and return it, this once. Every viewer of the link is signed out: their
     cookies name the old passcode version. The link and its expiry stay the same."""
     with pool(request).connection() as conn:
         row = conn.execute(
@@ -107,10 +107,10 @@ def change_passcode(
 
 
 @router.delete(
-    "/{share_link_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Stop sharing a Share link", responses=NOT_FOUND
+    "/{share_link_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Stop sharing a share link", responses=NOT_FOUND
 )
 def stop_sharing(request: Request, job_seeker: SignedInJobSeekerId, share_link_id: ShareLinkId) -> None:
-    """Delete the Share link: it stops working straight away and leaves the list. This can't be undone."""
+    """Delete the share link: it stops working straight away and leaves the list. This can't be undone."""
     with pool(request).connection() as conn:
         deleted = conn.execute(
             "delete from share_links where id = %s and job_seeker_id = %s", (share_link_id, job_seeker)

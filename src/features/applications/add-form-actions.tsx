@@ -12,7 +12,7 @@ export function AddFormActions({
   submitText,
 }: {
   tracker: SaveTracker;
-  /** What is being added, for the save status, such as "New Interview". */
+  /** What is being added, for the save status, such as "New interview". */
   label: string;
   submitText: string;
 }) {

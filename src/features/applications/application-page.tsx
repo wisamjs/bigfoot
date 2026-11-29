@@ -11,13 +11,13 @@ import { FormPage } from "@/features/shell/form-page";
 import type { Application, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
-// An Application's page (/applications/[id]), its loading state and its not-found page. The routes
-// load the data and work out the Next up card's look back; the Pages/Application stories pass
+// An application's page (/applications/[id]), its loading state and its not-found page. The routes
+// load the data and work out the next up card's look back; the Pages/Application stories pass
 // fixed ones (BIG-203).
 
 /**
- * The Application page. `justAdded` is the Add Application form's `?added=1`; `lookBack` is the
- * next Interview's takeaways and They asked last time, worked out from every Application so only
+ * The application page. `justAdded` is the Add application form's `?added=1`; `lookBack` is the
+ * next interview's takeaways and They asked last time, worked out from every application so only
  * what shows reaches the browser.
  */
 export function ApplicationPage({
@@ -50,7 +50,7 @@ export function ApplicationPageSkeleton() {
 }
 
 /**
- * Shown for a deleted Application, a malformed id and another job seeker's Application alike, with
+ * Shown for a deleted application, a malformed id and another job seeker's application alike, with
  * links to the job seeker's `applications`; without a `user` it is the loading state.
  */
 export function ApplicationNotFoundPage({

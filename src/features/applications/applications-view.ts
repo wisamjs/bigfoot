@@ -8,10 +8,10 @@ import { setViewParams, viewSearch } from "@/features/shell/view-params";
 import { parseApplicationSort, parseProgressFilter, type ApplicationSort, type ProgressFilter } from "@/lib/applications";
 
 /**
- * The Applications list's view (BIG-252), kept in its URL: the Progress filter (`progress=waiting`)
- * and the sort (`sort=next`, BIG-209). All and the Progress sort leave no param, and an unknown value
+ * The applications list's view (BIG-252), kept in its URL: the progress filter (`progress=waiting`)
+ * and the sort (`sort=next`, BIG-209). All and the progress sort leave no param, and an unknown value
  * reads as the default. A shared link opens the same view, and each change is remembered for the
- * "Applications" link back from an Application page.
+ * "Applications" link back from an application page.
  */
 const SORT_PARAM = "sort";
 

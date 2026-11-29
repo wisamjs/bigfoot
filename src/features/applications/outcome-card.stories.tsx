@@ -3,8 +3,8 @@ import { expect, within } from "storybook/test";
 import { application, interview } from "@/test/applications";
 import { OutcomeCard } from "./outcome-card";
 
-// A Done Application's Outcome card (BIG-182), as its Application page shows it above the
-// Interviews card. Dates are fixed: the card only counts days between two dates.
+// A Done application's outcome card (BIG-182), as its application page shows it above the
+// interviews card. Dates are fixed: the card only counts days between two dates.
 const screen = interview("screen", {
   application_id: "birch",
   category: "recruiter",
@@ -73,13 +73,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Rejected, with a Done date, an Outcome note and two takeaways, newest Interview first. Sad Bigfoot sits in the corner. */
+/** Rejected, with a done date, an outcome note and two takeaways, newest interview first. Sad Bigfoot sits in the corner. */
 export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectArtClearOfText(canvasElement, "bigfoot-sad");
     await expect(canvas.getByRole("heading", { level: 2, name: "Rejected" })).toBeVisible();
     await expect(canvas.getByText(/^Outcome/)).toHaveTextContent(/^Outcome · \S+/);
-    await expect(canvas.getByText(/^After 2 Interviews, 27 days from applying\./)).toBeVisible();
+    await expect(canvas.getByText(/^After 2 interviews, 27 days from applying\./)).toBeVisible();
     await expect(canvas.getByText("They went with an internal candidate.").tagName).toBe("Q");
     const items = within(canvas.getByRole("list")).getAllByRole("listitem");
     await expect(items.map((item) => item.querySelector("p")?.textContent)).toEqual([
@@ -90,25 +90,25 @@ export const Default: Story = {
   },
 };
 
-/** Marked Done before Bigfoot recorded when: no date beside Outcome, and no days counted. */
+/** Marked Done before Bigfoot recorded when: no date beside outcome, and no days counted. */
 export const WithoutDoneDate: Story = {
   args: { app: { ...birch, done_on: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Outcome/)).toHaveTextContent(/^Outcome$/);
-    await expect(canvas.getByText(/^After 2 Interviews\./)).toBeVisible();
+    await expect(canvas.getByText(/^After 2 interviews\./)).toBeVisible();
   },
 };
 
-/** No Outcome note: the summary line ends with how it got there. */
+/** No outcome note: the summary line ends with how it got there. */
 export const WithoutOutcomeNote: Story = {
   args: { app: { ...birch, outcome_note: null } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("After 2 Interviews, 27 days from applying.")).toBeVisible();
+    await expect(canvas.getByText("After 2 interviews, 27 days from applying.")).toBeVisible();
     await expect(canvas.queryByText("They went with an internal candidate.")).not.toBeInTheDocument();
   },
 };
 
-/** No Interview has a takeaway: "What you're taking from it" is left out. */
+/** No interview has a takeaway: "What you're taking from it" is left out. */
 export const WithoutTakeaways: Story = {
   args: {
     app: {
@@ -147,28 +147,28 @@ export const OfferLight: Story = {
   play: async ({ canvasElement }) => expectArtClearOfText(canvasElement, "bigfoot-celebrating"),
 };
 
-/** Withdrawn the day they applied, before any Interview. Only an Offer or a Rejection gets art. */
+/** Withdrawn the day they applied, before any interview. Only an Offer or a Rejection gets art. */
 export const SameDay: Story = {
   args: { app: { ...birch, outcome: "withdrawn", done_on: "2026-10-20", outcome_note: null, interviews: [] } },
   play: async ({ canvas, canvasElement }) => {
     await expect(art(canvasElement)).toBeNull();
     await expect(canvas.getByRole("heading", { level: 2, name: "Withdrawn" })).toBeVisible();
-    await expect(canvas.getByText("Before any Interview, on the day you applied.")).toBeVisible();
+    await expect(canvas.getByText("Before any interview, on the day you applied.")).toBeVisible();
   },
 };
 
-/** One Interview and one day: singular words. */
+/** One interview and one day: singular words. */
 export const OneOfEach: Story = {
   args: { app: { ...birch, outcome: "offer", done_on: "2026-10-21", outcome_note: null, interviews: [manager] } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("After 1 Interview, 1 day from applying.")).toBeVisible();
+    await expect(canvas.getByText("After 1 interview, 1 day from applying.")).toBeVisible();
   },
 };
 
 const longNote =
   "The hiring manager called to say they loved the platform roadmap discussion, but the role was reshaped into a staff engineer position after a reorg, and they went with an internal candidate who already knew the codebase.";
 
-/** A long Outcome note and takeaway wrap inside the card, the full width under sad Bigfoot. */
+/** A long outcome note and takeaway wrap inside the card, the full width under sad Bigfoot. */
 export const LongText: Story = {
   args: {
     app: {

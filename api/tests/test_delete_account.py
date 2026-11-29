@@ -1,4 +1,4 @@
-"""DELETE /me: a job seeker deletes their account and every Application in it (GLOSSARY.md)."""
+"""DELETE /me: a job seeker deletes their account and every application in it (GLOSSARY.md)."""
 
 import hashlib
 

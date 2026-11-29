@@ -5,7 +5,7 @@ import { application, interview } from "@/test/applications";
 import { on } from "@/test/pages";
 import { InterviewHeading } from "./interview-heading";
 
-// The Interview page's heading (BIG-178). Dates are counted from today, so the badge reads as it
+// The interview page's heading (BIG-178). Dates are counted from today, so the badge reads as it
 // would on the page. Server Actions are mocked (src/app/applications/__mocks__/actions.ts) and
 // succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
@@ -45,8 +45,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Coming up: the company as a link to its Application page (BIG-257), "Round 2 · " and its title
- * (its Round number, BIG-190), who the job seeker is meeting (BIG-191), its date and time with the
+ * Coming up: the company as a link to its application page (BIG-257), "Round 2 · " and its title
+ * (its round number, BIG-190), who the job seeker is meeting (BIG-191), its date and time with the
  * year, and its category tag beside a blue "Upcoming · in 2 days".
  */
 export const Upcoming: Story = {
@@ -54,7 +54,7 @@ export const Upcoming: Story = {
     await expect(canvas.getByRole("link", { name: "Lumen Bio" })).toHaveClass("underline");
     await expect(canvas.getByRole("heading", { level: 1, name: "Round 2 · Technical Deep-Dive" })).toBeVisible();
     await expect(canvas.getByText("With Inés Ortega (Engineering Manager), Staff Engineer")).toBeVisible();
-    await expect(canvas.getByText("Project Deep-dive")).toBeVisible();
+    await expect(canvas.getByText("Project deep-dive")).toBeVisible();
     await expect(await canvas.findByText("Upcoming · in 2 days")).toBeVisible();
     // An action for the whole page is a labelled tertiary button (BIG-240).
     await expect(canvas.getByRole("button", { name: "Edit details" })).toHaveClass("btn-tertiary");
@@ -70,7 +70,7 @@ export const Completed: Story = {
   },
 };
 
-/** A Done Application: its "Done · Rejected" badge stays, and the Interview's completed badge turns grey. */
+/** A Done application: its "Done · Rejected" badge stays, and the interview's completed badge turns grey. */
 export const DoneApplication: Story = {
   args: { app: { ...lumen, status: "done", outcome: "rejected" }, interview: completed },
   play: async ({ canvas }) => {
@@ -79,7 +79,7 @@ export const DoneApplication: Story = {
   },
 };
 
-/** An Interview from before Participants: "Add who you’re meeting" opens Edit details at the first person. */
+/** An interview from before participants: "Add who you’re meeting" opens Edit details at the first person. */
 export const NobodyYet: Story = {
   args: { interview: { ...upcoming, participants: [] } },
   play: async ({ canvas, userEvent }) => {
@@ -88,13 +88,13 @@ export const NobodyYet: Story = {
   },
 };
 
-/** Edit details lists who's in it; changing one says it changes them on every Interview they're in. */
+/** Edit details lists who's in it; changing one says it changes them on every interview they're in. */
 export const EditParticipants: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
     const [, second] = canvas.getAllByRole("textbox", { name: /^Name/ });
     await userEvent.type(second, "Ana Silva");
-    await expect(canvas.getByText(/changes them on every Interview they’re in/)).toBeVisible();
+    await expect(canvas.getByText(/changes them on every interview they’re in/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(actions.updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, {
@@ -116,7 +116,7 @@ export const OwnTitle: Story = {
     await expect(
       canvas.getByRole("heading", { level: 1, name: "Round 2 · Strategic Alignment with the Sr Director of Platform" }),
     ).toBeVisible();
-    await expect(canvas.getByText("Decision Maker")).toBeVisible();
+    await expect(canvas.getByText("Decision maker")).toBeVisible();
   },
 };
 
@@ -148,7 +148,7 @@ export const SaveCategoryAndTitle: Story = {
   },
 };
 
-/** An Unscheduled Interview (BIG-221): no date yet, so the Interview the company confirmed but hasn't booked. */
+/** An Unscheduled interview (BIG-221): no date yet, so the interview the company confirmed but hasn't booked. */
 const unscheduled = interview("leadership", {
   application_id: "lumen",
   category: "people_management",
@@ -201,7 +201,7 @@ export const Postpone: Story = {
   },
 };
 
-/** The Leadership Interview of Lumen Bio once Rejected: it never took place, so it's Abandoned (BIG-222). */
+/** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned (BIG-222). */
 const rejected = { ...lumen, status: "done" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
 
 /** Abandoned (BIG-222): "No date" where the date would be, a grey "Didn't happen", and "Done · Rejected". */
@@ -214,7 +214,7 @@ export const Abandoned: Story = {
   },
 };
 
-/** Edit details on a Done Application: Didn't happen instead of Date TBD, on for an Abandoned Interview. */
+/** Edit details on a Done application: Didn't happen instead of Date TBD, on for an Abandoned interview. */
 export const AbandonedEditing: Story = {
   args: { ...Abandoned.args, editOnOpen: true },
   play: async ({ canvas }) => {
@@ -237,22 +237,22 @@ export const EmptyTitle: Story = {
   },
 };
 
-/** ⋯ holds Delete Interview, which asks first. */
+/** ⋯ holds Delete interview, which asks first. */
 export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete Interview" }));
-    await expect(await screen.findByRole("dialog", { name: "Delete Interview?" })).toBeVisible();
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete interview" }));
+    await expect(await screen.findByRole("dialog", { name: "Delete interview?" })).toBeVisible();
     await expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   },
 };
 
-/** On a phone, Edit details moves into ⋯, above Delete Interview. */
+/** On a phone, Edit details moves into ⋯, above Delete interview. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
     await expect(await screen.findByRole("menuitem", { name: "Edit details" })).toBeVisible();
-    await expect(screen.getByRole("menuitem", { name: "Delete Interview" })).toBeVisible();
+    await expect(screen.getByRole("menuitem", { name: "Delete interview" })).toBeVisible();
   },
 };

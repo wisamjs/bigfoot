@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
 import { dayDotClasses, journeyNext, markClasses, nextMarkIndex, passcodeError, progressLabel } from "./journey-text";
 
-// Local times: the tests check the Viewer's own day, whatever time zone they run in.
+// Local times: the tests check the viewer's own day, whatever time zone they run in.
 const NOW = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
 const on = (day: number, hour = 14) => new Date(2026, 10, day, hour).toISOString();
 
@@ -38,7 +38,7 @@ describe("progressLabel", () => {
 });
 
 describe("nextMarkIndex and markClasses", () => {
-  it("marks the first Interview not completed as the next, and none for an Offer", () => {
+  it("marks the first interview not completed as the next, and none for an Offer", () => {
     const interviews = [interview(on(20)), interview(on(27)), interview(on(30))];
     expect(nextMarkIndex(app({ interviews }))).toBe(1);
     expect(nextMarkIndex(app({ interviews, offer: true }))).toBe(-1);
@@ -51,19 +51,19 @@ describe("nextMarkIndex and markClasses", () => {
     expect(markClasses(false, false)).toBe("bg-line-medium");
   });
 
-  it("dashes an Unscheduled Interview's mark in the brand colour, next or not", () => {
+  it("dashes an Unscheduled interview's mark in the brand colour, next or not", () => {
     expect(markClasses(false, true, true)).toContain("repeating-linear-gradient");
     expect(markClasses(false, false, true)).toContain("var(--brand)");
   });
 });
 
 describe("journeyNext", () => {
-  it("is Thinking it over for an Offer, and Nothing booked yet with no Interview ahead", () => {
+  it("is Thinking it over for an Offer, and Nothing booked yet with no interview ahead", () => {
     expect(journeyNext(app({ offer: true, interviews: [interview(on(27))] }), NOW)).toEqual({ kind: "offer" });
     expect(journeyNext(app({ interviews: [interview(on(20))] }), NOW)).toEqual({ kind: "nothing" });
   });
 
-  it("names the first Unscheduled Interview when nothing ahead is Scheduled, and prefers a Scheduled one", () => {
+  it("names the first Unscheduled interview when nothing ahead is Scheduled, and prefers a Scheduled one", () => {
     const tbd = { category: "people_management" as const, title: "Leadership", at: null, completed: false };
     expect(journeyNext(app({ interviews: [interview(on(20)), tbd] }), NOW)).toEqual({ kind: "unscheduled", title: "Leadership" });
     expect(journeyNext(app({ interviews: [interview(on(27), "Panel"), tbd] }), NOW)).toMatchObject({ kind: "interview", title: "Panel" });
@@ -94,7 +94,7 @@ describe("journeyNext", () => {
 describe("dayDotClasses", () => {
   const dated = (at: string) => ({ application: app(), interview: interview(at) });
 
-  it("is the brand colour while any Interview that day is ahead, grey once all are done, and none without any", () => {
+  it("is the brand colour while any interview that day is ahead, grey once all are done, and none without any", () => {
     expect(dayDotClasses([dated(on(25, 8)), dated(on(25, 15))], NOW)).toBe("bg-brand");
     expect(dayDotClasses([dated(on(25, 8))], NOW)).toBe("bg-body-subtle");
     expect(dayDotClasses([], NOW)).toBe("");
@@ -112,7 +112,7 @@ describe("passcodeError", () => {
     expect(passcodeError("wrong", true, "Wisam Zaghal")).toBe(LOCKED_MESSAGE);
   });
 
-  it("says a wrong Passcode in the job seeker's words, and a server that couldn't be reached", () => {
+  it("says a wrong passcode in the job seeker's words, and a server that couldn't be reached", () => {
     expect(passcodeError("wrong", false, "Wisam Zaghal")).toBe(viewerCopy("Wisam Zaghal").wrongPasscode);
     expect(passcodeError("error", false, null)).toBe("Couldn’t reach Bigfoot’s server. Try again.");
   });

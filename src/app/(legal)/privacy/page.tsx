@@ -58,7 +58,7 @@ export default function PrivacyPage() {
         </h2>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
           <li>
-            Bigfoot is a job search tracker. We keep the Applications you enter so you can track them, and that is all we use them for.
+            Bigfoot is a job search tracker. We keep the applications you enter so you can track them, and that is all we use them for.
           </li>
           <li>
             When you sign in with Google, we get your name, email address, profile photo, and Google account id. We use them only to sign
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           </li>
           <li>A few service providers help us run Bigfoot. Your data is stored in the United States.</li>
           <li>
-            You can edit or delete any Application on Home. On your <A href="/account">Account page</A>, you can download a copy of your
+            You can edit or delete any application on Home. On your <A href="/account">Account page</A>, you can download a copy of your
             data and delete your account yourself.
           </li>
         </ul>
@@ -87,34 +87,34 @@ export default function PrivacyPage() {
         <h3 className={h3}>From Google, when you sign in</h3>
         <p>
           Your name, email address, profile photo, and Google account id. We never see your Google password. We keep your email and photo
-          only in your browser’s sign-in cookie, not in our database, and your name too, unless you make a Share link (below). We store your
-          Google account id in our database to know which Applications are yours.
+          only in your browser’s sign-in cookie, not in our database, and your name too, unless you make a share link (below). We store your
+          Google account id in our database to know which applications are yours.
         </p>
         <h3 className={h3}>What you enter</h3>
         <p>
-          Your Applications: the company, job title, posting link, location, salary, the date you applied, its Status and Outcome, once it
-          is Done the date it ended, and, if you write one, an Outcome note (what the company said), and each Interview: its category, its
-          title, its date, the names and roles of people you interview with, which you enter, and, if you give them, your Interview notes
-          (what they asked, how it went, and a takeaway for next time) and your Prep notes, which hold whatever you write there.
+          Your applications: the company, job title, posting link, location, salary, the date you applied, its status and outcome, once it
+          is Done the date it ended, and, if you write one, an outcome note (what the company said), and each interview: its category, its
+          title, its date, the names and roles of people you interview with, which you enter, and, if you give them, your interview notes
+          (what they asked, how it went, and a takeaway for next time) and your prep notes, which hold whatever you write there.
         </p>
         <h3 className={h3}>Access tokens, if you create any</h3>
         <p>
-          An Access token lets a script of yours use Bigfoot as you. For each one, we store the name you give it, when you created it, when
+          An access token lets a script of yours use Bigfoot as you. For each one, we store the name you give it, when you created it, when
           it was last used, and when it expires. We store a one-way hash of the token’s secret, not the secret itself, so we cannot show it
           to you again or use it ourselves.
         </p>
         <h3 className={h3}>Share links, if you make any</h3>
         <p>
-          A Share link is a private link you make on your Account page, so someone you choose can follow your search. For each one, we store
+          A share link is a private link you make on your Account page, so someone you choose can follow your search. For each one, we store
           who it is for (the label you write), when you made it, when you last set its passcode, when it expires, and when it was last
           opened. We store a one-way hash of its passcode, not the passcode itself, so we cannot show it to you again. We also store your
           name with each link you make, so the person who opens it sees who shared it.
         </p>
         <p>
-          Someone who opens your Share link and types its passcode sees only what the Account page’s “They’ll see” box lists: your name,
-          your In Progress Applications and Offers (the company, role, and applied date), and each one’s Interviews (title, category, and
-          time). They never see salaries, job postings, Locations, who you interview with, Prep notes, Interview notes, Outcome notes, or
-          Applications that ended without an Offer, and they can’t change anything.
+          Someone who opens your share link and types its passcode sees only what the Account page’s “They’ll see” box lists: your name,
+          your In progress applications and Offers (the company, role, and applied date), and each one’s interviews (title, category, and
+          time). They never see salaries, job postings, locations, who you interview with, prep notes, interview notes, outcome notes, or
+          applications that ended without an Offer, and they can’t change anything.
         </p>
         <p>
           When someone types a wrong passcode, we store the time of the try with the link, to lock it after 5 wrong tries; each try is
@@ -126,12 +126,12 @@ export default function PrivacyPage() {
           the time.
         </p>
         <p>
-          To stop any one person or script from overloading Bigfoot, we count how many requests you and each of your Access tokens make in a
+          To stop any one person or script from overloading Bigfoot, we count how many requests you and each of your access tokens make in a
           minute. We store each count under a one-way, keyed hash, never your account id or a token, and delete it within 10 minutes.
         </p>
         <p>
           When something breaks, the website or the API sends an error report to Sentry: what failed and where in our code, the page or API
-          address, your browser type, and a one-way hash of your Google account id. Reports leave out your Applications, your email address,
+          address, your browser type, and a one-way hash of your Google account id. Reports leave out your applications, your email address,
           your IP address, and your cookies.
         </p>
         <p>We do not use analytics or advertising tools. If we ever add analytics, we will update this policy first.</p>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
         <p>We use your personal information only to:</p>
         <ul className={list}>
           <li>sign you in and keep you signed in;</li>
-          <li>store and show your Applications and their Interviews;</li>
+          <li>store and show your applications and their interviews;</li>
           <li>keep Bigfoot secure, prevent abuse, and fix errors;</li>
           <li>answer you when you contact us; and</li>
           <li>meet our legal obligations.</li>
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
           We <strong>do not sell</strong> your personal information, and we{" "}
           {/* cspell:disable-next-line -- the CCPA's own term, quoted in its US spelling */}
           <strong>do not share</strong> it for “cross-context behavioral advertising”, as those terms are defined in California law. We do
-          not use your Applications to train AI models, and we do not make automated decisions about you.
+          not use your applications to train AI models, and we do not make automated decisions about you.
         </p>
       </Section>
 
@@ -199,7 +199,7 @@ export default function PrivacyPage() {
           </table>
         </div>
         <p>
-          <strong>Where your data is stored.</strong> Your Applications are stored in the United States. If you live in Canada, your
+          <strong>Where your data is stored.</strong> Your applications are stored in the United States. If you live in Canada, your
           information is stored and processed outside Canada and outside your province, where the courts, police, and government may be able
           to access it under local law.
         </p>
@@ -221,7 +221,7 @@ export default function PrivacyPage() {
           <li>short-lived cookies that protect the sign-in process from forgery.</li>
         </ul>
         <p>
-          When someone opens a Share link with its passcode, Bigfoot sets one more strictly necessary cookie in their browser, for that link
+          When someone opens a share link with its passcode, Bigfoot sets one more strictly necessary cookie in their browser, for that link
           only. It holds a signed code naming the link, and expires when the link does or when they press Lock. It stops working as soon as
           you stop sharing the link or change its passcode.
         </p>
@@ -282,17 +282,17 @@ export default function PrivacyPage() {
         </p>
         <ul className={list}>
           <li>
-            <strong>See your data, and take it with you.</strong> Your Applications are all on Home. Download a copy of everything we hold
-            about you on your <A href="/account">Account page</A>: a CSV spreadsheet of your Applications, or a JSON file with your profile,
-            every Application, and the names and dates of your Access tokens.
+            <strong>See your data, and take it with you.</strong> Your applications are all on Home. Download a copy of everything we hold
+            about you on your <A href="/account">Account page</A>: a CSV spreadsheet of your applications, or a JSON file with your profile,
+            every application, and the names and dates of your access tokens.
           </li>
           <li>
-            <strong>Correct it.</strong> Edit any Application on Home. Your name, email and photo come from Google: change them in your
+            <strong>Correct it.</strong> Edit any application on Home. Your name, email and photo come from Google: change them in your
             Google account, then sign in to Bigfoot again.
           </li>
           <li>
-            <strong>Delete it.</strong> Delete any Application on Home. Delete your account on your <A href="/account">Account page</A>: it
-            removes you, all of your Applications, Access tokens, and Share links straight away, and signs you out.
+            <strong>Delete it.</strong> Delete any application on Home. Delete your account on your <A href="/account">Account page</A>: it
+            removes you, all of your applications, access tokens, and share links straight away, and signs you out.
           </li>
           <li>
             <strong>Withdraw consent.</strong> Delete your account on your <A href="/account">Account page</A>. You can also remove
@@ -322,7 +322,7 @@ export default function PrivacyPage() {
       <Section id="security">
         <p>
           We protect your information in three ways. Everything sent between your browser and Bigfoot is encrypted (HTTPS). Your sign-in
-          cookie is encrypted. And each job seeker can reach only their own Applications. An Access token reaches only the Applications of
+          cookie is encrypted. And each job seeker can reach only their own applications. An access token reaches only the applications of
           the job seeker who created it, so anyone you give one to can read and change yours until you revoke it or it expires. Only the
           people who run Bigfoot can open the database, and only to run and fix Bigfoot. No system is perfectly secure, so we cannot promise
           your information will never be exposed.

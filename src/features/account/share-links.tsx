@@ -30,16 +30,16 @@ const THEY_SEE = [
   "Interview titles as you wrote them",
   "Offers",
 ];
-const STAYS_PRIVATE = ["Your Prep notes and Interview notes", "Salary and job links", "Applications that ended without an Offer"];
+const STAYS_PRIVATE = ["Your prep notes and interview notes", "Salary and job links", "Applications that ended without an Offer"];
 
-/** The link a Viewer opens. The browser knows the site's address; the server render shows the path. */
+/** The link a viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
   const isClient = useIsClient();
   return (id: string) => (isClient ? `${window.location.origin}${shareLinkPath(id)}` : shareLinkPath(id));
 }
 
 /**
- * "Preview Wisam’s Journey" (BIG-198): opens the job seeker's Journey as their Viewers see it, from
+ * "Preview Wisam’s journey" (BIG-198): opens the job seeker's journey as their viewers see it, from
  * the Share your progress card and the Link ready dialog. `firstName` is the job seeker's.
  */
 export function PreviewJourneyLink({ firstName }: { firstName: string }) {
@@ -49,14 +49,14 @@ export function PreviewJourneyLink({ firstName }: { firstName: string }) {
       className="touch-target inline-flex items-center gap-1.5 rounded-control text-sm font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
     >
       <Eye className="size-4 shrink-0" aria-hidden />
-      Preview {firstName}’s Journey
+      Preview {firstName}’s journey
     </Link>
   );
 }
 
 /**
- * The Account page's Share links (GLOSSARY.md): create one with its Passcode, copy both from the
- * Link ready dialog, and copy, renew, change the Passcode of or stop sharing each one. `firstName`
+ * The Account page's share links (GLOSSARY.md): create one with its passcode, copy both from the
+ * Link ready dialog, and copy, renew, change the passcode of or stop sharing each one. `firstName`
  * names the preview in the Link ready dialog.
  */
 export function ShareLinks({ links, firstName }: { links: ShareLink[]; firstName: string }) {
@@ -78,7 +78,7 @@ export function ShareLinks({ links, firstName }: { links: ShareLink[]; firstName
       {first ? (
         <>
           <p className="m-0 type-body text-body">
-            Make a private link so family can follow along: when your Interviews are and how each Application is going. Opening it takes the
+            Make a private link so family can follow along: when your interviews are and how each application is going. Opening it takes the
             link and a passcode you choose, and it can’t change anything.
           </p>
           <WhatTheySee />
@@ -184,7 +184,7 @@ function ActiveLinks({
   );
 }
 
-/** What a Viewer sees and what stays private, side by side, or stacked on a phone. */
+/** What a viewer sees and what stays private, side by side, or stacked on a phone. */
 function WhatTheySee() {
   return (
     <div className="grid gap-6 rounded-card border border-line bg-surface p-4 type-meta text-heading sm:grid-cols-2">
@@ -461,7 +461,7 @@ function CopyField({
   copyText?: string;
   hideLabel?: boolean;
   brand?: boolean;
-  /** Beside the Copy button, such as a Share link's ⋯ on a phone. */
+  /** Beside the Copy button, such as a share link's ⋯ on a phone. */
   aside?: ReactNode;
 }) {
   const id = useId();
@@ -522,7 +522,7 @@ function CopyLabel({ copied, text }: { copied: boolean; text: string }) {
   );
 }
 
-/** The one time a Passcode is shown (alerts.md, success): the link and the Passcode to copy, then Done. */
+/** The one time a passcode is shown (alerts.md, success): the link and the passcode to copy, then Done. */
 function PasscodeShown({
   link,
   url,
@@ -570,7 +570,7 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** The Link ready dialog: the new link and its Passcode, the one time it is shown. */
+/** The Link ready dialog: the new link and its passcode, the one time it is shown. */
 function LinkReadyDialog({
   link,
   url,
@@ -613,7 +613,7 @@ function StopSharingDialog({
   );
 }
 
-/** Change passcode: the Passcode field, then the new Passcode, shown once, like the Link ready dialog. */
+/** Change passcode: the passcode field, then the new passcode, shown once, like the Link ready dialog. */
 function ChangePasscodeDialog({ link, url, onClose }: { link: ShareLink | null; url: string; onClose: () => void }) {
   const [changed, setChanged] = useState<NewShareLink | null>(null);
   const close = () => {

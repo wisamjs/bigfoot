@@ -2,8 +2,8 @@ import { Fragment } from "react";
 import type { SummaryCount } from "@/lib/applications";
 
 /**
- * The line under the Applications page’s heading (BIG-252, applicationsSummary), the counts that
- * aren’t zero, Offers in the success colour: "12 In Progress · 1 Offer · 4 Done". Nothing when
+ * The line under the applications page’s heading (BIG-252, applicationsSummary), the counts that
+ * aren’t zero, Offers in the success colour: "12 In progress · 1 Offer · 4 Done". Nothing when
  * every count is zero.
  */
 export function SummaryLine({ counts }: { counts: SummaryCount[] }) {

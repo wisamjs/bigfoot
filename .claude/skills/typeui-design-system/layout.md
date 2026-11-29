@@ -61,4 +61,4 @@ Each section has:
 
 ## Content widths in Bigfoot's code
 
-Three named widths, from `--container-*` in `src/app/globals.css` (BIG-238): `max-w-prose` (65ch) for a column of text, `max-w-form` (768px) for a form or settings page, and `max-w-narrow` (480px) for the sign-in and Passcode cards. No one-off `max-w-[…]` for content.
+Three named widths, from `--container-*` in `src/app/globals.css` (BIG-238): `max-w-prose` (65ch) for a column of text, `max-w-form` (768px) for a form or settings page, and `max-w-narrow` (480px) for the sign-in and passcode cards. No one-off `max-w-[…]` for content.

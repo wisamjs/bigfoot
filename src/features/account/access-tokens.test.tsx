@@ -24,8 +24,8 @@ function token(overrides: Partial<AccessToken> = {}): AccessToken {
 }
 
 async function createToken(name = "Laptop script") {
-  await userEvent.type(screen.getByLabelText("Name of a new Access token"), name);
-  await userEvent.click(screen.getByRole("button", { name: "Create Access token" }));
+  await userEvent.type(screen.getByLabelText("Name of a new access token"), name);
+  await userEvent.click(screen.getByRole("button", { name: "Create access token" }));
 }
 
 beforeEach(() => {
@@ -40,7 +40,7 @@ beforeEach(() => {
 describe("AccessTokens", () => {
   it("says so when the job seeker has none", () => {
     render(<AccessTokens tokens={[]} apiUrl={API} />);
-    expect(screen.getByText("You have no Access tokens.")).toBeVisible();
+    expect(screen.getByText("You have no access tokens.")).toBeVisible();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
@@ -76,14 +76,14 @@ describe("AccessTokens", () => {
     expect(form.get("name")).toBe("Laptop script");
     const announcement = screen.getByRole("status");
     // The Server Action's result commits in a transition, after the click has resolved.
-    expect(await within(announcement).findByRole("heading", { name: "Copy your Access token now" })).toBeVisible();
+    expect(await within(announcement).findByRole("heading", { name: "Copy your access token now" })).toBeVisible();
     expect(within(announcement).getByText(SECRET)).toBeVisible();
     expect(announcement).toHaveTextContent(`curl -H "Authorization: Bearer $BIGFOOT_TOKEN" ${API}/applications`);
   });
 
   it("requires a name of at most 100 characters", () => {
     render(<AccessTokens tokens={[]} apiUrl={API} />);
-    const input = screen.getByLabelText("Name of a new Access token");
+    const input = screen.getByLabelText("Name of a new access token");
     expect(input).toBeRequired();
     expect(input).toHaveAttribute("maxlength", "100");
   });
@@ -91,8 +91,8 @@ describe("AccessTokens", () => {
   it("copies the secret to the clipboard", async () => {
     const user = userEvent.setup();
     render(<AccessTokens tokens={[]} apiUrl={API} />);
-    await user.type(screen.getByLabelText("Name of a new Access token"), "Laptop script");
-    await user.click(screen.getByRole("button", { name: "Create Access token" }));
+    await user.type(screen.getByLabelText("Name of a new access token"), "Laptop script");
+    await user.click(screen.getByRole("button", { name: "Create access token" }));
 
     await user.click(await screen.findByRole("button", { name: "Copy" }));
 
@@ -119,7 +119,7 @@ describe("AccessTokens", () => {
     render(<AccessTokens tokens={[token()]} apiUrl={API} />);
     await userEvent.click(screen.getByRole("button", { name: "Revoke Calendar cron job" }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Revoke Access token" });
+    const dialog = await screen.findByRole("dialog", { name: "Revoke access token" });
     expect(dialog).toHaveTextContent("Calendar cron job will stop working straight away");
     expect(revokeAccessTokenAction).not.toHaveBeenCalled();
 
@@ -157,8 +157,8 @@ describe("AccessTokens", () => {
 });
 
 describe("the new token's name", () => {
-  const field = () => screen.getByLabelText("Name of a new Access token");
-  const submit = () => userEvent.click(screen.getByRole("button", { name: "Create Access token" }));
+  const field = () => screen.getByLabelText("Name of a new access token");
+  const submit = () => userEvent.click(screen.getByRole("button", { name: "Create access token" }));
 
   it("is needed: a blank name shows its error beside the field, announced, and sends nothing", async () => {
     render(<AccessTokens tokens={[]} apiUrl={API} />);

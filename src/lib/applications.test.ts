@@ -122,7 +122,7 @@ describe("interviewsLatestFirst (BIG-205)", () => {
     expect(interviewsLatestFirst(app).map((i) => i.id)).toEqual(["tbd-later", "tbd", "second", "first"]);
   });
 
-  it("is empty for an Application with no Interviews", () => {
+  it("is empty for an application with no interviews", () => {
     expect(interviewsLatestFirst(application("a", { interviews: [] }))).toEqual([]);
   });
 });
@@ -146,14 +146,14 @@ describe("roundNumber", () => {
     expect(roundNumber(app, early)).toBe(2);
   });
 
-  it("counts Interviews at the same time in the order they were added", () => {
+  it("counts interviews at the same time in the order they were added", () => {
     const later = added("aaa", "2026-11-09T15:00:00Z", "2026-10-05T09:00:00Z");
     const app = application("a", { interviews: [first, later, second] });
     expect(roundNumber(app, second)).toBe(2);
     expect(roundNumber(app, later)).toBe(3);
   });
 
-  it("renumbers the later Interviews after one is deleted", () => {
+  it("renumbers the later interviews after one is deleted", () => {
     const app = application("a", { interviews: [first, second, third] });
     expect(roundNumber(app, third)).toBe(3);
     const afterDelete = { ...app, interviews: app.interviews.filter((i) => i.id !== second.id) };
@@ -161,12 +161,12 @@ describe("roundNumber", () => {
     expect(roundNumber(afterDelete, third)).toBe(2);
   });
 
-  it("counts a Done Application's Interviews the same way", () => {
+  it("counts a Done application's interviews the same way", () => {
     const app = application("a", { status: "done", outcome: "rejected", is_waiting: false, interviews: [first, second, third] });
     expect(roundNumber(app, second)).toBe(2);
   });
 
-  it("goes by id for Interviews at the same time, added at the same time", () => {
+  it("goes by id for interviews at the same time, added at the same time", () => {
     const b = added("b", "2026-11-09T15:00:00Z", "2026-10-02T09:00:00Z");
     const a = added("a", "2026-11-09T15:00:00Z", "2026-10-02T09:00:00Z");
     const app = application("x", { interviews: [b, a] });
@@ -180,7 +180,7 @@ describe("roundNumber", () => {
     expect(roundNumber(app, next)).toBe(2);
   });
 
-  it("is 0 for an Interview that isn't the Application's", () => {
+  it("is 0 for an interview that isn't the application's", () => {
     expect(roundNumber(application("a", { interviews: [first] }), second)).toBe(0);
   });
 
@@ -189,8 +189,8 @@ describe("roundNumber", () => {
   });
 });
 
-describe("the Progress filter (BIG-252)", () => {
-  it("reads a Progress value from the URL, and anything else as All", () => {
+describe("the progress filter (BIG-252)", () => {
+  it("reads a progress value from the URL, and anything else as All", () => {
     expect(parseProgressFilter("waiting")).toBe("waiting");
     expect(parseProgressFilter("done")).toBe("done");
     expect(parseProgressFilter("all")).toBe("all");
@@ -198,7 +198,7 @@ describe("the Progress filter (BIG-252)", () => {
     expect(parseProgressFilter(null)).toBe("all");
   });
 
-  it("counts each choice: All is In Progress Applications and Offers, Done the other Done ones", () => {
+  it("counts each choice: All is In progress applications and Offers, Done the other Done ones", () => {
     expect(progressCounts([waiting, scheduled, offer, rejected])).toEqual({
       all: 3,
       scheduled: 1,
@@ -209,19 +209,19 @@ describe("the Progress filter (BIG-252)", () => {
     });
   });
 
-  it("sums up the page as In Progress, Offers and Done, leaving out counts at zero", () => {
+  it("sums up the page as In progress, Offers and Done, leaving out counts at zero", () => {
     expect(applicationsSummary([waiting, scheduled, offer, rejected])).toEqual([
-      { id: "in-progress", text: "2 In Progress" },
+      { id: "in-progress", text: "2 In progress" },
       { id: "offers", text: "1 Offer" },
       { id: "done", text: "1 Done" },
     ]);
-    expect(applicationsSummary([waiting])).toEqual([{ id: "in-progress", text: "1 In Progress" }]);
+    expect(applicationsSummary([waiting])).toEqual([{ id: "in-progress", text: "1 In progress" }]);
     expect(applicationsSummary([])).toEqual([]);
   });
 });
 
 describe("getApplicationGroups", () => {
-  it("has Interview scheduled, Waiting and Offer, in Progress order, and leaves other Done Applications off", () => {
+  it("has Interview scheduled, Waiting and Offer, in progress order, and leaves other Done applications off", () => {
     const columns = getApplicationGroups([waiting, scheduled, offer, rejected]);
     expect(columns.map((c) => [c.label, c.applications.map((a) => a.id)])).toEqual([
       ["Interview scheduled", ["scheduled"]],
@@ -230,7 +230,7 @@ describe("getApplicationGroups", () => {
     ]);
   });
 
-  it("keeps only the group a Progress filter picks (BIG-252)", () => {
+  it("keeps only the group a progress filter picks (BIG-252)", () => {
     expect(getApplicationGroups([waiting, scheduled, offer, rejected], { shown: "done" }).map((c) => c.id)).toEqual(["done"]);
     expect(getApplicationGroups([waiting, scheduled], { shown: "offer" })).toEqual([]);
   });
@@ -242,12 +242,12 @@ describe("getApplicationGroups", () => {
 });
 
 describe("getCalendarInterviews", () => {
-  it("keeps past and upcoming Interviews of In Progress Applications and completed ones of Done Applications, by date", () => {
+  it("keeps past and upcoming interviews of In progress applications and completed ones of Done applications, by date", () => {
     const result = getCalendarInterviews([scheduled, rejected]);
     expect(result.map((d) => d.interview.id)).toEqual(["past", "old", "next"]);
   });
 
-  it("leaves out a Done Application's Interviews that were still to come", () => {
+  it("leaves out a Done application's interviews that were still to come", () => {
     const withdrawn = application("withdrawn", {
       status: "done",
       outcome: "withdrawn",
@@ -275,7 +275,7 @@ describe("nextInterview and lastCompletedInterview", () => {
 });
 
 describe("getStats", () => {
-  it("counts In Progress, Offers, upcoming Interviews and Applications waiting to hear back", () => {
+  it("counts In progress, Offers, upcoming interviews and applications waiting to hear back", () => {
     const sooner = application("sooner", {
       is_waiting: false,
       interviews: [interview("soon", "2026-11-20T15:00:00Z", false)],
@@ -289,7 +289,7 @@ describe("getStats", () => {
 });
 
 describe("nextUp", () => {
-  it("is the soonest upcoming Interview of an In Progress Application", () => {
+  it("is the soonest upcoming interview of an In progress application", () => {
     const sooner = application("sooner", { is_waiting: false, interviews: [interview("soon", "2026-11-20T15:00:00Z", false)] });
     const done = application("done", { status: "done", outcome: "withdrawn", interviews: [interview("d", "2026-11-19T15:00:00Z", false)] });
     expect(nextUp([scheduled, sooner, done])?.interview.id).toBe("soon");
@@ -302,7 +302,7 @@ describe("nextUp", () => {
 });
 
 describe("getUpcoming", () => {
-  it("lists upcoming Interviews of In Progress Applications, soonest first, leaving past and Done ones out", () => {
+  it("lists upcoming interviews of In progress applications, soonest first, leaving past and Done ones out", () => {
     const later = application("later", {
       is_waiting: false,
       interviews: [interview("in-2027", "2027-01-05T15:00:00Z", false), interview("in-dec", "2026-12-10T15:00:00Z", false)],
@@ -350,7 +350,8 @@ describe.each([
 
 describe("titleForCategory", () => {
   it("follows the category while the title is still the old category's name, or blank", () => {
-    expect(titleForCategory("Recruiter", "recruiter", "system_design")).toBe("System Design");
+    expect(titleForCategory("Recruiter", "recruiter", "system_design")).toBe("System design");
+    expect(titleForCategory("Hiring Manager", "hiring_manager", "culture")).toBe("Culture");
     expect(titleForCategory(" ", "recruiter", "culture")).toBe("Culture");
   });
 
@@ -360,20 +361,20 @@ describe("titleForCategory", () => {
 });
 
 describe("locationText", () => {
-  it("reads as one line: In-Office, Remote, Hybrid, or Hybrid with its days", () => {
-    expect(locationText({ location: "in_office", office_days: null })).toBe("In-Office");
+  it("reads as one line: In-office, Remote, Hybrid, or Hybrid with its days", () => {
+    expect(locationText({ location: "in_office", office_days: null })).toBe("In-office");
     expect(locationText({ location: "remote", office_days: null })).toBe("Remote");
     expect(locationText({ location: "hybrid", office_days: null })).toBe("Hybrid");
-    expect(locationText({ location: "hybrid", office_days: 3 })).toBe("Hybrid - 3x a Week");
+    expect(locationText({ location: "hybrid", office_days: 3 })).toBe("Hybrid - 3x a week");
   });
 
-  it("is null when no Location is set", () => {
+  it("is null when no location is set", () => {
     expect(locationText({ location: null, office_days: null })).toBeNull();
   });
 });
 
 describe("interviewSections (BIG-174)", () => {
-  it("splits the next Interview from the later ones, and puts the completed ones newest first", () => {
+  it("splits the next interview from the later ones, and puts the completed ones newest first", () => {
     const app = application("a", {
       interviews: [
         interview("old", "2026-11-01T10:00:00Z", true),
@@ -388,7 +389,7 @@ describe("interviewSections (BIG-174)", () => {
     expect(completed.map((i) => i.id)).toEqual(["recent", "old"]);
   });
 
-  it("has no next Interview when none is ahead", () => {
+  it("has no next interview when none is ahead", () => {
     expect(interviewSections(application("a", { interviews: [interview("old", "2026-11-01T10:00:00Z", true)] })).next).toBeNull();
   });
 });
@@ -410,14 +411,14 @@ describe("Interview notes", () => {
     expect(hasInterviewNotes({ ...none, takeaway: "Slow down" })).toBe(true);
   });
 
-  it("read What they asked as one question per line, trimmed, blank lines dropped", () => {
+  it("read what they asked as one question per line, trimmed, blank lines dropped", () => {
     expect(questions(" Why us? \n\nWhy now?\n  ")).toEqual(["Why us?", "Why now?"]);
     expect(questions(null)).toEqual([]);
   });
 });
 
 describe("prepTakeaways", () => {
-  /** A completed Interview on a November day, of a category, with a takeaway or none. Its title is its category's name. */
+  /** A completed interview on a November day, of a category, with a takeaway or none. Its title is its category's name. */
   const done = (id: string, day: number, category: InterviewCategory, takeaway: string | null = null): Interview => ({
     ...interview(id, `2026-11-${String(day).padStart(2, "0")}T15:00:00Z`, true),
     category,
@@ -449,21 +450,21 @@ describe("prepTakeaways", () => {
   });
   const summary = (takeaways: ReturnType<typeof prepTakeaways>) => takeaways.map((t) => [t.rule, t.application.company, t.interview.id]);
 
-  it("is nothing when no completed Interview has a takeaway", () => {
+  it("is nothing when no completed interview has a takeaway", () => {
     const quiet = application("quiet", { interviews: [done("screen", 6, "recruiter"), deepDive] });
     expect(prepTakeaways([quiet], quiet, deepDive)).toEqual([]);
   });
 
-  it("takes the latest completed Interview of the same Application that has one, skipping blank ones", () => {
+  it("takes the latest completed interview of the same application that has one, skipping blank ones", () => {
     expect(summary(prepTakeaways([lumen], lumen, deepDive))).toEqual([["same_application", "Lumen Bio", "manager"]]);
   });
 
-  it("takes only the latest of the same category at another Application when its own has none", () => {
+  it("takes only the latest of the same category at another application when its own has none", () => {
     const quiet = application("quiet", { interviews: [deepDive] });
     expect(summary(prepTakeaways([quiet, fernway], quiet, deepDive))).toEqual([["same_category", "Fernway Health", "new-dive"]]);
   });
 
-  it("shows both, the same Application's first, carrying only the Application's id and company", () => {
+  it("shows both, the same application's first, carrying only the application's id and company", () => {
     const takeaways = prepTakeaways([fernway, lumen], lumen, deepDive);
     expect(summary(takeaways)).toEqual([
       ["same_application", "Lumen Bio", "manager"],
@@ -472,7 +473,7 @@ describe("prepTakeaways", () => {
     expect(takeaways[1].application).toEqual({ id: "fernway", company: "Fernway Health" });
   });
 
-  it("shows an Interview both rules could point at once, looking elsewhere for the same category", () => {
+  it("shows an interview both rules could point at once, looking elsewhere for the same category", () => {
     const second = ahead("second", "hiring_manager");
     const own = application("own", { interviews: [done("first", 12, "hiring_manager", "Slow down."), second] });
     const other = application("other", { interviews: [done("theirs", 5, "hiring_manager", "Bring numbers.")] });
@@ -483,7 +484,7 @@ describe("prepTakeaways", () => {
     expect(summary(prepTakeaways([own], own, second))).toEqual([["same_application", "own", "first"]]);
   });
 
-  it("matches another Application's Interview by category, whatever the titles say", () => {
+  it("matches another application's interview by category, whatever the titles say", () => {
     const retro = { ...ahead("retro", "system_design"), title: "Retrospective System Design" };
     const quiet = application("quiet", { interviews: [retro] });
     const other = application("other", {
@@ -497,7 +498,7 @@ describe("prepTakeaways", () => {
     expect(summary(prepTakeaways([quiet, other], quiet, retro))).toEqual([["same_category", "Other", "fe"]]);
   });
 
-  it("counts an Interview whose own Application is Done", () => {
+  it("counts an interview whose own application is Done", () => {
     const rejected = { ...fernway, status: "done" as const, outcome: "rejected" as const };
     const quiet = application("quiet", { interviews: [deepDive] });
     expect(summary(prepTakeaways([rejected, quiet], quiet, deepDive))).toEqual([["same_category", "Fernway Health", "new-dive"]]);
@@ -515,14 +516,14 @@ describe("prepLookBack", () => {
       ],
     });
 
-  it("has They asked last time from the latest completed Interview, with the takeaways", () => {
+  it("has They asked last time from the latest completed interview, with the takeaways", () => {
     const app = withAsked("Why us?\n\nWhy now?");
     const lookBack = prepLookBack([app], app, ahead);
     expect(lookBack.theyAsked).toEqual({ from: app.interviews[1], questions: ["Why us?", "Why now?"] });
     expect(lookBack.takeaways.map((t) => t.interview.id)).toEqual(["last"]);
   });
 
-  it("has no They asked last time when that Interview has no questions, or nothing is completed", () => {
+  it("has no They asked last time when that interview has no questions, or nothing is completed", () => {
     const app = withAsked(null);
     expect(prepLookBack([app], app, ahead).theyAsked).toBeNull();
     const fresh = application("fresh", { interviews: [ahead] });
@@ -545,7 +546,7 @@ describe("takeawayShowsOn", () => {
   const tilth = application("tilth", { company: "Tilth Agritech", interviews: [make("tilth-manager", 31, "hiring_manager", false)] });
   const targets = (showsOn: ReturnType<typeof takeawayShowsOn>) => showsOn.map((t) => [t.rule, t.application.company, t.interview.id]);
 
-  it("is the next Interview of its Application and the next of its category elsewhere, as if it had a takeaway", () => {
+  it("is the next interview of its application and the next of its category elsewhere, as if it had a takeaway", () => {
     expect(targets(takeawayShowsOn([lumen, tilth], lumen, manager))).toEqual([
       ["same_application", "Lumen Bio", "deep-dive"],
       ["same_category", "Tilth Agritech", "tilth-manager"],
@@ -569,7 +570,7 @@ describe("takeawayShowsOn", () => {
     expect(targets(takeawayShowsOn([superseded, tilth, other], superseded, manager))).toEqual([]);
   });
 
-  it("skips upcoming Interviews of Done Applications, and an upcoming Interview shows nothing", () => {
+  it("skips upcoming interviews of Done applications, and an upcoming interview shows nothing", () => {
     const doneTilth = { ...tilth, status: "done" as const, outcome: "withdrawn" as const };
     expect(targets(takeawayShowsOn([lumen, doneTilth], lumen, manager))).toEqual([["same_application", "Lumen Bio", "deep-dive"]]);
     expect(takeawayShowsOn([lumen, tilth], lumen, lumen.interviews[1])).toEqual([]);
@@ -590,7 +591,7 @@ describe("calendar days", () => {
 });
 
 describe("applicationProgress", () => {
-  it("is Waiting, Interview scheduled, Offer, or Done with its Outcome", () => {
+  it("is Waiting, Interview scheduled, Offer, or Done with its outcome", () => {
     expect(applicationProgress(application("a", {})).label).toBe("Waiting");
     expect(applicationProgress(application("a", { interviews: [interview("n", "2099-01-01T00:00:00Z", false)] })).label).toBe(
       "Interview scheduled",
@@ -613,7 +614,7 @@ describe("Outcome card (BIG-182)", () => {
     interviews: [screen, manager, blank],
   });
 
-  it("lists the takeaways, trimmed, newest Interview first, leaving out blank ones", () => {
+  it("lists the takeaways, trimmed, newest interview first, leaving out blank ones", () => {
     expect(takeaways(ended).map(({ from, text }) => [from.id, text])).toEqual([
       ["manager", "Lead with the decision."],
       ["screen", "Ask about internal candidates."],
@@ -621,17 +622,17 @@ describe("Outcome card (BIG-182)", () => {
     expect(takeaways(application("none", {}))).toEqual([]);
   });
 
-  it("counts the completed Interviews and the days from applying to the Done date", () => {
-    expect(outcomeSummary(ended)).toBe("After 3 Interviews, 27 days from applying.");
+  it("counts the completed interviews and the days from applying to the done date", () => {
+    expect(outcomeSummary(ended)).toBe("After 3 interviews, 27 days from applying.");
     const upcoming = interview("later", "2026-12-01T15:00:00Z", false);
     expect(outcomeSummary({ ...ended, done_on: "2026-10-21", interviews: [screen, upcoming] })).toBe(
-      "After 1 Interview, 1 day from applying.",
+      "After 1 interview, 1 day from applying.",
     );
   });
 
-  it("leaves out the days without a Done date, and says when it ended before any Interview or the same day", () => {
-    expect(outcomeSummary({ ...ended, done_on: null })).toBe("After 3 Interviews.");
-    expect(outcomeSummary({ ...ended, done_on: "2026-10-20", interviews: [] })).toBe("Before any Interview, on the day you applied.");
+  it("leaves out the days without a done date, and says when it ended before any interview or the same day", () => {
+    expect(outcomeSummary({ ...ended, done_on: null })).toBe("After 3 interviews.");
+    expect(outcomeSummary({ ...ended, done_on: "2026-10-20", interviews: [] })).toBe("Before any interview, on the day you applied.");
   });
 });
 
@@ -646,12 +647,12 @@ describe("Participants", () => {
     expect(participantOption(em)).toBe("EM");
   });
 
-  it('heads an Interview as "With …", and says nothing for one with nobody', () => {
+  it('heads an interview as "With …", and says nothing for one with nobody', () => {
     expect(withParticipants([dana, { ...em, name: "Sam" }])).toBe("With Dana Lee (Recruiter), Sam (EM)");
     expect(withParticipants([])).toBeNull();
   });
 
-  it("lists an Application's people once each, in the order they first appear", () => {
+  it("lists an application's people once each, in the order they first appear", () => {
     const app = application("a", {
       interviews: [
         { ...interview("i1", "2026-11-01T15:00:00Z", true), participants: [dana] },
@@ -663,7 +664,7 @@ describe("Participants", () => {
   });
 });
 
-describe("Unscheduled Interviews (BIG-221)", () => {
+describe("Unscheduled interviews (BIG-221)", () => {
   const tbd = (id: string, created_at: string): Interview => ({ ...interview(id, "", false), at: null, title: id, created_at });
   const past = { ...interview("past", "2026-11-02T15:00:00Z", true), created_at: "2026-11-01T10:00:00Z" };
   const ahead = { ...interview("ahead", "2026-12-01T15:00:00Z", false), created_at: "2026-11-03T10:00:00Z" };
@@ -677,7 +678,7 @@ describe("Unscheduled Interviews (BIG-221)", () => {
     expect([isUnscheduled(ahead), isScheduled(ahead)]).toEqual([false, true]);
   });
 
-  it("come after every Scheduled Interview, in the order added, with the last Round numbers", () => {
+  it("come after every Scheduled interview, in the order added, with the last round numbers", () => {
     expect(both.interviews.toSorted(byInterviewOrder).map((i) => i.id)).toEqual(["past", "ahead", "first", "second"]);
     expect([past, ahead, first, second].map((i) => roundNumber(both, i))).toEqual([1, 2, 3, 4]);
     expect(upcomingInterviews(both).map((i) => i.id)).toEqual(["ahead", "first", "second"]);
@@ -709,11 +710,11 @@ describe("Unscheduled Interviews (BIG-221)", () => {
     ).toEqual(["first", "first", "second"]);
   });
 
-  it("are never completed, so a Done Application's Outcome leaves them out", () => {
-    expect(outcomeSummary({ interviews: [past, first], applied_on: "2026-11-01", done_on: null })).toBe("After 1 Interview.");
+  it("are never completed, so a Done application's outcome leaves them out", () => {
+    expect(outcomeSummary({ interviews: [past, first], applied_on: "2026-11-01", done_on: null })).toBe("After 1 interview.");
   });
 
-  it("get the takeaways that apply, and a completed Interview's takeaway shows on one", () => {
+  it("get the takeaways that apply, and a completed interview's takeaway shows on one", () => {
     const lesson = { ...past, takeaway: "Lead with the decision." };
     const lumen = application("lumen", { company: "Lumen Bio", interviews: [lesson, first] });
     expect(prepTakeaways([lumen], lumen, first).map((t) => t.interview.id)).toEqual(["past"]);
@@ -725,7 +726,7 @@ describe("Unscheduled Interviews (BIG-221)", () => {
   });
 });
 
-describe("Abandoned Interviews (BIG-222)", () => {
+describe("Abandoned interviews (BIG-222)", () => {
   const tbd = (id: string, created_at: string): Interview => ({ ...interview(id, "", false), at: null, title: id, created_at });
   const past = { ...interview("past", "2026-11-02T15:00:00Z", true), created_at: "2026-11-01T10:00:00Z" };
   const ahead = { ...interview("ahead", "2026-12-01T15:00:00Z", false), created_at: "2026-11-03T10:00:00Z" };
@@ -734,7 +735,7 @@ describe("Abandoned Interviews (BIG-222)", () => {
   const done = { ...open, status: "done" as const, outcome: "rejected" as const, done_on: "2026-11-10", interviews: [past, never] };
   const now = new Date("2026-11-20T12:00:00Z");
 
-  it("are the Interviews with no date on a Done Application, and Unscheduled again once it's reopened", () => {
+  it("are the interviews with no date on a Done application, and Unscheduled again once it's reopened", () => {
     expect(isAbandoned(done, never)).toBe(true);
     expect(isAbandoned(done, past)).toBe(false);
     expect(isAbandoned(open, never)).toBe(false);
@@ -744,7 +745,7 @@ describe("Abandoned Interviews (BIG-222)", () => {
     expect(applicationProgress(reopened)).toEqual({ id: "unscheduled", label: "Next round · date TBD" });
   });
 
-  it("are never ahead, keep their Round number, and have their own section on the Application page", () => {
+  it("are never ahead, keep their round number, and have their own section on the application page", () => {
     expect(upcomingInterviews(done)).toEqual([]);
     expect(nextInterview(done)).toBeNull();
     expect(roundNumber(done, never)).toBe(2);
@@ -752,19 +753,19 @@ describe("Abandoned Interviews (BIG-222)", () => {
     expect(interviewSections(open).abandoned).toEqual([]);
   });
 
-  it("are left out of the Outcome's count, the calendar and the Date TBD group", () => {
-    expect(outcomeSummary(done)).toBe("After 1 Interview, 9 days from applying.");
+  it("are left out of the outcome's count, the calendar and the Date TBD group", () => {
+    expect(outcomeSummary(done)).toBe("After 1 interview, 9 days from applying.");
     expect(getCalendarInterviews([done]).map((d) => d.interview.id)).toEqual(["past"]);
     expect(getUnscheduled([done])).toEqual([]);
   });
 
-  it("are asked about, with Interviews dated after now, when an In Progress Application is marked Done", () => {
+  it("are asked about, with interviews dated after now, when an In progress application is marked Done", () => {
     expect(interviewsToAsk(open, now).map((i) => i.id)).toEqual(["ahead", "never"]);
     expect(interviewsToAsk(application("past-only", { interviews: [past] }), now)).toEqual([]);
     expect(interviewsToAsk(done, now)).toEqual([]);
   });
 
-  it("still carry their Takeaway for next time over to later prep, as from the day the Application ended", () => {
+  it("still carry their takeaway for next time over to later prep, as from the day the application ended", () => {
     const lesson = { ...never, category: "hiring_manager" as const, takeaway: "Ask about the team first." };
     const older = { ...interview("older", "2026-11-09T15:00:00Z", true), category: "hiring_manager" as const, takeaway: "Older." };
     const ended = { ...done, interviews: [past, lesson] };

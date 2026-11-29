@@ -8,9 +8,9 @@ const today = new Date(2026, 10, 18);
 const month = new Date(2026, 10, 1);
 
 const marks = new Map<string, DayMark>([
-  ["2026-11-05", { dot: "bg-body-subtle", label: "1 Interview" }],
-  ["2026-11-18", { dot: "bg-tone-blue-fg", label: "1 Interview" }],
-  ["2026-11-24", { dot: "bg-tone-blue-fg", label: "2 Interviews" }],
+  ["2026-11-05", { dot: "bg-body-subtle", label: "1 interview" }],
+  ["2026-11-18", { dot: "bg-tone-blue-fg", label: "1 interview" }],
+  ["2026-11-24", { dot: "bg-tone-blue-fg", label: "2 interviews" }],
 ]);
 
 const meta = {
@@ -23,11 +23,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Read-only, as the Journey shows it: marked days tinted with their dot, today outlined. */
+/** Read-only, as the journey shows it: marked days tinted with their dot, today outlined. */
 export const ReadOnly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toHaveAttribute("aria-live", "polite");
-    await expect(canvas.getByText("Tuesday, November 24, 2 Interviews")).toBeInTheDocument();
+    await expect(canvas.getByText("Tuesday, November 24, 2 interviews")).toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: /November 24/ })).not.toBeInTheDocument();
   },
 };
@@ -46,7 +46,7 @@ export const Arrows: Story = {
 export const Picking: Story = {
   args: { picking: { picked: "2026-11-24", onPick: fn() } },
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: "Tuesday, November 24, 2 Interviews" })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "Tuesday, November 24, 2 interviews" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvas.getByRole("button", { name: "Friday, November 20" }));
     await expect(args.picking?.onPick).toHaveBeenCalledWith("2026-11-20");
   },
@@ -58,7 +58,7 @@ export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole("button", { name: "Tuesday, November 17" }).focus();
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Wednesday, November 18, 1 Interview" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Wednesday, November 18, 1 interview" })).toHaveFocus();
   },
 };
 

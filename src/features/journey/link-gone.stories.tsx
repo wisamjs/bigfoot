@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { expectBigfootClear } from "@/test/art";
 import { LinkGone } from "./link-gone";
 
-// A Share link that no longer opens (BIG-197).
+// A share link that no longer opens (BIG-197).
 
 const meta = {
   component: LinkGone,

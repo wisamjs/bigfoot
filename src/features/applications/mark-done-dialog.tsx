@@ -27,7 +27,7 @@ import { happenedError } from "@/lib/validation";
 export type MarkDoneAsking = { change: StatusChange; interviews: Interview[] };
 
 /**
- * One row's answer. An Unscheduled Interview happened (with when) or didn't; one still dated
+ * One row's answer. An Unscheduled interview happened (with when) or didn't; one still dated
  * after now is kept or didn't happen. Every row starts on didn't happen.
  */
 type Answer = { happened: boolean; when: DateAndTime };
@@ -35,13 +35,13 @@ type Answer = { happened: boolean; when: DateAndTime };
 const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
 
 /**
- * The Mark done dialog (BIG-222), "Did these Interviews happen?": picking "Mark <Outcome>" on an In
- * Progress Application with Unscheduled Interviews, or ones dated after now, asks about each before
- * saving, one row per Interview by its Round number and title. An Unscheduled one is Yes or No, Yes
+ * The Mark done dialog (BIG-222), "Did these interviews happen?": picking "Mark <Outcome>" on an In
+ * progress application with Unscheduled interviews, or ones dated after now, asks about each before
+ * saving, one row per interview by its round number and title. An Unscheduled one is Yes or No, Yes
  * asking when it happened (in the past, not before the applied date); one still ahead is Didn't
  * happen, which clears its date, or Keep the date. Every row starts on No / Didn't happen, so one
- * click confirms. The Status, the Outcome and every answer save together, in one request; an
- * Interview left undated is Abandoned. A failure stays in the dialog, beside its button.
+ * click confirms. The status, the outcome and every answer save together, in one request; an
+ * interview left undated is Abandoned. A failure stays in the dialog, beside its button.
  */
 export function MarkDoneDialog({
   app,
@@ -55,7 +55,7 @@ export function MarkDoneDialog({
   onClose: () => void;
 }) {
   return (
-    <Modal open={asking !== null} onClose={onClose} title="Did these Interviews happen?">
+    <Modal open={asking !== null} onClose={onClose} title="Did these interviews happen?">
       {/* Keyed, so each time it opens every row starts on No / Didn't happen again. */}
       {asking && (
         <Questions key={asking.interviews.map((i) => i.id).join()} app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />
@@ -108,7 +108,7 @@ function Questions({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">An Interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.</p>
+      <p className="m-0 type-body text-body">An interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.</p>
       <ul className="m-0 flex max-h-[55vh] list-none flex-col gap-5 overflow-y-auto p-0">
         {interviews.map((interview) => (
           <Question
@@ -158,7 +158,7 @@ function answerToSend(
 }
 
 /**
- * One Interview's row: "Round 3 · Leadership", then "Date TBD" or its day and time, and its two
+ * One interview's row: "Round 3 · Leadership", then "Date TBD" or its day and time, and its two
  * choices. Yes on an Unscheduled one opens its date and time.
  */
 function Question({

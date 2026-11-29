@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/home", permanent: true },
     ];
   },
-  // A Share link's pages (BIG-197): its id is half of what opens a Journey, so no Referer carries
+  // A share link's pages (BIG-197): its id is half of what opens a journey, so no Referer carries
   // it to another site, and search engines don't index it.
   async headers() {
     return [

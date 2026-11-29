@@ -18,7 +18,7 @@ import { BACKUP_DAYS, SERVER_LOG_RETENTION } from "@/lib/legal/privacy";
 
 /**
  * The account page with skeleton shapes wherever the job seeker's data goes (BIG-73): who is
- * signed in, their Share links and Access tokens, how many Applications deleting removes, and the forms, which
+ * signed in, their share links and access tokens, how many applications deleting removes, and the forms, which
  * mustn't take typing that the loaded page would throw away.
  */
 export function AccountPageSkeleton() {
@@ -30,9 +30,9 @@ export function AccountPageSkeleton() {
 }
 
 /**
- * The account page (/account): who is signed in, their Share links and Access tokens, how many
- * Applications deleting removes. The route loads them, and the Pages/Account stories pass fixed
- * ones (BIG-203). `apiUrl` is the API's address, which the Access tokens card shows for scripts.
+ * The account page (/account): who is signed in, their share links and access tokens, how many
+ * applications deleting removes. The route loads them, and the Pages/Account stories pass fixed
+ * ones (BIG-203). `apiUrl` is the API's address, which the access tokens card shows for scripts.
  */
 export function AccountPage(props: {
   user: CurrentUser;
@@ -123,7 +123,7 @@ function AccountLayout({
                 Access tokens
               </h2>
               <p className="m-0 type-body text-body">
-                An Access token lets a script, such as a cron job, read and change your Applications and Interviews without a browser.
+                An access token lets a script, such as a cron job, read and change your applications and interviews without a browser.
                 Anyone who has one can do the same, so treat it like a password. A token can’t delete your account or create other tokens.
                 Each one stops working {ACCESS_TOKEN_LIFETIME} after you create it, or as soon as you revoke it.
               </p>
@@ -136,12 +136,12 @@ function AccountLayout({
               </h2>
               <p className="m-0">Deleting your account removes, straight away:</p>
               <ul className={list}>
-                <li>{deletedApplicationsText(count)}, sample Applications included;</li>
+                <li>{deletedApplicationsText(count)}, sample applications included;</li>
                 <li>your job seeker record: your Google account id and when you joined Bigfoot; and</li>
-                <li>your Access tokens and Share links, which stop working.</li>
+                <li>your access tokens and share links, which stop working.</li>
               </ul>
               <p className="m-0">
-                You’ll be signed out. If you sign in again later, you start over as a new job seeker, with new sample Applications.
+                You’ll be signed out. If you sign in again later, you start over as a new job seeker, with new sample applications.
               </p>
               {/* Folded so Delete account fits a phone's screen (BIG-240); what goes stays in view above. */}
               <details className="group rounded-card border border-line bg-surface">
@@ -184,7 +184,7 @@ function AccountLayout({
 
 const list = "m-0 flex list-disc flex-col gap-2 pl-6";
 
-/** Share your progress: "Preview Alex’s Journey" at its top right (BIG-198), then the Share links. */
+/** Share your progress: "Preview Alex’s journey" at its top right (BIG-198), then the share links. */
 function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: ShareLink[] }) {
   return (
     <section aria-labelledby="share-title" className="card flex flex-col gap-4 p-6">
@@ -204,14 +204,14 @@ const DOWNLOADS: { format: ExportFormat; label: string; type: string; descriptio
     format: "csv",
     label: "CSV",
     type: EXPORT_CONTENT_TYPES.csv,
-    description: "A spreadsheet of your Applications, one per row. Opens in Excel or Google Sheets.",
+    description: "A spreadsheet of your applications, one per row. Opens in Excel or Google Sheets.",
   },
   {
     format: "json",
     label: "JSON",
     type: EXPORT_CONTENT_TYPES.json,
     description:
-      "Everything, for moving to another tool: your profile, every field of every Application, your Share links’ labels and dates (never their passcodes), and your Access tokens’ names and dates (never their secrets).",
+      "Everything, for moving to another tool: your profile, every field of every application, your share links’ labels and dates (never their passcodes), and your access tokens’ names and dates (never their secrets).",
   },
 ];
 

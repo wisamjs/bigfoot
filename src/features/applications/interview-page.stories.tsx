@@ -17,12 +17,12 @@ import {
 } from "@/test/pages";
 import { InterviewNotFoundPage, InterviewPage, InterviewPageSkeleton } from "./interview-page";
 
-// An Interview's page, whole, as /applications/[id]/interviews/[interviewId] renders it (BIG-203),
+// An interview's page, whole, as /applications/[id]/interviews/[interviewId] renders it (BIG-203),
 // at a laptop's width and a phone's. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts); "today" is fixed (src/test/pages.ts). The look back
-// and where a takeaway shows are worked out from every Application, as the route does.
+// and where a takeaway shows are worked out from every application, as the route does.
 
-/** The page's props for `app`'s Interview `id`, as the route works them out. */
+/** The page's props for `app`'s interview `id`, as the route works them out. */
 function page(app: Application, id: string, all = applications) {
   const interview = app.interviews.find((i) => i.id === `${app.id}-${id}`)!;
   return {
@@ -33,7 +33,7 @@ function page(app: Application, id: string, all = applications) {
   };
 }
 
-/** Bigfoot (BIG-228): "question-sign" on Interview not found, "notebook" and "writing" in the empty notes cards. */
+/** Bigfoot (BIG-228): "question-sign" on interview not found, "notebook" and "writing" in the empty notes cards. */
 type Art = "question-sign" | "notebook" | "writing";
 const ART: Art[] = ["question-sign", "notebook", "writing"];
 
@@ -64,7 +64,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In two days: Prep notes, the takeaways that apply, and They asked last time. */
+/** In two days: prep notes, the takeaways that apply, and They asked last time. */
 const upcoming: Story = {
   play: async ({ canvas }) => {
     // "Applications / Lumen Bio" (BIG-252).
@@ -85,7 +85,7 @@ export const UpcomingEmptyMobile: Story = { ...withArt(upcomingEmpty, ["notebook
 /** The narrowest phone, 320px: each Bigfoot beside its card's button. */
 export const UpcomingEmptyNarrow: Story = { ...withArt(upcomingEmpty, ["notebook", "writing"]), ...NARROW };
 
-/** Completed, with Interview notes and a Takeaway for next time, and where that takeaway shows. */
+/** Completed, with interview notes and a takeaway for next time, and where that takeaway shows. */
 const completed: Story = {
   args: page(lumen, "manager"),
   play: async ({ canvas }) => {
@@ -105,12 +105,12 @@ const noNotes: Story = {
 export const NoNotesDesktop: Story = { ...withArt(noNotes, []), ...DESKTOP };
 export const NoNotesMobile: Story = { ...withArt(noNotes, []), ...MOBILE };
 
-/** An Interview of a Done (Rejected) Application. */
+/** An interview of a Done (Rejected) Application. */
 const ofDone: Story = { args: page(brightwater, "deep-dive") };
 export const OfDoneApplicationDesktop: Story = { ...ofDone, ...DESKTOP };
 export const OfDoneApplicationMobile: Story = { ...ofDone, ...MOBILE };
 
-/** A deleted Interview, a malformed id or another job seeker's: Bigfoot right of the title, smaller on a phone. */
+/** A deleted interview, a malformed id or another job seeker's: Bigfoot right of the title, smaller on a phone. */
 const notFound: Story = {
   render: () => <InterviewNotFoundPage user={user} />,
   play: async ({ canvas }) => {
@@ -123,14 +123,14 @@ export const NotFoundMobile: Story = { ...withArt(notFound, ["question-sign"]), 
 /** The narrowest phone, 320px: the title wraps short of Bigfoot. */
 export const NotFoundNarrow: Story = { ...withArt(notFound, ["question-sign"]), ...NARROW };
 
-/** While the Interview loads. */
+/** While the interview loads. */
 const loading: Story = { render: () => <InterviewPageSkeleton /> };
 export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
  * Unscheduled (BIG-221): "Date TBD" where the date would be, "Upcoming · date TBD", the strip's
- * dashed segment ("Round 3 of 3 · Date TBD" on a phone), and Prep notes headed "Get ready".
+ * dashed segment ("Round 3 of 3 · Date TBD" on a phone), and prep notes headed "Get ready".
  */
 const dateTbd: Story = {
   args: page(harbour, "leadership", unscheduledApplications),
@@ -152,12 +152,12 @@ const addTheDate: Story = {
 export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
 export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
 
-/** Harbour, Rejected before its Leadership Interview was booked: that Interview is Abandoned (BIG-222). */
+/** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned (BIG-222). */
 const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };
 
 /**
  * Abandoned (BIG-222): "Didn't happen" in a grey badge, "No date", the strip's dashed grey segment
- * ("Round 3 of 3 · Didn't happen" on a phone), Prep notes first without "Get ready", and Interview
+ * ("Round 3 of 3 · Didn't happen" on a phone), prep notes first without "Get ready", and interview
  * notes that can still be added, with nothing asking how it went.
  */
 const abandoned: Story = {
@@ -171,13 +171,13 @@ const abandoned: Story = {
     await expect(canvas.getByText("No date")).toBeVisible();
     await expect(canvas.queryByText("Get ready")).not.toBeInTheDocument();
     await expect(canvas.queryByText("How did it go?")).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Add Interview notes" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Add interview notes" })).toBeVisible();
   },
 };
 export const AbandonedDesktop: Story = { ...abandoned, ...DESKTOP };
 export const AbandonedMobile: Story = { ...abandoned, ...MOBILE };
 
-/** Edit details on an Abandoned Interview: the Didn't happen switch is on, and turning it off asks for a past date. */
+/** Edit details on an Abandoned interview: the Didn't happen switch is on, and turning it off asks for a past date. */
 const abandonedEditing: Story = {
   args: { ...abandoned.args, editDetails: true },
   play: async ({ canvas }) => {

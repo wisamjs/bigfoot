@@ -12,9 +12,9 @@ What makes a control read as one, and what makes the most important thing read f
 
 ## Hierarchy
 
-4. **A row's or card's title is its heaviest text.** The company in an Applications row, the Interview title on its card; metadata is lighter, smaller, or both. Weight follows importance, not the order the data was added. *Source: NN/g, Visual Hierarchy in UX.*
+4. **A row's or card's title is its heaviest text.** The company in an applications row, the interview title on its card; metadata is lighter, smaller, or both. Weight follows importance, not the order the data was added. *Source: NN/g, Visual Hierarchy in UX.*
 5. **An empty value doesn't read as content.** A value is heavier than its label, but "Not added" is muted, or an add link.
-6. **A symbol that isn't a convention carries a visible label wherever it shows,** such as the Interview strip's "2 of 4". Screen-reader text alone leaves sighted job seekers guessing. Conventions (+, ×, ⋯, ←, a chevron) may stand alone with an accessible name. *Source: NN/g, Icon Usability.*
+6. **A symbol that isn't a convention carries a visible label wherever it shows,** such as the interview strip's "2 of 4". Screen-reader text alone leaves sighted job seekers guessing. Conventions (+, ×, ⋯, ←, a chevron) may stand alone with an accessible name. *Source: NN/g, Icon Usability.*
 
 ## Sources
 

@@ -23,7 +23,7 @@ const { base, apiBase } = await ensureServers(
   process.env.API_URL ?? "http://localhost:8000",
 );
 const LOG = ".next/dev/logs/next-development.log";
-// Not the dev-session test user, so whatever that user has stays as it was. Holds the Applications
+// Not the dev-session test user, so whatever that user has stays as it was. Holds the applications
 // that pages with an `application` open (scripts/page-path.mjs).
 const DATA_JOB_SEEKER_ID = "smoke-user";
 // Generous enough for a first compile in `next dev`; short enough that a hung request fails fast.

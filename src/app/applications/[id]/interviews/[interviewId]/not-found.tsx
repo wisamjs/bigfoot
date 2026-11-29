@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: `${INTERVIEW_NOT_FOUND_TITLE} · Bigfoot`,
 };
 
-/** Shown for a deleted Interview, a malformed id and another job seeker's Interview alike. */
+/** Shown for a deleted interview, a malformed id and another job seeker's interview alike. */
 export default function NotFound() {
   return (
     <Suspense fallback={<InterviewNotFoundPage />}>

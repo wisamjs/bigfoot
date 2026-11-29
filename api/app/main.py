@@ -1,5 +1,5 @@
-"""Bigfoot API: create, read, update, and delete a job seeker's Applications and their Interviews,
-and the Access tokens that let their scripts do the same."""
+"""Bigfoot API: create, read, update, and delete a job seeker's applications and their interviews,
+and the access tokens that let their scripts do the same."""
 
 import os
 from contextlib import asynccontextmanager
@@ -17,29 +17,29 @@ from app.routes import access_tokens, account, applications, health, interviews,
 from app.settings import Settings, get_settings
 
 DESCRIPTION = """\
-Bigfoot's data API: a job seeker's Applications and their Interviews, in Supabase Postgres.
+Bigfoot's data API: a job seeker's applications and their interviews, in Supabase Postgres.
 
-Every route but `/health` and a Share link's status and Passcode check needs
+Every route but `/health` and a share link's status and passcode check needs
 `Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token
 names. There are two kinds of token that name a job seeker:
 
 - **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on
-  their Account page and gives a script, such as a cron job. It works on the Applications and
-  Interviews routes, expires after a year, and can be revoked
+  their Account page and gives a script, such as a cron job. It works on the applications and
+  interviews routes, expires after a year, and can be revoked
   ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).
 - **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job
   seeker. The browser itself never calls this API. Web tokens work on every route, and are the only
-  way to use the Account, Access tokens, and Share links routes
+  way to use the Account, access tokens, and share links routes
   ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).
 
-A third kind, the **Viewer token** (`ViewerToken`), names a Share link instead: a Viewer gets one by
-typing the link's Passcode, and it reads only that link's Journey
+A third kind, the **viewer token** (`ViewerToken`), names a share link instead: a viewer gets one by
+typing the link's passcode, and it reads only that link's journey
 ([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).
 
-Terms such as Application, Interview, Waiting, Sample Application, and Access token are defined in
+Terms such as application, interview, Waiting, sample application, and access token are defined in
 [GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).
 
-To try a request, click **Authorize** and paste an Access token from the Account page, or a web
+To try a request, click **Authorize** and paste an access token from the Account page, or a web
 token from `node scripts/dev-api-token.mjs`.
 
 """
@@ -55,16 +55,16 @@ TAGS = [
     },
     {
         "name": "Share links",
-        "description": "Private links that let a Viewer follow the job seeker's search, each with its own Passcode."
+        "description": "Private links that let a viewer follow the job seeker's search, each with its own passcode."
         " Web tokens only.",
     },
     {
         "name": "Journey",
-        "description": "A Viewer's side of a Share link: its status and Passcode check need no token; the Journey"
-        " needs the Viewer token the Passcode check returns.",
+        "description": "A viewer's side of a share link: its status and passcode check need no token; the journey"
+        " needs the viewer token the passcode check returns.",
     },
-    {"name": "Applications", "description": "Roles the job seeker has applied to, each with its Interviews."},
-    {"name": "Interviews", "description": "Conversations in a company's hiring process, one Application each."},
+    {"name": "Applications", "description": "Roles the job seeker has applied to, each with its interviews."},
+    {"name": "Interviews", "description": "Conversations in a company's hiring process, one application each."},
     {"name": "Health", "description": "Whether the API is up. Needs no token."},
 ]
 

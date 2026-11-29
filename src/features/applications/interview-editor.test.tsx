@@ -53,13 +53,13 @@ function openPage(app = birch, current = technical) {
   return { user };
 }
 
-const editNotes = () => screen.getByRole("button", { name: "Edit Interview notes" });
+const editNotes = () => screen.getByRole("button", { name: "Edit interview notes" });
 const notesField = () => screen.getByRole("textbox", { name: "How it went" });
 const askedField = () => screen.getByRole("textbox", { name: "What they asked" });
 const takeawayField = () => screen.getByRole("textbox", { name: "Takeaway for next time" });
 
-describe("the Interview page", () => {
-  it("reads the Interview notes as text, and no kind or date field (they're in the heading's Edit details)", () => {
+describe("the interview page", () => {
+  it("reads the interview notes as text, and no kind or date field (they're in the heading's Edit details)", () => {
     openPage();
     expect(screen.queryByLabelText("Kind")).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Date and time" })).not.toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("the Interview page", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
-  it("writes the Interview notes in a field opened by Edit, and saves them", async () => {
+  it("writes the interview notes in a field opened by Edit, and saves them", async () => {
     const { user } = openPage();
     await user.click(editNotes());
     expect(await richValue(notesField())).toBe("Asked about caching");
@@ -80,7 +80,7 @@ describe("the Interview page", () => {
     expect(await screen.findByText("Saved")).toBeInTheDocument();
   });
 
-  it("works the same for an Interview of a Done Application", async () => {
+  it("works the same for an interview of a Done application", async () => {
     const done = { ...birch, status: "done" as const, outcome: "rejected" as const };
     const { user } = openPage(done);
     await user.click(editNotes());
@@ -89,33 +89,33 @@ describe("the Interview page", () => {
     expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", { how_it_went: "Asked about caching!" });
   });
 
-  it("asks before deleting, warning about the Interview notes, then deletes and leaves", async () => {
+  it("asks before deleting, warning about the interview notes, then deletes and leaves", async () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete Interview?" });
-    expect(dialog).toHaveTextContent("will be deleted, with its Interview notes");
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    expect(dialog).toHaveTextContent("will be deleted, with its interview notes");
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     expect(actions.deleteInterviewAndLeaveAction).toHaveBeenCalledWith("birch", "i1");
   });
 
-  it("keeps the Interview when the dialog is cancelled", async () => {
+  it("keeps the interview when the dialog is cancelled", async () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   });
 
-  it("names the Interview and its notes in the delete warning, with Cancel focused", async () => {
+  it("names the interview and its notes in the delete warning, with Cancel focused", async () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete Interview?" });
-    expect(dialog).toHaveTextContent(/Technical on Nov \d+ will be deleted, with its Interview notes\. This can’t be undone\./);
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    expect(dialog).toHaveTextContent(/Technical on Nov \d+ will be deleted, with its interview notes\. This can’t be undone\./);
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
   });
 
@@ -124,7 +124,7 @@ describe("the Interview page", () => {
     // Completed with no notes: the fields are open already.
     const { user } = openPage(application("birch", { company: "Birch", interviews: [bare] }), bare);
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     expect(screen.getByRole("dialog")).toHaveTextContent(/Technical on \w+ \d+ will be deleted\. This can’t be undone\./);
   });
 
@@ -132,13 +132,13 @@ describe("the Interview page", () => {
     vi.mocked(actions.deleteInterviewAndLeaveAction).mockResolvedValue({ ok: false, error: "Interview not found" });
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete Interview?" });
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Interview not found");
   });
 
-  it("asks before leaving with Interview notes still inside their typing pause", async () => {
+  it("asks before leaving with interview notes still inside their typing pause", async () => {
     const { user } = openPage();
     // Typing and then leaving at once: the link click blurs the notes, whose save hangs.
     vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
@@ -151,7 +151,7 @@ describe("the Interview page", () => {
 });
 
 describe("Interview notes", () => {
-  // Upcoming, so it starts with Add Interview notes rather than open fields.
+  // Upcoming, so it starts with Add interview notes rather than open fields.
   const blank = interview("i1", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", completed: false });
   const oak = application("oak", { company: "Oak", interviews: [blank] });
 
@@ -169,10 +169,10 @@ describe("Interview notes", () => {
     });
   }
 
-  /** The page with its notes open for writing: Add Interview notes when empty, Edit otherwise. */
+  /** The page with its notes open for writing: Add interview notes when empty, Edit otherwise. */
   async function openNotes(current = blank) {
     const { user } = openPage({ ...oak, interviews: [current] }, current);
-    await user.click(screen.getByRole("button", { name: hasInterviewNotes(current) ? "Edit Interview notes" : "Add Interview notes" }));
+    await user.click(screen.getByRole("button", { name: hasInterviewNotes(current) ? "Edit interview notes" : "Add interview notes" }));
     return { user, notes: notesField() };
   }
 
@@ -267,15 +267,15 @@ describe("Interview notes", () => {
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
-  it("says there are none, with Add Interview notes, which opens the field", async () => {
+  it("says there are none, with Add interview notes, which opens the field", async () => {
     const { user } = openPage({ ...oak, interviews: [blank] }, blank);
     expect(screen.getByText("Nothing yet, that’s expected")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit Interview notes" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Add Interview notes" }));
+    expect(screen.queryByRole("button", { name: "Edit interview notes" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Add interview notes" }));
     expect(askedField()).toHaveFocus();
   });
 
-  it("reads How it went formatted from its Markdown", () => {
+  it("reads how it went formatted from its Markdown", () => {
     const formatted = interview("i1", {
       application_id: "oak",
       how_it_went: "# Round one\n\n**Strong** on *caching*, <u>weak</u> on queues.\n\n1. Send a thank-you\n2. Ask about on-call",
@@ -345,7 +345,7 @@ describe("Interview notes", () => {
     expect(takeawayField().tagName).toBe("INPUT");
   });
 
-  it("reads the takeaway in its own card above the notes, and What they asked as a list under They asked", () => {
+  it("reads the takeaway in its own card above the notes, and what they asked as a list under They asked", () => {
     const full = interview("i1", {
       application_id: "oak",
       what_they_asked: "Why us?\n\n Why now? ",
@@ -363,7 +363,7 @@ describe("Interview notes", () => {
     expect(screen.getByText("Went well.")).toBeInTheDocument();
   });
 
-  it("opens a completed Interview with no notes straight into the three empty fields, under How did it go?", async () => {
+  it("opens a completed interview with no notes straight into the three empty fields, under How did it go?", async () => {
     const fresh = interview("i1", { application_id: "oak" });
     openPage({ ...oak, interviews: [fresh] }, fresh);
     expect(screen.getByRole("heading", { level: 2, name: "How did it go?" })).toBeInTheDocument();
@@ -373,7 +373,7 @@ describe("Interview notes", () => {
     expect(takeawayField()).toHaveValue("");
     // Arriving at the page doesn't move focus into a field.
     expect(askedField()).not.toHaveFocus();
-    expect(screen.queryByRole("button", { name: "Add Interview notes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add interview notes" })).not.toBeInTheDocument();
   });
 
   it("asks before leaving with an unsaved takeaway, and Keep editing goes back to it", async () => {
@@ -400,15 +400,15 @@ describe("Prep notes", () => {
 
   const prepField = () => screen.getByRole("textbox", { name: "Prep notes" });
 
-  describe("before the Interview", () => {
+  describe("before the interview", () => {
     it("shows the Before card first, then the After card waiting for how it went", () => {
       page({ completed: false, at: inDays(2), prep_notes: "Review caching" });
       const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
       expect(headings).toEqual(["Prep notes", "Interview notes"]);
       expect(screen.getByText("Review caching")).toBeInTheDocument();
       expect(screen.getByText("Nothing yet, that’s expected")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Add Interview notes" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /Show Prep notes/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Add interview notes" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Show prep notes/ })).not.toBeInTheDocument();
     });
 
     it('says "Get ready for" the weekday within the next 7 days, and the date after that', async () => {
@@ -423,15 +423,15 @@ describe("Prep notes", () => {
       expect(await screen.findByText(`Get ready for ${dateOf(later)}`)).toBeInTheDocument();
     });
 
-    it("offers Add Prep notes while there are none, which opens the field", async () => {
+    it("offers Add prep notes while there are none, which opens the field", async () => {
       const { user } = page({ completed: false, at: inDays(2) });
-      await user.click(screen.getByRole("button", { name: "Add Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Add prep notes" }));
       expect(prepField()).toHaveFocus();
     });
 
-    it("saves Prep notes by themselves, on their own field, leaving Interview notes alone", async () => {
+    it("saves prep notes by themselves, on their own field, leaving interview notes alone", async () => {
       const { user } = page({ completed: false, at: inDays(2) });
-      await user.click(screen.getByRole("button", { name: "Add Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Add prep notes" }));
       await typeRich(prepField(), "  Review caching ");
       await user.tab();
       expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("elm", "i1", { prep_notes: "Review caching" });
@@ -440,32 +440,32 @@ describe("Prep notes", () => {
 
     it("edits with Edit and Done, gives focus back to Edit, and shows what was typed", async () => {
       const { user } = page({ completed: false, at: inDays(2), prep_notes: "Review caching" });
-      await user.click(screen.getByRole("button", { name: "Edit Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Edit prep notes" }));
       await typeRich(prepField(), " and queues");
       await user.click(screen.getByRole("button", { name: "Done" }));
       expect(actions.updateInterviewAction).toHaveBeenCalledWith("elm", "i1", { prep_notes: "Review caching and queues" });
       expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-      await waitFor(() => expect(screen.getByRole("button", { name: "Edit Prep notes" })).toHaveFocus());
+      await waitFor(() => expect(screen.getByRole("button", { name: "Edit prep notes" })).toHaveFocus());
     });
 
-    it("asks before leaving with Prep notes not yet saved", async () => {
+    it("asks before leaving with prep notes not yet saved", async () => {
       const { user } = page({ completed: false, at: inDays(2) });
       vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
-      await user.click(screen.getByRole("button", { name: "Add Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Add prep notes" }));
       await typeRich(prepField(), "Review caching");
       await user.click(screen.getByRole("link", { name: "Home" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("You have unsaved changes.");
     });
 
-    it("shows Interview notes normally once written, in the After card", () => {
+    it("shows interview notes normally once written, in the After card", () => {
       page({ completed: false, at: inDays(2), how_it_went: "Moved up." });
       expect(screen.getByText("Moved up.")).toBeInTheDocument();
       expect(screen.queryByText("Nothing yet, that’s expected")).not.toBeInTheDocument();
     });
   });
 
-  describe("after the Interview", () => {
-    it("shows Interview notes first, then Prep notes folded to their first lines", async () => {
+  describe("after the interview", () => {
+    it("shows interview notes first, then prep notes folded to their first lines", async () => {
       const { user } = page({ how_it_went: "Went well.", prep_notes: "One\nTwo\nThree\nFour" });
       const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
       expect(headings).toEqual(["Interview notes", "Prep notes"]);
@@ -473,45 +473,45 @@ describe("Prep notes", () => {
       expect(prep).toHaveTextContent("One");
       expect(prep).toHaveTextContent("Two");
       expect(prep).not.toHaveTextContent("Three");
-      expect(within(prep).queryByRole("button", { name: "Edit Prep notes" })).not.toBeInTheDocument();
+      expect(within(prep).queryByRole("button", { name: "Edit prep notes" })).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Show Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Show prep notes" }));
       expect(prep).toHaveTextContent("Four");
-      expect(screen.getByRole("button", { name: "Hide Prep notes" })).toHaveAttribute("aria-expanded", "true");
-      expect(within(prep).getByRole("button", { name: "Edit Prep notes" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Hide prep notes" })).toHaveAttribute("aria-expanded", "true");
+      expect(within(prep).getByRole("button", { name: "Edit prep notes" })).toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Hide Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Hide prep notes" }));
       expect(prep).not.toHaveTextContent("Four");
     });
 
-    it("leaves the Prep notes card out when there are none", () => {
+    it("leaves the prep notes card out when there are none", () => {
       page({ how_it_went: "Went well." });
       expect(screen.queryByRole("region", { name: "Prep notes" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Prep notes/ })).not.toBeInTheDocument();
     });
 
-    it("edits folded Prep notes once opened", async () => {
+    it("edits folded prep notes once opened", async () => {
       const { user } = page({ prep_notes: "Review caching" });
-      await user.click(screen.getByRole("button", { name: "Show Prep notes" }));
-      await user.click(screen.getByRole("button", { name: "Edit Prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Show prep notes" }));
+      await user.click(screen.getByRole("button", { name: "Edit prep notes" }));
       await typeRich(prepField(), "!");
       await user.tab();
       expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("elm", "i1", { prep_notes: "Review caching!" });
     });
   });
 
-  it("is named in the delete warning, with the Interview notes when both are there", async () => {
+  it("is named in the delete warning, with the interview notes when both are there", async () => {
     const { user } = page({ how_it_went: "Went well.", prep_notes: "Review caching" });
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its Interview notes and Prep notes. This can’t be undone.");
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its interview notes and prep notes. This can’t be undone.");
   });
 
   it("is named alone in the delete warning when it is all there is", async () => {
     const { user } = page({ prep_notes: "Review caching" });
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its Prep notes. This can’t be undone.");
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its prep notes. This can’t be undone.");
   });
 });
 
@@ -552,21 +552,21 @@ describe("takeaways that apply (BIG-181)", () => {
     );
   }
 
-  it("shows an upcoming Interview's takeaways and They asked last time in its Prep notes card", () => {
+  it("shows an upcoming interview's takeaways and They asked last time in its prep notes card", () => {
     openWith({ app: lumen, interview: deepDive, lookBack: prepLookBack(apps, lumen, deepDive) });
     const prep = screen.getByRole("region", { name: "Prep notes" });
-    const [takeaway] = within(within(prep).getByRole("list", { name: "Takeaways for this Interview" })).getAllByRole("listitem");
+    const [takeaway] = within(within(prep).getByRole("list", { name: "Takeaways for this interview" })).getAllByRole("listitem");
     expect(takeaway).toHaveTextContent(/^Takeaway from Hiring Manager · .+Lead with the decision\.$/);
     expect(within(within(prep).getByRole("list", { name: "They asked last time" })).getAllByRole("listitem")).toHaveLength(2);
   });
 
-  it("says where a completed Interview's takeaway shows, linking there", () => {
+  it("says where a completed interview's takeaway shows, linking there", () => {
     openWith({ app: lumen, interview: manager, showsOn: takeawayShowsOn(apps, lumen, manager) });
     const card = screen.getByRole("region", { name: "Takeaway for next time" });
     const links = within(card).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
       "Shows on Round 2 · Technical Deep-Dive, in 2 days",
-      "Shows on your next Hiring Manager: Tilth Agritech, tomorrow",
+      "Shows on your next Hiring manager: Tilth Agritech, tomorrow",
     ]);
     expect(links[0]).toHaveAttribute("href", "/applications/lumen/interviews/deep-dive");
     expect(links[1]).toHaveAttribute("href", "/applications/tilth/interviews/tilth-manager");

@@ -5,28 +5,28 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { shortMonth } from "@/lib/format";
 
 const TONES = {
-  /** The next Interview: filled with the brand colour; Unscheduled, brand-soft with a dashed border. */
+  /** The next interview: filled with the brand colour; Unscheduled, brand-soft with a dashed border. */
   brand: "border-transparent bg-brand text-on-brand",
-  /** An Interview still ahead. */
+  /** An interview still ahead. */
   outline: "border-line-medium text-heading",
-  /** A completed Interview. */
+  /** A completed interview. */
   muted: "border-transparent bg-surface text-heading",
 };
 
-/** An Unscheduled Interview's tile (BIG-221): "TBD" inside a dashed brand border, filled brand-soft as the next one. */
+/** An Unscheduled interview's tile (BIG-221): "TBD" inside a dashed brand border, filled brand-soft as the next one. */
 const TBD_TONES: Record<keyof typeof TONES, string> = {
   brand: "border-2 border-dashed border-line-brand bg-brand-soft text-fg-brand",
   outline: "border-2 border-dashed border-line-brand text-fg-brand",
   muted: "border-2 border-dashed border-line-brand text-fg-brand",
 };
 
-/** An Abandoned Interview's tile (BIG-222): a dash inside a dashed grey border, as its mark on the strip. */
+/** An Abandoned interview's tile (BIG-222): a dash inside a dashed grey border, as its mark on the strip. */
 const ABANDONED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
 
 /**
- * An Interview's month and day as a small calendar tile ("NOV / 25"), in the viewer's time zone
+ * An interview's month and day as a small calendar tile ("NOV / 25"), in the viewer's time zone
  * (skeleton shapes in their place until hydration, BIG-239),
- * "TBD" for an Unscheduled Interview (`at` null), or a dash for an Abandoned one (`abandoned`).
+ * "TBD" for an Unscheduled interview (`at` null), or a dash for an Abandoned one (`abandoned`).
  * Decorative: the date, "Date TBD" or "Didn't happen" is always written out beside it, so screen
  * readers skip the tile.
  */

@@ -36,7 +36,7 @@ describe("proxy", () => {
     ]);
   });
 
-  it("leaves a Share link's pages to anyone, signed in or not (BIG-197)", () => {
+  it("leaves a share link's pages to anyone, signed in or not (BIG-197)", () => {
     for (const pattern of config.matcher) expect(pattern).not.toMatch(/^\/(journey|s)(\/|$)/);
   });
 

@@ -1,7 +1,7 @@
 import { Footprints } from "lucide-react";
 import { HeaderBigfoot } from "@/features/shell/illustrations";
 
-/** What sits before the name: a bare footprint, the footprint on a rounded tile (the Journey header, BIG-173), or Bigfoot (the signed-in header). */
+/** What sits before the name: a bare footprint, the footprint on a rounded tile (the journey header, BIG-173), or Bigfoot (the signed-in header). */
 type Mark = "footprint" | "tile" | "bigfoot";
 
 /**

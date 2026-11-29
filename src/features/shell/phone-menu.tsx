@@ -22,7 +22,7 @@ const ROW =
  * The header's menu on a phone (BIG-262): the three lines open a panel over the whole screen. Its
  * top bar matches the header's, Bigfoot, the dark mode toggle, and an X where the three lines were,
  * so the menu seems to take over from the header. Under it, who is signed in, then Home,
- * Applications, and Account as large rows, `current` marked, and Sign out.
+ * applications, and Account as large rows, `current` marked, and Sign out.
  *
  * A Dialog: focus stays inside, the page behind is inert, and Escape or the X closes it, with focus
  * back on the three lines. Following a link closes it too. It closes by itself if the window widens

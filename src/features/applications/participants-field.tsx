@@ -15,7 +15,7 @@ import {
   type ParticipantInput,
 } from "@/lib/applications";
 
-/** One person as the field holds them while typing: `key` tells rows apart, `id` marks someone already on the Application. */
+/** One person as the field holds them while typing: `key` tells rows apart, `id` marks someone already on the application. */
 export type ParticipantDraft = { key: string; id?: string; role: string; name: string };
 
 /** The field's problem: its message, and the row it's about when it's one person's (from participantsError). */
@@ -32,7 +32,7 @@ export function blankDraft(): ParticipantDraft {
   return { key: newKey(), role: "", name: "" };
 }
 
-/** Saved Participants as rows to edit. */
+/** Saved participants as rows to edit. */
 export function draftsOf(participants: Participant[]): ParticipantDraft[] {
   return participants.map((p) => ({ key: p.id, id: p.id, role: p.role, name: p.name ?? "" }));
 }
@@ -50,10 +50,10 @@ export function participantInputs(drafts: ParticipantDraft[]): { inputs: Partici
 }
 
 /**
- * Participants (GLOSSARY.md): who the job seeker meets in an Interview, each a role (required) and a
- * name (optional), in rows. "Add someone you’ve met" offers the Application's other Participants
+ * Participants (GLOSSARY.md): who the job seeker meets in an interview, each a role (required) and a
+ * name (optional), in rows. "Add someone you’ve met" offers the application's other participants
  * ("Dana Lee · Recruiter"), and Add someone new adds a blank row. Changing someone already on the
- * Application changes them on every Interview they're in, which the field says under the rows. The
+ * application changes them on every interview they're in, which the field says under the rows. The
  * label shows a RequiredMark; the form checks there's at least one (participantsError).
  */
 export function ParticipantsField({
@@ -68,7 +68,7 @@ export function ParticipantsField({
   id: string;
   value: ParticipantDraft[];
   onChange: (next: ParticipantDraft[]) => void;
-  /** Everyone on the Application, to offer those not yet in this Interview. */
+  /** Everyone on the application, to offer those not yet in this interview. */
   known: Participant[];
   problem?: ParticipantsProblem;
   disabled?: boolean;
@@ -162,7 +162,7 @@ export function ParticipantsField({
         </ul>
       )}
       {value.some((d) => d.id) && (
-        <p className="m-0 mt-2 text-xs text-body">Changing someone you’ve met before changes them on every Interview they’re in.</p>
+        <p className="m-0 mt-2 text-xs text-body">Changing someone you’ve met before changes them on every interview they’re in.</p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {offered.length > 0 && (

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * One of Home's two cards, Applications and Interviews (BIG-173): a section named by its
+ * One of Home's two cards, applications and interviews (BIG-173): a section named by its
  * h2, with the card's controls on the right of the heading and its content below, edge to edge,
- * framed in the brand-tinted --line-brand-subtle border the Next up card shares (BIG-195).
+ * framed in the brand-tinted --line-brand-subtle border the next up card shares (BIG-195).
  */
 export function HomeCard({
   id,

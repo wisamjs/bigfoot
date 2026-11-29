@@ -1,5 +1,5 @@
 """Who is calling, decided without a database or HTTP: the token checks in app/auth.py, given a stand-in
-request and, for an Access token, a stand-in pool that answers the lookup. test_access_tokens.py checks
+request and, for an access token, a stand-in pool that answers the lookup. test_access_tokens.py checks
 the lookup against Postgres: expiry, revocation and when last_used_at moves."""
 
 import hashlib
@@ -36,7 +36,7 @@ ACCESS_TOKEN = ACCESS_TOKEN_PREFIX + "a" * 43
 
 
 class Pool:
-    """Answers the Access token lookup with `row`, and remembers what it was asked."""
+    """Answers the access token lookup with `row`, and remembers what it was asked."""
 
     def __init__(self, row: dict[str, Any] | None):
         self.row = row
@@ -165,7 +165,7 @@ def test_a_malformed_access_token_is_refused_before_any_lookup(token):
 def test_an_access_token_cannot_use_the_account_routes():
     pool = Pool({"job_seeker_id": "alice"})
     detail = refused(lambda: signed_in_job_seeker_id(request(pool), bearer(ACCESS_TOKEN)), status=403)
-    assert detail.startswith("An Access token can't use Account routes.")
+    assert detail.startswith("An access token can't use Account routes.")
     assert pool.params == []
 
 

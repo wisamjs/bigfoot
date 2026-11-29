@@ -8,8 +8,8 @@ const meta = {
   decorators: [(Story) => <div className="max-w-sm">{Story()}</div>],
   args: {
     id: "interview-1",
-    dateLabel: "Date, Interview 1",
-    timeLabel: "Time, Interview 1",
+    dateLabel: "Date, interview 1",
+    timeLabel: "Time, interview 1",
     value: "2026-11-24T14:30",
     onChange: fn(),
   },
@@ -24,14 +24,14 @@ export const Default: Story = {};
 export const Empty: Story = {
   args: { value: "" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText("Time, Interview 1")).toBeDisabled();
+    await expect(canvas.getByLabelText("Time, interview 1")).toBeDisabled();
   },
 };
 
 export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByLabelText("Time, Interview 1"));
-    await expect(canvas.getByLabelText("Time, Interview 1")).toHaveFocus();
+    await userEvent.click(canvas.getByLabelText("Time, interview 1"));
+    await expect(canvas.getByLabelText("Time, interview 1")).toHaveFocus();
   },
 };
 
@@ -50,7 +50,7 @@ export const Error: Story = {
 /** Long labels are accessible names only; the fields keep their width. */
 export const LongText: Story = {
   args: {
-    dateLabel: "Date of the onsite loop with the platform team, Interview 4",
-    timeLabel: "Start time of the onsite loop with the platform team, Interview 4",
+    dateLabel: "Date of the onsite loop with the platform team, interview 4",
+    timeLabel: "Start time of the onsite loop with the platform team, interview 4",
   },
 };

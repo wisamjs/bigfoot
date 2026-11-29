@@ -7,14 +7,14 @@ export const PLACEHOLDERS = {
   title: "Frontend Engineer",
   salary: "$150k–$180k",
   posting_url: "https://…",
-  // What the company said when the Application ended (BIG-182).
+  // What the company said when the application ended (BIG-182).
   outcome_note: "They went with an internal candidate.",
   // Interview notes: the words of the BIG-179 designs.
   what_they_asked: "One question per line",
   how_it_went: "What landed, what didn't",
   takeaway: "One thing to do differently",
   prep_notes: "Review the caching chapter. Ask about the on-call rotation.",
-  // A Participant's role (BIG-191). Their name has none: on someone known only by role, an example
+  // A participant's role (BIG-191). Their name has none: on someone known only by role, an example
   // name would read as theirs.
   participant_role: "Sr Director, Product",
 } as const;

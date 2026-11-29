@@ -33,7 +33,7 @@ const meta = {
           Edit details
         </DropdownMenuItem>
         <DropdownMenuItem disabled>Archive (coming soon)</DropdownMenuItem>
-        <DropdownMenuItem>Move the Application to another stage of the search</DropdownMenuItem>
+        <DropdownMenuItem>Move the application to another stage of the search</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup value="in_progress">
           <DropdownMenuRadioItem value="in_progress">In progress</DropdownMenuRadioItem>

@@ -1,6 +1,6 @@
-"""A Viewer's side of a Share link (GLOSSARY.md, Journey; docs/adr/0008): the Passcode check and its
-lockout, the Journey and what it leaves out, and how stopping, expiry and a new Passcode cut a Viewer
-off. test_auth.py checks the Viewer token itself."""
+"""A viewer's side of a share link (GLOSSARY.md, journey; docs/adr/0008): the passcode check and its
+lockout, the journey and what it leaves out, and how stopping, expiry and a new passcode cut a viewer
+off. test_auth.py checks the viewer token itself."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -66,7 +66,7 @@ def mark_done(client, headers, app, outcome, interviews=None):
     assert res.status_code == 200, res.text
 
 
-# The Passcode page's status
+# The passcode page's status
 
 
 def test_the_status_names_the_job_seeker_and_says_nothing_else(client, token):
@@ -95,7 +95,7 @@ def test_a_malformed_link_id_is_refused(client):
     assert client.post("/share-links/short/viewer-token", json={"passcode": PASSCODE}).status_code == 422
 
 
-# The Passcode check and its lockout
+# The passcode check and its lockout
 
 
 def test_the_right_passcode_returns_a_viewer_token_until_the_link_expires(client, token):
@@ -110,7 +110,7 @@ def test_a_wrong_passcode_is_refused_and_counted(settings, client, token):
     link = create(client, token())
     res = open_link(client, link["id"], "otter-lake-7")
     assert res.status_code == 401
-    assert res.json()["detail"] == "That Passcode didn't match"
+    assert res.json()["detail"] == "That passcode didn't match"
     assert query(settings, "select count(*) from share_link_wrong_tries") == [(1,)]
 
 
@@ -152,7 +152,7 @@ def test_an_expired_link_says_so_and_takes_no_passcode(settings, client, token):
     assert query(settings, "select count(*) from share_link_wrong_tries") == [(0,)]
 
 
-# The Journey
+# The journey
 
 
 def test_the_journey_has_only_in_progress_applications_and_offers_with_exactly_these_keys(client, token):
@@ -193,7 +193,7 @@ def test_other_done_applications_give_only_when_their_completed_interviews_happe
     me = token()
     rejected = application(client, me, "Rejected Co")
     interview(client, me, rejected, PAST, title="Secret Loop")
-    # Booked after the rejection arrived, its date kept when the Application was marked Done (BIG-222).
+    # Booked after the rejection arrived, its date kept when the application was marked Done (BIG-222).
     kept = interview(client, me, rejected, SOON, title="Cancelled Loop")
     mark_done(client, me, rejected, "rejected", [{"id": kept["id"], "at": kept["at"]}])
     offer = application(client, me, "Cobalt Genomics", status="done", outcome="offer")
@@ -249,11 +249,11 @@ def test_an_offers_abandoned_interviews_are_left_out(client, token):
 
 
 def test_a_viewer_sees_only_the_job_seeker_who_made_the_link(client, token):
-    application(client, token("bob"), "Bob's Application")
-    application(client, token(), "Alice's Application")
+    application(client, token("bob"), "Bob's application")
+    application(client, token(), "Alice's application")
     link = create(client, token())
     body = journey(client, link["id"], viewer_headers(client, link["id"])).json()
-    assert [a["company"] for a in body["applications"]] == ["Alice's Application"]
+    assert [a["company"] for a in body["applications"]] == ["Alice's application"]
 
 
 def test_the_journey_with_no_applications_is_empty(client, token):
@@ -365,9 +365,9 @@ def test_the_preview_works_with_no_share_links(client, token):
 
 
 def test_the_preview_shows_only_the_signed_in_job_seeker(client, token):
-    application(client, token("bob"), "Bob's Application")
-    application(client, token(), "Alice's Application")
-    assert [a["company"] for a in preview(client, token()).json()["applications"]] == ["Alice's Application"]
+    application(client, token("bob"), "Bob's application")
+    application(client, token(), "Alice's application")
+    assert [a["company"] for a in preview(client, token()).json()["applications"]] == ["Alice's application"]
 
 
 def test_the_preview_does_not_count_as_opening_a_link(settings, client, token):

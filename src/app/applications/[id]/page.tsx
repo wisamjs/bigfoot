@@ -24,7 +24,7 @@ async function Application({ params, searchParams }: Pick<PageProps<"/applicatio
   const user = await getCurrentUser();
   const [{ id }, query, applications] = await Promise.all([params, searchParams, getApplications(user.id)]);
   // The API has no single-Application read: find it among the job seeker's own. A deleted
-  // Application, a malformed id and another job seeker's all come up empty, and look the same.
+  // application, a malformed id and another job seeker's all come up empty, and look the same.
   const app = applications.find((a) => a.id === id);
   if (!app) notFound();
   const next = nextInterview(app);
@@ -34,10 +34,10 @@ async function Application({ params, searchParams }: Pick<PageProps<"/applicatio
         user={user}
         app={app}
         justAdded={query[ADDED_PARAM] === "1"}
-        // Worked out here, from every Application, so only what shows reaches the browser.
+        // Worked out here, from every application, so only what shows reaches the browser.
         lookBack={next ? prepLookBack(applications, app, next) : undefined}
       />
-      {/* Every Interview page, latest first, so the first click into one shows it at once. */}
+      {/* Every interview page, latest first, so the first click into one shows it at once. */}
       <PrefetchRoutes hrefs={prefetchHrefs(app)} />
     </>
   );

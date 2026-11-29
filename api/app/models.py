@@ -114,7 +114,7 @@ def _allowed_html(value: str | None) -> str | None:
 
 
 def _not_blank(value: str) -> str:
-    """Rejects text that is only whitespace, without trimming it: a Passcode is kept exactly as sent."""
+    """Rejects text that is only whitespace, without trimming it: a passcode is kept exactly as sent."""
     if not value.strip():
         raise ValueError("must not be blank")
     return value
@@ -182,21 +182,21 @@ def _has_a_time(value: Any) -> Any:
     return value
 
 
-# A Scheduled Interview has a date and time together; an Unscheduled one has neither (docs/adr/0009).
+# A Scheduled interview has a date and time together; an Unscheduled one has neither (docs/adr/0009).
 InterviewAt = Annotated[datetime, BeforeValidator(_has_a_time)]
 
-UNSCHEDULED_ON_DONE = "Only an In Progress Application's Interview can be added Unscheduled (at: null)."
-FUTURE_ON_DONE = "A Done Application's Interview can only be given a date in the past."
+UNSCHEDULED_ON_DONE = "Only an In progress application's interview can be added Unscheduled (at: null)."
+FUTURE_ON_DONE = "A Done application's interview can only be given a date in the past."
 
 
 def check_unscheduled(status: str, at: datetime | None) -> None:
-    """A new Interview can be Unscheduled (no date) only on an In Progress Application (docs/adr/0009)."""
+    """A new interview can be Unscheduled (no date) only on an In progress application (docs/adr/0009)."""
     if at is None and status != "in_progress":
         raise ValueError(UNSCHEDULED_ON_DONE)
 
 
 def check_done_interview_at(status: str, at: datetime | None, now: datetime) -> None:
-    """A Done Application's Interview is given a date in the past, or none, which makes it Abandoned (docs/adr/0009)."""
+    """A Done application's interview is given a date in the past, or none, which makes it Abandoned (docs/adr/0009)."""
     if status == "done" and at is not None and at > now:
         raise ValueError(FUTURE_ON_DONE)
 
@@ -211,123 +211,123 @@ TITLE = Field(description="The role's job title.", examples=[EXAMPLE_TITLE])
 POSTING_URL = Field(default=None, description="The job posting, as an http(s) URL.", examples=[EXAMPLE_URL])
 LOCATION = Field(
     default=None,
-    description="How often the role is in the office (GLOSSARY.md, Location): in_office, remote, or hybrid.",
+    description="How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
     examples=["hybrid"],
 )
 OFFICE_DAYS = Field(
     default=None,
     description=(
         f"For a Hybrid role, how many days a week in the office ({OFFICE_DAYS_MIN}–{OFFICE_DAYS_MAX}). "
-        "Only when the Location is hybrid, and optional then."
+        "Only when the location is hybrid, and optional then."
     ),
     examples=[3],
 )
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
-STATUS = "Whether the Application is still going (GLOSSARY.md, Status)."
-OUTCOME = "How a Done Application ended. Required when the status is `done`, and only then."
+STATUS = "Whether the application is still going (GLOSSARY.md, status)."
+OUTCOME = "How a Done application ended. Required when the status is `done`, and only then."
 DONE_ON = (
-    "Done date (GLOSSARY.md): the day the Application was marked Done. Only for a Done Application, never before "
+    "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before "
     "`applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is "
-    "reopened. Null for an Application marked Done before Bigfoot recorded the date."
+    "reopened. Null for an application marked Done before Bigfoot recorded the date."
 )
 OUTCOME_NOTE = (
-    "Outcome note (GLOSSARY.md): what the company said when the Application ended, as plain text of at most "
-    f"{OUTCOME_NOTE_MAX_LENGTH:,} characters. Only for a Done Application; cleared when it is reopened. Null when "
+    "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most "
+    f"{OUTCOME_NOTE_MAX_LENGTH:,} characters. Only for a Done application; cleared when it is reopened. Null when "
     "there is none."
 )
 EXAMPLE_OUTCOME_NOTE = "They went with an internal candidate."
 CATEGORY = (
-    "What the Interview assesses (GLOSSARY.md, Interview category, docs/adr/0007): recruiter, hiring_manager, "
+    "What the interview assesses (GLOSSARY.md, interview category, docs/adr/0007): recruiter, hiring_manager, "
     "technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or "
     "decision_maker."
 )
 INTERVIEW_TITLE = (
-    "The Interview's name in the job seeker's own words (GLOSSARY.md, Interview title), at most "
+    "The interview's name in the job seeker's own words (GLOSSARY.md, interview title), at most "
     f"{INTERVIEW_TITLE_MAX_LENGTH} characters. Required; the ends are trimmed."
 )
 EXAMPLE_INTERVIEW_TITLE = "Retrospective System Design"
 AT = (
-    "When the Interview happens: a date and time, with a time zone. Null when the Interview is Unscheduled "
+    "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled "
     '(GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as "Date TBD". On a Done '
-    'Application, null means the Interview is Abandoned: it never took place, shown as "Didn\'t happen".'
+    'Application, null means the interview is Abandoned: it never took place, shown as "Didn\'t happen".'
 )
 AT_CREATE = (
-    f"{AT} Required: send null for an Unscheduled Interview; leaving the key out is refused. On a Done Application, "
+    f"{AT} Required: send null for an Unscheduled interview; leaving the key out is refused. On a Done application, "
     "null and a date in the future are refused (422)."
 )
 AT_PATCH = (
-    f"{AT} Send null to make it Unscheduled, or Abandoned on a Done Application, where a date in the future is "
+    f"{AT} Send null to make it Unscheduled, or Abandoned on a Done application, where a date in the future is "
     "refused (422)."
 )
 INTERVIEW_ANSWER_AT = (
-    "When the Interview took place, a date and time in the past with a time zone; or null when it didn't happen, "
-    "which leaves it Abandoned. An Interview still dated after now can keep that date by sending it unchanged."
+    "When the interview took place, a date and time in the past with a time zone; or null when it didn't happen, "
+    "which leaves it Abandoned. An interview still dated after now can keep that date by sending it unchanged."
 )
 INTERVIEW_ANSWERS = (
-    "Only when marking an In Progress Application Done (GLOSSARY.md, Abandoned): whether each Unscheduled "
-    "Interview, or each one still dated after now, happened. Applied in the same transaction as the Status. Each "
-    "`id` is one of this Application's Interviews, listed once. An Unscheduled Interview left out stays undated "
+    "Only when marking an In progress application Done (GLOSSARY.md, Abandoned): whether each Unscheduled "
+    "interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each "
+    "`id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated "
     "and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too."
 )
 WAITING = (
-    "Derived (GLOSSARY.md, Waiting): In Progress with no upcoming Interview, Scheduled or Unscheduled, including a "
+    "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a "
     "new one."
 )
 COMPLETED = (
-    "Derived, never stored: the date is in the past. An Interview with no date, Unscheduled or Abandoned, is never "
+    "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never "
     "completed."
 )
 # Interview notes (GLOSSARY.md) are these three fields together.
 WHAT_THEY_ASKED = (
-    "What they asked (GLOSSARY.md, Interview notes): the questions the Interview asked, one per line, as plain "
+    "What they asked (GLOSSARY.md, interview notes): the questions the interview asked, one per line, as plain "
     f"text of at most {WHAT_THEY_ASKED_MAX_LENGTH:,} characters. Null when there are none."
 )
-# How it went and Prep notes are Markdown (BIG-214); the limit counts the Markdown as stored.
+# How it went and prep notes are Markdown (BIG-214); the limit counts the Markdown as stored.
 NOTES_MARKDOWN = (
     "Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a "
     "line break. Any HTML but `<u>` and `</u>` is removed when it is saved."
 )
 HOW_IT_WENT = (
-    "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as "
+    "How it went (GLOSSARY.md, interview notes): what the job seeker wrote about this interview, as "
     f"{NOTES_MARKDOWN} At most {HOW_IT_WENT_MAX_LENGTH:,} characters of Markdown. Null when there is none."
 )
 TAKEAWAY = (
-    "Takeaway for next time (GLOSSARY.md, Interview notes): one thing to do differently, as plain text of at "
+    "Takeaway for next time (GLOSSARY.md, interview notes): one thing to do differently, as plain text of at "
     f"most {TAKEAWAY_MAX_LENGTH:,} characters. Null when there is none."
 )
 EXAMPLE_WHAT_THEY_ASKED = "How would you cache a feed?\nTell me about a disagreement with a designer."
 EXAMPLE_HOW_IT_WENT = "**Friendly.** The caching question ran long.\n\n- Send a thank-you"
 EXAMPLE_TAKEAWAY = "Draw the diagram first."
 PREP_NOTES = (
-    "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its "
-    f"Interview notes, as {NOTES_MARKDOWN} At most {INTERVIEW_PREP_NOTES_MAX_LENGTH:,} characters of Markdown. "
+    "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this interview, separate from its "
+    f"interview notes, as {NOTES_MARKDOWN} At most {INTERVIEW_PREP_NOTES_MAX_LENGTH:,} characters of Markdown. "
     "Null when there are none."
 )
 EXAMPLE_PREP_NOTES = "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
 INTERVIEW_ORDER_DESCRIPTION = (
-    "Ordered by date, then Unscheduled Interviews last in the order they were added (docs/adr/0009)."
+    "Ordered by date, then Unscheduled interviews last in the order they were added (docs/adr/0009)."
 )
 PARTICIPANT_ROLE = (
-    f"What the Participant does at the company, in the job seeker's words, at most {PARTICIPANT_ROLE_MAX_LENGTH} "
+    f"What the participant does at the company, in the job seeker's words, at most {PARTICIPANT_ROLE_MAX_LENGTH} "
     "characters. Required; the ends are trimmed."
 )
 PARTICIPANT_NAME = (
-    f"The Participant's name, at most {PARTICIPANT_NAME_MAX_LENGTH} characters. Optional: null when the job seeker "
+    f"The participant's name, at most {PARTICIPANT_NAME_MAX_LENGTH} characters. Optional: null when the job seeker "
     "knows only the role."
 )
 PARTICIPANTS = (
-    "Participants (GLOSSARY.md): the people from the company the job seeker meets in this Interview, in the order "
-    f"the job seeker listed them, 1 to {PARTICIPANTS_PER_INTERVIEW_MAX}. Each is a Participant already on this "
-    "Application, by `id`, or someone new, without one. Sending an existing Participant's `role` and `name` changes "
-    "them on every Interview they are in. A Participant left in no Interview is deleted."
+    "Participants (GLOSSARY.md): the people from the company the job seeker meets in this interview, in the order "
+    f"the job seeker listed them, 1 to {PARTICIPANTS_PER_INTERVIEW_MAX}. Each is a participant already on this "
+    "application, by `id`, or someone new, without one. Sending an existing participant's `role` and `name` changes "
+    "them on every interview they are in. A participant left in no interview is deleted."
 )
 
 
-ApplicationId = Annotated[UUID, Path(description="The Application's id.")]
-InterviewId = Annotated[UUID, Path(description="The Interview's id.")]
-AccessTokenId = Annotated[UUID, Path(description="The Access token's id.")]
+ApplicationId = Annotated[UUID, Path(description="The application's id.")]
+InterviewId = Annotated[UUID, Path(description="The interview's id.")]
+AccessTokenId = Annotated[UUID, Path(description="The access token's id.")]
 ShareLinkId = Annotated[
-    str, Path(description="The Share link's id: 10 URL-safe characters.", pattern=r"^[A-Za-z0-9_-]{10}$")
+    str, Path(description="The share link's id: 10 URL-safe characters.", pattern=r"^[A-Za-z0-9_-]{10}$")
 ]
 
 
@@ -336,7 +336,7 @@ class ErrorMessage(BaseModel):
 
 
 class ApplicationCreate(BaseModel):
-    """A new Application. Blank optional text is stored as null."""
+    """A new application. Blank optional text is stored as null."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -365,17 +365,17 @@ class ApplicationCreate(BaseModel):
 
 
 class InterviewAnswer(BaseModel):
-    """Whether one Interview happened, sent with marking its Application Done (GLOSSARY.md, Abandoned)."""
+    """Whether one interview happened, sent with marking its application Done (GLOSSARY.md, Abandoned)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID = Field(description="One of this Application's Interviews.")
+    id: UUID = Field(description="One of this application's interviews.")
     at: InterviewAt | None = Field(description=INTERVIEW_ANSWER_AT, examples=["2026-11-20T17:00:00Z"])
 
 
 def _distinct_answers(value: list[InterviewAnswer]) -> list[InterviewAnswer]:
     if len({answer.id for answer in value}) != len(value):
-        raise ValueError("lists the same Interview twice")
+        raise ValueError("lists the same interview twice")
     return value
 
 
@@ -387,10 +387,10 @@ InterviewAnswers = Annotated[
 class ApplicationPatch(BaseModel):
     """Only the fields sent are changed; send null to clear an optional field.
 
-    Setting the status to in_progress without an outcome clears the outcome, Done date, and Outcome note
-    (reopening); setting it to done from in_progress without a done_on sets the Done date to today. Setting the
-    location to anything but hybrid without office_days clears the office days. Marking an In Progress
-    Application Done can say, in `interviews`, whether each Unscheduled Interview, or each one still dated after
+    Setting the status to in_progress without an outcome clears the outcome, done date, and outcome note
+    (reopening); setting it to done from in_progress without a done_on sets the done date to today. Setting the
+    location to anything but hybrid without office_days clears the office days. Marking an In progress
+    application Done can say, in `interviews`, whether each Unscheduled interview, or each one still dated after
     now, happened.
     """
 
@@ -433,12 +433,12 @@ def check_outcome(status: str, outcome: str | None) -> None:
 
 
 def latest_done_on() -> date:
-    """The latest Done date allowed: tomorrow in UTC, which is already today in the time zones ahead of it."""
+    """The latest done date allowed: tomorrow in UTC, which is already today in the time zones ahead of it."""
     return datetime.now(UTC).date() + timedelta(days=1)
 
 
 def check_done(status: str, done_on: date | None, outcome_note: str | None, applied_on: date | None) -> None:
-    """The Done date and Outcome note are only for a Done Application; the date is between applying and today."""
+    """The done date and outcome note are only for a Done application; the date is between applying and today."""
     if status != "done":
         if done_on is not None:
             raise ValueError("done_on is only for a done application")
@@ -459,8 +459,8 @@ def check_office_days(location: str | None, office_days: int | None) -> None:
 
 
 class Participant(BaseModel):
-    """Someone from the company whom the job seeker meets (GLOSSARY.md). Belongs to one Application and can be
-    in several of its Interviews."""
+    """Someone from the company whom the job seeker meets (GLOSSARY.md). Belongs to one application and can be
+    in several of its interviews."""
 
     id: UUID
     role: str = Field(description=PARTICIPANT_ROLE, examples=["Sr Director, Product"])
@@ -468,15 +468,15 @@ class Participant(BaseModel):
 
 
 class ParticipantInput(BaseModel):
-    """A Participant as an Interview sends them: one already on the Application, by `id`, or someone new."""
+    """A participant as an interview sends them: one already on the application, by `id`, or someone new."""
 
     model_config = ConfigDict(extra="forbid")
 
     id: UUID | None = Field(
         default=None,
         description=(
-            "A Participant already on this Application. Omit for someone new. Their role and name become those "
-            "sent, on every Interview they are in."
+            "A participant already on this application. Omit for someone new. Their role and name become those "
+            "sent, on every interview they are in."
         ),
     )
     role: ParticipantRole = Field(description=PARTICIPANT_ROLE, examples=["Sr Director, Product"])
@@ -486,7 +486,7 @@ class ParticipantInput(BaseModel):
 def _distinct_participants(value: list[ParticipantInput]) -> list[ParticipantInput]:
     ids = [p.id for p in value if p.id is not None]
     if len(ids) != len(set(ids)):
-        raise ValueError("lists the same Participant twice")
+        raise ValueError("lists the same participant twice")
     return value
 
 
@@ -499,7 +499,7 @@ EXAMPLE_PARTICIPANTS = [{"role": "Recruiter", "name": "Dana Lee"}, {"role": "Eng
 
 
 class InterviewCreate(BaseModel):
-    """A new Interview for an Application."""
+    """A new interview for an application."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -518,10 +518,10 @@ class InterviewCreate(BaseModel):
 
 
 class InterviewPatch(BaseModel):
-    """Only the fields sent are changed; send null for one of the Interview notes fields or `prep_notes` to clear it.
+    """Only the fields sent are changed; send null for one of the interview notes fields or `prep_notes` to clear it.
 
-    Send `at: null` to make the Interview Unscheduled, or Abandoned on a Done Application. `participants`, when sent,
-    replaces the Interview's Participants and needs at least one.
+    Send `at: null` to make the interview Unscheduled, or Abandoned on a Done application. `participants`, when sent,
+    replaces the interview's participants and needs at least one.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -560,10 +560,10 @@ class InterviewPatch(BaseModel):
 
 
 class Interview(BaseModel):
-    """One conversation in a company's hiring process, belonging to one Application."""
+    """One conversation in a company's hiring process, belonging to one application."""
 
     id: UUID
-    application_id: UUID = Field(description="The Application this Interview belongs to.")
+    application_id: UUID = Field(description="The application this interview belongs to.")
     category: InterviewCategory = Field(description=CATEGORY, examples=["system_design"])
     title: str = Field(description=INTERVIEW_TITLE, examples=[EXAMPLE_INTERVIEW_TITLE])
     at: datetime | None = Field(description=AT, examples=["2026-11-20T17:00:00Z"])
@@ -574,7 +574,7 @@ class Interview(BaseModel):
     participants: list[Participant] = Field(
         description=(
             "Participants (GLOSSARY.md): who the job seeker meets, in the order they listed them. Empty for an "
-            "Interview added before Bigfoot recorded Participants."
+            "interview added before Bigfoot recorded participants."
         )
     )
     completed: bool = Field(
@@ -586,7 +586,7 @@ class Interview(BaseModel):
 
 
 class Application(BaseModel):
-    """One role at one company that the job seeker has applied to, with its Interviews."""
+    """One role at one company that the job seeker has applied to, with its interviews."""
 
     id: UUID
     company: str = COMPANY
@@ -604,18 +604,18 @@ class Application(BaseModel):
     is_waiting: bool = Field(description=WAITING)
     waiting_since: datetime | date | None = Field(
         description=(
-            "While waiting: when the last dated, completed Interview happened (a timestamp), or else the "
+            "While waiting: when the last dated, completed interview happened (a timestamp), or else the "
             "applied date. Null when not waiting."
         ),
         examples=["2026-11-08T17:00:00Z"],
     )
-    is_sample: bool = Field(description="A Sample Application that Bigfoot created for a new job seeker.")
+    is_sample: bool = Field(description="A sample application that Bigfoot created for a new job seeker.")
     created_at: datetime
     updated_at: datetime
 
 
 class AccessTokenCreate(BaseModel):
-    """A new Access token. Only its name is chosen; it always expires a year after it is created."""
+    """A new access token. Only its name is chosen; it always expires a year after it is created."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -646,7 +646,7 @@ class AccessToken(BaseModel):
 
 
 class NewAccessToken(AccessToken):
-    """An Access token as returned once, when it is created."""
+    """An access token as returned once, when it is created."""
 
     token: str = Field(
         description="The secret to send as `Authorization: Bearer …`. Shown only in this response.",
@@ -660,7 +660,7 @@ Passcode = Annotated[
         min_length=PASSCODE_MIN_LENGTH,
         max_length=PASSCODE_MAX_LENGTH,
         description=(
-            f"The Passcode (GLOSSARY.md) a Viewer types to open the Share link: {PASSCODE_MIN_LENGTH} to "
+            f"The passcode (GLOSSARY.md) a viewer types to open the share link: {PASSCODE_MIN_LENGTH} to "
             f"{PASSCODE_MAX_LENGTH} characters, kept exactly as sent. Bigfoot stores only an argon2id hash of it."
         ),
         examples=[EXAMPLE_PASSCODE],
@@ -671,7 +671,7 @@ Passcode = Annotated[
 
 
 class ShareLinkCreate(BaseModel):
-    """A new Share link: who it's for and its Passcode. It always expires 7 days after it is created."""
+    """A new share link: who it's for and its passcode. It always expires 7 days after it is created."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -683,13 +683,13 @@ class ShareLinkCreate(BaseModel):
     passcode: Passcode
     shared_by: Annotated[RequiredText, AfterValidator(_no_control_characters)] = Field(
         max_length=SHARED_BY_MAX,
-        description='The job seeker\'s name as their Viewers see it: "Shared by Wisam Zaghal".',
+        description='The job seeker\'s name as their viewers see it: "Shared by Wisam Zaghal".',
         examples=["Wisam Zaghal"],
     )
 
 
 class PasscodeChange(BaseModel):
-    """A Share link's new Passcode."""
+    """A share link's new passcode."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -697,14 +697,14 @@ class PasscodeChange(BaseModel):
 
 
 class ShareLink(BaseModel):
-    """A private link a job seeker makes so a Viewer can follow their search (GLOSSARY.md). Never
-    includes the Passcode: Bigfoot stores only its hash."""
+    """A private link a job seeker makes so a viewer can follow their search (GLOSSARY.md). Never
+    includes the passcode: Bigfoot stores only its hash."""
 
     id: str = Field(description="10 URL-safe characters: the link is `/journey/<id>`.", examples=["k7Qm2x9PaB"])
     label: str = Field(description="Who the link is for, as the job seeker wrote it.", examples=["Mom & Dad"])
     created_at: datetime
     passcode_set_at: datetime = Field(
-        description="When the Passcode was last set: at creation, or by Change passcode.",
+        description="When the passcode was last set: at creation, or by Change passcode.",
         examples=["2026-11-20T17:00:00Z"],
     )
     expires_at: datetime = Field(
@@ -712,7 +712,7 @@ class ShareLink(BaseModel):
         examples=["2026-11-27T17:00:00Z"],
     )
     last_opened_at: datetime | None = Field(
-        description="When a Viewer last opened the link; null until one does.", examples=["2026-11-21T13:12:00Z"]
+        description="When a viewer last opened the link; null until one does.", examples=["2026-11-21T13:12:00Z"]
     )
     expired: bool = Field(
         description="Derived, never stored: `expires_at` has passed, so the link no longer opens.", examples=[False]
@@ -720,42 +720,42 @@ class ShareLink(BaseModel):
 
 
 class NewShareLink(ShareLink):
-    """A Share link as returned when it is created or its Passcode changes: the one time the Passcode is shown."""
+    """A share link as returned when it is created or its passcode changes: the one time the passcode is shown."""
 
-    passcode: str = Field(description="The Passcode, shown only in this response.", examples=[EXAMPLE_PASSCODE])
+    passcode: str = Field(description="The passcode, shown only in this response.", examples=[EXAMPLE_PASSCODE])
 
 
 class PasscodeAttempt(BaseModel):
-    """What a Viewer typed to open a Share link."""
+    """What a viewer typed to open a share link."""
 
     model_config = ConfigDict(extra="forbid")
 
-    passcode: str = Field(max_length=PASSCODE_MAX_LENGTH, description="The Passcode as typed.")
+    passcode: str = Field(max_length=PASSCODE_MAX_LENGTH, description="The passcode as typed.")
 
 
 class ViewerToken(BaseModel):
-    """A Viewer's credential for one Share link, returned when the Passcode is right (docs/adr/0008)."""
+    """A viewer's credential for one share link, returned when the passcode is right (docs/adr/0008)."""
 
-    token: str = Field(description="Send as `Authorization: Bearer …` to read the Journey.")
-    expires_at: datetime = Field(description="When the token stops working: when the Share link expires.")
+    token: str = Field(description="Send as `Authorization: Bearer …` to read the journey.")
+    expires_at: datetime = Field(description="When the token stops working: when the share link expires.")
 
 
 class ShareLinkStatus(BaseModel):
-    """What a Share link's Passcode page needs, before the Passcode is typed. Nothing else about the
+    """What a share link's passcode page needs, before the passcode is typed. Nothing else about the
     job seeker: the link id alone opens no more than this."""
 
     shared_by: str | None = Field(
-        description="The job seeker's name as their Viewers see it; null for a link made before Bigfoot stored it.",
+        description="The job seeker's name as their viewers see it; null for a link made before Bigfoot stored it.",
         examples=["Wisam Zaghal"],
     )
     expired: bool = Field(description="The link has expired: it opens again only once the job seeker renews it.")
     locked: bool = Field(
-        description="5 wrong Passcodes were typed in the last 15 minutes, so none is accepted until they age out."
+        description="5 wrong passcodes were typed in the last 15 minutes, so none is accepted until they age out."
     )
 
 
 class JourneyInterview(BaseModel):
-    """An Interview as a Viewer sees it: what it is and when, never its notes."""
+    """An interview as a viewer sees it: what it is and when, never its notes."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -766,18 +766,18 @@ class JourneyInterview(BaseModel):
 
 
 class JourneyApplication(BaseModel):
-    """An In Progress Application or an Offer as a Viewer sees it: no salary, job posting, Location, or notes."""
+    """An In progress application or an Offer as a viewer sees it: no salary, job posting, location, or notes."""
 
     model_config = ConfigDict(extra="forbid")
 
     company: str = COMPANY
     title: str = TITLE
     applied_on: date = Field(description="When the job seeker applied.", examples=["2026-11-02"])
-    offer: bool = Field(description="Done with an Offer; otherwise the Application is In Progress.")
+    offer: bool = Field(description="Done with an Offer; otherwise the application is In progress.")
     is_waiting: bool = Field(description=WAITING)
     waiting_since: datetime | date | None = Field(
         description=(
-            "While waiting: when the last completed Interview happened (a timestamp), or else the applied date. "
+            "While waiting: when the last completed interview happened (a timestamp), or else the applied date. "
             "Null when not waiting."
         ),
         examples=["2026-11-08T17:00:00Z"],
@@ -786,21 +786,21 @@ class JourneyApplication(BaseModel):
 
 
 class Journey(BaseModel):
-    """What a Viewer of a Share link sees (GLOSSARY.md, Journey; docs/adr/0008): the job seeker's In
-    Progress Applications and Offers, when their other Done Applications' Interviews happened, and
+    """What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In
+    progress applications and Offers, when their other Done applications' interviews happened, and
     nothing the job seeker keeps private."""
 
     model_config = ConfigDict(extra="forbid")
 
     shared_by: str | None = Field(
-        description="The job seeker's name as their Viewers see it; null for a link made before Bigfoot stored it.",
+        description="The job seeker's name as their viewers see it; null for a link made before Bigfoot stored it.",
         examples=["Wisam Zaghal"],
     )
     applications: list[JourneyApplication] = Field(description="Oldest applied first.")
     other_completed_interviews: list[datetime] = Field(
         description=(
-            "When each completed Interview of the other Done Applications, those without an Offer, happened, oldest "
-            "first: for the count of Interviews completed this month (BIG-206). Nothing else of those Applications "
+            "When each completed interview of the other Done applications, those without an Offer, happened, oldest "
+            "first: for the count of interviews completed this month (BIG-206). Nothing else of those applications "
             "is sent."
         ),
         examples=[["2026-11-12T15:00:00Z"]],
@@ -809,7 +809,7 @@ class Journey(BaseModel):
 
 class Onboarding(BaseModel):
     samples_seeded: bool = Field(
-        description="Whether this call gave the job seeker Sample Applications. True the first time only."
+        description="Whether this call gave the job seeker sample applications. True the first time only."
     )
 
 
@@ -818,11 +818,11 @@ class Health(BaseModel):
 
 
 class JobSeeker(BaseModel):
-    """Everything Bigfoot's database holds about the job seeker besides their Applications."""
+    """Everything Bigfoot's database holds about the job seeker besides their applications."""
 
     job_seeker_id: str = Field(description="The Google account id.")
     created_at: datetime = Field(description="When they first signed in: their account's created date.")
     samples_seeded_at: datetime | None = Field(
-        description="When they received their Sample Applications; null until then."
+        description="When they received their sample applications; null until then."
     )
     last_seen_at: datetime = Field(description="When they last signed in.")

@@ -10,17 +10,17 @@ import { isAbandoned, type Application, type Interview, type PrepLookBack, type 
 import { interviewErrors, isValid } from "@/lib/validation";
 
 /**
- * The Interview page under its "← <company>" link (BIG-178): the heading (title, date, badges, Edit
- * details and ⋯ with Delete Interview), the Application's Interviews as a strip with this one
- * outlined, then the notes cards (BIG-179, BIG-180). Before the Interview: Prep notes, then Interview
- * notes (What they asked, How it went and Takeaway for next time) waiting for afterwards. Once it
- * is completed: Interview notes, then Prep notes folded below them. An Abandoned one (BIG-222) keeps
- * the order from before, Prep notes first, as nothing happened to write about, though Interview
+ * The interview page under its "← <company>" link (BIG-178): the heading (title, date, badges, Edit
+ * details and ⋯ with Delete interview), the application's interviews as a strip with this one
+ * outlined, then the notes cards (BIG-179, BIG-180). Before the interview: prep notes, then interview
+ * notes (What they asked, how it went and takeaway for next time) waiting for afterwards. Once it
+ * is completed: interview notes, then prep notes folded below them. An Abandoned one (BIG-222) keeps
+ * the order from before, prep notes first, as nothing happened to write about, though interview
  * notes can still be added. The cards span the page, and
  * links to the Rounds either side end it (RoundNav, BIG-202). Each reads as text until edited
- * and saves by itself with its own save status. Leaving with the category, the title, the date, an Interview notes
- * field or Prep notes not yet saved asks first: the page puts this inside UnsavedChanges.
- * The page works out, from every Application, what an upcoming Interview's prep looks back at
+ * and saves by itself with its own save status. Leaving with the category, the title, the date, an interview notes
+ * field or prep notes not yet saved asks first: the page puts this inside UnsavedChanges.
+ * The page works out, from every application, what an upcoming interview's prep looks back at
  * (`lookBack`) and where a completed one's takeaway shows (`showsOn`) (BIG-181).
  */
 export function InterviewEditor({
@@ -34,7 +34,7 @@ export function InterviewEditor({
   interview: Interview;
   lookBack?: PrepLookBack;
   showsOn?: PrepTakeaway[];
-  /** Opens Edit details at once, as the Application page's Add the date asks. */
+  /** Opens Edit details at once, as the application page's Add the date asks. */
   editDetails?: boolean;
 }) {
   const trackers = {
