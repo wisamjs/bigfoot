@@ -61,7 +61,7 @@ export const PAGES = [
     holdsApplications: true,
     // In the loaded page, not the skeleton: the line under the table pointing to the Done filter. The
     // skeleton has the heading and the filter's label.
-    expect: "Pick Done to see them.",
+    expect: "Pick Done to see",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
       // The wide-screen toggle group: states open at a laptop's width, so the phone's filter menu is

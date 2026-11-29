@@ -46,6 +46,7 @@ export const SHOWN_IN = {
   "src/features/journey/share-link-frame.tsx": "src/features/journey/link-gone.stories.tsx",
   "src/features/shell/account-menu.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/add-menu.tsx": "src/features/shell/app-header.stories.tsx",
+  "src/features/shell/switch-look.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/phone-menu.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/avatar.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/wordmark.tsx": "src/features/shell/app-header.stories.tsx",

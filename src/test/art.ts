@@ -20,10 +20,14 @@ function coveredText(doc: Document, box: DOMRect) {
   return found;
 }
 
-/** The names of the visible controls on the page that `box` covers. */
+/**
+ * The names of the visible controls on the page that `box` covers. A fixed control, such as a
+ * phone's floating + (BIG-271), floats over whatever scrolls under it, so it isn't counted.
+ */
 function coveredControls(doc: Document, box: DOMRect) {
   return [...doc.querySelectorAll<HTMLElement>("a, button, input, textarea, select")]
-    .filter((control) => control.checkVisibility() && overlaps(box, control.getBoundingClientRect()))
+    .filter((control) => control.checkVisibility() && getComputedStyle(control).position !== "fixed")
+    .filter((control) => overlaps(box, control.getBoundingClientRect()))
     .map((control) => `control "${(control.textContent || control.getAttribute("aria-label") || control.tagName).trim()}"`);
 }
 

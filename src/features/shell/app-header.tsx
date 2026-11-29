@@ -4,22 +4,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AccountMenu } from "@/features/shell/account-menu";
 import { AddMenu } from "@/features/shell/add-menu";
 import { NAV_LINKS, type CurrentPage } from "@/features/shell/nav";
-import { ThemeToggle } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 import type { CurrentUser } from "@/lib/dal";
 
 /**
  * Header for signed-in pages (BIG-173): Bigfoot, a link to Home at every width, then on wide screens
  * the top-level pages as pills (Home and Applications), the + that adds an Application or an
- * Interview (BIG-271, at every width), the light and dark mode toggle, and the job seeker's avatar,
- * which opens the Account menu with Sign out. On a phone (BIG-262) the pills and the avatar give way
- * to one menu, the three lines after the toggle, which names the top-level pages, Account, and Sign
- * out (docs/guidelines/ux.md, Navigation 2). `current` marks its page, highlighted and
- * `aria-current="page"`, in the pills and the phone's menu. Without a user (a page's loading state)
- * it is the same header, the + included, with a shape where the menu goes. A page not in the nav
- * (Account) leaves `current` out and marks nothing.
+ * Interview (BIG-271), and the job seeker's avatar, which opens the Account menu with Dark mode and
+ * Sign out. On a phone (BIG-262) the pills and the avatar give way to one menu, the three lines,
+ * which names the top-level pages, Account, Dark mode, and Sign out (docs/guidelines/ux.md,
+ * Navigation 2), and the + floats at the screen's bottom right instead. `onAddPage` leaves the
+ * phone's + out on an Add page, where the form's sticky Save bar sits. `current` marks its page,
+ * highlighted and `aria-current="page"`, in the pills and the phone's menu. Without a user (a page's
+ * loading state) it is the same header, the + included, with a shape where the menu goes. A page
+ * not in the nav (Account) leaves `current` out and marks nothing.
  */
-export function AppHeader({ user, current }: { user?: CurrentUser; current?: CurrentPage }) {
+export function AppHeader({ user, current, onAddPage = false }: { user?: CurrentUser; current?: CurrentPage; onAddPage?: boolean }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-card">
       <Container className="flex h-[72px] items-center gap-1 max-[359px]:px-3 sm:gap-8">
@@ -41,12 +41,11 @@ export function AppHeader({ user, current }: { user?: CurrentUser; current?: Cur
             ))}
           </ul>
         </nav>
-        <AddMenu className="max-sm:ml-auto" />
-        <ThemeToggle />
+        <AddMenu floating={!onAddPage} />
         {user ? (
           <AccountMenu user={user} current={current} />
         ) : (
-          <Skeleton className="size-10 shrink-0 rounded-full max-sm:rounded-control" />
+          <Skeleton className="size-10 shrink-0 rounded-full max-sm:ml-auto max-sm:rounded-control" />
         )}
       </Container>
     </header>

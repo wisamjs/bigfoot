@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut, Moon, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { signOutAction } from "@/app/actions";
@@ -16,6 +16,8 @@ import { Avatar } from "@/features/shell/avatar";
 import type { CurrentPage } from "@/features/shell/nav";
 import { PhoneMenu } from "@/features/shell/phone-menu";
 import { PrefetchRoutes } from "@/features/shell/prefetch-routes";
+import { SwitchLook } from "@/features/shell/switch-look";
+import { switchMode, useDarkMode } from "@/features/shell/theme-toggle";
 import type { CurrentUser } from "@/lib/dal";
 
 // The Account page's link is inside a closed menu at every width, so no <Link> prefetches it until
@@ -25,7 +27,8 @@ const ACCOUNT_HREFS = ["/account"];
 
 /**
  * The header's menu. On wide screens, the avatar, which opens a menu (dropdown.md, "With Header"):
- * who is signed in, Account, and Sign out (BIG-173). It opens inside the header, so its items are in
+ * who is signed in, Account, Dark mode (BIG-271), and Sign out (BIG-173). Dark mode is a checkbox
+ * item with a switch's look; choosing it keeps the menu open, so the change is seen in place. It opens inside the header, so its items are in
  * the banner landmark. On a phone, the three lines of PhoneMenu (BIG-262), which take over the
  * screen with the pages too, `current` marked.
  *
@@ -35,6 +38,7 @@ const ACCOUNT_HREFS = ["/account"];
 export function AccountMenu({ user, current }: { user: CurrentUser; current?: CurrentPage }) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const [signingOut, startSignOut] = useTransition();
+  const dark = useDarkMode();
 
   return (
     <>
@@ -57,6 +61,19 @@ export function AccountMenu({ user, current }: { user: CurrentUser; current?: Cu
                 <UserRound aria-hidden />
                 Account
               </Link>
+            </DropdownMenuItem>
+            {/* A menu item, not DropdownMenuCheckboxItem: its tick would sit where the icons do. */}
+            <DropdownMenuItem
+              role="menuitemcheckbox"
+              aria-checked={dark}
+              onSelect={(event) => {
+                event.preventDefault();
+                switchMode();
+              }}
+            >
+              <Moon aria-hidden />
+              Dark mode
+              <SwitchLook on={dark} className="ml-auto" />
             </DropdownMenuItem>
             <DropdownMenuItem disabled={signingOut} onSelect={() => startSignOut(() => signOutAction())}>
               <LogOut aria-hidden />
