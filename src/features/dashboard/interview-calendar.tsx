@@ -82,8 +82,8 @@ function agendaTitle(span: string) {
  * never on the grid or week row; Bigfoot's empty state shows only when that group is empty too.
  * On a phone (BIG-195) the grid gives way to this week's row of days, with "Show month" for the
  * grid; another month, or a picked day outside this week, shows the grid too. The phone's agenda
- * puts how far off each Interview is over its time, and fills the soonest one's date in the brand
- * colour.
+ * puts each Interview's time under its tile and how far off it is on the right, and fills the
+ * soonest one's date in the brand colour.
  * Days and times are the job seeker's own, so the calendar renders only in the browser; the server
  * sends InterviewCalendarSkeleton, the same layout in skeleton shapes.
  */
@@ -412,8 +412,8 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
 }
 
 /**
- * One Interview in a phone's agenda (BIG-195): its date tile (month and day), title and company,
- * and on the right how far off it is over its time. The soonest upcoming one's tile is filled in the
+ * One Interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, title
+ * and company, and on the right how far off it is. The soonest upcoming one's tile is filled in the
  * brand colour, with "Today" or "Tomorrow" in the brand colour too.
  */
 function PhoneAgendaItem({
@@ -440,19 +440,22 @@ function PhoneAgendaItem({
         <span className="sr-only">
           {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
         </span>
-        <time aria-hidden dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
-          <span className="type-eyebrow">{shortMonth(at)}</span>
-          <span className="text-xl font-bold leading-none">{at.getDate()}</span>
-        </time>
+        <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
+          <time dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
+            <span className="type-eyebrow">{shortMonth(at)}</span>
+            <span className="text-xl font-bold leading-none">{at.getDate()}</span>
+          </time>
+          <span className="whitespace-nowrap text-xs font-medium text-body">{time(at)}</span>
+        </span>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
           <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
           <span className="break-words text-sm text-body">{application.company}</span>
         </span>
-        <span aria-hidden className="flex shrink-0 flex-col items-end gap-px whitespace-nowrap text-sm text-body">
-          <span className={soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}>
-            {capitalize(relative)}
-          </span>
-          <span>{time(at)}</span>
+        <span
+          aria-hidden
+          className={`shrink-0 whitespace-nowrap text-sm ${soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}`}
+        >
+          {capitalize(relative)}
         </span>
       </Link>
     </li>

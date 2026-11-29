@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button-classes";
-import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
+import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";
 import { DotList } from "@/components/ui/dot-list";
@@ -17,6 +17,9 @@ import { roundNumber, roundTitle, type Application, type Interview, type PrepLoo
  * Interview. Under them, what its prep looks back at (BIG-181): up to two takeaways and They
  * asked last time, as on its Interview page. Then its Prep notes, or Add Prep notes to start them
  * on its Interview page: the card is there to get ready, and Interview notes come after (BIG-187).
+ *
+ * On a phone, its date tile has the time under it, so the day and time beside the category are
+ * left to screen readers rather than said twice (BIG-263).
  *
  * An Unscheduled Interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
  * date TBD", and Add the date, which opens its Interview page with Edit details open.
@@ -41,7 +44,14 @@ export function NextInterviewCard({
   return (
     <section aria-labelledby="next-up-title" className="card flex flex-col gap-5 border-line-brand-subtle p-5 sm:p-8">
       <div className="flex items-start gap-4">
-        <DateTile at={interview.at} tone="brand" className="hidden sm:flex" />
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <DateTile at={interview.at} tone="brand" />
+          {interview.at !== null && (
+            <span aria-hidden className="whitespace-nowrap text-sm font-medium text-heading sm:hidden">
+              <InterviewTime at={interview.at} />
+            </span>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <p className="m-0 type-eyebrow text-fg-brand">
             Next up · <WhenOff at={interview.at} />
@@ -78,14 +88,22 @@ function WhenOff({ at }: { at: string | null }) {
 
 /**
  * The line beside the category: the day and time, with the company and role first on the dashboard.
- * An Unscheduled Interview has no day and time, so only the dashboard's part, or nothing.
+ * On a phone, the tile and the time under it already say when, so the day and time are left to
+ * screen readers. An Unscheduled Interview has no day and time, so only the dashboard's part, or
+ * nothing.
  */
 function Where({ app, at, dashboard }: { app: Application; at: string | null; dashboard: boolean }) {
+  if (!dashboard && at === null) return null;
   return (
-    <DotList
-      className="min-w-0"
-      parts={{ company: dashboard && app.company, role: dashboard && app.title, when: at !== null && <InterviewDayTime at={at} /> }}
-    />
+    <span className="min-w-0">
+      <DotList parts={{ company: dashboard && app.company, role: dashboard && app.title }} />
+      {at !== null && (
+        <span className="max-sm:sr-only">
+          {dashboard && " · "}
+          <InterviewDayTime at={at} />
+        </span>
+      )}
+    </span>
   );
 }
 
