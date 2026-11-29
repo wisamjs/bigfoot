@@ -34,28 +34,34 @@ describe("AppHeader", () => {
     expect(signOutAction).toHaveBeenCalled();
   });
 
-  it("opens the phone's menu: who is signed in, Home, Applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
+  it("opens the phone's menu over the page: who is signed in, Home, Applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
     const pointer = userEvent.setup();
+    // A phone's width: wider than that, the menu closes itself.
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList);
     render(<AppHeader user={user} current="/applications" />);
     await pointer.click(screen.getByRole("button", { name: "Menu" }));
-    const menu = screen.getByRole("menu");
+    const menu = screen.getByRole("dialog", { name: "Menu" });
     expect(within(menu).getByText("w@example.test")).toBeInTheDocument();
-    const items = within(menu).getAllByRole("menuitem");
-    expect(items.map((item) => [item.textContent, item.getAttribute("href"), item.getAttribute("aria-current")])).toEqual([
+    const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
       ["Home", "/home", null],
       ["Applications", "/applications", "page"],
       ["Account", "/account", null],
-      ["Sign out", null, null],
     ]);
-    await pointer.click(items[3]);
+    await pointer.click(within(menu).getByRole("button", { name: "Sign out" }));
     expect(signOutAction).toHaveBeenCalled();
   });
 
-  it("marks no page in the phone's menu on a page outside the nav", async () => {
+  it("marks no page in the phone's menu on a page outside the nav, and closes it with Close", async () => {
     const pointer = userEvent.setup();
+    // A phone's width: wider than that, the menu closes itself.
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList);
     render(<AppHeader user={user} />);
     await pointer.click(screen.getByRole("button", { name: "Menu" }));
-    expect(within(screen.getByRole("menu")).getAllByRole("menuitem").filter((item) => item.hasAttribute("aria-current"))).toEqual([]);
+    const menu = screen.getByRole("dialog", { name: "Menu" });
+    expect(within(menu).getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toEqual([]);
+    await pointer.click(within(menu).getByRole("button", { name: "Close menu" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens the menu from the keyboard", async () => {

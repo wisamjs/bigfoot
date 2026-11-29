@@ -16,7 +16,7 @@
 //             checks each one, signed in as a user holding scripts/dev-applications.mjs's
 //             Applications and Access token, and `npm run capture -- --state <name>` captures one. Each step clicks
 //             the first element matching `click` whose text includes `text` (with `pointer: true` it
-//             presses it instead, as a Radix menu opens on pointerdown), or types `value` into
+//             presses it first, as a Radix menu opens on pointerdown), or types `value` into
 //             the first element matching `fill`; `expect` is text the state must show.
 //             `applications: "none"` signs in as a job seeker with no Applications instead, for
 //             empty states.

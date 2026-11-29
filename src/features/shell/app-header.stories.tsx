@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { signOutAction } from "@/app/actions";
 import type { CurrentUser } from "@/lib/current-user";
 import { AppHeader } from "./app-header";
@@ -83,28 +83,38 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
 }
 
 /**
- * The phone's menu, open: who is signed in, then Home, Applications, Account, and Sign out after a
- * separator, each a 44 px touch target, with `current` marked. It opens in the top right, inside the
- * viewport.
+ * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
+ * was, with Bigfoot, the dark mode toggle, and Close where the three lines were. Then who is signed
+ * in, Home, Applications, and Account as large rows with `current` marked, and Sign out, each at
+ * least 44 px tall.
  */
 async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
-  const menu = await screen.findByRole("menu");
+  const menu = await screen.findByRole("dialog", { name: "Menu" });
+  const doc = canvasElement.ownerDocument.documentElement;
+  const box = menu.getBoundingClientRect();
+  await expect([box.left, box.top, box.width, box.height]).toEqual([0, 0, doc.clientWidth, doc.clientHeight]);
+  await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
-  const items = within(menu).getAllByRole("menuitem");
-  await expect(items.map((item) => item.textContent)).toEqual(["Home", "Applications", "Account", "Sign out"]);
-  await expect(items.map((item) => item.getAttribute("href"))).toEqual(["/home", "/applications", "/account", null]);
-  await expect(items.filter((item) => item.getAttribute("aria-current") === "page").map((item) => item.textContent)).toEqual(
+  await expect(within(menu).getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
+  await expect(within(menu).getByRole("button", { name: "Dark mode" })).toBeVisible();
+  const close = within(menu).getByRole("button", { name: "Close menu" });
+  const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
+  await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    ["Home", "/home"],
+    ["Applications", "/applications"],
+    ["Account", "/account"],
+  ]);
+  await expect(links.filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.textContent)).toEqual(
     current ? [current] : [],
   );
-  await expect(Math.min(...items.map((item) => item.getBoundingClientRect().height))).toBeGreaterThanOrEqual(44);
-  await expect(within(menu).getAllByRole("separator")).toHaveLength(2);
-  const box = menu.getBoundingClientRect();
-  const width = canvasElement.ownerDocument.documentElement.clientWidth;
-  await expect(box.left).toBeGreaterThanOrEqual(0);
-  await expect(box.right).toBeLessThanOrEqual(width);
-  await expect(box.right).toBeGreaterThan(width - 32);
-  await expect(box.top).toBeLessThan(90);
+  const signOut = within(menu).getByRole("button", { name: "Sign out" });
+  const targets = [close, ...links, signOut].map((target) => target.getBoundingClientRect());
+  await expect(Math.min(...targets.map((target) => Math.min(target.width, target.height)))).toBeGreaterThanOrEqual(44);
+  // Close sits where the three lines were.
+  await expect(close.getBoundingClientRect().right).toBeGreaterThan(doc.clientWidth - 32);
+  await userEvent.click(signOut);
+  await expect(signOutAction).toHaveBeenCalled();
 }
 
 /** On a 375 px phone, on Home, in dark mode: Home is marked in the menu. */
@@ -142,22 +152,42 @@ export const PhoneAccount: Story = {
   },
 };
 
-/** The phone's menu by keyboard: Enter opens it on Home, the arrow keys walk its items to Sign out, and Escape closes it. */
+/**
+ * The phone's menu by keyboard: Enter opens it with focus inside, Tab stays inside it, and Escape
+ * closes it with focus back on the three lines.
+ */
 export const PhoneByKeyboard: Story = {
   ...PHONE,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("button", { name: "Menu" });
     trigger.focus();
     await userEvent.keyboard("{Enter}");
-    const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
-    await expect(items[0]).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(items[1]).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-    await expect(items[3]).toHaveFocus();
+    const menu = await screen.findByRole("dialog", { name: "Menu" });
+    await expect(menu).toContainElement(menu.ownerDocument.activeElement as HTMLElement);
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(menu).toContainElement(menu.ownerDocument.activeElement as HTMLElement);
     await userEvent.keyboard("{Escape}");
-    await expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await expect(trigger).toHaveFocus();
+  },
+};
+
+/** Following a link in the phone's menu closes it. */
+export const PhoneLinkCloses: Story = {
+  ...PHONE,
+  args: { current: "/applications" },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
+    const menu = await screen.findByRole("dialog", { name: "Menu" });
+    await userEvent.click(within(menu).getByRole("link", { name: "Home" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },
 };
 

@@ -107,7 +107,9 @@ function stepExpression(step) {
         // Not until React has hydrated it: a click before then is lost, as a value typed is.
         if (!el || !Object.keys(el).some((key) => key.startsWith("__reactProps$"))) return false;
         el.focus();
-        ${step.pointer ? 'el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));' : "el.click();"}
+        // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
+        ${step.pointer ? 'el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));' : ""}
+        el.click();
         (window.__clicked ??= []).push(el);
         return true;
       })()`;
