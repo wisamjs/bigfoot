@@ -3,15 +3,12 @@ import { EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/features/shell/illustrations";
 
 /**
- * No Applications yet, in the Applications page's card and Home's: what the list is for,
- * and a way to add the first one. `className` draws a rule above it, under a card's heading, and
- * `level` follows the headings above it: 2 on the Applications page, 3 under a Home card's h2.
+ * No Applications yet, on the Applications page and Home: what the list is for, and a way to add
+ * the first one. Its heading is an h2, under the page's h1.
  */
-export function NoApplications({ className, level = 2 }: { className?: string; level?: HeadingLevel }) {
+export function NoApplications() {
   return (
     <EmptyApplications
-      className={className}
-      level={level}
       bigfoot={<ClipboardBigfoot className="h-auto w-[300px] max-w-full" />}
       heading="Your search starts here"
       action={<EmptyAddApplicationLink>Add your first Application</EmptyAddApplicationLink>}
@@ -39,33 +36,28 @@ export function NoMatchingApplications({ label, action, className }: { label: st
   );
 }
 
-type HeadingLevel = 2 | 3;
-
 /**
  * An empty list in its card: Bigfoot, a heading, a line, and one call to action, centred where the
- * table would be; also Home's Applications card with every Application Done (BIG-253).
+ * table would be.
  */
 export function EmptyApplications({
   bigfoot,
   heading,
   action,
   className = "",
-  level = 2,
   children,
 }: {
   className?: string;
-  level?: HeadingLevel;
   bigfoot: ReactNode;
   heading: string;
   action: ReactNode;
   children: ReactNode;
 }) {
-  const Heading = level === 2 ? "h2" : "h3";
   return (
     <div className={`flex flex-col items-center gap-4 px-6 pt-10 pb-14 text-center ${className}`}>
       {bigfoot}
       <div className="flex max-w-prose flex-col gap-2">
-        <Heading className="m-0 type-section text-heading">{heading}</Heading>
+        <h2 className="m-0 type-section text-heading">{heading}</h2>
         <p className="m-0 type-body text-body">{children}</p>
       </div>
       {action}

@@ -61,7 +61,7 @@ describe("import boundaries", () => {
     [IN.home, "@/features/applications/application-list"],
     [IN.landing, "@/features/auth/sign-in-note"],
     [IN.shell, "@/features/auth/auth-button"],
-    [IN.app, "@/features/home/home-applications"],
+    [IN.app, "@/features/home/home-page"],
     [IN.authTest, "@/test/applications"],
     [IN.applicationsStory, "@/test/applications"],
     [IN.lib, "@/auth"],

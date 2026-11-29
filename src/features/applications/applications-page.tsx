@@ -21,7 +21,7 @@ export function ApplicationsPage({ user, applications }: { user: CurrentUser; ap
       header={<AppHeader user={user} current="/applications" />}
       summary={<SummaryLine counts={applicationsSummary(applications)} />}
       // With no Applications, the empty card's own "Add your first Application" is the one brand button.
-      add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
+      add={applications.length > 0 ? <AddApplicationLink /> : undefined}
     >
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>

@@ -4,17 +4,13 @@ import { buttonClasses } from "@/components/ui/button-classes";
 import { ADD_APPLICATION_HREF, addInterviewHref } from "@/features/applications/routes";
 
 /**
- * Where Add Application sits, which sets its look (buttons.md, Action Hierarchy):
- * - `card`: a Home card's heading row, matching Add Interview beside its own: secondary.
- * - `page`: the Applications page's heading row, where adding is the page's main job: brand.
- * Both show the + alone on a phone (`AddLink`). An empty state's first Add is `EmptyAddApplicationLink`.
+ * Add Application in the Applications page's heading row, a link to the page that adds one: brand,
+ * as adding is that page's main job (buttons.md, Action Hierarchy), with the + alone on a phone
+ * (`AddLink`). An empty state's first Add is `EmptyAddApplicationLink`.
  */
-type AddApplicationPlace = "card" | "page";
-
-/** Add Application in a heading row: a link to the page that adds one. */
-export function AddApplicationLink({ place }: { place: AddApplicationPlace }) {
+export function AddApplicationLink() {
   return (
-    <AddLink href={ADD_APPLICATION_HREF} variant={place === "page" ? "brand" : "secondary"}>
+    <AddLink href={ADD_APPLICATION_HREF} variant="brand">
       Add Application
     </AddLink>
   );

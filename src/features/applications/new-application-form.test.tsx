@@ -26,8 +26,8 @@ function openAdd() {
 }
 
 describe("Add Application", () => {
-  it("is a link from Home to its own page", () => {
-    render(<AddApplicationLink place="card" />);
+  it("is a link from the Applications page to its own page", () => {
+    render(<AddApplicationLink />);
     expect(screen.getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
   });
 
