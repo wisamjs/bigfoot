@@ -20,10 +20,9 @@ import { Switch } from "@/components/ui/switch";
 import { SaveStatus } from "@/components/ui/save-status";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
-import { useToday } from "@/hooks/use-today";
 import { DeleteInterviewDialog } from "@/features/applications/application-dialogs";
 import { CategoryBadge } from "@/features/applications/category-badge";
-import { InterviewWhenLong } from "@/features/applications/application-when";
+import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
 import { EditableHeading } from "@/features/applications/editable-heading";
 import { fromLocalInput, toLocalInput } from "@/features/applications/local-datetime";
 import { applicationHref } from "@/features/applications/routes";
@@ -38,30 +37,8 @@ import {
 } from "@/features/applications/participants-field";
 import { ABANDONED_PILL, OUTCOME_TONE, UNSCHEDULED_PILL } from "@/features/applications/status-tone";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
-import {
-  applicationParticipants,
-  calendarDaysBetween,
-  categoryLabel,
-  DATE_TBD,
-  DIDNT_HAPPEN,
-  INTERVIEW_CATEGORIES,
-  INTERVIEW_TITLE_MAX_LENGTH,
-  isAbandoned,
-  isDone,
-  OUTCOME_OPTIONS,
-  parseDay,
-  relativeDays,
-  roundNumber,
-  STATUS_OPTIONS,
-  type Application,
-  type Interview,
-  titleForCategory,
-  withParticipants,
-  type InterviewCategory,
-  type InterviewFields,
-  type Participant,
-  type ParticipantInput,
-} from "@/lib/applications";
+import { applicationParticipants, categoryLabel, DIDNT_HAPPEN, INTERVIEW_CATEGORIES, INTERVIEW_TITLE_MAX_LENGTH, isAbandoned, isDone, OUTCOME_OPTIONS, roundNumber, STATUS_OPTIONS, type Application, type Interview, titleForCategory, withParticipants, type InterviewCategory, type InterviewFields, type Participant, type ParticipantInput } from "@/lib/applications";
+import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, type FieldErrors } from "@/lib/validation";
 
 type Saved = Pick<Interview, "category" | "title" | "at" | "participants">;
@@ -410,12 +387,12 @@ export function InterviewHeading({
 }
 
 /**
- * The day and time with the year, "Fri, Nov 13, 2026 · 11:00 AM"; "Date TBD" for an Unscheduled
+ * The day and time, "Fri, Nov 13 · 11:00 AM"; "Date TBD" for an Unscheduled
  * Interview; "No date" for an Abandoned one, whose badge says it didn't happen.
  */
 function WhenLine({ app, at }: { app: Application; at: string | null }) {
   const withoutDate = isAbandoned(app, { at }) ? "No date" : DATE_TBD;
-  return <p className="m-0 type-lead text-body">{at === null ? withoutDate : <InterviewWhenLong at={at} />}</p>;
+  return <p className="m-0 type-lead text-body">{at === null ? withoutDate : <InterviewDayTime at={at} />}</p>;
 }
 
 /**
@@ -494,8 +471,6 @@ function Participants({ participants, onAdd }: { participants: Participant[]; on
  * or "Didn't happen" (grey) for an Abandoned one (BIG-222).
  */
 function WhenBadge({ app, at, completed }: { app: Application; at: string | null; completed: boolean }) {
-  // The viewer's time zone counts the days, which the server doesn't know: the pill says just "Upcoming" until then.
-  const today = useToday();
   if (isAbandoned(app, { at })) {
     return (
       <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${ABANDONED_PILL.pill}`}>
@@ -521,7 +496,8 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
     <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${tone.pill}`}>
       <span aria-hidden className={`size-2 rounded-full ${tone.dot}`} />
       {completed ? "Completed" : "Upcoming"}
-      {today && ` · ${relativeDays(calendarDaysBetween(today, parseDay(at)))}`}
+      {" · "}
+      <DaysFromToday date={at} />
     </span>
   );
 }

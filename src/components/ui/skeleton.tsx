@@ -10,6 +10,14 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 /**
+ * A Skeleton in a line of text, holding the place of words that come later (BIG-239): a date that
+ * waits for the viewer's time zone, say. One line high; give it the width of the words it holds.
+ */
+export function TextSkeleton({ className = "" }: { className?: string }) {
+  return <Skeleton className={`inline-block h-[1em] align-[-0.125em] ${className}`} />;
+}
+
+/**
  * Wraps a loading state: one busy region that tells screen readers what is loading. Text that
  * doesn't wait on data (headings, nav) stays real inside it; only data gets Skeleton shapes.
  */

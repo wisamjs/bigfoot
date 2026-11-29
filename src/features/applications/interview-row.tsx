@@ -11,15 +11,8 @@ import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";
 import { interviewHref } from "@/features/applications/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form";
-import {
-  DATE_TBD,
-  DIDNT_HAPPEN,
-  INTERVIEW_NOTES_LABELS,
-  hasInterviewNotes,
-  paragraphs,
-  questions,
-  type Interview,
-} from "@/lib/applications";
+import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
+import { DATE_TBD } from "@/lib/format";
 
 /** Notes longer than this fold on a phone, behind Show all notes. */
 const FOLD_LENGTH = 140;

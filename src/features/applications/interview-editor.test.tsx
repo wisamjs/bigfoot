@@ -9,6 +9,7 @@ import { hasInterviewNotes, prepLookBack, takeawayShowsOn } from "@/lib/applicat
 import { NOTES_PAUSE_MS } from "./interview-notes-form";
 import { UnsavedChanges } from "./unsaved-changes";
 import { replaceRich, richValue, typeRich } from "@/test/rich-text";
+import { longWeekday, shortDay } from "@/lib/format";
 
 // The editor guards leaving the page, which needs the router.
 vi.mock("next/navigation", () => import("@/test/navigation"));
@@ -107,7 +108,7 @@ describe("the Interview page", () => {
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
     const dialog = screen.getByRole("dialog", { name: "Delete Interview?" });
-    expect(dialog).toHaveTextContent(/Technical on \d+ Nov will be deleted, with its Interview notes\. This can’t be undone\./);
+    expect(dialog).toHaveTextContent(/Technical on Nov \d+ will be deleted, with its Interview notes\. This can’t be undone\./);
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
   });
 
@@ -117,7 +118,7 @@ describe("the Interview page", () => {
     const { user } = openPage(application("birch", { company: "Birch", interviews: [bare] }), bare);
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent(/Technical on \d+ \w+ will be deleted\. This can’t be undone\./);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Technical on \w+ \d+ will be deleted\. This can’t be undone\./);
   });
 
   it("stays open and says why when deleting fails", async () => {
@@ -374,8 +375,8 @@ describe("Interview notes", () => {
 describe("Prep notes", () => {
   const DAY = 86_400_000;
   const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
-  const weekdayOf = (iso: string) => new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date(iso));
-  const dateOf = (iso: string) => new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(iso));
+  const weekdayOf = (iso: string) => longWeekday(new Date(iso));
+  const dateOf = (iso: string) => shortDay(new Date(iso));
 
   function page(overrides: Parameters<typeof interview>[1]) {
     const current = interview("i1", { application_id: "elm", category: "technical", title: "Technical", ...overrides });

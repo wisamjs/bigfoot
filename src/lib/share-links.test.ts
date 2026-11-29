@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { expiry, followingText, lastOpened, shareLinkPath, shortDate, suggestPasscode } from "./share-links";
+import { time } from "@/lib/format";
 
 const NOW = new Date(2026, 10, 25, 14, 0);
-const time = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
 const local = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute);
 
 describe("expiry", () => {

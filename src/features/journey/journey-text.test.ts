@@ -5,8 +5,6 @@ import { dayDotClasses, journeyNext, markClasses, nextMarkIndex, passcodeError, 
 // Local times: the tests check the Viewer's own day, whatever time zone they run in.
 const NOW = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
 const on = (day: number, hour = 14) => new Date(2026, 10, day, hour).toISOString();
-// The Viewer's locale writes the times: "2:00 PM", "2:00 p.m.".
-const format = (at: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, options).format(new Date(at));
 
 function interview(at: string, title = "Technical"): ScheduledJourneyInterview {
   return { category: "technical", title, at, completed: new Date(at) <= NOW };
@@ -67,18 +65,18 @@ describe("journeyNext", () => {
       kind: "interview",
       title: "Onsite",
       at: on(26),
-      when: `Tomorrow, ${format(on(26), { hour: "numeric", minute: "2-digit" })}`,
+      when: "Tomorrow · 2:00 PM",
       soon: true,
     });
   });
 
   it("writes the weekday and time within the week, and the date after it", () => {
     expect(journeyNext(app({ interviews: [interview(on(27, 11))] }), NOW)).toMatchObject({
-      when: format(on(27, 11), { weekday: "short", hour: "numeric", minute: "2-digit" }),
+      when: "Fri 11:00 AM",
       soon: false,
     });
     expect(journeyNext(app({ interviews: [interview(on(32))] }), NOW)).toMatchObject({
-      when: format(on(32), { weekday: "short", month: "short", day: "numeric" }),
+      when: "Wed, Dec 2",
       soon: false,
     });
   });

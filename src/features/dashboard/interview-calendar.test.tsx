@@ -7,7 +7,6 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
-const monthName = (month: number) => new Intl.DateTimeFormat(undefined, { month: "long" }).format(new Date(2026, month, 1));
 
 beforeEach(() => {
   // Friday 20 November 2026, mid-afternoon. Only Date is faked, so user events still run.
@@ -60,7 +59,7 @@ describe("InterviewCalendar", () => {
 
   it("lists the whole month while it holds five Interviews", () => {
     render(<InterviewCalendar interviews={interviewsOn(2, 3, 21, 25, 30)} />);
-    expect(screen.getByRole("heading", { name: monthName(10) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
     expect(screen.getByText("5 Interviews")).toBeInTheDocument();
     expect(agendaItems()).toHaveLength(5);
   });
@@ -80,8 +79,8 @@ describe("InterviewCalendar", () => {
     render(<InterviewCalendar interviews={interviewsOn(2, 3, 4, 21, 25, 30)} />);
 
     await user.click(screen.getByRole("button", { name: "Previous month" }));
-    expect(screen.getByRole("heading", { name: `${monthName(9)} 2026` })).toBeInTheDocument();
-    expect(screen.getByText(`Nothing in ${monthName(9)} yet.`)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: `October 2026` })).toBeInTheDocument();
+    expect(screen.getByText(`Nothing in October yet.`)).toBeInTheDocument();
   });
 
   it("shows a picked day's Interviews under the grid, each opening its Interview page", async () => {
@@ -96,7 +95,7 @@ describe("InterviewCalendar", () => {
     expect(link).toHaveTextContent(/Technical · Company 1/);
 
     // Picking a day leaves the agenda as it was.
-    expect(screen.getByRole("heading", { name: monthName(10) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
   });
 
   it("leaves completed Interviews earlier today out of the next 2 days (BIG-93)", () => {
@@ -147,7 +146,7 @@ describe("InterviewCalendar", () => {
 
   it("still lists today's completed Interviews, muted, in the month and on the picked day", () => {
     render(<InterviewCalendar interviews={interviewsToday(9, 16)} />);
-    expect(screen.getByRole("heading", { name: monthName(10) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
     expect(agendaItems().map((li) => li.textContent)).toEqual([
       expect.stringContaining("Today 9:00"),
       expect.stringContaining("Today 16:00"),
@@ -158,7 +157,7 @@ describe("InterviewCalendar", () => {
 
   it("links every agenda item, past or upcoming, to its Interview page", () => {
     render(<InterviewCalendar interviews={[...interviewsOn(2), ...interviewsToday(16)]} />);
-    const links = within(screen.getByRole("region", { name: monthName(10) })).getAllByRole("link");
+    const links = within(screen.getByRole("region", { name: "November" })).getAllByRole("link");
     expect(links).toHaveLength(2);
     // 2 November is past, and still opens.
     expect(links[0]).toHaveAttribute("href", "/applications/a0/interviews/i0");
@@ -202,7 +201,7 @@ describe("InterviewCalendar", () => {
   it("opens this month with today picked for a malformed month or day", () => {
     window.history.replaceState(null, "", "/dashboard?month=soon&day=2026-02-31");
     render(<InterviewCalendar interviews={interviewsOn(25)} />);
-    expect(screen.getByRole("heading", { name: monthName(10) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
     expect(screen.getByRole("button", { pressed: true })).toHaveAccessibleName(/November 20$/);
   });
 });
@@ -247,7 +246,7 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     await user.click(screen.getByRole("button", { name: "Show month" }));
     expect(window.location.search).toBe("?calendar=month");
     expect(screen.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: new RegExp(`^${monthName(10)} 2026$`) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: new RegExp(`^November 2026$`) })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /November 3$/ }));
     expect(pickedDay()).toHaveTextContent("No Interviews this day.");
     await user.click(screen.getByRole("button", { name: "Show this week" }));

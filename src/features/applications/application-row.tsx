@@ -3,26 +3,16 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { InterviewWhen } from "@/features/applications/application-when";
+import { TextSkeleton } from "@/components/ui/skeleton";
+import { InterviewDayTime } from "@/features/applications/application-when";
 import { applicationHref } from "@/features/applications/routes";
 import { SampleBadge } from "@/features/applications/sample-badge";
 import { GROUP_TONE, interviewMark, OUTCOME_TONE } from "@/features/applications/status-tone";
 import { nextWhen } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
-import {
-  calendarDaysBetween,
-  categoryLabel,
-  DATE_TBD,
-  locationText,
-  nextInterview,
-  OUTCOME_OPTIONS,
-  parseDay,
-  upcomingInterviews,
-  type Application,
-  type ApplicationGroup,
-  type Interview,
-} from "@/lib/applications";
+import { calendarDaysBetween, categoryLabel, locationText, nextInterview, OUTCOME_OPTIONS, parseDay, upcomingInterviews, type Application, type ApplicationGroup, type Interview } from "@/lib/applications";
+import { DATE_TBD, dayTimeOrTbd, dotted, shortDay } from "@/lib/format";
 
 /** A cell of the Applications table, also drawn in skeleton shape while the list loads. */
 export const cellClasses = "px-2 py-3 align-middle sm:px-3";
@@ -121,10 +111,17 @@ function Progress({ job, group, inline = false }: { job: Application; group: Gro
   );
 }
 
-/** "Waiting · 13 days": the days since Waiting since. Just "Waiting" until hydration, which can't know the viewer's day. */
+/** "Waiting · 13 days": the days since Waiting since, which hold their place until hydration, which can't know the viewer's day. */
 function WaitingFor({ job }: { job: Application }) {
   const today = useToday();
-  if (!today || !job.waiting_since) return <>Waiting</>;
+  if (!job.waiting_since) return <>Waiting</>;
+  if (!today) {
+    return (
+      <>
+        Waiting · <TextSkeleton className="w-14" />
+      </>
+    );
+  }
   const days = calendarDaysBetween(parseDay(job.waiting_since), today);
   return (
     <>
@@ -233,13 +230,11 @@ function NextLine({ job }: { job: Application }) {
   return null;
 }
 
-const sinceFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-
 /**
  * When the next Interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
- * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4, 9:30 AM". `short`, for a phone's one line:
- * "tomorrow 2:00 PM", "in 2 days". "Date TBD" for an Unscheduled Interview. Nothing until hydration,
- * which can't know the viewer's time zone.
+ * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line:
+ * "tomorrow 2:00 PM", "in 2 days". "Date TBD" for an Unscheduled Interview. A skeleton holds its place
+ * until hydration, which can't know the viewer's time zone.
  */
 function NextWhen({ at, short = false }: { at: string | null; short?: boolean }) {
   const today = useToday();
@@ -250,7 +245,7 @@ function NextWhen({ at, short = false }: { at: string | null; short?: boolean })
       </span>
     );
   }
-  if (!today) return <span className="inline-block h-4" />;
+  if (!today) return <TextSkeleton className={short ? "w-16" : "w-36"} />;
   const { text, soon } = nextWhen(new Date(at), today, short);
   return (
     <time aria-hidden dateTime={at} className={soon ? "font-medium text-fg-brand" : "text-body"}>
@@ -262,15 +257,8 @@ function NextWhen({ at, short = false }: { at: string | null; short?: boolean })
 /** "Waiting since Nov 10": the last completed Interview, or the applied date. */
 function WaitingSince({ job }: { job: Application }) {
   const isClient = useIsClient();
-  if (!isClient || !job.waiting_since) return null;
-  return <>Waiting since {sinceFormat.format(parseDay(job.waiting_since))}</>;
-}
-
-const hoverFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-/** "Date TBD" for an Unscheduled Interview, else its date in the hover's format. */
-function hoverWhen(at: string | null): string {
-  return at === null ? DATE_TBD : hoverFormat.format(new Date(at));
+  if (!job.waiting_since) return null;
+  return <>Waiting since {isClient ? shortDay(parseDay(job.waiting_since)) : <TextSkeleton className="w-12" />}</>;
 }
 
 /** Each upcoming Interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
@@ -279,12 +267,9 @@ function useHoverText(interviews: Interview[]): string | undefined {
   const isClient = useIsClient();
   if (interviews.length === 0) return undefined;
   return interviews
-    .map((interview) => {
-      const category = categoryLabel(interview.category);
-      return isClient || interview.at === null
-        ? `${interview.title} · ${category} · ${hoverWhen(interview.at)}`
-        : `${interview.title} · ${category}`;
-    })
+    .map((interview) =>
+      dotted([interview.title, categoryLabel(interview.category), (isClient || interview.at === null) && dayTimeOrTbd(interview.at)]),
+    )
     .join("\n");
 }
 
@@ -297,7 +282,7 @@ function UpcomingForScreenReaders({ interviews }: { interviews: Interview[] }) {
         <span key={interview.id}>
           {i > 0 && "; "}
           {interview.title}, {categoryLabel(interview.category)},{" "}
-          {interview.at === null ? DATE_TBD : <InterviewWhen at={interview.at} />}
+          {interview.at === null ? DATE_TBD : <InterviewDayTime at={interview.at} />}
         </span>
       ))}
     </span>

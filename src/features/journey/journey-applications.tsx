@@ -1,10 +1,10 @@
 import { Badge, type Tone } from "@/components/ui/badge";
 import { journeyNext, markClasses, nextMarkIndex, progressLabel } from "@/features/journey/journey-text";
-import { DATE_TBD, parseDay } from "@/lib/applications";
+import { parseDay } from "@/lib/applications";
+import { DATE_TBD, shortDay } from "@/lib/format";
 import { interviewsDone, journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib/journey";
 
 const GROUP_TONE: Record<JourneyGroup["id"], Tone> = { offer: "success", interviewing: "blue", unscheduled: "neutral", waiting: "warning" };
-const appliedFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
 const cell = "px-4 py-4 align-middle sm:px-6";
 
@@ -100,7 +100,7 @@ function Progress({ app, group, now }: { app: JourneyApplication; group: Journey
             ))}
           </span>
         )}
-        <span>{done ?? `Applied ${appliedFormat.format(parseDay(app.applied_on))}`}</span>
+        <span>{done ?? `Applied ${shortDay(parseDay(app.applied_on))}`}</span>
       </p>
     </div>
   );

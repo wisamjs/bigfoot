@@ -1,10 +1,9 @@
 import type { ShareLink } from "@/lib/api";
+import { shortDay, time } from "@/lib/format";
 
 // Share links (GLOSSARY.md): the words the Account page uses for their dates, worked out in the
 // viewer's time zone from `now`, and the Passcodes Suggest offers.
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The path a Viewer opens: `/journey/<id>`. */
@@ -17,7 +16,7 @@ export const JOURNEY_PREVIEW_PATH = "/account/journey-preview";
 
 /** "Nov 20", in the viewer's time zone. */
 export function shortDate(at: string | Date) {
-  return dayFormat.format(new Date(at));
+  return shortDay(new Date(at));
 }
 
 /** Whole calendar days from `now`'s day to `at`'s day, in the viewer's time zone. */
@@ -38,7 +37,7 @@ export function expiry(link: Pick<ShareLink, "expires_at" | "expired">, now: Dat
   const at = new Date(link.expires_at);
   if (link.expired || at <= now) return { text: `Expired ${shortDate(at)}`, tone: "expired" };
   const days = daysBetween(now, at);
-  if (days <= 0) return { text: `Expires today, ${timeFormat.format(at)}`, tone: "soon" };
+  if (days <= 0) return { text: `Expires today, ${time(at)}`, tone: "soon" };
   if (days === 1) return { text: "Expires tomorrow", tone: "normal" };
   return { text: `Expires in ${days} days`, tone: "normal" };
 }
@@ -49,7 +48,7 @@ export function lastOpened(link: Pick<ShareLink, "last_opened_at">, now: Date): 
   const at = new Date(link.last_opened_at);
   const days = daysBetween(at, now);
   const day = days === 0 ? "today" : days === 1 ? "yesterday" : shortDate(at);
-  return `Viewed ${day}, ${timeFormat.format(at)}`;
+  return `Viewed ${day}, ${time(at)}`;
 }
 
 /** How many people can open a link now: one per link that hasn't expired. */

@@ -134,9 +134,9 @@ describe("ApplicationList", () => {
     const next = cell("Birch", 2);
     expect(within(next).getByText("Final Round")).toHaveClass("font-semibold", "text-heading");
     expect(within(next).getByText(/^\s*·\s*\+1 later$/)).toBeInTheDocument();
-    expect(next).toHaveTextContent(/Upcoming Interviews: Final Round, Hiring Manager, Jan 5.*; Technical, Technical, Jan 5/);
+    expect(next).toHaveTextContent(/Upcoming Interviews: Final Round, Hiring Manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /);
     // eslint-disable-next-line testing-library/no-node-access -- the hover text is on Next's wrapper.
-    expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring Manager · Jan 5, 2027/));
+    expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring Manager · Tue, Jan 5 · /));
     expect(screen.queryByText("Recruiter Screen")).not.toBeInTheDocument();
   });
 

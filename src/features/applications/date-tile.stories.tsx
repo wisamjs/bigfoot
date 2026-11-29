@@ -6,7 +6,7 @@ import { DateTile } from "./date-tile";
 // the written-out date. Midday UTC, so the tile reads the 25th in every time zone from UTC−11 to
 // UTC+11. The tile is aria-hidden, so the play functions find it by its text.
 const at = "2026-11-25T12:00:00Z";
-const month = new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(at));
+const month = "Nov";
 
 const meta = {
   component: DateTile,

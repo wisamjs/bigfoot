@@ -4,12 +4,6 @@ import { capitalize, nearness, nextWhen, readyByWeekday } from "./when-text";
 // Local times: the tests check the viewer's own day, whatever time zone they run in.
 const TODAY = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
 const on = (day: number, hour = 14, minute = 0) => new Date(2026, 10, day, hour, minute);
-// The viewer's locale writes the times: "2:00 PM", "2:00 p.m.".
-const time = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
-const weekdayTime = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(date);
-const dayTime = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(date);
 
 describe("capitalize", () => {
   it("starts the text with a capital and leaves the rest", () => {
@@ -34,18 +28,18 @@ describe("nearness", () => {
 
 describe("nextWhen", () => {
   it("writes today and tomorrow with the time alone, in the brand colour", () => {
-    expect(nextWhen(on(25, 16), TODAY)).toEqual({ text: `Today · ${time(on(25, 16))}`, soon: true });
-    expect(nextWhen(on(26), TODAY)).toEqual({ text: `Tomorrow · ${time(on(26))}`, soon: true });
-    expect(nextWhen(on(24), TODAY)).toEqual({ text: `Yesterday · ${time(on(24))}`, soon: true });
+    expect(nextWhen(on(25, 16), TODAY)).toEqual({ text: "Today · 4:00 PM", soon: true });
+    expect(nextWhen(on(26), TODAY)).toEqual({ text: "Tomorrow · 2:00 PM", soon: true });
+    expect(nextWhen(on(24), TODAY)).toEqual({ text: "Yesterday · 2:00 PM", soon: true });
   });
 
   it("writes the weekday within the week, and the date after it", () => {
-    expect(nextWhen(on(27, 11), TODAY)).toEqual({ text: `In 2 days · ${weekdayTime(on(27, 11))}`, soon: false });
-    expect(nextWhen(on(32, 9, 30), TODAY)).toEqual({ text: `In 7 days · ${dayTime(on(32, 9, 30))}`, soon: false });
+    expect(nextWhen(on(27, 11), TODAY)).toEqual({ text: "In 2 days · Fri 11:00 AM", soon: false });
+    expect(nextWhen(on(32, 9, 30), TODAY)).toEqual({ text: "In 7 days · Wed, Dec 2 · 9:30 AM", soon: false });
   });
 
   it("keeps a phone's one line short: the time only when it's soon", () => {
-    expect(nextWhen(on(26), TODAY, true)).toEqual({ text: `tomorrow ${time(on(26))}`, soon: true });
+    expect(nextWhen(on(26), TODAY, true)).toEqual({ text: "tomorrow 2:00 PM", soon: true });
     expect(nextWhen(on(27), TODAY, true)).toEqual({ text: "in 2 days", soon: false });
   });
 });

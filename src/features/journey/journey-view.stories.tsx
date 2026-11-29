@@ -119,7 +119,7 @@ export const WithOffers: Story = {
     await expect(once.map((text) => showing(where.getAllByText(text)).length)).toEqual([1, 1, 1, 1]);
     await expect(showing(where.getAllByText("Nothing booked yet"))).toHaveLength(2);
     // Tomorrow's Interview stands out as a filled badge, not brand-pink words that read as a link (BIG-257).
-    const soon = showing(where.getAllByText(/^Tomorrow, /))[0];
+    const soon = showing(where.getAllByText(/^Tomorrow · /))[0];
     await expect(soon.parentElement).toHaveClass("bg-brand-softer");
 
     await expect(canvas.getByText("Interviews")).toBeVisible();

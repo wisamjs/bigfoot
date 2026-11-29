@@ -94,10 +94,10 @@ describe("DateTimePicker", () => {
   });
 });
 
-describe("DatePicker in en-CA", () => {
+describe("DatePicker", () => {
   it("shows the date the same way on every viewer's machine", () => {
     render(<DatePicker id="d" label="Applied" value="2026-11-07" onChange={vi.fn()} />);
-    const shown = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(2026, 10, 7));
+    const shown = "Nov 7, 2026";
     expect(screen.getByRole("button", { name: `Applied, ${shown}` })).toHaveTextContent(shown);
   });
 
