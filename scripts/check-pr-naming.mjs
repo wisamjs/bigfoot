@@ -54,7 +54,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   });
   for (const problem of problems) console.error(`✗ ${problem}`);
   if (problems.length) {
-    console.error("\nEach problem says what to change; .claude/skills/pick-up-ticket/SKILL.md shows the whole naming. Fix the title or body on GitHub and this check reruns.");
+    console.error(
+      "\nEach problem says what to change; .claude/skills/pick-up-ticket/SKILL.md shows the whole naming. Fix the title or body on GitHub and this check reruns.",
+    );
     process.exit(1);
   }
   console.log(process.env.PR_AUTHOR === DEPENDABOT ? "✓ Dependabot PR, no ticket needed" : "✓ branch, title and body name the same ticket");

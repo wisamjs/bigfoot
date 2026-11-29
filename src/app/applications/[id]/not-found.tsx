@@ -21,7 +21,5 @@ export default function NotFound() {
 async function Loaded() {
   const user = await getCurrentUser();
   const applications = await getApplications(user.id);
-  return (
-    <ApplicationNotFoundPage user={user} applications={applications.map(({ id, company, title }) => ({ id, company, title }))} />
-  );
+  return <ApplicationNotFoundPage user={user} applications={applications.map(({ id, company, title }) => ({ id, company, title }))} />;
 }

@@ -17,9 +17,6 @@ const SERVER_DAY = new Date("2026-11-20T12:00:00Z");
  */
 export function HeroPreview() {
   const today = useToday();
-  const applications = useMemo(
-    () => previewApplications(today ?? SERVER_DAY),
-    [today],
-  );
+  const applications = useMemo(() => previewApplications(today ?? SERVER_DAY), [today]);
   return <ApplicationList decorative applications={applications} />;
 }

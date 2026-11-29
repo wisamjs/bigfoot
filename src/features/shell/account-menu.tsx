@@ -48,8 +48,8 @@ export function AccountMenu({ user, current }: { user: CurrentUser; current?: Cu
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" container={container} className="w-64 max-w-[calc(100vw-2rem)]">
             <DropdownMenuLabel className="px-2 py-2">
-              <span className="block break-words text-sm font-semibold text-heading">{user.name}</span>
-              <span className="block break-words text-sm font-normal text-body">{user.email}</span>
+              <span className="block text-sm font-semibold break-words text-heading">{user.name}</span>
+              <span className="block text-sm font-normal break-words text-body">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

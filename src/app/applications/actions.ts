@@ -42,17 +42,17 @@ export type CreateApplicationResult = ActionResult | { ok: true; id: string };
 /** Adds the Application and gives back its id, so the form can open its page. */
 export async function createApplicationAction(fields: Partial<ApplicationFields>): Promise<CreateApplicationResult> {
   let id = "";
-  const result = await run(async (jobSeekerId) => {
-    id = (await api.createApplication(jobSeekerId, fields)).id;
-  }, applicationErrors(fields, { creating: true }));
+  const result = await run(
+    async (jobSeekerId) => {
+      id = (await api.createApplication(jobSeekerId, fields)).id;
+    },
+    applicationErrors(fields, { creating: true }),
+  );
   return result.ok ? { ok: true, id } : result;
 }
 
 export async function updateApplicationAction(id: string, changes: ApplicationChanges) {
-  return run(
-    (jobSeekerId) => api.updateApplication(jobSeekerId, id, changes),
-    applicationErrors(changes, { creating: false }),
-  );
+  return run((jobSeekerId) => api.updateApplication(jobSeekerId, id, changes), applicationErrors(changes, { creating: false }));
 }
 
 /**
@@ -66,17 +66,11 @@ export async function deleteApplicationAction(id: string) {
 }
 
 export async function createInterviewAction(applicationId: string, fields: Partial<InterviewFields>) {
-  return run(
-    (jobSeekerId) => api.createInterview(jobSeekerId, applicationId, fields),
-    interviewErrors(fields, { creating: true }),
-  );
+  return run((jobSeekerId) => api.createInterview(jobSeekerId, applicationId, fields), interviewErrors(fields, { creating: true }));
 }
 
 export async function updateInterviewAction(applicationId: string, id: string, changes: Partial<InterviewFields>) {
-  return run(
-    (jobSeekerId) => api.updateInterview(jobSeekerId, applicationId, id, changes),
-    interviewErrors(changes),
-  );
+  return run((jobSeekerId) => api.updateInterview(jobSeekerId, applicationId, id, changes), interviewErrors(changes));
 }
 
 /**

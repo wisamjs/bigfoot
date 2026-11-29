@@ -2,7 +2,9 @@ import { expect, within } from "storybook/test";
 
 /** The visible link named `name` in `region`: a card can also hold one hidden on this width. */
 export function visibleLink(region: HTMLElement, name: string) {
-  const link = within(region).getAllByRole("link", { name }).find((l) => l.checkVisibility());
+  const link = within(region)
+    .getAllByRole("link", { name })
+    .find((l) => l.checkVisibility());
   if (!link) throw new Error(`No visible link named "${name}"`);
   return link;
 }

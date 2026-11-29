@@ -113,13 +113,11 @@ describe("the Applications page's list (BIG-252)", () => {
     const user = setUp();
     await user.click(screen.getByRole("button", { name: "Filter: All" }));
     const menu = screen.getByRole("menu", { name: "Filter by Progress" });
-    expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
-      "All4",
-      "Interview scheduled1",
-      "Waiting2",
-      "Offer1",
-      "Done1",
-    ]);
+    expect(
+      within(menu)
+        .getAllByRole("menuitemradio")
+        .map((item) => item.textContent),
+    ).toEqual(["All4", "Interview scheduled1", "Waiting2", "Offer1", "Done1"]);
 
     await user.click(within(menu).getByRole("menuitemradio", { name: /^Waiting/ }));
     expect(window.location.search).toBe("?progress=waiting");

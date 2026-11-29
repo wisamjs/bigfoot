@@ -11,6 +11,7 @@
 // (scripts/test-schema.mjs), rebuilt as it starts.
 // Server errors are read from .next/dev/logs/next-development.log, which every dev server writes.
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { showsText } from "./chrome.mjs";
 import { withTestApplications } from "./dev-applications.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { needsData, pagePath } from "./page-path.mjs";
@@ -36,7 +37,7 @@ const checks = [
         ? (r) => r.status >= 300 && r.status < 400 && new URL(r.location ?? "", base).pathname === page.redirect
         : page.redirect
           ? (r) => r.body.includes("NEXT_REDIRECT")
-          : (r) => r.status === 200 && r.body.includes(page.expect),
+          : (r) => r.status === 200 && showsText(r.body, page.expect),
   })),
   // Share links made before BIG-197 used /s/<id>; next.config.ts redirects them for good.
   {

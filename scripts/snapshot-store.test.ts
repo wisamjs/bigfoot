@@ -108,10 +108,7 @@ describe("pagesStoryFiles", () => {
       mkdirSync(join(dir, path, ".."), { recursive: true });
       writeFileSync(join(dir, path), text);
     }
-    expect(pagesStoryFiles(dir)).toEqual([
-      "src/features/home/home-page.stories.tsx",
-      "src/features/journey/journey-preview.stories.tsx",
-    ]);
+    expect(pagesStoryFiles(dir)).toEqual(["src/features/home/home-page.stories.tsx", "src/features/journey/journey-preview.stories.tsx"]);
   });
 
   it("finds this repo's Pages stories", () => {

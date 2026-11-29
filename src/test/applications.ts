@@ -7,7 +7,8 @@ export function interview(id: string, overrides: Partial<Interview> = {}): Inter
   return {
     id,
     application_id: "a",
-    category: "technical", title: "Technical",
+    category: "technical",
+    title: "Technical",
     at: "2026-11-01T15:00:00Z",
     what_they_asked: null,
     how_it_went: null,

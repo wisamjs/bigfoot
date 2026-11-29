@@ -7,9 +7,9 @@ import { previewApplications } from "@/lib/mock-data";
 import { application, interview } from "@/test/applications";
 
 // The Pages stories' data (BIG-203): one job seeker's search, seen on every page at one fixed
-// "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. `PAGE` makes a story run
-// at that time (.storybook/fixed-now.ts), so "Today", "Tomorrow" and the calendar's month never
-// drift. The companies are the ones the feature stories use.
+// "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. Every story runs at that
+// time (`parameters.now` in .storybook/preview.tsx, and .storybook/fixed-now.ts), so "Today",
+// "Tomorrow" and the calendar's month never drift. The companies are the ones the feature stories use.
 
 const YEAR = 2026;
 const MONTH = 10; // November
@@ -34,7 +34,9 @@ export function dayOf(days: number) {
  * <h1>, so axe checks those too, as scripts/a11y.mjs does on the running app.
  */
 export const PAGE = {
-  parameters: { layout: "fullscreen", now: NOW.toISOString(), a11y: {
+  parameters: {
+    layout: "fullscreen",
+    a11y: {
       config: {
         rules: ["region", "landmark-one-main", "page-has-heading-one"].map((id) => ({ id, enabled: true })),
       },
@@ -78,7 +80,12 @@ function inProgress(id: string, fields: Partial<Application> & Pick<Application,
 }
 
 /** A Done Application with `outcome`, ended `daysAgo`. */
-function done(id: string, outcome: NonNullable<Application["outcome"]>, daysAgo: number, fields: Partial<Application> & Pick<Application, "company" | "title">) {
+function done(
+  id: string,
+  outcome: NonNullable<Application["outcome"]>,
+  daysAgo: number,
+  fields: Partial<Application> & Pick<Application, "company" | "title">,
+) {
   return application(id, {
     applied_on: dayOf(-40),
     status: "done",
@@ -100,26 +107,45 @@ export const lumen = inProgress("lumen", {
   posting_url: "https://lumenbio.example/careers/em-ml-platform",
   applied_on: dayOf(-26),
   interviews: [
-    round("lumen", "screen", {
-      category: "recruiter",
-      title: "Recruiter Screen",
-      how_it_went:
-        "Quick walkthrough of my last team and how I ran quarterly planning. Two squads, 11 engineers, reporting to the Director of Platform. Band lines up with what I asked for.\n\nNext: hiring manager.",
-    }, -17, 10),
-    round("lumen", "manager", {
-      category: "hiring_manager",
-      title: "Hiring Manager",
-      what_they_asked:
-        "Tell me about a time you had to let someone go.\nHow do you decide what your team does not build?\nWhat does a good first 90 days look like here?",
-      how_it_went:
-        "Dug into how I handle underperformance and how I split time between hands-on work and people work. The incident story landed well.\n\nRambled on the roadmap question. Next time: lead with the decision, then the trade-off.",
-      takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
-    }, -10, 11),
-    round("lumen", "deep-dive", {
-      category: "project_deep_dive",
-      title: "Technical Deep-Dive",
-      prep_notes: "Pick the feature-store migration.\nDraw the before and after first.\nHave numbers ready: latency, cost, on-call pages.",
-    }, 2, 11),
+    round(
+      "lumen",
+      "screen",
+      {
+        category: "recruiter",
+        title: "Recruiter Screen",
+        how_it_went:
+          "Quick walkthrough of my last team and how I ran quarterly planning. Two squads, 11 engineers, reporting to the Director of Platform. Band lines up with what I asked for.\n\nNext: hiring manager.",
+      },
+      -17,
+      10,
+    ),
+    round(
+      "lumen",
+      "manager",
+      {
+        category: "hiring_manager",
+        title: "Hiring Manager",
+        what_they_asked:
+          "Tell me about a time you had to let someone go.\nHow do you decide what your team does not build?\nWhat does a good first 90 days look like here?",
+        how_it_went:
+          "Dug into how I handle underperformance and how I split time between hands-on work and people work. The incident story landed well.\n\nRambled on the roadmap question. Next time: lead with the decision, then the trade-off.",
+        takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
+      },
+      -10,
+      11,
+    ),
+    round(
+      "lumen",
+      "deep-dive",
+      {
+        category: "project_deep_dive",
+        title: "Technical Deep-Dive",
+        prep_notes:
+          "Pick the feature-store migration.\nDraw the before and after first.\nHave numbers ready: latency, cost, on-call pages.",
+      },
+      2,
+      11,
+    ),
     round("lumen", "leadership", { category: "people_management", title: "Leadership" }, 9, 13),
   ],
 });
@@ -151,11 +177,17 @@ export const fernway = inProgress("fernway", {
   title: "Engineering Manager, Platform",
   applied_on: dayOf(-21),
   interviews: [
-    round("fernway", "screen", {
-      category: "recruiter",
-      title: "Recruiter Screen",
-      how_it_went: "Friendly. They are hiring two managers this quarter.",
-    }, -13, 15),
+    round(
+      "fernway",
+      "screen",
+      {
+        category: "recruiter",
+        title: "Recruiter Screen",
+        how_it_went: "Friendly. They are hiring two managers this quarter.",
+      },
+      -13,
+      15,
+    ),
   ],
 });
 
@@ -179,12 +211,18 @@ export const cobalt = done("cobalt", "offer", 1, {
     round("cobalt", "screen", { category: "recruiter", title: "Recruiter" }, -20, 10),
     round("cobalt", "manager", { category: "hiring_manager", title: "Hiring Manager" }, -15, 13),
     round("cobalt", "design", { category: "system_design", title: "System Design" }, -10, 11),
-    round("cobalt", "leadership", {
-      category: "people_management",
-      title: "Leadership",
-      how_it_went: "Long talk about growing leads. They want someone to build the managers’ bench.",
-      takeaway: "Bring one story about growing a lead into a manager.",
-    }, -6, 14),
+    round(
+      "cobalt",
+      "leadership",
+      {
+        category: "people_management",
+        title: "Leadership",
+        how_it_went: "Long talk about growing leads. They want someone to build the managers’ bench.",
+        takeaway: "Bring one story about growing a lead into a manager.",
+      },
+      -6,
+      14,
+    ),
   ],
 });
 
@@ -195,13 +233,19 @@ export const brightwater = done("brightwater", "rejected", 3, {
   outcome_note: "They went with an internal candidate.",
   interviews: [
     round("brightwater", "screen", { category: "recruiter", title: "Recruiter Screen" }, -32, 10),
-    round("brightwater", "deep-dive", {
-      category: "project_deep_dive",
-      title: "Technical Deep-Dive",
-      what_they_asked: "Walk us through the riskiest migration you led.\nWhat would you do differently?",
-      how_it_went: "Talked too long before drawing anything. They lost the thread halfway.",
-      takeaway: "Draw the system before talking through it.",
-    }, -24, 14),
+    round(
+      "brightwater",
+      "deep-dive",
+      {
+        category: "project_deep_dive",
+        title: "Technical Deep-Dive",
+        what_they_asked: "Walk us through the riskiest migration you led.\nWhat would you do differently?",
+        how_it_went: "Talked too long before drawing anything. They lost the thread halfway.",
+        takeaway: "Draw the system before talking through it.",
+      },
+      -24,
+      14,
+    ),
   ],
 });
 
@@ -234,17 +278,28 @@ export const harbour = inProgress("harbour", {
   waiting_since: null,
   interviews: [
     round("harbour", "screen", { category: "recruiter", title: "Recruiter Screen" }, -15, 10),
-    round("harbour", "manager", {
-      category: "hiring_manager",
-      title: "Hiring Manager",
-      what_they_asked: "How do you run a planning cycle?\nTell me about a launch that slipped.",
-      takeaway: "Ask who I’d be meeting next, and when they’ll decide.",
-    }, -6, 13),
-    unscheduledRound("harbour", "leadership", {
-      category: "people_management",
-      title: "Leadership",
-      prep_notes: "Ask who I’d be meeting.\nHave the org-design story ready.",
-    }, 2),
+    round(
+      "harbour",
+      "manager",
+      {
+        category: "hiring_manager",
+        title: "Hiring Manager",
+        what_they_asked: "How do you run a planning cycle?\nTell me about a launch that slipped.",
+        takeaway: "Ask who I’d be meeting next, and when they’ll decide.",
+      },
+      -6,
+      13,
+    ),
+    unscheduledRound(
+      "harbour",
+      "leadership",
+      {
+        category: "people_management",
+        title: "Leadership",
+        prep_notes: "Ask who I’d be meeting.\nHave the org-design story ready.",
+      },
+      2,
+    ),
   ],
 });
 
@@ -259,7 +314,11 @@ export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernwa
 
 /** Waiting since applying, no Interview yet. */
 export const saltmarsh = inProgress("saltmarsh", { company: "Saltmarsh Energy", title: "Engineering Manager", applied_on: dayOf(-18) });
-export const brightline = inProgress("brightline", { company: "Brightline Robotics", title: "Director of Engineering", applied_on: dayOf(-9) });
+export const brightline = inProgress("brightline", {
+  company: "Brightline Robotics",
+  title: "Director of Engineering",
+  applied_on: dayOf(-9),
+});
 
 /**
  * Every Progress group on Home's Applications card (BIG-253): three with an Interview

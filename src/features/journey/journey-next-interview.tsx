@@ -19,12 +19,11 @@ export function JourneyNextInterview({ next, now }: { next: DatedJourneyIntervie
         <DateTile at={interview.at} tone="brand" />
         <div className="min-w-0 flex-1">
           <p className="m-0 type-eyebrow text-fg-brand">Next Interview · {when}</p>
-          <h2 id="journey-next-title" className="m-0 mt-1 break-words type-section text-heading">
+          <h2 id="journey-next-title" className="m-0 mt-1 type-section break-words text-heading">
             {interview.title} at {application.company}
           </h2>
           <p className="m-0 mt-1 text-base text-body">
-            <time dateTime={interview.at}>{dayTime(at)}</time>{" "}
-            your time
+            <time dateTime={interview.at}>{dayTime(at)}</time> your time
           </p>
         </div>
       </div>

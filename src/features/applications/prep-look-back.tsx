@@ -5,12 +5,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { DaysFromToday, ShortDay } from "@/features/applications/application-when";
 import { interviewHref } from "@/features/applications/routes";
-import {
-  categoryLabel,
-  roundTitle,
-  type PrepLookBack as LookBack,
-  type PrepTakeaway,
-} from "@/lib/applications";
+import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";
 
 /**
  * What an upcoming Interview's prep looks back at (BIG-181), on its Interview page's Prep notes
@@ -64,7 +59,7 @@ function TakeawayBox({ takeaway: { rule, application, interview } }: { takeaway:
             </>
           )}
         </p>
-        <p className="m-0 mt-1 break-words text-base text-heading">{interview.takeaway}</p>
+        <p className="m-0 mt-1 text-base break-words text-heading">{interview.takeaway}</p>
       </div>
     </li>
   );

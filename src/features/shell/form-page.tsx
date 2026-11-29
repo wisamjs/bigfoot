@@ -55,9 +55,7 @@ export function FormPage({
       {header}
       <main id="main" className="py-12">
         <Container>
-          <div className={`mx-auto flex flex-col gap-6 ${wide ? "" : "max-w-form"}`}>
-            {Guard ? <Guard>{column}</Guard> : column}
-          </div>
+          <div className={`mx-auto flex flex-col gap-6 ${wide ? "" : "max-w-form"}`}>{Guard ? <Guard>{column}</Guard> : column}</div>
         </Container>
       </main>
       <AppFooter />

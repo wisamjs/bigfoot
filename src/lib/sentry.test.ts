@@ -6,9 +6,7 @@ const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl";
 
 describe("scrubText", () => {
   it("replaces emails and JWTs", () => {
-    expect(scrubText(`Failed for jane.doe+jobs@example.co.uk with Bearer ${JWT}`)).toBe(
-      "Failed for [email] with Bearer [token]",
-    );
+    expect(scrubText(`Failed for jane.doe+jobs@example.co.uk with Bearer ${JWT}`)).toBe("Failed for [email] with Bearer [token]");
   });
 
   it("leaves other text alone", () => {

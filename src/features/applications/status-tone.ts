@@ -1,5 +1,13 @@
 import type { Tone } from "@/components/ui/badge";
-import { isAbandoned, isUnscheduled, type ApplicationGroup, type Interview, type InterviewCategory, type Outcome, type Status } from "@/lib/applications";
+import {
+  isAbandoned,
+  isUnscheduled,
+  type ApplicationGroup,
+  type Interview,
+  type InterviewCategory,
+  type Outcome,
+  type Status,
+} from "@/lib/applications";
 
 // The Badge colour for each value. The values and their labels live in lib/applications.ts;
 // which colour a value shows is a presentation choice, so it lives here.

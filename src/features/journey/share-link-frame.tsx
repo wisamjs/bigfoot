@@ -11,7 +11,7 @@ import { Wordmark } from "@/features/shell/wordmark";
 export function ShareLinkFrame({ children, art }: { children: ReactNode; art?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex justify-center px-4 pb-8 pt-10 sm:pt-14">
+      <header className="flex justify-center px-4 pt-10 pb-8 sm:pt-14">
         <Wordmark mark="tile" />
       </header>
       <main id="main" className="flex-1 px-4">

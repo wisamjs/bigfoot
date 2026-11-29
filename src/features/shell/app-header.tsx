@@ -40,7 +40,11 @@ export function AppHeader({ user, current }: { user?: CurrentUser; current?: Cur
           </ul>
         </nav>
         <ThemeToggle className="max-sm:ml-auto" />
-        {user ? <AccountMenu user={user} current={current} /> : <Skeleton className="size-10 shrink-0 rounded-full max-sm:rounded-control" />}
+        {user ? (
+          <AccountMenu user={user} current={current} />
+        ) : (
+          <Skeleton className="size-10 shrink-0 rounded-full max-sm:rounded-control" />
+        )}
       </Container>
     </header>
   );

@@ -23,7 +23,16 @@ import {
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { ADD_APPLICATION_HREF, applicationHref } from "@/features/applications/routes";
 import { UnsavedChanges, useUnsavedChanges } from "@/features/applications/unsaved-changes";
-import { applicationParticipants, categoryLabel, INTERVIEW_CATEGORIES, INTERVIEW_TITLE_MAX_LENGTH, titleForCategory, type Application, type InterviewCategory, type ParticipantInput } from "@/lib/applications";
+import {
+  applicationParticipants,
+  categoryLabel,
+  INTERVIEW_CATEGORIES,
+  INTERVIEW_TITLE_MAX_LENGTH,
+  titleForCategory,
+  type Application,
+  type InterviewCategory,
+  type ParticipantInput,
+} from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, summarize, type FieldErrors } from "@/lib/validation";
 
@@ -65,13 +74,7 @@ export function NewInterviewForm(props: {
   );
 }
 
-function NewInterviewFields({
-  applications,
-  applicationId: chosen = "",
-}: {
-  applications: Application[];
-  applicationId?: string;
-}) {
+function NewInterviewFields({ applications, applicationId: chosen = "" }: { applications: Application[]; applicationId?: string }) {
   const id = useId();
   const router = useRouter();
   const tracker = useSaveStatus();
@@ -142,14 +145,17 @@ function NewInterviewFields({
   }
 
   /** What's missing or wrong, each keyed by the control it belongs beside. */
-  function check(fields: {
-    category: InterviewCategory;
-    title: string;
-    at: string | null;
-    noDate?: boolean;
-    how_it_went: string | null;
-    participants: ParticipantInput[];
-  }, keys: string[]): FieldErrors<Control> {
+  function check(
+    fields: {
+      category: InterviewCategory;
+      title: string;
+      at: string | null;
+      noDate?: boolean;
+      how_it_went: string | null;
+      participants: ParticipantInput[];
+    },
+    keys: string[],
+  ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
     if (!applicationId) errors.application = "Choose the Application this Interview belongs to.";
     // A Done Application's new Interview took place already: a date in the past (BIG-222).
@@ -387,7 +393,10 @@ function DateOrTbdField({
         aria-describedby={`${id}-at-error`}
       />
       {canBeUnscheduled && (
-        <label htmlFor={`${id}-unscheduled`} className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading">
+        <label
+          htmlFor={`${id}-unscheduled`}
+          className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
+        >
           <input
             type="checkbox"
             id={`${id}-unscheduled`}

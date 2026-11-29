@@ -32,9 +32,7 @@ describe("envProblems", () => {
   });
 
   it("names every missing variable in one message", () => {
-    expect(() => assertEnv({})).toThrow(
-      "Missing: AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, API_SECRET, API_URL (see .env.example)",
-    );
+    expect(() => assertEnv({})).toThrow("Missing: AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, API_SECRET, API_URL (see .env.example)");
   });
 
   it.each(["http://localhost:8000", "http://127.0.0.1:8000", "http://[::1]:8000", "http://api.localhost"])(
@@ -83,18 +81,12 @@ describe("envProblems", () => {
 
 describe(".env.example", () => {
   const root = new URL("../../", import.meta.url);
-  const documented = [...readFileSync(new URL(".env.example", root), "utf8").matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map(
-    (match) => match[1],
-  );
+  const documented = [...readFileSync(new URL(".env.example", root), "utf8").matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map((match) => match[1]);
   // The API's list, read from its source: the two services share .env.example.
   const settings = readFileSync(new URL("api/app/settings.py", root), "utf8");
-  const apiRequired = [...(settings.match(/^REQUIRED_ENV = \((.*)\)$/m)?.[1] ?? "").matchAll(/"([A-Z0-9_]+)"/g)].map(
-    (match) => match[1],
-  );
+  const apiRequired = [...(settings.match(/^REQUIRED_ENV = \((.*)\)$/m)?.[1] ?? "").matchAll(/"([A-Z0-9_]+)"/g)].map((match) => match[1]);
 
-  const apiOptional = [...(settings.match(/^OPTIONAL_ENV = \((.*)\)$/m)?.[1] ?? "").matchAll(/"([A-Z0-9_]+)"/g)].map(
-    (match) => match[1],
-  );
+  const apiOptional = [...(settings.match(/^OPTIONAL_ENV = \((.*)\)$/m)?.[1] ?? "").matchAll(/"([A-Z0-9_]+)"/g)].map((match) => match[1]);
 
   it("reads the API's required variables", () => {
     expect(apiRequired).toContain("DATABASE_URL");

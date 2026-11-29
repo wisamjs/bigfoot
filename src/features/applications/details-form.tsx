@@ -118,10 +118,7 @@ export function DetailsCard({ app }: { app: Application }) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
     // The Done date stays between the applied date and today, in the viewer's time zone.
-    const order =
-      name === "applied_on" || name === "done_on"
-        ? dateOrderError({ [name]: next as string | null }, app, todayLocal())
-        : null;
+    const order = name === "applied_on" || name === "done_on" ? dateOrderError({ [name]: next as string | null }, app, todayLocal()) : null;
     if (!details.checkField(name, next, order)) return;
     // Days in office are picked under Hybrid: sending it too keeps them valid however saves interleave.
     const changes = name === "office_days" ? { location: "hybrid" as const, office_days: next as number | null } : { [name]: next };
@@ -140,16 +137,15 @@ export function DetailsCard({ app }: { app: Application }) {
   }
 
   return (
-    <section aria-labelledby={`${details.id}-heading`} className={`card flex min-w-0 flex-col gap-5 p-5 sm:p-7 ${editing ? "border-line-brand-subtle" : ""}`}>
+    <section
+      aria-labelledby={`${details.id}-heading`}
+      className={`card flex min-w-0 flex-col gap-5 p-5 sm:p-7 ${editing ? "border-line-brand-subtle" : ""}`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={`${details.id}-heading`} className="m-0 type-section text-heading">
           {editing ? "Edit details" : "Details"}
         </h2>
-        {editing ? (
-          <RequiredNote />
-        ) : (
-          <EditButton ref={editRef} label="Edit details" onClick={() => setEditing(true)} />
-        )}
+        {editing ? <RequiredNote /> : <EditButton ref={editRef} label="Edit details" onClick={() => setEditing(true)} />}
       </div>
       {editing ? (
         <>
@@ -202,7 +198,7 @@ function Detail({ term, className = "", children }: { term: string; className?: 
   return (
     <div className={`min-w-0 ${className}`}>
       <dt className="text-sm text-body">{term}</dt>
-      <dd className="m-0 mt-1 break-words text-base font-medium text-heading">{children}</dd>
+      <dd className="m-0 mt-1 text-base font-medium break-words text-heading">{children}</dd>
     </div>
   );
 }
@@ -284,7 +280,7 @@ function AddDetail({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="touch-target inline-flex pointer-fine:min-h-6 items-start gap-1 rounded-control text-left text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className="touch-target inline-flex items-start gap-1 rounded-control text-left text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-fine:min-h-6"
     >
       <Plus className="mt-0.5 size-4 shrink-0" aria-hidden />
       Add {label}

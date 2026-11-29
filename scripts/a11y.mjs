@@ -16,7 +16,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseShard, shardPages } from "./a11y-shard.mjs";
-import { dialogKeyboardProblems, enterState, launchChrome, openPage, skipLinkProblems } from "./chrome.mjs";
+import { dialogKeyboardProblems, enterState, launchChrome, openPage, skipLinkProblems, stillPage } from "./chrome.mjs";
 import { withNoApplications, withTestApplications } from "./dev-applications.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { clippedTextProblems, fieldZoomProblems, touchTargetProblems, emulateDesktop, emulatePhone } from "./mobile-checks.mjs";
@@ -24,10 +24,7 @@ import { needsData, pagePath } from "./page-path.mjs";
 import { PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
-const { base } = await ensureServers(
-  process.env.A11Y_URL ?? "http://localhost:3300",
-  process.env.API_URL ?? "http://localhost:8000",
-);
+const { base } = await ensureServers(process.env.A11Y_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const DESKTOP = { width: 1440, height: 990 };
@@ -52,12 +49,9 @@ const dataPages = rendered.filter(needsData);
 /** axe violations on the page as it stands, one line per failing element. */
 async function violations(chrome, where) {
   await chrome.send("Runtime.evaluate", { expression: AXE_SOURCE });
-  // Colours are measured at rest: a button re-enabled by a save fades back in over .btn's
-  // transition, and mid-fade it fails contrast. Animations (spinners, "Saved" fading out) run on.
-  await chrome.send("Runtime.evaluate", {
-    expression: `Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})))`,
-    awaitPromise: true,
-  });
+  // Checked at rest: openPage and enterState wait until nothing is moving (stillPage in
+  // scripts/chrome.mjs), and so does this, for anything set moving since.
+  await stillPage(chrome);
   const { result, exceptionDetails } = await chrome.send("Runtime.evaluate", {
     expression: `axe.run(document, { runOnly: { type: "tag", values: ${JSON.stringify(AXE_TAGS)} } }).then((r) =>
       r.violations.flatMap((v) => v.nodes.map((n) => \`\${v.id} (\${v.impact}): \${n.target.join(" ")}: \${n.failureSummary.split("\\n").slice(1).join(" ").trim()}\`)))`,
@@ -114,11 +108,7 @@ async function setScheme(chrome, scheme) {
 
 /** The phone rules on the page as it stands: hit areas, field font sizes and clipped text. */
 async function phoneProblems(chrome) {
-  return [
-    ...(await touchTargetProblems(chrome)),
-    ...(await fieldZoomProblems(chrome)),
-    ...(await clippedTextProblems(chrome)),
-  ];
+  return [...(await touchTargetProblems(chrome)), ...(await fieldZoomProblems(chrome)), ...(await clippedTextProblems(chrome))];
 }
 
 /**

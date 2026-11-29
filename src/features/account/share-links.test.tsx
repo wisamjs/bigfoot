@@ -1,12 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  changePasscodeAction,
-  createShareLinkAction,
-  renewShareLinkAction,
-  stopSharingAction,
-} from "@/app/account/actions";
+import { changePasscodeAction, createShareLinkAction, renewShareLinkAction, stopSharingAction } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
 import { INJECTED_ELEMENTS, XSS_TEXT } from "@/test/xss";
 import { ShareLinks } from "./share-links";

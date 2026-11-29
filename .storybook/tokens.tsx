@@ -111,9 +111,9 @@ export function Typography() {
   return (
     <div className="flex flex-col gap-6">
       <p className="m-0 type-meta">
-        <span className={code}>--font-sans</span>: {fontSans}. Body text: {bodyValue("font-size")}, line height{" "}
-        {bodyValue("line-height")}, Allo’s roundness axis {bodyValue("font-variation-settings")}. Each style sets size,
-        weight, line height and tracking, and steps up once at md; resize the canvas to see it.
+        <span className={code}>--font-sans</span>: {fontSans}. Body text: {bodyValue("font-size")}, line height {bodyValue("line-height")},
+        Allo’s roundness axis {bodyValue("font-variation-settings")}. Each style sets size, weight, line height and tracking, and steps up
+        once at md; resize the canvas to see it.
       </p>
       {textStyles.map(({ name, use }) => (
         <div key={name} className="flex flex-col gap-1">
@@ -159,8 +159,7 @@ export function Spacing() {
   return (
     <div className="flex flex-col gap-2">
       <p className="m-0 text-sm">
-        <span className={code}>--spacing</span>: {unit}. Utilities such as <span className={code}>p-4</span> are
-        multiples of it.
+        <span className={code}>--spacing</span>: {unit}. Utilities such as <span className={code}>p-4</span> are multiples of it.
       </p>
       {STEPS.map((step) => (
         <div key={step} className="flex items-center gap-3">

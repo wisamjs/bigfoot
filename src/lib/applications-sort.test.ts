@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { application, interview } from "@/test/applications";
-import {
-  parseApplicationSort,
-  sortApplications,
-  type Application,
-  type ApplicationSort,
-  type ProgressFilter,
-} from "./applications";
+import { parseApplicationSort, sortApplications, type Application, type ApplicationSort, type ProgressFilter } from "./applications";
 
 const done = (n: number) => interview(`done-${n}`, { at: `2026-10-0${n}T15:00:00Z` });
 const upcoming = (n: number, at: string) => interview(`next-${n}`, { at, completed: false });
@@ -87,15 +81,7 @@ describe("sortApplications", () => {
   });
 
   it("sorts by Next: the soonest Interview first, then the longest wait, then Offers", () => {
-    expect(order("next")).toEqual([
-      "round1",
-      "round3-sooner",
-      "round3",
-      "waiting-none",
-      "waiting-two",
-      "waiting-new",
-      "offer",
-    ]);
+    expect(order("next")).toEqual(["round1", "round3-sooner", "round3", "waiting-none", "waiting-two", "waiting-new", "offer"]);
   });
 
   it("sorts by Location A–Z, ties by company, with no Location last", () => {
@@ -111,8 +97,20 @@ describe("sortApplications", () => {
   });
 
   it("sorts the Done Applications in company order rather than arrival order", () => {
-    const withdrawn = application("withdrawn", { company: "Yew", status: "done", outcome: "withdrawn", is_waiting: false, waiting_since: null });
-    const filled = application("filled", { company: "Maple", status: "done", outcome: "position_filled", is_waiting: false, waiting_since: null });
+    const withdrawn = application("withdrawn", {
+      company: "Yew",
+      status: "done",
+      outcome: "withdrawn",
+      is_waiting: false,
+      waiting_since: null,
+    });
+    const filled = application("filled", {
+      company: "Maple",
+      status: "done",
+      outcome: "position_filled",
+      is_waiting: false,
+      waiting_since: null,
+    });
     const apps = [withdrawn, filled, rejected, waitingNew];
     for (const sort of ["progress", "next"] as const) {
       expect(order(sort, apps, "done")).toEqual(["rejected", "filled", "withdrawn"]);

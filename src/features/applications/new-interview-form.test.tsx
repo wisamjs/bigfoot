@@ -53,11 +53,16 @@ describe("Add Interview", () => {
     const picker = within(form!).getByLabelText("Application");
     const groups = within(picker).getAllByRole("group");
     expect(groups.map((group) => group.getAttribute("label"))).toEqual(["In Progress", "Done"]);
-    expect(within(groups[0]).getAllByRole("option").map((option) => option.textContent)).toEqual([
-      "Birch · Designer",
-      "Oak · Engineer",
-    ]);
-    expect(within(groups[1]).getAllByRole("option").map((option) => option.textContent)).toEqual(["Cedar · Manager"]);
+    expect(
+      within(groups[0])
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Birch · Designer", "Oak · Engineer"]);
+    expect(
+      within(groups[1])
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Cedar · Manager"]);
     expect(picker).toHaveValue("");
   });
 
@@ -79,7 +84,9 @@ describe("Add Interview", () => {
     const howItWent = within(form!).getByRole("textbox", { name: "How it went" });
     expect(howItWent).not.toBeRequired();
     // The editor's placeholder sits on its empty first paragraph.
-    await waitFor(() => expect(within(howItWent).getByText("", { selector: "p" })).toHaveAttribute("data-placeholder", expect.stringMatching(/\w/)));
+    await waitFor(() =>
+      expect(within(howItWent).getByText("", { selector: "p" })).toHaveAttribute("data-placeholder", expect.stringMatching(/\w/)),
+    );
   });
 
   it("shows each missing field's error beside it, focuses the first, and saves nothing", async () => {
@@ -148,7 +155,10 @@ describe("Add Interview", () => {
     await pickDate(user, form!, "09:00");
     await meet(user, form!);
     await user.click(within(form!).getByRole("button", { name: "Add Interview" }));
-    expect(actions.createInterviewAction).toHaveBeenCalledWith("oak", expect.objectContaining({ category: "recruiter", title: "Recruiter" }));
+    expect(actions.createInterviewAction).toHaveBeenCalledWith(
+      "oak",
+      expect.objectContaining({ category: "recruiter", title: "Recruiter" }),
+    );
     expect(push).toHaveBeenCalledExactlyOnceWith("/applications/oak");
   });
 

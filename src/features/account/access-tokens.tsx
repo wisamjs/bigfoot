@@ -14,7 +14,6 @@ import type { AccessToken, NewAccessToken } from "@/lib/api";
 import { dayTimeWithYear, dayWithYear } from "@/lib/format";
 import { accessTokenNameError } from "@/lib/validation";
 
-
 /** A date in the viewer's time zone, which the server doesn't know: rendered after hydration. */
 function When({ at, time = false }: { at: string; time?: boolean }) {
   const isClient = useIsClient();
@@ -86,13 +85,7 @@ function TokenRow({ token, onRevoke }: { token: AccessToken; onRevoke: () => voi
           </Fact>
         </dl>
       </div>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={onRevoke}
-        aria-label={`Revoke ${token.name}`}
-        className="self-start sm:self-auto"
-      >
+      <Button variant="secondary" size="sm" onClick={onRevoke} aria-label={`Revoke ${token.name}`} className="self-start sm:self-auto">
         Revoke
       </Button>
     </li>
@@ -101,15 +94,7 @@ function TokenRow({ token, onRevoke }: { token: AccessToken; onRevoke: () => voi
 
 type CreateState = ReturnType<typeof useActionState<Awaited<ReturnType<typeof createAccessTokenAction>>, FormData>>[0];
 
-function CreateTokenForm({
-  state,
-  create,
-  isCreating,
-}: {
-  state: CreateState;
-  create: (payload: FormData) => void;
-  isCreating: boolean;
-}) {
+function CreateTokenForm({ state, create, isCreating }: { state: CreateState; create: (payload: FormData) => void; isCreating: boolean }) {
   const nameId = useId();
   const hintId = useId();
   const nameErrorId = useId();
@@ -203,13 +188,11 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
     <div className="flex flex-col gap-3 rounded-card border border-line-success-subtle bg-success-soft p-4 type-meta text-fg-success-strong">
       <h3 className="m-0 type-card-title">Copy your Access token now</h3>
       <p className="m-0">
-        This is the only time Bigfoot shows the secret for “{token.name}”. Keep it somewhere safe, such as a
-        password manager. If you lose it, revoke the token and create another.
+        This is the only time Bigfoot shows the secret for “{token.name}”. Keep it somewhere safe, such as a password manager. If you lose
+        it, revoke the token and create another.
       </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <code
-          className="min-w-0 flex-1 break-all rounded-control border border-line-success-subtle bg-surface-white px-3 py-2 font-mono text-sm text-heading"
-        >
+        <code className="min-w-0 flex-1 rounded-control border border-line-success-subtle bg-surface-white px-3 py-2 font-mono text-sm break-all text-heading">
           {token.token}
         </code>
         <Button variant="secondary" size="sm" onClick={copy} className="self-start sm:self-auto">
@@ -220,7 +203,7 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
       <p className="m-0">
         To try it, put the secret in <code className="font-mono">BIGFOOT_TOKEN</code> and list your Applications:
       </p>
-      <code className="block wrap-anywhere rounded-control border border-line-success-subtle bg-surface-white px-3 py-2 font-mono text-sm text-heading">
+      <code className="block rounded-control border border-line-success-subtle bg-surface-white px-3 py-2 font-mono text-sm wrap-anywhere text-heading">
         curl -H &quot;Authorization: Bearer $BIGFOOT_TOKEN&quot; {apiUrl}/applications
       </code>
       <div>
@@ -232,15 +215,7 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
   );
 }
 
-function RevokeConfirmation({
-  token,
-  onCancel,
-  onRevoked,
-}: {
-  token: AccessToken;
-  onCancel: () => void;
-  onRevoked: () => void;
-}) {
+function RevokeConfirmation({ token, onCancel, onRevoked }: { token: AccessToken; onCancel: () => void; onRevoked: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -255,8 +230,8 @@ function RevokeConfirmation({
   return (
     <div className="flex flex-col gap-4 pt-6">
       <p className="m-0 type-body text-body">
-        <span className="break-words font-medium text-heading">{token.name}</span> will stop working straight away,
-        and any script using it will be refused. This can’t be undone.
+        <span className="font-medium break-words text-heading">{token.name}</span> will stop working straight away, and any script using it
+        will be refused. This can’t be undone.
       </p>
       {error && (
         <p role="alert" className="m-0 text-sm text-fg-danger">

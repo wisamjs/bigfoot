@@ -45,7 +45,7 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
         showCloseButton={false}
         aria-describedby={undefined}
         overlayClassName="hidden"
-        className="inset-0 left-0 top-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-y-auto rounded-none border-0 bg-card p-0 shadow-none"
+        className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-y-auto rounded-none border-0 bg-card p-0 shadow-none"
       >
         <DialogTitle className="sr-only">Menu</DialogTitle>
         <div className="border-b border-line">
@@ -61,8 +61,8 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
         </div>
         <Container className="flex flex-col py-6 max-[359px]:px-3">
           <p className="m-0 pb-4">
-            <span className="block break-words font-semibold text-heading">{user.name}</span>
-            <span className="block break-words type-meta text-body">{user.email}</span>
+            <span className="block font-semibold break-words text-heading">{user.name}</span>
+            <span className="block type-meta break-words text-body">{user.email}</span>
           </p>
           <nav aria-label="Signed in" className="border-t border-line">
             <ul className="m-0 list-none p-0">

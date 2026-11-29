@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import { safeNext, signInHref } from "./safe-next";
 
 describe("safeNext", () => {
-  it.each([
-    "/home",
-    "/home?month=2026-12&day=2026-12-04",
-    "/applications/a1/interviews/i1",
-    "/account#tokens",
-  ])("follows a path on Bigfoot: %s", (path) => {
-    expect(safeNext(path)).toBe(path);
-  });
+  it.each(["/home", "/home?month=2026-12&day=2026-12-04", "/applications/a1/interviews/i1", "/account#tokens"])(
+    "follows a path on Bigfoot: %s",
+    (path) => {
+      expect(safeNext(path)).toBe(path);
+    },
+  );
 
   it.each([
     ["an absolute URL", "https://evil.example/home"],

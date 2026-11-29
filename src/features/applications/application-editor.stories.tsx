@@ -4,18 +4,15 @@ import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
+import { dayOf, on } from "@/test/pages";
 import { ApplicationEditor } from "./application-editor";
 
 // The Application page under its "← Home" link (BIG-174). Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
-const appliedDaysAgo = (days: number) => daysFromNow(-days).slice(0, 10);
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
+const appliedDaysAgo = (days: number) => dayOf(-days);
 
 const lumen = application("lumen", {
   company: "Lumen Bio",
@@ -30,14 +27,16 @@ const lumen = application("lumen", {
   interviews: [
     interview("screen", {
       application_id: "lumen",
-      category: "recruiter", title: "Recruiter Screen",
+      category: "recruiter",
+      title: "Recruiter Screen",
       at: daysFromNow(-17, 10),
       how_it_went:
         "Quick walkthrough of my last team and how I ran quarterly planning. Two squads, 11 engineers, reporting to the Director of Platform. Band lines up with what I asked for.\n\nNext: hiring manager.",
     }),
     interview("manager", {
       application_id: "lumen",
-      category: "hiring_manager", title: "Hiring Manager",
+      category: "hiring_manager",
+      title: "Hiring Manager",
       at: daysFromNow(-10, 11),
       what_they_asked:
         "Tell me about a time you had to let someone go.\nHow do you decide what your team does not build?\nWhat does a good first 90 days look like here?",
@@ -45,8 +44,20 @@ const lumen = application("lumen", {
         "Dug into how I handle underperformance and how I split time between hands-on work and people work. The incident story landed well.\n\nRambled on the roadmap question. Next time: lead with the decision, then the trade-off.",
       takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
     }),
-    interview("deep-dive", { application_id: "lumen", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(2, 11), completed: false }),
-    interview("leadership", { application_id: "lumen", category: "people_management", title: "Leadership", at: daysFromNow(9, 13), completed: false }),
+    interview("deep-dive", {
+      application_id: "lumen",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
+      at: daysFromNow(2, 11),
+      completed: false,
+    }),
+    interview("leadership", {
+      application_id: "lumen",
+      category: "people_management",
+      title: "Leadership",
+      at: daysFromNow(9, 13),
+      completed: false,
+    }),
   ],
 });
 
@@ -63,10 +74,7 @@ const rejected = {
 };
 
 /** Today in the viewer's time zone, as the Done date a pick of Mark <Outcome> sends. */
-function todayLocal() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
+const todayLocal = () => dayOf(0);
 
 const quillon = application("quillon", {
   company: "Quillon Learning",
@@ -87,7 +95,8 @@ const fernway = application("fernway", {
   interviews: [
     interview("fernway-dive", {
       application_id: "fernway",
-      category: "project_deep_dive", title: "Technical Deep-Dive",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
       at: daysFromNow(-30, 14),
       takeaway: "Draw the system before talking through it.",
     }),
@@ -260,9 +269,7 @@ export const EditDoneDetails: Story = {
     await userEvent.clear(note);
     await userEvent.type(note, "The role was reshaped.");
     await userEvent.tab();
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { outcome_note: "The role was reshaped." }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { outcome_note: "The role was reshaped." }));
   },
 };
 
@@ -439,9 +446,7 @@ export const EditDetails: Story = {
     await userEvent.clear(company);
     await userEvent.type(company, "Lumen Labs");
     await userEvent.tab();
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { company: "Lumen Labs" }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { company: "Lumen Labs" }));
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.getByRole("button", { name: "Edit details" })).toHaveFocus();
   },
@@ -455,9 +460,7 @@ export const PickHybrid: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Hybrid" }));
     await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid" }));
     await userEvent.click(canvas.getByRole("radio", { name: "2 days a week" }));
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid", office_days: 2 }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid", office_days: 2 }));
   },
 };
 

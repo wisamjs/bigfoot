@@ -17,14 +17,10 @@ export type StatusChoice = { label: string; change: StatusChange; separated?: bo
  */
 export function statusChoices(app: Pick<Application, "status" | "outcome" | "applied_on">, today: string): StatusChoice[] {
   const done = app.status === "done";
-  const marks = OUTCOMES.filter((outcome) => outcome !== app.outcome).map(
-    (outcome): StatusChoice => ({
-      label: `Mark ${OUTCOME_OPTIONS[outcome].label}`,
-      change: done
-        ? { status: "done", outcome }
-        : { status: "done", outcome, done_on: today >= app.applied_on ? today : null },
-    }),
-  );
+  const marks = OUTCOMES.filter((outcome) => outcome !== app.outcome).map((outcome): StatusChoice => ({
+    label: `Mark ${OUTCOME_OPTIONS[outcome].label}`,
+    change: done ? { status: "done", outcome } : { status: "done", outcome, done_on: today >= app.applied_on ? today : null },
+  }));
   if (!done) return marks;
   return [
     ...marks,

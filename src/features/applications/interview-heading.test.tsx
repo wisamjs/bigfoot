@@ -21,11 +21,17 @@ let wide = true;
 
 beforeEach(() => {
   vi.mocked(actions.updateInterviewAction).mockReset().mockResolvedValue({ ok: true });
-  vi.mocked(actions.deleteInterviewAndLeaveAction).mockReset().mockReturnValue(new Promise(() => {}));
+  vi.mocked(actions.deleteInterviewAndLeaveAction)
+    .mockReset()
+    .mockReturnValue(new Promise(() => {}));
   wide = true;
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query: string) =>
-      ({ matches: query.includes("min-width") && wide, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
+      ({
+        matches: query.includes("min-width") && wide,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
   );
 });
 
@@ -240,7 +246,10 @@ describe("the Interview page heading", () => {
     await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
     // A completed Interview with no notes opens with its notes fields.
     await user.click(screen.getByLabelText("How it went"));
-    expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", { category: "people_management", title: "People Management" });
+    expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", {
+      category: "people_management",
+      title: "People Management",
+    });
   });
 
   it("refuses a cleared date, says why and sends nothing", async () => {
@@ -422,8 +431,19 @@ describe("the Interview page heading", () => {
   });
 
   it("outlines this Interview on the strip, with every segment linking to its page", async () => {
-    const first = interview("i0", { application_id: "birch", category: "recruiter", title: "Recruiter Screen", at: "2026-10-20T15:00:00Z" });
-    const last = interview("i2", { application_id: "birch", category: "people_management", title: "Leadership", completed: false, at: new Date(Date.now() + 3 * 86_400_000).toISOString() });
+    const first = interview("i0", {
+      application_id: "birch",
+      category: "recruiter",
+      title: "Recruiter Screen",
+      at: "2026-10-20T15:00:00Z",
+    });
+    const last = interview("i2", {
+      application_id: "birch",
+      category: "people_management",
+      title: "Leadership",
+      completed: false,
+      at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    });
     openPage(technical, application("birch", { company: "Birch", interviews: [first, technical, last] }));
     const segments = within(screen.getByRole("list", { name: "Interviews by date" })).getAllByRole("link");
     expect(segments.map((link) => link.getAttribute("href"))).toEqual([

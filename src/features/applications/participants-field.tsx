@@ -100,12 +100,7 @@ export function ParticipantsField({
   }
 
   return (
-    <fieldset
-      id={id}
-      aria-labelledby={`${id}-label`}
-      aria-describedby={problem ? errorId : undefined}
-      className="m-0 min-w-0 border-0 p-0"
-    >
+    <fieldset id={id} aria-labelledby={`${id}-label`} aria-describedby={problem ? errorId : undefined} className="m-0 min-w-0 border-0 p-0">
       <div className={fieldLabelClasses}>
         <span id={`${id}-label`}>Who you’re meeting</span>
         <RequiredMark />
@@ -207,10 +202,7 @@ export function ParticipantsField({
 }
 
 /** The field's problem from what the form would send: participantsError's message, tied to the row it's about. */
-export function participantsProblem(
-  error: { message: string; index?: number } | null,
-  keys: string[],
-): ParticipantsProblem | undefined {
+export function participantsProblem(error: { message: string; index?: number } | null, keys: string[]): ParticipantsProblem | undefined {
   if (!error) return undefined;
   return { message: error.message, key: error.index === undefined ? undefined : keys[error.index] };
 }

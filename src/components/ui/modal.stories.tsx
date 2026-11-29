@@ -10,9 +10,7 @@ const meta = {
     open: true,
     onClose: fn(),
     title: "Delete Stripe?",
-    children: (
-      <p className="m-0 mt-4 text-sm">The Application and its Interviews are deleted for good.</p>
-    ),
+    children: <p className="m-0 mt-4 text-sm">The Application and its Interviews are deleted for good.</p>,
   },
 } satisfies Meta<typeof Modal>;
 
@@ -60,9 +58,7 @@ export const LongText: Story = {
   args: {
     title: "Delete Northern Lights Software Engineering Co-operative of British Columbia?",
     children: (
-      <p className="m-0 mt-4 text-sm">
-        {"The Application, its Interviews and every Interview note are deleted for good. ".repeat(4)}
-      </p>
+      <p className="m-0 mt-4 text-sm">{"The Application, its Interviews and every Interview note are deleted for good. ".repeat(4)}</p>
     ),
   },
 };

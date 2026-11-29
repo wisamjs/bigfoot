@@ -22,7 +22,11 @@ describe("MarkdownView", () => {
     const [bullets, numbers] = within(notes).getAllByRole("list");
     expect(bullets.tagName).toBe("UL");
     expect(numbers.tagName).toBe("OL");
-    expect(within(numbers).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["first", "second"]);
+    expect(
+      within(numbers)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["first", "second"]);
   });
 
   it("puts titles one level lower under an h3, the smallest sizes alike", () => {
@@ -55,7 +59,7 @@ describe("MarkdownView", () => {
   });
 
   it("shows links, images, code and quotes as their words, so nothing typed goes anywhere", () => {
-    const notes = view("[click](javascript:alert(1)) ![pic](x.png) `code` <u onclick=\"x\">u</u>\n\n> quoted");
+    const notes = view('[click](javascript:alert(1)) ![pic](x.png) `code` <u onclick="x">u</u>\n\n> quoted');
     expect(within(notes).queryByRole("link")).not.toBeInTheDocument();
     expect(within(notes).queryByRole("img")).not.toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-node-access -- checking no element was made.

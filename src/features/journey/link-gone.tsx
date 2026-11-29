@@ -16,18 +16,14 @@ export function LinkGone({ kind, sharedBy = null }: { kind: "not_active" | "expi
     <ShareLinkFrame
       art={
         // Paws resting on the card's top edge, the rest of him above it, in the gap under the wordmark.
-        <PeekOverBigfoot className="pointer-events-none absolute bottom-[calc(100%-4px)] right-1 h-auto w-[76px] sm:right-2.5 sm:w-34" />
+        <PeekOverBigfoot className="pointer-events-none absolute right-1 bottom-[calc(100%-4px)] h-auto w-[76px] sm:right-2.5 sm:w-34" />
       }
     >
       <span className="grid size-16 place-items-center rounded-full bg-card-strong text-body">
         <Icon className="size-7" aria-hidden />
       </span>
-      <h1 className="m-0 mt-5 type-page-title text-heading">
-        {expired ? "This link has expired" : "This link isn’t active"}
-      </h1>
-      <p className="m-0 mt-3 type-body text-body">
-        {expired ? viewerCopy(sharedBy).expired : "Ask the person who sent it for a new one."}
-      </p>
+      <h1 className="m-0 mt-5 type-page-title text-heading">{expired ? "This link has expired" : "This link isn’t active"}</h1>
+      <p className="m-0 mt-3 type-body text-body">{expired ? viewerCopy(sharedBy).expired : "Ask the person who sent it for a new one."}</p>
     </ShareLinkFrame>
   );
 }

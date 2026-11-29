@@ -7,13 +7,15 @@ import { OutcomeCard } from "./outcome-card";
 // Interviews card. Dates are fixed: the card only counts days between two dates.
 const screen = interview("screen", {
   application_id: "birch",
-  category: "recruiter", title: "Recruiter Screen",
+  category: "recruiter",
+  title: "Recruiter Screen",
   at: "2026-11-03T15:00:00Z",
   takeaway: "Ask the recruiter about internal candidates early.",
 });
 const manager = interview("manager", {
   application_id: "birch",
-  category: "hiring_manager", title: "Hiring Manager",
+  category: "hiring_manager",
+  title: "Hiring Manager",
   at: "2026-11-12T16:00:00Z",
   takeaway: "Have a 2-minute version of the reorg story ready.",
 });
@@ -108,7 +110,15 @@ export const WithoutOutcomeNote: Story = {
 
 /** No Interview has a takeaway: "What you're taking from it" is left out. */
 export const WithoutTakeaways: Story = {
-  args: { app: { ...birch, interviews: [{ ...screen, takeaway: null }, { ...manager, takeaway: "  " }] } },
+  args: {
+    app: {
+      ...birch,
+      interviews: [
+        { ...screen, takeaway: null },
+        { ...manager, takeaway: "  " },
+      ],
+    },
+  },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("What you’re taking from it")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("list")).not.toBeInTheDocument();

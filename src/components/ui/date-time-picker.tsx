@@ -60,8 +60,7 @@ export function DateTimePicker({
     onChange?.({ date: next, time: nextTime });
   }
 
-  const describe = (part: boolean | undefined) =>
-    part ? { "aria-invalid": true as const, "aria-describedby": describedBy } : {};
+  const describe = (part: boolean | undefined) => (part ? { "aria-invalid": true as const, "aria-describedby": describedBy } : {});
 
   return (
     <div className="flex gap-2">

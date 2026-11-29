@@ -14,10 +14,7 @@ import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
-const { base } = await ensureServers(
-  process.env.SCREENSHOT_URL ?? "http://localhost:3300",
-  process.env.API_URL ?? "http://localhost:8000",
-);
+const { base } = await ensureServers(process.env.SCREENSHOT_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
 const WIDTH = 1440;
 const HEIGHT = 990;
 // Not the dev-session test user, so whatever that user has stays as it was.

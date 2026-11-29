@@ -30,12 +30,11 @@ const landing: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: /Job hunting can feel like chasing Bigfoot/ })).toBeVisible();
     const features = canvas.getByRole("region", { name: "Your search in one place" });
-    await expect(within(features).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "Applications",
-      "Interviews",
-      "Interview calendar",
-      "Share your Journey",
-    ]);
+    await expect(
+      within(features)
+        .getAllByRole("heading", { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your Journey"]);
     const call = canvas.getByRole("region", { name: "Ready to find yours?" });
     await expect(within(call).getByRole("link", { name: "Find your Bigfoot" })).toHaveAttribute("href", "/sign-up");
     const art = SPRITES.map((sprite) => canvasElement.querySelector(`img[src*="${sprite}"]`));

@@ -1,0 +1,5 @@
+# Commits git blame skips: whole-repo reformatting, with no change in behaviour. To use it locally,
+# run once: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub reads it on its own).
+
+# Format the frontend with Prettier, once (BIG-261)
+f31abb4748b08076985e3a4bd3f445695ca9ddbc
