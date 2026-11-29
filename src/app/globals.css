@@ -364,6 +364,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* Content widths (BIG-238): max-w-prose for a column of text, max-w-form for a form or settings
+     page's column, max-w-narrow for the sign-in and Passcode cards. */
+  --container-prose: 65ch;
+  --container-form: 768px;
+  --container-narrow: 480px;
+
   --radius-card: 24px;
   /* Overrides Candy: fields (text inputs, selects, textareas, date pickers) use this 8px radius, not
      Candy's 24px inputs.md radius, so they sit with buttons and nested surfaces. */
@@ -372,6 +378,98 @@
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-control);
   --radius-xl: var(--radius-card);
+}
+
+/*
+ * Text styles (BIG-238, typography.md): each sets size, weight, line height and tracking, never
+ * colour, and steps up once at md (768px) where Candy's responsive scale does. Feature code uses
+ * these, not text-[…], leading-[…] or tracking-[…]. Sizes come from Candy's 12/14/16/18/20/24/32/40
+ * steps; Candy's 60px desktop h1 is left out: a page title stops at 40px so an Interview's title is
+ * no bigger than its Application's. Eyebrows track 0.08em, wider than Candy's 0.4px, which runs
+ * bold 12px capitals together. `npm run tokens` doesn't read this block.
+ */
+
+/* The home page hero's heading, the one display size. */
+@utility type-display {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  @media (width >= 48rem) {
+    font-size: 44px;
+  }
+  @media (width >= 64rem) {
+    font-size: 56px;
+  }
+}
+
+/* Every page's h1: Dashboard, an Application, an Interview, Account, sign-in, legal pages. */
+@utility type-page-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  @media (width >= 48rem) {
+    font-size: 40px;
+  }
+}
+
+/* A section's or card's heading: the dashboard cards, Interviews, Interview notes, Account sections. */
+@utility type-section {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  @media (width >= 48rem) {
+    font-size: 24px;
+  }
+}
+
+/* A title inside a section: an Interview row, a feature card, an empty state, a sub-heading. */
+@utility type-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  @media (width >= 48rem) {
+    font-size: 20px;
+  }
+}
+
+/* A small uppercase label: "NEXT UP · TOMORROW", "THEY ASKED", table column headings. */
+@utility type-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The line under a page title, and other paragraphs a step above body. */
+@utility type-lead {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  @media (width >= 48rem) {
+    font-size: 18px;
+  }
+}
+
+/* A paragraph. */
+@utility type-body {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+/* Helper text, counts, dates and captions. */
+@utility type-meta {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
 }
 
 html {

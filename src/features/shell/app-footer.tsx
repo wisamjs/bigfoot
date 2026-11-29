@@ -12,7 +12,7 @@ export function AppFooter() {
   return (
     <footer className="border-t border-line py-6">
       <Container>
-        <ul className="m-0 flex list-none flex-wrap justify-end gap-6 p-0 text-sm leading-[1.6] text-body">
+        <ul className="m-0 flex list-none flex-wrap justify-end gap-6 p-0 type-meta text-body">
           {links.map((link) => (
             <li key={link.href}>
               <Link

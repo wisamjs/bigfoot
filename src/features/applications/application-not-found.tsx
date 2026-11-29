@@ -14,11 +14,11 @@ export function ApplicationNotFound({ applications }: { applications: ViewedAppl
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <MagnifierBigfoot className="h-auto w-[240px] max-w-full" />
-      <div className="flex max-w-[600px] flex-col gap-3">
-        <h1 className="m-0 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading md:text-[44px]">
+      <div className="flex max-w-prose flex-col gap-3">
+        <h1 className="m-0 type-page-title text-heading">
           {NOT_FOUND_TITLE}
         </h1>
-        <p className="m-0 text-lg leading-[1.6] text-body">
+        <p className="m-0 type-lead text-body">
           It may have been deleted, or the link may be wrong. Everything else you’ve added is on your dashboard.
         </p>
       </div>

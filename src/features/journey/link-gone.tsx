@@ -22,10 +22,10 @@ export function LinkGone({ kind, sharedBy = null }: { kind: "not_active" | "expi
       <span className="grid size-16 place-items-center rounded-full bg-card-strong text-body">
         <Icon className="size-7" aria-hidden />
       </span>
-      <h1 className="m-0 mt-5 text-[28px] font-bold leading-[1.15] text-heading">
+      <h1 className="m-0 mt-5 type-page-title text-heading">
         {expired ? "This link has expired" : "This link isn’t active"}
       </h1>
-      <p className="m-0 mt-3 text-base leading-[1.7] text-body">
+      <p className="m-0 mt-3 type-body text-body">
         {expired ? viewerCopy(sharedBy).expired : "Ask the person who sent it for a new one."}
       </p>
     </ShareLinkFrame>

@@ -58,7 +58,7 @@ export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl
 }
 
 function TokenList({ tokens, onRevoke }: { tokens: AccessToken[]; onRevoke: (token: AccessToken) => void }) {
-  if (tokens.length === 0) return <p className="m-0 text-sm leading-[1.6] text-body">You have no Access tokens.</p>;
+  if (tokens.length === 0) return <p className="m-0 type-meta text-body">You have no Access tokens.</p>;
   return (
     <ul className="m-0 flex list-none flex-col overflow-hidden rounded-card border border-line bg-surface-white p-0">
       {tokens.map((token) => (
@@ -76,7 +76,7 @@ function TokenRow({ token, onRevoke }: { token: AccessToken; onRevoke: () => voi
           <span className="min-w-0 break-words">{token.name}</span>
           {token.expired && <Badge tone="warning">Expired</Badge>}
         </p>
-        <dl className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-[1.6] text-body">
+        <dl className="m-0 flex flex-wrap gap-x-4 gap-y-1 type-meta text-body">
           <Fact label="Created">
             <When at={token.created_at} />
           </Fact>
@@ -160,7 +160,7 @@ function CreateTokenForm({
           {isCreating ? "Creating…" : "Create Access token"}
         </Button>
       </div>
-      <p id={hintId} className="m-0 text-sm leading-[1.6] text-body">
+      <p id={hintId} className="m-0 type-meta text-body">
         Say what it’s for, such as “Calendar cron job”, so you can tell your tokens apart.
       </p>
       {nameError && (
@@ -200,8 +200,8 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-line-success-subtle bg-success-soft p-4 text-sm leading-[1.6] text-fg-success-strong">
-      <h3 className="m-0 text-base font-medium leading-[1.25]">Copy your Access token now</h3>
+    <div className="flex flex-col gap-3 rounded-card border border-line-success-subtle bg-success-soft p-4 type-meta text-fg-success-strong">
+      <h3 className="m-0 type-card-title">Copy your Access token now</h3>
       <p className="m-0">
         This is the only time Bigfoot shows the secret for “{token.name}”. Keep it somewhere safe, such as a
         password manager. If you lose it, revoke the token and create another.
@@ -254,7 +254,7 @@ function RevokeConfirmation({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 text-base leading-[1.625] text-body">
+      <p className="m-0 type-body text-body">
         <span className="break-words font-medium text-heading">{token.name}</span> will stop working straight away,
         and any script using it will be refused. This can’t be undone.
       </p>

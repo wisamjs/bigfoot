@@ -58,3 +58,7 @@ Each section has:
 - Section headers: 48px or 64px bottom margin
 - Consistent vertical rhythm, no crowded sections
 - Layouts readable and properly spaced on both desktop and mobile
+
+## Content widths in Bigfoot's code
+
+Three named widths, from `--container-*` in `src/app/globals.css` (BIG-238): `max-w-prose` (65ch) for a column of text, `max-w-form` (768px) for a form or settings page, and `max-w-narrow` (480px) for the sign-in and Passcode cards. No one-off `max-w-[…]` for content.

@@ -207,7 +207,7 @@ function MonthHeader({ start, onGo }: { start: Date; onGo: (step: number) => voi
         <ChevronLeft className="size-[18px]" aria-hidden />
         <span className="sr-only">Previous month</span>
       </button>
-      <h3 id="calendar-month" aria-live="polite" className="m-0 text-base font-semibold text-heading">
+      <h3 id="calendar-month" aria-live="polite" className="m-0 type-card-title text-heading">
         {monthFormat.format(start)}
       </h3>
       <button type="button" className={arrowClasses} onClick={() => onGo(1)}>
@@ -484,10 +484,10 @@ function Agenda({
   return (
     <section aria-labelledby="calendar-agenda" className="border-t border-line">
       <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 sm:px-6">
-        <h3 id="calendar-agenda" className="m-0 text-sm font-semibold text-heading">
+        <h3 id="calendar-agenda" className="m-0 type-eyebrow text-body">
           {agendaTitle(span)}
         </h3>
-        <span className="text-[13px] text-body">{interviewCount(items.length)}</span>
+        <span className="type-meta text-body">{interviewCount(items.length)}</span>
       </div>
       <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
         {items.map((d) =>
@@ -518,10 +518,10 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
   return (
     <section aria-labelledby="calendar-unscheduled" className="border-t border-line">
       <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 sm:px-6">
-        <h3 id="calendar-unscheduled" className="m-0 text-sm font-semibold text-heading">
+        <h3 id="calendar-unscheduled" className="m-0 type-eyebrow text-body">
           {DATE_TBD}
         </h3>
-        <span className="text-[13px] text-body">{interviewCount(items.length)}</span>
+        <span className="type-meta text-body">{interviewCount(items.length)}</span>
       </div>
       <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
         {items.map(({ application, interview }) => {
@@ -535,7 +535,7 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
                 <span className="sr-only">{`Open Interview: ${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}</span>
                 <span
                   aria-hidden
-                  className={`${dateTileClasses} justify-center self-stretch border-2 border-dashed border-line-brand text-[13px] font-bold tracking-[0.04em] text-fg-brand`}
+                  className={`${dateTileClasses} justify-center self-stretch border-2 border-dashed border-line-brand text-sm font-bold tracking-wide text-fg-brand`}
                 >
                   TBD
                 </span>
@@ -580,8 +580,8 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
           dateTime={interview.at}
           className={`${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`}
         >
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{weekdayFormat.format(at)}</span>
-          <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
+          <span className="type-eyebrow">{weekdayFormat.format(at)}</span>
+          <span className="text-xl font-bold leading-none">{at.getDate()}</span>
         </time>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
           <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
@@ -631,8 +631,8 @@ function PhoneAgendaItem({
           {`Open Interview: ${application.company}, ${interview.title}, ${dayFormat.format(at)} at ${timeFormat.format(at)}`}
         </span>
         <time aria-hidden dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonthFormat.format(at)}</span>
-          <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
+          <span className="type-eyebrow">{shortMonthFormat.format(at)}</span>
+          <span className="text-xl font-bold leading-none">{at.getDate()}</span>
         </time>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
           <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
@@ -677,8 +677,8 @@ function EmptyAgenda({ illustration, title, children }: { illustration: ReactNod
   return (
     <div className="flex flex-col items-center gap-3 border-t border-line px-6 pb-8 pt-6 text-center">
       {illustration}
-      <h3 className="m-0 text-xl font-bold leading-[1.25] text-heading">{title}</h3>
-      <p className="m-0 max-w-xs text-sm leading-[1.6] text-body">{children}</p>
+      <h3 className="m-0 type-card-title text-heading">{title}</h3>
+      <p className="m-0 max-w-xs type-meta text-body">{children}</p>
     </div>
   );
 }

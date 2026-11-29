@@ -91,7 +91,7 @@ export function ApplicationsCard({ label, children }: { label: string; children:
 function DoneNotShown({ count }: { count: number }) {
   const one = count === 1;
   return (
-    <p className="m-0 px-4 pb-2 pt-3.5 text-[13px] text-body sm:px-6">
+    <p className="m-0 px-4 pb-2 pt-3.5 type-meta text-body sm:px-6">
       {count} Done {one ? "Application isn’t" : "Applications aren’t"} shown. Pick Done to see {one ? "it" : "them"}.
     </p>
   );

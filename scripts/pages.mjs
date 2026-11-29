@@ -109,7 +109,7 @@ export const PAGES = [
     path: "/applications/[id]",
     signedIn: true,
     application: "Vercel",
-    expect: "What you’re taking from it",
+    expect: "They went with an internal candidate.",
     states: [
       {
         name: "done-details-editing",
@@ -202,7 +202,7 @@ export const PAGES = [
     signedIn: true,
     application: "Datadog",
     interview: "Technical",
-    expect: "They asked last time",
+    expect: "Tell me about a past project.",
     states: [
       {
         name: "interview-add-interview-notes",

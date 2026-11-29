@@ -1,5 +1,5 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import { BaseScales, RoleTable, Radii, Shadows, Spacing, Typography } from "./tokens";
+import { BaseScales, RoleTable, Radii, Shadows, Spacing, Typography, Widths } from "./tokens";
 
 <Meta title="Design tokens" />
 
@@ -29,7 +29,17 @@ Swatches follow the toolbar's Theme (dark unless changed); the table lists both 
 
 ## Type
 
+Feature code sets text with these styles, never `text-[…]`, `leading-[…]` or `tracking-[…]`, and adds a
+colour such as `text-heading` beside them.
+
 <Typography />
+
+## Content widths
+
+A column of text is `max-w-prose`, a form or settings page `max-w-form`, and the sign-in and Passcode
+cards `max-w-narrow`.
+
+<Widths />
 
 ## Spacing
 

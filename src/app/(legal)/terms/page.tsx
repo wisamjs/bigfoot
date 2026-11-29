@@ -36,11 +36,11 @@ type SectionId = (typeof sections)[number]["id"];
 
 export default function TermsPage() {
   return (
-    <article className="text-base leading-[1.7] text-body">
+    <article className="type-body text-body">
       <LegalHeader title="Terms of Service" effective={TERMS_EFFECTIVE_DATE} />
 
       <section aria-labelledby="summary" className="card mb-12 p-6 md:p-8">
-        <h2 id="summary" className="m-0 mb-4 text-xl font-bold leading-[1.25] text-heading">
+        <h2 id="summary" className="m-0 mb-4 type-section text-heading">
           The short version
         </h2>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-6">

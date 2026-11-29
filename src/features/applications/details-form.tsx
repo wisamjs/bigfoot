@@ -142,7 +142,7 @@ export function DetailsCard({ app }: { app: Application }) {
   return (
     <section aria-labelledby={`${details.id}-heading`} className={`card flex min-w-0 flex-col gap-5 p-5 sm:p-7 ${editing ? "border-line-brand-subtle" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`${details.id}-heading`} className="m-0 text-2xl font-bold leading-[1.25] text-heading">
+        <h2 id={`${details.id}-heading`} className="m-0 type-section text-heading">
           {editing ? "Edit details" : "Details"}
         </h2>
         {editing ? (
@@ -248,7 +248,7 @@ function Salary({ salary, onAdd }: { salary: string | null; onAdd: () => void })
       {revealed ? (
         <span className="min-w-0 break-words">{salary}</span>
       ) : (
-        <span className="tracking-[0.2em]">
+        <span className="tracking-widest">
           <span aria-hidden>••••••••</span>
           <span className="sr-only">Hidden</span>
         </span>

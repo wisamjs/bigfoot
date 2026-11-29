@@ -45,7 +45,7 @@ export function OutcomeCard({ app }: { app: Application }) {
           heading leave room for it on the right. */}
       {Art && <Art className="pointer-events-none absolute right-4 top-3 h-14 w-auto sm:right-6 sm:top-4 sm:h-16" />}
       <div className="min-w-0">
-        <p className={`m-0 text-xs font-bold uppercase tracking-[0.08em] text-body${roomForArt}`}>
+        <p className={`m-0 type-eyebrow text-body${roomForArt}`}>
           Outcome
           {app.done_on && (
             <>
@@ -56,7 +56,7 @@ export function OutcomeCard({ app }: { app: Application }) {
         </p>
         <h2
           id="outcome-title"
-          className={`m-0 mt-1 break-words text-2xl font-bold leading-[1.2] text-heading${roomForArt}`}
+          className={`m-0 mt-1 break-words type-section text-heading${roomForArt}`}
         >
           {OUTCOME_OPTIONS[app.outcome].label}
         </h2>
@@ -73,7 +73,7 @@ export function OutcomeCard({ app }: { app: Application }) {
 
       {taken.length > 0 && (
         <div className="rounded-card bg-surface p-4">
-          <h3 className="m-0 text-sm font-medium text-body">What you’re taking from it</h3>
+          <h3 className="m-0 type-eyebrow text-body">What you’re taking from it</h3>
           <ul className="m-0 mt-3 flex list-none flex-col gap-4 p-0">
             {taken.map(({ from, text }) => (
               <li key={from.id} className="flex gap-3">

@@ -103,7 +103,7 @@ function DashboardLayout({
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <h1 className="m-0 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading">Dashboard</h1>
+            <h1 className="m-0 type-page-title text-heading">Dashboard</h1>
             {summary}
           </div>
 

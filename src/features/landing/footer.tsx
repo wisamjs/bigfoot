@@ -22,13 +22,13 @@ export function Footer() {
             <Link href="/#top" aria-label="Bigfoot home" className="touch-target mb-4 inline-block rounded-control">
               <Wordmark />
             </Link>
-            <p className="m-0 text-base leading-[1.7] text-body">
+            <p className="m-0 type-body text-body">
               Job hunting can feel like chasing Bigfoot. Track every Application until you find yours.
             </p>
           </div>
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="m-0 mb-4 text-sm font-medium uppercase tracking-[0.4px] text-heading">
+              <h2 className="m-0 mb-4 type-eyebrow text-heading">
                 {col.title}
               </h2>
               <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -46,7 +46,7 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="flex flex-col gap-2 border-t border-line py-6 text-sm leading-[1.6] text-body sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-line py-6 type-meta text-body sm:flex-row sm:justify-between">
           <p className="m-0">
             © 2026 Wisam Zaghal ·{" "}
             <a
