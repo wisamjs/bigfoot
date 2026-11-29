@@ -97,7 +97,9 @@ describe("ApplicationList", () => {
     expect(completed).toContain("bg-fg-success-strong");
     expect(next).toContain("bg-brand");
     expect(later).toContain("bg-line-medium");
-    expect(within(cell("Birch", 1)).getByText("1 of 3 interviews completed")).toBeInTheDocument();
+    expect(within(cell("Birch", 1)).getByText("1 of 3 interviews completed")).toHaveClass("sr-only");
+    // Beside the strip, "1 of 3", as the application page counts them (BIG-259).
+    expect(within(cell("Birch", 1)).getByText("1 of 3")).toBeInTheDocument();
     // The phone's stacked copy marks them the same way.
     expect(marks(cell("Birch", 0))).toEqual([completed, next, later]);
   });
@@ -106,6 +108,19 @@ describe("ApplicationList", () => {
     const past = interview("u-past", { at: "2026-11-02T15:00:00Z", completed: true, category: "recruiter", title: "Recruiter Screen" });
     render(<ApplicationList applications={[{ ...rejected, interviews: [past] }]} shown="done" />);
     expect(marks(cell("Umbrella", 1))).toEqual([expect.stringContaining("bg-tone-gray-fg")]);
+  });
+
+  it("shows no strip or count for an application with no interviews", () => {
+    render(<ApplicationList applications={[waiting]} />);
+    expect(marks(cell("Acme", 1))).toEqual([]);
+    expect(within(cell("Acme", 1)).queryByText(/ of /)).not.toBeInTheDocument();
+  });
+
+  it("makes the company the row's heaviest text, and the next interview's title lighter (BIG-259)", () => {
+    render(<ApplicationList applications={[scheduled]} />);
+    expect(within(cell("Birch", 0)).getByText("Birch")).toHaveClass("font-semibold");
+    expect(within(cell("Birch", 0)).getByText("Technical")).toHaveClass("font-medium");
+    expect(within(cell("Birch", 2)).getByText("Technical")).toHaveClass("font-medium");
   });
 
   it("labels progress by group, each in its own colour", () => {
@@ -132,7 +147,7 @@ describe("ApplicationList", () => {
     });
     render(<ApplicationList applications={[app]} />);
     const next = cell("Birch", 2);
-    expect(within(next).getByText("Final Round")).toHaveClass("font-semibold", "text-heading");
+    expect(within(next).getByText("Final Round")).toHaveClass("font-medium", "text-heading");
     expect(within(next).getByText("+1 later")).toBeInTheDocument();
     expect(next).toHaveTextContent(
       /Upcoming interviews: Final Round, Hiring manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,

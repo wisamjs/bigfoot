@@ -1,7 +1,6 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
-import { COMPLETED_MARK, UNSCHEDULED_MARK } from "@/features/applications/status-tone";
 import { capitalize, nearness } from "@/features/applications/when-text";
-import { calendarDaysBetween, UNSCHEDULED_PROGRESS_LABEL } from "@/lib/applications";
+import { calendarDaysBetween, UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
 import { relativeDays, time, weekdayDay, weekdayTime } from "@/lib/format";
 import {
   isScheduledJourneyInterview,
@@ -22,25 +21,15 @@ import {
  */
 export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, group: JourneyGroup["id"], now: Date): string {
   if (group === "offer") return "Offer";
-  if (group === "interviewing") return "Interviewing";
+  if (group === "scheduled") return "Interviewing";
   if (group === "unscheduled") return UNSCHEDULED_PROGRESS_LABEL;
   const days = waitingDays(app, now);
   return days === null ? "Waiting" : `Waiting · ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** Which interview's mark is the next one, in the brand colour: the first not completed, none for an Offer. -1 for none. */
-export function nextMarkIndex(app: Pick<JourneyApplication, "offer" | "interviews">): number {
-  return app.offer ? -1 : app.interviews.findIndex((i) => !i.completed);
-}
-
-/**
- * The colour of an interview's mark: completed green, an Unscheduled one dashed in the brand colour
- * (BIG-221), the next in the brand colour, later ones muted.
- */
-export function markClasses(completed: boolean, next: boolean, unscheduled = false): string {
-  if (completed) return COMPLETED_MARK.in_progress;
-  if (unscheduled) return UNSCHEDULED_MARK;
-  return next ? "bg-brand" : "bg-line-medium";
+/** An application's status as the journey knows it: an Offer is Done, anything else In progress. */
+export function journeyStatus(app: Pick<JourneyApplication, "offer">): Status {
+  return app.offer ? "done" : "in_progress";
 }
 
 /** What comes next for an application in Where things stand. */

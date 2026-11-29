@@ -269,14 +269,21 @@ export const Default: Story = {
 };
 
 /**
- * On a phone, each row stacks (BIG-195): the company, "role · Location", the progress label with
- * its marks beside it, then Next on one line, with the chevron on the right.
+ * On a phone, each row stacks (BIG-195): the company, "role · Location", the progress pill with its
+ * strip and "2 of 4" beside it, then Next on one line, with the chevron on the right. No head row
+ * (BIG-259): the Sort menu sorts on a phone, so even a sortable table has no header to tap.
  */
 export const Phone: Story = {
+  args: { sort: "progress", onSort: fn() },
   globals: { viewport: { value: "mobile1", isRotated: false } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("columnheader", { name: "Application" })).toBeVisible();
-    await expect(canvas.queryByRole("columnheader", { name: "Next" })).not.toBeInTheDocument();
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole("columnheader")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    // The company is the row's heaviest text; the next interview's title is lighter.
+    const okta = canvasElement.querySelector<HTMLElement>('tr[data-application-id="okta"] td:first-child')!;
+    await expect(okta.querySelector("p")).toHaveClass("font-semibold");
+    await expect(within(okta).getByText("Cross-Functional Interview")).toHaveClass("font-medium");
+    await expect(within(okta).getByText("5 of 7")).toBeVisible();
     // Shopify's role line takes its location on a phone.
     const role = canvas.getAllByText(/^Senior Developer/).find((line) => line.closest("tr")?.textContent?.includes("Shopify"))!;
     await expect(role).toHaveTextContent("Senior Developer · Hybrid - 3x a week");

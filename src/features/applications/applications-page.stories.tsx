@@ -47,6 +47,26 @@ async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
   await expect(brand).toHaveLength(1);
 }
 
+/**
+ * A phone's list (BIG-259): "Sort: Progress" and "Filter: All" on one row, or wrapped left-aligned,
+ * each a 44 px touch target; no column headers, so nothing in a head row to tap; and each row's strip
+ * with its "2 of 4" inside the card.
+ */
+async function expectPhoneList(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const sort = canvas.getByRole("button", { name: "Sort: Progress" });
+  const filter = canvas.getByRole("button", { name: "Filter: All" });
+  const [s, f] = [sort.getBoundingClientRect(), filter.getBoundingClientRect()];
+  await expect(Math.min(s.width, s.height, f.width, f.height)).toBeGreaterThanOrEqual(44);
+  if (f.top < s.bottom) await expect(f.left).toBeGreaterThan(s.right);
+  else await expect(f.left).toBe(s.left);
+  await expect(canvas.queryByRole("columnheader")).not.toBeInTheDocument();
+  const card = canvas.getByRole("region", { name: "All applications" }).getBoundingClientRect();
+  const labels = canvas.getAllByText(/^\d+ of \d+$/).filter((label) => label.checkVisibility());
+  await expect(labels.length).toBeGreaterThan(0);
+  await expect(Math.max(...labels.map((label) => label.getBoundingClientRect().right))).toBeLessThanOrEqual(card.right);
+}
+
 /** All: In progress applications and Offers, the filter's counts, and a line pointing to Done. */
 const all: Story = {
   play: async ({ canvas }) => {
@@ -73,7 +93,7 @@ export const AllMobile: Story = {
   ...MOBILE,
   play: async (context) => {
     await all.play!(context);
-    await expect(context.canvas.getByRole("button", { name: "Filter: All" })).toBeVisible();
+    await expectPhoneList(context.canvasElement);
     await expectAddInTheHeadingRow(context.canvasElement);
   },
 };
@@ -85,6 +105,7 @@ export const AllNarrow: Story = {
     await all.play!(context);
     const doc = context.canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+    await expectPhoneList(context.canvasElement);
     await expectAddInTheHeadingRow(context.canvasElement);
   },
 };

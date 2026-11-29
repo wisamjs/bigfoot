@@ -11,6 +11,7 @@ export const SHOWN_IN = {
   "src/components/ui/field-error.tsx": "src/components/ui/field.stories.tsx",
   "src/features/applications/add-form-actions.tsx": "src/features/applications/new-application-form.stories.tsx",
   "src/features/applications/application-dialogs.tsx": "src/features/applications/interview-heading.stories.tsx",
+  "src/features/applications/application-progress.tsx": "src/features/applications/application-list.stories.tsx",
   "src/features/applications/application-row.tsx": "src/features/applications/application-list.stories.tsx",
   "src/features/applications/application-when.tsx": "src/features/applications/application-list.stories.tsx",
   "src/features/applications/details-fields.tsx": "src/features/applications/new-application-form.stories.tsx",
