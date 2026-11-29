@@ -66,10 +66,48 @@ def _posting_url(value: str | None) -> str | None:
 BIDI_CONTROLS = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
+def _is_control(char: str) -> bool:
+    return char in BIDI_CONTROLS or unicodedata.category(char) == "Cc"
+
+
 def _no_control_characters(value: str) -> str:
     """Rejects control characters, including bidirectional ones, so a name shows as it is stored."""
-    if any(char in BIDI_CONTROLS or unicodedata.category(char) == "Cc" for char in value):
+    if any(_is_control(char) for char in value):
         raise ValueError("must not contain control characters")
+    return value
+
+
+def _one_line(value: str | None) -> str | None:
+    """Strips control characters, line breaks and bidirectional ones included, from one line of text."""
+    return None if value is None else "".join(char for char in value if not _is_control(char))
+
+
+def _lines(value: str | None) -> str | None:
+    """Strips control characters from text of several lines, keeping its line breaks and tabs. A
+    bidirectional control is kept: right-to-left writing uses them, and notes are never a name."""
+    if value is None:
+        return None
+    value = value.replace("\r\n", "\n")
+    return "".join(char for char in value if char in "\n\t" or unicodedata.category(char) != "Cc")
+
+
+# Anything a browser would read as HTML: a comment, or `<` then a letter, `/`, `!` or `?`, up to the
+# next `>`. Broader than what Markdown reads as HTML, so a tag Markdown would leave as text (such as
+# "<svg/onload=…>") can't run where the notes are ever shown as HTML. A backslash before `<` keeps it text.
+RAW_HTML = re.compile(r"(?<!\\)(?:<!--.*?-->|<[A-Za-z/!?][^>]*>)", re.DOTALL)
+# The only HTML notes' Markdown keeps (BIG-214), as src/components/ui/markdown.ts reads it.
+UNDERLINE_TAG = re.compile(r"</?u>", re.IGNORECASE)
+
+
+def _allowed_html(value: str | None) -> str | None:
+    """The allowlist sanitizer for Markdown notes: removes every piece of HTML but `<u>` and `</u>`,
+    and leaves all other text as written. Again until nothing changes, since removing one tag can
+    join the text around it into another ("<<b>script>")."""
+    while value is not None:
+        cleaned = RAW_HTML.sub(lambda match: match[0] if UNDERLINE_TAG.fullmatch(match[0]) else "", value)
+        if cleaned == value:
+            break
+        value = cleaned
     return value
 
 
@@ -81,17 +119,43 @@ def _not_blank(value: str) -> str:
 
 
 RequiredText = Annotated[str, AfterValidator(_required_text)]
-# Lengths are checked as sent, before the ends are trimmed. The database checks them too.
-Company = Annotated[str, Field(max_length=COMPANY_MAX_LENGTH), AfterValidator(_required_text)]
-Title = Annotated[str, Field(max_length=TITLE_MAX_LENGTH), AfterValidator(_required_text)]
-InterviewTitle = Annotated[str, Field(max_length=INTERVIEW_TITLE_MAX_LENGTH), AfterValidator(_required_text)]
+# Lengths are checked as sent, before control characters are stripped and the ends trimmed. The
+# database checks them too. Text is otherwise stored as written: whatever shows it escapes it
+# (CODING_STANDARDS.md), and only the Markdown notes lose HTML, to the allowlist.
+Company = Annotated[
+    str, Field(max_length=COMPANY_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_required_text)
+]
+Title = Annotated[str, Field(max_length=TITLE_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_required_text)]
+InterviewTitle = Annotated[
+    str, Field(max_length=INTERVIEW_TITLE_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_required_text)
+]
 OfficeDays = Annotated[int, Field(ge=OFFICE_DAYS_MIN, le=OFFICE_DAYS_MAX)]
-Salary = Annotated[str | None, Field(max_length=SALARY_MAX_LENGTH), AfterValidator(_optional_text)]
-PostingUrl = Annotated[str | None, Field(max_length=POSTING_URL_MAX_LENGTH), AfterValidator(_posting_url)]
-WhatTheyAsked = Annotated[str | None, Field(max_length=WHAT_THEY_ASKED_MAX_LENGTH), AfterValidator(_optional_text)]
-HowItWent = Annotated[str | None, Field(max_length=HOW_IT_WENT_MAX_LENGTH), AfterValidator(_optional_text)]
-Takeaway = Annotated[str | None, Field(max_length=TAKEAWAY_MAX_LENGTH), AfterValidator(_optional_text)]
-PrepNotes = Annotated[str | None, Field(max_length=INTERVIEW_PREP_NOTES_MAX_LENGTH), AfterValidator(_optional_text)]
+Salary = Annotated[
+    str | None, Field(max_length=SALARY_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_optional_text)
+]
+PostingUrl = Annotated[
+    str | None, Field(max_length=POSTING_URL_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_posting_url)
+]
+WhatTheyAsked = Annotated[
+    str | None, Field(max_length=WHAT_THEY_ASKED_MAX_LENGTH), AfterValidator(_lines), AfterValidator(_optional_text)
+]
+HowItWent = Annotated[
+    str | None,
+    Field(max_length=HOW_IT_WENT_MAX_LENGTH),
+    AfterValidator(_lines),
+    AfterValidator(_allowed_html),
+    AfterValidator(_optional_text),
+]
+Takeaway = Annotated[
+    str | None, Field(max_length=TAKEAWAY_MAX_LENGTH), AfterValidator(_lines), AfterValidator(_optional_text)
+]
+PrepNotes = Annotated[
+    str | None,
+    Field(max_length=INTERVIEW_PREP_NOTES_MAX_LENGTH),
+    AfterValidator(_lines),
+    AfterValidator(_allowed_html),
+    AfterValidator(_optional_text),
+]
 ParticipantRole = Annotated[
     str,
     Field(max_length=PARTICIPANT_ROLE_MAX_LENGTH),
@@ -104,7 +168,9 @@ ParticipantName = Annotated[
     AfterValidator(_optional_text),
     AfterValidator(lambda value: value if value is None else _no_control_characters(value)),
 ]
-OutcomeNote = Annotated[str | None, Field(max_length=OUTCOME_NOTE_MAX_LENGTH), AfterValidator(_optional_text)]
+OutcomeNote = Annotated[
+    str | None, Field(max_length=OUTCOME_NOTE_MAX_LENGTH), AfterValidator(_lines), AfterValidator(_optional_text)
+]
 
 
 def _has_a_time(value: Any) -> Any:
@@ -217,7 +283,7 @@ WHAT_THEY_ASKED = (
 # How it went and Prep notes are Markdown (BIG-214); the limit counts the Markdown as stored.
 NOTES_MARKDOWN = (
     "Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a "
-    "line break; other HTML in it is text."
+    "line break. Any HTML but `<u>` and `</u>` is removed when it is saved."
 )
 HOW_IT_WENT = (
     "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as "

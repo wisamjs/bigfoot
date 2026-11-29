@@ -6,9 +6,11 @@ from psycopg import sql
 from app.auth import SignedInJobSeekerId, access_token_hash, new_access_token
 from app.models import AccessToken, AccessTokenCreate, AccessTokenId, ErrorMessage, NewAccessToken
 from app.queries import ACCESS_TOKEN_COLUMNS, pool
-from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
+from app.responses import ACCOUNT_ONLY, TOO_MANY_REQUESTS, UNAUTHORIZED
 
-router = APIRouter(prefix="/me/access-tokens", tags=["Access tokens"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
+router = APIRouter(
+    prefix="/me/access-tokens", tags=["Access tokens"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS}
+)
 
 
 @router.get("", summary="List the job seeker's Access tokens")

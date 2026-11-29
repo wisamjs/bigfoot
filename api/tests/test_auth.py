@@ -61,6 +61,14 @@ def request(pool: Pool | None = None) -> Any:
     return SimpleNamespace(app=SimpleNamespace(state=state))
 
 
+@pytest.fixture(autouse=True)
+def counted(monkeypatch) -> list[tuple]:
+    """What each request was counted against for the rate limits; test_rate_limits.py counts for real."""
+    calls: list[tuple] = []
+    monkeypatch.setattr("app.auth.rate_limits.count_job_seeker", lambda _request, *args: calls.append(args))
+    return calls
+
+
 def bearer(token: str) -> HTTPAuthorizationCredentials:
     return HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
@@ -80,9 +88,10 @@ def refused(call, status: int = 401) -> str:
 # Web tokens
 
 
-def test_a_valid_web_token_names_its_job_seeker():
+def test_a_valid_web_token_names_its_job_seeker_and_counts_against_their_limits(counted):
     assert job_seeker_id(request(), None, bearer(web_token())) == "alice"
     assert signed_in_job_seeker_id(request(), bearer(web_token(sub="bob"))) == "bob"
+    assert counted == [("alice",), ("bob",)]
 
 
 @pytest.mark.parametrize("credentials", [None, bearer("")], ids=["no header", "empty"])
@@ -120,13 +129,21 @@ def test_a_web_token_tags_errors_with_the_hashed_job_seeker(monkeypatch):
 # Access tokens
 
 
-def test_a_known_access_token_names_its_job_seeker_and_is_looked_up_by_its_hash(monkeypatch):
+def test_a_known_access_token_names_its_job_seeker_and_is_looked_up_by_its_hash(monkeypatch, counted):
     tagged = []
     monkeypatch.setattr("app.auth.tag_job_seeker", tagged.append)
-    pool = Pool({"job_seeker_id": "alice"})
+    pool = Pool({"id": "token-1", "job_seeker_id": "alice"})
     assert job_seeker_id(request(pool), bearer(ACCESS_TOKEN), None) == "alice"
     assert pool.params == [(access_token_hash(ACCESS_TOKEN),)]
     assert tagged == ["alice"]
+    # Against the token's limits and its job seeker's.
+    assert counted == [("alice", "token-1")]
+
+
+def test_a_refused_token_is_not_counted(counted):
+    refused(lambda: job_seeker_id(request(), None, bearer("not-a-jwt")))
+    refused(lambda: job_seeker_id(request(Pool(None)), bearer(ACCESS_TOKEN), None))
+    assert counted == []
 
 
 def test_an_unknown_expired_or_revoked_access_token_is_refused():

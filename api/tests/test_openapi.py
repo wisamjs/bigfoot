@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
+from app import rate_limits
 from app.main import create_app
 from app.settings import Settings, get_settings
 
@@ -62,6 +63,21 @@ def test_every_operation_but_health_and_opening_a_share_link_needs_a_token_and_d
         else:
             assert operation["security"] == [{"AccessToken": []}, {"WebToken": []}], name
             assert "403" not in operation["responses"], name
+
+
+def test_every_operation_but_health_documents_its_rate_limit(schema):
+    for name, operation in operations(schema):
+        if name == "GET /health":
+            assert "429" not in operation["responses"], name
+            continue
+        assert "Retry-After" in operation["responses"]["429"]["headers"], name
+
+
+def test_the_description_lists_every_rate_limit(schema):
+    description = schema["info"]["description"]
+    assert "## Rate limits" in description
+    for limit in rate_limits.LIMITS:
+        assert f"| {limit.applies_to} | {limit.per_minute} |" in description
 
 
 def test_routes_with_an_id_document_404(schema):

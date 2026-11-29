@@ -4,10 +4,15 @@
 import { utcLongDate } from "@/lib/format";
 
 /** The date the current version of the policy takes effect (ISO yyyy-mm-dd). */
-export const PRIVACY_EFFECTIVE_DATE = "2026-11-28";
+export const PRIVACY_EFFECTIVE_DATE = "2026-11-29";
 
 /** Newest first. The first entry's date must equal PRIVACY_EFFECTIVE_DATE. */
 export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
+  {
+    date: "2026-11-29",
+    summary:
+      "To stop any one person or script from overloading Bigfoot, we now count each minute’s requests: yours, each of your Access tokens’, and, for Share links, those from each IP address. We store each count under a one-way, keyed hash, never your account id, a token, or the IP address itself, and delete it within 10 minutes.",
+  },
   {
     date: "2026-11-28",
     summary:

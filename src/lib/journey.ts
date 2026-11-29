@@ -84,6 +84,9 @@ export function viewerCopy(sharedBy: string | null) {
 /** The locked Passcode page's message, the same whoever shared the link. */
 export const LOCKED_MESSAGE = "Too many tries. Try again in 15 minutes.";
 
+/** Too many requests from the Viewer's address in a minute: the API's rate limit (BIG-88), not the link's lock. */
+export const BUSY_MESSAGE = "Too many requests from your network. Wait a minute and try again.";
+
 export type JourneyGroup = {
   id: "offer" | "interviewing" | "unscheduled" | "waiting";
   applications: JourneyApplication[];

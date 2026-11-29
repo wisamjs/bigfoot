@@ -20,9 +20,9 @@ from app.models import (
     check_outcome,
 )
 from app.queries import COLUMNS, application_views, pool
-from app.responses import APPLICATION_NOT_FOUND, UNAUTHORIZED
+from app.responses import APPLICATION_NOT_FOUND, TOO_MANY_REQUESTS, UNAUTHORIZED
 
-router = APIRouter(prefix="/applications", tags=["Applications"], responses=UNAUTHORIZED)
+router = APIRouter(prefix="/applications", tags=["Applications"], responses={**UNAUTHORIZED, **TOO_MANY_REQUESTS})
 
 
 def _done_today(applied_on: date | None) -> date | None:

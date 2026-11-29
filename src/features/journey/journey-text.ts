@@ -5,6 +5,7 @@ import { calendarDaysBetween, UNSCHEDULED_PROGRESS_LABEL } from "@/lib/applicati
 import { relativeDays, time, weekdayDay, weekdayTime } from "@/lib/format";
 import {
   isScheduledJourneyInterview,
+  BUSY_MESSAGE,
   LOCKED_MESSAGE,
   viewerCopy,
   waitingDays,
@@ -76,11 +77,13 @@ export function dayDotClasses(items: DatedJourneyInterview[], now: Date): string
 
 /**
  * What the Passcode page says under the field after a try: locked (on load or by this try) wins,
- * then a wrong Passcode, then a server that couldn't be reached; nothing before any try.
+ * then a wrong Passcode, then too many requests, then a server that couldn't be reached; nothing
+ * before any try.
  */
 export function passcodeError(status: PasscodeState["status"], locked: boolean, sharedBy: string | null): string | undefined {
   if (locked || status === "locked") return LOCKED_MESSAGE;
   if (status === "wrong") return viewerCopy(sharedBy).wrongPasscode;
+  if (status === "busy") return BUSY_MESSAGE;
   if (status === "error") return "Couldn’t reach Bigfoot’s server. Try again.";
   return undefined;
 }

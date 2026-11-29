@@ -10,6 +10,18 @@ UNAUTHORIZED: dict[int | str, dict[str, Any]] = {
 ACCOUNT_ONLY: dict[int | str, dict[str, Any]] = {
     403: {"model": ErrorMessage, "description": "The bearer token is an Access token, which can't use Account routes."}
 }
+TOO_MANY_REQUESTS: dict[int | str, dict[str, Any]] = {
+    429: {
+        "model": ErrorMessage,
+        "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {"type": "integer"},
+            }
+        },
+    }
+}
 APPLICATION_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     404: {"model": ErrorMessage, "description": "No Application with this id belongs to the job seeker."}
 }

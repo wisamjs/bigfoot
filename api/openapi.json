@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Bigfoot API",
-    "description": "Bigfoot's data API: a job seeker's Applications and their Interviews, in Supabase Postgres.\n\nEvery route but `/health` and a Share link's status and Passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the Applications and\n  Interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, Access tokens, and Share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **Viewer token** (`ViewerToken`), names a Share link instead: a Viewer gets one by\ntyping the link's Passcode, and it reads only that link's Journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as Application, Interview, Waiting, Sample Application, and Access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an Access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n",
+    "description": "Bigfoot's data API: a job seeker's Applications and their Interviews, in Supabase Postgres.\n\nEvery route but `/health` and a Share link's status and Passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the Applications and\n  Interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, Access tokens, and Share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **Viewer token** (`ViewerToken`), names a Share link instead: a Viewer gets one by\ntyping the link's Passcode, and it reads only that link's Journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as Application, Interview, Waiting, Sample Application, and Access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an Access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n\n## Rate limits\n\nRequests are counted per calendar minute. A request over any limit gets `429 Too Many Requests`, with `Retry-After` saying how many seconds are left in the minute. A request with an Access token counts against both the token's limit and its job seeker's. `/health` isn't limited.\n\n| Requests | A minute |\n|---|---|\n| Reads (`GET`) by one job seeker, with any of their tokens | 600 |\n| Writes (any other method) by one job seeker | 120 |\n| Reads by one Access token | 300 |\n| Writes by one Access token | 60 |\n| Requests to a Share link's routes (the Journey tag) from one IP address | 120 |\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -66,6 +66,24 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -114,6 +132,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "The job seeker hasn't been onboarded yet.",
             "content": {
@@ -154,6 +190,24 @@
           },
           "403": {
             "description": "The bearer token is an Access token, which can't use Account routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -212,6 +266,24 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -260,6 +332,24 @@
           },
           "403": {
             "description": "The bearer token is an Access token, which can't use Account routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -337,6 +427,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No Access token with this id belongs to the job seeker.",
             "content": {
@@ -402,6 +510,24 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -450,6 +576,24 @@
           },
           "403": {
             "description": "The bearer token is an Access token, which can't use Account routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -536,6 +680,24 @@
           },
           "403": {
             "description": "The bearer token is an Access token, which can't use Account routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -635,6 +797,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No Share link with this id belongs to the job seeker.",
             "content": {
@@ -709,6 +889,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No Share link with this id belongs to the job seeker.",
             "content": {
@@ -761,6 +959,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ShareLinkStatus"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
                 }
               }
             }
@@ -827,6 +1043,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ViewerToken"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
                 }
               }
             }
@@ -922,6 +1156,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No Share link has this id: it was stopped, or never made.",
             "content": {
@@ -997,6 +1249,24 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1038,6 +1308,24 @@
           },
           "401": {
             "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1138,6 +1426,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No Application with this id belongs to the job seeker.",
             "content": {
@@ -1202,6 +1508,24 @@
           },
           "401": {
             "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1298,6 +1622,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1372,6 +1714,24 @@
           },
           "404": {
             "description": "No Application with this id belongs to the job seeker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1486,6 +1846,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1563,6 +1941,24 @@
               }
             }
           },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1607,6 +2003,24 @@
           },
           "403": {
             "description": "The bearer token is an Access token, which can't use Account routes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2467,7 +2881,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none.",
+            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there is none.",
             "examples": [
               "**Friendly.** The caching question ran long.\n\n- Send a thank-you"
             ]
@@ -2497,7 +2911,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there are none.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]
@@ -2656,7 +3070,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
+            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
             "examples": [
               null
             ]
@@ -2688,7 +3102,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]
@@ -2814,7 +3228,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
+            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
             "examples": [
               "**Friendly.** The caching question ran long.\n\n- Send a thank-you"
             ]
@@ -2846,7 +3260,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break. Any HTML but `<u>` and `</u>` is removed when it is saved. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]

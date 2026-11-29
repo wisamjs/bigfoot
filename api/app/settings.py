@@ -19,6 +19,9 @@ class Settings:
     api_docs: bool = False
     # Where error reports go (BIG-14). Unset in tests and most local runs: nothing is sent.
     sentry_dsn: str | None = None
+    # Running on Vercel, which sets `x-forwarded-for` to the caller's IP address itself, so the rate
+    # limits can trust it (app/rate_limits.py). Elsewhere a caller could write it.
+    on_vercel: bool = False
 
 
 # Variables the API can't run without. Must match .env.example (tests/test_settings.py); the
@@ -62,4 +65,5 @@ def get_settings(env: Mapping[str, str] | None = None) -> Settings:
         db_schema=env.get("DB_SCHEMA", "public"),
         api_docs=_api_docs(env),
         sentry_dsn=env.get("SENTRY_DSN", "").strip() or None,
+        on_vercel=env.get("VERCEL") == "1",
     )

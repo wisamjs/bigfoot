@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
+import { BUSY_MESSAGE, LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
 import { dayDotClasses, journeyNext, markClasses, nextMarkIndex, passcodeError, progressLabel } from "./journey-text";
 
 // Local times: the tests check the Viewer's own day, whatever time zone they run in.
@@ -115,5 +115,7 @@ describe("passcodeError", () => {
   it("says a wrong Passcode in the job seeker's words, and a server that couldn't be reached", () => {
     expect(passcodeError("wrong", false, "Wisam Zaghal")).toBe(viewerCopy("Wisam Zaghal").wrongPasscode);
     expect(passcodeError("error", false, null)).toBe("Couldn’t reach Bigfoot’s server. Try again.");
+    expect(passcodeError("busy", false, null)).toBe(BUSY_MESSAGE);
+    expect(passcodeError("busy", true, null)).toBe(LOCKED_MESSAGE);
   });
 });

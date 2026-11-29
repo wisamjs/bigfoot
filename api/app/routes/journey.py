@@ -6,9 +6,10 @@ of the same Journey (BIG-198), which they sign."""
 from datetime import UTC, date, datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from psycopg import Connection
 
+from app import rate_limits
 from app.auth import SignedInJobSeekerId, ViewerOf, new_viewer_token, passcode_matches
 from app.domain import is_completed, waiting_since
 from app.models import (
@@ -22,11 +23,19 @@ from app.models import (
     ViewerToken,
 )
 from app.queries import pool
-from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
+from app.responses import ACCOUNT_ONLY, TOO_MANY_REQUESTS, UNAUTHORIZED
 
-router = APIRouter(prefix="/share-links/{share_link_id}", tags=["Journey"])
+# No job seeker signs a Viewer's requests, so they count against the IP address (app/rate_limits.py).
+router = APIRouter(
+    prefix="/share-links/{share_link_id}",
+    tags=["Journey"],
+    dependencies=[Depends(rate_limits.per_ip)],
+    responses=TOO_MANY_REQUESTS,
+)
 # The job seeker's own preview: an Account route like their Share links, so web tokens only.
-preview_router = APIRouter(prefix="/me", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
+preview_router = APIRouter(
+    prefix="/me", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS}
+)
 
 # 5 wrong Passcodes within 15 minutes lock the link until the oldest of them is 15 minutes old.
 WRONG_TRIES_MAX = 5
