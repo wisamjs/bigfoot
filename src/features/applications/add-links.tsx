@@ -5,7 +5,7 @@ import { ADD_APPLICATION_HREF, addInterviewHref } from "@/features/applications/
 
 /**
  * Where Add Application sits, which sets its look (buttons.md, Action Hierarchy):
- * - `card`: a dashboard card's heading row, matching Add Interview beside its own: secondary.
+ * - `card`: a Home card's heading row, matching Add Interview beside its own: secondary.
  * - `page`: the Applications page's heading row, where adding is the page's main job: brand.
  * Both show the + alone on a phone (`AddLink`). An empty state's first Add is `EmptyAddApplicationLink`.
  */

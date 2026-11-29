@@ -119,7 +119,7 @@ const DESIGN_SYSTEM = "src/components/ui/";
 export const ARBITRARY_ALLOWED = new Set([
   // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, Progress filter).
   "max-w-[calc(100vw-2rem)]",
-  // The dashboard's Interviews card width (380px), so its story shows the calendar as the dashboard does.
+  // Home's Interviews card width (380px), so its story shows the calendar as Home does.
   "max-w-[23.75rem]",
 ]);
 

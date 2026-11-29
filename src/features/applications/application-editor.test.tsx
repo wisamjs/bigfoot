@@ -147,7 +147,7 @@ describe("deleting an Application", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("deletes once confirmed (the action then takes the job seeker to the dashboard)", async () => {
+  it("deletes once confirmed (the action then takes the job seeker to Home)", async () => {
     const { user, confirm } = await askToDelete();
     await user.click(within(confirm).getByRole("button", { name: "Delete" }));
     expect(actions.deleteApplicationAction).toHaveBeenCalledWith("birch");

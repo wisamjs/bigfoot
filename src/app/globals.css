@@ -123,7 +123,7 @@
   /* Lines: borders, dividers, focus rings */
   --line: var(--mauve-300);
   --line-medium: var(--mauve-400);
-  --line-brand-subtle: var(--pink-200); /* brand-tinted: the dashboard's and Journey's cards, icon shapes, the button focus ring */
+  --line-brand-subtle: var(--pink-200); /* brand-tinted: Home's and Journey's cards, icon shapes, the button focus ring */
   --line-brand: var(--pink-800);
 
   /* Loading shapes (.skeleton): a step away from every surface they sit on, nested cards included */
@@ -388,7 +388,7 @@
  * bold 12px capitals together. `npm run tokens` doesn't read this block.
  */
 
-/* The home page hero's heading, the one display size. */
+/* The landing page hero's heading, the one display size. */
 @utility type-display {
   font-size: 32px;
   font-weight: 700;
@@ -402,7 +402,7 @@
   }
 }
 
-/* Every page's h1: Dashboard, an Application, an Interview, Account, sign-in, legal pages. */
+/* Every page's h1: Home, an Application, an Interview, Account, sign-in, legal pages. */
 @utility type-page-title {
   font-size: 32px;
   font-weight: 700;
@@ -413,7 +413,7 @@
   }
 }
 
-/* A section's or card's heading: the dashboard cards, Interviews, Interview notes, Account sections. */
+/* A section's or card's heading: Home cards, Interviews, Interview notes, Account sections. */
 @utility type-section {
   font-size: 20px;
   font-weight: 700;

@@ -40,7 +40,9 @@
     "traveling",
     "fulfill",
     "fulfillment",
-    "enrollment"
+    "enrollment",
+    "dashboard",
+    "dashboards"
   ],
   "ignoreRegExpList": [
     "/[\\w:\\[\\]./]*-(?:center|colors?|gray|behavior)\\b[\\w:\\-\\[\\]./]*/g",

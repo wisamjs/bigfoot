@@ -1,4 +1,4 @@
-// Made-up Applications for the landing-page preview. The dashboard reads real data from the API.
+// Made-up Applications for the landing-page preview. Home reads real data from the API.
 // Upcoming Interviews are dated from `now`, so Next reads "Tomorrow" and "In 2 days". A page built
 // ahead of time can't read the clock, so landing/hero-preview.tsx passes the visitor's today once hydrated.
 import type { Application, InterviewCategory } from "@/lib/applications";

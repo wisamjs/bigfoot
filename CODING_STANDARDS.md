@@ -34,9 +34,9 @@ targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI 
 
 Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
 beside it (what makes a control look like one) have the rules; in short: each view (a page, or a dialog
-over it) has at most one brand button, for its main job, and may have none, as the dashboard does.
+over it) has at most one brand button, for its main job, and may have none, as Home does.
 Other adds, such as Add Prep notes, are secondary, and sibling cards' adds look alike: the
-dashboard's Add Application and Add Interview are both secondary, with a +, on the right of their
+Home's Add Application and Add Interview are both secondary, with a +, on the right of their
 card's heading row, the + alone where the label doesn't fit. A group's least important action is a
 CTA link, such as the Next up card's "Open Interview →" on a phone, rather than another button.
 A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
@@ -55,7 +55,7 @@ outside the base block, a repeated base step, and an unused token. Review judges
 - A change that needs a colour uses an existing role. Failing that, it points an existing or new
   role at an existing base step; a new base step needs a reason no step on its scale works.
 - A new role names a job other components could share (`skeleton`, `line-danger`), never one
-  component (`line-card`, `dashboard-border`). A role that differs from another only in one
+  component (`line-card`, `home-border`). A role that differs from another only in one
   component's shade is a defect: reuse the other role.
 - A dark-mode change points the role at another base step in `@tokens dark`; it never adds a
   colour of its own.
@@ -69,7 +69,7 @@ but `http` and `https` and opens with `rel="noopener noreferrer"`. Typed values 
 Markdown Interview notes, renders through a sanitizer (DOMPurify, or a Markdown renderer with
 raw HTML off), never `dangerouslySetInnerHTML`, which lint refuses. Forms check input with
 `src/lib/validation.ts`, and the Server Action checks it again with the same function.
-`src/features/dashboard/xss.test.tsx` feeds XSS payloads through every display and form: a new
+`src/features/home/xss.test.tsx` feeds XSS payloads through every display and form: a new
 display or form of typed text joins it.
 
 ## Storybook shows the app as it is
@@ -79,7 +79,7 @@ A change to a component in `src/components/ui/` or `src/features/` updates its s
 - A new component's stories have a story per state it has (default, empty, error, loading, long text, and hover, focus, and disabled for controls). A new entry in the check's lists is a piece truly drawn only inside its parent, or a static page part; a component with states of its own gets stories.
 - A changed component gets a new story for each state it gains, and changes or removes stories for the states it changes or loses. A changed prop, label, or behaviour updates the args and play functions that use it.
 - A story that saves uses the Server Action spies in `__mocks__/actions.ts`, and its play function checks the call, or the error when a story makes the action fail.
-- A page's layout lives in its feature (`dashboard-page.tsx`, `account-page.tsx`, `application-page.tsx`, `interview-page.tsx`, `journey/shared-page.tsx`), and its route in `src/app/` only loads data and renders it. Its **Pages/** stories show each state a job seeker or Viewer sees, at desktop and phone width, from the fixtures and fixed today in `src/test/pages.ts`; a change to a page's states updates them.
+- A page's layout lives in its feature (`home-page.tsx`, `account-page.tsx`, `application-page.tsx`, `interview-page.tsx`, `journey/shared-page.tsx`), and its route in `src/app/` only loads data and renders it. Its **Pages/** stories show each state a job seeker or Viewer sees, at desktop and phone width, from the fixtures and fixed today in `src/test/pages.ts`; a change to a page's states updates them.
 
 Review sends back a PR that changes a component's behaviour or look without touching its stories.
 

@@ -175,12 +175,12 @@ const tableClasses =
   "w-full border-separate border-spacing-0 text-left [&_th:first-child]:rounded-tl-control [&_th:last-child]:rounded-tr-control [&_tr:last-child>td:first-child]:rounded-bl-control [&_tr:last-child>td:last-child]:rounded-br-control";
 
 const headRowClasses = "bg-surface type-eyebrow text-heading";
-// Inside the dashboard's card: no frame or rounded corners, a tinted head row between rules, and
+// Inside Home's card: no frame or rounded corners, a tinted head row between rules, and
 // the first and last columns lined up with the card's heading.
 const flushTableClasses =
   "w-full border-separate border-spacing-0 text-left [&_tr>*:first-child]:pl-4 sm:[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-2 sm:[&_tr>*:last-child]:pr-4";
 const flushHeadRowClasses = "bg-card-strong type-eyebrow text-body [&>th]:border-t [&>th]:border-line [&>th]:py-2.5";
 
-/** The table in a frame of its own (the landing page), or edge to edge in the dashboard's card. */
+/** The table in a frame of its own (the landing page), or edge to edge in Home's card. */
 const FRAMED = { frame: frameClasses, table: tableClasses, headRow: headRowClasses, empty: "" };
 const FLUSH = { frame: "", table: flushTableClasses, headRow: flushHeadRowClasses, empty: "mx-4 sm:mx-6" };

@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button-classes";
-import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
+import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";
 import { DotList } from "@/components/ui/dot-list";
@@ -18,10 +18,13 @@ import { roundNumber, roundTitle, type Application, type Interview, type PrepLoo
  * asked last time, as on its Interview page. Then its Prep notes, or Add Prep notes to start them
  * on its Interview page: the card is there to get ready, and Interview notes come after (BIG-187).
  *
+ * On a phone, its date tile has the time under it, so the day and time beside the category are
+ * left to screen readers rather than said twice (BIG-263).
+ *
  * An Unscheduled Interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
  * date TBD", and Add the date, which opens its Interview page with Edit details open.
  *
- * On the dashboard (`on="dashboard"`, BIG-183), the job seeker's soonest upcoming Interview: the
+ * On Home (`on="home"`, BIG-183), the job seeker's soonest upcoming Interview: the
  * line under its title names the company and role too.
  */
 export function NextInterviewCard({
@@ -33,15 +36,22 @@ export function NextInterviewCard({
   app: Application;
   interview: Interview;
   lookBack?: LookBack;
-  on?: "application" | "dashboard";
+  on?: "application" | "home";
 }) {
   const href = interviewHref(app.id, interview.id);
-  const dashboard = on === "dashboard";
+  const home = on === "home";
   const prepNotes = interview.prep_notes;
   return (
     <section aria-labelledby="next-up-title" className="card flex flex-col gap-5 border-line-brand-subtle p-5 sm:p-8">
       <div className="flex items-start gap-4">
-        <DateTile at={interview.at} tone="brand" className="hidden sm:flex" />
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <DateTile at={interview.at} tone="brand" />
+          {interview.at !== null && (
+            <span aria-hidden className="text-sm font-medium whitespace-nowrap text-heading sm:hidden">
+              <InterviewTime at={interview.at} />
+            </span>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <p className="m-0 type-eyebrow text-fg-brand">
             Next up · <WhenOff at={interview.at} />
@@ -51,7 +61,7 @@ export function NextInterviewCard({
           </h2>
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base break-words text-body">
             <CategoryBadge category={interview.category} />
-            <Where app={app} at={interview.at} dashboard={dashboard} />
+            <Where app={app} at={interview.at} home={home} />
           </p>
         </div>
         <OpenInterviewLink href={href} className="hidden shrink-0 sm:inline-flex" />
@@ -70,7 +80,7 @@ export function NextInterviewCard({
         href={href}
         addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null}
         prepNotes={Boolean(prepNotes)}
-        dashboard={dashboard}
+        home={home}
       />
     </section>
   );
@@ -82,15 +92,23 @@ function WhenOff({ at }: { at: string | null }) {
 }
 
 /**
- * The line beside the category: the day and time, with the company and role first on the dashboard.
- * An Unscheduled Interview has no day and time, so only the dashboard's part, or nothing.
+ * The line beside the category: the day and time, with the company and role first on Home.
+ * On a phone, the tile and the time under it already say when, so the day and time are left to
+ * screen readers. An Unscheduled Interview has no day and time, so only Home's part, or
+ * nothing.
  */
-function Where({ app, at, dashboard }: { app: Application; at: string | null; dashboard: boolean }) {
+function Where({ app, at, home }: { app: Application; at: string | null; home: boolean }) {
+  if (!home && at === null) return null;
   return (
-    <DotList
-      className="min-w-0"
-      parts={{ company: dashboard && app.company, role: dashboard && app.title, when: at !== null && <InterviewDayTime at={at} /> }}
-    />
+    <span className="min-w-0">
+      <DotList parts={{ company: home && app.company, role: home && app.title }} />
+      {at !== null && (
+        <span className="max-sm:sr-only">
+          {home && " · "}
+          <InterviewDayTime at={at} />
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -114,24 +132,14 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
  * The card's buttons: Add the date for an Unscheduled Interview (`addDateHref`, BIG-221), which
  * opens Edit details on its page, and Add Prep notes while it has none; then on a phone, Open
  * Interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
- * brand on the Application page, but the dashboard has none, so there it is secondary, and Add
+ * brand on the Application page, but Home has none, so there it is secondary, and Add
  * Prep notes always is.
  *
  * On a phone two buttons share one row, splitting it equally (BIG-254), and their icons give way to
  * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
  * row is too narrow for a full label (`ButtonLabel`).
  */
-function Actions({
-  href,
-  addDateHref,
-  prepNotes,
-  dashboard,
-}: {
-  href: string;
-  addDateHref: string | null;
-  prepNotes: boolean;
-  dashboard: boolean;
-}) {
+function Actions({ href, addDateHref, prepNotes, home }: { href: string; addDateHref: string | null; prepNotes: boolean; home: boolean }) {
   const pair = addDateHref !== null && !prepNotes;
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -142,7 +150,7 @@ function Actions({
           {addDateHref && (
             <ActionButton
               href={addDateHref}
-              variant={dashboard ? "secondary" : "brand"}
+              variant={home ? "secondary" : "brand"}
               icon={CalendarPlus}
               full="Add the date"
               short="Date"

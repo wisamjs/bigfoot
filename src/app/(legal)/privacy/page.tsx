@@ -70,8 +70,8 @@ export default function PrivacyPage() {
           </li>
           <li>A few service providers help us run Bigfoot. Your data is stored in the United States.</li>
           <li>
-            You can edit or delete any Application in your dashboard. On your <A href="/account">Account page</A>, you can download a copy
-            of your data and delete your account yourself.
+            You can edit or delete any Application on Home. On your <A href="/account">Account page</A>, you can download a copy of your
+            data and delete your account yourself.
           </li>
         </ul>
       </section>
@@ -278,18 +278,17 @@ export default function PrivacyPage() {
         </p>
         <ul className={list}>
           <li>
-            <strong>See your data, and take it with you.</strong> Your Applications are all on your dashboard. Download a copy of everything
-            we hold about you on your <A href="/account">Account page</A>: a CSV spreadsheet of your Applications, or a JSON file with your
-            profile, every Application, and the names and dates of your Access tokens.
+            <strong>See your data, and take it with you.</strong> Your Applications are all on Home. Download a copy of everything we hold
+            about you on your <A href="/account">Account page</A>: a CSV spreadsheet of your Applications, or a JSON file with your profile,
+            every Application, and the names and dates of your Access tokens.
           </li>
           <li>
-            <strong>Correct it.</strong> Edit any Application in your dashboard. Your name, email and photo come from Google: change them in
-            your Google account, then sign in to Bigfoot again.
+            <strong>Correct it.</strong> Edit any Application on Home. Your name, email and photo come from Google: change them in your
+            Google account, then sign in to Bigfoot again.
           </li>
           <li>
-            <strong>Delete it.</strong> Delete any Application in your dashboard. Delete your account on your{" "}
-            <A href="/account">Account page</A>: it removes you, all of your Applications, Access tokens, and Share links straight away, and
-            signs you out.
+            <strong>Delete it.</strong> Delete any Application on Home. Delete your account on your <A href="/account">Account page</A>: it
+            removes you, all of your Applications, Access tokens, and Share links straight away, and signs you out.
           </li>
           <li>
             <strong>Withdraw consent.</strong> Delete your account on your <A href="/account">Account page</A>. You can also remove

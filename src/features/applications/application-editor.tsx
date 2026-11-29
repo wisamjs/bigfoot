@@ -10,7 +10,7 @@ import { RememberViewed } from "@/features/applications/recently-viewed";
 import { interviewSections, isDone, type Application, type PrepLookBack } from "@/lib/applications";
 
 /**
- * The Application page under its "← Dashboard" link (BIG-174): the heading (company, role,
+ * The Application page under its "← Home" link (BIG-174): the heading (company, role,
  * Progress, Mark done… and ⋯ with Delete application), the Interviews as a strip, then the next
  * Interview's card, a Done Application's Outcome card and the Interviews card beside the Details card on wide screens, Details last
  * on narrow ones. Each Interview opens its Interview page, where it is edited.

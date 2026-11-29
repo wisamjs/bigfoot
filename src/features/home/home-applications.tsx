@@ -7,7 +7,7 @@ import { AddApplicationLink, EmptyAddApplicationLink } from "@/features/applicat
 import { EmptyApplications, NoApplications } from "@/features/applications/no-applications";
 import { applicationHref, applicationsHref } from "@/features/applications/routes";
 import { GROUP_TONE } from "@/features/applications/status-tone";
-import { DashboardCard } from "@/features/dashboard/dashboard-card";
+import { HomeCard } from "@/features/home/home-card";
 import { FolderHugBigfoot } from "@/features/shell/illustrations";
 import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Application, type ApplicationGroup } from "@/lib/applications";
 
@@ -15,7 +15,7 @@ import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Applicat
 const NAMES_SHOWN = 3;
 
 /**
- * The dashboard's Applications card (BIG-253): "where do things stand?" at a glance. One row per
+ * Home's Applications card (BIG-253): "where do things stand?" at a glance. One row per
  * Progress group with Applications, in Progress order and never Done, each its badge and count, up
  * to three company names, and a link to the Applications behind it. "View all" opens the
  * Applications list: in the heading on wide screens, at the card's foot on a phone. With no
@@ -23,7 +23,7 @@ const NAMES_SHOWN = 3;
  * "Every Application is wrapped up", and Add Application, the empty view's one brand button. With
  * Applications, Add Application is secondary, matching the Interviews card's Add Interview (BIG-258).
  */
-export function DashboardApplications({ applications }: { applications: Application[] }) {
+export function HomeApplications({ applications }: { applications: Application[] }) {
   if (applications.length === 0) {
     return (
       <ApplicationsCard>
@@ -69,9 +69,9 @@ export function DashboardApplications({ applications }: { applications: Applicat
 
 function ApplicationsCard({ actions = null, children }: { actions?: ReactNode; children: ReactNode }) {
   return (
-    <DashboardCard id="applications-title" title="Applications" actions={actions} className="overflow-hidden">
+    <HomeCard id="applications-title" title="Applications" actions={actions} className="overflow-hidden">
       {children}
-    </DashboardCard>
+    </HomeCard>
   );
 }
 
@@ -182,7 +182,7 @@ function AllWrappedUp({ done }: { done: number }) {
 }
 
 /** The card while the Applications load: its real heading, then four group rows in skeleton shapes. */
-export function DashboardApplicationsSkeleton() {
+export function HomeApplicationsSkeleton() {
   return (
     <ApplicationsCard actions={<Skeleton className="size-11 sm:w-44" />}>
       <ul aria-hidden className="m-0 list-none p-0">

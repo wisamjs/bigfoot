@@ -18,7 +18,7 @@ const features: { Art: ComponentType<{ className?: string }>; title: string; bod
   {
     Art: CalendarSurprisedBigfoot,
     title: "Interview calendar",
-    body: "See all your upcoming Interviews at a glance, with your next Interview front and centre on your dashboard.",
+    body: "See all your upcoming Interviews at a glance, with your next Interview front and centre on Home.",
   },
   {
     Art: FamilyBigfoot,

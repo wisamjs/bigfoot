@@ -47,7 +47,6 @@ const all: Story = {
     await expect(canvas.getByRole("region", { name: "All Applications" })).toBeVisible();
     await expect(canvas.getByText("2 Done Applications aren’t shown. Pick Done to see them.")).toBeVisible();
     await expect(canvas.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
   },
 };
 export const AllDesktop: Story = {
@@ -57,6 +56,8 @@ export const AllDesktop: Story = {
     await all.play!(context);
     const filter = context.canvas.getByRole("radiogroup", { name: "Progress" });
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
+    // The header's pill marks the page; on a phone the header's menu does (BIG-262).
+    await expect(context.canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
     await expectAddInTheHeadingRow(context.canvasElement);
   },
 };

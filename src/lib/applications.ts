@@ -1,5 +1,5 @@
 // The Application domain (GLOSSARY.md): allowed values, display labels and colours, and the
-// derived views (stats, board, upcoming) the dashboard and landing preview share.
+// derived views (stats, board, upcoming) Home and the landing preview share.
 // Allowed values mirror api/app/domain.py and the supabase/migrations check constraints.
 
 export const STATUSES = ["in_progress", "done"] as const;
@@ -380,7 +380,7 @@ export function lastCompletedInterview(app: Application): Interview | null {
   return app.interviews.findLast((i) => i.completed) ?? null;
 }
 
-/** The dashboard's counts: In Progress Applications, Offers, upcoming Interviews, and Applications waiting to hear back. */
+/** Home's counts: In Progress Applications, Offers, upcoming Interviews, and Applications waiting to hear back. */
 export function getStats(apps: Application[]) {
   const open = apps.filter((a) => !isDone(a));
   return {
@@ -395,32 +395,10 @@ function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** How far ahead the dashboard's summary line counts upcoming Interviews, in days. */
-export const SUMMARY_DAYS = 14;
+/** One count in the Applications page's summary line; `offers` shows in the success colour. */
+export type SummaryCount = { id: "in-progress" | "offers" | "done"; text: string };
 
-/** One count in a page's summary line, the dashboard's or the Applications page's; `offers` shows in the success colour. */
-export type SummaryCount = { id: "offers" | "interviews" | "awaiting" | "waiting" | "in-progress" | "done"; text: string };
-
-/**
- * The line under the dashboard's heading (BIG-183), the counts that aren't zero, in order: Offers
- * to decide (Applications at Offer), Scheduled Interviews of In Progress Applications in the next
- * 14 days from `now`, their Unscheduled Interviews ("awaiting a date"), and Applications waiting
- * to hear back. Empty when every count is zero.
- */
-export function dashboardSummary(apps: Application[], now: Date): SummaryCount[] {
-  const until = now.getTime() + SUMMARY_DAYS * 24 * 60 * 60 * 1000;
-  const stats = getStats(apps);
-  const soon = getUpcoming(apps).filter(({ interview }) => Date.parse(interview.at) <= until).length;
-  const counts: [SummaryCount["id"], number, string, string][] = [
-    ["offers", stats.offers, "Offer to decide", "Offers to decide"],
-    ["interviews", soon, `Interview in the next ${SUMMARY_DAYS / 7} weeks`, `Interviews in the next ${SUMMARY_DAYS / 7} weeks`],
-    ["awaiting", getUnscheduled(apps).length, "awaiting a date", "awaiting a date"],
-    ["waiting", stats.waiting, "waiting to hear back", "waiting to hear back"],
-  ];
-  return counts.filter(([, n]) => n > 0).map(([id, n, one, many]) => ({ id, text: count(n, one, many) }));
-}
-
-/** The dashboard's Next up: the soonest Scheduled upcoming Interview of an In Progress Application, if any. */
+/** Home's Next up: the soonest Scheduled upcoming Interview of an In Progress Application, if any. */
 export function nextUp(apps: Application[]): DatedInterview | null {
   return getUpcoming(apps)[0] ?? null;
 }
@@ -443,7 +421,7 @@ export function getUpcoming(apps: Application[]): DatedInterview[] {
 }
 
 /**
- * Unscheduled Interviews of open Applications: the dashboard's "Date TBD" group and its "awaiting a
+ * Unscheduled Interviews of open Applications: Home's "Date TBD" group and its "awaiting a
  * date" count, in the order of the Applications, then each one's order added.
  */
 export function getUnscheduled(apps: Application[]): DatedInterview<Interview>[] {
@@ -499,7 +477,7 @@ export function getApplicationGroups(apps: Application[], { shown = "all" }: { s
 }
 
 /**
- * The dashboard's Applications card (BIG-253): the Applications list's groups for All (In Progress
+ * Home's Applications card (BIG-253): the Applications list's groups for All (In Progress
  * ones and Offers, never Done), each group's Applications in the list's Progress order.
  */
 export function applicationsCardGroups(apps: Application[]): ApplicationGroup[] {
@@ -709,7 +687,7 @@ export function sortApplications(
 }
 
 /**
- * The cache tag of one job seeker's Applications and their Interviews: the read the Dashboard and
+ * The cache tag of one job seeker's Applications and their Interviews: the read Home and
  * the Application page share (`getApplications` in src/lib/api.ts). Every Server Action that
  * changes either, signing out and deleting the account expire it.
  */

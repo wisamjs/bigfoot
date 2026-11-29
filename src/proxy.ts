@@ -8,7 +8,7 @@ const SIGNED_OUT_PAGES = new Set(["/", "/sign-in", "/sign-up"]);
 
 /**
  * Redirects with HTTP, before anything renders. A signed-in job seeker goes from the landing page,
- * /sign-in and /sign-up to /dashboard, or to /sign-in's `next` when it is a path on Bigfoot. A
+ * /sign-in and /sign-up to /home, or to /sign-in's `next` when it is a path on Bigfoot. A
  * signed-out visitor opening a signed-in page goes to /sign-in, with `next` set to that page, so
  * signing in lands back on it. An optimistic check: it only decrypts the session cookie, and
  * Auth.js treats an expired or invalid one as no session. The Data Access Layer (src/lib/dal.ts)
@@ -33,14 +33,5 @@ function redirectTo(path: string, request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/",
-    "/sign-in",
-    "/sign-up",
-    "/dashboard",
-    "/applications/:path*",
-    "/interviews/:path*",
-    "/account",
-    "/account/journey-preview",
-  ],
+  matcher: ["/", "/sign-in", "/sign-up", "/home", "/applications/:path*", "/interviews/:path*", "/account", "/account/journey-preview"],
 };

@@ -4,7 +4,7 @@
 //
 // The copy names the job seeker by first name and uses no pronouns (BIG-197).
 
-import { calendarDaysBetween, parseDay, SUMMARY_DAYS, type InterviewCategory } from "@/lib/applications";
+import { calendarDaysBetween, parseDay, type InterviewCategory } from "@/lib/applications";
 
 export type JourneyInterview = {
   category: InterviewCategory;
@@ -132,6 +132,9 @@ export function upcomingJourneyInterviews(apps: JourneyApplication[], now: Date)
   return journeyInterviews(apps.filter((a) => !a.offer)).filter(({ interview }) => new Date(interview.at) > now);
 }
 
+/** How far ahead the Journey counts upcoming Interviews, in days. */
+const UPCOMING_DAYS = 14;
+
 export type JourneyCount = { id: "offers" | "upcoming" | "completed" | "waiting"; value: number; label: string };
 
 /**
@@ -143,7 +146,7 @@ export function journeyCounts(
   { applications: apps, other_completed_interviews }: Pick<Journey, "applications" | "other_completed_interviews">,
   now: Date,
 ): JourneyCount[] {
-  const until = now.getTime() + SUMMARY_DAYS * 24 * 60 * 60 * 1000;
+  const until = now.getTime() + UPCOMING_DAYS * 24 * 60 * 60 * 1000;
   const upcoming = upcomingJourneyInterviews(apps, now).filter(({ interview }) => new Date(interview.at).getTime() <= until);
   const completed = [...journeyInterviews(apps).map(({ interview }) => interview.at), ...other_completed_interviews].filter((iso) => {
     const at = new Date(iso);
@@ -151,7 +154,7 @@ export function journeyCounts(
   });
   const offers = apps.filter((a) => a.offer).length;
   const waiting = apps.filter((a) => !a.offer && a.is_waiting).length;
-  const weeks = SUMMARY_DAYS / 7;
+  const weeks = UPCOMING_DAYS / 7;
   return [
     { id: "offers", value: offers, label: offers === 1 ? "Offer to decide" : "Offers to decide" },
     {

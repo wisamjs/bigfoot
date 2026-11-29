@@ -9,7 +9,7 @@ import { NEXT_PARAM, safeNext } from "@/lib/safe-next";
 
 /**
  * Sign up and sign in are the same Google OAuth flow. It returns to the form's `next`, when that's
- * a path on Bigfoot, else to the dashboard.
+ * a path on Bigfoot, else to Home.
  */
 export async function signInWithGoogle(form?: FormData) {
   await signIn("google", { redirectTo: safeNext(form?.get(NEXT_PARAM)) });

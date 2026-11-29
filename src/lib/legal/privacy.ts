@@ -1,5 +1,5 @@
 // Versioning for the Privacy Policy at /privacy. Kept outside the page so it can be tested and
-// reused (e.g. a dashboard notice when the policy changes).
+// reused (e.g. a notice on Home when the policy changes).
 
 import { utcLongDate } from "@/lib/format";
 

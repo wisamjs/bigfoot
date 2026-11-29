@@ -20,13 +20,13 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("snapshotPath", () => {
   it("files a Pages story under its page, named by state and theme", () => {
-    expect(snapshotPath("pages-dashboard--in-flight-mobile", "dark")).toBe("dashboard/in-flight-mobile-dark.png");
+    expect(snapshotPath("pages-home--in-flight-mobile", "dark")).toBe("home/in-flight-mobile-dark.png");
     expect(snapshotPath("pages-journey--not-active-desktop", "light")).toBe("journey/not-active-desktop-light.png");
   });
 
   it("has no path for any other story", () => {
     expect(snapshotPath("ui-button--primary", "dark")).toBeNull();
-    expect(snapshotPath("pages-dashboard", "dark")).toBeNull();
+    expect(snapshotPath("pages-home", "dark")).toBeNull();
   });
 });
 
@@ -48,7 +48,7 @@ describe("pngWidth", () => {
 });
 
 describe("saveSnapshot", () => {
-  const path = "dashboard/empty-mobile-dark.png";
+  const path = "home/empty-mobile-dark.png";
 
   it("adds a new picture, then leaves it alone while its pixels stay the same", () => {
     expect(saveSnapshot(path, png(8, 8), { dir })).toBe("added");
@@ -82,12 +82,12 @@ describe("saveSnapshot", () => {
 
 describe("prune", () => {
   it("removes pictures not kept, and the folders they leave empty", () => {
-    for (const path of ["dashboard/a.png", "dashboard/b.png", "gone/c.png"]) {
+    for (const path of ["home/a.png", "home/b.png", "gone/c.png"]) {
       mkdirSync(join(dir, path, ".."), { recursive: true });
       writeFileSync(join(dir, path), png(1, 1));
     }
-    expect(prune(new Set(["dashboard/a.png"]), dir)).toEqual(["dashboard/b.png", "gone/c.png"]);
-    expect(existsSync(join(dir, "dashboard/a.png"))).toBe(true);
+    expect(prune(new Set(["home/a.png"]), dir)).toEqual(["gone/c.png", "home/b.png"]);
+    expect(existsSync(join(dir, "home/a.png"))).toBe(true);
     expect(existsSync(join(dir, "gone"))).toBe(false);
   });
 
@@ -99,22 +99,19 @@ describe("prune", () => {
 describe("pagesStoryFiles", () => {
   it("finds the story files titled Pages/, wherever they sit", () => {
     const files = {
-      "src/features/dashboard/dashboard-page.stories.tsx": 'const meta = { title: "Pages/Dashboard" };',
+      "src/features/home/home-page.stories.tsx": 'const meta = { title: "Pages/Home" };',
       "src/features/journey/journey-preview.stories.tsx": 'const meta = {\n  title: "Pages/Journey",\n};',
       "src/components/ui/button.stories.tsx": 'const meta = { title: "UI/Button" };',
-      "src/features/dashboard/dashboard-page.tsx": '// title: "Pages/Dashboard"',
+      "src/features/home/home-page.tsx": '// title: "Pages/Home"',
     };
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(join(dir, path, ".."), { recursive: true });
       writeFileSync(join(dir, path), text);
     }
-    expect(pagesStoryFiles(dir)).toEqual([
-      "src/features/dashboard/dashboard-page.stories.tsx",
-      "src/features/journey/journey-preview.stories.tsx",
-    ]);
+    expect(pagesStoryFiles(dir)).toEqual(["src/features/home/home-page.stories.tsx", "src/features/journey/journey-preview.stories.tsx"]);
   });
 
   it("finds this repo's Pages stories", () => {
-    expect(pagesStoryFiles()).toContain("src/features/dashboard/dashboard-page.stories.tsx");
+    expect(pagesStoryFiles()).toContain("src/features/home/home-page.stories.tsx");
   });
 });

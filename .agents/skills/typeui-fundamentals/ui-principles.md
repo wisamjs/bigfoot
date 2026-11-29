@@ -156,31 +156,31 @@ The browser's native `<select>` arrow is an OS-rendered glyph jammed against the
 - Background videos (full-bleed hero backdrops with overlay content) are exempt from framing — they fill the section. **Inline / inset videos** always get the frame + shadow treatment.
 - Apply the same light-source and shadow discipline as cards and modals; do not use ad-hoc drop shadows outside the token scale.
 
-### Contextual heading size caps (dashboard, store, marketing)
+### Contextual heading size caps (app, store, marketing)
 
-Marketing landing pages may use the design system's **largest display/hero scale** — oversized headlines are expected there. **Dashboard and store application surfaces are not marketing pages.** They must stay denser and quieter: smaller headings, tighter hierarchy, less display type.
+Marketing landing pages may use the design system's **largest display/hero scale** — oversized headlines are expected there. **App and store surfaces are not marketing pages.** They must stay denser and quieter: smaller headings, tighter hierarchy, less display type.
 
 Apply these **maximum font sizes** unless the user brief explicitly documents an exception:
 
 | Surface | Context | Max heading size |
 |---|---|---|
-| **Dashboard / app** | Page titles, section headings, nav context, billing, settings, empty states | **28px** |
-| **Dashboard / app** | Widget titles, widget section labels, in-card KPI headings, chart headers | **24px** |
+| **App** | Page titles, section headings, nav context, billing, settings, empty states | **28px** |
+| **App** | Widget titles, widget section labels, in-card KPI headings, chart headers | **24px** |
 | **E-commerce / store** | Storefront **hero only** (home hero, collection hero, campaign hero) | Design-system hero/display scale allowed |
 | **E-commerce / store** | All other surfaces — PLP headers, PDP titles, cart, checkout, account, nav, cards, order confirmation | **28px** for primary **h1** and **h2** only |
 | **Marketing** | Landing pages, campaign pages, pricing marketing sections | Design-system display/hero scale allowed |
 
 **Rules:**
 
-- **Dashboard headings must be smaller than marketing landing-page headings.** Never reuse a marketing hero headline size on a dashboard page title, sidebar section, or app chrome.
+- **App headings must be smaller than marketing landing-page headings.** Never reuse a marketing hero headline size on an app page title, sidebar section, or app chrome.
 - **Widget headings are always capped at 24px** — even when the same component family on a marketing page would allow larger type. Widgets are dense data surfaces; oversized titles steal space from the metric or chart.
 - **Store hero exception is narrow.** Only true storefront hero bands (full-width hero with headline + CTA / imagery) may exceed 28px. Product grids, product detail pages, cart lines, checkout steps, and order summaries are **not** heroes — cap h1/h2 at **28px**.
 - **Semantic HTML still applies.** Use one h1 per view where appropriate; visual size comes from these caps, not from picking a larger marketing token because it exists in the type scale.
-- **When the design system defines tokens above these caps**, map dashboard and non-hero store headings to the **largest token that respects the cap** — do not copy marketing display tokens into app or store UI.
+- **When the design system defines tokens above these caps**, map app and non-hero store headings to the **largest token that respects the cap** — do not copy marketing display tokens into app or store UI.
 
 **Quick check:**
 
-- Dashboard page title ≤ 28px, every widget title ≤ 24px?
+- App page title ≤ 28px, every widget title ≤ 24px?
 - Store page outside the hero: h1/h2 ≤ 28px?
 - Marketing-only display sizes appear **only** on marketing landing pages and store hero bands?
 
@@ -225,7 +225,7 @@ Map `spacing-24` (or the system’s **96px / 6rem** section-gap token) to the fi
 **Exceptions (narrow):**
 
 - **Intentional overlap:** marketing heroes that deliberately place a headline **behind** a transparent nav must still offset **readable content** (copy, CTAs) by **`navbarOuterHeight + 96px`** from the viewport top, even if a background image or video bleeds to `0`. Overlap is for atmosphere, not for text under the bar.
-- **Non-hero pages:** dashboard, settings, and app shells use page title spacing from the design system — this rule targets **landing, marketing, and storefront hero bands** (see §0.1 contextual heading caps). Sticky app chrome still requires **`scroll-padding-top ≥ navbarOuterHeight`** on those surfaces.
+- **Non-hero pages:** app pages, settings, and app shells use page title spacing from the design system — this rule targets **landing, marketing, and storefront hero bands** (see §0.1 contextual heading caps). Sticky app chrome still requires **`scroll-padding-top ≥ navbarOuterHeight`** on those surfaces.
 - **No sticky nav:** if the nav scrolls away with the page, default section spacing applies — do not add the **`+ 96px`** offset.
 
 **Failure modes (forbidden):**
@@ -251,7 +251,7 @@ On landing / marketing pages, the navbar's content must line up with the page's 
 - **Bar vs. content.** The navbar **background / border / shadow** may still span full viewport width (edge-to-edge bar). It is the **inner content wrapper** that is constrained to the section width — exactly like the sections, where the band is full-bleed but the content is capped.
 - **Implementation:** use the **same max-width container** (same class, token, or `--content-max-width` variable) for the navbar inner wrapper and the section inner wrappers. Do not hard-code a different navbar width. When the section width changes at a breakpoint, the navbar content width changes with it.
 
-**Scope — landing pages only.** This rule applies to **landing / marketing / storefront-hero pages**. It does **not** apply to application UI, dashboards, settings, modals, or app chrome — those use full-width or app-shell navigation widths defined by the design system, not the marketing content column.
+**Scope — landing pages only.** This rule applies to **landing / marketing / storefront-hero pages**. It does **not** apply to application UI, settings, modals, or app chrome — those use full-width or app-shell navigation widths defined by the design system, not the marketing content column.
 
 **Quick check:** Drop a vertical guide on the section's left and right content edges. Do the navbar's logo and CTA land on those same two lines?
 
@@ -264,14 +264,14 @@ On **marketing** and **e-commerce** surfaces, the content column has a single ca
 - **Narrower only when the component demands it.** When a single component should not be that wide — a standalone accordion / FAQ, a reading column (long-form copy at 45–75 chars/line per §4.1), a login or checkout form card, a single dialog — give **that component** its own narrower max-width inside the 1280px column. The exception is the **component**, not the section: the section still uses the 1280px container; only the inner element is narrowed.
 - **Implementation:** define one shared container token / class (e.g. `--content-max-width: 1280px`) and apply it to every marketing/store section and the navbar. Do not hard-code per-section widths. Narrow components get a separate, smaller max-width token (e.g. `--reading-max-width`, `--form-max-width`) nested inside the 1280px wrapper.
 
-**Scope.** Applies **only** to marketing and e-commerce surfaces. It does **not** apply to **dashboards / application UI** — those are **full width** or follow the **app-shell layout width defined by the typeui MCP / design system** (sidebar + fluid main, fixed content panes, etc.), never the 1280px marketing column.
+**Scope.** Applies **only** to marketing and e-commerce surfaces. It does **not** apply to **application UI** — those are **full width** or follow the **app-shell layout width defined by the typeui MCP / design system** (sidebar + fluid main, fixed content panes, etc.), never the 1280px marketing column.
 
 **Quick check:**
 
 - Every marketing/store section + navbar content capped at 1280px?
 - Backgrounds may be full-bleed, but content stays within 1280px down the whole page?
 - Only genuinely narrow components (single accordion, reading column, form card) use a smaller width — and they sit inside the 1280px container, not replace it?
-- Dashboard / app surfaces use the app-shell width, not 1280px?
+- App surfaces use the app-shell width, not 1280px?
 
 ---
 
@@ -364,7 +364,7 @@ This extends to every scale: a card's internal elements (image, title, meta, but
 
 ### Size
 
-Larger elements draw the eye first — this is nearly universal across cultures. A hero headline dominating the top of a page tells the user "this is what this screen is about" before they read a single word. A massive number on a dashboard card says "this metric is the point."
+Larger elements draw the eye first — this is nearly universal across cultures. A hero headline dominating the top of a page tells the user "this is what this screen is about" before they read a single word. A massive number on a metric card says "this metric is the point."
 
 But size has diminishing returns. If you make a primary heading very large, you pressure yourself into making secondary headings *also* large to look proportional, which inflates body text, which leaves no room for breathing. The result: everything is big, so nothing feels big. Size works best when there is a *steep* contrast between levels — large primary, noticeably smaller secondary, compact body, and tiny metadata. The jump between levels is what creates hierarchy, not the absolute size of any one level.
 
@@ -468,10 +468,10 @@ Grids simplify layout decisions, but outsourcing *all* sizing to fluid percentag
 | Layout | Best for | Watch out |
 |---|---|---|
 | **Block** (single column) | Blogs, long-form, "About" pages. | Needs strong typography to avoid monotony. |
-| **Column grid** | Editorial, pricing, dashboards, marketing. | Too many columns on mobile becomes unreadable; collapse aggressively. |
-| **Modular grid** | Galleries, e-commerce, dashboards, news. | Mixed-size modules need clear hierarchy to avoid chaos. |
+| **Column grid** | Editorial, pricing, app screens, marketing. | Too many columns on mobile becomes unreadable; collapse aggressively. |
+| **Modular grid** | Galleries, e-commerce, app screens, news. | Mixed-size modules need clear hierarchy to avoid chaos. |
 | **Baseline grid** | Editorial and brand systems with typographic rhythm. | Hard to honor strictly across responsive breakpoints. |
-| **Hierarchical grid** | Homepages, magazine, dashboards with mixed widgets. | Easy to break consistency; needs strong discipline. |
+| **Hierarchical grid** | Homepages, magazine, app screens with mixed widgets. | Easy to break consistency; needs strong discipline. |
 
 ## 3.4 Hard vs. soft grids
 
@@ -503,7 +503,7 @@ Do not add a divider between elements already grouped by proximity — it double
 - **DO** use proximity as the primary grouping mechanism.
 - **DO** keep heading-to-body tighter than section-to-section spacing.
 - **DO** reserve hero top space when the nav is sticky/fixed: **`padding-top = navbarOuterHeight + 96px`** on the hero section; set **`scroll-padding-top ≥ navbarOuterHeight`** for anchors (§0.1).
-- **DO** on landing pages, constrain the navbar's inner content to the **same max-width as the page sections** so the logo and CTA align to the section content edges (§0.1) — does not apply to app/dashboard/modal chrome.
+- **DO** on landing pages, constrain the navbar's inner content to the **same max-width as the page sections** so the logo and CTA align to the section content edges (§0.1) — does not apply to app or modal chrome.
 - **DO NOT** rely on a grid as the only layout tool — combine with fixed/max-widths.
 - **DO NOT** use equal spacing everywhere — differentiate inner-group from between-group.
 - **DO NOT** add borders or dividers when proximity alone communicates the grouping.

@@ -2,7 +2,7 @@
 -- (GLOSSARY.md, docs/adr/0003). Bigfoot stores only the SHA-256 hash of each secret, so the
 -- table can't be used to recover one. Revoking a token deletes its row; so does deleting the
 -- account (DELETE /me). Like applications, rows are tied to a job seeker by id, with no foreign
--- key: a job seeker's row in job_seekers is created on their first dashboard load.
+-- key: a job seeker's row in job_seekers is created on their first load of Home.
 
 create table access_tokens (
   id uuid primary key default gen_random_uuid(),

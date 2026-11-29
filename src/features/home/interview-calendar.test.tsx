@@ -15,7 +15,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  window.history.replaceState(null, "", "/dashboard");
+  window.history.replaceState(null, "", "/home");
   sessionStorage.clear();
 });
 
@@ -162,19 +162,19 @@ describe("InterviewCalendar", () => {
     expect(links[1]).toHaveAttribute("href", "/applications/today-16/interviews/today-16");
   });
 
-  it("keeps the month and picked day in the URL, and remembers them for ← Dashboard", async () => {
+  it("keeps the month and picked day in the URL, and remembers them for ← Home", async () => {
     const user = userEvent.setup();
     render(<InterviewCalendar interviews={interviewsOn(2, 25)} />);
 
     await user.click(screen.getByRole("button", { name: "Next month" }));
     expect(window.location.search).toBe("?month=2026-12");
-    expect(sessionStorage.getItem("bigfoot:dashboard-view")).toBe("?month=2026-12");
+    expect(sessionStorage.getItem("bigfoot:home-view")).toBe("?month=2026-12");
 
     await user.click(screen.getByRole("button", { name: "Previous month" }));
     expect(window.location.search).toBe("");
     await user.click(screen.getByRole("button", { name: /November 25, 1 Interview$/ }));
     expect(window.location.search).toBe("?day=2026-11-25");
-    expect(sessionStorage.getItem("bigfoot:dashboard-view")).toBe("?day=2026-11-25");
+    expect(sessionStorage.getItem("bigfoot:home-view")).toBe("?day=2026-11-25");
 
     // Picking today again is the default view.
     await user.click(screen.getByRole("button", { name: /November 20$/ }));
@@ -182,7 +182,7 @@ describe("InterviewCalendar", () => {
   });
 
   it("opens on the month and day the URL gives, as Back from an Interview page does", () => {
-    window.history.replaceState(null, "", "/dashboard?month=2026-12&day=2026-12-04");
+    window.history.replaceState(null, "", "/home?month=2026-12&day=2026-12-04");
     const at = new Date(2026, 11, 4, 10, 0).toISOString();
     render(
       <InterviewCalendar
@@ -196,7 +196,7 @@ describe("InterviewCalendar", () => {
   });
 
   it("opens this month with today picked for a malformed month or day", () => {
-    window.history.replaceState(null, "", "/dashboard?month=soon&day=2026-02-31");
+    window.history.replaceState(null, "", "/home?month=soon&day=2026-02-31");
     render(<InterviewCalendar interviews={interviewsOn(25)} />);
     expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
     expect(screen.getByRole("button", { pressed: true })).toHaveAccessibleName(/November 20$/);
@@ -252,7 +252,7 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
   });
 
   it("shows the month grid for another month or a day outside this week", () => {
-    window.history.replaceState(null, "", "/dashboard?day=2026-11-25");
+    window.history.replaceState(null, "", "/home?day=2026-11-25");
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
     expect(screen.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /November 25, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");

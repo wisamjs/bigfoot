@@ -62,7 +62,7 @@ function Body({ app }: { app: Application }) {
 function Page({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <a href="/dashboard">Dashboard</a>
+      <a href="/home">Home</a>
       <a href="https://example.com/post">Job posting</a>
       <a href="#top">Top</a>
       {children}
@@ -120,7 +120,7 @@ function guardIsUp() {
 describe("leaving the Application page with nothing unsaved", () => {
   it("goes straight through, and closing the tab isn't questioned", () => {
     openEditor();
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
     expect(guardIsUp()).toBe(false);
   });
@@ -130,7 +130,7 @@ describe("leaving the Application page with unsaved changes", () => {
   it("asks when a detail was typed in but not left, and the page stays", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    expect(clickGoesThrough("Dashboard")).toBe(false);
+    expect(clickGoesThrough("Home")).toBe(false);
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
@@ -144,7 +144,7 @@ describe("leaving the Application page with unsaved changes", () => {
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
     await user.tab();
     await screen.findByText("Couldn’t save");
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
   });
 
@@ -165,7 +165,7 @@ describe("leaving the Application page with unsaved changes", () => {
   it("puts Keep editing in focus, keeps what was typed, and returns to the first unsaved field", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     expect(screen.getByRole("button", { name: "Keep editing" })).toHaveFocus();
 
     await user.keyboard("{Enter}");
@@ -178,7 +178,7 @@ describe("leaving the Application page with unsaved changes", () => {
   it("treats Escape as Keep editing", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.keyboard("{Escape}");
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -187,20 +187,20 @@ describe("leaving the Application page with unsaved changes", () => {
   it("goes where the link led when Discard is pressed", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.click(screen.getByRole("button", { name: "Discard" }));
-    expect(push).toHaveBeenCalledExactlyOnceWith("/dashboard");
+    expect(push).toHaveBeenCalledExactlyOnceWith("/home");
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
   });
 
   it("is keyboard-only: the prompt's buttons are reached and pressed without a mouse", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.tab();
     expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
     await user.keyboard("{Enter}");
-    expect(push).toHaveBeenCalledWith("/dashboard");
+    expect(push).toHaveBeenCalledWith("/home");
   });
 
   it("goes on by itself once the save that the click started has landed", async () => {
@@ -219,7 +219,7 @@ describe("leaving the Application page with unsaved changes", () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
     // Clicking the link blurs the field, which starts its save; the click then finds it unsaved.
-    await user.click(screen.getByRole("link", { name: "Dashboard" }));
+    await user.click(screen.getByRole("link", { name: "Home" }));
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
 
@@ -229,7 +229,7 @@ describe("leaving the Application page with unsaved changes", () => {
         <Body app={{ ...birch, posting_url: TYPED }} />
       </Page>,
     );
-    await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/dashboard"));
+    await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/home"));
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
   });
 });
@@ -306,9 +306,9 @@ describe("Add Application", () => {
         <NewApplicationForm />
       </Page>,
     );
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
     await user.type(screen.getByLabelText("Company"), "Acme");
-    expect(clickGoesThrough("Dashboard")).toBe(false);
+    expect(clickGoesThrough("Home")).toBe(false);
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
   });
 
@@ -320,7 +320,7 @@ describe("Add Application", () => {
       </Page>,
     );
     await user.type(screen.getByLabelText("Title"), "Engineer");
-    fireEvent.click(screen.getByRole("link", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
     await waitFor(() => expect(screen.getByLabelText("Title")).toHaveFocus());
   });
@@ -338,7 +338,7 @@ describe("Add Application", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications/new-id?added=1"));
     // `push` is called in the same tick as the form marks itself added; the guard drops a render later.
     await waitFor(() => expect(guardIsUp()).toBe(false));
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
   });
 });
 
@@ -351,9 +351,9 @@ describe("Add Interview", () => {
         <NewInterviewForm applications={apps} applicationId="birch" />
       </Page>,
     );
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
     await typeRich(screen.getByRole("textbox", { name: "How it went" }), "Prep");
-    expect(clickGoesThrough("Dashboard")).toBe(false);
+    expect(clickGoesThrough("Home")).toBe(false);
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
   });
 
@@ -364,9 +364,9 @@ describe("Add Interview", () => {
         <NewInterviewForm applications={apps} />
       </Page>,
     );
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
     await user.selectOptions(screen.getByLabelText(/^Application/), "Birch · Engineer");
-    expect(clickGoesThrough("Dashboard")).toBe(false);
+    expect(clickGoesThrough("Home")).toBe(false);
   });
 
   it("has nothing to lose when there are no Applications", () => {
@@ -375,6 +375,6 @@ describe("Add Interview", () => {
         <NewInterviewForm applications={[]} />
       </Page>,
     );
-    expect(clickGoesThrough("Dashboard")).toBe(true);
+    expect(clickGoesThrough("Home")).toBe(true);
   });
 });

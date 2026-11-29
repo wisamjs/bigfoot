@@ -16,12 +16,12 @@ describe("Skeleton", () => {
 describe("LoadingRegion", () => {
   it("is one busy region that says what is loading", () => {
     const { container } = render(
-      <LoadingRegion label="Loading your dashboard…">
+      <LoadingRegion label="Loading Home…">
         <h2>Coming up</h2>
       </LoadingRegion>,
     );
     expect(container.firstElementChild).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("Loading your dashboard…");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading Home…");
     expect(screen.getByRole("heading", { name: "Coming up" })).toBeInTheDocument();
   });
 });

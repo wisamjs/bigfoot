@@ -37,12 +37,12 @@ describe("pageList (npm run capture -- --list, BIG-261)", () => {
   it("prints each page that renders with its expect, and its states below it", () => {
     const pages = [
       { path: "/", signedIn: false, expect: "Find your Bigfoot" },
-      { path: "/", signedIn: true, redirect: "/dashboard" },
-      { path: "/dashboard", signedIn: true, expect: "Add Interview", states: [{ name: "account-menu", steps: [], expect: "Sign out" }] },
+      { path: "/", signedIn: true, redirect: "/home" },
+      { path: "/home", signedIn: true, expect: "Add Interview", states: [{ name: "account-menu", steps: [], expect: "Sign out" }] },
     ];
     expect(pageList(pages).split("\n")).toEqual([
       '/ --signed-out  expect "Find your Bigfoot"',
-      '/dashboard  expect "Add Interview"',
+      '/home  expect "Add Interview"',
       '    --state account-menu  expect "Sign out"',
     ]);
   });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Adds or removes a fixed set of Applications for the dev-session test user, through the API, so
-// the dashboard can be seen filled (the Applications list, the Interviews calendar, Done Applications), long
+// Home can be seen filled (the Applications list, the Interviews calendar, Done Applications), long
 // Interview labels included.
 //   node scripts/dev-applications.mjs add      # refuses if the test user already has Applications
 //   node scripts/dev-applications.mjs remove   # deletes every Application the test user has
@@ -185,7 +185,7 @@ async function removeTestShareLinks(jobSeekerId) {
 /**
  * Runs `fn` with `jobSeekerId` holding exactly these Applications, one Access token and one Share
  * link (so the Account page has one of each to list, change and stop), emptied again afterwards.
- * Filled before their first dashboard visit, so onboarding never adds Sample Applications.
+ * Filled before their first visit to Home, so onboarding never adds Sample Applications.
  */
 export async function withTestApplications(jobSeekerId, fn) {
   // Clear anything a crashed run left.
@@ -209,8 +209,8 @@ export async function withTestApplications(jobSeekerId, fn) {
 }
 
 /**
- * Runs `fn` with `jobSeekerId` holding no Applications, so the dashboard shows its empty states.
- * Onboarded first, or their first dashboard visit would add Sample Applications.
+ * Runs `fn` with `jobSeekerId` holding no Applications, so Home shows its empty states.
+ * Onboarded first, or their first visit to Home would add Sample Applications.
  */
 export async function withNoApplications(jobSeekerId, fn) {
   await call(jobSeekerId, "POST", "/me/onboard");

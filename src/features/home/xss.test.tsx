@@ -12,7 +12,7 @@ import { MarkdownView } from "@/components/ui/markdown-view";
 import { richValue, typeRich } from "@/test/rich-text";
 import { INJECTED_ELEMENTS, XSS_TEXT, XSS_URLS } from "@/test/xss";
 import { InterviewCalendar } from "./interview-calendar";
-import { DashboardApplications } from "./dashboard-applications";
+import { HomeApplications } from "./home-applications";
 
 // Everything a job seeker types is shown as text and never runs (BIG-89): each payload goes into
 // every Application field and the Interview notes, then through each display and form.
@@ -74,7 +74,7 @@ function expectNothingInjected() {
 
 describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j with Posting link %j", (payload, url) => {
   it("shows as text in the Applications list, with no Posting link", () => {
-    render(<DashboardApplications applications={[poisoned(payload, url)]} />);
+    render(<HomeApplications applications={[poisoned(payload, url)]} />);
     expect(screen.getAllByText(payload, { exact: false }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: /job posting/ })).not.toBeInTheDocument();
     expectNothingInjected();

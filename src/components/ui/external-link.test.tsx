@@ -9,7 +9,7 @@ describe("safeHref", () => {
     expect(safeHref(" http://jobs.example.com ")).toBe("http://jobs.example.com/");
   });
 
-  it.each([...XSS_URLS, "/dashboard", "jobs.example.com", "mailto:a@example.com", "", null, undefined])("refuses %j", (url) => {
+  it.each([...XSS_URLS, "/home", "jobs.example.com", "mailto:a@example.com", "", null, undefined])("refuses %j", (url) => {
     expect(safeHref(url)).toBeNull();
   });
 });

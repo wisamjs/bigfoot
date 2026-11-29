@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useDashboardView } from "@/features/dashboard/dashboard-view";
+import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useHomeView } from "@/features/home/home-view";
 import { setViewParams } from "@/features/shell/view-params";
 import { CalendarBigfoot, ClockBigfoot } from "@/features/shell/illustrations";
 import { interviewHref } from "@/features/applications/routes";
@@ -21,11 +21,11 @@ function interviewCount(n: number) {
 }
 
 /**
- * The calendar's month and picked day, kept in the dashboard's URL so Back from an Interview page
+ * The calendar's month and picked day, kept in Home's URL so Back from an Interview page
  * and a shared link show the same view. Changes replace the history entry rather than add one.
  */
 function useCalendarView() {
-  const params = useDashboardView();
+  const params = useHomeView();
 
   /** `showMonth` left out keeps the phone's choice of week row or month grid as it is. */
   function setView(start: Date | null, day: string | null, showMonth?: boolean) {
@@ -72,8 +72,8 @@ function agendaTitle(span: string) {
  * never on the grid or week row; Bigfoot's empty state shows only when that group is empty too.
  * On a phone (BIG-195) the grid gives way to this week's row of days, with "Show month" for the
  * grid; another month, or a picked day outside this week, shows the grid too. The phone's agenda
- * puts how far off each Interview is over its time, and fills the soonest one's date in the brand
- * colour.
+ * puts each Interview's time under its tile and how far off it is on the right, and fills the
+ * soonest one's date in the brand colour.
  * Days and times are the job seeker's own, so the calendar renders only in the browser; the server
  * sends InterviewCalendarSkeleton, the same layout in skeleton shapes.
  */
@@ -403,8 +403,8 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
 }
 
 /**
- * One Interview in a phone's agenda (BIG-195): its date tile (month and day), title and company,
- * and on the right how far off it is over its time. The soonest upcoming one's tile is filled in the
+ * One Interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, title
+ * and company, and on the right how far off it is. The soonest upcoming one's tile is filled in the
  * brand colour, with "Today" or "Tomorrow" in the brand colour too.
  */
 function PhoneAgendaItem({
@@ -429,17 +429,22 @@ function PhoneAgendaItem({
         className={`${agendaItemClasses} transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
       >
         <span className="sr-only">{`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
-        <time aria-hidden dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
-          <span className="type-eyebrow">{shortMonth(at)}</span>
-          <span className="text-xl leading-none font-bold">{at.getDate()}</span>
-        </time>
+        <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
+          <time dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
+            <span className="type-eyebrow">{shortMonth(at)}</span>
+            <span className="text-xl leading-none font-bold">{at.getDate()}</span>
+          </time>
+          <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span>
+        </span>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
           <span className={`font-semibold break-words ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
           <span className="text-sm break-words text-body">{application.company}</span>
         </span>
-        <span aria-hidden className="flex shrink-0 flex-col items-end gap-px text-sm whitespace-nowrap text-body">
-          <span className={soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}>{capitalize(relative)}</span>
-          <span>{time(at)}</span>
+        <span
+          aria-hidden
+          className={`shrink-0 text-sm whitespace-nowrap ${soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}`}
+        >
+          {capitalize(relative)}
         </span>
       </Link>
     </li>

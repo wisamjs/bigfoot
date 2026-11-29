@@ -7,7 +7,7 @@ import { on } from "@/test/pages";
 import { NextInterviewCard } from "./next-interview-card";
 
 // The Next up card. On the Application page it is shown through application-editor.stories.tsx;
-// these stories are the dashboard's (BIG-183): the job seeker's soonest upcoming Interview, with
+// these stories are Home's (BIG-183): the job seeker's soonest upcoming Interview, with
 // the takeaways that apply (prepTakeaways) and its Prep notes. Dates are counted from today.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
@@ -58,12 +58,12 @@ const prepNotes = "Review the feature store migration.\nAsk who owns on-call for
 const meta = {
   component: NextInterviewCard,
   args: {
-    on: "dashboard",
+    on: "home",
     app: { ...lumen, interviews: [lumen.interviews[0], { ...deepDive, prep_notes: prepNotes }] },
     interview: { ...deepDive, prep_notes: prepNotes },
     lookBack: { takeaways: prepTakeaways([lumen, fernway], lumen, deepDive), theyAsked: null },
   },
-  parameters: { nextjs: { navigation: { pathname: "/dashboard" } } },
+  parameters: { nextjs: { navigation: { pathname: "/home" } } },
 } satisfies Meta<typeof NextInterviewCard>;
 
 export default meta;
@@ -74,7 +74,8 @@ export const WithTakeawaysAndPrepNotes: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
     await expect(within(card).getByText(/^Next up · tomorrow$/i)).toBeVisible();
-    await expect(within(card).getByText(/^Lumen Bio · Engineering Manager, ML Platform ·/)).toBeVisible();
+    await expect(within(card).getByText(/^Lumen Bio · Engineering Manager, ML Platform$/)).toBeVisible();
+    await expect(within(card).getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /)).toBeVisible();
     await expect(within(card).getAllByRole("listitem")).toHaveLength(2);
     await expect(within(card).getByRole("heading", { name: "Prep notes" })).toBeVisible();
     await expect(within(card).getByText(/Review the feature store migration/)).toBeVisible();
@@ -87,7 +88,7 @@ export const WithTakeawaysAndPrepNotes: Story = {
 
 /**
  * No takeaways apply and no Prep notes yet: Add Prep notes opens its Interview page. It is
- * secondary, as Add Application is the dashboard's one brand button (BIG-240).
+ * secondary, as Add Application is Home's one brand button (BIG-240).
  */
 export const WithoutTakeawaysOrPrepNotes: Story = {
   args: {
@@ -134,7 +135,7 @@ export const PrepNotesWithoutTakeaways: Story = {
 /**
  * An Unscheduled Interview as the Application page's Next up (BIG-221), when nothing ahead is
  * Scheduled: a "TBD" tile, "Next up · date TBD" and Add the date, which opens Edit details. The
- * dashboard's Next up is only ever a Scheduled one.
+ * Home's Next up is only ever a Scheduled one.
  */
 export const DateTbd: Story = {
   args: {
@@ -168,7 +169,7 @@ export const DateTbdWithoutPrepNotes: Story = {
   },
 };
 
-// On a phone, inside the page's 24 px gutter, as the dashboard shows the card.
+// On a phone, inside the page's 24 px gutter, as Home shows the card.
 const onAPhone = (value: "mobile1" | "phone") => ({
   globals: { viewport: { value, isRotated: false } },
   decorators: [
@@ -195,6 +196,27 @@ export const ButtonsOnAPhone: Story = {
     await expectLabelsFit([add]);
     await expectCtaLinkBelowButtons(card, "Open Interview");
     await expect(visibleLink(card, "Open Interview").innerText).toBe("Open Interview");
+  },
+};
+
+/**
+ * When, on a 375 px phone: the date tile with the time under it, and the day and time beside the
+ * category left to screen readers, as the tile already says it.
+ */
+export const WhenOnAPhone: Story = {
+  ...onAPhone("phone"),
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
+    const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(deepDive.at!));
+    const tileTime = within(card)
+      .getAllByText(time)
+      .find((t) => t.closest("[aria-hidden]"))!;
+    await expect(tileTime).toBeVisible();
+    // Read out but not shown: sr-only clips it to a 1 px box.
+    const dayAndTime = within(card)
+      .getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /)
+      .closest("time")!.parentElement!;
+    await expect(dayAndTime.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   },
 };
 

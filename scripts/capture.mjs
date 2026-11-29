@@ -3,8 +3,8 @@
 // way job seekers do: narrow columns, wrapping labels, dark-mode contrast. Signed in, it uses its
 // own job seeker holding the Applications from scripts/dev-applications.mjs, emptied afterwards
 // (none, for a state with `applications: "none"`).
-//   npm run capture -- /dashboard --width 1000 --selector 'section[aria-labelledby="applications-title"]'
-//   npm run capture -- /dashboard --state account-menu --width 400 --theme dark
+//   npm run capture -- /home --width 1000 --selector 'section[aria-labelledby="applications-title"]'
+//   npm run capture -- /home --state header-menu --width 375 --theme dark
 //   npm run capture -- '/applications/[id]' --state delete-confirmation
 // Options:
 //   --width <px>      viewport width (default 1440)
@@ -60,7 +60,7 @@ if (options.list) {
   console.log(pageList(PAGES));
   process.exit(0);
 }
-const path = positionals[0] ?? "/dashboard";
+const path = positionals[0] ?? "/home";
 const signedIn = !options["signed-out"];
 const width = Number(options.width);
 const themes = options.theme === "both" ? ["light", "dark"] : [options.theme];
@@ -92,7 +92,7 @@ const slug = [
   path
     .replaceAll(/[/[\]]/g, "-")
     .replace(/^-+/, "")
-    .replace(/-+$/, "") || "home",
+    .replace(/-+$/, "") || "landing",
   options.expect?.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
   state?.name,
   width,

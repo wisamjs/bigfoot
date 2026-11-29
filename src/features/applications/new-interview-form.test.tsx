@@ -43,7 +43,7 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 }
 
 describe("Add Interview", () => {
-  it("is a link from the dashboard to its own page", () => {
+  it("is a link from Home to its own page", () => {
     render(<AddInterviewLink />);
     expect(screen.getByRole("link", { name: "Add Interview" })).toHaveAttribute("href", "/interviews/new");
   });
@@ -162,7 +162,7 @@ describe("Add Interview", () => {
     expect(push).toHaveBeenCalledExactlyOnceWith("/applications/oak");
   });
 
-  it("opened from the dashboard, adds the Interview to the chosen Application, then goes back to the dashboard", async () => {
+  it("opened from Home, adds the Interview to the chosen Application, then goes back to Home", async () => {
     const { user, form } = openAdd();
     await user.selectOptions(within(form!).getByLabelText("Application"), "cedar");
     await user.selectOptions(within(form!).getByLabelText("Category"), "technical");
@@ -181,7 +181,7 @@ describe("Add Interview", () => {
       how_it_went: "Went well",
       participants: [{ role: "Staff Engineer", name: "Sam" }],
     });
-    expect(push).toHaveBeenCalledWith("/dashboard");
+    expect(push).toHaveBeenCalledWith("/home");
   });
 
   it("keeps a title the job seeker wrote when the category changes, and sends it trimmed", async () => {

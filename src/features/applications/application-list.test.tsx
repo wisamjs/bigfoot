@@ -133,7 +133,7 @@ describe("ApplicationList", () => {
     render(<ApplicationList applications={[app]} />);
     const next = cell("Birch", 2);
     expect(within(next).getByText("Final Round")).toHaveClass("font-semibold", "text-heading");
-    expect(within(next).getByText(/^\s*·\s*\+1 later$/)).toBeInTheDocument();
+    expect(within(next).getByText("+1 later")).toBeInTheDocument();
     expect(next).toHaveTextContent(
       /Upcoming Interviews: Final Round, Hiring Manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,
     );
@@ -153,10 +153,19 @@ describe("ApplicationList", () => {
     expect(within(cell("Cedar", 0)).getByText("in 5 days")).toBeInTheDocument();
   });
 
-  it("says Nothing booked while Waiting, with Waiting since in the warning colour", () => {
+  it("leaves Next empty while Waiting, as the Progress pill already says it", () => {
     render(<ApplicationList applications={[waiting]} />);
-    expect(within(cell("Acme", 2)).getByText("Nothing booked")).toBeInTheDocument();
-    expect(within(cell("Acme", 2)).getByText("Waiting since Nov 1")).toHaveClass("text-fg-warning");
+    expect(cell("Acme", 2)).toHaveTextContent(/^—$/);
+    expect(screen.queryByText("Nothing booked")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Waiting since/)).not.toBeInTheDocument();
+  });
+
+  it("names an Unscheduled next Interview without Date TBD, which the Progress pill already says", () => {
+    const tbd = application("Birch", { is_waiting: false, interviews: [interview("u", { at: null, completed: false, title: "Onsite" })] });
+    render(<ApplicationList applications={[tbd]} />);
+    expect(within(cell("Birch", 2)).getByText("Onsite")).toBeInTheDocument();
+    expect(within(cell("Birch", 2)).queryByText("Date TBD")).not.toBeInTheDocument();
+    expect(cell("Birch", 0)).not.toHaveTextContent(/Onsite\s*·/);
   });
 
   it("stacks a phone's row: role · Location, Progress, then Next", () => {
@@ -165,7 +174,6 @@ describe("ApplicationList", () => {
     const first = cell("Acme", 0);
     expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a Week");
     expect(within(first).getByText("Waiting · 19 days")).toBeInTheDocument();
-    expect(within(first).getByText("Nothing booked")).toBeInTheDocument();
   });
 
   it("marks each completed Interview without showing or counting its Interview notes", () => {
@@ -182,7 +190,6 @@ describe("ApplicationList", () => {
     expect(screen.getAllByText("3 of 3 Interviews completed")).toHaveLength(2);
     expect(screen.queryByText(/Asked about caching/)).not.toBeInTheDocument();
     expect(screen.queryByText(/with notes/)).not.toBeInTheDocument();
-    expect(within(cell("Birch", 2)).getByText(/Waiting since/)).toBeInTheDocument();
   });
 
   it("shows a Done row's Outcome in Next, but not an Offer's, which Progress already says", () => {

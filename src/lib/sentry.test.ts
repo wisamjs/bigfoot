@@ -20,7 +20,7 @@ describe("scrub", () => {
       type: undefined,
       message: "Error for jane@example.com",
       request: {
-        url: "https://bigfoot.example/dashboard",
+        url: "https://bigfoot.example/home",
         cookies: { "authjs.session-token": JWT },
         headers: { authorization: `Bearer ${JWT}` },
         data: { company: "Northwind" },
@@ -33,7 +33,7 @@ describe("scrub", () => {
     expect(scrub(event)).toEqual({
       type: undefined,
       message: "Error for [email]",
-      request: { url: "https://bigfoot.example/dashboard" },
+      request: { url: "https://bigfoot.example/home" },
       user: { id: "abc123" },
       exception: { values: [{ type: "Error", value: "token [token]" }] },
     });
