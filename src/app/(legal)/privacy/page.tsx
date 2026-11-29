@@ -132,7 +132,8 @@ export default function PrivacyPage() {
         <p>
           When something breaks, the website or the API sends an error report to Sentry: what failed and where in our code, the page or API
           address, your browser type, and a one-way hash of your Google account id. Reports leave out your applications, your email address,
-          your IP address, and your cookies.
+          your IP address, and your cookies. If your browser blocks part of a page under our security settings, it tells Sentry directly:
+          what it blocked, the page’s address (a share link’s address included), and, as with any request, your IP address.
         </p>
         <p>We do not use analytics or advertising tools. If we ever add analytics, we will update this policy first.</p>
       </Section>

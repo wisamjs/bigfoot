@@ -116,4 +116,8 @@ describe("passcodeError", () => {
     expect(passcodeError("wrong", false, "Wisam Zaghal")).toBe(viewerCopy("Wisam Zaghal").wrongPasscode);
     expect(passcodeError("error", false, null)).toBe("Couldn’t reach Bigfoot’s server. Try again.");
   });
+
+  it("says to wait when a try was turned away before it reached the server (BIG-19)", () => {
+    expect(passcodeError("busy", false, "Wisam Zaghal")).toBe("Too many tries from this network. Wait a minute and try again.");
+  });
 });

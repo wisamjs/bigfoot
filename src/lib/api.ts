@@ -21,6 +21,17 @@ import { jobSeekerTag } from "@/lib/sentry";
 export const API_URL = process.env.API_URL ?? "http://localhost:8000";
 
 /**
+ * Sent on every call to the API, so its firewall skips its per-IP limit for this server
+ * (docs/runbooks/firewall.md): every job seeker's and viewer's calls come from a few Vercel
+ * addresses. The web app's own firewall rule and the API's per-job-seeker limits still count them.
+ */
+export const API_FIREWALL_HEADER = "x-bigfoot-firewall-key";
+function firewallHeaders(): Record<string, string> {
+  const key = process.env.API_FIREWALL_KEY;
+  return key ? { [API_FIREWALL_HEADER]: key } : {};
+}
+
+/**
  * How long the signed-in pages' reads are kept (docs/adr/0006). stale: the browser reuses a page it
  * already holds, with no request, for 5 minutes, so going back shows it at once; it is also the least
  * a read needs for a prefetch to carry it. revalidate: after a minute the server refreshes the read
@@ -79,6 +90,7 @@ async function send<T>(jobSeekerId: string, path: string, init: { method?: strin
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
     headers: {
+      ...firewallHeaders(),
       authorization: `Bearer ${await token(jobSeekerId)}`,
       ...(init.body === undefined ? {} : { "content-type": "application/json" }),
     },
@@ -290,6 +302,7 @@ async function viewerRequest<T>(path: string, init: { method?: string; body?: un
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
     headers: {
+      ...firewallHeaders(),
       ...(init.viewerToken ? { authorization: `Bearer ${init.viewerToken}` } : {}),
       ...(init.body === undefined ? {} : { "content-type": "application/json" }),
     },

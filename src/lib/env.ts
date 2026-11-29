@@ -7,7 +7,7 @@
 export const REQUIRED_ENV = ["AUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "API_SECRET", "API_URL"] as const;
 
 /** Variables the Next.js app checks but doesn't need. */
-export const OPTIONAL_ENV = ["API_DOCS", "NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"] as const;
+export const OPTIONAL_ENV = ["API_DOCS", "API_FIREWALL_KEY", "NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"] as const;
 
 /** Sentry variables a production deployment must have: errors must reach Sentry, with readable stack traces. */
 export const PRODUCTION_ENV = ["NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"] as const;

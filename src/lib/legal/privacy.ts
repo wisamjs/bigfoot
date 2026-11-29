@@ -11,7 +11,7 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
   {
     date: "2026-11-29",
     summary:
-      "To stop any one person or script from overloading Bigfoot, we now count how many requests you and each of your access tokens make each minute. We store each count under a one-way, keyed hash, never your account id or a token, and delete it within 10 minutes.",
+      "To stop any one person or script from overloading Bigfoot, we now count how many requests you and each of your access tokens make each minute. We store each count under a one-way, keyed hash, never your account id or a token, and delete it within 10 minutes. When your browser blocks part of a page under our security settings, it now reports that to Sentry, our error-reporting service, with the page’s address and your IP address.",
   },
   {
     date: "2026-11-28",
