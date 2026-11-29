@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page";
+import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications";
 import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

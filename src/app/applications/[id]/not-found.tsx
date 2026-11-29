@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NOT_FOUND_TITLE } from "@/features/applications/application-not-found";
-import { ApplicationNotFoundPage } from "@/features/applications/application-page";
+import { NOT_FOUND_TITLE, ApplicationNotFoundPage } from "@/features/applications";
 import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

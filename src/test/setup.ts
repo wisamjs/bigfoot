@@ -1,7 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import axe from "axe-core";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// Server Actions run on the server, so component tests get the spies in each module's __mocks__
+// folder, as stories do (.storybook/preview.tsx). A feature's index.ts loads every module it names,
+// so rendering one component can load another that calls an action it never uses (BIG-281). A test
+// that checks what an action is sent mocks it again in its own file.
+vi.mock("@/app/actions");
+vi.mock("@/app/applications/actions");
+vi.mock("@/app/account/actions");
+vi.mock("@/app/journey/[id]/actions");
 
 // The same rule tags as scripts/a11y.mjs, minus rules that need a whole page or a real layout:
 // a component isn't a page (landmarks, h1, title, lang), and happy-dom computes no colours or

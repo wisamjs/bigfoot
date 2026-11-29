@@ -1,0 +1,280 @@
+"use client";
+
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Badge, TextSkeleton } from "@/components/ui";
+import { ApplicationProgress } from "@/features/applications/application-progress/application-progress";
+import { InterviewDayTime } from "@/features/applications/application-when/application-when";
+import { applicationHref } from "@/lib/routes";
+import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
+import { OUTCOME_TONE } from "@/features/applications/status-tone/status-tone";
+import { nextWhen } from "@/lib/when-text";
+import { useIsClient } from "@/hooks/use-is-client";
+import { useToday } from "@/hooks/use-today";
+import {
+  byInterviewOrder,
+  calendarDaysBetween,
+  categoryLabel,
+  locationText,
+  OUTCOME_OPTIONS,
+  parseDay,
+  upcomingInterviews,
+  type Application,
+  type ApplicationGroup,
+  type Interview,
+} from "@/lib/applications";
+import { DATE_TBD, dayTimeOrTbd, dotted } from "@/lib/format";
+
+/** A cell of the applications table, also drawn in skeleton shape while the list loads. */
+export const cellClasses = "px-2 py-3 align-middle sm:px-3";
+/**
+ * On a phone, each row stacks everything in its first cell (BIG-195), so progress and Next have no
+ * column; location gives way on a narrow screen until md.
+ */
+export const locationCellClasses = "hidden md:table-cell";
+export const progressCellClasses = "hidden sm:table-cell";
+export const nextCellClasses = "hidden sm:table-cell";
+/** Rows are divided by their cells' top borders: a border on a <tr> doesn't draw in border-separate. */
+export const rowBorderClasses = "[&>td]:border-t [&>td]:border-line";
+
+type Group = Pick<ApplicationGroup, "id" | "label">;
+
+/**
+ * One application in the applications table, answering "what's next here?": company and role,
+ * progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next (the soonest upcoming
+ * interview and when, nothing while Waiting, or its outcome once Done) and location. On a
+ * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). The
+ * company is the row's heaviest text, and the next interview's title is lighter (BIG-259). A linked
+ * row opens its application page and ends in a chevron saying so.
+ */
+export function ApplicationRow({ job, group, linked = false }: { job: Application; group: Group; linked?: boolean }) {
+  const location = locationText(job);
+  return (
+    <tr
+      data-application-id={job.id}
+      // relative: the company link's ::after covers the whole row.
+      className={`group relative ${rowBorderClasses} ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
+    >
+      <td className={cellClasses}>
+        <p className="m-0 text-sm leading-5 font-semibold text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="m-0 text-xs leading-4 text-body">
+            {job.title}
+            {location && <span className="sm:hidden"> · {location}</span>}
+          </p>
+          {job.is_sample && <SampleBadge />}
+        </div>
+        <div className="mt-2 flex flex-col gap-1.5 sm:hidden">
+          <Progress job={job} group={group} inline />
+          <NextLine job={job} />
+        </div>
+      </td>
+      <td className={`${cellClasses} ${progressCellClasses}`}>
+        <Progress job={job} group={group} />
+      </td>
+      <td className={`${cellClasses} ${nextCellClasses}`}>
+        <Next job={job} />
+      </td>
+      <td className={`${cellClasses} ${locationCellClasses} text-sm text-heading`}>
+        {location ?? <span className="text-body-subtle">—</span>}
+      </td>
+      <td className={`${cellClasses} w-px pl-0 text-right sm:pl-0`}>
+        {linked && (
+          <ChevronRight
+            aria-hidden
+            className="size-4 text-body-subtle transition group-focus-within:text-heading group-hover:translate-x-0.5 group-hover:text-heading"
+          />
+        )}
+      </td>
+    </tr>
+  );
+}
+
+/** Stretched link: its ::after covers the row, so the whole row opens the application. */
+function RowLink({ job }: { job: Application }) {
+  return (
+    <Link
+      href={applicationHref(job.id)}
+      // The application page depends on the URL, so only a link that asks is prefetched (BIG-161).
+      prefetch
+      className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
+    >
+      <span className="sr-only">Open </span>
+      {job.company}
+      <span className="sr-only">, {job.title}</span>
+    </Link>
+  );
+}
+
+/**
+ * The row's progress: its group as a coloured pill and its InterviewStrip. Beside the pill on a
+ * phone (`inline`), under it in the progress column.
+ */
+function Progress({ job, group, inline = false }: { job: Application; group: Group; inline?: boolean }) {
+  return (
+    <ApplicationProgress
+      group={group.id}
+      label={group.id === "waiting" ? <WaitingFor job={job} /> : group.label}
+      // In Round order, whatever order the list arrived in, so the next one is the first not completed.
+      interviews={job.interviews.toSorted(byInterviewOrder)}
+      status={job.status}
+      inline={inline}
+    />
+  );
+}
+
+/** "Waiting · 13 days": the days since Waiting since, which hold their place until hydration, which can't know the viewer's day. */
+function WaitingFor({ job }: { job: Application }) {
+  const today = useToday();
+  if (!job.waiting_since) return <>Waiting</>;
+  if (!today) {
+    return (
+      <>
+        Waiting · <TextSkeleton className="w-14" />
+      </>
+    );
+  }
+  const days = calendarDaysBetween(parseDay(job.waiting_since), today);
+  return (
+    <>
+      Waiting · {days} {days === 1 ? "day" : "days"}
+    </>
+  );
+}
+
+/**
+ * What comes next, in two lines (BIG-195): the soonest upcoming interview's title, then its day and
+ * time (in the brand colour today or tomorrow) and "+1 later" when more are ahead, Unscheduled ones
+ * included. An Unscheduled one (BIG-221) and a Waiting row leave out what their progress pill already
+ * says (BIG-266): no "Date TBD", and "—" while Waiting. A Done application other than an Offer shows
+ * its outcome. Each upcoming interview's category and date show on hover and are read to screen
+ * readers.
+ */
+function Next({ job }: { job: Application }) {
+  const upcoming = upcomingInterviews(job);
+  const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
+  const hover = useHoverText(upcoming);
+
+  if (outcome) return <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>;
+  if (upcoming.length > 0) {
+    const [first, ...later] = upcoming;
+    return (
+      <div title={hover} className="text-xs">
+        <p className="m-0 text-sm font-medium text-heading">{first.title}</p>
+        {(first.at !== null || later.length > 0) && (
+          <p className="m-0 mt-0.5">
+            <WhenAndLater at={first.at} later={later.length} />
+          </p>
+        )}
+        <UpcomingForScreenReaders interviews={upcoming} />
+      </div>
+    );
+  }
+  return <span className="text-sm text-body-subtle">—</span>;
+}
+
+/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", or the outcome; nothing while Waiting, as the pill says it. */
+function NextLine({ job }: { job: Application }) {
+  const upcoming = upcomingInterviews(job);
+  const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
+  const hover = useHoverText(upcoming);
+
+  if (outcome) {
+    return (
+      <span className="flex">
+        <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>
+      </span>
+    );
+  }
+  if (upcoming.length > 0) {
+    const [first, ...later] = upcoming;
+    return (
+      <p title={hover} className="m-0 text-xs">
+        <span className="font-medium text-heading">{first.title}</span>
+        <WhenAndLater at={first.at} later={later.length} short leadingDot />
+        <UpcomingForScreenReaders interviews={upcoming} />
+      </p>
+    );
+  }
+  return null;
+}
+
+/**
+ * The next interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
+ * Unscheduled interview has no when, as its progress pill says the date is TBD. `leadingDot` starts
+ * with a dot, for a line that has the title before it.
+ */
+function WhenAndLater({
+  at,
+  later,
+  short = false,
+  leadingDot = false,
+}: {
+  at: string | null;
+  later: number;
+  short?: boolean;
+  leadingDot?: boolean;
+}) {
+  const dot = <span className="text-body"> · </span>;
+  return (
+    <>
+      {at !== null && (
+        <>
+          {leadingDot && dot}
+          <NextWhen at={at} short={short} />
+        </>
+      )}
+      {later > 0 && (
+        <>
+          {(leadingDot || at !== null) && dot}
+          <span className="text-body">+{later} later</span>
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * When the next interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
+ * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line:
+ * "tomorrow 2:00 PM", "in 2 days". A skeleton holds its place until hydration, which can't know the
+ * viewer's time zone.
+ */
+function NextWhen({ at, short = false }: { at: string; short?: boolean }) {
+  const today = useToday();
+  if (!today) return <TextSkeleton className={short ? "w-16" : "w-36"} />;
+  const { text, soon } = nextWhen(new Date(at), today, short);
+  return (
+    <time aria-hidden dateTime={at} className={soon ? "font-medium text-fg-brand" : "text-body"}>
+      {text}
+    </time>
+  );
+}
+
+/** Each upcoming interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
+function useHoverText(interviews: Interview[]): string | undefined {
+  // The server can't know the viewer's time zone, so the dates are added after hydration.
+  const isClient = useIsClient();
+  if (interviews.length === 0) return undefined;
+  return interviews
+    .map((interview) =>
+      dotted([interview.title, categoryLabel(interview.category), (isClient || interview.at === null) && dayTimeOrTbd(interview.at)]),
+    )
+    .join("\n");
+}
+
+/** The upcoming interviews as screen readers hear them, soonest first: title, category and date. */
+function UpcomingForScreenReaders({ interviews }: { interviews: Interview[] }) {
+  return (
+    <span className="sr-only">
+      <span>{interviews.length === 1 ? "Upcoming interview: " : "Upcoming interviews: "}</span>
+      {interviews.map((interview, i) => (
+        <span key={interview.id}>
+          {i > 0 && "; "}
+          {interview.title}, {categoryLabel(interview.category)},{" "}
+          {interview.at === null ? DATE_TBD : <InterviewDayTime at={interview.at} />}
+        </span>
+      ))}
+    </span>
+  );
+}

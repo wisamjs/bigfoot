@@ -2,7 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { interviewDeletedHref } from "@/features/applications/routes";
+import { interviewDeletedHref } from "@/lib/routes";
 import * as api from "@/lib/api";
 import { applicationsTag, type ApplicationChanges, type ApplicationFields, type InterviewFields } from "@/lib/applications";
 import { findCurrentUser } from "@/lib/dal";

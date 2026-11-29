@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { JourneySkeleton } from "@/features/journey/journey-view";
-import { JourneyPreview } from "@/features/journey/journey-preview";
+import { JourneySkeleton, JourneyPreview } from "@/features/journey";
 import { previewJourney } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

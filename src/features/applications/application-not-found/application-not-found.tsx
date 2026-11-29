@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { RecentlyViewed, type ViewedApplication } from "@/features/applications/recently-viewed/recently-viewed";
+import { MagnifierBigfoot } from "@/features/shell";
+import { Button } from "@/components/ui";
+
+export const NOT_FOUND_TITLE = "Application not found";
+
+/**
+ * What the application page shows for a deleted application, a malformed id and another job
+ * seeker's application alike (BIG-174): Bigfoot with an empty folder, why it may be missing, Back
+ * to Home, and the applications this browser opened recently that still exist.
+ */
+export function ApplicationNotFound({ applications }: { applications: ViewedApplication[] }) {
+  return (
+    <div className="flex flex-col items-center gap-6 py-6 text-center">
+      <MagnifierBigfoot className="h-auto w-[240px] max-w-full" />
+      <div className="flex max-w-prose flex-col gap-3">
+        <h1 className="m-0 type-page-title text-heading">{NOT_FOUND_TITLE}</h1>
+        <p className="m-0 type-lead text-body">
+          It may have been deleted, or the link may be wrong. Everything else you’ve added is on Home.
+        </p>
+      </div>
+      <Button asChild size="lg">
+        <Link href="/home">Back to Home</Link>
+      </Button>
+      <div className="mt-6 flex w-full justify-center">
+        <RecentlyViewed applications={applications} />
+      </div>
+    </div>
+  );
+}

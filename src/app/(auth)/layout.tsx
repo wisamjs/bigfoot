@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { ThemeToggle } from "@/features/shell/theme-toggle";
-import { Wordmark } from "@/features/shell/wordmark";
+import { ThemeToggle, Wordmark } from "@/features/shell";
 
 /** Sign in and sign up: a plain header and one centred card on the hero's atmosphere. */
 export default function AuthLayout({ children }: LayoutProps<"/">) {

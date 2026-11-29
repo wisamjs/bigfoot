@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NewApplicationForm } from "@/features/applications/new-application-form";
-import { AppHeader } from "@/features/shell/app-header";
-import { FormPage } from "@/features/shell/form-page";
+import { NewApplicationForm } from "@/features/applications";
+import { AppHeader, FormPage } from "@/features/shell";
 import { getCurrentUser } from "@/lib/dal";
 
 const TITLE = "Add application";

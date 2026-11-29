@@ -88,7 +88,7 @@ Review sends back a PR that changes a component's behaviour or look without touc
 
 Each frontend test goes in the cheapest layer that can check it.
 
-- **Unit** (`*.test.ts`, Node): logic. Anything a function decides from its arguments: formatting, sorting, grouping, a label's wording, which date or choice to show, validation. Logic that a component makes inline moves into a plain function next to it (`when-text.ts`, `status-choices.ts`, `journey/journey-text.ts`) or into `src/lib`, and the component only renders what it returns. Stub what the code reads from outside, such as the API (`fetch`), the session (`@/auth`), or `sessionStorage`, as `src/lib/api.test.ts` and `src/lib/dal.test.ts` do.
+- **Unit** (`*.test.ts`, Node): logic. Anything a function decides from its arguments: formatting, sorting, grouping, a label's wording, which date or choice to show, validation. Logic that a component makes inline moves into a plain function next to it (`local-datetime.ts`, `status-choices.ts`, `journey-text.ts`) or into `src/lib`, and the component only renders what it returns. Stub what the code reads from outside, such as the API (`fetch`), the session (`@/auth`), or `sessionStorage`, as `src/lib/api.test.ts` and `src/lib/dal.test.ts` do.
 - **Component** (`*.test.tsx`, happy-dom): behaviour. What a job seeker does and what the component does back: typing, saving, errors from a Server Action, focus, what it announces.
 - **Story** (`*.stories.tsx`): each look and state, as "Storybook shows the app as it is" says.
 
@@ -123,15 +123,15 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | --- | --- |
 | `src/components/ui/` | The design system: anything that would make sense in a different app. shadcn/ui primitives and components built on them, each in its own folder: `<name>/` holds `<name>.tsx`, its stories, its tests, and any helper only it uses. One `index.ts` names every public export, never `export *`, and code outside imports `@/components/ui`, nothing deeper. `"sideEffects": ["*.css"]` in `package.json` lets the bundler drop what a page doesn't use, so the editor ships only where it is used; a module of ours that must run on import goes on that list. Inside, a component imports another by alias to its file, `@/components/ui/<name>/<file>`. `npx shadcn add` writes a flat `<name>.tsx`, which moves into its folder and gets a line in `index.ts`. |
 | `src/hooks/` | Hooks that know nothing about Bigfoot. |
-| `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the header, footer, wordmark, and illustrations. Presentational and stateful components share the folder. |
-| `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. `format.ts` writes every date, time, and count the UI shows, in one locale; `calendar.ts` lays out months. Those two hold no domain, so `ui/` may use them too. |
+| `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the header, footer, wordmark, and illustrations. Presentational and stateful components share the feature. Inside, every module has its own folder, as in the design system: `<name>/` holds `<name>.tsx` or `<name>.ts`, its stories, its tests, and any helper only it uses, so nothing but `index.ts` sits at the feature's root. That `index.ts` names, never with `export *`, only what routes and other features use; code outside the feature imports `@/features/<feature>`, nothing deeper. Inside, a module imports another by alias to its file, `@/features/<feature>/<name>/<file>`, never through its own `index.ts` and never by relative path. |
+| `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. `format.ts` writes every date, time, and count the UI shows, in one locale; `calendar.ts` lays out months. Those two hold no domain, so `ui/` may use them too. `when-text.ts` says when an interview is, for every feature that lists them, and `routes.ts` builds every signed-in page's address, for Server Actions and components alike: a feature's `index.ts` loads every module it names, so plain code that a Server Action or more than one feature needs lives here, never behind one. |
 | `src/app/` | Routes: thin files that put features together. |
 | `src/test/` | Fixtures and stand-ins shared by tests and stories. Production code never imports them. |
 | `src/*.ts` | Next.js's root files, such as `auth.ts`, `proxy.ts`, and `instrumentation.ts`. |
 
 The folders themselves, and which features may import which, are the `boundaries` settings in `eslint.config.mjs`.
 
-Stories (`<name>.stories.tsx`) sit beside the component they show, under the same import rules. Storybook's stand-ins for Server Actions sit in `__mocks__/actions.ts` beside each `actions.ts`.
+Stories (`<name>.stories.tsx`) sit beside the component they show, under the same import rules. Storybook's stand-ins for Server Actions sit in `__mocks__/actions.ts` beside each `actions.ts`, and component tests get them too (`src/test/setup.ts`), since a feature's `index.ts` loads every module it names. A test that checks what an action is sent mocks it in its own file.
 
 A "dumb" component is one in `ui/`: it can't reach the domain, a server action, or a feature, so
 it can be reused anywhere. Who may import whom, including the few links between features, lives

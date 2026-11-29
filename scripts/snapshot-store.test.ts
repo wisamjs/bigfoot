@@ -99,19 +99,22 @@ describe("prune", () => {
 describe("pagesStoryFiles", () => {
   it("finds the story files titled Pages/, wherever they sit", () => {
     const files = {
-      "src/features/home/home-page.stories.tsx": 'const meta = { title: "Pages/Home" };',
-      "src/features/journey/journey-preview.stories.tsx": 'const meta = {\n  title: "Pages/Journey",\n};',
+      "src/features/home/home-page/home-page.stories.tsx": 'const meta = { title: "Pages/Home" };',
+      "src/features/journey/journey-preview/journey-preview.stories.tsx": 'const meta = {\n  title: "Pages/Journey",\n};',
       "src/components/ui/button/button.stories.tsx": 'const meta = { title: "UI/Button" };',
-      "src/features/home/home-page.tsx": '// title: "Pages/Home"',
+      "src/features/home/home-page/home-page.tsx": '// title: "Pages/Home"',
     };
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(join(dir, path, ".."), { recursive: true });
       writeFileSync(join(dir, path), text);
     }
-    expect(pagesStoryFiles(dir)).toEqual(["src/features/home/home-page.stories.tsx", "src/features/journey/journey-preview.stories.tsx"]);
+    expect(pagesStoryFiles(dir)).toEqual([
+      "src/features/home/home-page/home-page.stories.tsx",
+      "src/features/journey/journey-preview/journey-preview.stories.tsx",
+    ]);
   });
 
   it("finds this repo's Pages stories", () => {
-    expect(pagesStoryFiles()).toContain("src/features/home/home-page.stories.tsx");
+    expect(pagesStoryFiles()).toContain("src/features/home/home-page/home-page.stories.tsx");
   });
 });

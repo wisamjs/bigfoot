@@ -17,7 +17,7 @@ Each project gets 3 custom rules, and 1 of them can be a rate limit. A rate limi
 | Rate limit per IP | `POST` (Server Actions, including the passcode form and the Google button), or a path starting `/api` (Auth.js and the Sentry tunnel), or a path starting `/journey` (a share link's pages) | Over 60 requests a minute from one IP address: `429` |
 | Challenge sign-in | Path `/sign-in` or `/sign-up` | Challenge: a browser passes an invisible check; a script is turned away |
 
-Over the limit, the passcode form says "Too many tries from this network. Wait a minute and try again." instead of opening the error page (`src/features/journey/passcode-form.tsx`).
+Over the limit, the passcode form says "Too many tries from this network. Wait a minute and try again." instead of opening the error page (`src/features/journey/passcode-form/passcode-form.tsx`).
 
 ### `bigfoot-api` (FastAPI)
 

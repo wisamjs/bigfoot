@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { SharedPage, SharedPageSkeleton } from "@/features/journey/shared-page";
+import { SharedPage, SharedPageSkeleton } from "@/features/journey";
 import { sharedPage, VIEWER_COOKIE } from "@/lib/viewer";
 
 // Not behind Google sign-in (src/proxy.ts doesn't match /journey/*). next.config.ts also sends

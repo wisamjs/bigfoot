@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { ThemeScript } from "@/features/shell/theme-script";
+import { ThemeScript } from "@/features/shell";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 import { Button } from "@/components/ui";
