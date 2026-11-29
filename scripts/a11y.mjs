@@ -31,7 +31,7 @@ import { withNoApplications, withTestApplications } from "./dev-applications.mjs
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { clippedTextProblems, fieldZoomProblems, touchTargetProblems, emulateDesktop, emulatePhone } from "./mobile-checks.mjs";
 import { needsData, pagePath } from "./page-path.mjs";
-import { PAGES } from "./pages.mjs";
+import { loadedText, PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
 const { base } = await ensureServers(process.env.A11Y_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
@@ -186,7 +186,7 @@ try {
         if (!states.length) continue;
         await signIn(chrome, page.signedIn ? jobSeekerId : null);
         for (const state of states) {
-          await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, page.expect);
+          await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, loadedText(page, state));
           await enterState(chrome, state);
           report(`${page.path} ${state.name} (${scheme})`, await violations(chrome, `${page.path} ${state.name}`));
           // Keyboard behaviour doesn't depend on the colour scheme, so check it once. Last: it closes the dialog.
@@ -205,7 +205,7 @@ try {
       if (!states.length) continue;
       await signIn(chrome, page.signedIn ? jobSeekerId : null);
       for (const state of states) {
-        await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, page.expect);
+        await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, loadedText(page, state));
         await enterState(chrome, state);
         report(`${page.path} ${state.name} on a phone`, await phoneProblems(chrome));
       }
