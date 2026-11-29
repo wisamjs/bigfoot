@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeJwt } from "jose";
 import {
+  API_FIREWALL_HEADER,
   ApiError,
   changeShareLinkPasscode,
   createAccessToken,
@@ -68,6 +69,20 @@ describe("getApplications", () => {
     vi.mocked(Sentry.setUser).mockClear();
     await listApplications("seeker-1");
     expect(Sentry.setUser).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the API firewall's key (BIG-19)", () => {
+  it("goes on a job seeker's and a viewer's calls when it is set, so the API's per-IP limit skips this server", async () => {
+    vi.stubEnv("API_FIREWALL_KEY", "firewall-key");
+    await getApplications("seeker-1");
+    await getShareLinkStatus("k7Qm2x9PaB");
+    for (const [, init] of fetchMock.mock.calls) expect(init.headers[API_FIREWALL_HEADER]).toBe("firewall-key");
+  });
+
+  it("is left off when it isn't set, as locally", async () => {
+    await getApplications("seeker-1");
+    expect(fetchMock.mock.calls[0][1].headers).not.toHaveProperty(API_FIREWALL_HEADER);
   });
 });
 
