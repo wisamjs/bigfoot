@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent } from "storybook/test";
-import { THEME_KEY } from "@/lib/theme-script";
+import { THEME_KEY } from "./theme";
 import { ThemeToggle } from "./theme-toggle";
 
 // The headers' light and dark mode switch (BIG-251). Storybook's Theme toolbar sets the same

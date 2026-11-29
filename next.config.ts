@@ -2,7 +2,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertEnv, inProduction } from "./src/lib/env";
-import { SECURITY_HEADERS } from "./src/lib/security-headers";
+import { securityHeaders } from "./src/lib/security-headers";
+import { sentryEnvironment } from "./src/lib/sentry";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -25,8 +26,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      // Every response (BIG-19). src/proxy.ts adds each page's Content Security Policy.
-      { source: "/:path*", headers: SECURITY_HEADERS },
+      // Every response (BIG-19). Violations of the Content Security Policy are reported to Sentry.
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          dev: process.env.NODE_ENV === "development",
+          sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+          sentryEnvironment: sentryEnvironment(process.env),
+        }),
+      },
       // A Share link's pages (BIG-197): its id is half of what opens a Journey, so no Referer carries
       // it to another site, and search engines don't index it. Listed last, so its Referrer-Policy
       // replaces the one above.

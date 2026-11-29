@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { SharedPage, SharedPageSkeleton } from "@/features/journey/shared-page";
 import { sharedPage, VIEWER_COOKIE } from "@/lib/viewer";
 
-// Not behind Google sign-in (src/proxy.ts never redirects /journey/*). next.config.ts also sends
+// Not behind Google sign-in (src/proxy.ts doesn't match /journey/*). next.config.ts also sends
 // Referrer-Policy: no-referrer and X-Robots-Tag, so the link's id never leaks to another site.
 export const metadata: Metadata = {
   title: "Shared Journey · Bigfoot",
