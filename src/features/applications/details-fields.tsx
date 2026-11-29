@@ -313,7 +313,7 @@ function SalaryInput({ hintId, ...props }: InputHTMLAttributes<HTMLInputElement>
           <span className="sr-only"> salary</span>
         </Button>
       </div>
-      <p id={hintId} className="m-0 mt-1.5 text-xs leading-[1.5] text-body">
+      <p id={hintId} className="m-0 mt-1.5 type-meta text-body">
         Stays hidden while you edit, so it’s safe on a shared screen.
       </p>
     </>

@@ -81,7 +81,7 @@ export function ShareLinks({ links, firstName }: { links: ShareLink[]; firstName
     <div className="flex flex-col gap-6">
       {first ? (
         <>
-          <p className="m-0 text-base leading-[1.7] text-body">
+          <p className="m-0 type-body text-body">
             Make a private link so family can follow along: when your Interviews are and how each Application is
             going. Opening it takes the link and a passcode you choose, and it can’t change anything.
           </p>
@@ -159,7 +159,7 @@ function ActiveLinks({
 }) {
   return (
     <>
-      <p className="m-0 text-base leading-[1.7] text-body">{followingText(links)}</p>
+      <p className="m-0 type-body text-body">{followingText(links)}</p>
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {links.map((link) => (
           <ShareLinkCard
@@ -174,7 +174,7 @@ function ActiveLinks({
       </ul>
       <div className="border-t border-line pt-4">
         {links.length >= SHARE_LINKS_MAX ? (
-          <p className="m-0 text-sm leading-[1.6] text-body">
+          <p className="m-0 type-meta text-body">
             You can share with up to {SHARE_LINKS_MAX} people. Stop sharing one to add another.
           </p>
         ) : (
@@ -193,9 +193,9 @@ function ActiveLinks({
 /** What a Viewer sees and what stays private, side by side, or stacked on a phone. */
 function WhatTheySee() {
   return (
-    <div className="grid gap-6 rounded-card border border-line bg-surface p-4 text-sm leading-[1.6] text-heading sm:grid-cols-2">
+    <div className="grid gap-6 rounded-card border border-line bg-surface p-4 type-meta text-heading sm:grid-cols-2">
       <div>
-        <h3 className="m-0 mb-3 text-sm font-medium">They’ll see</h3>
+        <h3 className="m-0 mb-3 type-eyebrow">They’ll see</h3>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {THEY_SEE.map((item) => (
             <li key={item} className="flex gap-2">
@@ -206,7 +206,7 @@ function WhatTheySee() {
         </ul>
       </div>
       <div>
-        <h3 className="m-0 mb-3 text-sm font-medium">Stays private</h3>
+        <h3 className="m-0 mb-3 type-eyebrow">Stays private</h3>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {STAYS_PRIVATE.map((item) => (
             <li key={item} className="flex gap-2">
@@ -268,7 +268,7 @@ function CreateLinkForm({
       }}
       className="flex flex-col gap-4"
     >
-      <h3 className="m-0 text-base font-medium leading-[1.25] text-heading">{heading}</h3>
+      <h3 className="m-0 type-card-title text-heading">{heading}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={labelId} label="Who it’s for" required error={errors.label ?? undefined}>
           <input
@@ -283,7 +283,7 @@ function CreateLinkForm({
             aria-describedby={[hintId, labelInvalid["aria-describedby"]].filter(Boolean).join(" ")}
             className={inputClasses}
           />
-          <p id={hintId} className="m-0 mt-1 text-sm leading-[1.6] text-body">
+          <p id={hintId} className="m-0 mt-1 type-meta text-body">
             Only you see this, so you can tell links apart.
           </p>
         </Field>
@@ -435,10 +435,10 @@ function ShareLinkFacts({ link }: { link: ShareLink }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className={`m-0 break-words text-base font-medium ${link.expired ? "text-body" : "text-heading"}`}>
+        <h3 className={`m-0 break-words type-card-title ${link.expired ? "text-body" : "text-heading"}`}>
           {link.label}
         </h3>
-        <p className="m-0 min-h-[1.6em] text-sm leading-[1.6] text-body">
+        <p className="m-0 min-h-[1.6em] type-meta text-body">
           {now && `Created ${shortDate(link.created_at)} · Passcode set ${shortDate(link.passcode_set_at)}`}
         </p>
       </div>
@@ -557,7 +557,7 @@ function PasscodeShown({
 }) {
   return (
     <div className="flex flex-col gap-5 pt-6">
-      <p className="m-0 flex items-center gap-2 text-base leading-[1.6] text-body">
+      <p className="m-0 flex items-center gap-2 type-body text-body">
         <CircleCheck className="size-5 shrink-0 text-fg-success-strong" aria-hidden />
         {intro}
       </p>
@@ -579,7 +579,7 @@ function PasscodeShown({
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-card border border-line-brand-subtle bg-brand-softer p-4 text-sm leading-[1.6] text-fg-brand-strong">
+    <div className="flex gap-3 rounded-card border border-line-brand-subtle bg-brand-softer p-4 type-meta text-fg-brand-strong">
       <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div>
         <p className="m-0 font-medium">{title}</p>
@@ -685,7 +685,7 @@ function ChangePasscodeForm({
       }}
       className="flex flex-col gap-4 pt-6"
     >
-      <p className="m-0 text-base leading-[1.625] text-body">
+      <p className="m-0 type-body text-body">
         Anyone viewing this link is signed out and needs the new passcode to open it again. The link stays the same.
       </p>
       <PasscodeField id={`${id}-passcode`} label="New passcode" error={fieldError ?? undefined} onEdit={() => setFieldError(null)} />
@@ -728,7 +728,7 @@ function StopSharingConfirmation({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 text-base leading-[1.625] text-body">
+      <p className="m-0 type-body text-body">
         The link stops working straight away. You can’t undo this.
       </p>
       {error && (

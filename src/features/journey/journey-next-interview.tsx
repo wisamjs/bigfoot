@@ -18,8 +18,8 @@ export function JourneyNextInterview({ next, now }: { next: DatedJourneyIntervie
       <div className="flex items-start gap-4">
         <DateTile at={interview.at} tone="brand" />
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-fg-brand">Next Interview · {when}</p>
-          <h2 id="journey-next-title" className="m-0 mt-1 break-words text-2xl font-bold leading-[1.2] text-heading">
+          <p className="m-0 type-eyebrow text-fg-brand">Next Interview · {when}</p>
+          <h2 id="journey-next-title" className="m-0 mt-1 break-words type-section text-heading">
             {interview.title} at {application.company}
           </h2>
           <p className="m-0 mt-1 text-base text-body">
@@ -28,7 +28,7 @@ export function JourneyNextInterview({ next, now }: { next: DatedJourneyIntervie
           </p>
         </div>
       </div>
-      <p className="m-0 flex items-start gap-3 rounded-control bg-surface px-4 py-3 text-sm leading-[1.6] text-body">
+      <p className="m-0 flex items-start gap-3 rounded-control bg-surface px-4 py-3 type-meta text-body">
         <Info className="mt-0.5 size-4 shrink-0 text-fg-brand" aria-hidden />
         <span>
           <strong className="font-semibold text-heading">What this is:</strong> {INTERVIEW_CATEGORY_EXPLAINED[interview.category]}

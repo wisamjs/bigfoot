@@ -19,7 +19,7 @@ export function JourneyApplications({ applications, now }: { applications: Journ
   const groups = journeyGroups(applications);
   return (
     <section aria-labelledby="journey-where-title" className="card flex min-w-0 flex-col overflow-hidden border-line-brand-subtle">
-      <h2 id="journey-where-title" className="m-0 px-4 py-5 text-xl font-bold leading-[1.25] text-heading sm:px-6">
+      <h2 id="journey-where-title" className="m-0 px-4 py-5 type-section text-heading sm:px-6">
         Where things stand
       </h2>
       {groups.length === 0 ? (
@@ -27,7 +27,7 @@ export function JourneyApplications({ applications, now }: { applications: Journ
       ) : (
         <table className="w-full border-collapse text-left">
           <thead className="max-sm:sr-only">
-            <tr className="bg-card-strong text-xs font-semibold uppercase tracking-[0.08em] text-body">
+            <tr className="bg-card-strong type-eyebrow text-body">
               <th scope="col" className={`${cell} py-3 sm:w-[40%]`}>
                 Company
               </th>

@@ -6,7 +6,7 @@ const link =
 /** Shown with the sign-in buttons: what signing in agrees to, and what Google shares. */
 export function SignInNote({ className = "" }: { className?: string }) {
   return (
-    <p className={`m-0 text-sm leading-[1.6] text-body ${className}`}>
+    <p className={`m-0 type-meta text-body ${className}`}>
       By continuing, you agree to our{" "}
       <Link href="/terms" className={link}>
         Terms

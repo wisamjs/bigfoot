@@ -19,11 +19,11 @@ export function Hero() {
           <div className="text-center lg:text-left">
             <h1
               id="hero-title"
-              className="text-balance text-[32px] font-bold leading-[1.1] tracking-[-0.8px] text-heading md:text-[44px] lg:text-[56px]"
+              className="text-balance type-display text-heading"
             >
               Job hunting can feel like chasing Bigfoot. <span className="inline-block md:block">Let’s find yours.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-[56ch] text-balance text-lg leading-[1.5] text-body lg:mx-0 lg:text-xl">
+            <p className="mx-auto mt-6 max-w-prose text-balance type-lead text-body lg:mx-0">
               Track your Applications, organize your Interviews, and bring a little clarity to the chaos of job hunting.
             </p>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">

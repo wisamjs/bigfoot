@@ -76,7 +76,7 @@ export function PasscodeField({
           Suggest
         </Button>
       </div>
-      <p id={hintId} className="m-0 mt-1 text-sm leading-[1.6] text-body">
+      <p id={hintId} className="m-0 mt-1 type-meta text-body">
         Easy to say out loud, like maple-river-otter-42.
       </p>
     </Field>

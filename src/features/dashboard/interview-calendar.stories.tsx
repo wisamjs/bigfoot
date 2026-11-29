@@ -4,11 +4,14 @@ import { AddInterviewLink } from "@/features/applications/add-links";
 import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applications";
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
+import { NOW } from "@/test/pages";
 import { DashboardCard } from "./dashboard-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calendar";
 
-// The dashboard's Interviews card, for the landing page's sample Applications. Dates are set from
-// today, so the month shown always has Interviews in it.
+// The dashboard's Interviews card, for the landing page's sample Applications. Dates are set from the
+// Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
+// week and month a date falls in never depends on the day the tests run (BIG-238: near a month's
+// end, "in 2 days" fell in the next month and left the Phone story's agenda).
 
 
 /**
@@ -17,7 +20,7 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
  */
 function on(id: string, [category, title]: [InterviewCategory, string], days: number): DatedInterview {
   const application = previewApplications().find((a) => a.id === id)!;
-  const at = new Date();
+  const at = new Date(NOW);
   at.setDate(at.getDate() + days); // calendar days: days × 24h misses by one across a DST change
   at.setHours(10, 0, 0, 0);
   const iso = at.toISOString();
@@ -42,7 +45,7 @@ function tbd(id: string, [category, title]: [InterviewCategory, string]): DatedI
   const application = previewApplications().find((a) => a.id === id)!;
   return {
     application,
-    interview: { ...application.interviews[0], id: `${id}-${category}-tbd`, category, title, at: null, completed: false, created_at: new Date().toISOString() },
+    interview: { ...application.interviews[0], id: `${id}-${category}-tbd`, category, title, at: null, completed: false, created_at: NOW.toISOString() },
   };
 }
 
@@ -51,7 +54,7 @@ const unscheduled = [tbd("figma", ["people_management", "Leadership"]), tbd("not
 const meta = {
   component: InterviewCalendar,
   args: { interviews, waiting: 0 },
-  parameters: { nextjs: { navigation: { pathname: "/dashboard" } } },
+  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/dashboard" } } },
   // As on the dashboard: inside the Interviews card, at the card's width.
   decorators: [
     (Story) => (
@@ -81,7 +84,7 @@ export const Empty: Story = { args: { interviews: [] } };
 /** No Interviews this month, with Applications waiting to hear back. */
 export const Waiting: Story = { args: { interviews: [], waiting: 3 } };
 
-// Two Interviews two days from now, which can fall in next month, so the month goes in the URL too.
+// Two Interviews two days from now; the picked day goes in the URL with its month.
 const twoDaysOn = new Date(interviews[3].interview.at);
 const pickedDay = { month: monthParam(monthStart(twoDaysOn, 0)), day: dayKey(twoDaysOn) };
 
@@ -97,7 +100,7 @@ export const PickedDay: Story = {
   },
 };
 
-const inThreeDays = new Date();
+const inThreeDays = new Date(NOW);
 inThreeDays.setDate(inThreeDays.getDate() + 3);
 
 /** A picked day with nothing on it. */
@@ -136,7 +139,7 @@ export const DoneApplication: Story = {
 /** Next month: that month's Interviews, or a line saying it has none. */
 export const NextMonth: Story = {
   parameters: {
-    nextjs: { navigation: { pathname: "/dashboard", query: { month: monthParam(monthStart(new Date(), 1)) } } },
+    nextjs: { navigation: { pathname: "/dashboard", query: { month: monthParam(monthStart(NOW, 1)) } } },
   },
 };
 

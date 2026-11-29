@@ -97,7 +97,7 @@ function Questions({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 text-base leading-[1.625] text-body">
+      <p className="m-0 type-body text-body">
         An Interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.
       </p>
       <ul className="m-0 flex max-h-[55vh] list-none flex-col gap-5 overflow-y-auto p-0">

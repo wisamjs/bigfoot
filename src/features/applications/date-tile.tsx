@@ -56,7 +56,7 @@ export function DateTile({
     return (
       <span
         aria-hidden
-        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-[15px] font-bold leading-none tracking-[0.04em] ${TBD_TONES[tone]} ${className}`}
+        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-base font-bold leading-none tracking-wide ${TBD_TONES[tone]} ${className}`}
       >
         TBD
       </span>
@@ -70,8 +70,8 @@ export function DateTile({
     >
       {/* leading-none on both lines, so the glyphs, not their line boxes, are what gets centred;
           pl matches the tracking after the last letter, so the month centres too. */}
-      <span className="pl-[0.06em] text-[11px] leading-none font-bold uppercase tracking-[0.06em]">
-        {date ? shortMonth(date) : <Skeleton className="inline-block h-[11px] w-6 align-top opacity-60" />}
+      <span className="pl-[0.06em] type-eyebrow">
+        {date ? shortMonth(date) : <Skeleton className="inline-block h-3 w-6 align-top opacity-60" />}
       </span>
       <span className="text-xl leading-none font-bold">
         {date ? date.getDate() : <Skeleton className="inline-block h-5 w-5 align-top opacity-60" />}

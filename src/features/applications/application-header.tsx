@@ -63,10 +63,10 @@ export function ApplicationHeader({ app }: { app: Application }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="m-0 break-words text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading md:text-[44px]">
+        <h1 className="m-0 break-words type-page-title text-heading">
           {app.company}
         </h1>
-        <p className="m-0 mt-2 break-words text-base leading-[1.6] text-body md:text-lg">
+        <p className="m-0 mt-2 break-words type-lead text-body">
           {app.title}
           {location && ` · ${location}`}
         </p>

@@ -47,8 +47,8 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
       >
         {sharedBy ? initials(sharedBy) : "?"}
       </span>
-      <h1 className="m-0 mt-5 text-[28px] font-bold leading-[1.15] text-heading">{copy.invitation}</h1>
-      <p className="m-0 mt-3 text-base leading-[1.7] text-body">{copy.intro}</p>
+      <h1 className="m-0 mt-5 type-page-title text-heading">{copy.invitation}</h1>
+      <p className="m-0 mt-3 type-body text-body">{copy.intro}</p>
       <form action={submit} className="mt-6 flex w-full flex-col gap-4 text-left">
         <div>
           <label htmlFor="passcode" className={fieldLabelClasses}>

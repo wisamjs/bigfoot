@@ -34,10 +34,10 @@ type SectionId = (typeof sections)[number]["id"];
 
 export default function AccessibilityPage() {
   return (
-    <article className="text-base leading-[1.7] text-body">
+    <article className="type-body text-body">
       <LegalHeader title="Accessibility" effective={ACCESSIBILITY_EFFECTIVE_DATE} />
 
-      <p className="m-0 mb-12 max-w-[70ch]">
+      <p className="m-0 mb-12 max-w-prose">
         Everyone looking for work should be able to track their search in Bigfoot, whether they
         use a keyboard, a screen reader, zoom, or a phone.
       </p>

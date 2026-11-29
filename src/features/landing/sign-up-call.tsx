@@ -14,11 +14,11 @@ export function SignUpCall() {
             <div>
               <h2
                 id="sign-up-call-title"
-                className="m-0 text-[28px] font-bold leading-[1.15] text-heading md:text-[36px]"
+                className="m-0 type-page-title text-heading"
               >
                 Ready to find yours?
               </h2>
-              <p className="m-0 mt-4 max-w-[48ch] text-lg leading-[1.6] text-body">
+              <p className="m-0 mt-4 max-w-prose type-lead text-body">
                 Sign in with Google, add your first Application, and let Bigfoot help you stay organized along the way.
               </p>
             </div>

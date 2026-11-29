@@ -47,7 +47,7 @@ export function InterviewRow({
         <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Link
             href={interviewHref(applicationId, interview.id)}
-            className="text-lg font-bold leading-[1.3] text-heading after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand group-hover:text-fg-brand-strong"
+            className="type-card-title text-heading after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand group-hover:text-fg-brand-strong"
           >
             <span className="sr-only">Open Interview: </span>
             {interview.title}
@@ -127,7 +127,7 @@ function Notes({ interview }: { interview: Interview }) {
   const fold = (index: number) => (folded ? (index === 0 ? "max-sm:line-clamp-3" : "max-sm:hidden") : "");
   return (
     <div className="relative z-10 mt-3 flex flex-col items-start gap-3">
-      <div id={id} className="flex min-w-0 flex-col gap-3 text-base leading-[1.6] text-heading">
+      <div id={id} className="flex min-w-0 flex-col gap-3 type-body text-heading">
         {parts.map((part, index) => (
           <MarkdownView key={part.key} markdown={part.text} headingLevel={4} className={fold(index)} />
         ))}

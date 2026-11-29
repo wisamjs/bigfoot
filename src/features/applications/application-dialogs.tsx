@@ -38,7 +38,7 @@ export function DeleteConfirmation({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 text-base leading-[1.625] text-body">{children}</p>
+      <p className="m-0 type-body text-body">{children}</p>
       {error && (
         <p role="alert" className="m-0 text-sm text-fg-danger">
           {error}

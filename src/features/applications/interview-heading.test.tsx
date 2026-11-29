@@ -64,7 +64,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByText("Round 1", { selector: "p > span" })).toHaveClass("text-heading");
     expect(screen.getByRole("heading", { level: 1, name: "Round 1 · Technical" })).toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-node-access -- the date is a <time>, which has no role to query by.
-    expect(document.querySelector("h1 ~ div time")).toHaveAttribute("datetime", technical.at);
+    expect(document.querySelector("time")).toHaveAttribute("datetime", technical.at);
   });
 
   it("shows the job seeker's own title, with its category as a tag", () => {

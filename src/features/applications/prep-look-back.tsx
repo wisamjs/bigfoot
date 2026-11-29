@@ -86,7 +86,7 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
   });
   return (
     <div className="min-w-0 rounded-card bg-surface p-4">
-      <h3 id={headingId} className="m-0 text-sm font-normal text-body">
+      <h3 id={headingId} className="m-0 type-eyebrow text-body">
         They asked last time
       </h3>
       <ul aria-labelledby={headingId} className="m-0 mt-2 flex list-disc flex-col gap-1 pl-5 text-base text-heading">
@@ -109,7 +109,7 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
 export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
   if (showsOn.length === 0) return null;
   return (
-    <ul aria-label="Shows on" className="m-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm leading-[1.4]">
+    <ul aria-label="Shows on" className="m-0 mt-3 flex list-none flex-col gap-1 p-0 type-meta">
       {showsOn.map(({ rule, application, interview, round }) => {
         return (
           <li key={rule}>

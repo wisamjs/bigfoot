@@ -50,8 +50,8 @@ export function RecentlyViewed({ applications }: { applications: ViewedApplicati
   const viewed = ids.flatMap((id) => byId.get(id) ?? []);
   if (viewed.length === 0) return null;
   return (
-    <section aria-labelledby="recently-viewed-title" className="w-full max-w-[720px] text-left">
-      <h2 id="recently-viewed-title" className="m-0 text-sm font-bold uppercase tracking-[0.08em] text-body">
+    <section aria-labelledby="recently-viewed-title" className="w-full max-w-form text-left">
+      <h2 id="recently-viewed-title" className="m-0 type-eyebrow text-body">
         Recently viewed
       </h2>
       <ul aria-labelledby="recently-viewed-title" className="card m-0 mt-3 list-none overflow-hidden p-0">

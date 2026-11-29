@@ -31,7 +31,7 @@ export function DeleteAccountForm() {
           aria-describedby={hintId}
           className={`${inputClasses} max-w-xs`}
         />
-        <p id={hintId} className="m-0 mt-2 text-sm leading-[1.6] text-body">
+        <p id={hintId} className="m-0 mt-2 type-meta text-body">
           This can’t be undone.
         </p>
       </div>

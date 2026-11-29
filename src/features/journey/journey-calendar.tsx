@@ -34,7 +34,7 @@ export function JourneyCalendar({
   return (
     <section aria-labelledby="journey-interviews-title" className="card flex min-w-0 flex-col border-line-brand-subtle">
       <div className="flex items-center justify-between gap-3 px-4 py-5 sm:px-6">
-        <h2 id="journey-interviews-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+        <h2 id="journey-interviews-title" className="m-0 type-section text-heading">
           Interviews
         </h2>
         <button
@@ -89,11 +89,11 @@ function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; no
   return (
     <section aria-labelledby="journey-after-title" className="border-t border-line max-sm:border-t-0">
       <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 max-sm:pt-0 sm:px-6">
-        <h3 id="journey-after-title" className="m-0 text-sm font-semibold text-heading">
+        <h3 id="journey-after-title" className="m-0 type-eyebrow text-body">
           After that
         </h3>
         {upcoming.length > 0 && (
-          <span className="text-[13px] text-body">
+          <span className="type-meta text-body">
             {upcoming.length} more {upcoming.length === 1 ? "Interview" : "Interviews"}
           </span>
         )}
@@ -120,8 +120,8 @@ function UpcomingItem({ item: { application, interview }, now }: { item: DatedJo
         dateTime={interview.at}
         className="flex w-12 flex-none flex-col items-center rounded-control border border-line-brand-subtle py-1.5 text-heading"
       >
-        <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonth(at)}</span>
-        <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
+        <span className="type-eyebrow">{shortMonth(at)}</span>
+        <span className="text-xl font-bold leading-none">{at.getDate()}</span>
       </time>
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="break-words font-semibold text-heading">{interview.title}</span>

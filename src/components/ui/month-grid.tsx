@@ -52,7 +52,7 @@ export function MonthGrid({
           <ChevronLeft className="size-[18px]" aria-hidden />
           <span className="sr-only">Previous month</span>
         </button>
-        <h3 id={nameId} aria-live="polite" className="m-0 text-base font-semibold text-heading">
+        <h3 id={nameId} aria-live="polite" className="m-0 type-card-title text-heading">
           {monthYear(month)}
         </h3>
         <button type="button" className={arrowClasses} onClick={() => onStep(1)}>

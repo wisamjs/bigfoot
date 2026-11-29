@@ -60,7 +60,7 @@ export function JourneyView({
             {/* Out of the flow, so nothing moves; the padding keeps a long name from running under it.
                 Smaller on a phone, where the heading needs the room. */}
             <FamilyBigfoot className="pointer-events-none absolute right-0 top-1/2 h-auto w-16 -translate-y-1/2 sm:w-24" />
-            <h1 className="m-0 text-[32px] font-bold leading-[1.1] tracking-[-0.01em] text-heading sm:text-[44px]">
+            <h1 className="m-0 type-page-title text-heading">
               {copy.heading}
             </h1>
             <p className="m-0 mt-2 text-body">
