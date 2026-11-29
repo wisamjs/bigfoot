@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, securityHeaders, violationSummary } from "./security-headers";
+import { contentSecurityPolicy, securityHeaders } from "./security-headers";
 
 const directives = (policy: string) => new Map(policy.split("; ").map((d) => [d.split(" ")[0], d.slice(d.indexOf(" ") + 1)]));
 
@@ -47,34 +47,14 @@ describe("contentSecurityPolicy", () => {
     expect(directives(contentSecurityPolicy({ dev: true })).get("script-src")).toBe("'self' 'unsafe-inline' 'unsafe-eval'");
   });
 
-  it("reports violations to Bigfoot, which passes them on to Sentry", () => {
-    expect(policy.get("report-uri")).toBe("/api/csp-report");
-  });
-});
-
-describe("violationSummary", () => {
-  it("keeps the directive and the blocked origin, and drops the page's address and the rest", () => {
-    const report = {
-      "csp-report": {
-        "document-uri": "https://bigfoot.wisamzaghal.com/journey/k7Qm2x9PaB",
-        "effective-directive": "script-src-elem",
-        "violated-directive": "script-src-elem",
-        "blocked-uri": "https://evil.example/steal.js?token=abc",
-      },
-    };
-    expect(violationSummary(report)).toEqual({ directive: "script-src-elem", blocked: "https://evil.example" });
-  });
-
-  it("keeps inline and eval as they are, and falls back to the violated directive's name", () => {
-    expect(violationSummary({ "csp-report": { "violated-directive": "script-src 'self'", "blocked-uri": "inline" } })).toEqual({
-      directive: "script-src",
-      blocked: "inline",
-    });
-  });
-
-  it("ignores anything that isn't a violation report", () => {
-    expect(violationSummary(null)).toBeNull();
-    expect(violationSummary({ hello: "world" })).toBeNull();
-    expect(violationSummary({ "csp-report": { "effective-directive": 42 } })).toBeNull();
+  it("reports violations to Sentry, and allows its origin, when it has a DSN", () => {
+    const withSentry = directives(
+      contentSecurityPolicy({ dev: false, sentryDsn: "https://key123@o1.ingest.sentry.io/456", sentryEnvironment: "production" }),
+    );
+    expect(withSentry.get("connect-src")).toBe("'self' https://o1.ingest.sentry.io");
+    expect(withSentry.get("report-uri")).toBe(
+      "https://o1.ingest.sentry.io/api/456/security/?sentry_key=key123&sentry_environment=production",
+    );
+    expect(policy.has("report-uri")).toBe(false);
   });
 });
