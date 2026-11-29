@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
+import { AddApplicationLink } from "./add-links";
 import { NewApplicationForm } from "./new-application-form";
 import { dayWithYear, fullDayWithYear } from "@/lib/format";
 
@@ -25,6 +26,11 @@ function openAdd() {
 }
 
 describe("Add Application", () => {
+  it("is a link from Home to its own page", () => {
+    render(<AddApplicationLink place="card" />);
+    expect(screen.getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
+  });
+
   it("starts empty with Applied at today, and no Status, Interviews, Delete or Cancel", () => {
     const { form } = openAdd();
     expect(within(form).getByLabelText("Company")).toHaveValue("");

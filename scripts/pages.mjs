@@ -49,8 +49,6 @@ export const PAGES = [
         steps: [{ click: 'header button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
         expect: "Sign out",
       },
-      // The header's + (BIG-271), at every width.
-      { name: "add-menu", steps: [{ click: 'header button[aria-label="Add"]', pointer: true }], expect: "Add Interview" },
     ],
   },
   // The Applications list (BIG-252): filtered by Progress (`?progress=`) and sorted (`?sort=`).

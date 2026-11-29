@@ -29,8 +29,8 @@ export function switchMode() {
 /**
  * The header's light and dark mode switch (BIG-251): a moon in light mode, a sun in dark mode, and
  * pressed while dark. The icon follows `data-theme` through CSS, so it is right from the first
- * paint, before React knows the mode. In the signed-out headers and the Journey's; the signed-in
- * header has it in its menu instead (BIG-271).
+ * paint, before React knows the mode. In every header; on a phone, the signed-in header's is in
+ * its three lines' menu instead (BIG-271).
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const dark = useDarkMode();

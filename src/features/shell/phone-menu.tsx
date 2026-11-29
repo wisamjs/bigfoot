@@ -1,13 +1,12 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { signOutAction } from "@/app/actions";
 import { Container } from "@/components/ui/container";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NAV_LINKS, type CurrentPage } from "@/features/shell/nav";
-import { Switch } from "@/components/ui/switch";
 import { switchMode, useDarkMode } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -23,7 +22,7 @@ const ROW =
  * The header's menu on a phone (BIG-262): the three lines open a panel over the whole screen. Its
  * top bar matches the header's, Bigfoot and an X where the three lines were, so the menu seems to
  * take over from the header. Under it, who is signed in, then Home, Applications, and Account as
- * large rows, `current` marked, then Dark mode with its switch (BIG-271), and Sign out.
+ * large rows, `current` marked, then Dark mode with its moon or sun (BIG-271), and Sign out.
  *
  * A Dialog: focus stays inside, the page behind is inert, and Escape or the X closes it, with focus
  * back on the three lines. Following a link closes it too. It closes by itself if the window widens
@@ -33,7 +32,6 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
   const [open, setOpen] = useState(false);
   const [signingOut, startSignOut] = useTransition();
   const dark = useDarkMode();
-  const darkId = useId();
   // Closed for good, not just hidden, once the window is wider than a phone's.
   if (useMediaQuery("(min-width: 640px)") && open) setOpen(false);
   // Not DialogClose around each link: Next.js's <Link> prevents the click's default, which stops it.
@@ -82,10 +80,12 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
               ))}
             </ul>
           </nav>
-          <label htmlFor={darkId} className={`${ROW} cursor-pointer justify-between gap-4`}>
+          {/* The header toggle's icons (BIG-251): a moon in light mode, a sun in dark mode, pressed while dark. */}
+          <button type="button" aria-pressed={dark} onClick={switchMode} className={`${ROW} cursor-pointer justify-between gap-4`}>
             Dark mode
-            <Switch id={darkId} checked={dark} onCheckedChange={switchMode} />
-          </label>
+            <Moon className="size-5 dark:hidden" aria-hidden />
+            <Sun className="hidden size-5 dark:block" aria-hidden />
+          </button>
           <button
             type="button"
             disabled={signingOut}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyAddApplicationLink } from "@/features/applications/empty-add-application-link";
+import { AddApplicationLink, EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { EmptyApplications, NoApplications } from "@/features/applications/no-applications";
 import { applicationHref, applicationsHref } from "@/features/applications/routes";
 import { GROUP_TONE } from "@/features/applications/status-tone";
@@ -20,8 +20,8 @@ const NAMES_SHOWN = 3;
  * to three company names, and a link to the Applications behind it. "View all" opens the
  * Applications list: in the heading on wide screens, at the card's foot on a phone. With no
  * Applications, Bigfoot and a first Add button; with every one Done and none an Offer, Bigfoot,
- * "Every Application is wrapped up", and Add Application, the empty view's way in. Otherwise adding
- * is the header's + (BIG-271).
+ * "Every Application is wrapped up", and Add Application, the empty view's one brand button. With
+ * Applications, Add Application is secondary, matching the Interviews card's Add Interview (BIG-258).
  */
 export function HomeApplications({ applications }: { applications: Application[] }) {
   if (applications.length === 0) {
@@ -45,9 +45,12 @@ export function HomeApplications({ applications }: { applications: Application[]
   return (
     <ApplicationsCard
       actions={
-        <span className="hidden sm:contents">
-          <ViewAll count={all} />
-        </span>
+        <>
+          <span className="hidden sm:contents">
+            <ViewAll count={all} />
+          </span>
+          <AddApplicationLink place="card" />
+        </>
       }
     >
       <ul className="m-0 list-none p-0">

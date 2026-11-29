@@ -121,9 +121,9 @@ The primary/brand button uses a layered two-gradient fill — a solid-feeling ca
 
 Weight follows importance, and the same job looks the same everywhere. `hierarchy.md` covers what makes any control read as one.
 
-1. **At most one brand button per view, and a view may have none.** It is for the view's main job. A view for reading what's next, like Home, needs none. The header's + is the app's main job, adding, so it is brand on every signed-in page and the view below it doesn't count it. *Source: eBay Playbook and Workday Canvas, Button.*
-2. **Siblings match.** Actions that do the same job in sibling places use the same variant, icon, and placement. *Source: NN/g heuristic 4, consistency and standards.*
-3. **Adding an Application or an Interview is the header's +**, a menu with Add Application and Add Interview: in the header on wide screens, and on a phone a round + floating at the screen's bottom right, in thumb reach. A card or page heading has no add of its own. An empty state's first add ("Add your first Application") and an add that chooses for the job seeker, such as an Application page's Add Interview, which chooses that Application, stay where they are.
+1. **At most one brand button per view, and a view may have none.** It is for the view's main job. A view for reading what's next, like Home, needs none. *Source: eBay Playbook and Workday Canvas, Button.*
+2. **Siblings match.** Actions that do the same job on sibling cards, such as Add Application and Add Interview, use the same variant, icon, and placement. *Source: NN/g heuristic 4, consistency and standards.*
+3. **A card's add sits in its heading row, on the right:** a secondary button with a + icon and its full label. Never on a line of its own under the heading. On a phone, cards and page headings have no adds: the header's floating + is the one way to add there, a brand button that the view below it doesn't count.
 4. **The least important action in a group is a CTA link** (`typography.md`: fg-brand, medium, underlined, with → when it goes somewhere), not another bordered button. Tertiary is a bordered button for page-level actions, not the lightest weight. Prefer making an action a CTA link over shortening button labels. *Source: SAP Fiori, Buttons: the lowest priority gets the lightest treatment.*
 5. **A menu button names what it controls:** "Sort: Progress", "Filter: All". A value alone can read as another control's value.
 

@@ -5,6 +5,7 @@ import * as actions from "@/app/applications/actions";
 import type { Application } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { typeRich } from "@/test/rich-text";
+import { AddInterviewLink } from "./add-links";
 import { NewInterviewForm } from "./new-interview-form";
 
 const push = vi.fn();
@@ -42,6 +43,11 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 }
 
 describe("Add Interview", () => {
+  it("is a link from Home to its own page", () => {
+    render(<AddInterviewLink />);
+    expect(screen.getByRole("link", { name: "Add Interview" })).toHaveAttribute("href", "/interviews/new");
+  });
+
   it("offers each Application as “company · role”, In Progress ones first, then Done ones under their own heading", () => {
     const { form } = openAdd();
     const picker = within(form!).getByLabelText("Application");

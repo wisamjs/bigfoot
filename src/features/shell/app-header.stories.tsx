@@ -33,15 +33,8 @@ export const Default: Story = {
     await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
     await expect(canvas.getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
     await expect(canvas.getByRole("button", { name: "Account menu, Alex Morgan" })).toHaveTextContent("AM");
-    // The + just before the avatar, and no dark mode toggle, which is in the avatar's menu
-    // (BIG-271); the phone's menu isn't shown.
-    await expectOneLine(canvasElement, [
-      ["link", "Applications"],
-      ["button", "Add"],
-      ["button", "Account menu, Alex Morgan"],
-    ]);
-    await expect(canvas.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Add" })).toHaveTextContent("Add");
+    // The dark mode toggle sits just before the avatar (BIG-251), and the phone's menu isn't shown.
+    await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
   },
 };
@@ -52,37 +45,6 @@ export const Applications: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
-  },
-};
-
-/**
- * The + opened (BIG-271): Add Application and Add Interview, inside the header and the window;
- * under the + on a wide screen, above it on a phone.
- */
-async function expectAddMenu(canvasElement: HTMLElement, opens: "below" | "above") {
-  const header = canvasElement.querySelector("header")!;
-  await userEvent.click(within(header).getByRole("button", { name: "Add" }));
-  const menu = await within(header).findByRole("menu");
-  const items = within(menu).getAllByRole("menuitem");
-  await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
-    ["Add Application", "/applications/new"],
-    ["Add Interview", "/interviews/new"],
-  ]);
-  const box = menu.getBoundingClientRect();
-  const add = within(header).getByRole("button", { name: "Add" }).getBoundingClientRect();
-  const doc = canvasElement.ownerDocument.documentElement;
-  if (opens === "below") await expect(box.top).toBeGreaterThanOrEqual(add.bottom);
-  else await expect(box.bottom).toBeLessThanOrEqual(add.top);
-  await expect(box.left).toBeGreaterThanOrEqual(0);
-  await expect(box.right).toBeLessThanOrEqual(doc.clientWidth);
-  await expect(box.top).toBeGreaterThanOrEqual(0);
-  await expect(box.bottom).toBeLessThanOrEqual(doc.clientHeight);
-}
-
-/** The + opened on a wide screen. */
-export const AddOpen: Story = {
-  play: async ({ canvasElement }) => {
-    await expectAddMenu(canvasElement, "below");
   },
 };
 
@@ -104,8 +66,8 @@ const NARROW_PHONE = { globals: { viewport: { value: "mobile1", isRotated: false
 
 /**
  * On a phone (BIG-262): only Bigfoot and the three-line menu, on one line with no sideways scroll.
- * No pills, no avatar, and no dark mode toggle, which is in the menu. The + (BIG-271) floats at the
- * screen's bottom right instead: a 56 px circle, 16 px in from each edge, with no visible label.
+ * No pills, no avatar, and no dark mode toggle, which is in the menu (BIG-271). The + floats at the
+ * screen's bottom right instead (BIG-271): a 56 px circle, 16 px in from each edge.
  */
 async function expectPhoneHeader(canvasElement: HTMLElement) {
   const doc = canvasElement.ownerDocument.documentElement;
@@ -116,21 +78,21 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
   ]);
   const header = within(canvasElement.querySelector("header")!);
   await expect(header.getAllByRole("link")).toHaveLength(1);
-  await expect(header.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
+  await expect(header.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Menu", "Add"]);
+  await expect(header.queryByRole("navigation")).not.toBeInTheDocument();
   const add = header.getByRole("button", { name: "Add" });
   await expect(getComputedStyle(add).position).toBe("fixed");
   const box = add.getBoundingClientRect();
   await expect(Number.parseFloat(getComputedStyle(add).borderRadius)).toBeGreaterThanOrEqual(box.width / 2);
   await expect([box.width, box.height]).toEqual([56, 56]);
   await expect([doc.clientWidth - box.right, doc.clientHeight - box.bottom]).toEqual([16, 16]);
-  await expect(header.queryByRole("navigation")).not.toBeInTheDocument();
 }
 
 /**
  * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
  * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, Applications,
- * and Account as large rows with `current` marked, Dark mode with its switch (BIG-271), and Sign
- * out, each at least 44 px tall.
+ * and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
+ * 44 px tall.
  */
 async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
@@ -141,7 +103,7 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
   await expect(within(menu).getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
-  const dark = within(menu).getByRole("switch", { name: "Dark mode" });
+  const dark = within(menu).getByRole("button", { name: "Dark mode" });
   await expect(dark).toBeVisible();
   const close = within(menu).getByRole("button", { name: "Close menu" });
   const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
@@ -154,7 +116,7 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
     current ? [current] : [],
   );
   const signOut = within(menu).getByRole("button", { name: "Sign out" });
-  const targets = [close, ...links, dark.closest("label")!, signOut].map((target) => target.getBoundingClientRect());
+  const targets = [close, ...links, dark, signOut].map((target) => target.getBoundingClientRect());
   await expect(Math.min(...targets.map((target) => Math.min(target.width, target.height)))).toBeGreaterThanOrEqual(44);
   // Close sits where the three lines were.
   await expect(close.getBoundingClientRect().right).toBeGreaterThan(doc.clientWidth - 32);
@@ -236,41 +198,54 @@ export const PhoneLinkCloses: Story = {
   },
 };
 
-/** The + opened on the narrowest phone, 320 px: the menu stays inside the window. */
+/**
+ * The floating + opened (BIG-271), on the narrowest phone, 320 px: a bottom drawer (shadcn Drawer)
+ * titled "Add", with Add Application and Add Interview as rows at least 64 px tall, inside the window.
+ */
 export const PhoneAddOpen: Story = {
   ...NARROW_PHONE,
-  play: async ({ canvasElement }) => {
-    await expectAddMenu(canvasElement, "above");
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add" }));
+    const drawer = await screen.findByRole("dialog", { name: "Add" });
+    const links = within(drawer).getAllByRole("link");
+    await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Add Application", "/applications/new"],
+      ["Add Interview", "/interviews/new"],
+    ]);
+    await expect(Math.min(...links.map((link) => link.getBoundingClientRect().height))).toBeGreaterThanOrEqual(64);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await waitFor(() => expect(drawer.getBoundingClientRect().bottom).toBeLessThanOrEqual(doc.clientHeight + 0.5));
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 
-/** On an Add page on a phone: no floating +, as the form's sticky Save bar sits there. */
+/** On an Add page on a phone: no floating +, as the form's sticky Save bar sits there (BIG-271). */
 export const PhoneAddPage: Story = {
   ...PHONE,
   args: { onAddPage: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Add", hidden: true })).not.toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
   },
 };
 
-/** The dark mode switch in the phone's menu turns dark mode on and off, and says which. */
+/** Dark mode in the phone's menu (BIG-271): the toggle's moon or sun, pressed while dark. */
 export const PhoneDarkMode: Story = {
   ...PHONE,
   globals: { ...PHONE.globals, theme: "light" },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
     const menu = await screen.findByRole("dialog", { name: "Menu" });
-    const dark = within(menu).getByRole("switch", { name: "Dark mode" });
-    await expect(dark).not.toBeChecked();
-    await userEvent.click(within(menu).getByText("Dark mode"));
-    await waitFor(() => expect(dark).toBeChecked());
+    const dark = within(menu).getByRole("button", { name: "Dark mode" });
+    await expect(dark).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(dark);
+    await waitFor(() => expect(dark).toHaveAttribute("aria-pressed", "true"));
     await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     await userEvent.click(dark);
-    await waitFor(() => expect(dark).not.toBeChecked());
+    await waitFor(() => expect(dark).toHaveAttribute("aria-pressed", "false"));
   },
 };
 
-/** A phone page's loading state: the +, and a shape where the menu goes. */
+/** A phone page's loading state: a shape where the menu goes. */
 export const PhoneLoading: Story = { ...PHONE, args: { user: undefined } };
 
 /** On the Account page, which isn't in the nav (it's in the avatar's menu): nothing is highlighted. */
@@ -285,12 +260,10 @@ export const Account: Story = {
 };
 
 /**
- * The avatar's menu, open: who is signed in, Account, Dark mode (BIG-271), and Sign out, with no
- * pages (the pills name them). Dark mode switches the mode with the menu kept open; Sign out calls
- * its action.
+ * The avatar's menu, open: who is signed in, Account and Sign out, with no pages (the pills name them)
+ * and no dark mode item (the header has the toggle). Sign out calls its action.
  */
 export const MenuOpen: Story = {
-  globals: { theme: "light" },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
     const menu = screen.getByRole("menu");
@@ -299,14 +272,7 @@ export const MenuOpen: Story = {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toEqual(["Account", "Sign out"]);
-    // Dark mode (BIG-271): a checkbox item that keeps the menu open.
-    const dark = within(menu).getByRole("menuitemcheckbox", { name: "Dark mode" });
-    await expect(dark).toHaveAttribute("aria-checked", "false");
-    await userEvent.click(dark);
-    await expect(dark).toHaveAttribute("aria-checked", "true");
-    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    await userEvent.click(dark);
-    await expect(dark).toHaveAttribute("aria-checked", "false");
+    await expect(within(menu).queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
     await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
     await expect(within(menu).getByRole("menuitem", { name: "Account" })).toHaveAttribute("href", "/account");
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));

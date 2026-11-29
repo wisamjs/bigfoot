@@ -31,15 +31,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Adding is the header's + (BIG-271): neither card has an add in its heading row, and Home itself has
- * no brand button, as it's for reading what's next.
+ * On wide screens the two cards' adds look the same (BIG-258): secondary, with a +, on the right of
+ * their card's heading row, each a 44 px touch target, and Home has no brand button: it's for reading
+ * what's next. On a phone the cards have no adds; the header's floating + is the one brand button
+ * (BIG-271).
  */
-async function expectAddOnlyInTheHeader(canvasElement: HTMLElement) {
-  const main = canvasElement.querySelector("main")!;
-  await expect(within(main).queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
-  await expect(within(main).queryByRole("link", { name: "Add Interview" })).not.toBeInTheDocument();
-  await expect(main.querySelectorAll(".btn-brand")).toHaveLength(0);
-  await expect(within(canvasElement.querySelector("header")!).getByRole("button", { name: "Add" })).toHaveClass("btn-brand");
+async function expectMatchingAdds(canvasElement: HTMLElement) {
+  const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
+  if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
+    const main = within(canvasElement.querySelector("main")!);
+    await expect(main.queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
+    await expect(main.queryByRole("link", { name: "Add Interview" })).not.toBeInTheDocument();
+    await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
+    return;
+  }
+  await expectAddInHeadingRow(canvasElement, "Applications", "Add Application");
+  await expectAddInHeadingRow(canvasElement, "Interviews", "Add Interview");
+  await expect(brand).toHaveLength(0);
 }
 
 /**
@@ -51,6 +59,19 @@ async function expectNoVisibleHeading(canvasElement: HTMLElement) {
   await expect(headings.map((heading) => heading.textContent)).toEqual(["Home"]);
   await expect(headings[0]).toHaveClass("sr-only");
   await expect(within(canvasElement).queryByText(/to hear back|in the next 2 weeks|awaiting a date/)).not.toBeInTheDocument();
+}
+
+async function expectAddInHeadingRow(canvasElement: HTMLElement, title: string, name: string) {
+  const card = within(canvasElement).getByRole("region", { name: title });
+  const add = within(card).getByRole("link", { name });
+  await expect(add).toHaveClass("btn-secondary");
+  const box = add.getBoundingClientRect();
+  const heading = within(card).getByRole("heading", { level: 2, name: title }).getBoundingClientRect();
+  await expect(box.top).toBeLessThan(heading.bottom);
+  await expect(box.bottom).toBeGreaterThan(heading.top);
+  await expect(box.right).toBeGreaterThan(card.getBoundingClientRect().right - 32);
+  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await expect(add.scrollWidth).toBeLessThanOrEqual(add.clientWidth);
 }
 
 /** A new job seeker who deleted the samples: no Applications, and nothing on the calendar. */
@@ -102,7 +123,7 @@ const inFlight: Story = {
     const card = canvas.getByRole("region", { name: "Applications" });
     await expect(within(card).getByRole("link", { name: /^Show the 3 Applications with an Interview scheduled\./ })).toBeVisible();
     await expect(within(card).queryByText(/^Done/)).not.toBeInTheDocument();
-    await expectAddOnlyInTheHeader(canvasElement);
+    await expectMatchingAdds(canvasElement);
     await expectNoVisibleHeading(canvasElement);
   },
 };
@@ -120,7 +141,7 @@ const dateTbd: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("link", { name: /^Open Harbour Analytics, Senior Engineering Manager\./ })).toBeVisible();
     await expect(await canvas.findByRole("region", { name: "Date TBD" })).toBeVisible();
-    await expectAddOnlyInTheHeader(canvasElement);
+    await expectMatchingAdds(canvasElement);
   },
 };
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };
@@ -152,7 +173,7 @@ const everyGroup: Story = {
     // Each row and View all is a 44px touch target.
     const heights = [...rows, ...viewAll.filter((link) => link.checkVisibility())].map((target) => target.getBoundingClientRect().height);
     await expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
-    await expectAddOnlyInTheHeader(canvasElement);
+    await expectMatchingAdds(canvasElement);
   },
 };
 export const EveryGroupDesktop: Story = { ...everyGroup, ...DESKTOP };
