@@ -54,6 +54,8 @@ describe("import boundaries", () => {
   it.each([
     [IN.ui, "@/components/ui/button"],
     [IN.ui, "@/hooks/use-is-client"],
+    [IN.ui, "@/lib/format"],
+    [IN.ui, "@/lib/calendar"],
     [IN.auth, "@/components/ui/container"],
     [IN.auth, "@/app/actions"],
     [IN.dashboard, "@/features/applications/application-list"],

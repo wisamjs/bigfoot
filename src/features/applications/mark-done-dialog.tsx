@@ -10,17 +10,8 @@ import type { SaveResult } from "@/hooks/use-save-status";
 import { InterviewDayTime } from "@/features/applications/application-when";
 import { fromLocalInput } from "@/features/applications/local-datetime";
 import type { StatusChange } from "@/features/applications/status-choices";
-import {
-  DATE_TBD,
-  DIDNT_HAPPEN,
-  OUTCOME_OPTIONS,
-  roundTitle,
-  roundNumber,
-  type Application,
-  type ApplicationChanges,
-  type Interview,
-  type InterviewAnswer,
-} from "@/lib/applications";
+import { DIDNT_HAPPEN, OUTCOME_OPTIONS, roundTitle, roundNumber, type Application, type ApplicationChanges, type Interview, type InterviewAnswer } from "@/lib/applications";
+import { DATE_TBD } from "@/lib/format";
 import { happenedError } from "@/lib/validation";
 
 /** What marking it Done asks about (interviewsToAsk), with the change it saves; null while closed. */

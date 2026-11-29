@@ -1,10 +1,8 @@
 import { Info } from "lucide-react";
 import { DateTile } from "@/features/applications/date-tile";
-import { calendarDaysBetween, INTERVIEW_CATEGORY_EXPLAINED, relativeDays } from "@/lib/applications";
+import { calendarDaysBetween, INTERVIEW_CATEGORY_EXPLAINED } from "@/lib/applications";
+import { dayTime, relativeDays } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
-
-const dayTimeFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
 /**
  * The Journey's next Interview (BIG-197): its date tile, "Next Interview · Tomorrow", its title at the
@@ -25,9 +23,7 @@ export function JourneyNextInterview({ next, now }: { next: DatedJourneyIntervie
             {interview.title} at {application.company}
           </h2>
           <p className="m-0 mt-1 text-base text-body">
-            <time dateTime={interview.at}>
-              {dayTimeFormat.format(at)} · {timeFormat.format(at)}
-            </time>{" "}
+            <time dateTime={interview.at}>{dayTime(at)}</time>{" "}
             your time
           </p>
         </div>

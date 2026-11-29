@@ -1,7 +1,8 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
 import { COMPLETED_MARK, UNSCHEDULED_MARK } from "@/features/applications/status-tone";
 import { capitalize, nearness } from "@/features/applications/when-text";
-import { calendarDaysBetween, relativeDays, UNSCHEDULED_PROGRESS_LABEL } from "@/lib/applications";
+import { calendarDaysBetween, UNSCHEDULED_PROGRESS_LABEL } from "@/lib/applications";
+import { relativeDays, time, weekdayDay, weekdayTime } from "@/lib/format";
 import {
   isScheduledJourneyInterview,
   LOCKED_MESSAGE,
@@ -42,10 +43,6 @@ export function markClasses(completed: boolean, next: boolean, unscheduled = fal
   return next ? "bg-brand" : "bg-line-medium";
 }
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const weekdayTimeFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
-const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
-
 /** What comes next for an Application in Where things stand. */
 export type JourneyNext =
   | { kind: "offer" }
@@ -55,7 +52,7 @@ export type JourneyNext =
 
 /**
  * An Offer is "Thinking it over"; otherwise its next Scheduled Interview's title and when:
- * "Tomorrow, 2:00 PM" (`soon`, in a brand badge), "Wed 11:00 AM" within the week, or "Fri, Dec
+ * "Tomorrow · 2:00 PM" (`soon`, in a brand badge), "Wed 11:00 AM" within the week, or "Fri, Dec
  * 4" later; with only Unscheduled ones ahead, the first one's title over "Date TBD" (BIG-221);
  * "Nothing booked yet" without any.
  */
@@ -67,8 +64,7 @@ export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews"
   const at = new Date(next.at);
   const days = calendarDaysBetween(now, at);
   const near = nearness(days);
-  const when =
-    near === "soon" ? `${capitalize(relativeDays(days))}, ${timeFormat.format(at)}` : (near === "week" ? weekdayTimeFormat : dateFormat).format(at);
+  const when = near === "soon" ? `${capitalize(relativeDays(days))} · ${time(at)}` : (near === "week" ? weekdayTime : weekdayDay)(at);
   return { kind: "interview", title: next.title, at: next.at, when, soon: near === "soon" };
 }
 

@@ -4,26 +4,8 @@
 // with any values. FastAPI and the database still check everything; this only answers sooner.
 
 import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX } from "@/lib/account";
-import {
-  APPLICATION_MAX_LENGTHS,
-  DATE_TBD,
-  DIDNT_HAPPEN,
-  INTERVIEW_CATEGORIES,
-  INTERVIEW_NOTES_FIELDS,
-  INTERVIEW_NOTES_LABELS,
-  INTERVIEW_NOTES_MAX_LENGTHS,
-  INTERVIEW_PREP_NOTES_MAX_LENGTH,
-  INTERVIEW_TITLE_MAX_LENGTH,
-  INTERVIEWS_PER_APPLICATION_MAX,
-  LOCATIONS,
-  OFFICE_DAYS,
-  OUTCOMES,
-  PARTICIPANT_MAX_LENGTHS,
-  PARTICIPANTS_PER_INTERVIEW_MAX,
-  STATUSES,
-  type ApplicationFields,
-  type InterviewFields,
-} from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, DIDNT_HAPPEN, INTERVIEW_CATEGORIES, INTERVIEW_NOTES_FIELDS, INTERVIEW_NOTES_LABELS, INTERVIEW_NOTES_MAX_LENGTHS, INTERVIEW_PREP_NOTES_MAX_LENGTH, INTERVIEW_TITLE_MAX_LENGTH, INTERVIEWS_PER_APPLICATION_MAX, LOCATIONS, OFFICE_DAYS, OUTCOMES, PARTICIPANT_MAX_LENGTHS, PARTICIPANTS_PER_INTERVIEW_MAX, STATUSES, type ApplicationFields, type InterviewFields } from "@/lib/applications";
+import { count, DATE_TBD } from "@/lib/format";
 
 /** A message for each field that needs fixing, keyed by field name; empty when all is well. */
 export type FieldErrors<Field extends string = string> = Partial<Record<Field, string>>;
@@ -69,7 +51,7 @@ function isTimestamp(value: string) {
 }
 
 function tooLong(label: string, max: number) {
-  return `${label} can be at most ${max.toLocaleString("en-CA")} characters.`;
+  return `${label} can be at most ${count(max)} characters.`;
 }
 
 /** Text the job seeker must give; null or blank is missing. */

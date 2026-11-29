@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { hasInterviewNotes, type Application, type Interview } from "@/lib/applications";
+import { shortDay } from "@/lib/format";
 
 /**
  * The body of every Delete dialog: says what will be deleted, and deletes only once confirmed.
@@ -82,8 +83,6 @@ export function DeleteApplicationDialog({
   );
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
-
 /** ", with its Interview notes", ", with its Prep notes" or both; nothing when it has neither. */
 function withNotes(interview: Interview) {
   const held = [hasInterviewNotes(interview) && "Interview notes", interview.prep_notes && "Prep notes"].filter(Boolean);
@@ -115,7 +114,7 @@ export function DeleteInterviewDialog({
         >
           <span className="font-medium text-heading">
             {interview.title}
-            {interview.at !== null && ` on ${dayFormat.format(new Date(interview.at))}`}
+            {interview.at !== null && ` on ${shortDay(new Date(interview.at))}`}
           </span>{" "}
           will be deleted{withNotes(interview)}. This can’t be undone.
         </DeleteConfirmation>

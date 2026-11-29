@@ -1,19 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { capitalize } from "@/features/applications/when-text";
 import { dayDotClasses } from "@/features/journey/journey-text";
-import { calendarDaysBetween, relativeDays } from "@/lib/applications";
-import { dayKey, groupByDay, monthStart, monthWeeks, type CalendarDay } from "@/lib/calendar";
+import { calendarDaysBetween } from "@/lib/applications";
+import { groupByDay, monthStart } from "@/lib/calendar";
+import { relativeDays, shortMonth, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
-
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const weekdayLongFormat = new Intl.DateTimeFormat(undefined, { weekday: "long" });
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
-const shortMonthFormat = new Intl.DateTimeFormat(undefined, { month: "short" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
 /**
  * The Journey's Interviews card (BIG-197), read-only: the month grid with a dot under each day that
@@ -55,20 +49,7 @@ export function JourneyCalendar({
       </div>
 
       <div id="journey-month" className={`flex flex-col gap-3 px-4 pb-4 sm:px-6 ${showMonth ? "" : "max-sm:hidden"}`}>
-        <div className="flex items-center justify-between gap-3">
-          <button type="button" className={arrowClasses} onClick={() => setOffset(offset - 1)}>
-            <ChevronLeft className="size-[18px]" aria-hidden />
-            <span className="sr-only">Previous month</span>
-          </button>
-          <h3 id="journey-month-name" aria-live="polite" className="m-0 text-base font-semibold text-heading">
-            {monthFormat.format(start)}
-          </h3>
-          <button type="button" className={arrowClasses} onClick={() => setOffset(offset + 1)}>
-            <ChevronRight className="size-[18px]" aria-hidden />
-            <span className="sr-only">Next month</span>
-          </button>
-        </div>
-        <MonthGrid start={start} byDay={byDay} now={now} />
+        <MonthGrid id="journey-calendar" month={start} onStep={(step) => setOffset(offset + step)} marks={dayMarks(byDay, now)} today={now} />
         <Legend />
       </div>
 
@@ -77,68 +58,13 @@ export function JourneyCalendar({
   );
 }
 
-function MonthGrid({ start, byDay, now }: { start: Date; byDay: Map<string, DatedJourneyInterview[]>; now: Date }) {
-  const weeks = monthWeeks(start);
-  const todayKey = dayKey(now);
-  return (
-    <table aria-labelledby="journey-month-name" className="w-full table-fixed border-collapse">
-      <thead>
-        <tr>
-          {weeks[0].map((d) => (
-            <th key={d.key} scope="col" className="pb-1 text-xs font-semibold text-body">
-              <abbr title={weekdayLongFormat.format(d.date)} className="no-underline">
-                {weekdayFormat.format(d.date)}
-              </abbr>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {weeks.map((week) => (
-          <tr key={week[0].key}>
-            {week.map((day) => (
-              <DayCell
-                key={day.key}
-                day={day}
-                items={day.inMonth ? (byDay.get(day.key) ?? []) : []}
-                isToday={day.key === todayKey}
-                now={now}
-              />
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** A day's tile: tinted when it has Interviews, outlined today, quieter for the neighbouring months. */
-function tileClasses(isToday: boolean, has: boolean, inMonth: boolean) {
-  const border = isToday ? "border-line-brand font-bold" : "border-transparent";
-  const fill = has ? "bg-card-strong font-semibold" : "";
-  const text = inMonth ? "text-heading" : "font-normal text-body";
-  return `flex h-full flex-col items-center justify-center gap-0.5 rounded-control border text-sm ${border} ${fill} ${text}`;
-}
-
-/** A day of the grid: its date, a dot when it has Interviews, outlined today. Not a control: nothing opens. */
-function DayCell({ day, items, isToday, now }: { day: CalendarDay; items: DatedJourneyInterview[]; isToday: boolean; now: Date }) {
-  const has = items.length > 0;
-  return (
-    <td aria-current={isToday ? "date" : undefined} className="h-11 p-0.5">
-      {/* The neighbouring months' days fill out the weeks: quieter, and skipped by screen readers. */}
-      <span
-        aria-hidden={!day.inMonth || undefined}
-        className={tileClasses(isToday, has, day.inMonth)}
-      >
-        <span aria-hidden={has || undefined}>{day.date.getDate()}</span>
-        {has && (
-          <span className="sr-only">
-            {dayFormat.format(day.date)}, {items.length} {items.length === 1 ? "Interview" : "Interviews"}
-          </span>
-        )}
-        <span aria-hidden className={`size-1.5 rounded-full ${dayDotClasses(items, now)}`} />
-      </span>
-    </td>
+/** The days' dots: the brand colour while any of a day's Interviews is ahead, grey once all are done. */
+function dayMarks(byDay: Map<string, DatedJourneyInterview[]>, now: Date): Map<string, DayMark> {
+  return new Map(
+    [...byDay].map(([key, items]) => [
+      key,
+      { dot: dayDotClasses(items, now), label: `${items.length} ${items.length === 1 ? "Interview" : "Interviews"}` },
+    ]),
   );
 }
 
@@ -194,7 +120,7 @@ function UpcomingItem({ item: { application, interview }, now }: { item: DatedJo
         dateTime={interview.at}
         className="flex w-12 flex-none flex-col items-center rounded-control border border-line-brand-subtle py-1.5 text-heading"
       >
-        <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonthFormat.format(at)}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonth(at)}</span>
         <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
       </time>
       <span className="flex min-w-0 flex-1 flex-col gap-px">
@@ -205,12 +131,8 @@ function UpcomingItem({ item: { application, interview }, now }: { item: DatedJo
         <span className="text-heading">
           {capitalize(relative)}
         </span>
-        <span>{timeFormat.format(at)}</span>
+        <span>{time(at)}</span>
       </span>
     </li>
   );
 }
-
-// The month arrows: ghost buttons, as on the dashboard's calendar.
-const arrowClasses =
-  "grid size-10 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";

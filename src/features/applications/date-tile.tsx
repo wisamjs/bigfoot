@@ -1,8 +1,8 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useIsClient } from "@/hooks/use-is-client";
-
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: "short" });
+import { shortMonth } from "@/lib/format";
 
 const TONES = {
   /** The next Interview: filled with the brand colour; Unscheduled, brand-soft with a dashed border. */
@@ -24,7 +24,8 @@ const TBD_TONES: Record<keyof typeof TONES, string> = {
 const ABANDONED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
 
 /**
- * An Interview's month and day as a small calendar tile ("NOV / 25"), in the viewer's time zone,
+ * An Interview's month and day as a small calendar tile ("NOV / 25"), in the viewer's time zone
+ * (skeleton shapes in their place until hydration, BIG-239),
  * "TBD" for an Unscheduled Interview (`at` null), or a dash for an Abandoned one (`abandoned`).
  * Decorative: the date, "Date TBD" or "Didn't happen" is always written out beside it, so screen
  * readers skip the tile.
@@ -70,9 +71,11 @@ export function DateTile({
       {/* leading-none on both lines, so the glyphs, not their line boxes, are what gets centred;
           pl matches the tracking after the last letter, so the month centres too. */}
       <span className="pl-[0.06em] text-[11px] leading-none font-bold uppercase tracking-[0.06em]">
-        {date ? monthFormat.format(date) : ""}
+        {date ? shortMonth(date) : <Skeleton className="inline-block h-[11px] w-6 align-top opacity-60" />}
       </span>
-      <span className="text-xl leading-none font-bold">{date ? date.getDate() : ""}</span>
+      <span className="text-xl leading-none font-bold">
+        {date ? date.getDate() : <Skeleton className="inline-block h-5 w-5 align-top opacity-60" />}
+      </span>
     </span>
   );
 }

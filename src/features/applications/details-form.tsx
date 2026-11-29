@@ -8,7 +8,6 @@ import { EditButton } from "@/components/ui/edit-button";
 import { ExternalLink } from "@/components/ui/external-link";
 import { RequiredNote } from "@/components/ui/field";
 import { SaveStatus } from "@/components/ui/save-status";
-import { useIsClient } from "@/hooks/use-is-client";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DaysFromToday } from "@/features/applications/application-when";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
@@ -23,6 +22,7 @@ import {
 } from "@/features/applications/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime";
 import { OUTCOME_OPTIONS, parseDay, type Application } from "@/lib/applications";
+import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
 
 /** What screen readers hear before each detail's save status. */
@@ -207,15 +207,11 @@ function Detail({ term, className = "", children }: { term: string; className?: 
   );
 }
 
-const appliedFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-
 /** "Oct 28, 2026 · 26 days ago" (the second part from sm up). */
 function AppliedOn({ date }: { date: string }) {
-  // The viewer's locale formats it, which the server doesn't know.
-  const isClient = useIsClient();
   return (
     <>
-      <time dateTime={date}>{isClient ? appliedFormat.format(parseDay(date)) : date}</time>
+      <time dateTime={date}>{dayWithYear(parseDay(date))}</time>
       <span className="hidden font-normal text-body sm:inline">
         {" · "}
         <DaysFromToday date={date} />
@@ -226,11 +222,10 @@ function AppliedOn({ date }: { date: string }) {
 
 /** "Nov 16, 2026 · Rejected": the Done date ("Add Done date" without one) and the Outcome. */
 function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
-  const isClient = useIsClient();
   return (
     <>
       {app.done_on ? (
-        <time dateTime={app.done_on}>{isClient ? appliedFormat.format(parseDay(app.done_on)) : app.done_on}</time>
+        <time dateTime={app.done_on}>{dayWithYear(parseDay(app.done_on))}</time>
       ) : (
         <AddDetail label="Done date" onClick={onAdd} />
       )}

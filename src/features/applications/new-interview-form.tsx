@@ -23,17 +23,8 @@ import {
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { ADD_APPLICATION_HREF, applicationHref } from "@/features/applications/routes";
 import { UnsavedChanges, useUnsavedChanges } from "@/features/applications/unsaved-changes";
-import {
-  applicationParticipants,
-  categoryLabel,
-  DATE_TBD,
-  INTERVIEW_CATEGORIES,
-  INTERVIEW_TITLE_MAX_LENGTH,
-  titleForCategory,
-  type Application,
-  type InterviewCategory,
-  type ParticipantInput,
-} from "@/lib/applications";
+import { applicationParticipants, categoryLabel, INTERVIEW_CATEGORIES, INTERVIEW_TITLE_MAX_LENGTH, titleForCategory, type Application, type InterviewCategory, type ParticipantInput } from "@/lib/applications";
+import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, summarize, type FieldErrors } from "@/lib/validation";
 
 /** Each field's control id, after the form's own id, in the order focus looks for an error. */

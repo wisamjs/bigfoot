@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useDashboardView } from "@/features/dashboard/dashboard-view";
 import { setViewParams } from "@/features/shell/view-params";
@@ -10,16 +10,10 @@ import { interviewHref } from "@/features/applications/routes";
 import { capitalize } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { DayGrid, MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  calendarDaysBetween,
-  DATE_TBD,
-  relativeDays,
-  roundNumber,
-  roundTitle,
-  type DatedInterview,
-  type Interview,
-} from "@/lib/applications";
+import { calendarDaysBetween, roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
+import { DATE_TBD, fullDay, relativeDays, shortMonth, shortWeekday, time } from "@/lib/format";
 import {
   dayKey,
   groupByDay,
@@ -27,19 +21,10 @@ import {
   monthOffset,
   monthParam,
   monthStart,
-  monthWeeks,
   monthWindow,
   upcomingWindow,
   weekOf,
-  type CalendarDay,
 } from "@/lib/calendar";
-
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const weekdayLongFormat = new Intl.DateTimeFormat(undefined, { weekday: "long" });
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
-const shortMonthFormat = new Intl.DateTimeFormat(undefined, { month: "short" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
 function interviewCount(n: number) {
   return `${n} ${n === 1 ? "Interview" : "Interviews"}`;
@@ -179,42 +164,25 @@ function DayPicker({
   const goTo = (next: number) => view.setView(next === 0 ? null : monthStart(now, next), null);
   const pick = (key: string) => view.setView(offset === 0 ? null : start, key === todayKey ? null : key);
 
+  const days = { marks: dayMarks(byDay, now), today: now, picking: { picked: pickedKey, onPick: pick } };
+
   const week = weekOf(now);
   const inWeek = week.some((d) => d.key === pickedKey);
   if (wide || view.showMonth || offset !== 0 || !inWeek) {
     const showWeek = () => view.setView(null, inWeek && pickedKey !== todayKey ? pickedKey : null, false);
     return (
       <>
-        <MonthHeader start={start} onGo={(step) => goTo(offset + step)} />
-        <MonthGrid weeks={monthWeeks(start)} byDay={byDay} now={now} todayKey={todayKey} pickedKey={pickedKey} onPick={pick} />
+        <MonthGrid id="calendar" month={start} onStep={(step) => goTo(offset + step)} {...days} />
         {!wide && <ViewToggle onClick={showWeek}>Show this week</ViewToggle>}
       </>
     );
   }
   return (
     <>
-      <WeekRow week={week} byDay={byDay} now={now} todayKey={todayKey} pickedKey={pickedKey} onPick={pick} />
+      {/* The phone's calendar until "Show month" (BIG-195): this week, Monday first, as one row of the grid's day tiles. */}
+      <DayGrid label="This week" weeks={[week]} {...days} />
       <ViewToggle onClick={() => view.setView(null, view.day, true)}>Show month</ViewToggle>
     </>
-  );
-}
-
-/** The month's name between its arrows. */
-function MonthHeader({ start, onGo }: { start: Date; onGo: (step: number) => void }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <button type="button" className={arrowClasses} onClick={() => onGo(-1)}>
-        <ChevronLeft className="size-[18px]" aria-hidden />
-        <span className="sr-only">Previous month</span>
-      </button>
-      <h3 id="calendar-month" aria-live="polite" className="m-0 text-base font-semibold text-heading">
-        {monthFormat.format(start)}
-      </h3>
-      <button type="button" className={arrowClasses} onClick={() => onGo(1)}>
-        <ChevronRight className="size-[18px]" aria-hidden />
-        <span className="sr-only">Next month</span>
-      </button>
-    </div>
   );
 }
 
@@ -231,178 +199,20 @@ function ViewToggle({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-/** The phone's calendar until "Show month" (BIG-195): this week, Monday first, as one row of the grid's day tiles. */
-function WeekRow({
-  week,
-  byDay,
-  now,
-  todayKey,
-  pickedKey,
-  onPick,
-}: {
-  week: CalendarDay[];
-  byDay: DayInterviews;
-  now: Date;
-  todayKey: string;
-  pickedKey: string;
-  onPick: (key: string) => void;
-}) {
-  return (
-    <DayTable label="This week" weeks={[week]} byDay={byDay} now={now} todayKey={todayKey} pickedKey={pickedKey} onPick={onPick} />
+/** The days' dots: blue while any of a day's Interviews is ahead, grey once all are past. */
+function dayMarks(byDay: DayInterviews, now: Date): Map<string, DayMark> {
+  return new Map(
+    [...byDay].map(([key, items]) => [
+      key,
+      {
+        dot: items.every((d) => new Date(d.interview.at) < now) ? "bg-body-subtle" : "bg-tone-blue-fg",
+        label: interviewCount(items.length),
+      },
+    ]),
   );
 }
 
 type DayInterviews = Map<string, DatedInterview[]>;
-
-function MonthGrid({
-  weeks,
-  byDay,
-  now,
-  todayKey,
-  pickedKey,
-  onPick,
-}: {
-  weeks: CalendarDay[][];
-  byDay: DayInterviews;
-  now: Date;
-  todayKey: string;
-  pickedKey: string;
-  onPick: (key: string) => void;
-}) {
-  return (
-    <DayTable
-      labelledBy="calendar-month"
-      weeks={weeks}
-      byDay={byDay}
-      now={now}
-      todayKey={todayKey}
-      pickedKey={pickedKey}
-      onPick={onPick}
-    />
-  );
-}
-
-/** Weeks of day tiles under their weekdays: the month grid, or the phone's week row. */
-function DayTable({
-  weeks,
-  labelledBy,
-  label,
-  byDay,
-  now,
-  todayKey,
-  pickedKey,
-  onPick,
-}: {
-  weeks: CalendarDay[][];
-  labelledBy?: string;
-  label?: string;
-  byDay: DayInterviews;
-  now: Date;
-  todayKey: string;
-  pickedKey: string;
-  onPick: (key: string) => void;
-}) {
-  return (
-    // On a phone the grid reaches into the card's padding, so each day is a 44px touch target.
-    <table aria-labelledby={labelledBy} aria-label={label} className="-mx-2 w-[calc(100%+1rem)] table-fixed border-collapse sm:mx-0 sm:w-full">
-      <thead>
-        <tr>
-          {weeks[0].map((d) => (
-            <th key={d.key} scope="col" className="pb-1 text-xs font-semibold text-body">
-              <abbr title={weekdayLongFormat.format(d.date)} className="no-underline">
-                {weekdayFormat.format(d.date)}
-              </abbr>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {weeks.map((week) => (
-          <tr key={week[0].key}>
-            {week.map((day) => {
-              const dayInterviews = byDay.get(day.key) ?? [];
-              return (
-                <DayCell
-                  key={day.key}
-                  day={day}
-                  count={dayInterviews.length}
-                  allPast={dayInterviews.every((d) => new Date(d.interview.at) < now)}
-                  isToday={day.key === todayKey}
-                  isPicked={day.inMonth && day.key === pickedKey}
-                  onPick={() => onPick(day.key)}
-                />
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** A day's tile: tinted when it has Interviews, outlined today, filled with the brand colour when picked. */
-function tileClasses({ count, isToday, isPicked, inMonth }: { count: number; isToday: boolean; isPicked: boolean; inMonth: boolean }) {
-  const base = "flex h-full flex-col items-center justify-center gap-1 rounded-control border text-sm font-medium transition-colors";
-  if (isPicked) return `${base} border-transparent bg-brand font-bold text-on-brand`;
-  const fill = count > 0 ? "bg-card-strong" : "";
-  const border = isToday ? "border-line-brand" : "border-transparent";
-  // The neighbouring months' days are quieter: body text, regular weight.
-  const text = inMonth ? "text-heading" : "font-normal text-body";
-  return `${base} ${fill} ${border} ${text}`;
-}
-
-function DayDot({ count, allPast, isPicked }: { count: number; allPast: boolean; isPicked: boolean }) {
-  if (count === 0) return <span className="h-1.5" aria-hidden />;
-  const colour = isPicked ? "bg-on-brand" : allPast ? "bg-body-subtle" : "bg-tone-blue-fg";
-  return <span className={`size-1.5 rounded-full ${colour}`} aria-hidden />;
-}
-
-function DayCell({
-  day,
-  count,
-  allPast,
-  isToday,
-  isPicked,
-  onPick,
-}: {
-  day: CalendarDay;
-  count: number;
-  allPast: boolean;
-  isToday: boolean;
-  isPicked: boolean;
-  onPick: () => void;
-}) {
-  const tile = (
-    <span className={tileClasses({ count, isToday, isPicked, inMonth: day.inMonth })}>
-      {day.date.getDate()}
-      <DayDot count={count} allPast={allPast} isPicked={isPicked} />
-    </span>
-  );
-
-  // The neighbouring months' days fill out the weeks; they aren't picked from this month.
-  if (!day.inMonth) {
-    return (
-      <td className="h-12 p-0.5">
-        <span aria-hidden className="block h-full">
-          {tile}
-        </span>
-      </td>
-    );
-  }
-  return (
-    <td aria-current={isToday ? "date" : undefined} className="h-12 p-0">
-      <button
-        type="button"
-        aria-pressed={isPicked}
-        aria-label={count > 0 ? `${dayFormat.format(day.date)}, ${interviewCount(count)}` : dayFormat.format(day.date)}
-        className="group block h-12 w-full cursor-pointer p-0.5 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand [&:hover>span]:border-line-brand-subtle"
-        onClick={onPick}
-      >
-        {tile}
-      </button>
-    </td>
-  );
-}
 
 /** The picked day under the grid: its date, then a line per Interview, each opening its Interview page. */
 function PickedDay({ date, items, now }: { date: Date; items: DatedInterview[]; now: Date }) {
@@ -414,7 +224,7 @@ function PickedDay({ date, items, now }: { date: Date; items: DatedInterview[]; 
       className="flex flex-col gap-1 rounded-control bg-surface px-3.5 py-3 text-sm"
     >
       <p id="calendar-picked-day" className="m-0 font-semibold text-heading">
-        {dayFormat.format(date)}
+        {fullDay(date)}
       </p>
       {items.length === 0 ? (
         <p className="m-0 text-body">No Interviews this day.</p>
@@ -439,7 +249,7 @@ function PickedInterview({ item: { application, interview }, past }: { item: Dat
       >
         <span className={`min-w-0 flex-1 break-words ${past ? "" : "text-heading"}`}>
           <span className="sr-only">Open Interview: </span>
-          {timeFormat.format(at)} · {interview.title} · {application.company}
+          {time(at)} · {interview.title} · {application.company}
         </span>
         <ChevronRight className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
       </Link>
@@ -573,14 +383,14 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
         {/* The link's name, in full; the row below is the same, laid out for the eye (WCAG 2.5.3:
             a name from the content, not an aria-label that leaves the visible text out). */}
         <span className="sr-only">
-          {`Open Interview: ${application.company}, ${interview.title}, ${dayFormat.format(at)} at ${timeFormat.format(at)}`}
+          {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
         </span>
         <time
           aria-hidden
           dateTime={interview.at}
           className={`${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`}
         >
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{weekdayFormat.format(at)}</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortWeekday(at)}</span>
           <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
         </time>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
@@ -590,7 +400,7 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
           </span>
         </span>
         <span aria-hidden className="shrink-0 whitespace-nowrap text-sm text-body">
-          {timeFormat.format(at)}
+          {time(at)}
         </span>
         <ChevronRight
           className="size-4 shrink-0 text-body transition-transform duration-200 group-hover:translate-x-0.5"
@@ -628,10 +438,10 @@ function PhoneAgendaItem({
         className={`${agendaItemClasses} transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
       >
         <span className="sr-only">
-          {`Open Interview: ${application.company}, ${interview.title}, ${dayFormat.format(at)} at ${timeFormat.format(at)}`}
+          {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
         </span>
         <time aria-hidden dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonthFormat.format(at)}</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{shortMonth(at)}</span>
           <span className="text-xl font-bold leading-[1.1]">{at.getDate()}</span>
         </time>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
@@ -642,7 +452,7 @@ function PhoneAgendaItem({
           <span className={soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}>
             {capitalize(relative)}
           </span>
-          <span>{timeFormat.format(at)}</span>
+          <span>{time(at)}</span>
         </span>
       </Link>
     </li>
@@ -735,10 +545,6 @@ export function InterviewCalendarSkeleton() {
     </div>
   );
 }
-
-// The month arrows: ghost buttons, as in the design, tinted on hover.
-const arrowClasses =
-  "grid size-10 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 // Shared by the agenda and its skeleton, so the two can't drift apart.
 const agendaItemClasses = "flex items-center gap-3.5 rounded-control px-3 py-2.5";

@@ -11,6 +11,7 @@ import { JourneyHeader } from "@/features/journey/journey-header";
 import { JourneyNextInterview } from "@/features/journey/journey-next-interview";
 import { FamilyBigfoot } from "@/features/shell/illustrations";
 import { useToday } from "@/hooks/use-today";
+import { timeZoneName } from "@/lib/format";
 import {
   journeyCounts,
   journeyInterviews,
@@ -26,14 +27,6 @@ const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
   completed: "text-heading",
   waiting: "text-fg-warning",
 };
-
-/** "Eastern Time": the Viewer's time zone as their browser names it. */
-function timeZoneName(now: Date) {
-  const part = new Intl.DateTimeFormat(undefined, { timeZoneName: "longGeneric" })
-    .formatToParts(now)
-    .find((p) => p.type === "timeZoneName");
-  return part?.value ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
 
 /**
  * A Share link's Journey (GLOSSARY.md, BIG-197): the job seeker's search as a Viewer sees it. Four

@@ -1,4 +1,5 @@
-import { calendarDaysBetween, relativeDays } from "@/lib/applications";
+import { calendarDaysBetween } from "@/lib/applications";
+import { dayTime, relativeDays, time, weekdayTime } from "@/lib/format";
 
 // How an Interview's day and time are written, as plain functions so each choice has a unit test
 // (when-text.test.ts). The components that show them only add hydration and markup.
@@ -19,19 +20,9 @@ export function nearness(days: number): Nearness {
   return days < 7 ? "week" : "later";
 }
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const weekdayTimeFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
-const dayTimeFormat = new Intl.DateTimeFormat(undefined, {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
 /**
  * When the next Interview is, as an Applications row shows it: "Tomorrow · 2:00 PM", "In 2 days ·
- * Wed 11:00 AM", "In 11 days · Fri, Dec 4, 9:30 AM". `short`, for a phone's one line: "tomorrow
+ * Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line: "tomorrow
  * 2:00 PM", "in 2 days". `soon` (today or tomorrow) shows it in the brand colour.
  */
 export function nextWhen(at: Date, today: Date, short = false): { text: string; soon: boolean } {
@@ -39,9 +30,9 @@ export function nextWhen(at: Date, today: Date, short = false): { text: string; 
   const near = nearness(days);
   const soon = near === "soon";
   const relative = relativeDays(days);
-  if (short) return { text: soon ? `${relative} ${timeFormat.format(at)}` : relative, soon };
-  const format = { soon: timeFormat, week: weekdayTimeFormat, later: dayTimeFormat }[near];
-  return { text: `${capitalize(relative)} · ${format.format(at)}`, soon };
+  if (short) return { text: soon ? `${relative} ${time(at)}` : relative, soon };
+  const format = { soon: time, week: weekdayTime, later: dayTime }[near];
+  return { text: `${capitalize(relative)} · ${format(at)}`, soon };
 }
 
 /** Whether "Get ready for …" names the Interview's weekday (within the next 7 days) rather than its date (BIG-180). */

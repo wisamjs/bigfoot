@@ -15,6 +15,7 @@ import { SaveStatus } from "@/components/ui/save-status";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
 import { NotebookBigfoot, WritingBigfoot } from "@/features/shell/illustrations";
 import type { SaveResult, SaveTracker } from "@/hooks/use-save-status";
+import { count } from "@/lib/format";
 import {
   INTERVIEW_NOTES_FIELDS,
   INTERVIEW_NOTES_LABELS,
@@ -467,7 +468,7 @@ function NotesField({
       )}
       {nearLimit && (
         <span className="text-xs font-medium text-body">
-          {draft.draft.length.toLocaleString("en-CA")} of {max.toLocaleString("en-CA")} characters
+          {count(draft.draft.length)} of {count(max)} characters
         </span>
       )}
       <FieldError id={errorId} error={draft.error} />
@@ -512,9 +513,9 @@ export function TheyAsked({ questions: asked, className = "" }: { questions: str
   // Keyed by their text, numbered when one repeats.
   const seen = new Map<string, number>();
   const items = asked.map((text) => {
-    const count = (seen.get(text) ?? 0) + 1;
-    seen.set(text, count);
-    return { text, key: `${count}:${text}` };
+    const seenCount = (seen.get(text) ?? 0) + 1;
+    seen.set(text, seenCount);
+    return { text, key: `${seenCount}:${text}` };
   });
   return (
     <div className={className}>
@@ -764,7 +765,7 @@ function PrepField({
         />
         {draft.draft.length >= max * 0.9 && (
           <span className="text-xs font-medium text-body">
-            {draft.draft.length.toLocaleString("en-CA")} of {max.toLocaleString("en-CA")} characters
+            {count(draft.draft.length)} of {count(max)} characters
           </span>
         )}
         <FieldError id={errorId} error={draft.error} />

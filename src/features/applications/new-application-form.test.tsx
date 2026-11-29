@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { AddApplicationLink } from "./add-links";
 import { NewApplicationForm } from "./new-application-form";
+import { dayWithYear, fullDayWithYear } from "@/lib/format";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -34,9 +35,7 @@ describe("Add Application", () => {
     const { form } = openAdd();
     expect(within(form).getByLabelText("Company")).toHaveValue("");
     expect(within(form).queryByLabelText("Salary")).not.toBeInTheDocument();
-    const today = new Intl.DateTimeFormat("en-CA", {
-      dateStyle: "medium",
-    }).format(new Date());
+    const today = dayWithYear(new Date());
     expect(within(form).getByRole("button", { name: `Applied, ${today}` })).toBeInTheDocument();
     expect(within(form).queryByLabelText("Status")).not.toBeInTheDocument();
     expect(within(form).queryByRole("button", { name: "Add Interview" })).not.toBeInTheDocument();
@@ -99,9 +98,7 @@ describe("Add Application", () => {
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: /^Applied, / }));
     const now = new Date();
-    const firstDay = new Intl.DateTimeFormat("en-CA", {
-      dateStyle: "full",
-    }).format(new Date(now.getFullYear(), now.getMonth(), 1));
+    const firstDay = fullDayWithYear(new Date(now.getFullYear(), now.getMonth(), 1));
     await user.click(
       within(screen.getByRole("grid")).getByRole("button", {
         name: new RegExp(firstDay),
