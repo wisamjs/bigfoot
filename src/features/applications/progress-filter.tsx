@@ -84,11 +84,11 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant="secondary"
-            aria-label={`Filter: ${progressLabel(progress)}`}
+            // Its text is its name, "Filter: All", as the Sort menu's button beside it reads "Sort: Progress" (BIG-259).
             className={filtered ? "border-line-brand bg-brand-soft text-fg-brand-strong hover:bg-brand-soft" : undefined}
           >
             <Funnel className="size-4" aria-hidden />
-            {progressLabel(progress)}
+            Filter: {progressLabel(progress)}
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>

@@ -50,9 +50,9 @@ export const COMPLETED_MARK: Record<Status, string> = {
 };
 
 /**
- * The colour of each applications list group's label in progress (BIG-195): Waiting in the warning
- * colour, Next round · date TBD neutral (BIG-221), Interview scheduled blue, Offer the success colour,
- * Done grey.
+ * The colour of each progress group's pill (BIG-195), in the applications list, on Home, and in the
+ * journey's Where things stand: Waiting in the warning colour, Next round · date TBD neutral
+ * (BIG-221), Interview scheduled (the journey's Interviewing) blue, Offer the success colour, Done grey.
  */
 export const GROUP_TONE: Record<ApplicationGroup["id"], Tone> = {
   waiting: "warning",
@@ -75,12 +75,13 @@ export const ABANDONED_MARK = "border border-dashed border-tone-gray-fg";
 export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
 
 /**
- * Each interview's mark in progress and on the strip: completed ones as COMPLETED_MARK says, an
+ * Each interview's mark, on InterviewStrip (the applications list and the journey) and on the
+ * application page's strip: completed ones as COMPLETED_MARK says, an
  * Unscheduled one of an In progress application dashed (UNSCHEDULED_MARK), an Abandoned one of a Done
  * application a dashed grey outline (ABANDONED_MARK), the next one in the brand colour, the ones after
  * it muted.
  */
-export function interviewMark(interview: Interview, status: Status, next: boolean): string {
+export function interviewMark(interview: Pick<Interview, "completed" | "at">, status: Status, next: boolean): string {
   if (interview.completed) return COMPLETED_MARK[status];
   if (isAbandoned({ status }, interview)) return ABANDONED_MARK;
   if (isUnscheduled(interview)) return UNSCHEDULED_MARK;

@@ -1,19 +1,18 @@
-import { Badge, type Tone } from "@/components/ui/badge";
-import { journeyNext, markClasses, nextMarkIndex, progressLabel } from "@/features/journey/journey-text";
+import { Badge } from "@/components/ui/badge";
+import { ApplicationProgress } from "@/features/applications/application-progress";
+import { journeyNext, journeyStatus, progressLabel } from "@/features/journey/journey-text";
 import { parseDay } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
-import { interviewsDone, journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib/journey";
-
-const GROUP_TONE: Record<JourneyGroup["id"], Tone> = { offer: "success", interviewing: "blue", unscheduled: "neutral", waiting: "warning" };
+import { journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib/journey";
 
 const cell = "px-4 py-4 align-middle sm:px-6";
 
 /**
  * Where things stand (BIG-197): the journey's applications, Offers first, then Interviewing, then
- * Waiting to hear back. Each row has the company and role, progress (its group as a badge, with
- * "Waiting · 13 days", and a mark per interview) and Next. The badge names the group, so the groups
- * have no heading rows (BIG-208). On a phone each row stacks into one column. Rendered in the
- * browser only (JourneyView), so `now` is the viewer's.
+ * Waiting to hear back. Each row has the company and role, progress (ApplicationProgress, as the
+ * applications list draws it: its group as a pill, with "Waiting · 13 days", and its InterviewStrip)
+ * and Next. The pill names the group, so the groups have no heading rows (BIG-208). On a phone each
+ * row stacks into one column. Rendered in the browser only (JourneyView), so `now` is the viewer's.
  */
 export function JourneyApplications({ applications, now }: { applications: JourneyApplication[]; now: Date }) {
   const groups = journeyGroups(applications);
@@ -80,29 +79,16 @@ function Row({ app, group, now, first }: { app: JourneyApplication; group: Journ
   );
 }
 
-/** The group as a badge, then a mark per interview with "2 of 4 done", or "Applied Nov 18" before any. */
+/** The group as a pill, then its InterviewStrip ("2 of 4"), or "Applied Nov 18" before any interview. */
 function Progress({ app, group, now }: { app: JourneyApplication; group: JourneyGroup["id"]; now: Date }) {
-  const done = interviewsDone(app);
-  const next = nextMarkIndex(app);
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Badge tone={GROUP_TONE[group]} pill dot nowrap>
-        {progressLabel(app, group, now)}
-      </Badge>
-      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-body">
-        {app.interviews.length > 0 && (
-          <span aria-hidden className="flex items-center gap-1">
-            {app.interviews.map((interview, i) => (
-              <span
-                key={`${interview.at}|${interview.title}`}
-                className={`h-1.5 w-6 rounded-full ${markClasses(interview.completed, i === next, interview.at === null)}`}
-              />
-            ))}
-          </span>
-        )}
-        <span>{done ?? `Applied ${shortDay(parseDay(app.applied_on))}`}</span>
-      </p>
-    </div>
+    <ApplicationProgress
+      group={group}
+      label={progressLabel(app, group, now)}
+      interviews={app.interviews}
+      status={journeyStatus(app)}
+      noInterviews={<p className="m-0 text-sm text-body">Applied {shortDay(parseDay(app.applied_on))}</p>}
+    />
   );
 }
 

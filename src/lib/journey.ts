@@ -4,7 +4,7 @@
 //
 // The copy names the job seeker by first name and uses no pronouns (BIG-197).
 
-import { calendarDaysBetween, parseDay, type InterviewCategory } from "@/lib/applications";
+import { calendarDaysBetween, parseDay, type ApplicationGroup, type InterviewCategory } from "@/lib/applications";
 
 export type JourneyInterview = {
   category: InterviewCategory;
@@ -84,8 +84,12 @@ export function viewerCopy(sharedBy: string | null) {
 /** The locked passcode page's message, the same whoever shared the link. */
 export const LOCKED_MESSAGE = "Too many tries. Try again in 15 minutes.";
 
+/**
+ * A group of Where things stand, named as the applications list's groups so both take their pill's
+ * colour from one map (GROUP_TONE): "scheduled" is the journey's Interviewing. Done ones never reach a viewer.
+ */
 export type JourneyGroup = {
-  id: "offer" | "interviewing" | "unscheduled" | "waiting";
+  id: Exclude<ApplicationGroup["id"], "done">;
   applications: JourneyApplication[];
 };
 
@@ -108,7 +112,7 @@ export function journeyGroups(apps: JourneyApplication[]): JourneyGroup[] {
   const open = apps.filter((a) => !a.offer);
   const groups: JourneyGroup[] = [
     { id: "offer", applications: apps.filter((a) => a.offer) },
-    { id: "interviewing", applications: open.filter((a) => !a.is_waiting && hasScheduledAhead(a)) },
+    { id: "scheduled", applications: open.filter((a) => !a.is_waiting && hasScheduledAhead(a)) },
     { id: "unscheduled", applications: open.filter((a) => !a.is_waiting && !hasScheduledAhead(a)) },
     { id: "waiting", applications: open.filter((a) => a.is_waiting) },
   ];
@@ -174,13 +178,4 @@ export function journeyCounts(
 /** "Waiting · 13 days": days since Waiting since, in the viewer's time zone. */
 export function waitingDays(app: Pick<JourneyApplication, "waiting_since">, now: Date): number | null {
   return app.waiting_since ? calendarDaysBetween(parseDay(app.waiting_since), now) : null;
-}
-
-/** "2 of 4 done", "All 4 done", "1 done" (nothing booked after it), or null with no interviews. */
-export function interviewsDone(app: Pick<JourneyApplication, "interviews">): string | null {
-  const total = app.interviews.length;
-  if (total === 0) return null;
-  const done = app.interviews.filter((i) => i.completed).length;
-  if (done === total) return total === 1 ? "1 done" : `All ${total} done`;
-  return `${done} of ${total} done`;
 }
