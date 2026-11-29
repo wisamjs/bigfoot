@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
-import { dayDotClasses, journeyNext, markClasses, nextMarkIndex, passcodeError, progressLabel } from "./journey-text";
+import { dayDotClasses, journeyNext, journeyStatus, passcodeError, progressLabel } from "./journey-text";
 
 // Local times: the tests check the viewer's own day, whatever time zone they run in.
 const NOW = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
@@ -26,7 +26,7 @@ function app(fields: Partial<JourneyApplication> = {}): JourneyApplication {
 describe("progressLabel", () => {
   it("names the Offer and Interviewing groups", () => {
     expect(progressLabel(app(), "offer", NOW)).toBe("Offer");
-    expect(progressLabel(app(), "interviewing", NOW)).toBe("Interviewing");
+    expect(progressLabel(app(), "scheduled", NOW)).toBe("Interviewing");
     expect(progressLabel(app(), "unscheduled", NOW)).toBe("Next round · date TBD");
   });
 
@@ -37,23 +37,10 @@ describe("progressLabel", () => {
   });
 });
 
-describe("nextMarkIndex and markClasses", () => {
-  it("marks the first interview not completed as the next, and none for an Offer", () => {
-    const interviews = [interview(on(20)), interview(on(27)), interview(on(30))];
-    expect(nextMarkIndex(app({ interviews }))).toBe(1);
-    expect(nextMarkIndex(app({ interviews, offer: true }))).toBe(-1);
-    expect(nextMarkIndex(app({ interviews: [interview(on(20))] }))).toBe(-1);
-  });
-
-  it("colours a completed mark green, the next in the brand colour, and later ones muted", () => {
-    expect(markClasses(true, false)).toBe("bg-fg-success-strong");
-    expect(markClasses(false, true)).toBe("bg-brand");
-    expect(markClasses(false, false)).toBe("bg-line-medium");
-  });
-
-  it("dashes an Unscheduled interview's mark in the brand colour, next or not", () => {
-    expect(markClasses(false, true, true)).toContain("repeating-linear-gradient");
-    expect(markClasses(false, false, true)).toContain("var(--brand)");
+describe("journeyStatus", () => {
+  it("is Done for an Offer, so its strip is marked as the applications list marks an Offer's, and In progress otherwise", () => {
+    expect(journeyStatus(app({ offer: true }))).toBe("done");
+    expect(journeyStatus(app())).toBe("in_progress");
   });
 });
 

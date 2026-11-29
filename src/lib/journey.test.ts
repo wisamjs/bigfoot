@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   firstName,
-  interviewsDone,
   journeyCounts,
   journeyGroups,
   upcomingJourneyInterviews,
@@ -62,7 +61,7 @@ describe("journeyGroups", () => {
     const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: "2026-11-05" });
     expect(journeyGroups([waiting, booked, offer]).map((g) => [g.id, g.applications])).toEqual([
       ["offer", [offer]],
-      ["interviewing", [booked]],
+      ["scheduled", [booked]],
       ["waiting", [waiting]],
     ]);
     expect(journeyGroups([waiting]).map((g) => g.id)).toEqual(["waiting"]);
@@ -116,20 +115,11 @@ describe("upcomingJourneyInterviews", () => {
   });
 });
 
-describe("waitingDays and interviewsDone", () => {
+describe("waitingDays", () => {
   it("counts calendar days since Waiting since", () => {
     expect(waitingDays(app({ waiting_since: "2026-11-05" }), NOW)).toBe(13);
     expect(waitingDays(app({ waiting_since: at(10, 17, 9) }), NOW)).toBe(1);
     expect(waitingDays(app({}), NOW)).toBeNull();
-  });
-
-  it("says how many interviews are done", () => {
-    const done = interview(at(10, 10));
-    const ahead = interview(at(10, 25));
-    expect(interviewsDone(app({ interviews: [done, done, ahead, ahead] }))).toBe("2 of 4 done");
-    expect(interviewsDone(app({ interviews: [done, done] }))).toBe("All 2 done");
-    expect(interviewsDone(app({ interviews: [done] }))).toBe("1 done");
-    expect(interviewsDone(app({}))).toBeNull();
   });
 });
 
@@ -141,7 +131,7 @@ describe("Unscheduled interviews on the journey (BIG-221)", () => {
   it("put an application with only Unscheduled ones ahead in its own group, after Interviewing", () => {
     const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: "2026-11-05" });
     expect(journeyGroups([waiting, lumen, northwind]).map((g) => [g.id, g.applications.map((a) => a.company)])).toEqual([
-      ["interviewing", ["Northwind"]],
+      ["scheduled", ["Northwind"]],
       ["unscheduled", ["Lumen Bio"]],
       ["waiting", ["Fernway"]],
     ]);
@@ -151,9 +141,5 @@ describe("Unscheduled interviews on the journey (BIG-221)", () => {
     expect(upcomingJourneyInterviews([lumen, northwind], NOW).map(({ interview: i }) => i.title)).toEqual(["Onsite Loop"]);
     const [, upcoming] = journeyCounts({ applications: [lumen, northwind], other_completed_interviews: [] }, NOW);
     expect(upcoming).toMatchObject({ id: "upcoming", value: 1 });
-  });
-
-  it("count in how many interviews there are, never as done", () => {
-    expect(interviewsDone(lumen)).toBe("1 of 2 done");
   });
 });

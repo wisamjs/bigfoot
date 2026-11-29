@@ -4,18 +4,19 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { TextSkeleton } from "@/components/ui/skeleton";
+import { ApplicationProgress } from "@/features/applications/application-progress";
 import { InterviewDayTime } from "@/features/applications/application-when";
 import { applicationHref } from "@/features/applications/routes";
 import { SampleBadge } from "@/features/applications/sample-badge";
-import { GROUP_TONE, interviewMark, OUTCOME_TONE } from "@/features/applications/status-tone";
+import { OUTCOME_TONE } from "@/features/applications/status-tone";
 import { nextWhen } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
 import {
+  byInterviewOrder,
   calendarDaysBetween,
   categoryLabel,
   locationText,
-  nextInterview,
   OUTCOME_OPTIONS,
   parseDay,
   upcomingInterviews,
@@ -41,10 +42,11 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
 
 /**
  * One application in the applications table, answering "what's next here?": company and role,
- * progress (its group as a coloured label and a mark per interview), Next (the soonest upcoming
+ * progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next (the soonest upcoming
  * interview and when, nothing while Waiting, or its outcome once Done) and location. On a
- * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). A
- * linked row opens its application page and ends in a chevron saying so.
+ * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). The
+ * company is the row's heaviest text, and the next interview's title is lighter (BIG-259). A linked
+ * row opens its application page and ends in a chevron saying so.
  */
 export function ApplicationRow({ job, group, linked = false }: { job: Application; group: Group; linked?: boolean }) {
   const location = locationText(job);
@@ -55,7 +57,7 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
       className={`group relative ${rowBorderClasses} ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
     >
       <td className={cellClasses}>
-        <p className="m-0 text-sm leading-5 font-medium text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
+        <p className="m-0 text-sm leading-5 font-semibold text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
         <div className="flex flex-wrap items-center gap-2">
           <p className="m-0 text-xs leading-4 text-body">
             {job.title}
@@ -106,19 +108,19 @@ function RowLink({ job }: { job: Application }) {
 }
 
 /**
- * The row's group as a coloured label ("Waiting · 13 days", "Interview scheduled", "Offer"), with a
- * mark per interview by date: green when completed (grey once the application is Done, BIG-177),
- * the brand colour for the next, muted for later ones, as on the application page's strip. Beside
- * the label on a phone (`inline`), under it in the progress column.
+ * The row's progress: its group as a coloured pill and its InterviewStrip. Beside the pill on a
+ * phone (`inline`), under it in the progress column.
  */
 function Progress({ job, group, inline = false }: { job: Application; group: Group; inline?: boolean }) {
   return (
-    <div className={`flex items-center gap-x-2 gap-y-1.5 ${inline ? "flex-wrap" : "flex-col items-start"}`}>
-      <Badge tone={GROUP_TONE[group.id]} pill dot nowrap>
-        {group.id === "waiting" ? <WaitingFor job={job} /> : group.label}
-      </Badge>
-      <Marks job={job} />
-    </div>
+    <ApplicationProgress
+      group={group.id}
+      label={group.id === "waiting" ? <WaitingFor job={job} /> : group.label}
+      // In Round order, whatever order the list arrived in, so the next one is the first not completed.
+      interviews={job.interviews.toSorted(byInterviewOrder)}
+      status={job.status}
+      inline={inline}
+    />
   );
 }
 
@@ -141,27 +143,6 @@ function WaitingFor({ job }: { job: Application }) {
   );
 }
 
-function Marks({ job }: { job: Application }) {
-  if (job.interviews.length === 0) return null;
-  const next = job.status === "in_progress" ? nextInterview(job) : null;
-  const completed = job.interviews.filter((interview) => interview.completed).length;
-  return (
-    <p className="m-0 flex flex-wrap items-center gap-1">
-      {job.interviews.map((interview) => (
-        <span
-          key={interview.id}
-          aria-hidden
-          data-mark
-          className={`h-1 w-4 rounded-full ${interviewMark(interview, job.status, interview.id === next?.id)}`}
-        />
-      ))}
-      <span className="sr-only">
-        {completed} of {job.interviews.length} {job.interviews.length === 1 ? "interview" : "interviews"} completed
-      </span>
-    </p>
-  );
-}
-
 /**
  * What comes next, in two lines (BIG-195): the soonest upcoming interview's title, then its day and
  * time (in the brand colour today or tomorrow) and "+1 later" when more are ahead, Unscheduled ones
@@ -180,7 +161,7 @@ function Next({ job }: { job: Application }) {
     const [first, ...later] = upcoming;
     return (
       <div title={hover} className="text-xs">
-        <p className="m-0 text-sm font-semibold text-heading">{first.title}</p>
+        <p className="m-0 text-sm font-medium text-heading">{first.title}</p>
         {(first.at !== null || later.length > 0) && (
           <p className="m-0 mt-0.5">
             <WhenAndLater at={first.at} later={later.length} />
@@ -210,7 +191,7 @@ function NextLine({ job }: { job: Application }) {
     const [first, ...later] = upcoming;
     return (
       <p title={hover} className="m-0 text-xs">
-        <span className="font-semibold text-heading">{first.title}</span>
+        <span className="font-medium text-heading">{first.title}</span>
         <WhenAndLater at={first.at} later={later.length} short leadingDot />
         <UpcomingForScreenReaders interviews={upcoming} />
       </p>

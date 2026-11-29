@@ -15,7 +15,9 @@ import { APPLICATION_SORT_LABELS, APPLICATION_SORTS, parseApplicationSort, type 
 
 /**
  * The applications list's "Sort by" menu (BIG-209), on a phone, where the table's column headers
- * are hidden: a menu like Mark done….
+ * are hidden: a menu like Mark done…. Its button reads "Sort: Progress", the current sort after the
+ * colon, so it can't be taken for the filter beside it (BIG-259). Its text is its name, as a name
+ * must hold the text on screen (WCAG 2.5.3).
  */
 export function SortMenu({ sort, onSort }: { sort: ApplicationSort; onSort: (sort: ApplicationSort) => void }) {
   // The menu opens inside the page's main landmark, not at the end of <body>.
@@ -24,9 +26,9 @@ export function SortMenu({ sort, onSort }: { sort: ApplicationSort; onSort: (sor
     <div ref={setContainer} className="relative sm:hidden">
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="secondary" aria-label={`Sort by ${APPLICATION_SORT_LABELS[sort]}`}>
+          <Button variant="secondary">
             <ArrowUpDown className="size-4" aria-hidden />
-            {APPLICATION_SORT_LABELS[sort]}
+            Sort: {APPLICATION_SORT_LABELS[sort]}
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
