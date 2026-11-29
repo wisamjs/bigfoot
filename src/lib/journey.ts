@@ -123,9 +123,7 @@ export type DatedJourneyInterview = { application: JourneyApplication; interview
  */
 export function journeyInterviews(apps: JourneyApplication[]): DatedJourneyInterview[] {
   return apps
-    .flatMap((application) =>
-      application.interviews.filter(isScheduledJourneyInterview).map((interview) => ({ application, interview })),
-    )
+    .flatMap((application) => application.interviews.filter(isScheduledJourneyInterview).map((interview) => ({ application, interview })))
     .toSorted((a, b) => a.interview.at.localeCompare(b.interview.at));
 }
 

@@ -146,7 +146,10 @@ describe("interviewErrors", () => {
     };
     const participants = [{ role: "Recruiter", name: null }];
     expect(
-      interviewErrors({ category: "technical", title: "Technical", at: "2026-12-01T15:00:00.000Z", participants, ...notes }, { creating: true }),
+      interviewErrors(
+        { category: "technical", title: "Technical", at: "2026-12-01T15:00:00.000Z", participants, ...notes },
+        { creating: true },
+      ),
     ).toEqual({});
     expect(interviewErrors({ what_they_asked: null, how_it_went: null, takeaway: null })).toEqual({});
   });
@@ -201,7 +204,9 @@ describe("interviewErrors", () => {
     expect(interviewErrors({ ...base, at: "2026-12-01T15:00:00.000Z", noDate: true }, { creating: true })).toEqual({
       at: "Choose a date and time, or Date TBD, not both.",
     });
-    expect(interviewErrors({ ...base, at: null, noDate: "yes" }, { creating: true })).toEqual({ at: "Choose a date and time, or Date TBD." });
+    expect(interviewErrors({ ...base, at: null, noDate: "yes" }, { creating: true })).toEqual({
+      at: "Choose a date and time, or Date TBD.",
+    });
     expect(interviewErrors({ at: null, noDate: true })).toEqual({});
     expect(interviewErrors({ noDate: false })).toEqual({ at: "Enter the date and time, or turn on Date TBD." });
     expect(interviewErrors({ at: "2026-12-01T15:00:00.000Z", noDate: false })).toEqual({});
@@ -230,9 +235,7 @@ describe("interviewErrors", () => {
     expect(happenedError(null, "2026-11-02", now)).toBe("Enter when it happened.");
     expect(happenedError(new Date(2026, 10, 20, 15).toISOString(), "2026-11-02", now)).toBeNull();
     expect(happenedError(new Date(2026, 10, 2, 9).toISOString(), "2026-11-02", now)).toBeNull();
-    expect(happenedError(new Date(2026, 10, 1, 23).toISOString(), "2026-11-02", now)).toBe(
-      "Enter a date on or after the day you applied.",
-    );
+    expect(happenedError(new Date(2026, 10, 1, 23).toISOString(), "2026-11-02", now)).toBe("Enter a date on or after the day you applied.");
     expect(happenedError(new Date(2026, 10, 28, 13).toISOString(), "2026-11-02", now)).toBe("Enter a date and time in the past.");
   });
 
@@ -248,7 +251,9 @@ describe("interviewErrors", () => {
       { id: "i1", at: null },
       { id: "i1", at: null },
     ];
-    expect(applicationErrors({ ...done, interviews: twice }, { creating: false })).toEqual({ interviews: "Answer once for each Interview." });
+    expect(applicationErrors({ ...done, interviews: twice }, { creating: false })).toEqual({
+      interviews: "Answer once for each Interview.",
+    });
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "soon" }] }, { creating: false })).toEqual({
       interviews: "Enter when it happened.",
     });
@@ -307,9 +312,7 @@ describe("summarize", () => {
     expect(summarize({})).toBe("");
     expect(isValid({})).toBe(true);
     expect(summarize({ company: "Enter the company." })).toBe("Enter the company.");
-    expect(summarize({ company: "Enter the company.", title: "Enter the title." })).toBe(
-      "Enter the company. 1 more field needs fixing.",
-    );
+    expect(summarize({ company: "Enter the company.", title: "Enter the title." })).toBe("Enter the company. 1 more field needs fixing.");
     expect(summarize({ company: "A.", title: "B.", salary: "C." })).toBe("A. 2 more fields need fixing.");
   });
 });
@@ -367,7 +370,12 @@ describe("passcodeError", () => {
 
 describe("participantsError", () => {
   it("accepts 1 to 20 people, each with a role and maybe a name, new or already on the Application", () => {
-    expect(participantsError([{ role: "Sr Director, Product", name: "Dana Lee" }, { id: "p1", role: "EM", name: null }])).toBeNull();
+    expect(
+      participantsError([
+        { role: "Sr Director, Product", name: "Dana Lee" },
+        { id: "p1", role: "EM", name: null },
+      ]),
+    ).toBeNull();
     expect(participantsError(Array.from({ length: 20 }, (_, n) => ({ role: `Engineer ${n}`, name: null })))).toBeNull();
   });
 
@@ -392,6 +400,11 @@ describe("participantsError", () => {
       index: 0,
     });
     expect(participantsError([{ role: "E\u202eM", name: null }])).toEqual({ message: "Use only characters you can see.", index: 0 });
-    expect(participantsError([{ id: "p1", ...ok }, { id: "p1", ...ok }])).toEqual({ message: "Each person can be listed once.", index: 1 });
+    expect(
+      participantsError([
+        { id: "p1", ...ok },
+        { id: "p1", ...ok },
+      ]),
+    ).toEqual({ message: "Each person can be listed once.", index: 1 });
   });
 });

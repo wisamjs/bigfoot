@@ -25,9 +25,7 @@ describe("scripts/pages.mjs", () => {
 
   it.each(routes)("lists %s signed out and signed in", (path) => {
     const states = PAGES.filter((p) => p.path === path).map((p) => p.signedIn);
-    expect(states, `add ${path} to PAGES in scripts/pages.mjs for both states`).toEqual(
-      expect.arrayContaining([false, true]),
-    );
+    expect(states, `add ${path} to PAGES in scripts/pages.mjs for both states`).toEqual(expect.arrayContaining([false, true]));
   });
 
   it("lists only routes that exist", () => {

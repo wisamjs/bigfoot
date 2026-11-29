@@ -47,7 +47,7 @@ export function InterviewRow({
         <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Link
             href={interviewHref(applicationId, interview.id)}
-            className="type-card-title text-heading after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand group-hover:text-fg-brand-strong"
+            className="type-card-title text-heading group-hover:text-fg-brand-strong after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
           >
             <span className="sr-only">Open Interview: </span>
             {interview.title}

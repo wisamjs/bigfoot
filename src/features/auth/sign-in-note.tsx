@@ -1,7 +1,6 @@
 import Link from "next/link";
 
-const link =
-  "rounded-control text-fg-brand underline underline-offset-4 transition-colors hover:no-underline";
+const link = "rounded-control text-fg-brand underline underline-offset-4 transition-colors hover:no-underline";
 
 /** Shown with the sign-in buttons: what signing in agrees to, and what Google shares. */
 export function SignInNote({ className = "" }: { className?: string }) {

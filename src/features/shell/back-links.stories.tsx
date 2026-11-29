@@ -50,9 +50,7 @@ export const Breadcrumb: Story = {
 export const BreadcrumbLongNamePhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   render: () => (
-    <ApplicationsBreadcrumb href="/applications/a1">
-      Featherstonehaugh-Brightwater-Saltmarsh Consolidated Holdings
-    </ApplicationsBreadcrumb>
+    <ApplicationsBreadcrumb href="/applications/a1">Featherstonehaugh-Brightwater-Saltmarsh Consolidated Holdings</ApplicationsBreadcrumb>
   ),
   play: async ({ canvas, canvasElement }) => {
     const doc = canvasElement.ownerDocument.documentElement;

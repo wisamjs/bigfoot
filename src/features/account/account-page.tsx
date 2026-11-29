@@ -76,14 +76,14 @@ function AccountLayout({
                   <p className="m-0 text-sm font-medium text-heading">
                     {user ? user.name : <Skeleton className="inline-block h-3.5 w-32 align-middle" />}
                   </p>
-                  <p className="m-0 break-all text-sm text-body">
+                  <p className="m-0 text-sm break-all text-body">
                     {user ? user.email : <Skeleton className="inline-block h-3.5 w-48 align-middle" />}
                   </p>
                 </div>
               </div>
               <p className="m-0 type-meta text-body">
-                Your name, email, and photo come from your Google account. To change them, change them
-                in Google, then sign in to Bigfoot again.
+                Your name, email, and photo come from your Google account. To change them, change them in Google, then sign in to Bigfoot
+                again.
               </p>
             </section>
 
@@ -94,8 +94,8 @@ function AccountLayout({
                 Download my data
               </h2>
               <p className="m-0 type-body text-body">
-                Download a copy of everything Bigfoot holds about you, to keep your records, move them
-                somewhere else, or check what we store.
+                Download a copy of everything Bigfoot holds about you, to keep your records, move them somewhere else, or check what we
+                store.
               </p>
               <ul className="m-0 flex list-none flex-col gap-4 p-0 sm:flex-row">
                 {DOWNLOADS.map(({ format, label, type, description }) => (
@@ -123,36 +123,29 @@ function AccountLayout({
                 Access tokens
               </h2>
               <p className="m-0 type-body text-body">
-                An Access token lets a script, such as a cron job, read and change your Applications
-                and Interviews without a browser. Anyone who has one can do the same, so treat it like
-                a password. A token can’t delete your account or create other tokens. Each one stops
-                working {ACCESS_TOKEN_LIFETIME} after you create it, or as soon as you revoke it.
+                An Access token lets a script, such as a cron job, read and change your Applications and Interviews without a browser.
+                Anyone who has one can do the same, so treat it like a password. A token can’t delete your account or create other tokens.
+                Each one stops working {ACCESS_TOKEN_LIFETIME} after you create it, or as soon as you revoke it.
               </p>
               {accessTokens && apiUrl ? <AccessTokens tokens={accessTokens} apiUrl={apiUrl} /> : <Skeleton className="h-40 w-full" />}
             </section>
 
-            <section
-              aria-labelledby="delete-title"
-              className="card flex flex-col gap-4 border-line-danger-subtle p-6 type-body text-body"
-            >
+            <section aria-labelledby="delete-title" className="card flex flex-col gap-4 border-line-danger-subtle p-6 type-body text-body">
               <h2 id="delete-title" className="m-0 type-section text-heading">
                 Delete account
               </h2>
               <p className="m-0">Deleting your account removes, straight away:</p>
               <ul className={list}>
-                <li>
-                  {deletedApplicationsText(count)}, sample Applications included;
-                </li>
+                <li>{deletedApplicationsText(count)}, sample Applications included;</li>
                 <li>your job seeker record: your Google account id and when you joined Bigfoot; and</li>
                 <li>your Access tokens and Share links, which stop working.</li>
               </ul>
               <p className="m-0">
-                You’ll be signed out. If you sign in again later, you start over as a new job seeker,
-                with new sample Applications.
+                You’ll be signed out. If you sign in again later, you start over as a new job seeker, with new sample Applications.
               </p>
               {/* Folded so Delete account fits a phone's screen (BIG-240); what goes stays in view above. */}
               <details className="group rounded-card border border-line bg-surface">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-5 py-3 text-sm font-medium text-heading transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-brand group-open:rounded-b-none group-open:bg-card [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-5 py-3 text-sm font-medium text-heading transition-colors group-open:rounded-b-none group-open:bg-card hover:bg-card focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                   What stays for a while, and your Google account
                   <ChevronDown className="size-4 shrink-0 text-body transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
@@ -162,14 +155,13 @@ function AccountLayout({
                     <li>Copies in our daily database backups, for up to {BACKUP_DAYS} days.</li>
                     <li>Server logs of your visits, for up to {SERVER_LOG_RETENTION}.</li>
                     <li>
-                      A record that an account was deleted, and when. It holds a one-way hash of your Google
-                      account id, not the id itself, so we can show we honoured your request.
+                      A record that an account was deleted, and when. It holds a one-way hash of your Google account id, not the id itself,
+                      so we can show we honoured your request.
                     </li>
                   </ul>
                   <Subheading>Your Google account</Subheading>
                   <p className="m-0">
-                    Deleting your Bigfoot account doesn’t change your Google account. To also remove
-                    Bigfoot’s access, go to{" "}
+                    Deleting your Bigfoot account doesn’t change your Google account. To also remove Bigfoot’s access, go to{" "}
                     <a
                       href={GOOGLE_PERMISSIONS_URL}
                       className="rounded-control text-fg-brand underline underline-offset-4 transition-colors hover:no-underline"
@@ -180,9 +172,7 @@ function AccountLayout({
                   </p>
                 </div>
               </details>
-              <div className="mt-2 border-t border-line pt-6">
-                {user ? <DeleteAccountForm /> : <DeleteAccountFormSkeleton />}
-              </div>
+              <div className="mt-2 border-t border-line pt-6">{user ? <DeleteAccountForm /> : <DeleteAccountFormSkeleton />}</div>
             </section>
           </div>
         </Container>
@@ -204,11 +194,7 @@ function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: S
         </h2>
         {user && <PreviewJourneyLink firstName={user.firstName} />}
       </div>
-      {shareLinks && user ? (
-        <ShareLinks links={shareLinks} firstName={user.firstName} />
-      ) : (
-        <Skeleton className="h-64 w-full" />
-      )}
+      {shareLinks && user ? <ShareLinks links={shareLinks} firstName={user.firstName} /> : <Skeleton className="h-64 w-full" />}
     </section>
   );
 }

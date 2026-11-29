@@ -27,14 +27,16 @@ const lumen = application("lumen", {
   interviews: [
     interview("screen", {
       application_id: "lumen",
-      category: "recruiter", title: "Recruiter Screen",
+      category: "recruiter",
+      title: "Recruiter Screen",
       at: daysFromNow(-17, 10),
       how_it_went:
         "Quick walkthrough of my last team and how I ran quarterly planning. Two squads, 11 engineers, reporting to the Director of Platform. Band lines up with what I asked for.\n\nNext: hiring manager.",
     }),
     interview("manager", {
       application_id: "lumen",
-      category: "hiring_manager", title: "Hiring Manager",
+      category: "hiring_manager",
+      title: "Hiring Manager",
       at: daysFromNow(-10, 11),
       what_they_asked:
         "Tell me about a time you had to let someone go.\nHow do you decide what your team does not build?\nWhat does a good first 90 days look like here?",
@@ -42,8 +44,20 @@ const lumen = application("lumen", {
         "Dug into how I handle underperformance and how I split time between hands-on work and people work. The incident story landed well.\n\nRambled on the roadmap question. Next time: lead with the decision, then the trade-off.",
       takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
     }),
-    interview("deep-dive", { application_id: "lumen", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(2, 11), completed: false }),
-    interview("leadership", { application_id: "lumen", category: "people_management", title: "Leadership", at: daysFromNow(9, 13), completed: false }),
+    interview("deep-dive", {
+      application_id: "lumen",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
+      at: daysFromNow(2, 11),
+      completed: false,
+    }),
+    interview("leadership", {
+      application_id: "lumen",
+      category: "people_management",
+      title: "Leadership",
+      at: daysFromNow(9, 13),
+      completed: false,
+    }),
   ],
 });
 
@@ -81,7 +95,8 @@ const fernway = application("fernway", {
   interviews: [
     interview("fernway-dive", {
       application_id: "fernway",
-      category: "project_deep_dive", title: "Technical Deep-Dive",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
       at: daysFromNow(-30, 14),
       takeaway: "Draw the system before talking through it.",
     }),
@@ -254,9 +269,7 @@ export const EditDoneDetails: Story = {
     await userEvent.clear(note);
     await userEvent.type(note, "The role was reshaped.");
     await userEvent.tab();
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { outcome_note: "The role was reshaped." }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { outcome_note: "The role was reshaped." }));
   },
 };
 
@@ -433,9 +446,7 @@ export const EditDetails: Story = {
     await userEvent.clear(company);
     await userEvent.type(company, "Lumen Labs");
     await userEvent.tab();
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { company: "Lumen Labs" }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { company: "Lumen Labs" }));
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.getByRole("button", { name: "Edit details" })).toHaveFocus();
   },
@@ -449,9 +460,7 @@ export const PickHybrid: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Hybrid" }));
     await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid" }));
     await userEvent.click(canvas.getByRole("radio", { name: "2 days a week" }));
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid", office_days: 2 }),
-    );
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("quillon", { location: "hybrid", office_days: 2 }));
   },
 };
 

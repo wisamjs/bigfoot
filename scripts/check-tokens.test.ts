@@ -14,20 +14,38 @@ const THEME = "--color-brand: var(--brand);\n--color-surface: var(--surface);";
 
 describe("paletteProblems", () => {
   it("passes roles that point at base steps and are used as utilities", () => {
-    expect(paletteProblems({ css: css({ base: BASE, roles: ROLES, theme: THEME }), sources: ['<div className="bg-surface hover:text-brand/80" />'] })).toEqual([]);
+    expect(
+      paletteProblems({
+        css: css({ base: BASE, roles: ROLES, theme: THEME }),
+        sources: ['<div className="bg-surface hover:text-brand/80" />'],
+      }),
+    ).toEqual([]);
   });
 
   it("fails a raw colour outside the base block, in a role or in component CSS", () => {
     const problems = paletteProblems({
-      css: css({ base: BASE, roles: `${ROLES}\n--card: #f5d6e3;`, theme: THEME, rest: ".x { color: rgba(0, 0, 0, 0.5); background: var(--card); }" }),
+      css: css({
+        base: BASE,
+        roles: `${ROLES}\n--card: #f5d6e3;`,
+        theme: THEME,
+        rest: ".x { color: rgba(0, 0, 0, 0.5); background: var(--card); }",
+      }),
       sources: ["bg-surface text-brand"],
     });
-    expect(problems).toEqual([expect.stringContaining('"#f5d6e3" outside the base block'), expect.stringContaining('"rgba(" outside the base block')]);
+    expect(problems).toEqual([
+      expect.stringContaining('"#f5d6e3" outside the base block'),
+      expect.stringContaining('"rgba(" outside the base block'),
+    ]);
   });
 
   it("fails two base steps with one value, ignoring case", () => {
     const problems = paletteProblems({
-      css: css({ base: `${BASE}\n--pink-50: #FAEBF1;`, roles: `${ROLES}\n--soft: var(--pink-50);`, theme: THEME, rest: ".y { color: var(--soft); }" }),
+      css: css({
+        base: `${BASE}\n--pink-50: #FAEBF1;`,
+        roles: `${ROLES}\n--soft: var(--pink-50);`,
+        theme: THEME,
+        rest: ".y { color: var(--soft); }",
+      }),
       sources: ["bg-surface text-brand"],
     });
     expect(problems).toEqual([expect.stringContaining("--pink-50 repeats --mauve-50")]);
@@ -40,9 +58,12 @@ describe("paletteProblems", () => {
   });
 
   it("fails a base step that no role points at", () => {
-    expect(paletteProblems({ css: css({ base: `${BASE}\n--red-50: #fdecec;`, roles: ROLES, theme: THEME }), sources: ["bg-surface text-brand"] })).toEqual([
-      expect.stringContaining("--red-50 is unused"),
-    ]);
+    expect(
+      paletteProblems({
+        css: css({ base: `${BASE}\n--red-50: #fdecec;`, roles: ROLES, theme: THEME }),
+        sources: ["bg-surface text-brand"],
+      }),
+    ).toEqual([expect.stringContaining("--red-50 is unused")]);
   });
 
   it("counts shadow utilities by their own name, and leaves shadcn's variables alone", () => {
@@ -85,7 +106,10 @@ describe("componentProblems: named type styles and widths (BIG-261)", () => {
 
   it("fails arbitrary text sizes, line heights, letter spacing and widths outside src/components/ui", () => {
     const problems = componentProblems(real, [
-      { path: "src/features/a.tsx", text: '<p className="text-[13px] sm:leading-[1.4] tracking-[0.02em]" />\n<div className="max-w-[42rem]" />' },
+      {
+        path: "src/features/a.tsx",
+        text: '<p className="text-[13px] sm:leading-[1.4] tracking-[0.02em]" />\n<div className="max-w-[42rem]" />',
+      },
     ]);
     expect(problems).toEqual([
       expect.stringContaining('src/features/a.tsx:1  "text-[13px]"'),

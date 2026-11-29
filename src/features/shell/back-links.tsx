@@ -41,7 +41,11 @@ const subscribe = () => () => {};
 
 /** `path` with the view the job seeker left it in. The server renders the plain path; the browser adds the view. */
 function useRememberedHref(page: RememberedPage, path: string): string {
-  const search = useSyncExternalStore(subscribe, () => rememberedView(page), () => "");
+  const search = useSyncExternalStore(
+    subscribe,
+    () => rememberedView(page),
+    () => "",
+  );
   return `${path}${search}`;
 }
 

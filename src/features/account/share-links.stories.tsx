@@ -1,11 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, screen, spyOn, waitFor, within } from "storybook/test";
-import {
-  changePasscodeAction,
-  createShareLinkAction,
-  renewShareLinkAction,
-  stopSharingAction,
-} from "@/app/account/actions";
+import { changePasscodeAction, createShareLinkAction, renewShareLinkAction, stopSharingAction } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
 import { NOW, on } from "@/test/pages";
 import { ShareLinks } from "./share-links";
@@ -96,7 +91,14 @@ export const Create: Story = {
   beforeEach: () => {
     mocked(createShareLinkAction).mockResolvedValue({
       error: null,
-      created: { ...momAndDad, created_at: at(0), passcode_set_at: at(0), expires_at: at(7 * DAY), last_opened_at: null, passcode: "maple-river-otter-42" },
+      created: {
+        ...momAndDad,
+        created_at: at(0),
+        passcode_set_at: at(0),
+        expires_at: at(7 * DAY),
+        last_opened_at: null,
+        passcode: "maple-river-otter-42",
+      },
     });
   },
   play: async ({ canvas, userEvent }) => {
@@ -108,10 +110,7 @@ export const Create: Story = {
     const dialog = await screen.findByRole("dialog", { name: "Link ready for Mom & Dad" });
     await expect(within(dialog).getByRole("textbox", { name: "Passcode" })).toHaveValue("maple-river-otter-42");
     await expect(within(dialog).getByText("You’ll only see this passcode now.")).toBeVisible();
-    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s Journey" })).toHaveAttribute(
-      "href",
-      "/account/journey-preview",
-    );
+    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s Journey" })).toHaveAttribute("href", "/account/journey-preview");
   },
 };
 
@@ -180,7 +179,10 @@ export const Renew: Story = {
 /** Renewing fails: the card says why. */
 export const RenewFails: Story = {
   beforeEach: () => {
-    mocked(renewShareLinkAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. The link was not renewed. Try again." });
+    mocked(renewShareLinkAction).mockResolvedValue({
+      ok: false,
+      error: "Couldn’t reach Bigfoot’s server. The link was not renewed. Try again.",
+    });
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Renew the link for Mom & Dad" }));

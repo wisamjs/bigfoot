@@ -16,8 +16,7 @@ export function NoApplications({ className, level = 2 }: { className?: string; l
       heading="Your search starts here"
       action={<EmptyAddApplicationLink>Add your first Application</EmptyAddApplicationLink>}
     >
-      Add each role as you apply. Bigfoot keeps every Application and what’s next for it in one place, until you find
-      yours.
+      Add each role as you apply. Bigfoot keeps every Application and what’s next for it in one place, until you find yours.
     </EmptyApplications>
   );
 }
@@ -63,7 +62,7 @@ export function EmptyApplications({
 }) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <div className={`flex flex-col items-center gap-4 px-6 pb-14 pt-10 text-center ${className}`}>
+    <div className={`flex flex-col items-center gap-4 px-6 pt-10 pb-14 text-center ${className}`}>
       {bigfoot}
       <div className="flex max-w-prose flex-col gap-2">
         <Heading className="m-0 type-section text-heading">{heading}</Heading>

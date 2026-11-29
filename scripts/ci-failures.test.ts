@@ -47,7 +47,10 @@ describe("digest", () => {
       "✗ |storybook (chromium)| src/a.stories.tsx > Phone",
       "    Unable to find an element with the text: /^In \\d+ days$/. This could be because…",
       "--",
-      ...failure.slice(0, 5).filter(Boolean).map((text) => text.trimEnd()),
+      ...failure
+        .slice(0, 5)
+        .filter(Boolean)
+        .map((text) => text.trimEnd()),
       '  <div id="0">',
       '  <div id="1">',
       '  <div id="2">',

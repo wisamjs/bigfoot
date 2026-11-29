@@ -32,7 +32,11 @@ describe.each(FILES)("lint rules on for %s", (file) => {
   });
 
   it.each([
-    ["raw HTML", "@eslint-react/dom-no-dangerously-set-innerhtml", `export const A = ({ t }: { t: string }) => <div dangerouslySetInnerHTML={{ __html: t }} />;`],
+    [
+      "raw HTML",
+      "@eslint-react/dom-no-dangerously-set-innerhtml",
+      `export const A = ({ t }: { t: string }) => <div dangerouslySetInnerHTML={{ __html: t }} />;`,
+    ],
     ["a script URL", "@eslint-react/dom-no-script-url", `export const A = () => <a href="javascript:void 0">x</a>;`],
     ["eval", "no-eval", `export const f = (t: string) => eval(t);`],
     ["new Function", "no-new-func", `export const f = (t: string) => new Function(t);`],
@@ -49,8 +53,16 @@ describe.each(FILES)("lint rules on for %s", (file) => {
   });
 
   it.each([
-    ["with no reason", "@eslint-community/eslint-comments/require-description", `// eslint-disable-next-line no-eval\nexport const f = (t: string) => eval(t);`],
-    ["with no rule named", "@eslint-community/eslint-comments/no-unlimited-disable", `// eslint-disable-next-line -- because\nexport const f = (t: string) => eval(t);`],
+    [
+      "with no reason",
+      "@eslint-community/eslint-comments/require-description",
+      `// eslint-disable-next-line no-eval\nexport const f = (t: string) => eval(t);`,
+    ],
+    [
+      "with no rule named",
+      "@eslint-community/eslint-comments/no-unlimited-disable",
+      `// eslint-disable-next-line -- because\nexport const f = (t: string) => eval(t);`,
+    ],
     ["that silences nothing", null, `// eslint-disable-next-line no-eval -- because\nexport const f = 1;`],
   ])("refuse an inline disable %s (BIG-236)", async (_, rule, code) => {
     const [result] = await eslint.lintText(code, { filePath: file });

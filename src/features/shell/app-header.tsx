@@ -40,7 +40,7 @@ export function AppHeader({ user, current }: { user?: CurrentUser; current?: Cur
                 <Link
                   href={link.href}
                   aria-current={link.href === current ? "page" : undefined}
-                  className="touch-target rounded-control px-1.5 py-2.5 font-medium sm:px-3.5 text-body transition-colors hover:bg-card-strong hover:text-heading aria-[current=page]:bg-card-strong aria-[current=page]:font-semibold aria-[current=page]:text-heading"
+                  className="touch-target rounded-control px-1.5 py-2.5 font-medium text-body transition-colors hover:bg-card-strong hover:text-heading aria-[current=page]:bg-card-strong aria-[current=page]:font-semibold aria-[current=page]:text-heading sm:px-3.5"
                 >
                   {link.label}
                 </Link>

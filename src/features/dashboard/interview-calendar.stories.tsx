@@ -13,7 +13,6 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
 // week and month a date falls in never depends on the day the tests run (BIG-238: near a month's
 // end, "in 2 days" fell in the next month and left the Phone story's agenda).
 
-
 /**
  * An Interview of the sample Application `id`, its category and title, `days` from now (negative is
  * past), at 10:00 local time.
@@ -45,7 +44,15 @@ function tbd(id: string, [category, title]: [InterviewCategory, string]): DatedI
   const application = previewApplications(NOW).find((a) => a.id === id)!;
   return {
     application,
-    interview: { ...application.interviews[0], id: `${id}-${category}-tbd`, category, title, at: null, completed: false, created_at: NOW.toISOString() },
+    interview: {
+      ...application.interviews[0],
+      id: `${id}-${category}-tbd`,
+      category,
+      title,
+      at: null,
+      completed: false,
+      created_at: NOW.toISOString(),
+    },
   };
 }
 

@@ -67,5 +67,13 @@ export const Empty: Story = { args: { marks: new Map() } };
 
 /** One week on its own, the dashboard's phone row of this week. */
 export const OneWeek: Story = {
-  render: (args) => <DayGrid label="This week" weeks={[weekOf(today)]} marks={args.marks} today={args.today} picking={{ picked: "2026-11-18", onPick: fn() }} />,
+  render: (args) => (
+    <DayGrid
+      label="This week"
+      weeks={[weekOf(today)]}
+      marks={args.marks}
+      today={args.today}
+      picking={{ picked: "2026-11-18", onPick: fn() }}
+    />
+  ),
 };

@@ -4,7 +4,7 @@ import { launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPag
 describe("showsText", () => {
   // BIG-261: smoke reads the HTML and capture innerText, which applies text-transform.
   it("matches a label in an uppercase style however it was read", () => {
-    expect(showsText("<p class=\"type-eyebrow\">Coming up</p>", "Coming up")).toBe(true);
+    expect(showsText('<p class="type-eyebrow">Coming up</p>', "Coming up")).toBe(true);
     expect(showsText("COMING UP", "Coming up")).toBe(true);
   });
 
@@ -104,7 +104,11 @@ describe("stillPageExpression", () => {
     const { frameTree } = await chrome.send("Page.getFrameTree");
     await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html });
     const started = Date.now();
-    const { result } = await chrome.send("Runtime.evaluate", { expression: stillPageExpression(timeoutMs), awaitPromise: true, returnByValue: true });
+    const { result } = await chrome.send("Runtime.evaluate", {
+      expression: stillPageExpression(timeoutMs),
+      awaitPromise: true,
+      returnByValue: true,
+    });
     return { still: result.value, ms: Date.now() - started };
   }
 

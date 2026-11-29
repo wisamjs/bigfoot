@@ -159,15 +159,18 @@ const eslintConfig = defineConfig([
             { from: { element: { type: "hooks" } }, allow: { to: { element: { type: "hooks" } } } },
             // Domain and server code, used by routes and components alike; lib/dal.ts reads the
             // session from auth.ts.
-            { from: { element: { type: "lib" } }, allow: [{ to: { element: { type: "lib" } } }, { to: { file: { categories: "server" } } }] },
-            { from: { file: { categories: "server" } }, allow: [{ to: { element: { type: "lib" } } }, { to: { file: { categories: "server" } } }] },
+            {
+              from: { element: { type: "lib" } },
+              allow: [{ to: { element: { type: "lib" } } }, { to: { file: { categories: "server" } } }],
+            },
+            {
+              from: { file: { categories: "server" } },
+              allow: [{ to: { element: { type: "lib" } } }, { to: { file: { categories: "server" } } }],
+            },
             // A feature builds on the design system, the domain, and the server actions it calls.
             {
               from: { element: { type: "feature" } },
-              allow: [
-                { to: { element: { types: { anyOf: ["ui", "hooks", "lib"] } } } },
-                { to: { file: { categories: "action" } } },
-              ],
+              allow: [{ to: { element: { types: { anyOf: ["ui", "hooks", "lib"] } } } }, { to: { file: { categories: "action" } } }],
             },
             // The only links between features.
             ...Object.entries({
@@ -243,10 +246,7 @@ const eslintConfig = defineConfig([
         "error",
         {
           ...jsxA11y.flatConfigs.strict.rules["jsx-a11y/control-has-associated-label"][1],
-          ignoreElements: [
-            ...jsxA11y.flatConfigs.strict.rules["jsx-a11y/control-has-associated-label"][1].ignoreElements,
-            "td",
-          ],
+          ignoreElements: [...jsxA11y.flatConfigs.strict.rules["jsx-a11y/control-has-associated-label"][1].ignoreElements, "td"],
         },
       ],
     },

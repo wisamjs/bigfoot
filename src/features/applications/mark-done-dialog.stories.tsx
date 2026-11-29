@@ -10,7 +10,12 @@ import { MarkDoneDialog } from "./mark-done-dialog";
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
-const screenRound = interview("screen", { application_id: "lumen", category: "recruiter", title: "Recruiter Screen", at: daysFromNow(-12) });
+const screenRound = interview("screen", {
+  application_id: "lumen",
+  category: "recruiter",
+  title: "Recruiter Screen",
+  at: daysFromNow(-12),
+});
 const deepDive = interview("deep-dive", {
   application_id: "lumen",
   category: "project_deep_dive",
@@ -18,7 +23,13 @@ const deepDive = interview("deep-dive", {
   at: daysFromNow(2, 11),
   completed: false,
 });
-const leadership = interview("leadership", { application_id: "lumen", category: "people_management", title: "Leadership", at: null, completed: false });
+const leadership = interview("leadership", {
+  application_id: "lumen",
+  category: "people_management",
+  title: "Leadership",
+  at: null,
+  completed: false,
+});
 const lumen = application("lumen", {
   company: "Lumen Bio",
   applied_on: dayOf(-26),
@@ -67,7 +78,12 @@ export const KeepTheDate: Story = {
     await userEvent.click(within(open).getByRole("radio", { name: "Keep the date" }));
     await userEvent.click(within(open).getByRole("button", { name: "Mark Rejected" }));
     await expect(args.onConfirm).toHaveBeenCalledWith(
-      expect.objectContaining({ interviews: [{ id: "deep-dive", at: deepDive.at }, { id: "leadership", at: null }] }),
+      expect.objectContaining({
+        interviews: [
+          { id: "deep-dive", at: deepDive.at },
+          { id: "leadership", at: null },
+        ],
+      }),
     );
   },
 };

@@ -65,9 +65,7 @@ function utilityPatterns(css) {
   for (const { name, value } of declarations(tokenBlock(css, "theme"))) {
     const token = /^var\(--([\w-]+)\)$/.exec(value)?.[1];
     if (!token) continue;
-    const utility = name.startsWith("color-")
-      ? `(?:${COLOUR_UTILITIES})-${name.slice("color-".length)}`
-      : name; // shadow-xs, radius-… are utilities by their own name
+    const utility = name.startsWith("color-") ? `(?:${COLOUR_UTILITIES})-${name.slice("color-".length)}` : name; // shadow-xs, radius-… are utilities by their own name
     patterns.set(token, new RegExp(`(?<![\\w-])${utility}(?:/\\d+)?(?![\\w-])`));
   }
   return patterns;

@@ -46,9 +46,9 @@ describe("storyProblems", () => {
   });
 
   it("fails an entry for a component that has its own stories now", () => {
-    expect(check([ROW], ["src/features/applications/application-row.stories.tsx", LIST_STORIES], { shownIn: { [ROW]: LIST_STORIES } })).toEqual([
-      expect.stringContaining(`${ROW}: has stories now`),
-    ]);
+    expect(
+      check([ROW], ["src/features/applications/application-row.stories.tsx", LIST_STORIES], { shownIn: { [ROW]: LIST_STORIES } }),
+    ).toEqual([expect.stringContaining(`${ROW}: has stories now`)]);
   });
 
   it("passes on the current tree", () => {

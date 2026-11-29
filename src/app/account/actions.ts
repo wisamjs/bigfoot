@@ -18,10 +18,7 @@ export type CreateAccessTokenState = {
 };
 
 /** Creates an Access token for the signed-in job seeker and returns its secret, this once. */
-export async function createAccessTokenAction(
-  _: CreateAccessTokenState,
-  form: FormData,
-): Promise<CreateAccessTokenState> {
+export async function createAccessTokenAction(_: CreateAccessTokenState, form: FormData): Promise<CreateAccessTokenState> {
   const user = await findCurrentUser();
   if (!user) return { error: "Your session has ended. Sign in again.", created: null };
   // The form checks the name too, but Server Actions are plain POST endpoints.

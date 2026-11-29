@@ -100,10 +100,7 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-40 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className,
-      )}
+      className={cn("fixed inset-0 z-40 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0", className)}
       {...props}
     />
   );
@@ -124,14 +121,14 @@ function DialogContent({
         data-slot="dialog-content"
         onCloseAutoFocus={returnFocusToOpener}
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface-white p-5 text-body shadow-2xl outline-none duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface-white p-5 text-body shadow-2xl duration-200 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           className,
         )}
         {...props}
       >
         <InertOutside />
         {children}
-        {showCloseButton && <DialogCloseButton className="absolute right-4 top-4" />}
+        {showCloseButton && <DialogCloseButton className="absolute top-4 right-4" />}
       </DialogPrimitive.Content>
     </DialogPortal>
   );
@@ -156,7 +153,7 @@ function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimit
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("m-0 text-xl font-bold leading-[1.25] text-heading", className)}
+      className={cn("m-0 text-xl leading-[1.25] font-bold text-heading", className)}
       {...props}
     />
   );
@@ -164,11 +161,7 @@ function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimit
 
 function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
   return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      className={cn("m-0 text-sm leading-5 text-body", className)}
-      {...props}
-    />
+    <DialogPrimitive.Description data-slot="dialog-description" className={cn("m-0 text-sm leading-5 text-body", className)} {...props} />
   );
 }
 

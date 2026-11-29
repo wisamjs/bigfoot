@@ -6,12 +6,7 @@ import { useId, useRef, useState, type RefObject } from "react";
 import { deleteInterviewAndLeaveAction, updateInterviewAction } from "@/app/applications/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DateTimePicker, splitDateTime, type DateAndTime } from "@/components/ui/date-time-picker";
 import { Field, RequiredMark } from "@/components/ui/field";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
@@ -37,7 +32,26 @@ import {
 } from "@/features/applications/participants-field";
 import { ABANDONED_PILL, OUTCOME_TONE, UNSCHEDULED_PILL } from "@/features/applications/status-tone";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
-import { applicationParticipants, categoryLabel, DIDNT_HAPPEN, INTERVIEW_CATEGORIES, INTERVIEW_TITLE_MAX_LENGTH, isAbandoned, isDone, OUTCOME_OPTIONS, roundNumber, STATUS_OPTIONS, type Application, type Interview, titleForCategory, withParticipants, type InterviewCategory, type InterviewFields, type Participant, type ParticipantInput } from "@/lib/applications";
+import {
+  applicationParticipants,
+  categoryLabel,
+  DIDNT_HAPPEN,
+  INTERVIEW_CATEGORIES,
+  INTERVIEW_TITLE_MAX_LENGTH,
+  isAbandoned,
+  isDone,
+  OUTCOME_OPTIONS,
+  roundNumber,
+  STATUS_OPTIONS,
+  type Application,
+  type Interview,
+  titleForCategory,
+  withParticipants,
+  type InterviewCategory,
+  type InterviewFields,
+  type Participant,
+  type ParticipantInput,
+} from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, type FieldErrors } from "@/lib/validation";
 
@@ -120,15 +134,7 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
  * its field and sends nothing. Escape and Cancel put back what was saved. Leaving the page with a
  * change not yet saved asks first (UnsavedChanges).
  */
-export function InterviewHeading({
-  app,
-  interview,
-  editOnOpen = false,
-}: {
-  app: Application;
-  interview: Interview;
-  editOnOpen?: boolean;
-}) {
+export function InterviewHeading({ app, interview, editOnOpen = false }: { app: Application; interview: Interview; editOnOpen?: boolean }) {
   const id = useId();
   const saved: Saved = {
     category: interview.category,
@@ -247,7 +253,7 @@ export function InterviewHeading({
     // (BIG-238), while staying last in tab order.
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
       <div className="col-start-1 min-w-0">
-        <p className="m-0 break-words type-body text-body">
+        <p className="m-0 type-body break-words text-body">
           {/* Brand pink, so a link (hierarchy.md, Signifiers 1). */}
           <Link
             href={applicationHref(app.id)}
@@ -261,7 +267,7 @@ export function InterviewHeading({
           <span className="type-section text-heading">Round {round}</span>
           <CategoryBadge category={shown.category} />
         </p>
-        <h1 className="m-0 mt-1 break-words type-page-title text-heading">
+        <h1 className="m-0 mt-1 type-page-title break-words text-heading">
           {/* The Round line above is in the heading's name too, as screen readers announce only the h1. */}
           <span className="sr-only">{`Round ${round} · `}</span>
           {title}
@@ -437,7 +443,10 @@ function DateField({
             aria-describedby={`${id}-error`}
           />
         </div>
-        <label htmlFor={`${id}-no-date`} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading">
+        <label
+          htmlFor={`${id}-no-date`}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
+        >
           <Switch
             id={`${id}-no-date`}
             checked={values.noDate}
@@ -456,7 +465,7 @@ function DateField({
 /** "With Dana Lee (Recruiter), Sam (EM)", or, when nobody is recorded yet, "Add who you’re meeting". */
 function Participants({ participants, onAdd }: { participants: Participant[]; onAdd: () => void }) {
   const line = withParticipants(participants);
-  if (line) return <p className="m-0 mt-2 break-words type-lead text-body">{line}</p>;
+  if (line) return <p className="m-0 mt-2 type-lead break-words text-body">{line}</p>;
   return (
     <Button variant="tertiary" size="sm" className="mt-2" onClick={onAdd}>
       <UserPlus className="size-4" aria-hidden />

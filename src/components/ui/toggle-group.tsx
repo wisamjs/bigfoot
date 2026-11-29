@@ -26,7 +26,7 @@ function ToggleGroupItem({ className, ...props }: ComponentProps<typeof ToggleGr
       className={cn(
         "relative -ml-px min-h-11 min-w-11 cursor-pointer border border-line-medium bg-surface-white px-3 py-2 text-sm font-medium text-heading transition-colors first:ml-0 first:rounded-s-control last:rounded-e-control",
         "hover:z-10 hover:border-line-brand-subtle hover:bg-brand-softer",
-        "focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none",
         "data-[state=on]:z-10 data-[state=on]:border-line-brand data-[state=on]:bg-brand-soft data-[state=on]:text-fg-brand-strong",
         "disabled:cursor-not-allowed disabled:opacity-60",
         "group-aria-invalid/toggle-group:border-line-danger",

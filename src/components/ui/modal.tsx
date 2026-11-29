@@ -7,17 +7,7 @@ import { Dialog, DialogCloseButton, DialogContent, DialogTitle } from "@/compone
  * modals.md: a centred dialog, for short confirmations. Escape, the Close button and a click on
  * the backdrop all ask to close.
  */
-export function Modal({
-  open,
-  onClose,
-  title,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}) {
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       {/* No description: the title names the dialog and its content explains itself. */}

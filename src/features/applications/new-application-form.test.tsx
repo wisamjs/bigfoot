@@ -70,9 +70,7 @@ describe("Add Application", () => {
     await user.click(within(form).getByRole("radio", { name: "4 days a week" }));
     await user.click(within(form).getByRole("button", { name: "Add Application" }));
 
-    expect(actions.createApplicationAction).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "hybrid", office_days: 4 }),
-    );
+    expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ location: "hybrid", office_days: 4 }));
   });
 
   it("creates the Application from the details, trimmed, and opens its page", async () => {

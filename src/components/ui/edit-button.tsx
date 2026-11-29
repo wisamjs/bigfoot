@@ -27,12 +27,7 @@ function EditMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn(
-        buttonVariants({ variant: "tertiary" }),
-        EDIT_CLASSES,
-        "group-hover:bg-card group-hover:text-heading",
-        className,
-      )}
+      className={cn(buttonVariants({ variant: "tertiary" }), EDIT_CLASSES, "group-hover:bg-card group-hover:text-heading", className)}
     >
       <Pencil className="size-4" />
     </span>

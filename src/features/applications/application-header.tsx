@@ -63,10 +63,8 @@ export function ApplicationHeader({ app }: { app: Application }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="m-0 break-words type-page-title text-heading">
-          {app.company}
-        </h1>
-        <p className="m-0 mt-2 break-words type-lead text-body">
+        <h1 className="m-0 type-page-title break-words text-heading">{app.company}</h1>
+        <p className="m-0 mt-2 type-lead break-words text-body">
           {app.title}
           {location && ` · ${location}`}
         </p>
@@ -150,15 +148,7 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
 }
 
 /** ⋯: Delete application, and on a phone the Change Status choices above it. */
-function MoreMenu({
-  app,
-  onPick,
-  onDelete,
-}: {
-  app: Application;
-  onPick: (change: StatusChange) => void;
-  onDelete: () => void;
-}) {
+function MoreMenu({ app, onPick, onDelete }: { app: Application; onPick: (change: StatusChange) => void; onDelete: () => void }) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Only read while the menu is open, so the server's guess never shows.

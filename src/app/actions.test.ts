@@ -24,13 +24,14 @@ describe("signInWithGoogle", () => {
     expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/applications/a1/interviews/i1" });
   });
 
-  it.each([["no next", undefined], ["another site", "https://evil.example"], ["a protocol-relative URL", "//evil.example"]])(
-    "goes to the dashboard for %s",
-    async (_, next) => {
-      await signInWithGoogle(form(next));
-      expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/dashboard" });
-    },
-  );
+  it.each([
+    ["no next", undefined],
+    ["another site", "https://evil.example"],
+    ["a protocol-relative URL", "//evil.example"],
+  ])("goes to the dashboard for %s", async (_, next) => {
+    await signInWithGoogle(form(next));
+    expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/dashboard" });
+  });
 });
 
 describe("signOutAction", () => {

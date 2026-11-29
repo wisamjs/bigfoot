@@ -46,10 +46,10 @@ export function NextInterviewCard({
           <p className="m-0 type-eyebrow text-fg-brand">
             Next up · <WhenOff at={interview.at} />
           </p>
-          <h2 id="next-up-title" className="m-0 mt-1 break-words type-section text-heading">
+          <h2 id="next-up-title" className="m-0 mt-1 type-section break-words text-heading">
             {roundTitle(roundNumber(app, interview), interview.title)}
           </h2>
-          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 break-words text-base text-body">
+          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base break-words text-body">
             <CategoryBadge category={interview.category} />
             <Where app={app} at={interview.at} dashboard={dashboard} />
           </p>
@@ -66,7 +66,12 @@ export function NextInterviewCard({
         </div>
       )}
 
-      <Actions href={href} addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null} prepNotes={Boolean(prepNotes)} dashboard={dashboard} />
+      <Actions
+        href={href}
+        addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null}
+        prepNotes={Boolean(prepNotes)}
+        dashboard={dashboard}
+      />
     </section>
   );
 }
@@ -131,9 +136,18 @@ function Actions({
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {(addDateHref !== null || !prepNotes) && (
-        <div className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:@container" : ""}`}>
+        <div
+          className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:@container max-sm:grid max-sm:w-full max-sm:grid-cols-2" : ""}`}
+        >
           {addDateHref && (
-            <ActionButton href={addDateHref} variant={dashboard ? "secondary" : "brand"} icon={CalendarPlus} full="Add the date" short="Date" pair={pair} />
+            <ActionButton
+              href={addDateHref}
+              variant={dashboard ? "secondary" : "brand"}
+              icon={CalendarPlus}
+              full="Add the date"
+              short="Date"
+              pair={pair}
+            />
           )}
           {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add Prep notes" short="Prep notes" pair={pair} />}
         </div>

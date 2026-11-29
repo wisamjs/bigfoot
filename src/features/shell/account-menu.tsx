@@ -39,17 +39,15 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
     <div ref={setContainer} className="relative shrink-0">
       <PrefetchRoutes hrefs={ACCOUNT_HREFS} />
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger
-          className="grid size-11 cursor-pointer place-items-center rounded-full transition-shadow hover:ring-2 hover:ring-line-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand data-[state=open]:ring-2 data-[state=open]:ring-line-brand"
-        >
+        <DropdownMenuTrigger className="grid size-11 cursor-pointer place-items-center rounded-full transition-shadow hover:ring-2 hover:ring-line-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand data-[state=open]:ring-2 data-[state=open]:ring-line-brand">
           {/* The name comes from this text alone: the initials are hidden, so they don't read as "A M". */}
           <span className="sr-only">Account menu, {user.name}</span>
           <Avatar user={user} size="md" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" container={container} className="w-64 max-w-[calc(100vw-2rem)]">
           <DropdownMenuLabel className="px-2 py-2">
-            <span className="block break-words text-sm font-semibold text-heading">{user.name}</span>
-            <span className="block break-words text-sm font-normal text-body">{user.email}</span>
+            <span className="block text-sm font-semibold break-words text-heading">{user.name}</span>
+            <span className="block text-sm font-normal break-words text-body">{user.email}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>

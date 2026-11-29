@@ -10,7 +10,16 @@ import type { SaveResult } from "@/hooks/use-save-status";
 import { InterviewDayTime } from "@/features/applications/application-when";
 import { fromLocalInput } from "@/features/applications/local-datetime";
 import type { StatusChange } from "@/features/applications/status-choices";
-import { DIDNT_HAPPEN, OUTCOME_OPTIONS, roundTitle, roundNumber, type Application, type ApplicationChanges, type Interview, type InterviewAnswer } from "@/lib/applications";
+import {
+  DIDNT_HAPPEN,
+  OUTCOME_OPTIONS,
+  roundTitle,
+  roundNumber,
+  type Application,
+  type ApplicationChanges,
+  type Interview,
+  type InterviewAnswer,
+} from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 import { happenedError } from "@/lib/validation";
 
@@ -48,7 +57,9 @@ export function MarkDoneDialog({
   return (
     <Modal open={asking !== null} onClose={onClose} title="Did these Interviews happen?">
       {/* Keyed, so each time it opens every row starts on No / Didn't happen again. */}
-      {asking && <Questions key={asking.interviews.map((i) => i.id).join()} app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />}
+      {asking && (
+        <Questions key={asking.interviews.map((i) => i.id).join()} app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />
+      )}
     </Modal>
   );
 }
@@ -97,9 +108,7 @@ function Questions({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">
-        An Interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.
-      </p>
+      <p className="m-0 type-body text-body">An Interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.</p>
       <ul className="m-0 flex max-h-[55vh] list-none flex-col gap-5 overflow-y-auto p-0">
         {interviews.map((interview) => (
           <Question
@@ -136,7 +145,12 @@ function Questions({
  * it has, or didn't happen (null). An Unscheduled one that happened needs when, in the past and not
  * before the applied date; one that didn't stays undated.
  */
-function answerToSend(interview: Interview, { happened, when }: Answer, appliedOn: string, now: Date): { at: string | null; problem: string | null } {
+function answerToSend(
+  interview: Interview,
+  { happened, when }: Answer,
+  appliedOn: string,
+  now: Date,
+): { at: string | null; problem: string | null } {
   if (interview.at !== null) return { at: happened ? interview.at : null, problem: null };
   if (!happened) return { at: null, problem: null };
   const at = when.date && when.time ? fromLocalInput(`${when.date}T${when.time}`) : null;
@@ -169,7 +183,7 @@ function Question({
   return (
     <li aria-labelledby={`${id}-title`} className="flex flex-col gap-3 border-t border-line pt-5 first:border-t-0 first:pt-0">
       <div className="min-w-0">
-        <p id={`${id}-title`} className="m-0 break-words text-base font-bold text-heading">
+        <p id={`${id}-title`} className="m-0 text-base font-bold break-words text-heading">
           {roundTitle(round, interview.title)}
         </p>
         <p className="m-0 mt-0.5 text-sm text-body">{interview.at === null ? DATE_TBD : <InterviewDayTime at={interview.at} />}</p>

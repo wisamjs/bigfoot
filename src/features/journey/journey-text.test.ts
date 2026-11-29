@@ -11,7 +11,16 @@ function interview(at: string, title = "Technical"): ScheduledJourneyInterview {
 }
 
 function app(fields: Partial<JourneyApplication> = {}): JourneyApplication {
-  return { company: "Acme", title: "Engineer", applied_on: "2026-11-02", offer: false, is_waiting: false, waiting_since: null, interviews: [], ...fields };
+  return {
+    company: "Acme",
+    title: "Engineer",
+    applied_on: "2026-11-02",
+    offer: false,
+    is_waiting: false,
+    waiting_since: null,
+    interviews: [],
+    ...fields,
+  };
 }
 
 describe("progressLabel", () => {

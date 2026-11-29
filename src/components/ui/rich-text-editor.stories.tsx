@@ -47,9 +47,11 @@ export const Empty: Story = {
   play: async ({ canvas }) => {
     const toolbar = canvas.getByRole("toolbar", { name: "Formatting" });
     await waitFor(() => expect(within(toolbar).getByRole("button", { name: "Bold" })).toBeEnabled());
-    await expect(within(toolbar).getAllByRole("button").map((button) => button.getAttribute("aria-pressed"))).toEqual(
-      Array(8).fill("false"),
-    );
+    await expect(
+      within(toolbar)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-pressed")),
+    ).toEqual(Array(8).fill("false"));
   },
 };
 
@@ -98,9 +100,11 @@ export const Shortcuts: Story = {
     await userEvent.keyboard(`{${mod}>}i{/${mod}}`);
     await userEvent.keyboard(`{${mod}>}u{/${mod}}`);
     await expect(args.onChange).toHaveBeenLastCalledWith("***<u>Notes</u>***");
-    await expect(
-      ["Bold", "Italic", "Underline"].map((name) => canvas.getByRole("button", { name }).getAttribute("aria-pressed")),
-    ).toEqual(["true", "true", "true"]);
+    await expect(["Bold", "Italic", "Underline"].map((name) => canvas.getByRole("button", { name }).getAttribute("aria-pressed"))).toEqual([
+      "true",
+      "true",
+      "true",
+    ]);
   },
 };
 

@@ -7,6 +7,4 @@ export const CONFORMANCE_TARGET = "WCAG 2.2 Level AA";
 export const ACCESSIBILITY_EFFECTIVE_DATE = "2026-11-20";
 
 /** Newest first. The first entry's date must equal ACCESSIBILITY_EFFECTIVE_DATE. */
-export const ACCESSIBILITY_CHANGES: readonly { date: string; summary: string }[] = [
-  { date: "2026-11-20", summary: "First version." },
-];
+export const ACCESSIBILITY_CHANGES: readonly { date: string; summary: string }[] = [{ date: "2026-11-20", summary: "First version." }];

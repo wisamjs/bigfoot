@@ -127,9 +127,10 @@ export function InterviewNotesForm({
     setEditing(false);
   }
 
-  const shown = Object.fromEntries(
-    INTERVIEW_NOTES_FIELDS.map((field) => [field, drafts[field].draft.trim() || null]),
-  ) as Record<InterviewNotesField, string | null>;
+  const shown = Object.fromEntries(INTERVIEW_NOTES_FIELDS.map((field) => [field, drafts[field].draft.trim() || null])) as Record<
+    InterviewNotesField,
+    string | null
+  >;
   const any = hasInterviewNotes(shown);
   // An upcoming Interview with nothing written yet waits for afterwards.
   const empty = !any && !editing;
@@ -192,7 +193,7 @@ function NotesCard({
     <section aria-labelledby={labelledBy} className={cardClasses(editing, waiting, empty)}>
       {children}
       {empty && (
-        <Art className="pointer-events-none absolute bottom-2.5 right-3 h-[68px] w-auto sm:right-8 sm:h-[min(150px,calc(100%-1.25rem))]" />
+        <Art className="pointer-events-none absolute right-3 bottom-2.5 h-[68px] w-auto sm:right-8 sm:h-[min(150px,calc(100%-1.25rem))]" />
       )}
     </section>
   );
@@ -225,12 +226,7 @@ function NotesStatuses({
   return (
     <span className="inline-flex flex-wrap items-center gap-3">
       {INTERVIEW_NOTES_FIELDS.map((field) => (
-        <SaveStatus
-          key={field}
-          status={trackers[field].status}
-          label={INTERVIEW_NOTES_LABELS[field]}
-          onRetry={trackers[field].retry}
-        />
+        <SaveStatus key={field} status={trackers[field].status} label={INTERVIEW_NOTES_LABELS[field]} onRetry={trackers[field].retry} />
       ))}
       {canEdit && <EditButton ref={editRef} label="Edit Interview notes" onClick={onEdit} />}
     </span>
@@ -285,9 +281,7 @@ function NotesHeading({ id, justFinished, after }: { id: string; justFinished: b
   }
   return (
     <div className="flex flex-col gap-1">
-      <p className="m-0 type-eyebrow text-fg-brand">
-        Just finished · write it down while it’s fresh
-      </p>
+      <p className="m-0 type-eyebrow text-fg-brand">Just finished · write it down while it’s fresh</p>
       <h2 id={id} className="m-0 type-section text-heading">
         How did it go?
       </h2>
@@ -449,13 +443,7 @@ function NotesField({
           focusOnOpen={focusFirst}
         />
       ) : field === "takeaway" ? (
-        <input
-          ref={focusRef}
-          {...shared}
-          type="text"
-          onChange={(e) => draft.change(e.target.value)}
-          className={inputClasses}
-        />
+        <input ref={focusRef} {...shared} type="text" onChange={(e) => draft.change(e.target.value)} className={inputClasses} />
       ) : (
         <textarea
           ref={focusRef}
@@ -480,16 +468,13 @@ function NotesField({
 function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTakeaway[] }) {
   const headingId = useId();
   return (
-    <section
-      aria-labelledby={headingId}
-      className="card flex min-w-0 gap-3 border-brand p-5 sm:p-6"
-    >
+    <section aria-labelledby={headingId} className="card flex min-w-0 gap-3 border-brand p-5 sm:p-6">
       <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
       <div className="min-w-0">
         <h2 id={headingId} className="m-0 type-eyebrow text-fg-brand">
           {INTERVIEW_NOTES_LABELS.takeaway}
         </h2>
-        <p className="m-0 mt-1 break-words type-card-title text-heading">{takeaway}</p>
+        <p className="m-0 mt-1 type-card-title break-words text-heading">{takeaway}</p>
         <TakeawayShowsOn showsOn={showsOn} />
       </div>
     </section>
@@ -500,7 +485,7 @@ function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTa
 function NotesText({ howItWent, whatTheyAsked }: { howItWent: string | null; whatTheyAsked: string | null }) {
   const asked = questions(whatTheyAsked);
   return (
-    <div className="flex min-w-0 flex-col gap-4 break-words type-lead text-heading">
+    <div className="flex min-w-0 flex-col gap-4 type-lead break-words text-heading">
       {howItWent && <MarkdownView markdown={howItWent} />}
       {asked.length > 0 && <TheyAsked questions={asked} />}
     </div>
@@ -626,17 +611,7 @@ export function PrepNotesForm({
 const PREP_NOTES_TITLE = "Prep notes";
 
 /** Edit shows once there are notes to edit in full: not while editing, nor while they are still folded. */
-function prepCanEdit({
-  editing,
-  notes,
-  folded,
-  open,
-}: {
-  editing: boolean;
-  notes: string | null;
-  folded: boolean;
-  open: boolean;
-}) {
+function prepCanEdit({ editing, notes, folded, open }: { editing: boolean; notes: string | null; folded: boolean; open: boolean }) {
   return !editing && Boolean(notes) && (!folded || open);
 }
 
@@ -656,17 +631,7 @@ function GetReadyLine({ at }: { at: string | null }) {
 }
 
 /** The Prep notes heading, with its "Before" label while the Interview is ahead, the save status and Edit. */
-function PrepHeading({
-  id,
-  folded,
-  status,
-  edit,
-}: {
-  id: string;
-  folded: boolean;
-  status: ReactNode;
-  edit: ReactNode;
-}) {
+function PrepHeading({ id, folded, status, edit }: { id: string; folded: boolean; status: ReactNode; edit: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-col gap-1">
@@ -709,20 +674,10 @@ function PrepBody({
 }
 
 /** Prep notes as text: whole, or while folded their first lines with Show or Hide Prep notes. */
-function PrepRead({
-  notes,
-  folded,
-  open,
-  onToggle,
-}: {
-  notes: string;
-  folded: boolean;
-  open: boolean;
-  onToggle: () => void;
-}) {
+function PrepRead({ notes, folded, open, onToggle }: { notes: string; folded: boolean; open: boolean; onToggle: () => void }) {
   return (
     <>
-      <div className="flex min-w-0 flex-col gap-4 break-words type-lead text-heading">
+      <div className="flex min-w-0 flex-col gap-4 type-lead break-words text-heading">
         <MarkdownView markdown={folded && !open ? firstLines(notes) : notes} />
       </div>
       {folded && (
@@ -735,17 +690,7 @@ function PrepRead({
 }
 
 /** The Prep notes field that formats as it's written and saves by itself, its character count near the limit, its error and Done. */
-function PrepField({
-  id,
-  headingId,
-  draft,
-  onDone,
-}: {
-  id: string;
-  headingId: string;
-  draft: NotesDraft;
-  onDone: () => void;
-}) {
+function PrepField({ id, headingId, draft, onDone }: { id: string; headingId: string; draft: NotesDraft; onDone: () => void }) {
   const errorId = `${id}-error`;
   const max = INTERVIEW_PREP_NOTES_MAX_LENGTH;
   return (

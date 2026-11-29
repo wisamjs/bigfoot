@@ -56,7 +56,21 @@ import {
 } from "./applications";
 
 function interview(id: string, at: string, completed: boolean): Interview {
-  return { id, application_id: "a", category: "technical", title: "Technical", at, what_they_asked: null, how_it_went: null, takeaway: null, prep_notes: null, participants: [], completed, created_at: "", updated_at: "" };
+  return {
+    id,
+    application_id: "a",
+    category: "technical",
+    title: "Technical",
+    at,
+    what_they_asked: null,
+    how_it_went: null,
+    takeaway: null,
+    prep_notes: null,
+    participants: [],
+    completed,
+    created_at: "",
+    updated_at: "",
+  };
 }
 
 function application(id: string, overrides: Partial<Application>): Application {
@@ -277,8 +291,7 @@ describe("getStats", () => {
 
 describe("dashboardSummary", () => {
   const now = new Date("2026-11-20T12:00:00Z");
-  const soon = (id: string, at: string) =>
-    application(id, { is_waiting: false, interviews: [interview(`${id}-i`, at, false)] });
+  const soon = (id: string, at: string) => application(id, { is_waiting: false, interviews: [interview(`${id}-i`, at, false)] });
 
   it("counts Offers, Interviews in the next 2 weeks and Applications waiting to hear back", () => {
     const apps = [
@@ -298,7 +311,12 @@ describe("dashboardSummary", () => {
   });
 
   it("leaves out Interviews of Done Applications", () => {
-    const done = application("done", { status: "done", outcome: "withdrawn", is_waiting: false, interviews: [interview("d", "2026-11-21T15:00:00Z", false)] });
+    const done = application("done", {
+      status: "done",
+      outcome: "withdrawn",
+      is_waiting: false,
+      interviews: [interview("d", "2026-11-21T15:00:00Z", false)],
+    });
     expect(dashboardSummary([done], now)).toEqual([]);
   });
 
@@ -472,10 +490,12 @@ describe("prepTakeaways", () => {
   });
   const fernway = application("fernway", {
     company: "Fernway Health",
-    interviews: [done("old-dive", 3, "project_deep_dive", "Draw the diagram first."), done("new-dive", 10, "project_deep_dive", "Name the trade-off.")],
+    interviews: [
+      done("old-dive", 3, "project_deep_dive", "Draw the diagram first."),
+      done("new-dive", 10, "project_deep_dive", "Name the trade-off."),
+    ],
   });
-  const summary = (takeaways: ReturnType<typeof prepTakeaways>) =>
-    takeaways.map((t) => [t.rule, t.application.company, t.interview.id]);
+  const summary = (takeaways: ReturnType<typeof prepTakeaways>) => takeaways.map((t) => [t.rule, t.application.company, t.interview.id]);
 
   it("is nothing when no completed Interview has a takeaway", () => {
     const quiet = application("quiet", { interviews: [done("screen", 6, "recruiter"), deepDive] });
@@ -571,8 +591,7 @@ describe("takeawayShowsOn", () => {
     interviews: [manager, make("deep-dive", 32, "project_deep_dive", false), make("people_management", 39, "people_management", false)],
   });
   const tilth = application("tilth", { company: "Tilth Agritech", interviews: [make("tilth-manager", 31, "hiring_manager", false)] });
-  const targets = (showsOn: ReturnType<typeof takeawayShowsOn>) =>
-    showsOn.map((t) => [t.rule, t.application.company, t.interview.id]);
+  const targets = (showsOn: ReturnType<typeof takeawayShowsOn>) => showsOn.map((t) => [t.rule, t.application.company, t.interview.id]);
 
   it("is the next Interview of its Application and the next of its category elsewhere, as if it had a takeaway", () => {
     expect(targets(takeawayShowsOn([lumen, tilth], lumen, manager))).toEqual([
@@ -621,7 +640,9 @@ describe("calendar days", () => {
 describe("applicationProgress", () => {
   it("is Waiting, Interview scheduled, Offer, or Done with its Outcome", () => {
     expect(applicationProgress(application("a", {})).label).toBe("Waiting");
-    expect(applicationProgress(application("a", { interviews: [interview("n", "2099-01-01T00:00:00Z", false)] })).label).toBe("Interview scheduled");
+    expect(applicationProgress(application("a", { interviews: [interview("n", "2099-01-01T00:00:00Z", false)] })).label).toBe(
+      "Interview scheduled",
+    );
     expect(applicationProgress(application("a", { status: "done", outcome: "offer" })).label).toBe("Offer");
     expect(applicationProgress(application("a", { status: "done", outcome: "withdrawn" })).label).toBe("Done · Withdrawn");
     expect(applicationProgress(application("a", { status: "done", outcome: null })).label).toBe("Done");
@@ -632,7 +653,13 @@ describe("Outcome card (BIG-182)", () => {
   const screen = { ...interview("screen", "2026-11-03T15:00:00Z", true), takeaway: "Ask about internal candidates." };
   const manager = { ...interview("manager", "2026-11-12T15:00:00Z", true), takeaway: " Lead with the decision. " };
   const blank = { ...interview("blank", "2026-11-14T15:00:00Z", true), takeaway: "   " };
-  const ended = application("ended", { status: "done", outcome: "rejected", applied_on: "2026-10-20", done_on: "2026-11-16", interviews: [screen, manager, blank] });
+  const ended = application("ended", {
+    status: "done",
+    outcome: "rejected",
+    applied_on: "2026-10-20",
+    done_on: "2026-11-16",
+    interviews: [screen, manager, blank],
+  });
 
   it("lists the takeaways, trimmed, newest Interview first, leaving out blank ones", () => {
     expect(takeaways(ended).map(({ from, text }) => [from.id, text])).toEqual([
@@ -667,7 +694,7 @@ describe("Participants", () => {
     expect(participantOption(em)).toBe("EM");
   });
 
-  it("heads an Interview as \"With …\", and says nothing for one with nobody", () => {
+  it('heads an Interview as "With …", and says nothing for one with nobody', () => {
     expect(withParticipants([dana, { ...em, name: "Sam" }])).toBe("With Dana Lee (Recruiter), Sam (EM)");
     expect(withParticipants([])).toBeNull();
   });
@@ -726,11 +753,9 @@ describe("Unscheduled Interviews (BIG-221)", () => {
     expect(getCalendarInterviews([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["past", "past", "ahead"]);
     expect(getUpcoming([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["ahead"]);
     expect(nextUp([onlyTbd])).toBeNull();
-    expect(getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "done", status: "done", outcome: "rejected" }]).map((d) => d.interview.id)).toEqual([
-      "first",
-      "first",
-      "second",
-    ]);
+    expect(
+      getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "done", status: "done", outcome: "rejected" }]).map((d) => d.interview.id),
+    ).toEqual(["first", "first", "second"]);
     expect(dashboardSummary([onlyTbd, both], now)).toEqual([
       { id: "interviews", text: "1 Interview in the next 2 weeks" },
       { id: "awaiting", text: "3 awaiting a date" },
@@ -748,9 +773,9 @@ describe("Unscheduled Interviews (BIG-221)", () => {
     expect(prepTakeaways([lumen], lumen, first).map((t) => t.interview.id)).toEqual(["past"]);
     expect(takeawayShowsOn([lumen], lumen, lesson).map((t) => [t.rule, t.interview.id])).toEqual([["same_application", "first"]]);
     const other = application("other", { interviews: [{ ...tbd("elsewhere", "2026-11-04T10:00:00Z"), category: "technical" }] });
-    expect(takeawayShowsOn([application("solo", { interviews: [lesson] }), other], application("solo", { interviews: [lesson] }), lesson)).toEqual([
-      expect.objectContaining({ rule: "same_category", interview: expect.objectContaining({ id: "elsewhere" }) }),
-    ]);
+    expect(
+      takeawayShowsOn([application("solo", { interviews: [lesson] }), other], application("solo", { interviews: [lesson] }), lesson),
+    ).toEqual([expect.objectContaining({ rule: "same_category", interview: expect.objectContaining({ id: "elsewhere" }) })]);
   });
 });
 

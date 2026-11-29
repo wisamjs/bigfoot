@@ -6,14 +6,7 @@ export const STATUSES = ["in_progress", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 
 /** Required when an Application is Done, and only then. */
-export const OUTCOMES = [
-  "offer",
-  "rejected",
-  "position_filled",
-  "withdrawn",
-  "no_open_position",
-  "not_the_right_fit",
-] as const;
+export const OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 /** Location: how often the role is in the office (GLOSSARY.md). */
@@ -523,7 +516,13 @@ export function applicationsCardGroups(apps: Application[]): ApplicationGroup[] 
 export type ProgressFilter = "all" | ApplicationGroup["id"];
 
 /** The Progress values, in Progress order: the filter's choices after All. */
-export const PROGRESS_VALUES = ["scheduled", "unscheduled", "waiting", "offer", "done"] as const satisfies readonly ApplicationGroup["id"][];
+export const PROGRESS_VALUES = [
+  "scheduled",
+  "unscheduled",
+  "waiting",
+  "offer",
+  "done",
+] as const satisfies readonly ApplicationGroup["id"][];
 
 /** A Progress value named in the URL, or All for anything else. */
 export function parseProgressFilter(value: string | null | undefined): ProgressFilter {
@@ -773,8 +772,7 @@ function isOver(app: Application, interview: Interview): boolean {
 /** What counts as having a takeaway to show: one over (isOver) with a Takeaway for next time. */
 type Counts = (candidate: DatedInterview<Interview>) => boolean;
 
-const hasTakeaway: Counts = ({ application, interview }) =>
-  isOver(application, interview) && Boolean(interview.takeaway?.trim());
+const hasTakeaway: Counts = ({ application, interview }) => isOver(application, interview) && Boolean(interview.takeaway?.trim());
 
 const DAY_MS = 86_400_000;
 
@@ -793,10 +791,12 @@ function overAt({ application, interview }: DatedInterview<Interview>): number {
 
 /** The latest of some Interviews that pass `counts`, if any; on a tie, the one with the later Round. */
 function latest(candidates: DatedInterview<Interview>[], counts: Counts): DatedInterview<Interview> | null {
-  return candidates.filter(counts).reduce<DatedInterview<Interview> | null>(
-    (found, candidate) => (found === null || overAt(candidate) >= overAt(found) ? candidate : found),
-    null,
-  );
+  return candidates
+    .filter(counts)
+    .reduce<DatedInterview<Interview> | null>(
+      (found, candidate) => (found === null || overAt(candidate) >= overAt(found) ? candidate : found),
+      null,
+    );
 }
 
 /** What each rule found, in order, as PrepTakeaways carrying only the Application's id and company. */
@@ -826,7 +826,14 @@ function linked(
 function findTakeaways(apps: Application[], app: Application, interview: Interview, counts: Counts): PrepTakeaway[] {
   const own = latest(dated(app, app.interviews.toSorted(byInterviewOrder)), counts);
   const elsewhere = latest(
-    apps.filter((a) => a.id !== app.id).flatMap((a) => dated(a, a.interviews.filter((i) => i.category === interview.category))),
+    apps
+      .filter((a) => a.id !== app.id)
+      .flatMap((a) =>
+        dated(
+          a,
+          a.interviews.filter((i) => i.category === interview.category),
+        ),
+      ),
     counts,
   );
   return linked(own, elsewhere);
@@ -865,13 +872,10 @@ export function takeawayShowsOn(apps: Application[], app: Application, interview
   if (!isOver(app, interview)) return [];
   const counts: Counts = (candidate) => candidate.interview.id === interview.id || hasTakeaway(candidate);
   const showsOn = (target: DatedInterview<Interview>, rule: PrepTakeaway["rule"]) =>
-    findTakeaways(apps, target.application, target.interview, counts).some(
-      (t) => t.rule === rule && t.interview.id === interview.id,
-    );
+    findTakeaways(apps, target.application, target.interview, counts).some((t) => t.rule === rule && t.interview.id === interview.id);
   const own = dated(app, upcomingInterviews(app)).find((target) => showsOn(target, "same_application"));
   const elsewhere = [...getUpcoming(apps), ...getUnscheduled(apps)].find(
-    (target) =>
-      target.application.id !== app.id && target.interview.category === interview.category && showsOn(target, "same_category"),
+    (target) => target.application.id !== app.id && target.interview.category === interview.category && showsOn(target, "same_category"),
   );
   return linked(own, elsewhere);
 }

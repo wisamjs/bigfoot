@@ -27,7 +27,9 @@ export function CalendarBigfoot({ className }: Props) {
 
 /** Bigfoot pondering a blank desk calendar: an Application with no Interviews yet (Application page). */
 export function PonderingCalendarBigfoot({ className }: Props) {
-  return <Image src="/illustrations/bigfoot-pondering-calendar.webp" alt="" loading="eager" width={316} height={347} className={className} />;
+  return (
+    <Image src="/illustrations/bigfoot-pondering-calendar.webp" alt="" loading="eager" width={316} height={347} className={className} />
+  );
 }
 
 /** Bigfoot searching a folder with a magnifying glass: an Application that isn't there (Application not found). */
@@ -87,12 +89,16 @@ export function FolderHugBigfoot({ className }: Props) {
 
 /** Bigfoot writing on a clipboard: the home page's Interviews feature (BIG-231). */
 export function ClipboardWritingBigfoot({ className }: Props) {
-  return <Image src="/illustrations/bigfoot-clipboard-writing.webp" alt="" loading="eager" width={290} height={346} className={className} />;
+  return (
+    <Image src="/illustrations/bigfoot-clipboard-writing.webp" alt="" loading="eager" width={290} height={346} className={className} />
+  );
 }
 
 /** Bigfoot surprised by a desk calendar: the home page's Interview calendar feature (BIG-231). */
 export function CalendarSurprisedBigfoot({ className }: Props) {
-  return <Image src="/illustrations/bigfoot-calendar-surprised.webp" alt="" loading="eager" width={356} height={333} className={className} />;
+  return (
+    <Image src="/illustrations/bigfoot-calendar-surprised.webp" alt="" loading="eager" width={356} height={333} className={className} />
+  );
 }
 
 /** Bigfoot with two thumbs up: the home page's closing call to sign up (BIG-231). */

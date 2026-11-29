@@ -29,12 +29,9 @@ export function LegalLink({ href, children, alone = false }: { href: string; chi
 export function LegalHeader({ title, effective }: { title: string; effective: string }) {
   return (
     <header className="mb-10">
-      <h1 className="m-0 mb-6 type-page-title text-heading">
-        {title}
-      </h1>
+      <h1 className="m-0 mb-6 type-page-title text-heading">{title}</h1>
       <p className="m-0 type-meta">
-        Effective <time dateTime={effective}>{formatPolicyDate(effective)}</time>.{" "}
-        <LegalLink href="#changes">See what changed</LegalLink>.
+        Effective <time dateTime={effective}>{formatPolicyDate(effective)}</time>. <LegalLink href="#changes">See what changed</LegalLink>.
       </p>
     </header>
   );

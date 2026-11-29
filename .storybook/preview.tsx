@@ -23,9 +23,9 @@ sb.mock(import("../src/app/journey/[id]/actions.ts"));
 // Pages with no stories (tokens.mdx) run no decorator: start dark, and follow the toolbar from the
 // preview channel.
 applyTheme();
-addons.getChannel().on("globalsUpdated", ({ globals }: { globals: Record<string, unknown> }) =>
-  applyTheme(globals.theme === "light" ? "light" : "dark"),
-);
+addons
+  .getChannel()
+  .on("globalsUpdated", ({ globals }: { globals: Record<string, unknown> }) => applyTheme(globals.theme === "light" ? "light" : "dark"));
 
 const preview: Preview = {
   globalTypes: {

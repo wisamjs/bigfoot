@@ -46,15 +46,7 @@ type Props = {
  * The Applications list: one table, a row per Application `shown`, in `sort` order, or in their
  * Progress groups.
  */
-export function ApplicationList({
-  applications,
-  shown = "all",
-  linked = false,
-  decorative = false,
-  flush = false,
-  sort,
-  onSort,
-}: Props) {
+export function ApplicationList({ applications, shown = "all", linked = false, decorative = false, flush = false, sort, onSort }: Props) {
   const rows = listRows(applications, shown, sort);
   const a11y = decorative ? decorativeProps(rows) : {};
   const look = flush ? FLUSH : FRAMED;
@@ -187,8 +179,7 @@ const headRowClasses = "bg-surface type-eyebrow text-heading";
 // the first and last columns lined up with the card's heading.
 const flushTableClasses =
   "w-full border-separate border-spacing-0 text-left [&_tr>*:first-child]:pl-4 sm:[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-2 sm:[&_tr>*:last-child]:pr-4";
-const flushHeadRowClasses =
-  "bg-card-strong type-eyebrow text-body [&>th]:border-t [&>th]:border-line [&>th]:py-2.5";
+const flushHeadRowClasses = "bg-card-strong type-eyebrow text-body [&>th]:border-t [&>th]:border-line [&>th]:py-2.5";
 
 /** The table in a frame of its own (the landing page), or edge to edge in the dashboard's card. */
 const FRAMED = { frame: frameClasses, table: tableClasses, headRow: headRowClasses, empty: "" };

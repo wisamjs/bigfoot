@@ -9,13 +9,7 @@ import { applicationHref, applicationsHref } from "@/features/applications/route
 import { GROUP_TONE } from "@/features/applications/status-tone";
 import { DashboardCard } from "@/features/dashboard/dashboard-card";
 import { FolderHugBigfoot } from "@/features/shell/illustrations";
-import {
-  applicationsCardGroups,
-  doneWithoutOffer,
-  progressCounts,
-  type Application,
-  type ApplicationGroup,
-} from "@/lib/applications";
+import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Application, type ApplicationGroup } from "@/lib/applications";
 
 /** The most company names a group's row shows before "+N more". */
 const NAMES_SHOWN = 3;

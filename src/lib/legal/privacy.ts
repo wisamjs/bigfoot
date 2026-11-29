@@ -45,8 +45,7 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
   },
   {
     date: "2026-11-14",
-    summary:
-      "You can download a copy of your data yourself on your Account page, as CSV or JSON, instead of emailing us.",
+    summary: "You can download a copy of your data yourself on your Account page, as CSV or JSON, instead of emailing us.",
   },
   {
     date: "2026-11-13",

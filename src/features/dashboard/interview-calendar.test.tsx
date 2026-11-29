@@ -7,7 +7,6 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
-
 beforeEach(() => {
   // Friday 20 November 2026, mid-afternoon. Only Date is faked, so user events still run.
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -121,9 +120,7 @@ describe("InterviewCalendar", () => {
   it("says how many Applications are waiting when this month has no Interviews", () => {
     render(<InterviewCalendar interviews={[]} waiting={3} />);
     expect(screen.getByRole("heading", { name: "No Interviews this month" })).toBeInTheDocument();
-    expect(
-      screen.getByText("3 Applications are waiting to hear back. When an Interview is booked, add it here."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("3 Applications are waiting to hear back. When an Interview is booked, add it here.")).toBeInTheDocument();
   });
 
   it("says there are no upcoming Interviews when this month's are all completed and Applications wait", () => {

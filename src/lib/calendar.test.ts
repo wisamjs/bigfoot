@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWeeks, monthWindow, upcomingWindow, weekOf } from "./calendar";
-
+import {
+  dayKey,
+  groupByDay,
+  inWindow,
+  monthOffset,
+  monthParam,
+  monthStart,
+  monthWeeks,
+  monthWindow,
+  upcomingWindow,
+  weekOf,
+} from "./calendar";
 
 describe("monthWindow", () => {
   it("spans the whole month", () => {

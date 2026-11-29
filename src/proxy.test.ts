@@ -20,8 +20,7 @@ function request(path: string, auth: Session | null, method = "GET") {
   return { method, auth, nextUrl: url, url: url.href } as unknown as NextRequest & { auth: Session | null };
 }
 
-const run = (path: string, auth: Session | null, method?: string) =>
-  (proxy as unknown as Handler)(request(path, auth, method));
+const run = (path: string, auth: Session | null, method?: string) => (proxy as unknown as Handler)(request(path, auth, method));
 
 describe("proxy", () => {
   it("runs on the signed-out pages and the signed-in ones", () => {

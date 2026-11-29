@@ -84,15 +84,15 @@ if (!Number.isInteger(width) || width < 320 || !themes.every((t) => t === "light
   process.exit(1);
 }
 
-const { base } = await ensureServers(
-  process.env.CAPTURE_URL ?? "http://localhost:3300",
-  process.env.API_URL ?? "http://localhost:8000",
-);
+const { base } = await ensureServers(process.env.CAPTURE_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
 // Not the dev-session test user, so whatever that user has stays as it was.
 const CAPTURE_JOB_SEEKER_ID = "capture-user";
 const CAPTURE_EMPTY_JOB_SEEKER_ID = "capture-empty-user";
 const slug = [
-  path.replaceAll(/[/[\]]/g, "-").replace(/^-+/, "").replace(/-+$/, "") || "home",
+  path
+    .replaceAll(/[/[\]]/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "") || "home",
   options.expect?.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
   state?.name,
   width,
@@ -145,9 +145,7 @@ try {
   await chrome.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 2, mobile: false });
   if (signedIn) {
     const [jobSeekerId, holding] =
-      state?.applications === "none"
-        ? [CAPTURE_EMPTY_JOB_SEEKER_ID, withNoApplications]
-        : [CAPTURE_JOB_SEEKER_ID, withTestApplications];
+      state?.applications === "none" ? [CAPTURE_EMPTY_JOB_SEEKER_ID, withNoApplications] : [CAPTURE_JOB_SEEKER_ID, withTestApplications];
     await holding(jobSeekerId, async () => captureAll(chrome, jobSeekerId, await createTestSession(jobSeekerId)));
   } else {
     await captureAll(chrome);

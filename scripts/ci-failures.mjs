@@ -97,7 +97,10 @@ export function cutDomDumps(lines, keep = DOM_LINES) {
 function section(lines, tail) {
   const tests = failedTests(lines);
   const tailStart = Math.max(lines.length - tail, 0);
-  const errors = lines.slice(0, tailStart).filter((text) => ERROR.test(text)).slice(0, ERROR_LINES);
+  const errors = lines
+    .slice(0, tailStart)
+    .filter((text) => ERROR.test(text))
+    .slice(0, ERROR_LINES);
   const kept = cutDomDumps(lines.slice(tailStart));
   const log = errors.length ? [...errors, "…", ...kept] : kept;
   return (tests.length ? [...tests, "--", ...log] : log).join("\n");

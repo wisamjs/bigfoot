@@ -40,20 +40,80 @@ function applications() {
   const applied_on = at(-14, 9).slice(0, 10);
   return [
     { company: "Notion", title: "Full-stack Engineer", location: "remote", interviews: [["recruiter", "Recruiter Screen", 1, 15]] },
-    { company: "Datadog", title: "Software Engineer", location: "hybrid", office_days: 3, interviews: [["recruiter", "Recruiter Screen", -5, 11], ["technical", "Technical", 2, 14]] },
-    { company: "Figma", title: "Senior Engineer", location: "in_office", interviews: [["technical", "Technical", -3, 10], ["system_design", "Retrospective System Design", 5, 10]] },
-    { company: "Linear", title: "Product Engineer", location: "hybrid", office_days: 2, interviews: [["hiring_manager", "Hiring Manager", -4, 13], ["culture", "Values", 6, 11]] },
+    {
+      company: "Datadog",
+      title: "Software Engineer",
+      location: "hybrid",
+      office_days: 3,
+      interviews: [
+        ["recruiter", "Recruiter Screen", -5, 11],
+        ["technical", "Technical", 2, 14],
+      ],
+    },
+    {
+      company: "Figma",
+      title: "Senior Engineer",
+      location: "in_office",
+      interviews: [
+        ["technical", "Technical", -3, 10],
+        ["system_design", "Retrospective System Design", 5, 10],
+      ],
+    },
+    {
+      company: "Linear",
+      title: "Product Engineer",
+      location: "hybrid",
+      office_days: 2,
+      interviews: [
+        ["hiring_manager", "Hiring Manager", -4, 13],
+        ["culture", "Values", 6, 11],
+      ],
+    },
     { company: "Airtable", title: "Frontend Engineer", interviews: [["hiring_manager", "Hiring Manager", 2, 10]] },
-    { company: "Asana", title: "Software Engineer", interviews: [["recruiter", "Recruiter Screen", -2, 9], ["technical", "Technical", 2, 16], ["people_management", "Leadership", 9, 16]] },
+    {
+      company: "Asana",
+      title: "Software Engineer",
+      interviews: [
+        ["recruiter", "Recruiter Screen", -2, 9],
+        ["technical", "Technical", 2, 16],
+        ["people_management", "Leadership", 9, 16],
+      ],
+    },
     // A long title, so captures and a11y always see how a title wraps beside its date.
-    { company: "Okta", title: "Engineering Manager", interviews: [["decision_maker", "Strategic Alignment with Sr Director", 3, 16], ["system_design", "BE System Design", 4, 11]] },
+    {
+      company: "Okta",
+      title: "Engineering Manager",
+      interviews: [
+        ["decision_maker", "Strategic Alignment with Sr Director", 3, 16],
+        ["system_design", "BE System Design", 4, 11],
+      ],
+    },
     { company: "Stripe", title: "Software Engineer II", location: "remote", interviews: [] },
     { company: "Shopify", title: "Senior Developer", location: "hybrid", interviews: [["recruiter", "Informal Chat", -1, 12]] },
-    { company: "Ramp", title: "Staff Engineer", status: "done", outcome: "offer", interviews: [["hiring_manager", "Final Onsite", -6, 10]] },
+    {
+      company: "Ramp",
+      title: "Staff Engineer",
+      status: "done",
+      outcome: "offer",
+      interviews: [["hiring_manager", "Final Onsite", -6, 10]],
+    },
     // Done today (the API dates it), with an Outcome note, so its Outcome card shows every part (BIG-182).
-    { company: "Vercel", title: "Frontend Engineer", status: "done", outcome: "rejected", outcome_note: "They went with an internal candidate.", interviews: [["technical", "Technical", -8, 10]] },
-    { company: "Plaid", title: "Software Engineer", status: "done", outcome: "withdrawn", interviews: [["recruiter", "Recruiter Screen", -10, 10]] },
-      // Each has a salary, which the Application page hides behind Reveal.
+    {
+      company: "Vercel",
+      title: "Frontend Engineer",
+      status: "done",
+      outcome: "rejected",
+      outcome_note: "They went with an internal candidate.",
+      interviews: [["technical", "Technical", -8, 10]],
+    },
+    {
+      company: "Plaid",
+      title: "Software Engineer",
+      status: "done",
+      outcome: "withdrawn",
+      interviews: [["recruiter", "Recruiter Screen", -10, 10]],
+    },
+    // Each has a salary, which the Application page hides behind Reveal.
   ].map((a) => ({ applied_on, salary: "$150k–$180k", ...a }));
 }
 
@@ -93,7 +153,8 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
         body.takeaway = "Have a question ready about the team.";
       }
       // Technical Interviews also have Prep notes, so the Before card and the folded Prep notes show (BIG-180).
-      if (category === "technical") body.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
+      if (category === "technical")
+        body.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
       const added = await call(jobSeekerId, "POST", `/applications/${application.id}/interviews`, body);
       for (const p of added.participants) met.set(p.role, p.id);
     }

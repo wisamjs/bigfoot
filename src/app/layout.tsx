@@ -19,8 +19,7 @@ const allo = localFont({
 });
 
 const title = "Bigfoot: job application tracker";
-const description =
-  "Job hunting can feel like chasing Bigfoot. Track your Applications, organize your Interviews, and find yours.";
+const description = "Job hunting can feel like chasing Bigfoot. Track your Applications, organize your Interviews, and find yours.";
 
 // The home-screen icons (apple-icon.png, manifest.webmanifest) and the shared-link preview
 // (opengraph-image.png, twitter-image.png) are files beside this one; scripts/app-icons.sh makes

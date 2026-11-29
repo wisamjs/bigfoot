@@ -156,7 +156,10 @@ export const PAGES = [
       },
       {
         name: "delete-interview-page-confirmation",
-        steps: [{ click: 'button[aria-label^="More actions"]', pointer: true }, { click: '[role="menuitem"]', text: "Delete Interview" }],
+        steps: [
+          { click: 'button[aria-label^="More actions"]', pointer: true },
+          { click: '[role="menuitem"]', text: "Delete Interview" },
+        ],
         expect: "with its Interview notes and Prep notes",
       },
       {

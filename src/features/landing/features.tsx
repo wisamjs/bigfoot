@@ -1,12 +1,7 @@
 import type { ComponentType } from "react";
 import { Container } from "@/components/ui/container";
 import { SectionHeader } from "@/components/ui/section-header";
-import {
-  CalendarSurprisedBigfoot,
-  ClipboardWritingBigfoot,
-  FamilyBigfoot,
-  FolderHugBigfoot,
-} from "@/features/shell/illustrations";
+import { CalendarSurprisedBigfoot, ClipboardWritingBigfoot, FamilyBigfoot, FolderHugBigfoot } from "@/features/shell/illustrations";
 
 /** Each feature leads with Bigfoot doing it (BIG-231). */
 const features: { Art: ComponentType<{ className?: string }>; title: string; body: string }[] = [
@@ -53,7 +48,7 @@ export function Features() {
               <Art className="mx-auto h-32 w-36 shrink-0 object-contain sm:mx-0 md:mx-auto lg:mx-0 lg:h-36 lg:w-40" />
               <div>
                 <h3 className="m-0 mb-2 type-card-title text-heading">{title}</h3>
-                <p className="m-0 text-pretty type-body text-body">{body}</p>
+                <p className="m-0 type-body text-pretty text-body">{body}</p>
               </div>
             </li>
           ))}

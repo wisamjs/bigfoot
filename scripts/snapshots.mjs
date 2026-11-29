@@ -13,8 +13,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { pagesStoryFiles, prune, ROOT, SNAPSHOT_DIR } from "./snapshot-store.mjs";
 
-const command =
-  process.argv.length > 2 ? process.argv.slice(2) : ["npx", "vitest", "run", "--project", "storybook", ...pagesStoryFiles()];
+const command = process.argv.length > 2 ? process.argv.slice(2) : ["npx", "vitest", "run", "--project", "storybook", ...pagesStoryFiles()];
 const temp = mkdtempSync(join(tmpdir(), "snapshots-"));
 try {
   process.exitCode = run(join(temp, "written.txt"));

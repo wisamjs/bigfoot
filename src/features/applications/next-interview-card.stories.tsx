@@ -14,7 +14,8 @@ const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const deepDive = interview("deep-dive", {
   application_id: "lumen",
-  category: "project_deep_dive", title: "Technical Deep-Dive",
+  category: "project_deep_dive",
+  title: "Technical Deep-Dive",
   at: daysFromNow(1, 11),
   completed: false,
 });
@@ -26,7 +27,8 @@ const lumen = application("lumen", {
   interviews: [
     interview("manager", {
       application_id: "lumen",
-      category: "hiring_manager", title: "Hiring Manager",
+      category: "hiring_manager",
+      title: "Hiring Manager",
       at: daysFromNow(-10, 11),
       takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
     }),
@@ -43,7 +45,8 @@ const fernway = application("fernway", {
   interviews: [
     interview("fernway-dive", {
       application_id: "fernway",
-      category: "project_deep_dive", title: "Technical Deep-Dive",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
       at: daysFromNow(-30, 14),
       takeaway: "Draw the system before talking through it.",
     }),
@@ -159,9 +162,7 @@ export const DateTbdWithoutPrepNotes: Story = {
   },
   play: async ({ canvas }) => {
     const date = canvas.getByRole("link", { name: "Add the date" });
-    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add Prep notes" }))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add Prep notes" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // The Application page's one brand button (BIG-240).
     await expect(canvas.getByRole("link", { name: "Add the date" })).toHaveClass("btn-brand");
   },
@@ -170,7 +171,13 @@ export const DateTbdWithoutPrepNotes: Story = {
 // On a phone, inside the page's 24 px gutter, as the dashboard shows the card.
 const onAPhone = (value: "mobile1" | "phone") => ({
   globals: { viewport: { value, isRotated: false } },
-  decorators: [(Story: () => React.JSX.Element) => <div className="px-6"><Story /></div>],
+  decorators: [
+    (Story: () => React.JSX.Element) => (
+      <div className="px-6">
+        <Story />
+      </div>
+    ),
+  ],
 });
 
 /**
@@ -217,7 +224,11 @@ export const OnlyTheLinkOnAPhone: Story = {
   ...onAPhone("mobile1"),
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    await expect(within(card).queryAllByRole("link").filter((l) => l.classList.contains("btn"))).toEqual([]);
+    await expect(
+      within(card)
+        .queryAllByRole("link")
+        .filter((l) => l.classList.contains("btn")),
+    ).toEqual([]);
     await expectCtaLinkBelowButtons(card, "Open Interview");
   },
 };

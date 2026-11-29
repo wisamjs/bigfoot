@@ -49,7 +49,13 @@ export function JourneyCalendar({
       </div>
 
       <div id="journey-month" className={`flex flex-col gap-3 px-4 pb-4 sm:px-6 ${showMonth ? "" : "max-sm:hidden"}`}>
-        <MonthGrid id="journey-calendar" month={start} onStep={(step) => setOffset(offset + step)} marks={dayMarks(byDay, now)} today={now} />
+        <MonthGrid
+          id="journey-calendar"
+          month={start}
+          onStep={(step) => setOffset(offset + step)}
+          marks={dayMarks(byDay, now)}
+          today={now}
+        />
         <Legend />
       </div>
 
@@ -88,7 +94,7 @@ function Legend() {
 function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; now: Date }) {
   return (
     <section aria-labelledby="journey-after-title" className="border-t border-line max-sm:border-t-0">
-      <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 max-sm:pt-0 sm:px-6">
+      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 max-sm:pt-0 sm:px-6">
         <h3 id="journey-after-title" className="m-0 type-eyebrow text-body">
           After that
         </h3>
@@ -121,16 +127,14 @@ function UpcomingItem({ item: { application, interview }, now }: { item: DatedJo
         className="flex w-12 flex-none flex-col items-center rounded-control border border-line-brand-subtle py-1.5 text-heading"
       >
         <span className="type-eyebrow">{shortMonth(at)}</span>
-        <span className="text-xl font-bold leading-none">{at.getDate()}</span>
+        <span className="text-xl leading-none font-bold">{at.getDate()}</span>
       </time>
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="break-words font-semibold text-heading">{interview.title}</span>
-        <span className="break-words text-sm text-body">{application.company}</span>
+        <span className="font-semibold break-words text-heading">{interview.title}</span>
+        <span className="text-sm break-words text-body">{application.company}</span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-px whitespace-nowrap text-sm text-body">
-        <span className="text-heading">
-          {capitalize(relative)}
-        </span>
+      <span className="flex shrink-0 flex-col items-end gap-px text-sm whitespace-nowrap text-body">
+        <span className="text-heading">{capitalize(relative)}</span>
         <span>{time(at)}</span>
       </span>
     </li>

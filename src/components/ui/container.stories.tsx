@@ -18,9 +18,7 @@ export const LongText: Story = {
   args: {
     children: (
       <p className="m-0">
-        {"Job hunting is chasing Bigfoot. Track every application, interview and follow-up in one place until you find yours. ".repeat(
-          8,
-        )}
+        {"Job hunting is chasing Bigfoot. Track every application, interview and follow-up in one place until you find yours. ".repeat(8)}
       </p>
     ),
   },

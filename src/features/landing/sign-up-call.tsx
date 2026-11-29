@@ -12,10 +12,7 @@ export function SignUpCall() {
           <DoubleThumbsUpBigfoot className="h-auto w-[140px] shrink-0 md:w-[168px]" />
           <div className="flex w-full flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2
-                id="sign-up-call-title"
-                className="m-0 type-page-title text-heading"
-              >
+              <h2 id="sign-up-call-title" className="m-0 type-page-title text-heading">
                 Ready to find yours?
               </h2>
               <p className="m-0 mt-4 max-w-prose type-lead text-body">

@@ -11,7 +11,18 @@ import { GROUP_TONE, interviewMark, OUTCOME_TONE } from "@/features/applications
 import { nextWhen } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
-import { calendarDaysBetween, categoryLabel, locationText, nextInterview, OUTCOME_OPTIONS, parseDay, upcomingInterviews, type Application, type ApplicationGroup, type Interview } from "@/lib/applications";
+import {
+  calendarDaysBetween,
+  categoryLabel,
+  locationText,
+  nextInterview,
+  OUTCOME_OPTIONS,
+  parseDay,
+  upcomingInterviews,
+  type Application,
+  type ApplicationGroup,
+  type Interview,
+} from "@/lib/applications";
 import { DATE_TBD, dayTimeOrTbd, dotted, shortDay } from "@/lib/format";
 
 /** A cell of the Applications table, also drawn in skeleton shape while the list loads. */
@@ -44,7 +55,7 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
       className={`group relative ${rowBorderClasses} ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
     >
       <td className={cellClasses}>
-        <p className="m-0 text-sm font-medium leading-5 text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
+        <p className="m-0 text-sm leading-5 font-medium text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
         <div className="flex flex-wrap items-center gap-2">
           <p className="m-0 text-xs leading-4 text-body">
             {job.title}
@@ -70,7 +81,7 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
         {linked && (
           <ChevronRight
             aria-hidden
-            className="size-4 text-body-subtle transition group-hover:translate-x-0.5 group-hover:text-heading group-focus-within:text-heading"
+            className="size-4 text-body-subtle transition group-focus-within:text-heading group-hover:translate-x-0.5 group-hover:text-heading"
           />
         )}
       </td>

@@ -383,23 +383,15 @@ export function createInterview(jobSeekerId: string, applicationId: string, fiel
   });
 }
 
-export function updateInterview(
-  jobSeekerId: string,
-  applicationId: string,
-  id: string,
-  changes: Partial<InterviewFields>,
-) {
-  return request<Interview>(
-    jobSeekerId,
-    `/applications/${encodeURIComponent(applicationId)}/interviews/${encodeURIComponent(id)}`,
-    { method: "PATCH", body: interviewBody(changes) },
-  );
+export function updateInterview(jobSeekerId: string, applicationId: string, id: string, changes: Partial<InterviewFields>) {
+  return request<Interview>(jobSeekerId, `/applications/${encodeURIComponent(applicationId)}/interviews/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: interviewBody(changes),
+  });
 }
 
 export function deleteInterview(jobSeekerId: string, applicationId: string, id: string) {
-  return request<void>(
-    jobSeekerId,
-    `/applications/${encodeURIComponent(applicationId)}/interviews/${encodeURIComponent(id)}`,
-    { method: "DELETE" },
-  );
+  return request<void>(jobSeekerId, `/applications/${encodeURIComponent(applicationId)}/interviews/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }

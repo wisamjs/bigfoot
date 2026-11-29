@@ -13,7 +13,6 @@ import { JourneySkeleton, JourneyView } from "./journey-view";
 /** Rows draw Progress and Next twice, stacked for a phone and in columns wider: the ones showing. */
 const showing = (elements: HTMLElement[]) => elements.filter((element) => element.checkVisibility());
 
-
 function interview(title: string, category: JourneyInterview["category"], days: number, hour = 14): JourneyInterview {
   return { title, category, at: on(days, hour), completed: days < 0 };
 }
@@ -186,7 +185,10 @@ export const DateTbd: Story = {
           title: "Senior Engineering Manager",
           applied_on: dayOf(-20),
           is_waiting: false,
-          interviews: [interview("Recruiter Screen", "recruiter", -10), { title: "Leadership", category: "people_management", at: null, completed: false }],
+          interviews: [
+            interview("Recruiter Screen", "recruiter", -10),
+            { title: "Leadership", category: "people_management", at: null, completed: false },
+          ],
         }),
       ],
       other_completed_interviews: [],

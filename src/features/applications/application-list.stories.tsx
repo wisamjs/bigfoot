@@ -16,18 +16,18 @@ const daysFromNow = (days: number, afternoon = false) => (afternoon ? on(days, 1
 const CATEGORY_OF = {
   "AI Assisted Coding Challenge": "technical",
   "BE System Design": "system_design",
-  "Behavioural": "culture",
+  Behavioural: "culture",
   "Coding Challenge": "technical",
   "Cross-Functional Interview": "collaboration",
   "FE System Design": "system_design",
   "Hiring Manager": "hiring_manager",
   "Informal Chat": "recruiter",
-  "Leadership": "people_management",
+  Leadership: "people_management",
   "Onsite Loop": "hiring_manager",
   "People Management": "people_management",
   "Recruiter Screen": "recruiter",
   "Strategy & Values Alignment": "decision_maker",
-  "Technical": "technical",
+  Technical: "technical",
   "Technical Deep-Dive": "project_deep_dive",
 } satisfies Record<string, InterviewCategory>;
 type Title = keyof typeof CATEGORY_OF;
@@ -58,24 +58,11 @@ function interview(id: string, i: number, title: Title, at: string, completed: b
 }
 
 /** Completed Interviews, spread evenly between the applied date and a few days ago. */
-function completedInterviews(
-  id: string,
-  applied: number,
-  done: NonNullable<Plan["done"]>,
-) {
+function completedInterviews(id: string, applied: number, done: NonNullable<Plan["done"]>) {
   return done.map((entry, i) => {
     const [title, notes] = Array.isArray(entry) ? entry : [entry];
-    const daysAgo = Math.round(
-      applied - ((i + 1) * (applied - 2)) / (done.length + 1),
-    );
-    return interview(
-      id,
-      i,
-      title,
-      daysFromNow(-daysAgo, i % 2 === 1),
-      true,
-      Boolean(notes),
-    );
+    const daysAgo = Math.round(applied - ((i + 1) * (applied - 2)) / (done.length + 1));
+    return interview(id, i, title, daysFromNow(-daysAgo, i % 2 === 1), true, Boolean(notes));
   });
 }
 
@@ -89,15 +76,12 @@ const DEFAULT_PLAN = {
 
 /** One Application as the API returns it, with its derived fields worked out from the plan. */
 function app(company: string, title: string, plan: Plan = {}): Application {
-  const { location, officeDays, done, next, outcome, sample, appliedDaysAgo } =
-    { ...DEFAULT_PLAN, ...plan };
+  const { location, officeDays, done, next, outcome, sample, appliedDaysAgo } = { ...DEFAULT_PLAN, ...plan };
   const id = company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const applied = appliedDaysAgo ?? 7 + done.length * 7;
   const appliedOn = dayOf(-applied);
   const completed = completedInterviews(id, applied, done);
-  const upcoming = next.map(([title, days], i) =>
-    interview(id, 10 + i, title, daysFromNow(days, i % 2 === 0), false),
-  );
+  const upcoming = next.map(([title, days], i) => interview(id, 10 + i, title, daysFromNow(days, i % 2 === 0), false));
   const isWaiting = !outcome && upcoming.length === 0;
   return application(id, {
     company,
@@ -162,20 +146,11 @@ const jobSearch: Application[] = [
   }),
   app("Figma", "Senior Engineer", {
     ...HYBRID_3,
-    done: [
-      ["Recruiter Screen", "notes"],
-      "Hiring Manager",
-      ["Technical", "notes"],
-    ],
+    done: [["Recruiter Screen", "notes"], "Hiring Manager", ["Technical", "notes"]],
     next: [["Onsite Loop", 4]],
   }),
   app("Linear", "Product Engineer", {
-    done: [
-      "Informal Chat",
-      "Recruiter Screen",
-      ["Technical", "notes"],
-      "FE System Design",
-    ],
+    done: ["Informal Chat", "Recruiter Screen", ["Technical", "notes"], "FE System Design"],
     next: [["Behavioural", 3]],
   }),
   app("Airtable", "Frontend Engineer", {
@@ -185,27 +160,14 @@ const jobSearch: Application[] = [
   }),
   app("Asana", "Software Engineer", {
     ...HYBRID_3,
-    done: [
-      "Recruiter Screen",
-      "Hiring Manager",
-      "Coding Challenge",
-      "Technical",
-      "FE System Design",
-      "Behavioural",
-    ],
+    done: ["Recruiter Screen", "Hiring Manager", "Coding Challenge", "Technical", "FE System Design", "Behavioural"],
     next: [
       ["Technical", 6],
       ["Leadership", 6],
     ],
   }),
   app("Okta", "Engineering Manager", {
-    done: [
-      ["Recruiter Screen", "notes"],
-      "Hiring Manager",
-      "People Management",
-      ["BE System Design", "notes"],
-      "Leadership",
-    ],
+    done: [["Recruiter Screen", "notes"], "Hiring Manager", "People Management", ["BE System Design", "notes"], "Leadership"],
     next: [
       ["Cross-Functional Interview", 8],
       ["BE System Design", 10],
@@ -236,14 +198,7 @@ const jobSearch: Application[] = [
 
   // Offers, waiting on the job seeker's answer.
   app("Ramp", "Staff Engineer", {
-    done: [
-      "Recruiter Screen",
-      "Hiring Manager",
-      "Technical",
-      "BE System Design",
-      "Onsite Loop",
-      "Leadership",
-    ],
+    done: ["Recruiter Screen", "Hiring Manager", "Technical", "BE System Design", "Onsite Loop", "Leadership"],
     outcome: "offer",
   }),
   app("Wave", "Senior Software Engineer", {
@@ -404,9 +359,7 @@ function progressMarks(canvasElement: HTMLElement, company: string) {
 /** A new job seeker's first few Applications. */
 export const Few: Story = {
   args: {
-    applications: jobSearch.filter((a) =>
-      ["stripe", "notion", "ramp"].includes(a.id),
-    ),
+    applications: jobSearch.filter((a) => ["stripe", "notion", "ramp"].includes(a.id)),
   },
 };
 
@@ -429,8 +382,8 @@ export const RowsOpenTheApplication: Story = {
 
 /** The companies in the table's rows, top to bottom. */
 function rowCompanies(canvasElement: HTMLElement) {
-  return [...canvasElement.querySelectorAll("tbody tr td:first-child > p:first-child")].map((p) =>
-    p.textContent?.replace(/^Open /, "").split(",")[0],
+  return [...canvasElement.querySelectorAll("tbody tr td:first-child > p:first-child")].map(
+    (p) => p.textContent?.replace(/^Open /, "").split(",")[0],
   );
 }
 

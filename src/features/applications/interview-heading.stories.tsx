@@ -196,9 +196,7 @@ export const Postpone: Story = {
     await userEvent.click(canvas.getByRole("switch", { name: "Date TBD" }));
     await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await waitFor(() =>
-      expect(actions.updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, { at: null, noDate: true }),
-    );
+    await waitFor(() => expect(actions.updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, { at: null, noDate: true }));
     await expect(await canvas.findByText("Upcoming · date TBD")).toBeVisible();
   },
 };

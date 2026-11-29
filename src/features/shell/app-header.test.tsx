@@ -59,7 +59,11 @@ describe("AppHeader's nav (BIG-256)", () => {
   it("names the Dashboard and Applications, in that order", () => {
     render(<AppHeader user={user} current="/dashboard" />);
     const nav = screen.getByRole("navigation", { name: "Signed in" });
-    expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
       ["Dashboard", "/dashboard"],
       ["Applications", "/applications"],
     ]);

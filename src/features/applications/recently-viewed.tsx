@@ -45,7 +45,13 @@ const EMPTY = "[]";
  */
 export function RecentlyViewed({ applications }: { applications: ViewedApplication[] }) {
   // A string snapshot, so React compares it by value.
-  const ids: string[] = JSON.parse(useSyncExternalStore(subscribe, () => JSON.stringify(readIds()), () => EMPTY));
+  const ids: string[] = JSON.parse(
+    useSyncExternalStore(
+      subscribe,
+      () => JSON.stringify(readIds()),
+      () => EMPTY,
+    ),
+  );
   const byId = new Map(applications.map((app) => [app.id, app]));
   const viewed = ids.flatMap((id) => byId.get(id) ?? []);
   if (viewed.length === 0) return null;

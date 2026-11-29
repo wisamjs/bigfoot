@@ -53,10 +53,7 @@ describe("Dashboard Applications card", () => {
         "/applications?progress=scheduled",
         "Show the 2 Applications with an Interview scheduled. Interview scheduled · 2 Lumen Bio, Kestrel AI",
       ],
-      [
-        "/applications/harbour",
-        "Open Harbour Analytics, Senior Engineering Manager. Next round · date TBD · 1 Harbour Analytics",
-      ],
+      ["/applications/harbour", "Open Harbour Analytics, Senior Engineering Manager. Next round · date TBD · 1 Harbour Analytics"],
       [
         "/applications?progress=waiting",
         "Show the 4 Waiting Applications. Waiting · 4 Fernway Health, Brightline Robotics, Saltmarsh Energy +1 more",

@@ -24,13 +24,5 @@ async function Account() {
     getAccessTokens(user.id),
     getShareLinks(user.id),
   ]);
-  return (
-    <AccountPage
-      user={user}
-      count={applications.length}
-      accessTokens={accessTokens}
-      shareLinks={shareLinks}
-      apiUrl={API_URL}
-    />
-  );
+  return <AccountPage user={user} count={applications.length} accessTokens={accessTokens} shareLinks={shareLinks} apiUrl={API_URL} />;
 }

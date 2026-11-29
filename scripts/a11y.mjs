@@ -24,10 +24,7 @@ import { needsData, pagePath } from "./page-path.mjs";
 import { PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
-const { base } = await ensureServers(
-  process.env.A11Y_URL ?? "http://localhost:3300",
-  process.env.API_URL ?? "http://localhost:8000",
-);
+const { base } = await ensureServers(process.env.A11Y_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const DESKTOP = { width: 1440, height: 990 };
@@ -111,11 +108,7 @@ async function setScheme(chrome, scheme) {
 
 /** The phone rules on the page as it stands: hit areas, field font sizes and clipped text. */
 async function phoneProblems(chrome) {
-  return [
-    ...(await touchTargetProblems(chrome)),
-    ...(await fieldZoomProblems(chrome)),
-    ...(await clippedTextProblems(chrome)),
-  ];
+  return [...(await touchTargetProblems(chrome)), ...(await fieldZoomProblems(chrome)), ...(await clippedTextProblems(chrome))];
 }
 
 /**
