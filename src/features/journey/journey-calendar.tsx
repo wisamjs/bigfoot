@@ -10,19 +10,19 @@ import { relativeDays, shortMonth, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
- * The Journey's Interviews card (BIG-197), read-only: the month grid with a dot under each day that
- * has Interviews (the brand colour while any is ahead, grey once all are done) and today outlined,
- * then the upcoming Interviews after the next one, headed "After that" at every width so it doesn't
- * read as the whole list (BIG-208). On a phone the list comes first, and Show month opens the grid. Nothing here links anywhere: a Viewer can't open an Interview.
+ * The journey's interviews card (BIG-197), read-only: the month grid with a dot under each day that
+ * has interviews (the brand colour while any is ahead, grey once all are done) and today outlined,
+ * then the upcoming interviews after the next one, headed "After that" at every width so it doesn't
+ * read as the whole list (BIG-208). On a phone the list comes first, and Show month opens the grid. Nothing here links anywhere: a viewer can't open an interview.
  */
 export function JourneyCalendar({
   interviews,
   upcoming,
   now,
 }: {
-  /** Every Interview of the Journey, for the grid. */
+  /** Every interview of the journey, for the grid. */
   interviews: DatedJourneyInterview[];
-  /** Upcoming Interviews after the next one, soonest first. */
+  /** Upcoming interviews after the next one, soonest first. */
   upcoming: DatedJourneyInterview[];
   now: Date;
 }) {
@@ -64,12 +64,12 @@ export function JourneyCalendar({
   );
 }
 
-/** The days' dots: the brand colour while any of a day's Interviews is ahead, grey once all are done. */
+/** The days' dots: the brand colour while any of a day's interviews is ahead, grey once all are done. */
 function dayMarks(byDay: Map<string, DatedJourneyInterview[]>, now: Date): Map<string, DayMark> {
   return new Map(
     [...byDay].map(([key, items]) => [
       key,
-      { dot: dayDotClasses(items, now), label: `${items.length} ${items.length === 1 ? "Interview" : "Interviews"}` },
+      { dot: dayDotClasses(items, now), label: `${items.length} ${items.length === 1 ? "interview" : "interviews"}` },
     ]),
   );
 }
@@ -90,7 +90,7 @@ function Legend() {
   );
 }
 
-/** "After that": each upcoming Interview after the next, with how far off it is. */
+/** "After that": each upcoming interview after the next, with how far off it is. */
 function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; now: Date }) {
   return (
     <section aria-labelledby="journey-after-title" className="border-t border-line max-sm:border-t-0">
@@ -100,7 +100,7 @@ function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; no
         </h3>
         {upcoming.length > 0 && (
           <span className="type-meta text-body">
-            {upcoming.length} more {upcoming.length === 1 ? "Interview" : "Interviews"}
+            {upcoming.length} more {upcoming.length === 1 ? "interview" : "interviews"}
           </span>
         )}
       </div>

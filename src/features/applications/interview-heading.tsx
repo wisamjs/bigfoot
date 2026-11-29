@@ -57,8 +57,8 @@ import { interviewErrors, isValid, participantsError, type FieldErrors } from "@
 
 type Saved = Pick<Interview, "category" | "title" | "at" | "participants">;
 /**
- * `noDate` is the switch beside the date: Date TBD on an In Progress Application, Didn't happen on a
- * Done one. On, the date and time are cleared and the Interview is Unscheduled, or Abandoned.
+ * `noDate` is the switch beside the date: Date TBD on an In progress application, Didn't happen on a
+ * Done one. On, the date and time are cleared and the interview is Unscheduled, or Abandoned.
  */
 type Values = Pick<Interview, "category" | "title"> & DateAndTime & { noDate: boolean; participants: ParticipantDraft[] };
 
@@ -71,17 +71,17 @@ function valuesOf(saved: Saved): Values {
     title: saved.title,
     ...splitDateTime(toLocalInput(saved.at)),
     noDate: saved.at === null,
-    // An Interview from before Participants starts with a blank row to fill in.
+    // An interview from before participants starts with a blank row to fill in.
     participants: saved.participants.length > 0 ? draftsOf(saved.participants) : [blankDraft()],
   };
 }
 
-/** Saved Participants as the API takes them, to compare with what the field would send. */
+/** Saved participants as the API takes them, to compare with what the field would send. */
 function inputsOf(participants: Participant[]): ParticipantInput[] {
   return participants.map(({ id, role, name }) => ({ id, role, name }));
 }
 
-/** Whether two lists of Participants say the same thing, in the same order. */
+/** Whether two lists of participants say the same thing, in the same order. */
 function sameParticipants(a: Participant[], b: Participant[]) {
   return JSON.stringify(inputsOf(a)) === JSON.stringify(inputsOf(b));
 }
@@ -112,24 +112,24 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
 }
 
 /**
- * The Interview page's heading (BIG-178, restyled in BIG-202): the company, as a link to its
- * Application page (BIG-257), and role, then its Round number ("Round 3", BIG-190) beside its Interview category, the Interview title,
+ * The interview page's heading (BIG-178, restyled in BIG-202): the company, as a link to its
+ * application page (BIG-257), and role, then its round number ("Round 3", BIG-190) beside its interview category, the interview title,
  * and a line with its day and time ("Fri, Nov 13, 2026 · 11:00 AM") and badges for where it stands
- * ("Upcoming · in 2 days", "Completed · 10 days ago") and, once the Application is Done, its
+ * ("Upcoming · in 2 days", "Completed · 10 days ago") and, once the application is Done, its
  * "Done · Rejected". Under the title, who the job seeker is meeting ("With Dana Lee (Recruiter), Sam (EM)", BIG-191),
- * or, for an Interview from before Participants, "Add who you’re meeting", which opens Edit details.
+ * or, for an interview from before participants, "Add who you’re meeting", which opens Edit details.
  * On the right, level with that line,
- * Edit details turns the category, the title, the date and the Participants into fields in place
- * (EditableHeading); saving needs at least one Participant. ⋯ holds
- * Delete Interview, which asks first and goes back to the Application page. On a phone, Edit details
+ * Edit details turns the category, the title, the date and the participants into fields in place
+ * (EditableHeading); saving needs at least one participant. ⋯ holds
+ * Delete interview, which asks first and goes back to the application page. On a phone, Edit details
  * folds into ⋯. Enter, Save, or leaving the fields saves what changed, checked first with the API's
- * rules: the title can't be cleared and no time is assumed. On an In Progress Application, a Date TBD
- * switch beside the date and time makes the Interview Unscheduled ("Date TBD", docs/adr/0009), as for
+ * rules: the title can't be cleared and no time is assumed. On an In progress application, a Date TBD
+ * switch beside the date and time makes the interview Unscheduled ("Date TBD", docs/adr/0009), as for
  * one postponed with no new date: turning it on clears and disables them, and turning it off asks for
- * both. An Unscheduled Interview's line reads "Date TBD" and "Upcoming · date TBD". On a Done
- * Application the switch is Didn't happen (BIG-222): on, the Interview is Abandoned ("Didn't
+ * both. An Unscheduled interview's line reads "Date TBD" and "Upcoming · date TBD". On a Done
+ * application the switch is Didn't happen (BIG-222): on, the interview is Abandoned ("Didn't
  * happen"); off, it needs a date in the past, which makes it Completed. `editOnOpen`
- * opens Edit details at once, as the Application page's Add the date asks. The title follows
+ * opens Edit details at once, as the application page's Add the date asks. The title follows
  * a new category while it is still the old category's name. A problem shows beside
  * its field and sends nothing. Escape and Cancel put back what was saved. Leaving the page with a
  * change not yet saved asks first (UnsavedChanges).
@@ -144,11 +144,11 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   };
   const [shown, setShown] = useState(saved);
   const [seen, setSeen] = useState(saved);
-  // Add the date on the Application page opens this page with Edit details already open.
+  // Add the date on the application page opens this page with Edit details already open.
   const [editing, setEditing] = useState(editOnOpen);
   const [values, setValues] = useState(() => valuesOf(saved));
   const [errors, setErrors] = useState<FieldErrors>({});
-  // The Participants row a problem is about, to mark it.
+  // The participants row a problem is about, to mark it.
   const [participantsKey, setParticipantsKey] = useState<string | undefined>();
   const tracker = useSaveStatus();
   const categoryRef = useRef<HTMLSelectElement>(null);
@@ -159,7 +159,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   // Only read while the menu is open and when editing ends, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
   const dateId = `${id}-at`;
-  // Date TBD is for an Interview still ahead; a Done Application's Interview either happened, with a
+  // Date TBD is for an interview still ahead; a Done application's interview either happened, with a
   // date in the past, or didn't (BIG-222).
   const noDateChoice = isDone(app) ? DIDNT_HAPPEN : DATE_TBD;
 
@@ -191,7 +191,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   };
   useUnsavedChanges(changed, () => focusProblem(errors, participantsKey));
 
-  /** Opens Edit details; `toParticipants` puts focus in the Participants instead of the category. */
+  /** Opens Edit details; `toParticipants` puts focus in the participants instead of the category. */
   function startEditing(toParticipants = false) {
     const next = valuesOf(shown);
     setValues(next);
@@ -212,7 +212,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   async function save() {
     if (tracker.saving) return;
     const changes = changesOf(values, shown);
-    // Edit details needs someone, even when only the title changes on an Interview from before Participants.
+    // Edit details needs someone, even when only the title changes on an interview from before participants.
     const { inputs, keys } = participantInputs(values.participants);
     const people = participantsProblem(participantsError(inputs), keys);
     if (Object.keys(changes).length === 0 && !people) {
@@ -299,7 +299,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
         interview={deleting}
         onConfirm={(gone) => deleteInterviewAndLeaveAction(app.id, gone.id)}
         onClose={() => setDeleting(null)}
-        // The action goes to the Application page once it has deleted, so nothing is left to do here.
+        // The action goes to the application page once it has deleted, so nothing is left to do here.
         onDeleted={() => {}}
       />
     </div>
@@ -394,7 +394,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
 
 /**
  * The day and time, "Fri, Nov 13 · 11:00 AM"; "Date TBD" for an Unscheduled
- * Interview; "No date" for an Abandoned one, whose badge says it didn't happen.
+ * interview; "No date" for an Abandoned one, whose badge says it didn't happen.
  */
 function WhenLine({ app, at }: { app: Application; at: string | null }) {
   const withoutDate = isAbandoned(app, { at }) ? "No date" : DATE_TBD;
@@ -403,7 +403,7 @@ function WhenLine({ app, at }: { app: Application; at: string | null }) {
 
 /**
  * Edit details' date and time, and beside them the switch that leaves the date out: Date TBD on an
- * In Progress Application (BIG-221), Didn't happen on a Done one (BIG-222). On, it clears and
+ * In progress application (BIG-221), Didn't happen on a Done one (BIG-222). On, it clears and
  * disables them, as the date picker mounts again empty.
  */
 function DateField({
@@ -475,8 +475,8 @@ function Participants({ participants, onAdd }: { participants: Participant[]; on
 }
 
 /**
- * Where the Interview stands, as a pill: "Upcoming · in 2 days" (blue), "Completed · 10 days ago"
- * (green, grey once the Application is Done), "Upcoming · date TBD" (neutral) for an Unscheduled one,
+ * Where the interview stands, as a pill: "Upcoming · in 2 days" (blue), "Completed · 10 days ago"
+ * (green, grey once the application is Done), "Upcoming · date TBD" (neutral) for an Unscheduled one,
  * or "Didn't happen" (grey) for an Abandoned one (BIG-222).
  */
 function WhenBadge({ app, at, completed }: { app: Application; at: string | null; completed: boolean }) {
@@ -511,7 +511,7 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
   );
 }
 
-/** "Done · Rejected" once the Application is Done; nothing while it is In Progress. */
+/** "Done · Rejected" once the application is Done; nothing while it is In progress. */
 function DoneBadge({ app }: { app: Application }) {
   if (!app.outcome) return null;
   return (
@@ -521,7 +521,7 @@ function DoneBadge({ app }: { app: Application }) {
   );
 }
 
-/** ⋯: Delete Interview, and on a phone Edit details above it. */
+/** ⋯: Delete interview, and on a phone Edit details above it. */
 function MoreMenu({
   label,
   triggerRef,
@@ -561,7 +561,7 @@ function MoreMenu({
             }}
           >
             <Trash2 aria-hidden />
-            Delete Interview
+            Delete interview
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

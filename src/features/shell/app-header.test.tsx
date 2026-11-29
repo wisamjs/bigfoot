@@ -34,7 +34,7 @@ describe("AppHeader", () => {
     expect(signOutAction).toHaveBeenCalled();
   });
 
-  it("opens the phone's menu over the page: who is signed in, Home, Applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
+  it("opens the phone's menu over the page: who is signed in, Home, applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
     const pointer = userEvent.setup();
     // A phone's width: wider than that, the menu closes itself.
     vi.spyOn(window, "matchMedia").mockReturnValue({
@@ -98,7 +98,7 @@ describe("AppHeader without a user", () => {
 });
 
 describe("AppHeader's nav (BIG-256)", () => {
-  it("names Home and Applications, in that order", () => {
+  it("names Home and applications, in that order", () => {
     render(<AppHeader user={user} current="/home" />);
     const nav = screen.getByRole("navigation", { name: "Signed in" });
     expect(
@@ -118,7 +118,7 @@ describe("AppHeader's nav (BIG-256)", () => {
     expect(within(nav).getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
   });
 
-  it("marks the Applications pill current on the Applications page", () => {
+  it("marks the applications pill current on the applications page", () => {
     render(<AppHeader user={user} current="/applications" />);
     const nav = screen.getByRole("navigation", { name: "Signed in" });
     expect(within(nav).getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");

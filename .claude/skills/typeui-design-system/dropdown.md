@@ -49,7 +49,7 @@
 ### With Divider
 - Top border (line) between child groups, skip first group
 
-### With Header
+### With header
 - Header padding: 16px horizontal, 12px vertical
 - Bottom border: line
 - Name: heading color, 14px, semibold weight

@@ -33,9 +33,9 @@ export function DateTimePicker({
 }: {
   /** The date button's id; the time field's is `${id}-time`. */
   id: string;
-  /** The date button's accessible name, such as "Date, Interview 1". */
+  /** The date button's accessible name, such as "Date, interview 1". */
   dateLabel: string;
-  /** The time field's accessible name, such as "Time, Interview 1". */
+  /** The time field's accessible name, such as "Time, interview 1". */
   timeLabel: string;
   /** The starting value, `yyyy-mm-ddThh:mm` or "". */
   value: string;

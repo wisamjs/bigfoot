@@ -7,12 +7,12 @@ import { SHARE_LINK_ID_PATTERN } from "@/lib/journey";
 import { shareLinkPath } from "@/lib/share-links";
 import { VIEWER_COOKIE, viewerCookie } from "@/lib/viewer";
 
-/** The Passcode form's result: nothing yet, a wrong Passcode, the link locked, or the server unreachable. */
+/** The passcode form's result: nothing yet, a wrong passcode, the link locked, or the server unreachable. */
 export type PasscodeState = { status: "idle" | "wrong" | "locked" | "error" };
 
 /**
- * Checks a Viewer's Passcode for Share link `id`. The right one sets the Viewer's cookie and
- * reloads the page, which then shows the Journey; so does a link that stopped or expired meanwhile,
+ * Checks a viewer's passcode for share link `id`. The right one sets the viewer's cookie and
+ * reloads the page, which then shows the journey; so does a link that stopped or expired meanwhile,
  * which then shows why. A wrong one counts against the link's 5 tries.
  */
 export async function openJourneyAction(id: string, _: PasscodeState, form: FormData): Promise<PasscodeState> {
@@ -36,7 +36,7 @@ export async function openJourneyAction(id: string, _: PasscodeState, form: Form
   redirect(shareLinkPath(id));
 }
 
-/** Lock: forgets the Viewer's cookie for Share link `id`, back to the Passcode page. */
+/** Lock: forgets the viewer's cookie for share link `id`, back to the passcode page. */
 export async function lockAction(id: string) {
   if (!SHARE_LINK_ID_PATTERN.test(id)) redirect("/");
   (await cookies()).delete({ name: VIEWER_COOKIE, path: shareLinkPath(id) });

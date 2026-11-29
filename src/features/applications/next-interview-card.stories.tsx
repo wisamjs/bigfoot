@@ -6,9 +6,9 @@ import { expectButtonsShareARow, expectCtaLinkBelowButtons, expectLabelsFit, vis
 import { on } from "@/test/pages";
 import { NextInterviewCard } from "./next-interview-card";
 
-// The Next up card. On the Application page it is shown through application-editor.stories.tsx;
-// these stories are Home's (BIG-183): the job seeker's soonest upcoming Interview, with
-// the takeaways that apply (prepTakeaways) and its Prep notes. Dates are counted from today.
+// The next up card. On the application page it is shown through application-editor.stories.tsx;
+// these stories are Home's (BIG-183): the job seeker's soonest upcoming interview, with
+// the takeaways that apply (prepTakeaways) and its prep notes. Dates are counted from today.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
@@ -36,7 +36,7 @@ const lumen = application("lumen", {
   ],
 });
 
-// Another Application with a Technical Deep-Dive behind it, for the second takeaway.
+// Another application with a Technical Deep-Dive behind it, for the second takeaway.
 const fernway = application("fernway", {
   company: "Fernway Health",
   status: "done",
@@ -69,7 +69,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Tomorrow's Interview with two takeaways and its Prep notes; Open Interview opens its Interview page. */
+/** Tomorrow's interview with two takeaways and its prep notes; Open interview opens its interview page. */
 export const WithTakeawaysAndPrepNotes: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
@@ -79,7 +79,7 @@ export const WithTakeawaysAndPrepNotes: Story = {
     await expect(within(card).getAllByRole("listitem")).toHaveLength(2);
     await expect(within(card).getByRole("heading", { name: "Prep notes" })).toBeVisible();
     await expect(within(card).getByText(/Review the feature store migration/)).toBeVisible();
-    await expect(within(card).getByRole("link", { name: "Open Interview" })).toHaveAttribute(
+    await expect(within(card).getByRole("link", { name: "Open interview" })).toHaveAttribute(
       "href",
       "/applications/lumen/interviews/deep-dive",
     );
@@ -87,8 +87,8 @@ export const WithTakeawaysAndPrepNotes: Story = {
 };
 
 /**
- * No takeaways apply and no Prep notes yet: Add Prep notes opens its Interview page. It is
- * secondary, as Add Application is Home's one brand button (BIG-240).
+ * No takeaways apply and no prep notes yet: Add prep notes opens its interview page. It is
+ * secondary, as Add application is Home's one brand button (BIG-240).
  */
 export const WithoutTakeawaysOrPrepNotes: Story = {
   args: {
@@ -98,22 +98,22 @@ export const WithoutTakeawaysOrPrepNotes: Story = {
   },
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    await expect(within(card).queryByRole("list", { name: "Takeaways for this Interview" })).not.toBeInTheDocument();
-    await expect(within(card).getByRole("link", { name: "Add Prep notes" })).toHaveAttribute(
+    await expect(within(card).queryByRole("list", { name: "Takeaways for this interview" })).not.toBeInTheDocument();
+    await expect(within(card).getByRole("link", { name: "Add prep notes" })).toHaveAttribute(
       "href",
       "/applications/lumen/interviews/deep-dive",
     );
-    await expect(within(card).getByText("No Prep notes yet.")).toBeVisible();
-    await expect(within(card).getByRole("link", { name: "Add Prep notes" })).toHaveClass("btn-secondary");
+    await expect(within(card).getByText("No prep notes yet.")).toBeVisible();
+    await expect(within(card).getByRole("link", { name: "Add prep notes" })).toHaveClass("btn-secondary");
   },
 };
 
-/** Takeaways, but no Prep notes yet. */
+/** Takeaways, but no prep notes yet. */
 export const TakeawaysWithoutPrepNotes: Story = {
   args: { app: lumen, interview: deepDive },
 };
 
-/** Formatted Prep notes (BIG-214): a title sits one level under the card's "Prep notes" heading, then bold and a list. */
+/** Formatted prep notes (BIG-214): a title sits one level under the card's "Prep notes" heading, then bold and a list. */
 export const FormattedPrepNotes: Story = {
   args: {
     interview: { ...deepDive, prep_notes: "# Review\n\nThe **feature store** migration:\n\n1. Why we moved\n2. What broke" },
@@ -133,7 +133,7 @@ export const PrepNotesWithoutTakeaways: Story = {
 };
 
 /**
- * An Unscheduled Interview as the Application page's Next up (BIG-221), when nothing ahead is
+ * An Unscheduled interview as the application page's Next up (BIG-221), when nothing ahead is
  * Scheduled: a "TBD" tile, "Next up · date TBD" and Add the date, which opens Edit details. The
  * Home's Next up is only ever a Scheduled one.
  */
@@ -153,7 +153,7 @@ export const DateTbd: Story = {
   },
 };
 
-/** Date TBD with no Prep notes yet: Add the date leads, and Add Prep notes follows as a secondary button. */
+/** Date TBD with no prep notes yet: Add the date leads, and Add prep notes follows as a secondary button. */
 export const DateTbdWithoutPrepNotes: Story = {
   args: {
     on: "application",
@@ -163,8 +163,8 @@ export const DateTbdWithoutPrepNotes: Story = {
   },
   play: async ({ canvas }) => {
     const date = canvas.getByRole("link", { name: "Add the date" });
-    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add Prep notes" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    // The Application page's one brand button (BIG-240).
+    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add prep notes" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // The application page's one brand button (BIG-240).
     await expect(canvas.getByRole("link", { name: "Add the date" })).toHaveClass("btn-brand");
   },
 };
@@ -182,20 +182,20 @@ const onAPhone = (value: "mobile1" | "phone") => ({
 });
 
 /**
- * A 375 px phone (BIG-258): Add Prep notes is the lone button, keeping its own width and its full
- * label, and Open Interview is a CTA link under it.
+ * A 375 px phone (BIG-258): Add prep notes is the lone button, keeping its own width and its full
+ * label, and Open interview is a CTA link under it.
  */
 export const ButtonsOnAPhone: Story = {
   ...onAPhone("phone"),
   args: WithoutTakeawaysOrPrepNotes.args,
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    const add = visibleLink(card, "Add Prep notes");
-    await expect(add.innerText).toBe("Add Prep notes");
+    const add = visibleLink(card, "Add prep notes");
+    await expect(add.innerText).toBe("Add prep notes");
     await expect(add.getBoundingClientRect().width).toBeLessThan(add.parentElement!.parentElement!.getBoundingClientRect().width - 1);
     await expectLabelsFit([add]);
-    await expectCtaLinkBelowButtons(card, "Open Interview");
-    await expect(visibleLink(card, "Open Interview").innerText).toBe("Open Interview");
+    await expectCtaLinkBelowButtons(card, "Open interview");
+    await expect(visibleLink(card, "Open interview").innerText).toBe("Open interview");
   },
 };
 
@@ -227,8 +227,8 @@ export const ButtonsOnANarrowPhone: Story = {
 };
 
 /**
- * Two buttons on a 320 px phone, for an Unscheduled Interview with no Prep notes (BIG-254): Add the
- * date and Add Prep notes share a row, shortened to fit their halves, and Open Interview is a CTA
+ * Two buttons on a 320 px phone, for an Unscheduled interview with no prep notes (BIG-254): Add the
+ * date and Add prep notes share a row, shortened to fit their halves, and Open interview is a CTA
  * link under them.
  */
 export const TwoButtonsOnAPhone: Story = {
@@ -236,12 +236,12 @@ export const TwoButtonsOnAPhone: Story = {
   args: DateTbdWithoutPrepNotes.args,
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    await expectButtonsShareARow(card, ["Add the date", "Add Prep notes"]);
-    await expectCtaLinkBelowButtons(card, "Open Interview");
+    await expectButtonsShareARow(card, ["Add the date", "Add prep notes"]);
+    await expectCtaLinkBelowButtons(card, "Open interview");
   },
 };
 
-/** With Prep notes, there's no button: only the Open Interview link. */
+/** With prep notes, there's no button: only the Open interview link. */
 export const OnlyTheLinkOnAPhone: Story = {
   ...onAPhone("mobile1"),
   play: async ({ canvas }) => {
@@ -251,6 +251,6 @@ export const OnlyTheLinkOnAPhone: Story = {
         .queryAllByRole("link")
         .filter((l) => l.classList.contains("btn")),
     ).toEqual([]);
-    await expectCtaLinkBelowButtons(card, "Open Interview");
+    await expectCtaLinkBelowButtons(card, "Open interview");
   },
 };

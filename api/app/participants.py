@@ -1,4 +1,4 @@
-"""Participants (GLOSSARY.md): saving who is in an Interview, and deleting those left in none."""
+"""Participants (GLOSSARY.md): saving who is in an interview, and deleting those left in none."""
 
 from typing import Any
 from uuid import UUID
@@ -7,14 +7,14 @@ from fastapi import HTTPException, status
 
 from app.models import ParticipantInput
 
-PARTICIPANT_NOT_FOUND = "A Participant sent by id isn't on this Application."
+PARTICIPANT_NOT_FOUND = "A participant sent by id isn't on this application."
 
 
 def set_participants(conn: Any, application_id: UUID, interview_id: UUID, inputs: list[ParticipantInput]) -> None:
-    """Make `inputs` the Interview's Participants, in order: existing ones (by id, on this Application) take
-    the role and name sent, on every Interview they are in, and the rest are added to the Application.
-    Then deletes any of the Application's Participants left in no Interview. 422 for an id that isn't the
-    Application's."""
+    """Make `inputs` the interview's participants, in order: existing ones (by id, on this application) take
+    the role and name sent, on every interview they are in, and the rest are added to the application.
+    Then deletes any of the application's participants left in no interview. 422 for an id that isn't the
+    application's."""
     known = [p.id for p in inputs if p.id is not None]
     if known:
         found = conn.execute(
@@ -48,7 +48,7 @@ def set_participants(conn: Any, application_id: UUID, interview_id: UUID, inputs
 
 
 def prune_participants(conn: Any, application_id: UUID) -> None:
-    """Delete the Application's Participants that no Interview has any more."""
+    """Delete the application's participants that no interview has any more."""
     conn.execute(
         "delete from participants p where p.application_id = %s"
         " and not exists (select 1 from interview_participants ip where ip.participant_id = p.id)",

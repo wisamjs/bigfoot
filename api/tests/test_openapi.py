@@ -41,7 +41,7 @@ def test_every_operation_has_a_summary_description_and_tag(schema):
         ), name
 
 
-# A Viewer opens a Share link with its id and Passcode alone (docs/adr/0008).
+# A viewer opens a share link with its id and passcode alone (docs/adr/0008).
 NO_TOKEN = {"GET /health", "GET /share-links/{share_link_id}", "POST /share-links/{share_link_id}/viewer-token"}
 
 
@@ -52,11 +52,11 @@ def test_every_operation_but_health_and_opening_a_share_link_needs_a_token_and_d
             continue
         assert "401" in operation["responses"], name
         if operation["tags"] == ["Journey"]:
-            # Only a Viewer token reads a Journey; a job seeker's tokens can't.
+            # Only a viewer token reads a journey; a job seeker's tokens can't.
             assert operation["security"] == [{"ViewerToken": []}], name
             continue
         if operation["tags"] in (["Account"], ["Access tokens"], ["Share links"]):
-            # A script can't reach the account: web tokens only, and an Access token gets 403.
+            # A script can't reach the account: web tokens only, and an access token gets 403.
             assert operation["security"] == [{"WebToken": []}], name
             assert "403" in operation["responses"], name
         else:

@@ -46,7 +46,7 @@ function Controlled({ options, value: initial = "", disabled, error, onValueChan
 
 const meta = {
   component: Controlled,
-  args: { options: ["In-Office", "Remote", "Hybrid"], onValueChange: fn() },
+  args: { options: ["In-office", "Remote", "Hybrid"], onValueChange: fn() },
 } satisfies Meta<typeof Controlled>;
 
 export default meta;
@@ -63,7 +63,7 @@ export const Hovered: Story = { args: { value: "Remote" }, parameters: { pseudo:
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole("radio", { name: "In-Office" })).toHaveFocus();
+    await expect(canvas.getByRole("radio", { name: "In-office" })).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("radio", { name: "Remote" })).toHaveFocus();
     await userEvent.keyboard(" ");
@@ -75,7 +75,7 @@ export const Keyboard: Story = {
 
 export const Disabled: Story = { args: { value: "Remote", disabled: true } };
 
-export const Error: Story = { args: { error: "Choose a Location." } };
+export const Error: Story = { args: { error: "Choose a location." } };
 
 /** Short numbered choices, like days in office. */
 export const Numbers: Story = { args: { options: ["1", "2", "3", "4"], value: "3" } };

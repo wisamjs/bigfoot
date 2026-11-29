@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import { ParticipantsField, type ParticipantDraft, type ParticipantsProblem } from "./participants-field";
 
-// Who the job seeker meets in an Interview (BIG-191), as Add Interview and Edit details show it.
+// Who the job seeker meets in an interview (BIG-191), as Add interview and Edit details show it.
 // The field holds its rows itself here, as those forms do; `onChange` is a spy.
 const dana = { id: "dana", role: "Recruiter", name: "Dana Lee" };
 const sam = { id: "sam", role: "Engineering Manager", name: "Sam Okafor" };
@@ -31,10 +31,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A new Interview at an Application with nobody met yet: one blank row, and Add someone. */
+/** A new interview at an application with nobody met yet: one blank row, and Add someone. */
 export const Empty: Story = {};
 
-/** People already on the Application are offered as "Dana Lee · Recruiter"; picking one adds their row. */
+/** People already on the application are offered as "Dana Lee · Recruiter"; picking one adds their row. */
 export const PickSomeoneMet: Story = {
   args: { known: [dana, sam] },
   play: async ({ canvas, userEvent }) => {
@@ -42,7 +42,7 @@ export const PickSomeoneMet: Story = {
     const names = canvas.getAllByRole("textbox", { name: /^Name/ });
     await expect(names[1]).toHaveValue("Sam Okafor");
     await waitFor(() => expect(names[1]).toHaveFocus());
-    await expect(canvas.getByText(/changes them on every Interview they’re in/)).toBeVisible();
+    await expect(canvas.getByText(/changes them on every interview they’re in/)).toBeVisible();
     // Sam is in, so only Dana is still offered.
     await expect(canvas.getAllByRole("option").map((o) => o.textContent)).toEqual(["Add someone you’ve met", "Dana Lee · Recruiter"]);
   },

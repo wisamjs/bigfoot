@@ -19,7 +19,7 @@ export async function AccountDeletedNotice({ searchParams }: { searchParams: Pro
         <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
         <div>
           <p className="m-0 text-base font-medium">Your account is deleted</p>
-          <p className="m-0">Your account and all of your Applications are gone, and you’re signed out. Thanks for using Bigfoot.</p>
+          <p className="m-0">Your account and all of your applications are gone, and you’re signed out. Thanks for using Bigfoot.</p>
         </div>
       </div>
     </Container>

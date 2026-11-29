@@ -16,8 +16,8 @@ import { viewerCopy } from "@/lib/journey";
 const IDLE: PasscodeState = { status: "idle" };
 
 /**
- * A Share link's Passcode page (BIG-197): who shared it, the Passcode field with Show, and the
- * button that opens their Journey. A wrong Passcode says so under the field; 5 wrong ones in 15
+ * A share link's passcode page (BIG-197): who shared it, the passcode field with Show, and the
+ * button that opens their journey. A wrong passcode says so under the field; 5 wrong ones in 15
  * minutes lock the link (`locked` on load, or the 5th try), and the button stays disabled. Bigfoot
  * leans out from behind the card's right edge, one paw on it (BIG-229), where there is room beside
  * the card. Narrower than that, he peeks in from the screen's right edge instead, turned to face the

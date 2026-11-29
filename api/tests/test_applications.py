@@ -78,20 +78,20 @@ def test_create_trims_text_and_blanks_become_null(client, token):
         {"posting_url": "ramp.com/jobs"},
         {"posting_url": "javascript:alert(1)"},
         {"status": "saved"},
-        {"status": "done"},  # an Outcome is required when Done
-        {"status": "done", "outcome": "waiting"},  # Waiting is derived, never an Outcome
-        {"outcome": "offer"},  # an Outcome only goes with Done
-        {"location": "Toronto"},  # a Location is a choice, not free text
+        {"status": "done"},  # an outcome is required when Done
+        {"status": "done", "outcome": "waiting"},  # Waiting is derived, never an outcome
+        {"outcome": "offer"},  # an outcome only goes with Done
+        {"location": "Toronto"},  # a location is a choice, not free text
         {"location": "remote", "office_days": 2},  # office days only go with Hybrid
         {"location": "hybrid", "office_days": 5},
         {"location": "hybrid", "office_days": 0},
         {"office_days": 3},
-        {"done_on": "2026-11-16"},  # a Done date only goes with Done
-        {"outcome_note": "They went with an internal candidate."},  # and so does an Outcome note
+        {"done_on": "2026-11-16"},  # a done date only goes with Done
+        {"outcome_note": "They went with an internal candidate."},  # and so does an outcome note
         {"status": "done", "outcome": "rejected", "applied_on": "2026-11-10", "done_on": "2026-11-09"},
         {"status": "done", "outcome": "rejected", "outcome_note": "x" * 2001},
         {"stage": "offer"},  # replaced by status and outcome
-        {"next_round": "technical"},  # replaced by Interviews
+        {"next_round": "technical"},  # replaced by interviews
         {"job_seeker_id": "mallory"},
     ],
 )
@@ -144,7 +144,7 @@ def test_a_job_seeker_can_have_at_most_1000_applications(settings, client, token
     res = client.post("/applications", json=NEW, headers=token())
 
     assert res.status_code == 409
-    assert "1,000 Applications" in res.json()["detail"]
+    assert "1,000 applications" in res.json()["detail"]
     assert client.post("/applications", json=NEW, headers=token("bob")).status_code == 201
 
 
@@ -227,9 +227,9 @@ def test_patch_finishes_and_reopens_an_application(client, token):
     url = f"/applications/{app['id']}"
     done = client.patch(url, json={"status": "done", "outcome": "withdrawn"}, headers=token()).json()
     assert (done["status"], done["outcome"]) == ("done", "withdrawn")
-    # The Outcome alone can change while Done.
+    # The outcome alone can change while Done.
     assert client.patch(url, json={"outcome": "offer"}, headers=token()).json()["outcome"] == "offer"
-    # Reopening clears the Outcome.
+    # Reopening clears the outcome.
     reopened = client.patch(url, json={"status": "in_progress"}, headers=token()).json()
     assert (reopened["status"], reopened["outcome"]) == ("in_progress", None)
 
@@ -276,7 +276,7 @@ def test_the_api_has_no_stage_or_rounds(client, token):
     assert not {"stage", "previous_round", "next_round", "next_round_at"} & app.keys()
 
 
-# Done date and Outcome note (BIG-182)
+# Done date and outcome note (BIG-182)
 
 
 def utc_today():
@@ -296,7 +296,7 @@ def test_create_done_dates_it_today_unless_a_done_date_is_sent(client, token):
         outcome_note="  They went with an internal candidate.  ",
     )
     assert (dated["done_on"], dated["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
-    # Applied for after today (in UTC), so today can't be its Done date: it gets none.
+    # Applied for after today (in UTC), so today can't be its done date: it gets none.
     ahead = create(
         client, token(), applied_on=(utc_today() + timedelta(days=1)).isoformat(), status="done", outcome="offer"
     )
@@ -313,7 +313,7 @@ def test_marking_done_sets_the_done_date_and_reopening_clears_it_with_the_outcom
         url, json={"done_on": "2026-11-16", "outcome_note": "They went with an internal candidate."}, headers=token()
     ).json()
     assert (noted["done_on"], noted["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
-    # Changing the Outcome while Done keeps the Done date.
+    # Changing the outcome while Done keeps the done date.
     assert client.patch(url, json={"outcome": "withdrawn"}, headers=token()).json()["done_on"] == "2026-11-16"
     reopened = client.patch(url, json={"status": "in_progress"}, headers=token()).json()
     assert (reopened["outcome"], reopened["done_on"], reopened["outcome_note"]) == (None, None, None)

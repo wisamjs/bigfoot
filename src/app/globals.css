@@ -123,7 +123,7 @@
   /* Lines: borders, dividers, focus rings */
   --line: var(--mauve-300);
   --line-medium: var(--mauve-400);
-  --line-brand-subtle: var(--pink-200); /* brand-tinted: Home's and Journey's cards, icon shapes, the button focus ring */
+  --line-brand-subtle: var(--pink-200); /* brand-tinted: Home's and journey's cards, icon shapes, the button focus ring */
   --line-brand: var(--pink-800);
 
   /* Loading shapes (.skeleton): a step away from every surface they sit on, nested cards included */
@@ -364,7 +364,7 @@
   --color-ring: var(--ring);
 
   /* Content widths (BIG-238): max-w-prose for a column of text, max-w-form for a form or settings
-     page's column, max-w-narrow for the sign-in and Passcode cards. */
+     page's column, max-w-narrow for the sign-in and passcode cards. */
   --container-prose: 65ch;
   --container-form: 768px;
   --container-narrow: 480px;
@@ -383,8 +383,8 @@
  * Text styles (BIG-238, typography.md): each sets size, weight, line height and tracking, never
  * colour, and steps up once at md (768px) where Candy's responsive scale does. Feature code uses
  * these, not text-[…], leading-[…] or tracking-[…]. Sizes come from Candy's 12/14/16/18/20/24/32/40
- * steps; Candy's 60px desktop h1 is left out: a page title stops at 40px so an Interview's title is
- * no bigger than its Application's. Eyebrows track 0.08em, wider than Candy's 0.4px, which runs
+ * steps; Candy's 60px desktop h1 is left out: a page title stops at 40px so an interview's title is
+ * no bigger than its application's. Eyebrows track 0.08em, wider than Candy's 0.4px, which runs
  * bold 12px capitals together. `npm run tokens` doesn't read this block.
  */
 
@@ -402,7 +402,7 @@
   }
 }
 
-/* Every page's h1: Home, an Application, an Interview, Account, sign-in, legal pages. */
+/* Every page's h1: Home, an application, an interview, Account, sign-in, legal pages. */
 @utility type-page-title {
   font-size: 32px;
   font-weight: 700;
@@ -413,7 +413,7 @@
   }
 }
 
-/* A section's or card's heading: Home cards, Interviews, Interview notes, Account sections. */
+/* A section's or card's heading: Home cards, interviews, interview notes, Account sections. */
 @utility type-section {
   font-size: 20px;
   font-weight: 700;
@@ -424,7 +424,7 @@
   }
 }
 
-/* A title inside a section: an Interview row, a feature card, an empty state, a sub-heading. */
+/* A title inside a section: an interview row, a feature card, an empty state, a sub-heading. */
 @utility type-card-title {
   font-size: 18px;
   font-weight: 700;
@@ -492,7 +492,7 @@ body {
 
 /*
  * Touch screens: fields are at least 16px. iOS Safari zooms in on a focused field under 16px and
- * stays zoomed when the page changes under it, so a Share link's Journey opened from its Passcode
+ * stays zoomed when the page changes under it, so a share link's journey opened from its passcode
  * field came up cut off at both edges (BIG-204). Outside any layer so it beats a field's `text-sm`.
  */
 @media (pointer: coarse) {

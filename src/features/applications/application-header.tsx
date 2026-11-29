@@ -30,7 +30,7 @@ import {
   type Progress,
 } from "@/lib/applications";
 
-/** The Progress badge's colours: its dot and its pill. */
+/** The progress badge's colours: its dot and its pill. */
 const PROGRESS_TONE: Record<Progress["id"], { pill: string; dot: string }> = {
   waiting: { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" },
   // Next round · date TBD (BIG-221): neutral, neither warning nor blue.
@@ -41,10 +41,10 @@ const PROGRESS_TONE: Record<Progress["id"], { pill: string; dot: string }> = {
 };
 
 /**
- * The Application page's heading (BIG-174): the company, its role and Location, and on the right
- * where it stands (its Progress badge), Mark done… (the Change Status choices) and ⋯, which holds
- * Delete application. On a phone, Mark done… folds into ⋯. Marking an In Progress Application Done
- * with Unscheduled Interviews, or ones dated after now, first asks whether each happened (the Mark
+ * The application page's heading (BIG-174): the company, its role and location, and on the right
+ * where it stands (its progress badge), Mark done… (the Change status choices) and ⋯, which holds
+ * Delete application. On a phone, Mark done… folds into ⋯. Marking an In progress application Done
+ * with Unscheduled interviews, or ones dated after now, first asks whether each happened (the Mark
  * done dialog, BIG-222); otherwise the pick saves at once.
  */
 export function ApplicationHeader({ app }: { app: Application }) {
@@ -54,7 +54,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
   const location = locationText(app);
 
   function change(picked: StatusChange) {
-    // "Dated after now" is worked out as the Outcome is picked; the server checks it again.
+    // "Dated after now" is worked out as the outcome is picked; the server checks it again.
     const interviews = picked.status === "done" ? interviewsToAsk(app, new Date()) : [];
     if (interviews.length > 0) setAsking({ change: picked, interviews });
     else void tracker.run(() => updateApplicationAction(app.id, picked));
@@ -95,7 +95,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
   );
 }
 
-/** Where the Application stands, as a pill: "Waiting · 5 days", "Interview scheduled", "Offer", "Done · Rejected". */
+/** Where the application stands, as a pill: "Waiting · 5 days", "Interview scheduled", "Offer", "Done · Rejected". */
 export function ProgressBadge({ app }: { app: Application }) {
   const progress = applicationProgress(app);
   const tone = PROGRESS_TONE[progress.id];
@@ -116,7 +116,7 @@ function WaitingDays({ since }: { since: string | null }) {
   return <> · {days === 1 ? "1 day" : `${days} days`}</>;
 }
 
-/** "Mark done…" (or "Change Status…" once Done): the Change Status choices, on wide screens. */
+/** "Mark done…" (or "Change status…" once Done): the Change status choices, on wide screens. */
 function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
   // The menu opens inside the page's main landmark, not at the end of <body>.
   const [container, setContainer] = useState<HTMLElement | null>(null);
@@ -126,7 +126,7 @@ function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: Stat
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button ref={triggerRef} variant="secondary">
-            {app.status === "done" ? "Change Status…" : "Mark done…"}
+            {app.status === "done" ? "Change status…" : "Mark done…"}
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -147,7 +147,7 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
   onPick(change);
 }
 
-/** ⋯: Delete application, and on a phone the Change Status choices above it. */
+/** ⋯: Delete application, and on a phone the Change status choices above it. */
 function MoreMenu({ app, onPick, onDelete }: { app: Application; onPick: (change: StatusChange) => void; onDelete: () => void }) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

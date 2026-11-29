@@ -13,10 +13,10 @@ import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/ap
 const ADD_INTERVIEW_ID = "add-interview";
 
 /**
- * The Application page's Interviews card (BIG-174): Add Interview, then the Interviews still ahead
+ * The application page's interviews card (BIG-174): Add interview, then the interviews still ahead
  * after the next one (Later; the next one has its own card above), the completed ones, newest
- * first (Completed), and a Done Application's Abandoned ones (Didn't happen, BIG-222). Each row
- * opens its Interview page. With no Interviews, Bigfoot and a first Add Interview instead.
+ * first (Completed), and a Done application's Abandoned ones (Didn't happen, BIG-222). Each row
+ * opens its interview page. With no interviews, Bigfoot and a first Add interview instead.
  */
 export function InterviewList({
   app,
@@ -34,8 +34,8 @@ export function InterviewList({
   const [announcement, setAnnouncement] = useState("");
   const empty = app.interviews.length === 0;
 
-  // Straight after adding the Application, the page asks for its first Interview: focus lands on
-  // Add Interview, and the "added" search param goes so a refresh or a shared link doesn't repeat it.
+  // Straight after adding the application, the page asks for its first interview: focus lands on
+  // Add interview, and the "added" search param goes so a refresh or a shared link doesn't repeat it.
   useEffect(() => {
     if (!justAdded) return;
     window.history.replaceState(null, "", window.location.pathname);
@@ -56,11 +56,11 @@ export function InterviewList({
         {!empty && (
           <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)} className={buttonClasses("secondary")}>
             <Plus className="size-4" aria-hidden />
-            Add Interview
+            Add interview
           </Link>
         )}
       </div>
-      {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an Interview lined up? Add it here.</p>}
+      {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an interview lined up? Add it here.</p>}
       {empty ? (
         <NoInterviews app={app} />
       ) : (
@@ -106,23 +106,23 @@ function Group({
   );
 }
 
-/** No Interviews yet: Bigfoot, how long since applying, what adding one does, and Add Interview. */
+/** No interviews yet: Bigfoot, how long since applying, what adding one does, and Add interview. */
 function NoInterviews({ app }: { app: Application }) {
   return (
     <div className="flex flex-col items-center gap-4 pt-6 pb-4 text-center">
       <PonderingCalendarBigfoot className="h-auto w-[340px] max-w-full" />
       <div className="flex max-w-prose flex-col gap-2">
-        <h3 className="m-0 type-card-title text-heading">No Interviews yet</h3>
+        <h3 className="m-0 type-card-title text-heading">No interviews yet</h3>
         <p className="m-0 type-body text-body">
           <Applied on={app.applied_on} />{" "}
           {isDone(app)
             ? "You can still add one to keep a record of how it went."
-            : "When an Interview gets booked, add it here and this moves to Interview scheduled."}
+            : "When an interview gets booked, add it here and this moves to Interview scheduled."}
         </p>
       </div>
       <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)} className={buttonClasses("brand", "lg")}>
         <Plus className="size-4" aria-hidden />
-        Add Interview
+        Add interview
       </Link>
     </div>
   );

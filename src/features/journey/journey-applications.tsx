@@ -9,11 +9,11 @@ const GROUP_TONE: Record<JourneyGroup["id"], Tone> = { offer: "success", intervi
 const cell = "px-4 py-4 align-middle sm:px-6";
 
 /**
- * Where things stand (BIG-197): the Journey's Applications, Offers first, then Interviewing, then
- * Waiting to hear back. Each row has the company and role, Progress (its group as a badge, with
- * "Waiting · 13 days", and a mark per Interview) and Next. The badge names the group, so the groups
+ * Where things stand (BIG-197): the journey's applications, Offers first, then Interviewing, then
+ * Waiting to hear back. Each row has the company and role, progress (its group as a badge, with
+ * "Waiting · 13 days", and a mark per interview) and Next. The badge names the group, so the groups
  * have no heading rows (BIG-208). On a phone each row stacks into one column. Rendered in the
- * browser only (JourneyView), so `now` is the Viewer's.
+ * browser only (JourneyView), so `now` is the viewer's.
  */
 export function JourneyApplications({ applications, now }: { applications: JourneyApplication[]; now: Date }) {
   const groups = journeyGroups(applications);
@@ -23,7 +23,7 @@ export function JourneyApplications({ applications, now }: { applications: Journ
         Where things stand
       </h2>
       {groups.length === 0 ? (
-        <p className="m-0 px-4 pb-6 text-body sm:px-6">No Applications in progress right now.</p>
+        <p className="m-0 px-4 pb-6 text-body sm:px-6">No applications in progress right now.</p>
       ) : (
         <table className="w-full border-collapse text-left">
           <thead className="max-sm:sr-only">
@@ -80,7 +80,7 @@ function Row({ app, group, now, first }: { app: JourneyApplication; group: Journ
   );
 }
 
-/** The group as a badge, then a mark per Interview with "2 of 4 done", or "Applied Nov 18" before any. */
+/** The group as a badge, then a mark per interview with "2 of 4 done", or "Applied Nov 18" before any. */
 function Progress({ app, group, now }: { app: JourneyApplication; group: JourneyGroup["id"]; now: Date }) {
   const done = interviewsDone(app);
   const next = nextMarkIndex(app);
@@ -106,7 +106,7 @@ function Progress({ app, group, now }: { app: JourneyApplication; group: Journey
   );
 }
 
-/** What comes next: the next Interview's title and when, "Thinking it over" for an Offer, or "Nothing booked yet". */
+/** What comes next: the next interview's title and when, "Thinking it over" for an Offer, or "Nothing booked yet". */
 function Next({ app, now }: { app: JourneyApplication; now: Date }) {
   const next = journeyNext(app, now);
   if (next.kind === "offer") return <p className="m-0 font-semibold text-fg-success-strong">Thinking it over</p>;

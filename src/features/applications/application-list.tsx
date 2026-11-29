@@ -25,17 +25,17 @@ import {
 
 type Props = {
   applications: Application[];
-  /** Which Applications show (BIG-252): In Progress ones and Offers by default. */
+  /** Which applications show (BIG-252): In progress ones and Offers by default. */
   shown?: ProgressFilter;
-  /** Makes each row a link to its Application's page. */
+  /** Makes each row a link to its application's page. */
   linked?: boolean;
   /** Render as a decorative picture (landing page) instead of readable content. */
   decorative?: boolean;
-  /** Draw the table edge to edge inside a card (the Applications page's) instead of in a frame of its own. */
+  /** Draw the table edge to edge inside a card (the applications page's) instead of in a frame of its own. */
   flush?: boolean;
   /**
    * Sorts the rows (BIG-209), and with `onSort` makes each column header a button that sorts by
-   * it. Without one, rows are in their Progress groups (Interview scheduled, Next round · date TBD,
+   * it. Without one, rows are in their progress groups (Interview scheduled, Next round · date TBD,
    * Waiting, Offer, then Done), as the landing page shows them.
    */
   sort?: ApplicationSort;
@@ -43,8 +43,8 @@ type Props = {
 };
 
 /**
- * The Applications list: one table, a row per Application `shown`, in `sort` order, or in their
- * Progress groups.
+ * The applications list: one table, a row per application `shown`, in `sort` order, or in their
+ * progress groups.
  */
 export function ApplicationList({ applications, shown = "all", linked = false, decorative = false, flush = false, sort, onSort }: Props) {
   const rows = listRows(applications, shown, sort);
@@ -54,7 +54,7 @@ export function ApplicationList({ applications, shown = "all", linked = false, d
   if (rows.length === 0) {
     return (
       <p className={`m-0 rounded-control bg-surface p-6 text-center text-sm text-body ${look.empty}`}>
-        Open Applications show up here, ordered by whether an Interview is booked.
+        Open applications show up here, ordered by whether an interview is booked.
       </p>
     );
   }
@@ -93,7 +93,7 @@ function TableHead({ flush = false, sort, onSort }: { flush?: boolean } & SortPr
         <ColumnHead column="next" className={`${cellClasses} ${nextCellClasses}`} sort={sort} onSort={onSort} />
         <ColumnHead column="location" className={`${cellClasses} ${locationCellClasses}`} sort={sort} onSort={onSort} />
         <th scope="col" className={cellClasses}>
-          <span className="sr-only">Opens the Application</span>
+          <span className="sr-only">Opens the application</span>
         </th>
       </tr>
     </thead>
@@ -134,7 +134,7 @@ function decorativeProps(rows: ApplicationListRow[]) {
   return { role: "img" as const, "aria-label": `Applications ordered as ${labels.join(", ")}` };
 }
 
-/** The Applications table while it loads: its header and four rows in skeleton shapes. */
+/** The applications table while it loads: its header and four rows in skeleton shapes. */
 export function ApplicationListSkeleton({ flush = false }: { flush?: boolean }) {
   const look = flush ? FLUSH : FRAMED;
   return (

@@ -16,7 +16,7 @@ export function SignUpCall() {
                 Ready to find yours?
               </h2>
               <p className="m-0 mt-4 max-w-prose type-lead text-body">
-                Sign in with Google, add your first Application, and let Bigfoot help you stay organized along the way.
+                Sign in with Google, add your first application, and let Bigfoot help you stay organized along the way.
               </p>
             </div>
             <Link href="/sign-up" className={`${buttonClasses("brand", "xl")} shrink-0`}>

@@ -28,7 +28,7 @@ function pythonNumber(name: string, file = "api/app/domain.py") {
 }
 
 describe("limits", () => {
-  it("of Share links are the API's", () => {
+  it("of share links are the API's", () => {
     expect(SHARE_LINK_LABEL_MAX).toBe(pythonNumber("SHARE_LINK_LABEL_MAX", "api/app/models.py"));
     expect(PASSCODE_MIN_LENGTH).toBe(pythonNumber("PASSCODE_MIN_LENGTH", "api/app/models.py"));
     expect(PASSCODE_MAX_LENGTH).toBe(pythonNumber("PASSCODE_MAX_LENGTH", "api/app/models.py"));
@@ -54,13 +54,13 @@ describe("limits", () => {
 });
 
 describe("applicationErrors", () => {
-  it("accepts a whole new Application, and one with only the required fields", () => {
+  it("accepts a whole new application, and one with only the required fields", () => {
     const whole = { ...valid, location: "hybrid", office_days: 3, salary: "$150k", posting_url: "https://jobs.example.com/1" };
     expect(applicationErrors(whole, { creating: true })).toEqual({});
     expect(applicationErrors({ company: "Birch", title: "Engineer" }, { creating: true })).toEqual({});
   });
 
-  it("needs a Company and Title on a new Application, and never lets a change blank them", () => {
+  it("needs a Company and Title on a new application, and never lets a change blank them", () => {
     expect(applicationErrors({ company: " ", title: null }, { creating: true })).toEqual({
       company: "Enter the company.",
       title: "Enter the title.",
@@ -91,14 +91,14 @@ describe("applicationErrors", () => {
     expect(applicationErrors({ ...valid, company: text, salary: text }, { creating: true })).toEqual({});
   });
 
-  it("takes a Location only from its choices, and office days only for Hybrid", () => {
+  it("takes a location only from its choices, and office days only for Hybrid", () => {
     expect(applicationErrors({ location: "remote", office_days: null }, { creating: false })).toEqual({});
-    expect(applicationErrors({ location: "Toronto" }, { creating: false })).toEqual({ location: "Choose a Location." });
+    expect(applicationErrors({ location: "Toronto" }, { creating: false })).toEqual({ location: "Choose a location." });
     expect(applicationErrors({ location: "hybrid", office_days: 5 }, { creating: false })).toEqual({
       office_days: "Choose 1 to 4 days in office.",
     });
     expect(applicationErrors({ location: "remote", office_days: 2 }, { creating: false })).toEqual({
-      office_days: "Only a Hybrid Location has days in office.",
+      office_days: "Only a Hybrid location has days in office.",
     });
   });
 
@@ -110,7 +110,7 @@ describe("applicationErrors", () => {
     }
   });
 
-  it("takes a Done date that is a real date, or none", () => {
+  it("takes a done date that is a real date, or none", () => {
     expect(applicationErrors({ done_on: "2026-11-16" }, { creating: false })).toEqual({});
     expect(applicationErrors({ done_on: null }, { creating: false })).toEqual({});
     for (const date of ["2026-02-30", "16/11/2026", "", 20261116]) {
@@ -118,7 +118,7 @@ describe("applicationErrors", () => {
     }
   });
 
-  it("matches the Outcome to the Status, as the API does", () => {
+  it("matches the outcome to the status, as the API does", () => {
     expect(applicationErrors({ status: "done", outcome: "offer" }, { creating: false })).toEqual({});
     expect(applicationErrors({ status: "in_progress", outcome: null }, { creating: false })).toEqual({});
     expect(applicationErrors({ status: "done", outcome: null }, { creating: false })).toHaveProperty("outcome");
@@ -138,7 +138,7 @@ describe("applicationErrors", () => {
 });
 
 describe("interviewErrors", () => {
-  it("accepts a category, a title, a timestamp, and each Interview notes field up to its limit", () => {
+  it("accepts a category, a title, a timestamp, and each interview notes field up to its limit", () => {
     const notes = {
       what_they_asked: "a".repeat(INTERVIEW_NOTES_MAX_LENGTHS.what_they_asked),
       how_it_went: "a".repeat(INTERVIEW_NOTES_MAX_LENGTHS.how_it_went),
@@ -165,7 +165,7 @@ describe("interviewErrors", () => {
         takeaway: "a".repeat(501),
       }),
     ).toEqual({
-      category: "Choose an Interview category.",
+      category: "Choose an interview category.",
       title: "Title can be at most 200 characters.",
       at: "Enter a date and time.",
       what_they_asked: "What they asked can be at most 20,000 characters.",
@@ -176,7 +176,7 @@ describe("interviewErrors", () => {
     expect(interviewErrors({ notes: "Old" })).toEqual({ notes: "This isn’t a field Bigfoot stores." });
     expect(interviewErrors({ kind: "technical" })).toEqual({ kind: "This isn’t a field Bigfoot stores." });
     expect(interviewErrors({ title: "  " })).toEqual({ title: "Enter the title." });
-    expect(interviewErrors({ category: "onsite_loop" })).toEqual({ category: "Choose an Interview category." });
+    expect(interviewErrors({ category: "onsite_loop" })).toEqual({ category: "Choose an interview category." });
     expect(interviewErrors({ prep_notes: "a".repeat(20_001) })).toEqual({ prep_notes: "Prep notes can be at most 20,000 characters." });
   });
 
@@ -184,9 +184,9 @@ describe("interviewErrors", () => {
     expect(interviewErrors(input)).toEqual({ form: "Nothing to save." });
   });
 
-  it("needs the category, the title and a date and time on a new Interview, never just a date", () => {
+  it("needs the category, the title and a date and time on a new interview, never just a date", () => {
     expect(interviewErrors({}, { creating: true })).toEqual({
-      category: "Choose an Interview category.",
+      category: "Choose an interview category.",
       title: "Enter the title.",
       at: "Enter the date and time, or choose Date TBD.",
       participants: "Add at least one person you’re meeting.",
@@ -220,13 +220,13 @@ describe("interviewErrors", () => {
     expect(interviewErrors({ at: null }, { noDateChoice: null })).toEqual({ at: "Enter the date and time." });
   });
 
-  it("offers Didn't happen on a Done Application's Interview, and only dates in the past (BIG-222)", () => {
+  it("offers Didn't happen on a Done application's interview, and only dates in the past (BIG-222)", () => {
     const options = { noDateChoice: DIDNT_HAPPEN, latest: new Date("2026-11-28T12:00:00Z") } as const;
     expect(interviewErrors({ at: null, noDate: true }, options)).toEqual({});
     expect(interviewErrors({ at: null }, options)).toEqual({ at: "Enter the date and time, or turn on Didn’t happen." });
     expect(interviewErrors({ at: "2026-11-28T11:00:00.000Z" }, options)).toEqual({});
     expect(interviewErrors({ at: "2026-11-28T13:00:00.000Z" }, options)).toEqual({
-      at: "Enter a date and time in the past: the Application is Done.",
+      at: "Enter a date and time in the past: the application is Done.",
     });
   });
 
@@ -244,37 +244,37 @@ describe("interviewErrors", () => {
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: null }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "2026-11-20T15:00:00.000Z" }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ outcome: "rejected", interviews: [] }, { creating: false })).toEqual({
-      interviews: "Say whether Interviews happened only when marking it Done.",
+      interviews: "Say whether interviews happened only when marking it Done.",
     });
-    expect(applicationErrors({ ...done, interviews: "all" }, { creating: false })).toEqual({ interviews: "Answer for each Interview." });
+    expect(applicationErrors({ ...done, interviews: "all" }, { creating: false })).toEqual({ interviews: "Answer for each interview." });
     const twice = [
       { id: "i1", at: null },
       { id: "i1", at: null },
     ];
     expect(applicationErrors({ ...done, interviews: twice }, { creating: false })).toEqual({
-      interviews: "Answer once for each Interview.",
+      interviews: "Answer once for each interview.",
     });
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "soon" }] }, { creating: false })).toEqual({
       interviews: "Enter when it happened.",
     });
   });
 
-  it("refuses clearing the date without Date TBD, or the category or the title of an Interview", () => {
+  it("refuses clearing the date without Date TBD, or the category or the title of an interview", () => {
     expect(interviewErrors({ at: null })).toEqual({ at: "Enter the date and time, or turn on Date TBD." });
     expect(interviewErrors({ category: null, title: null })).toEqual({
-      category: "Choose an Interview category.",
+      category: "Choose an interview category.",
       title: "Enter the title.",
     });
     expect(interviewErrors({ at: "" })).toEqual({ at: "Enter the date and time, or turn on Date TBD." });
   });
 
-  it("refuses emptying an Interview's Participants, and leaves them alone when not sent", () => {
+  it("refuses emptying an interview's participants, and leaves them alone when not sent", () => {
     expect(interviewErrors({ participants: [] })).toEqual({ participants: "Add at least one person you’re meeting." });
     expect(interviewErrors({ participants: null })).toEqual({ participants: "Add at least one person you’re meeting." });
     expect(interviewErrors({ title: "Onsite" })).toEqual({});
   });
 
-  it.each(XSS_TEXT)("keeps %j in Interview notes as typed", (notes) => {
+  it.each(XSS_TEXT)("keeps %j in interview notes as typed", (notes) => {
     expect(interviewErrors({ what_they_asked: notes, how_it_went: notes, takeaway: notes })).toEqual({});
   });
 });
@@ -321,17 +321,17 @@ describe("dateOrderError", () => {
   const saved = { applied_on: "2026-10-20", done_on: "2026-11-16" };
   const today = "2026-11-23";
 
-  it("keeps the Done date between the applied date and today", () => {
+  it("keeps the done date between the applied date and today", () => {
     expect(dateOrderError({ done_on: "2026-10-20" }, saved, today)).toBeNull();
     expect(dateOrderError({ done_on: today }, saved, today)).toBeNull();
     expect(dateOrderError({ done_on: null }, saved, today)).toBeNull();
-    expect(dateOrderError({ done_on: "2026-10-19" }, saved, today)).toBe("The Done date can’t be before the applied date.");
-    expect(dateOrderError({ done_on: "2026-11-24" }, saved, today)).toBe("The Done date can’t be in the future.");
+    expect(dateOrderError({ done_on: "2026-10-19" }, saved, today)).toBe("The done date can’t be before the applied date.");
+    expect(dateOrderError({ done_on: "2026-11-24" }, saved, today)).toBe("The done date can’t be in the future.");
   });
 
-  it("keeps the applied date on or before a saved Done date, and any applied date without one", () => {
+  it("keeps the applied date on or before a saved done date, and any applied date without one", () => {
     expect(dateOrderError({ applied_on: "2026-11-16" }, saved, today)).toBeNull();
-    expect(dateOrderError({ applied_on: "2026-11-17" }, saved, today)).toBe("The applied date can’t be after the Done date.");
+    expect(dateOrderError({ applied_on: "2026-11-17" }, saved, today)).toBe("The applied date can’t be after the done date.");
     expect(dateOrderError({ applied_on: "2026-11-30" }, { ...saved, done_on: null }, today)).toBeNull();
   });
 });
@@ -369,7 +369,7 @@ describe("passcodeError", () => {
 });
 
 describe("participantsError", () => {
-  it("accepts 1 to 20 people, each with a role and maybe a name, new or already on the Application", () => {
+  it("accepts 1 to 20 people, each with a role and maybe a name, new or already on the application", () => {
     expect(
       participantsError([
         { role: "Sr Director, Product", name: "Dana Lee" },
@@ -383,7 +383,7 @@ describe("participantsError", () => {
     expect(participantsError([])).toEqual({ message: "Add at least one person you’re meeting." });
     expect(participantsError(undefined)).toEqual({ message: "Add at least one person you’re meeting." });
     expect(participantsError(Array.from({ length: 21 }, () => ({ role: "EM", name: null })))).toEqual({
-      message: "An Interview can have at most 20 people.",
+      message: "An interview can have at most 20 people.",
     });
   });
 

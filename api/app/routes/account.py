@@ -24,7 +24,7 @@ def job_seeker_hash(job_seeker: str) -> str:
 
 @router.post("/onboard", summary="Onboard the job seeker")
 def onboard(request: Request, job_seeker: SignedInJobSeekerId) -> Onboarding:
-    """Record the job seeker, and give them Sample Applications the first time only.
+    """Record the job seeker, and give them sample applications the first time only.
 
     Idempotent, and safe to call concurrently: the insert waits on any other transaction
     inserting the same job seeker, and `for update` serializes the seeding check.
@@ -40,7 +40,7 @@ def onboard(request: Request, job_seeker: SignedInJobSeekerId) -> Onboarding:
         conn.execute("update job_seekers set last_seen_at = now() where job_seeker_id = %s", (job_seeker,))
         if row["samples_seeded_at"] is not None:
             return Onboarding(samples_seeded=False)
-        # A job seeker who already has Applications never needs samples.
+        # A job seeker who already has applications never needs samples.
         has_applications = conn.execute(
             "select exists (select 1 from applications where job_seeker_id = %s)", (job_seeker,)
         ).fetchone()["exists"]
@@ -61,7 +61,7 @@ def onboard(request: Request, job_seeker: SignedInJobSeekerId) -> Onboarding:
 
 
 def _seed_interviews(conn: Any, application_id: UUID, interviews: list[tuple]) -> None:
-    """A Sample Application's Interviews and their Participants: the same (role, name) is one Participant."""
+    """A sample application's interviews and their participants: the same (role, name) is one participant."""
     participant_ids: dict[tuple[str, str | None], UUID] = {}
     for category, title, at, participants in interviews:
         interview_id = conn.execute(
@@ -100,11 +100,11 @@ def get_job_seeker(request: Request, job_seeker: SignedInJobSeekerId) -> JobSeek
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT, summary="Delete the job seeker's account")
 def delete_account(request: Request, job_seeker: SignedInJobSeekerId) -> None:
-    """Delete the job seeker, all of their Applications (with their Interviews and Participants), Access tokens and
-    Share links, in one transaction.
+    """Delete the job seeker, all of their applications (with their interviews and participants), access tokens and
+    share links, in one transaction.
 
     Idempotent: deleting an account that is already gone succeeds and logs nothing. Signing
-    in again afterwards makes a new job seeker, who receives Sample Applications again.
+    in again afterwards makes a new job seeker, who receives sample applications again.
     """
     with pool(request).connection() as conn, conn.transaction():
         applications = conn.execute("delete from applications where job_seeker_id = %s", (job_seeker,)).rowcount

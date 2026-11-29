@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { encode } from "@auth/core/jwt";
 
 export const SESSION_COOKIE = "authjs.session-token";
-/** The test user's job seeker id (token.sub), which scopes their Applications in the API. */
+/** The test user's job seeker id (token.sub), which scopes their applications in the API. */
 export const TEST_JOB_SEEKER_ID = "test-user";
 
 export function readAuthSecret() {

@@ -17,7 +17,7 @@ import { HomePage, HomePageSkeleton } from "./home-page";
 
 // Home, whole, as /home renders it (BIG-203): every state at a laptop's width and a
 // phone's. "Today" is fixed (src/test/pages.ts), so the calendar opens on November 2026 and the Next
-// up card's Interview is this afternoon on every run.
+// up card's interview is this afternoon on every run.
 
 const meta = {
   title: "Pages/Home",
@@ -36,8 +36,8 @@ type Story = StoryObj<typeof meta>;
  * Home has no brand button: it's for reading what's next.
  */
 async function expectMatchingAdds(canvasElement: HTMLElement) {
-  await expectAddInHeadingRow(canvasElement, "Applications", "Add Application");
-  await expectAddInHeadingRow(canvasElement, "Interviews", "Add Interview");
+  await expectAddInHeadingRow(canvasElement, "Applications", "Add application");
+  await expectAddInHeadingRow(canvasElement, "Interviews", "Add interview");
   await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(0);
 }
 
@@ -65,31 +65,31 @@ async function expectAddInHeadingRow(canvasElement: HTMLElement, title: string, 
   await expect(add.scrollWidth).toBeLessThanOrEqual(add.clientWidth);
 }
 
-/** A new job seeker who deleted the samples: no Applications, and nothing on the calendar. */
+/** A new job seeker who deleted the samples: no applications, and nothing on the calendar. */
 const empty: Story = {
   args: { applications: [] },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Add your first Application" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Add your first application" })).toBeVisible();
     await expect(canvas.getByText("All quiet in the woods")).toBeVisible();
   },
 };
 export const EmptyDesktop: Story = { ...empty, ...DESKTOP };
 export const EmptyMobile: Story = { ...empty, ...MOBILE };
 
-/** Every Application Done, none an Offer (BIG-253): Bigfoot hugging a folder, and one brand button. */
+/** Every application Done, none an Offer (BIG-253): Bigfoot hugging a folder, and one brand button. */
 const allDone: Story = {
   args: { applications: [brightwater, plinth] },
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Applications" });
-    await expect(within(card).getByRole("heading", { name: "Every Application is wrapped up" })).toBeVisible();
-    await expect(within(card).getAllByRole("link", { name: "Add Application" })).toHaveLength(1);
-    await expect(within(card).getByRole("link", { name: "View all 2 Done Applications" })).toBeVisible();
+    await expect(within(card).getByRole("heading", { name: "Every application is wrapped up" })).toBeVisible();
+    await expect(within(card).getAllByRole("link", { name: "Add application" })).toHaveLength(1);
+    await expect(within(card).getByRole("link", { name: "View all 2 Done applications" })).toBeVisible();
   },
 };
 export const AllDoneDesktop: Story = { ...allDone, ...DESKTOP };
 export const AllDoneMobile: Story = { ...allDone, ...MOBILE };
 
-/** A new job seeker's first look: only Sample Applications, grouped on the Applications card. */
+/** A new job seeker's first look: only sample applications, grouped on the applications card. */
 const samplesOnly: Story = {
   args: { applications: samples },
   play: async ({ canvas }) => {
@@ -101,8 +101,8 @@ export const SamplesDesktop: Story = { ...samplesOnly, ...DESKTOP };
 export const SamplesMobile: Story = { ...samplesOnly, ...MOBILE };
 
 /**
- * A search in flight: Applications Waiting, Interviewing and at Offer; Next up is the Interview this
- * afternoon, with a takeaway from another Application; the calendar has past and upcoming Interviews.
+ * A search in flight: applications Waiting, Interviewing and at Offer; Next up is the interview this
+ * afternoon, with a takeaway from another application; the calendar has past and upcoming interviews.
  */
 const inFlight: Story = {
   play: async ({ canvas, canvasElement }) => {
@@ -110,9 +110,9 @@ const inFlight: Story = {
     await waitFor(() => expect(next).toHaveTextContent(/Next up · today/));
     await expect(next).toHaveTextContent("Tilth Agritech · Head of Engineering");
     await expect(within(next).getByText(/^Lead with the decision/)).toBeVisible();
-    // The Applications card: a row per Progress group, Done left out.
+    // The applications card: a row per progress group, Done left out.
     const card = canvas.getByRole("region", { name: "Applications" });
-    await expect(within(card).getByRole("link", { name: /^Show the 3 Applications with an Interview scheduled\./ })).toBeVisible();
+    await expect(within(card).getByRole("link", { name: /^Show the 3 applications with an interview scheduled\./ })).toBeVisible();
     await expect(within(card).queryByText(/^Done/)).not.toBeInTheDocument();
     await expectMatchingAdds(canvasElement);
     await expectNoVisibleHeading(canvasElement);
@@ -124,7 +124,7 @@ export const InFlightMobile: Story = { ...inFlight, ...MOBILE };
 export const InFlightNarrow: Story = { ...inFlight, ...NARROW };
 
 /**
- * Unscheduled Interviews (BIG-221): Harbour's "Next round · date TBD" after Waiting, Northwind's
+ * Unscheduled interviews (BIG-221): Harbour's "Next round · date TBD" after Waiting, Northwind's
  * "+1 later", and a Date TBD group ending the agenda.
  */
 const dateTbd: Story = {
@@ -140,9 +140,9 @@ export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
 export const DateTbdNarrow: Story = { ...dateTbd, ...NARROW };
 
 /**
- * Every Progress group on the Applications card (BIG-253): Interview scheduled, Next round · date
- * TBD and Offer with one Application each opening it, and Waiting's four, three names then "+1 more",
- * opening the Applications list filtered to Waiting. "View all" is in the heading on wide screens,
+ * Every progress group on the applications card (BIG-253): Interview scheduled, Next round · date
+ * TBD and Offer with one application each opening it, and Waiting's four, three names then "+1 more",
+ * opening the applications list filtered to Waiting. "View all" is in the heading on wide screens,
  * at the card's foot on a phone.
  */
 const everyGroup: Story = {
@@ -152,14 +152,14 @@ const everyGroup: Story = {
     const rows = within(within(card).getByRole("list")).getAllByRole("link");
     // Each row's name: where it goes, then what it shows.
     await expect(rows.map((row) => row.textContent?.split(". ")[0])).toEqual([
-      "Show the 3 Applications with an Interview scheduled",
+      "Show the 3 applications with an interview scheduled",
       "Open Harbour Analytics, Senior Engineering Manager",
-      "Show the 4 Waiting Applications",
+      "Show the 4 Waiting applications",
       "Open Cobalt Genomics, Engineering Manager, Web",
     ]);
     await expect(rows[2]).toHaveAttribute("href", "/applications?progress=waiting");
     await expect(rows[2]).toHaveTextContent(/\+1 more$/);
-    const viewAll = within(card).getAllByRole("link", { name: /^View all 9 Applications/ });
+    const viewAll = within(card).getAllByRole("link", { name: /^View all 9 applications/ });
     await expect(viewAll.filter((link) => link.checkVisibility())).toHaveLength(1);
     // Each row and View all is a 44px touch target.
     const heights = [...rows, ...viewAll.filter((link) => link.checkVisibility())].map((target) => target.getBoundingClientRect().height);
@@ -172,7 +172,7 @@ export const EveryGroupMobile: Story = { ...everyGroup, ...MOBILE };
 /** The narrowest phone, 320px: the names wrap rather than overflow. */
 export const EveryGroupNarrow: Story = { ...everyGroup, ...NARROW };
 
-/** While the Applications load. */
+/** While the applications load. */
 const loading: Story = {
   render: () => <HomePageSkeleton />,
   play: async ({ canvas, canvasElement }) => {

@@ -7,12 +7,12 @@ import { useToday } from "@/hooks/use-today";
 import { calendarDaysBetween, parseDay } from "@/lib/applications";
 import { longWeekday, relativeDays, shortDay, time, weekdayDay } from "@/lib/format";
 
-// An Interview's moment belongs to the viewer's time zone, which the server can't know, so each of
+// An interview's moment belongs to the viewer's time zone, which the server can't know, so each of
 // these renders after hydration. Until then a TextSkeleton holds its place, as wide as the words
 // usually are, so nothing moves when they arrive (BIG-239).
 
 /**
- * An Interview's day and time, "Wed, Dec 2 · 1:30 PM", in the viewer's time zone. A narrow line
+ * An interview's day and time, "Wed, Dec 2 · 1:30 PM", in the viewer's time zone. A narrow line
  * breaks it only at the dot, never inside the day or the time.
  */
 export function InterviewDayTime({ at }: { at: string }) {
@@ -26,7 +26,7 @@ export function InterviewDayTime({ at }: { at: string }) {
   );
 }
 
-/** An Interview's time alone, "1:30 PM", under the date tile that gives its day (BIG-263). */
+/** An interview's time alone, "1:30 PM", under the date tile that gives its day (BIG-263). */
 export function InterviewTime({ at }: { at: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-14" />;
@@ -45,7 +45,7 @@ export function DaysFromToday({ date, capitalize = false }: { date: string; capi
   return <>{capitalize ? capitalizeText(days) : days}</>;
 }
 
-/** An Interview's day without the year or time, "Nov 13", in the viewer's time zone. */
+/** An interview's day without the year or time, "Nov 13", in the viewer's time zone. */
 export function ShortDay({ at }: { at: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-12" />;
@@ -53,7 +53,7 @@ export function ShortDay({ at }: { at: string }) {
 }
 
 /**
- * "Get ready for Wednesday" when the Interview is within the next 7 days, otherwise "Get ready for
+ * "Get ready for Wednesday" when the interview is within the next 7 days, otherwise "Get ready for
  * Dec 2" (BIG-180).
  */
 export function GetReadyFor({ at }: { at: string }) {

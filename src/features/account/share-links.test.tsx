@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 describe("ShareLinks", () => {
-  it("with no links, says what a Viewer sees and what stays private, and offers the first link", () => {
+  it("with no links, says what a viewer sees and what stays private, and offers the first link", () => {
     render(<ShareLinks firstName="Wisam" links={[]} />);
     expect(screen.getByRole("heading", { name: "They’ll see" })).toBeVisible();
     expect(screen.getByText("Interview dates and times in their own time zone")).toBeVisible();
@@ -114,7 +114,7 @@ describe("ShareLinks", () => {
     expect(screen.getByRole("textbox", { name: "Who it’s for" })).toBeVisible();
   });
 
-  it("creates a link and shows it with its Passcode, once, until Done", async () => {
+  it("creates a link and shows it with its passcode, once, until Done", async () => {
     render(<ShareLinks firstName="Wisam" links={[]} />);
     await fillAndCreate();
 
@@ -131,7 +131,7 @@ describe("ShareLinks", () => {
     expect(document.body).not.toHaveTextContent("maple-river-42");
   });
 
-  it("copies the link and the Passcode from the Link ready dialog", async () => {
+  it("copies the link and the passcode from the Link ready dialog", async () => {
     const user = userEvent.setup();
     render(<ShareLinks firstName="Wisam" links={[]} />);
     await user.type(screen.getByRole("textbox", { name: "Who it’s for" }), "Mom & Dad");
@@ -175,7 +175,7 @@ describe("ShareLinks", () => {
     expect(screen.getByLabelText("Passcode")).toHaveAttribute("aria-invalid", "true");
   });
 
-  it("suggests a Passcode and shows it", async () => {
+  it("suggests a passcode and shows it", async () => {
     render(<ShareLinks firstName="Wisam" links={[]} />);
     await userEvent.click(screen.getByRole("button", { name: "Suggest" }));
     const input = screen.getByLabelText("Passcode");
@@ -198,7 +198,7 @@ describe("ShareLinks", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("The link was not renewed.");
   });
 
-  it("changes the Passcode and shows the new one once", async () => {
+  it("changes the passcode and shows the new one once", async () => {
     render(<ShareLinks firstName="Wisam" links={[link()]} />);
     await userEvent.click(screen.getByRole("button", { name: "Change passcode for Mom & Dad" }));
     const dialog = await screen.findByRole("dialog", { name: "Change passcode for Mom & Dad" });

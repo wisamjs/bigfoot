@@ -22,7 +22,7 @@ function When({ at, time = false }: { at: string; time?: boolean }) {
 }
 
 /**
- * The Account page's Access tokens (GLOSSARY.md): create one, copy its secret the one time it is
+ * The Account page's access tokens (GLOSSARY.md): create one, copy its secret the one time it is
  * shown, see each token's dates, and revoke it. `apiUrl` is the address scripts call.
  */
 export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl: string }) {
@@ -40,7 +40,7 @@ export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl
       <TokenList tokens={tokens} onRevoke={setRevoking} />
       <CreateTokenForm state={state} create={create} isCreating={isCreating} />
 
-      <Modal open={revoking !== null} onClose={() => setRevoking(null)} title="Revoke Access token">
+      <Modal open={revoking !== null} onClose={() => setRevoking(null)} title="Revoke access token">
         {revoking && (
           <RevokeConfirmation
             token={revoking}
@@ -57,7 +57,7 @@ export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl
 }
 
 function TokenList({ tokens, onRevoke }: { tokens: AccessToken[]; onRevoke: (token: AccessToken) => void }) {
-  if (tokens.length === 0) return <p className="m-0 type-meta text-body">You have no Access tokens.</p>;
+  if (tokens.length === 0) return <p className="m-0 type-meta text-body">You have no access tokens.</p>;
   return (
     <ul className="m-0 flex list-none flex-col overflow-hidden rounded-card border border-line bg-surface-white p-0">
       {tokens.map((token) => (
@@ -123,7 +123,7 @@ function CreateTokenForm({ state, create, isCreating }: { state: CreateState; cr
       className="flex flex-col gap-2"
     >
       <label htmlFor={nameId} className="block text-sm font-medium text-heading">
-        Name of a new Access token
+        Name of a new access token
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
@@ -142,7 +142,7 @@ function CreateTokenForm({ state, create, isCreating }: { state: CreateState; cr
         />
         <Button type="submit" variant="secondary" aria-disabled={isCreating || undefined} className="self-start">
           <Plus className="size-4" aria-hidden />
-          {isCreating ? "Creating…" : "Create Access token"}
+          {isCreating ? "Creating…" : "Create access token"}
         </Button>
       </div>
       <p id={hintId} className="m-0 type-meta text-body">
@@ -186,7 +186,7 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
 
   return (
     <div className="flex flex-col gap-3 rounded-card border border-line-success-subtle bg-success-soft p-4 type-meta text-fg-success-strong">
-      <h3 className="m-0 type-card-title">Copy your Access token now</h3>
+      <h3 className="m-0 type-card-title">Copy your access token now</h3>
       <p className="m-0">
         This is the only time Bigfoot shows the secret for “{token.name}”. Keep it somewhere safe, such as a password manager. If you lose
         it, revoke the token and create another.
@@ -201,7 +201,7 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
         </Button>
       </div>
       <p className="m-0">
-        To try it, put the secret in <code className="font-mono">BIGFOOT_TOKEN</code> and list your Applications:
+        To try it, put the secret in <code className="font-mono">BIGFOOT_TOKEN</code> and list your applications:
       </p>
       <code className="block rounded-control border border-line-success-subtle bg-surface-white px-3 py-2 font-mono text-sm wrap-anywhere text-heading">
         curl -H &quot;Authorization: Bearer $BIGFOOT_TOKEN&quot; {apiUrl}/applications

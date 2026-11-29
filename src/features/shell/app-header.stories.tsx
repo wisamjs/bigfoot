@@ -39,7 +39,7 @@ export const Default: Story = {
   },
 };
 
-/** On the Applications page (BIG-252): its pill is current. */
+/** On the applications page (BIG-252): its pill is current. */
 export const Applications: Story = {
   args: { current: "/applications" },
   play: async ({ canvas }) => {
@@ -85,7 +85,7 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
 /**
  * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
  * was, with Bigfoot, the dark mode toggle, and Close where the three lines were. Then who is signed
- * in, Home, Applications, and Account as large rows with `current` marked, and Sign out, each at
+ * in, Home, applications, and Account as large rows with `current` marked, and Sign out, each at
  * least 44 px tall.
  */
 async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | null) {
@@ -133,7 +133,7 @@ export const PhoneLight: Story = {
   play: Phone.play,
 };
 
-/** On the narrowest phone, 320 px, on the Applications page: Applications is marked in the menu. */
+/** On the narrowest phone, 320 px, on the applications page: applications is marked in the menu. */
 export const PhoneNarrow: Story = {
   ...NARROW_PHONE,
   args: { current: "/applications" },

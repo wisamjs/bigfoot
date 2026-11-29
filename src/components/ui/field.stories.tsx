@@ -76,6 +76,6 @@ export const WithStatus: Story = {
 export const LongText: Story = {
   args: {
     label: "Where did you first hear about this role, and who referred you to the hiring team?",
-    error: "Keep this under 200 characters so it fits on the Application’s card in the list.",
+    error: "Keep this under 200 characters so it fits on the application’s card in the list.",
   },
 };

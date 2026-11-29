@@ -4,10 +4,10 @@ import { expectBigfootClear } from "@/test/art";
 import { DESKTOP, journey, MOBILE, NARROW, PAGE, SHARE_LINK_ID, unscheduledJourney, user } from "@/test/pages";
 import { SharedPage, SharedPageSkeleton } from "./shared-page";
 
-// A Share link's page, whole, as /journey/[id] renders it for a Viewer (BIG-203), at a laptop's
-// width and a phone's: the Journey, the Passcode page, or why the link no longer opens. Server
+// A share link's page, whole, as /journey/[id] renders it for a viewer (BIG-203), at a laptop's
+// width and a phone's: the journey, the passcode page, or why the link no longer opens. Server
 // Actions are mocked (src/app/journey/[id]/__mocks__/actions.ts); "today" is fixed
-// (src/test/pages.ts). Alex's Journey is the job seeker's own search from the other Pages stories.
+// (src/test/pages.ts). Alex's journey is the job seeker's own search from the other Pages stories.
 
 const meta = {
   title: "Pages/Journey",
@@ -31,10 +31,10 @@ const withBigfoot = (story: Story, sprite: string): Story => ({
   },
 });
 
-/** In flight: an Offer, upcoming and completed Interviews, the calendar, and where each Application stands. */
+/** In flight: an Offer, upcoming and completed interviews, the calendar, and where each application stands. */
 const inFlight: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: "Alex’s Journey" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 1, name: "Alex’s journey" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "Where things stand" })).toBeVisible();
   },
 };
@@ -43,17 +43,17 @@ export const InFlightMobile: Story = { ...withBigfoot(inFlight, "bigfoot-family"
 /** The narrowest phone, 320px: the family right of the heading, which wraps short of it. */
 export const InFlightNarrow: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...NARROW };
 
-/** Nothing In Progress and no Offers. */
+/** Nothing In progress and no Offers. */
 const nothing: Story = {
   args: { page: { kind: "journey", journey: { shared_by: user.name, applications: [], other_completed_interviews: [] } } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No Applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
   },
 };
 export const NothingInProgressDesktop: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...DESKTOP };
 export const NothingInProgressMobile: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...MOBILE };
 
-/** The Passcode page, before the Viewer has typed it. */
+/** The passcode page, before the viewer has typed it. */
 const passcode: Story = {
   args: { page: { kind: "passcode", sharedBy: user.name, locked: false } },
   play: async ({ canvas }) => {
@@ -66,7 +66,7 @@ export const PasscodeMobile: Story = { ...withBigfoot(passcode, "bigfoot-peek-ri
 /** The narrowest phone, 320px: Bigfoot peeks in from the screen's edge, beside the initials. */
 export const PasscodeNarrow: Story = { ...withBigfoot(passcode, "bigfoot-peek-right"), ...NARROW };
 
-/** The Passcode page, locked after five wrong tries. */
+/** The passcode page, locked after five wrong tries. */
 const locked: Story = {
   args: { page: { kind: "passcode", sharedBy: user.name, locked: true } },
   play: async ({ canvas }) => {
@@ -104,13 +104,13 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Unscheduled Interviews (BIG-221): Harbour shows "Next round · date TBD", its Next is the title over
- * "Date TBD", and no Unscheduled Interview is on the calendar or in the counts.
+ * Unscheduled interviews (BIG-221): Harbour shows "Next round · date TBD", its Next is the title over
+ * "Date TBD", and no Unscheduled interview is on the calendar or in the counts.
  */
 const dateTbd: Story = {
   args: { page: { kind: "journey", journey: unscheduledJourney } },
   play: async ({ canvas }) => {
-    // Rows draw Progress and Next twice, stacked for a phone and in columns wider: one of each shows.
+    // Rows draw progress and Next twice, stacked for a phone and in columns wider: one of each shows.
     await expect(canvas.getAllByText("Next round · date TBD").some((label) => label.checkVisibility())).toBe(true);
     await expect(canvas.getAllByText("Date TBD").some((label) => label.checkVisibility())).toBe(true);
   },

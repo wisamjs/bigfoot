@@ -13,12 +13,12 @@ import {
   type JourneyGroup,
 } from "@/lib/journey";
 
-// What the Journey's components choose to show, as plain functions so each choice has a unit test
-// (journey-text.test.ts). `now` is the Viewer's: the Journey renders in their browser.
+// What the journey's components choose to show, as plain functions so each choice has a unit test
+// (journey-text.test.ts). `now` is the viewer's: the journey renders in their browser.
 
 /**
  * Where things stand's badge: "Offer", "Interviewing", "Next round · date TBD" (only Unscheduled
- * Interviews ahead, BIG-221), or "Waiting · 13 days" ("Waiting" with no date to count from).
+ * interviews ahead, BIG-221), or "Waiting · 13 days" ("Waiting" with no date to count from).
  */
 export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, group: JourneyGroup["id"], now: Date): string {
   if (group === "offer") return "Offer";
@@ -28,13 +28,13 @@ export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, gr
   return days === null ? "Waiting" : `Waiting · ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** Which Interview's mark is the next one, in the brand colour: the first not completed, none for an Offer. -1 for none. */
+/** Which interview's mark is the next one, in the brand colour: the first not completed, none for an Offer. -1 for none. */
 export function nextMarkIndex(app: Pick<JourneyApplication, "offer" | "interviews">): number {
   return app.offer ? -1 : app.interviews.findIndex((i) => !i.completed);
 }
 
 /**
- * The colour of an Interview's mark: completed green, an Unscheduled one dashed in the brand colour
+ * The colour of an interview's mark: completed green, an Unscheduled one dashed in the brand colour
  * (BIG-221), the next in the brand colour, later ones muted.
  */
 export function markClasses(completed: boolean, next: boolean, unscheduled = false): string {
@@ -43,7 +43,7 @@ export function markClasses(completed: boolean, next: boolean, unscheduled = fal
   return next ? "bg-brand" : "bg-line-medium";
 }
 
-/** What comes next for an Application in Where things stand. */
+/** What comes next for an application in Where things stand. */
 export type JourneyNext =
   | { kind: "offer" }
   | { kind: "nothing" }
@@ -51,7 +51,7 @@ export type JourneyNext =
   | { kind: "interview"; title: string; at: string; when: string; soon: boolean };
 
 /**
- * An Offer is "Thinking it over"; otherwise its next Scheduled Interview's title and when:
+ * An Offer is "Thinking it over"; otherwise its next Scheduled interview's title and when:
  * "Tomorrow · 2:00 PM" (`soon`, in a brand badge), "Wed 11:00 AM" within the week, or "Fri, Dec
  * 4" later; with only Unscheduled ones ahead, the first one's title over "Date TBD" (BIG-221);
  * "Nothing booked yet" without any.
@@ -68,15 +68,15 @@ export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews"
   return { kind: "interview", title: next.title, at: next.at, when, soon: near === "soon" };
 }
 
-/** A calendar day's dot: the brand colour while any of its Interviews is ahead, grey once all are done, none without any. */
+/** A calendar day's dot: the brand colour while any of its interviews is ahead, grey once all are done, none without any. */
 export function dayDotClasses(items: DatedJourneyInterview[], now: Date): string {
   if (items.length === 0) return "";
   return items.some((d) => new Date(d.interview.at) > now) ? "bg-brand" : "bg-body-subtle";
 }
 
 /**
- * What the Passcode page says under the field after a try: locked (on load or by this try) wins,
- * then a wrong Passcode, then a server that couldn't be reached; nothing before any try.
+ * What the passcode page says under the field after a try: locked (on load or by this try) wins,
+ * then a wrong passcode, then a server that couldn't be reached; nothing before any try.
  */
 export function passcodeError(status: PasscodeState["status"], locked: boolean, sharedBy: string | null): string | undefined {
   if (locked || status === "locked") return LOCKED_MESSAGE;

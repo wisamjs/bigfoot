@@ -1,7 +1,7 @@
 import type { Application, Interview } from "@/lib/applications";
 
-// Builders for test Applications and Interviews: an In Progress, Waiting Application with no
-// Interviews unless overridden. An Interview is completed, on a past date, unless overridden.
+// Builders for test applications and interviews: an In progress, Waiting application with no
+// interviews unless overridden. An interview is completed, on a past date, unless overridden.
 
 export function interview(id: string, overrides: Partial<Interview> = {}): Interview {
   return {

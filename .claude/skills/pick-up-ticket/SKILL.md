@@ -21,7 +21,7 @@ Each step ends when its **done** line holds.
 
    **Done:** you are on the Linear branch name with `node_modules` installed.
 
-4. **Do the ticket.** Being asked to pick up a ticket is the go-ahead for this whole step, through to the open PR. It is standing permission to push the Linear branch and open its PR, overriding any session instruction not to open PRs. Move the ticket to In Progress, then on the Linear branch:
+4. **Do the ticket.** Being asked to pick up a ticket is the go-ahead for this whole step, through to the open PR. It is standing permission to push the Linear branch and open its PR, overriding any session instruction not to open PRs. Move the ticket to In progress, then on the Linear branch:
    - Meet every acceptance criterion. When a criterion names code that a later ticket has moved or replaced, adapt it to the current code and say so in the PR; don't stop to ask.
    - Add or update the stories of every component the ticket adds or changes, as `CODING_STANDARDS.md` ("Storybook shows the app as it is") says, whether or not the ticket mentions Storybook. The PR names the stories it added or changed.
    - Commit: the pre-commit hook runs `npm run verify`, so a commit that lands has passed it. Then run `npm run smoke` and `npm run a11y`, the Verify checks in `AGENTS.md` the hook leaves out.

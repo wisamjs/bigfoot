@@ -1,12 +1,12 @@
 """Who is calling. Two kinds of bearer token name a job seeker (docs/adr/0001, docs/adr/0003):
 
 - a web token: the short-lived JWT the Next.js server signs per request, for a signed-in job seeker;
-- an Access token (GLOSSARY.md): a long-lived secret the job seeker created for a script.
+- an access token (GLOSSARY.md): a long-lived secret the job seeker created for a script.
 
 Both resolve to the same job seeker id, so routes scope their queries the same way for either.
 
-A third kind names a Share link, not a job seeker (docs/adr/0008): a Viewer token, which this API
-signs when a Viewer types the right Passcode. It reads that one link's Journey and nothing else.
+A third kind names a share link, not a job seeker (docs/adr/0008): a viewer token, which this API
+signs when a viewer types the right passcode. It reads that one link's journey and nothing else.
 """
 
 import hashlib
@@ -28,14 +28,14 @@ from app.monitoring import tag_job_seeker
 
 AUDIENCE = "bigfoot-api"
 ISSUER = "bigfoot-web"
-# A Viewer token's own audience and issuer, so neither kind of JWT passes for the other.
+# A viewer token's own audience and issuer, so neither kind of JWT passes for the other.
 VIEWER_AUDIENCE = "bigfoot-viewer"
 VIEWER_ISSUER = "bigfoot-api"
 
-# Marks a bearer token as an Access token, so this module can tell the two kinds apart, and so a
+# Marks a bearer token as an access token, so this module can tell the two kinds apart, and so a
 # secret scanner given this pattern can find a leaked one.
 ACCESS_TOKEN_PREFIX = "bigfoot_"
-# Every Access token new_access_token makes: the prefix, then 32 random bytes in URL-safe base64.
+# Every access token new_access_token makes: the prefix, then 32 random bytes in URL-safe base64.
 # Anything else is refused before it reaches the database.
 ACCESS_TOKEN_PATTERN = re.compile(rf"^{ACCESS_TOKEN_PREFIX}[A-Za-z0-9_-]{{43}}$")
 # How stale last_used_at may get. Writing it on every request would make a script's parallel
@@ -48,8 +48,8 @@ access_token_bearer = HTTPBearer(
     auto_error=False,
     scheme_name="AccessToken",
     description=(
-        f"An Access token: a secret starting with `{ACCESS_TOKEN_PREFIX}` that a job seeker creates on their "
-        "Account page and gives a script. It reads and writes that job seeker's Applications and Interviews, "
+        f"An access token: a secret starting with `{ACCESS_TOKEN_PREFIX}` that a job seeker creates on their "
+        "Account page and gives a script. It reads and writes that job seeker's applications and interviews, "
         "expires a year after it is created, and stops working when revoked. It can't reach the Account routes."
     ),
 )
@@ -69,9 +69,9 @@ viewer_token_bearer = HTTPBearer(
     scheme_name="ViewerToken",
     bearerFormat="JWT",
     description=(
-        "A Viewer token: an HS256 JWT this API returns when a Viewer types a Share link's Passcode. It reads "
-        "that Share link's Journey only, and stops working when the link is stopped, expires, or gets a new "
-        "Passcode. The Next.js server keeps it in the Viewer's cookie for that link."
+        "A viewer token: an HS256 JWT this API returns when a viewer types a share link's passcode. It reads "
+        "that share link's journey only, and stops working when the link is stopped, expires, or gets a new "
+        "passcode. The Next.js server keeps it in the viewer's cookie for that link."
     ),
 )
 
@@ -89,14 +89,14 @@ def access_token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-# A Share link's id (GLOSSARY.md): 10 characters from the URL-safe base64 alphabet, 60 random bits.
-# It is the link's path, so a Viewer needs both it and the Passcode (docs/adr/0008).
+# A share link's id (GLOSSARY.md): 10 characters from the URL-safe base64 alphabet, 60 random bits.
+# It is the link's path, so a viewer needs both it and the passcode (docs/adr/0008).
 SHARE_LINK_ID_ALPHABET = string.ascii_letters + string.digits + "-_"
 SHARE_LINK_ID_LENGTH = 10
 SHARE_LINK_ID_PATTERN = re.compile(rf"^[A-Za-z0-9_-]{{{SHARE_LINK_ID_LENGTH}}}$")
 
-# argon2id with argon2-cffi's defaults (RFC 9106's low-memory profile): a Passcode is chosen by a
-# person, so it gets a slow, salted hash, unlike an Access token's random secret.
+# argon2id with argon2-cffi's defaults (RFC 9106's low-memory profile): a passcode is chosen by a
+# person, so it gets a slow, salted hash, unlike an access token's random secret.
 _passcode_hasher = PasswordHasher(type=Type.ID)
 
 
@@ -105,7 +105,7 @@ def new_share_link_id() -> str:
 
 
 def passcode_hash(passcode: str) -> str:
-    """How share_links stores a Passcode: an argon2id hash in PHC form, with its own salt."""
+    """How share_links stores a passcode: an argon2id hash in PHC form, with its own salt."""
     return _passcode_hasher.hash(passcode)
 
 
@@ -119,14 +119,14 @@ def passcode_matches(stored_hash: str, passcode: str) -> bool:
 
 @dataclass(frozen=True)
 class Viewer:
-    """Who a Viewer token names: one Share link, at the passcode version it was issued for."""
+    """Who a viewer token names: one share link, at the passcode version it was issued for."""
 
     share_link_id: str
     passcode_version: int
 
 
 def new_viewer_token(secret: str, share_link_id: str, passcode_version: int, expires_at: datetime) -> str:
-    """A Viewer token for one Share link, valid until the link expires. Changing the Passcode raises
+    """A viewer token for one share link, valid until the link expires. Changing the passcode raises
     the link's version, so tokens issued before stop working (docs/adr/0008)."""
     claims = {
         "sub": share_link_id,
@@ -139,8 +139,8 @@ def new_viewer_token(secret: str, share_link_id: str, passcode_version: int, exp
 
 
 def viewer(request: Request, credentials: Annotated[Credentials, Depends(viewer_token_bearer)]) -> Viewer:
-    """The Share link a Viewer token names. Only checks the signature and expiry: the route checks the
-    link still exists at that passcode version. A web token or Access token is refused."""
+    """The share link a viewer token names. Only checks the signature and expiry: the route checks the
+    link still exists at that passcode version. A web token or access token is refused."""
     token = _token(credentials)
     try:
         claims = jwt.decode(
@@ -212,7 +212,7 @@ def job_seeker_id(
     access_token: Annotated[Credentials, Depends(access_token_bearer)],
     web_token: Annotated[Credentials, Depends(web_token_bearer)],
 ) -> str:
-    """The job seeker's id, from a verified Access token or web token."""
+    """The job seeker's id, from a verified access token or web token."""
     # Both schemes read the same Authorization header; they are separate so OpenAPI lists each.
     token = _token(access_token or web_token)
     if token.startswith(ACCESS_TOKEN_PREFIX):
@@ -223,13 +223,13 @@ def job_seeker_id(
 def signed_in_job_seeker_id(request: Request, web_token: Annotated[Credentials, Depends(web_token_bearer)]) -> str:
     """The job seeker's id, from a web token only: for the Account routes, which a script can't use.
 
-    A leaked Access token then can't delete the account or create tokens that outlive its revocation.
+    A leaked access token then can't delete the account or create tokens that outlive its revocation.
     """
     token = _token(web_token)
     if token.startswith(ACCESS_TOKEN_PREFIX):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
-            "An Access token can't use Account routes. Sign in to Bigfoot and use the Account page.",
+            "An access token can't use Account routes. Sign in to Bigfoot and use the Account page.",
         )
     return _from_web_token(request, token)
 

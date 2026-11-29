@@ -34,7 +34,7 @@ export const LongText: Story = {
   decorators: [(Story) => <div className="max-w-48">{Story()}</div>],
 };
 
-/** Led by a dot in the label's colour, on one line, as Home's Progress labels are (BIG-195). */
+/** Led by a dot in the label's colour, on one line, as Home's progress labels are (BIG-195). */
 export const WithDot: Story = {
   render: (args) => (
     <div className="flex flex-wrap gap-2">

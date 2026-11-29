@@ -32,7 +32,7 @@ function open(
   const onClose = vi.fn();
   const asking: MarkDoneAsking = { change: REJECT, interviews: [ahead, tbd] };
   render(<MarkDoneDialog app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />);
-  return { user, onConfirm, onClose, dialog: screen.getByRole("dialog", { name: "Did these Interviews happen?" }) };
+  return { user, onConfirm, onClose, dialog: screen.getByRole("dialog", { name: "Did these interviews happen?" }) };
 }
 
 /** Picks the 15th of the shown month in a row's date picker, and types a time when one is given. */
@@ -42,11 +42,11 @@ async function pickDate(user: ReturnType<typeof userEvent.setup>, row: HTMLEleme
   if (time) await user.type(within(row).getByLabelText("Time"), time);
 }
 
-/** An Interview's row: its list item, named by its title. */
+/** An interview's row: its list item, named by its title. */
 const row = (dialog: HTMLElement, name: string) => within(dialog).getByRole("listitem", { name });
 
 describe("Mark done dialog (BIG-222)", () => {
-  it("asks about each Interview by its Round, every row starting on No / Didn't happen, and confirms in one click", async () => {
+  it("asks about each interview by its Round, every row starting on No / Didn't happen, and confirms in one click", async () => {
     const { user, dialog, onConfirm, onClose } = open();
     const technical = within(dialog).getByRole("radiogroup", { name: "Round 2 · Technical" });
     const leadership = within(dialog).getByRole("radiogroup", { name: "Round 3 · Leadership" });
@@ -64,7 +64,7 @@ describe("Mark done dialog (BIG-222)", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it("keeps the date of an Interview still ahead when asked to", async () => {
+  it("keeps the date of an interview still ahead when asked to", async () => {
     const { user, dialog, onConfirm } = open();
     await user.click(within(dialog).getByRole("radio", { name: "Keep the date" }));
     await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
@@ -74,7 +74,7 @@ describe("Mark done dialog (BIG-222)", () => {
     ]);
   });
 
-  it("asks when an Unscheduled Interview happened, and saves that date", async () => {
+  it("asks when an Unscheduled interview happened, and saves that date", async () => {
     const { user, dialog, onConfirm } = open();
     const leadership = row(dialog, "Round 3 · Leadership");
     await user.click(within(leadership).getByRole("radio", { name: "Yes" }));
@@ -89,7 +89,7 @@ describe("Mark done dialog (BIG-222)", () => {
     ]);
   });
 
-  it("refuses a date before the Application was applied for", async () => {
+  it("refuses a date before the application was applied for", async () => {
     const { user, dialog, onConfirm } = open({ ...lumen, applied_on: "2026-11-20" });
     const leadership = row(dialog, "Round 3 · Leadership");
     await user.click(within(leadership).getByRole("radio", { name: "Yes" }));

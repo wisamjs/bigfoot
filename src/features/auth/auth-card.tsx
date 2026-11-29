@@ -3,7 +3,7 @@ import { SignInNote } from "@/features/auth/sign-in-note";
 
 /**
  * The body of /sign-in and /sign-up. Both pages render it unchanged: signing up and signing in
- * are the same Google flow (GLOSSARY.md, Job seeker). src/proxy.ts sends signed-in job seekers on to
+ * are the same Google flow (GLOSSARY.md, job seeker). src/proxy.ts sends signed-in job seekers on to
  * /home (or to `next`) before either renders. `next` is where signing in returns to: the page a
  * signed-out job seeker tried to open.
  */

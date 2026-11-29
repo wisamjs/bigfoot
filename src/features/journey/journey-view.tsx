@@ -22,12 +22,12 @@ const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
 };
 
 /**
- * A Share link's Journey (GLOSSARY.md, BIG-197): the job seeker's search as a Viewer sees it. Four
- * counts, the next Interview, the Interviews calendar, and Where things stand. Times and days are
- * the Viewer's own, so it renders in the browser; the server sends JourneySkeleton. `now` is for
+ * A share link's journey (GLOSSARY.md, BIG-197): the job seeker's search as a viewer sees it. Four
+ * counts, the next interview, the interviews calendar, and Where things stand. Times and days are
+ * the viewer's own, so it renders in the browser; the server sends JourneySkeleton. `now` is for
  * stories and tests; the page leaves it out. The job seeker's own preview (BIG-198) passes no link
  * `id`, so there is no Lock, and a `banner` above it all. Right of the heading, a Bigfoot family in a
- * group hug (BIG-229): the people the Journey is shared with.
+ * group hug (BIG-229): the people the journey is shared with.
  */
 export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: string; journey: Journey; banner?: ReactNode; now?: Date }) {
   const today = useToday();
@@ -70,8 +70,8 @@ export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: strin
 }
 
 /**
- * The counts, the next Interview, the calendar and Where things stand. On a desktop the counts lead
- * and the calendar runs down the right; on a phone the next Interview leads, as in the designs.
+ * The counts, the next interview, the calendar and Where things stand. On a desktop the counts lead
+ * and the calendar runs down the right; on a phone the next interview leads, as in the designs.
  */
 function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
   const upcoming = upcomingJourneyInterviews(journey.applications, now);
@@ -104,10 +104,10 @@ function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
   );
 }
 
-/** The Journey while the browser learns the Viewer's time zone: the same layout in skeleton shapes. */
+/** The journey while the browser learns the viewer's time zone: the same layout in skeleton shapes. */
 export function JourneySkeleton() {
   return (
-    <LoadingRegion label="Loading the Journey…">
+    <LoadingRegion label="Loading the journey…">
       <div aria-hidden className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (

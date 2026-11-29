@@ -60,13 +60,13 @@ export const user: CurrentUser = {
   image: null,
 };
 
-/** An Interview of `app` `days` from today; completed when that is before 9:30 today. */
+/** An interview of `app` `days` from today; completed when that is before 9:30 today. */
 function round(app: string, id: string, fields: Partial<Interview> & Pick<Interview, "category" | "title">, days: number, hour: number) {
   const at = on(days, hour);
   return interview(`${app}-${id}`, { application_id: app, at, completed: Date.parse(at) < NOW.getTime(), ...fields });
 }
 
-/** An In Progress Application; Waiting when nothing is ahead. */
+/** An In progress application; Waiting when nothing is ahead. */
 function inProgress(id: string, fields: Partial<Application> & Pick<Application, "company" | "title">): Application {
   const interviews = fields.interviews ?? [];
   const waiting = interviews.every((i) => i.completed);
@@ -79,7 +79,7 @@ function inProgress(id: string, fields: Partial<Application> & Pick<Application,
   });
 }
 
-/** A Done Application with `outcome`, ended `daysAgo`. */
+/** A Done application with `outcome`, ended `daysAgo`. */
 function done(
   id: string,
   outcome: NonNullable<Application["outcome"]>,
@@ -97,7 +97,7 @@ function done(
   });
 }
 
-/** Rounds ahead, rounds behind, Prep notes, Interview notes and a takeaway: the Application page's fullest. */
+/** Rounds ahead, rounds behind, prep notes, interview notes and a takeaway: the application page's fullest. */
 export const lumen = inProgress("lumen", {
   company: "Lumen Bio",
   title: "Engineering Manager, ML Platform",
@@ -150,7 +150,7 @@ export const lumen = inProgress("lumen", {
   ],
 });
 
-/** An Interview this afternoon: Home's Next up. */
+/** An interview this afternoon: Home's Next up. */
 export const tilth = inProgress("tilth", {
   company: "Tilth Agritech",
   title: "Head of Engineering",
@@ -171,7 +171,7 @@ export const northwind = inProgress("northwind", {
   ],
 });
 
-/** Waiting to hear back since its one Interview. */
+/** Waiting to hear back since its one interview. */
 export const fernway = inProgress("fernway", {
   company: "Fernway Health",
   title: "Engineering Manager, Platform",
@@ -191,7 +191,7 @@ export const fernway = inProgress("fernway", {
   ],
 });
 
-/** Applied this week, no Interview yet. */
+/** Applied this week, no interview yet. */
 export const quillon = inProgress("quillon", {
   company: "Quillon Learning",
   title: "Senior Engineering Manager",
@@ -226,7 +226,7 @@ export const cobalt = done("cobalt", "offer", 1, {
   ],
 });
 
-/** Rejected, with an Outcome note; its Deep-Dive takeaway shows before Lumen Bio's. */
+/** Rejected, with an outcome note; its Deep-Dive takeaway shows before Lumen Bio's. */
 export const brightwater = done("brightwater", "rejected", 3, {
   company: "Brightwater Data",
   title: "Director of Engineering",
@@ -259,15 +259,15 @@ export const plinth = done("plinth", "withdrawn", 8, {
 /** Everything at once: Waiting, Interviewing, an Offer, and Done ones. */
 export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, brightwater, plinth];
 
-/** A new job seeker's Sample Applications, as onboarding adds them. */
+/** A new job seeker's sample applications, as onboarding adds them. */
 export const samples = previewApplications(NOW).map((sample) => ({ ...sample, is_sample: true }));
 
-/** An Unscheduled Interview of `app` ("Date TBD", BIG-221), added `daysAgo`: the order added sets its Round number. */
+/** An Unscheduled interview of `app` ("Date TBD", BIG-221), added `daysAgo`: the order added sets its round number. */
 function unscheduledRound(app: string, id: string, fields: Partial<Interview> & Pick<Interview, "category" | "title">, daysAgo: number) {
   return interview(`${app}-${id}`, { application_id: app, at: null, completed: false, created_at: on(-daysAgo, 12), ...fields });
 }
 
-/** Through to the next round with no date yet (BIG-221): only an Unscheduled Interview ahead, so "Next round · date TBD". */
+/** Through to the next round with no date yet (BIG-221): only an Unscheduled interview ahead, so "Next round · date TBD". */
 export const harbour = inProgress("harbour", {
   company: "Harbour Analytics",
   title: "Senior Engineering Manager",
@@ -309,10 +309,10 @@ export const northwindWithPanel: Application = {
   interviews: [...northwind.interviews, unscheduledRound("northwind", "panel", { category: "decision_maker", title: "Final Panel" }, 1)],
 };
 
-/** The search with Unscheduled Interviews (BIG-221): Harbour has only one ahead, Northwind has one after a Scheduled one. */
+/** The search with Unscheduled interviews (BIG-221): Harbour has only one ahead, Northwind has one after a Scheduled one. */
 export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernway, harbour, cobalt, brightwater, plinth];
 
-/** Waiting since applying, no Interview yet. */
+/** Waiting since applying, no interview yet. */
 export const saltmarsh = inProgress("saltmarsh", { company: "Saltmarsh Energy", title: "Engineering Manager", applied_on: dayOf(-18) });
 export const brightline = inProgress("brightline", {
   company: "Brightline Robotics",
@@ -321,12 +321,12 @@ export const brightline = inProgress("brightline", {
 });
 
 /**
- * Every Progress group on Home's Applications card (BIG-253): three with an Interview
+ * Every progress group on Home's applications card (BIG-253): three with an interview
  * scheduled, Harbour alone awaiting a date, four Waiting ("+1 more"), and Cobalt's Offer alone.
  */
 export const everyGroupApplications = [...unscheduledApplications, quillon, saltmarsh, brightline];
 
-/** The Journey a Viewer sees of `apps`: In Progress Applications and Offers, and when the other Done Applications' Interviews happened. */
+/** The journey a viewer sees of `apps`: In progress applications and Offers, and when the other Done applications' interviews happened. */
 function journeyOf(apps: Application[]): Journey {
   return {
     shared_by: user.name,
@@ -342,7 +342,7 @@ function journeyOf(apps: Application[]): Journey {
         waiting_since: a.waiting_since,
         interviews: a.interviews.map(({ category, title, at, completed }) => ({ category, title, at, completed })),
       })),
-    // The other Done Applications give only when their completed Interviews happened (BIG-206).
+    // The other Done applications give only when their completed interviews happened (BIG-206).
     other_completed_interviews: apps
       .filter((a) => isDone(a) && a.outcome !== "offer")
       .flatMap((a) => a.interviews.flatMap((i) => (i.completed && i.at !== null ? [i.at] : [])))
@@ -351,12 +351,12 @@ function journeyOf(apps: Application[]): Journey {
 }
 
 /**
- * The Journey a Viewer of Alex's Share link sees: In Progress Applications and Offers, and when the
- * other Done Applications' Interviews happened; nothing private.
+ * The journey a viewer of Alex's share link sees: In progress applications and Offers, and when the
+ * other Done applications' interviews happened; nothing private.
  */
 export const journey: Journey = journeyOf(applications);
 
-/** The Journey with Unscheduled Interviews (BIG-221): Harbour's "Next round · date TBD", and none on the calendar. */
+/** The journey with Unscheduled interviews (BIG-221): Harbour's "Next round · date TBD", and none on the calendar. */
 export const unscheduledJourney: Journey = journeyOf(unscheduledApplications);
 
 export const SHARE_LINK_ID = "k7Qm2x9PaB";

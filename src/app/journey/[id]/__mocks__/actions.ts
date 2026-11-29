@@ -1,5 +1,5 @@
 // Storybook's stand-in for ../actions.ts (sb.mock in .storybook/preview.tsx), which runs on the
-// server. Opening a Share link answers "wrong" until a story says otherwise; Lock does nothing.
+// server. Opening a share link answers "wrong" until a story says otherwise; Lock does nothing.
 import { fn } from "storybook/test";
 import type * as actions from "../actions";
 

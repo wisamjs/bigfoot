@@ -27,14 +27,14 @@ describe("landing sections", () => {
     expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
   });
 
-  it("Features is a section named by its h2, with an h3 per feature, sharing a Journey last", () => {
+  it("Features is a section named by its h2, with an h3 per feature, sharing a journey last", () => {
     render(<Features />);
     const section = sectionNamedBy(2);
     expect(
       within(section)
         .getAllByRole("heading", { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your Journey"]);
+    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your journey"]);
   });
 
   it("SignUpCall is a section named by its h2, ending in the sign-up button", () => {

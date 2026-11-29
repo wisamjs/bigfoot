@@ -36,7 +36,7 @@ const noBarrels = {
 
 // A story's dates come from its fixed now, never the real clock: a date built as the file loads is
 // outside fixNow's reach (.storybook/fixed-now.ts), so a story dated that way drifts with the day it
-// runs (BIG-261: the Interview calendar failed on the last two days of every month).
+// runs (BIG-261: the interview calendar failed on the last two days of every month).
 const realClockFix = "Date stories from NOW or on() in src/test/pages.ts, not the real clock.";
 const noRealClock = [
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: `new Date() reads the real clock. ${realClockFix}` },
@@ -176,10 +176,10 @@ const eslintConfig = defineConfig([
             ...Object.entries({
               // The Account page sits in the signed-in header and footer (BIG-203).
               account: ["shell"],
-              // The Application page's empty states use shell's illustrations (BIG-174).
+              // The application page's empty states use shell's illustrations (BIG-174).
               applications: ["shell"],
               home: ["applications", "shell"],
-              // The Journey shows Interviews as the job seeker's pages do: date tiles, Progress marks (BIG-197).
+              // The journey shows interviews as the job seeker's pages do: date tiles, progress marks (BIG-197).
               journey: ["applications", "shell"],
               landing: ["applications", "auth", "shell"],
               shell: ["auth"],

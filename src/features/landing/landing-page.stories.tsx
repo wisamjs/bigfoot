@@ -4,7 +4,7 @@ import { DESKTOP, MOBILE, PAGE } from "@/test/pages";
 import { LandingPage } from "./landing-page";
 
 // The landing page, signed out, as / renders it (BIG-231), at a laptop's width and a phone's: Bigfoot in
-// the hero, peeking over the Applications preview, on each feature card and cheering in the closing
+// the hero, peeking over the applications preview, on each feature card and cheering in the closing
 // call. Every Bigfoot shows on a phone too. "Today" is fixed (src/test/pages.ts).
 
 const meta = {
@@ -34,7 +34,7 @@ const landing: Story = {
       within(features)
         .getAllByRole("heading", { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your Journey"]);
+    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your journey"]);
     const call = canvas.getByRole("region", { name: "Ready to find yours?" });
     await expect(within(call).getByRole("link", { name: "Find your Bigfoot" })).toHaveAttribute("href", "/sign-up");
     const art = SPRITES.map((sprite) => canvasElement.querySelector(`img[src*="${sprite}"]`));

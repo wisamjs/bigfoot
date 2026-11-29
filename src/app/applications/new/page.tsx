@@ -5,7 +5,7 @@ import { AppHeader } from "@/features/shell/app-header";
 import { FormPage } from "@/features/shell/form-page";
 import { getCurrentUser } from "@/lib/dal";
 
-const TITLE = "Add Application";
+const TITLE = "Add application";
 
 export const metadata: Metadata = {
   title: `${TITLE} · Bigfoot`,

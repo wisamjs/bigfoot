@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe("openJourneyAction", () => {
-  it("sets the Viewer's cookie for this link and reloads the page, which shows the Journey", async () => {
+  it("sets the viewer's cookie for this link and reloads the page, which shows the journey", async () => {
     vi.mocked(api.openShareLink).mockResolvedValue({ token: "viewer-token", expires_at: "2026-12-02T15:00:00Z" });
     await expect(openJourneyAction(ID, idle, form("maple-river-42"))).rejects.toThrow(`NEXT_REDIRECT /journey/${ID}`);
     expect(api.openShareLink).toHaveBeenCalledWith(ID, "maple-river-42");
@@ -64,7 +64,7 @@ describe("openJourneyAction", () => {
     expect(await openJourneyAction(ID, idle, form("maple-river-42"))).toEqual({ status: "error" });
   });
 
-  it("calls an empty Passcode wrong without asking the API", async () => {
+  it("calls an empty passcode wrong without asking the API", async () => {
     expect(await openJourneyAction(ID, idle, form())).toEqual({ status: "wrong" });
     expect(api.openShareLink).not.toHaveBeenCalled();
   });
@@ -76,7 +76,7 @@ describe("openJourneyAction", () => {
 });
 
 describe("lockAction", () => {
-  it("forgets the Viewer's cookie for this link and goes back to its Passcode page", async () => {
+  it("forgets the viewer's cookie for this link and goes back to its passcode page", async () => {
     await expect(lockAction(ID)).rejects.toThrow(`NEXT_REDIRECT /journey/${ID}`);
     expect(jar.delete).toHaveBeenCalledWith({ name: VIEWER_COOKIE, path: `/journey/${ID}` });
   });

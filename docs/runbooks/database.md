@@ -7,7 +7,7 @@ Bigfoot has two Supabase projects, in two organizations:
 | `Bigfoot` | `vhinumtqipwettgqtrob` | the Free one | Free (pauses after a week idle, no backups) | local dev (`public` schema, through `.env.local`) and CI's `migrations-applied` job (the `DATABASE_URL` repository secret). CI's tests use a Postgres container instead. |
 | `bigfoot-prod` | `bvgfhfuofzfmjmqyraee` | the Pro one | Pro (daily backups kept 7 days, never pauses) | production only |
 
-Both are in `us-east-1`, next to Vercel's `iad1` region. The Privacy Policy says Applications are stored in the United States.
+Both are in `us-east-1`, next to Vercel's `iad1` region. The Privacy Policy says applications are stored in the United States.
 
 Keep `bigfoot-prod` the only project in the Pro organization. The Pro plan's compute credit covers one Micro instance, and every other active project in the organization is billed on top.
 
@@ -105,10 +105,10 @@ Then click **Restore** on that backup, confirm, and wait for Supabase's "restora
    ```
 
 2. If you restored in place, re-apply every migration missing from that list (see "Applying migrations"), then run its checks: `npm run db:status` and the Security Advisor.
-3. Sign in to Bigfoot and check that Applications show on Home.
+3. Sign in to Bigfoot and check that applications show on Home.
 
 ### Restore test log
 
 | Date | Backup used | Result |
 | --- | --- | --- |
-| 2026-11-17 | A scheduled backup taken before 2026-11-16 18:50 UTC | Meant as a test into a new project, but the restore ran on prod in place (Postgres restarted at 03:27 UTC). Prod came back consistent with the backup in minutes: 3 migrations, no rows. Lost: the `create_account_deletions` and `give_applications_many_interviews` migrations (applied by hand after the backup) and every row, which was the developer's own test data (1 job seeker, 26 Applications, 74 Interviews). Recovered by re-applying both migrations; all 5 match the repo, RLS is on for all 4 tables, and the Security Advisor shows only `rls_enabled_no_policy`. Lesson: an in-place restore is easy to start by mistake, so this runbook now defaults to Restore to a new project and checks the ref first. |
+| 2026-11-17 | A scheduled backup taken before 2026-11-16 18:50 UTC | Meant as a test into a new project, but the restore ran on prod in place (Postgres restarted at 03:27 UTC). Prod came back consistent with the backup in minutes: 3 migrations, no rows. Lost: the `create_account_deletions` and `give_applications_many_interviews` migrations (applied by hand after the backup) and every row, which was the developer's own test data (1 job seeker, 26 applications, 74 interviews). Recovered by re-applying both migrations; all 5 match the repo, RLS is on for all 4 tables, and the Security Advisor shows only `rls_enabled_no_policy`. Lesson: an in-place restore is easy to start by mistake, so this runbook now defaults to Restore to a new project and checks the ref first. |

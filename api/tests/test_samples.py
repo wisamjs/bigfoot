@@ -1,4 +1,4 @@
-"""Sample Applications (GLOSSARY.md) are dated from the moment a job seeker is onboarded, and each shows
+"""Sample applications (GLOSSARY.md) are dated from the moment a job seeker is onboarded, and each shows
 a different state. test_onboarding.py checks they reach the database once."""
 
 from datetime import UTC, date, datetime, time, timedelta
