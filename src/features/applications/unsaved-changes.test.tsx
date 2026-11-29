@@ -49,7 +49,7 @@ const birch = application("birch", {
 /** A valid detail to type: the Job posting URL, which Birch has none of. */
 const TYPED = "https://birch.test";
 
-/** The Application page's guarded body: the editor under UnsavedChanges. */
+/** The application page's guarded body: the editor under UnsavedChanges. */
 function Body({ app }: { app: Application }) {
   return (
     <UnsavedChanges>
@@ -117,7 +117,7 @@ function guardIsUp() {
   return unload.defaultPrevented;
 }
 
-describe("leaving the Application page with nothing unsaved", () => {
+describe("leaving the application page with nothing unsaved", () => {
   it("goes straight through, and closing the tab isn't questioned", () => {
     openEditor();
     expect(clickGoesThrough("Home")).toBe(true);
@@ -126,7 +126,7 @@ describe("leaving the Application page with nothing unsaved", () => {
   });
 });
 
-describe("leaving the Application page with unsaved changes", () => {
+describe("leaving the application page with unsaved changes", () => {
   it("asks when a detail was typed in but not left, and the page stays", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Job posting URL"), TYPED);
@@ -298,7 +298,7 @@ describe("Back with unsaved changes", () => {
   });
 });
 
-describe("Add Application", () => {
+describe("Add application", () => {
   it("asks once any field differs from where it started, and not before", async () => {
     const user = userEvent.setup();
     render(
@@ -334,7 +334,7 @@ describe("Add Application", () => {
     );
     await user.type(screen.getByLabelText("Company"), "Acme");
     await user.type(screen.getByLabelText("Title"), "Engineer");
-    await user.click(screen.getByRole("button", { name: "Add Application" }));
+    await user.click(screen.getByRole("button", { name: "Add application" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications/new-id?added=1"));
     // `push` is called in the same tick as the form marks itself added; the guard drops a render later.
     await waitFor(() => expect(guardIsUp()).toBe(false));
@@ -342,10 +342,10 @@ describe("Add Application", () => {
   });
 });
 
-describe("Add Interview", () => {
+describe("Add interview", () => {
   const apps = [birch];
 
-  it("asks once anything is entered, but not for the Application already chosen", async () => {
+  it("asks once anything is entered, but not for the application already chosen", async () => {
     render(
       <Page>
         <NewInterviewForm applications={apps} applicationId="birch" />
@@ -357,7 +357,7 @@ describe("Add Interview", () => {
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
   });
 
-  it("asks when only the Application was chosen, if it wasn't chosen to begin with", async () => {
+  it("asks when only the application was chosen, if it wasn't chosen to begin with", async () => {
     const user = userEvent.setup();
     render(
       <Page>
@@ -369,7 +369,7 @@ describe("Add Interview", () => {
     expect(clickGoesThrough("Home")).toBe(false);
   });
 
-  it("has nothing to lose when there are no Applications", () => {
+  it("has nothing to lose when there are no applications", () => {
     render(
       <Page>
         <NewInterviewForm applications={[]} />

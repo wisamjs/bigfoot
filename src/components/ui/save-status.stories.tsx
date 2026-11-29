@@ -39,7 +39,7 @@ export const LongText: Story = {
   args: {
     status: {
       phase: "failed",
-      error: "Bigfoot’s server didn’t answer in time, so the Interview’s title wasn’t saved. Your change is still here.",
+      error: "Bigfoot’s server didn’t answer in time, so the interview’s title wasn’t saved. Your change is still here.",
     },
   },
   decorators: [(Story) => <div className="max-w-64">{Story()}</div>],

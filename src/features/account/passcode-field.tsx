@@ -10,7 +10,7 @@ import { PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH } from "@/lib/account";
 import { suggestPasscode } from "@/lib/share-links";
 
 /**
- * A Share link's Passcode (GLOSSARY.md): masked until Show, with Suggest, which fills in one easy to
+ * A share link's passcode (GLOSSARY.md): masked until Show, with Suggest, which fills in one easy to
  * say out loud and shows it. Uncontrolled, named `passcode`, so its form reads it and resets it.
  */
 export function PasscodeField({

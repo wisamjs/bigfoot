@@ -12,7 +12,7 @@ import "./preview.css";
 // Server Actions run on the server, so stories use the spies in each module's __mocks__ folder
 // instead, which succeed. A story that needs another answer sets it in `beforeEach`:
 // `mocked(updateApplicationAction).mockResolvedValue({ ok: false, error: "…" })`.
-// State a component keeps in the URL (the Interview calendar's month and day) is set with
+// State a component keeps in the URL (the interview calendar's month and day) is set with
 // `parameters.nextjs.navigation.query`: Storybook's router doesn't follow history.replaceState, so
 // a click that changes the URL renders nothing new. interview-calendar.stories.tsx shows how.
 sb.mock(import("../src/app/actions.ts"));
@@ -44,7 +44,7 @@ const preview: Preview = {
   },
   initialGlobals: { theme: "dark" },
   // Every story starts with an empty sessionStorage, so a view one story remembers (back-links.tsx,
-  // such as the Applications list's `?progress=waiting`) can't leak into the next story's links when
+  // such as the applications list's `?progress=waiting`) can't leak into the next story's links when
   // the test runner shares a browser between them. Every story runs at `parameters.now` (an ISO
   // timestamp, NOW from src/test/pages.ts unless a story sets its own), so relative dates never
   // drift (fixed-now.ts). Story data is dated from NOW or on() too: ESLint rejects the real clock

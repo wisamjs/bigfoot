@@ -6,7 +6,7 @@ import { useEffect } from "react";
 type PrefetchOptions = NonNullable<Parameters<ReturnType<typeof useRouter>["prefetch"]>[1]>;
 
 // The whole page, the data its URL picks included, as `<Link prefetch>` fetches it. The default
-// ("auto") fetches only what every page of the route shares, so an Interview page would still show
+// ("auto") fetches only what every page of the route shares, so an interview page would still show
 // its skeleton. Next.js types `kind` with an enum it doesn't export; "full" is that enum's value.
 const FULL = "full" as PrefetchOptions["kind"];
 

@@ -10,11 +10,11 @@ import type { CurrentUser } from "@/lib/dal";
 
 /**
  * Header for signed-in pages (BIG-173): Bigfoot, a link to Home at every width, then on wide screens
- * the top-level pages as pills (Home and Applications), the light and dark mode toggle, and the job
+ * the top-level pages as pills (Home and applications), the light and dark mode toggle, and the job
  * seeker's avatar, which opens the Account menu with Sign out. On a phone (BIG-262) the pills, the
  * toggle, and the avatar give way to one menu, the three lines, which names the top-level pages,
  * Account, Dark mode (BIG-271), and Sign out (docs/guidelines/ux.md, Navigation 2), and the
- * floating + adds an Application or an Interview (BIG-271). `onAddPage` leaves the + out on an Add
+ * floating + adds an application or an interview (BIG-271). `onAddPage` leaves the + out on an Add
  * page, where the form's sticky Save bar sits. `current` marks its page, highlighted and
  * `aria-current="page"`, in the pills and the phone's menu. Without a user (a page's loading state)
  * it is the same header with a shape where the menu goes. A page not in the nav (Account) leaves

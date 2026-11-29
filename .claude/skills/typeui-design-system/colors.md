@@ -40,7 +40,7 @@ Reuse a role first. When no role fits, point a role at an existing base step. Ad
 | fg-brand-strong | pink-900 | pink-100 | Brand text that needs more weight |
 | line | mauve-300 | mauve-800 | Default borders and dividers |
 | line-medium | mauve-400 | mauve-700 | Field borders, stronger dividers |
-| line-brand-subtle | pink-200 | pink-600 | Brand-tinted borders (Home and Journey cards, icon shapes), the button focus ring |
+| line-brand-subtle | pink-200 | pink-600 | Brand-tinted borders (Home and journey cards, icon shapes), the button focus ring |
 | line-brand | pink-800 | pink-300 | Selected and focused borders |
 | skeleton | mauve-300 | pink-600 | Loading shapes |
 | success-soft, fg-success-strong, line-success-subtle | green | green | Success fill, text, border |

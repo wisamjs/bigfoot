@@ -27,14 +27,14 @@ Coverage floors live in [`vitest.config.mts`](../vitest.config.mts) and the `tes
 ## The API
 
 - After changing the API, run `npm run openapi` and commit [`api/openapi.json`](../api/openapi.json). If you forget, the pre-commit hook rewrites it and stops the commit until you `git add` it.
-- With `API_DOCS="true"` in `.env.local`, the API serves Swagger UI at [localhost:8000/docs](http://localhost:8000/docs). Click **Authorize** and paste an Access token from your local Account page, or a web token for the test job seeker from `node scripts/dev-api-token.mjs` (valid for an hour; it also reaches the Account routes, which Access tokens can't).
+- With `API_DOCS="true"` in `.env.local`, the API serves Swagger UI at [localhost:8000/docs](http://localhost:8000/docs). Click **Authorize** and paste an access token from your local Account page, or a web token for the test job seeker from `node scripts/dev-api-token.mjs` (valid for an hour; it also reaches the Account routes, which access tokens can't).
 - Both servers check their environment variables at startup and name every missing one: [`src/lib/env.ts`](../src/lib/env.ts) and [`api/app/settings.py`](../api/app/settings.py), kept in step with `.env.example` by a test.
 
 ## Skip Google sign-in
 
 You need only `AUTH_SECRET`, the database and the API. `node scripts/dev-session.mjs` prints a session cookie for a test user: in your browser's developer tools, add it as `authjs.session-token` for `localhost`, then open [localhost:3300/home](http://localhost:3300/home).
 
-The test user gets Sample Applications on first visit. `node scripts/dev-applications.mjs remove`, then `add`, gives them a fuller Home (`remove` again empties it).
+The test user gets sample applications on first visit. `node scripts/dev-applications.mjs remove`, then `add`, gives them a fuller Home (`remove` again empties it).
 
 ## Pictures
 

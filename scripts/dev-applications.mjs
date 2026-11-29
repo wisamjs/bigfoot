@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Adds or removes a fixed set of Applications for the dev-session test user, through the API, so
-// Home can be seen filled (the Applications list, the Interviews calendar, Done Applications), long
-// Interview labels included.
-//   node scripts/dev-applications.mjs add      # refuses if the test user already has Applications
-//   node scripts/dev-applications.mjs remove   # deletes every Application the test user has
+// Adds or removes a fixed set of applications for the dev-session test user, through the API, so
+// Home can be seen filled (the applications list, the interviews calendar, Done applications), long
+// interview labels included.
+//   node scripts/dev-applications.mjs add      # refuses if the test user already has applications
+//   node scripts/dev-applications.mjs remove   # deletes every application the test user has
 // Needs the API running at API_URL (default http://localhost:8000) with the same API_SECRET;
 // API_URL is read per call, so scripts/servers.mjs can point it at a server it started.
-// These are dev fixtures for the test user, not Sample Applications (GLOSSARY.md).
+// These are dev fixtures for the test user, not sample applications (GLOSSARY.md).
 import { apiToken } from "./dev-api-token.mjs";
 import { TEST_JOB_SEEKER_ID } from "./dev-session.mjs";
 
@@ -26,7 +26,7 @@ export async function call(jobSeekerId, method, path, body) {
   return res.status === 204 ? null : res.json();
 }
 
-/** `days` from today at `hour` local time, so the Interviews calendar always lists future Interviews. */
+/** `days` from today at `hour` local time, so the interviews calendar always lists future interviews. */
 function at(days, hour) {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -35,7 +35,7 @@ function at(days, hour) {
 }
 
 // Interviews are [category, title, days from today, hour]; negative days are completed. Every one is Scheduled, with a
-// date and time (docs/adr/0009), and has its Participants (PARTICIPANTS, BIG-191).
+// date and time (docs/adr/0009), and has its participants (PARTICIPANTS, BIG-191).
 function applications() {
   const applied_on = at(-14, 9).slice(0, 10);
   return [
@@ -97,7 +97,7 @@ function applications() {
       outcome: "offer",
       interviews: [["hiring_manager", "Final Onsite", -6, 10]],
     },
-    // Done today (the API dates it), with an Outcome note, so its Outcome card shows every part (BIG-182).
+    // Done today (the API dates it), with an outcome note, so its outcome card shows every part (BIG-182).
     {
       company: "Vercel",
       title: "Frontend Engineer",
@@ -113,13 +113,13 @@ function applications() {
       outcome: "withdrawn",
       interviews: [["recruiter", "Recruiter Screen", -10, 10]],
     },
-    // Each has a salary, which the Application page hides behind Reveal.
+    // Each has a salary, which the application page hides behind Reveal.
   ].map((a) => ({ applied_on, salary: "$150k–$180k", ...a }));
 }
 
 /**
- * Who each category's Interview is with: a recruiter screen meets the recruiter, and every other
- * Interview the same named engineering manager (so an Application's second Interview offers someone
+ * Who each category's interview is with: a recruiter screen meets the recruiter, and every other
+ * interview the same named engineering manager (so an application's second interview offers someone
  * met before) and someone known only by role.
  */
 const PARTICIPANTS = {
@@ -134,25 +134,25 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
   const existing = await call(jobSeekerId, "GET", "/applications");
   if (existing.length) {
     throw new Error(
-      `The test user already has ${existing.length} Applications. ` +
+      `The test user already has ${existing.length} applications. ` +
         "Run `node scripts/dev-applications.mjs remove` first if they can go.",
     );
   }
   for (const { interviews, ...fields } of applications()) {
     const application = await call(jobSeekerId, "POST", "/applications", fields);
-    // Participants already on this Application, by role, so a later Interview sends them by id.
+    // Participants already on this application, by role, so a later interview sends them by id.
     const met = new Map();
     for (const [category, title, days, hour] of interviews) {
       const people = PARTICIPANTS[category === "recruiter" ? "recruiter" : "other"];
       const participants = people.map((p) => (met.has(p.role) ? { id: met.get(p.role), ...p } : p));
       const body = { category, title, at: at(days, hour), participants };
-      // Every completed Interview has Interview notes, so cards show the notes mark.
+      // Every completed interview has interview notes, so cards show the notes mark.
       if (days < 0) {
         body.what_they_asked = "Tell me about a past project.\nHow do you test your work?";
         body.how_it_went = "Went well. Asked about past projects.";
         body.takeaway = "Have a question ready about the team.";
       }
-      // Technical Interviews also have Prep notes, so the Before card and the folded Prep notes show (BIG-180).
+      // Technical interviews also have prep notes, so the Before card and the folded prep notes show (BIG-180).
       if (category === "technical")
         body.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
       const added = await call(jobSeekerId, "POST", `/applications/${application.id}/interviews`, body);
@@ -167,25 +167,25 @@ export async function removeTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
   return existing.length;
 }
 
-/** Revokes every Access token `jobSeekerId` has, including any a page state created. */
+/** Revokes every access token `jobSeekerId` has, including any a page state created. */
 async function removeTestAccessTokens(jobSeekerId) {
   const existing = await call(jobSeekerId, "GET", "/me/access-tokens");
   for (const t of existing) await call(jobSeekerId, "DELETE", `/me/access-tokens/${t.id}`);
 }
 
-/** The test Share link's Passcode, which scripts/pages.mjs types to open its Journey. */
+/** The test share link's passcode, which scripts/pages.mjs types to open its journey. */
 export const TEST_PASSCODE = "maple-river-42";
 
-/** Stops every Share link `jobSeekerId` has, including any a page state created. */
+/** Stops every share link `jobSeekerId` has, including any a page state created. */
 async function removeTestShareLinks(jobSeekerId) {
   const existing = await call(jobSeekerId, "GET", "/me/share-links");
   for (const link of existing) await call(jobSeekerId, "DELETE", `/me/share-links/${link.id}`);
 }
 
 /**
- * Runs `fn` with `jobSeekerId` holding exactly these Applications, one Access token and one Share
+ * Runs `fn` with `jobSeekerId` holding exactly these applications, one access token and one Share
  * link (so the Account page has one of each to list, change and stop), emptied again afterwards.
- * Filled before their first visit to Home, so onboarding never adds Sample Applications.
+ * Filled before their first visit to Home, so onboarding never adds sample applications.
  */
 export async function withTestApplications(jobSeekerId, fn) {
   // Clear anything a crashed run left.
@@ -209,8 +209,8 @@ export async function withTestApplications(jobSeekerId, fn) {
 }
 
 /**
- * Runs `fn` with `jobSeekerId` holding no Applications, so Home shows its empty states.
- * Onboarded first, or their first visit to Home would add Sample Applications.
+ * Runs `fn` with `jobSeekerId` holding no applications, so Home shows its empty states.
+ * Onboarded first, or their first visit to Home would add sample applications.
  */
 export async function withNoApplications(jobSeekerId, fn) {
   await call(jobSeekerId, "POST", "/me/onboard");
@@ -222,9 +222,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const command = process.argv[2];
   if (command === "add") {
     await addTestApplications();
-    console.log(`Added ${applications().length} Applications for the test user.`);
+    console.log(`Added ${applications().length} applications for the test user.`);
   } else if (command === "remove") {
-    console.log(`Removed ${await removeTestApplications()} Applications for the test user.`);
+    console.log(`Removed ${await removeTestApplications()} applications for the test user.`);
   } else {
     console.error("Usage: node scripts/dev-applications.mjs add|remove");
     process.exit(1);

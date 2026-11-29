@@ -15,7 +15,7 @@ const meta = {
       <DrawerContent>
         <DrawerHeader className="text-left">
           <DrawerTitle>Add</DrawerTitle>
-          <DrawerDescription>Add an Application or an Interview.</DrawerDescription>
+          <DrawerDescription>Add an application or an interview.</DrawerDescription>
         </DrawerHeader>
         <div className="px-4 pb-6">
           <DrawerClose asChild>

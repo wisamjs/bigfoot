@@ -11,8 +11,8 @@ import { applicationsSummary, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The Applications page (/applications, BIG-252): every Application of the job seeker, filtered by
- * Progress and sorted, in one table. The route loads them; the Pages/Applications stories pass fixed
+ * The applications page (/applications, BIG-252): every application of the job seeker, filtered by
+ * progress and sorted, in one table. The route loads them; the Pages/Applications stories pass fixed
  * ones.
  */
 export function ApplicationsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
@@ -20,7 +20,7 @@ export function ApplicationsPage({ user, applications }: { user: CurrentUser; ap
     <ApplicationsLayout
       header={<AppHeader user={user} current="/applications" />}
       summary={<SummaryLine counts={applicationsSummary(applications)} />}
-      // With no Applications, the empty card's own "Add your first Application" is the one brand button.
+      // With no applications, the empty card's own "Add your first application" is the one brand button.
       add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
     >
       <FilteredApplications applications={applications} />
@@ -34,7 +34,7 @@ export function ApplicationsPage({ user, applications }: { user: CurrentUser; ap
  */
 export function ApplicationsPageSkeleton() {
   return (
-    <LoadingRegion label="Loading your Applications…">
+    <LoadingRegion label="Loading your applications…">
       <ApplicationsLayout
         header={<AppHeader current="/applications" />}
         summary={
@@ -64,7 +64,7 @@ export function ApplicationsPageSkeleton() {
 
 /**
  * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading,
- * with Add Application on its right at every width (BIG-258), the summary line, then the filter and
+ * with Add application on its right at every width (BIG-258), the summary line, then the filter and
  * the card.
  */
 function ApplicationsLayout({

@@ -1,6 +1,6 @@
-"""Migrations that change what job seekers already recorded: Interviews (BIG-38), Locations, requiring an
-Interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting Interview notes (BIG-179),
-the Done date and Outcome note (BIG-182) and Interview category and title (BIG-189)."""
+"""Migrations that change what job seekers already recorded: interviews (BIG-38), locations, requiring an
+interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting interview notes (BIG-179),
+the done date and outcome note (BIG-182) and interview category and title (BIG-189)."""
 
 from datetime import UTC
 

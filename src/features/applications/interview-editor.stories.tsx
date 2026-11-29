@@ -8,8 +8,8 @@ import { InterviewEditor } from "./interview-editor";
 import { on } from "@/test/pages";
 import { UnsavedChanges } from "./unsaved-changes";
 
-// The Interview page under its "Home / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
-// Interview outlined, the Prep notes and Interview notes (BIG-180), and links to the Rounds either side. Dates are counted from today. Server Actions are
+// The interview page under its "Home / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
+// interview outlined, the prep notes and interview notes (BIG-180), and links to the Rounds either side. Dates are counted from today. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
@@ -56,7 +56,7 @@ const lumen = application("lumen", {
 });
 const [, completed, upcoming] = lumen.interviews;
 
-// Other Applications: Tilth Agritech has a Hiring Manager tomorrow, so Lumen Bio's Hiring Manager
+// Other applications: Tilth Agritech has a Hiring Manager tomorrow, so Lumen Bio's Hiring Manager
 // takeaway shows on its prep too; Fernway Health, rejected, had a Technical Deep-Dive with a takeaway.
 const tilth = application("tilth", {
   company: "Tilth Agritech",
@@ -89,7 +89,7 @@ const fernway = application("fernway", {
 });
 const everyApplication = [lumen, tilth, fernway];
 const empty = { what_they_asked: null, how_it_went: null, takeaway: null };
-/** Bigfoot in an empty notes card (BIG-228): "notebook" in Prep notes, "writing" in Interview notes. */
+/** Bigfoot in an empty notes card (BIG-228): "notebook" in prep notes, "writing" in interview notes. */
 const art = (canvasElement: HTMLElement, name: "notebook" | "writing") =>
   canvasElement.querySelector<HTMLImageElement>(`img[src*="bigfoot-${name}"]`);
 
@@ -110,8 +110,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Filled: a completed Interview, "Completed · 10 days ago", this one outlined on the strip, the
- * Takeaway for next time in its own card, How it went as text and They asked as a list, and links
+ * Filled: a completed interview, "Completed · 10 days ago", this one outlined on the strip, the
+ * takeaway for next time in its own card, how it went as text and They asked as a list, and links
  * to Round 1 and Round 3 at the foot. Written notes hold no Bigfoot.
  */
 export const Completed: Story = {
@@ -121,7 +121,7 @@ export const Completed: Story = {
     await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /^Round \d · This interview · / })).toHaveAttribute("aria-current", "page");
     // The foot links to the Rounds either side (BIG-202).
-    const rounds = canvas.getByRole("navigation", { name: "Other Rounds" });
+    const rounds = canvas.getByRole("navigation", { name: "Other rounds" });
     await expect(within(rounds).getByRole("link", { name: "Previous: Round 1 · Recruiter Screen" })).toHaveAttribute(
       "href",
       "/applications/lumen/interviews/screen",
@@ -134,14 +134,14 @@ export const Completed: Story = {
     await expect(within(notes).getAllByRole("listitem")).toHaveLength(3);
     await expect(within(notes).getByRole("list", { name: "They asked" })).toBeVisible();
     // A card's Edit is the icon-only EditButton (BIG-240): named, with no visible text.
-    await expect(within(notes).getByRole("button", { name: "Edit Interview notes" })).toHaveTextContent("");
+    await expect(within(notes).getByRole("button", { name: "Edit interview notes" })).toHaveTextContent("");
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
   },
 };
 
 /**
- * Says where its takeaway shows (BIG-181): on the prep for this Application's next Interview and
- * for the next Hiring Manager elsewhere, each a link to that Interview's page.
+ * Says where its takeaway shows (BIG-181): on the prep for this application's next interview and
+ * for the next Hiring Manager elsewhere, each a link to that interview's page.
  */
 export const TakeawayShowsOnPrep: Story = {
   args: { showsOn: takeawayShowsOn(everyApplication, lumen, completed) },
@@ -150,15 +150,15 @@ export const TakeawayShowsOnPrep: Story = {
     const links = await within(takeaway).findAllByRole("link");
     await expect(links.map((link) => link.textContent)).toEqual([
       "Shows on Round 3 · Technical Deep-Dive, in 2 days",
-      "Shows on your next Hiring Manager: Tilth Agritech, tomorrow",
+      "Shows on your next Hiring manager: Tilth Agritech, tomorrow",
     ]);
     await expect(links[0]).toHaveAttribute("href", "/applications/lumen/interviews/deep-dive");
   },
 };
 
 /**
- * Coming up, with no Prep notes: "Upcoming · in 2 days", the Before card offering Add Prep notes
- * ("Get ready for <weekday>"), with nothing to look back at, and the After card waiting for how it went, which Add Interview
+ * Coming up, with no prep notes: "Upcoming · in 2 days", the Before card offering Add prep notes
+ * ("Get ready for <weekday>"), with nothing to look back at, and the After card waiting for how it went, which Add interview
  * notes opens into the three fields. Each empty card holds Bigfoot (BIG-228); the open fields don't.
  */
 export const Upcoming: Story = {
@@ -166,11 +166,11 @@ export const Upcoming: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(await canvas.findByText("Upcoming · in 2 days")).toBeVisible();
     await expect(canvas.getByText(/^Get ready for /)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Add Prep notes" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Add prep notes" })).toBeVisible();
     await expect(canvas.getByText("Nothing yet, that’s expected")).toBeVisible();
     await expect(art(canvasElement, "notebook")).toBeInTheDocument();
     await expect(art(canvasElement, "writing")).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview notes" }));
     await expect(canvas.getByRole("textbox", { name: "What they asked" })).toHaveFocus();
     await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
   },
@@ -188,25 +188,25 @@ export const UpcomingPhone: Story = {
 };
 
 /**
- * Coming up, looking back (BIG-181): the Before card shows this Application's Hiring Manager
- * takeaway, the last Technical Deep-Dive's at Fernway Health (a Done Application), and They asked
+ * Coming up, looking back (BIG-181): the Before card shows this application's Hiring Manager
+ * takeaway, the last Technical Deep-Dive's at Fernway Health (a Done application), and They asked
  * last time.
  */
 export const UpcomingWithTakeaways: Story = {
   args: { interview: upcoming, lookBack: prepLookBack(everyApplication, lumen, upcoming) },
   play: async ({ canvas }) => {
     const prep = canvas.getByRole("region", { name: "Prep notes" });
-    const takeaways = within(within(prep).getByRole("list", { name: "Takeaways for this Interview" })).getAllByRole("listitem");
+    const takeaways = within(within(prep).getByRole("list", { name: "Takeaways for this interview" })).getAllByRole("listitem");
     await expect(takeaways).toHaveLength(2);
     await expect(await within(takeaways[0]).findByText(/^[A-Z][a-z]{2} \d+$/)).toBeVisible();
     await expect(takeaways[0]).toHaveTextContent("Lead with the decision, then the trade-off, then what I would measure.");
-    await expect(takeaways[1]).toHaveTextContent("From your last Project Deep-dive · Fernway Health");
+    await expect(takeaways[1]).toHaveTextContent("From your last Project deep-dive · Fernway Health");
     await expect(within(within(prep).getByRole("list", { name: "They asked last time" })).getAllByRole("listitem")).toHaveLength(3);
-    await expect(within(prep).getByRole("button", { name: "Add Prep notes" })).toBeVisible();
+    await expect(within(prep).getByRole("button", { name: "Add prep notes" })).toBeVisible();
   },
 };
 
-/** Coming up with Prep notes written: they show first, with Edit, above the After card, and without Bigfoot. */
+/** Coming up with prep notes written: they show first, with Edit, above the After card, and without Bigfoot. */
 export const UpcomingWithPrepNotes: Story = {
   args: {
     interview: { ...upcoming, prep_notes: "Review the caching chapter.\n\n- Draw the diagram first\n- Ask about the on-call rotation" },
@@ -217,7 +217,7 @@ export const UpcomingWithPrepNotes: Story = {
     const headings = canvas.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     await expect(headings).toEqual(["Prep notes", "Interview notes"]);
     await expect(within(canvas.getByRole("region", { name: "Prep notes" })).getAllByRole("listitem")).toHaveLength(2);
-    await expect(canvas.getByRole("button", { name: "Edit Prep notes" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Edit prep notes" })).toBeVisible();
   },
 };
 
@@ -229,11 +229,11 @@ export const UpcomingLater: Story = {
   },
 };
 
-/** Add Prep notes opens the field, which saves by itself with its own "Saved". */
+/** Add prep notes opens the field, which saves by itself with its own "Saved". */
 export const WritingPrepNotes: Story = {
   args: { interview: upcoming },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add Prep notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add prep notes" }));
     const field = canvas.getByRole("textbox", { name: "Prep notes" });
     await waitFor(() => expect(field).toHaveFocus());
     await userEvent.keyboard("Review caching.");
@@ -243,7 +243,7 @@ export const WritingPrepNotes: Story = {
   },
 };
 
-/** Done: Interview notes first, then the Prep notes folded to their first lines behind Show Prep notes. */
+/** Done: interview notes first, then the prep notes folded to their first lines behind Show prep notes. */
 export const CompletedWithPrepNotes: Story = {
   args: {
     interview: {
@@ -256,29 +256,29 @@ export const CompletedWithPrepNotes: Story = {
     await expect(headings).toEqual(["Takeaway for next time", "Interview notes", "Prep notes"]);
     const prep = canvas.getByRole("region", { name: "Prep notes" });
     await expect(prep).not.toHaveTextContent("on-call");
-    await userEvent.click(within(prep).getByRole("button", { name: "Show Prep notes" }));
+    await userEvent.click(within(prep).getByRole("button", { name: "Show prep notes" }));
     await expect(prep).toHaveTextContent("Bring the take-home.");
-    await expect(within(prep).getByRole("button", { name: "Hide Prep notes" })).toHaveAttribute("aria-expanded", "true");
+    await expect(within(prep).getByRole("button", { name: "Hide prep notes" })).toHaveAttribute("aria-expanded", "true");
   },
 };
 
-/** Done with no Prep notes: the card isn't shown empty. */
+/** Done with no prep notes: the card isn't shown empty. */
 export const CompletedWithoutPrepNotes: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("region", { name: "Prep notes" })).not.toBeInTheDocument();
   },
 };
 
-/** Opened Prep notes of a completed Interview edit like any notes: Edit, the field, Done. */
+/** Opened prep notes of a completed interview edit like any notes: Edit, the field, Done. */
 export const EditingPrepNotes: Story = {
   args: { interview: { ...completed, prep_notes: "Review the caching chapter." } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show Prep notes" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Prep notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Show prep notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit prep notes" }));
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Prep notes" })).toHaveFocus());
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Edit Prep notes" })).toHaveFocus());
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Edit prep notes" })).toHaveFocus());
   },
 };
 
@@ -304,13 +304,13 @@ export const JustFinished: Story = {
   },
 };
 
-/** Done with nothing written: "No Interview notes yet." and Add Interview notes, with Bigfoot writing beside them (BIG-228). */
+/** Done with nothing written: "No interview notes yet." and Add interview notes, with Bigfoot writing beside them (BIG-228). */
 export const ClosedWithoutNotes: Story = {
   args: { interview: { ...completed, ...empty } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
-    await expect(canvas.getByText("No Interview notes yet.")).toBeVisible();
+    await expect(canvas.getByText("No interview notes yet.")).toBeVisible();
     await expect(art(canvasElement, "writing")).toBeInTheDocument();
   },
 };
@@ -318,7 +318,7 @@ export const ClosedWithoutNotes: Story = {
 /** Editing: Edit turns the notes into three fields; Done goes back to the text and gives focus back to Edit. */
 export const Editing: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Interview notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit interview notes" }));
     await expect(canvas.getByRole("textbox", { name: "What they asked" })).toHaveFocus();
     await expect(await canvas.findByText("Rambled on the roadmap question.")).toBeVisible();
     await expect(canvas.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
@@ -326,7 +326,7 @@ export const Editing: Story = {
     await expect(canvas.queryByRole("region", { name: "Takeaway for next time" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Edit Interview notes" })).toHaveFocus());
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Edit interview notes" })).toHaveFocus());
   },
 };
 
@@ -350,7 +350,7 @@ export const FormattedNotes: Story = {
 };
 
 /**
- * Writing How it went with the toolbar and with "- " at a line's start, typed for real: it saves as
+ * Writing how it went with the toolbar and with "- " at a line's start, typed for real: it saves as
  * Markdown, and Done reads it back formatted.
  */
 export const WritingFormattedNotes: Story = {
@@ -384,7 +384,7 @@ export const WritingFormattedNotes: Story = {
 /** Each field saves by itself when it's left, with its own "Saved" that fades. */
 export const SaveNotes: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Interview notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit interview notes" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Takeaway for next time" }), " Fast.");
     await userEvent.tab();
     await waitFor(() =>
@@ -402,7 +402,7 @@ export const SaveFails: Story = {
     mocked(updateInterviewAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Interview notes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit interview notes" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "How it went" }), "!");
     await userEvent.tab();
     await expect(await canvas.findByText(/Couldn’t reach Bigfoot’s server/)).toBeVisible();
@@ -411,7 +411,7 @@ export const SaveFails: Story = {
   },
 };
 
-/** An Interview of a Done Application: "Done · Rejected" stays beside the badge, and the completed marks are grey. */
+/** An interview of a Done application: "Done · Rejected" stays beside the badge, and the completed marks are grey. */
 export const DoneApplication: Story = {
   args: { app: { ...lumen, status: "done", outcome: "rejected" } },
   play: async ({ canvas }) => {
@@ -420,7 +420,7 @@ export const DoneApplication: Story = {
   },
 };
 
-/** On a phone: the segments, "Round 3 of 4" and a link to the next Interview, Edit details in ⋯, and "R2 · …" at the foot. */
+/** On a phone: the segments, "Round 3 of 4" and a link to the next interview, Edit details in ⋯, and "R2 · …" at the foot. */
 export const Phone: Story = {
   args: { interview: lumen.interviews[2] },
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -434,11 +434,11 @@ export const Phone: Story = {
   },
 };
 
-/** Delete Interview is in ⋯ and asks first. */
+/** Delete interview is in ⋯ and asks first. */
 export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete Interview" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete interview" }));
     const dialog = await screen.findByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
@@ -452,7 +452,7 @@ export const LongText: Story = {
       ...completed,
       takeaway: "Write the decision, the trade-off and the measure on a card before the call, and read it aloud once.",
       how_it_went:
-        "A very long first line of Interview notes that goes on and on past the edge of the field so it has to wrap onto the next line and then some more.\n\nThen a second paragraph with follow-ups: thank-you email, send the take-home by Friday, ask about the team’s on-call rotation.",
+        "A very long first line of interview notes that goes on and on past the edge of the field so it has to wrap onto the next line and then some more.\n\nThen a second paragraph with follow-ups: thank-you email, send the take-home by Friday, ask about the team’s on-call rotation.",
     },
   },
 };

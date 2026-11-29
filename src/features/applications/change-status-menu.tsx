@@ -9,7 +9,7 @@ import type { Application } from "@/lib/applications";
 export type { StatusChange };
 
 /**
- * The Change Status choices (statusChoices), for a menu that holds them (the Application page's Mark
+ * The Change status choices (statusChoices), for a menu that holds them (the application page's Mark
  * done… and ⋯). Picking one hands its change to `onPick`, which saves it.
  */
 export function StatusMenuItems({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {

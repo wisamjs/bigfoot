@@ -15,8 +15,8 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { parseProgressFilter, PROGRESS_LABELS, PROGRESS_VALUES, type ProgressFilter } from "@/lib/applications";
 
-// The Applications page's Progress filter (BIG-252): a toggle group on wide screens, a menu button in
-// the card's toolbar below `lg`. Both offer All and each Progress value that has Applications, with
+// The applications page's progress filter (BIG-252): a toggle group on wide screens, a menu button in
+// the card's toolbar below `lg`. Both offer All and each progress value that has applications, with
 // its count.
 
 type FilterProps = {
@@ -25,12 +25,12 @@ type FilterProps = {
   onProgress: (progress: ProgressFilter) => void;
 };
 
-/** "All", or the Progress value's name. */
+/** "All", or the progress value's name. */
 export function progressLabel(progress: ProgressFilter): string {
   return progress === "all" ? "All" : PROGRESS_LABELS[progress];
 }
 
-/** All, then each Progress value with Applications, in Progress order. */
+/** All, then each progress value with applications, in progress order. */
 function choices(counts: Record<ProgressFilter, number>): ProgressFilter[] {
   return ["all", ...PROGRESS_VALUES.filter((progress) => counts[progress] > 0)];
 }
@@ -63,7 +63,7 @@ export function ProgressToggleGroup({ progress, counts, onProgress }: FilterProp
 
 /**
  * The filter below `lg`: a menu button showing the current choice ("Filter: Waiting"), in the picked
- * look while a value other than All is picked, opening "Filter by Progress" with each choice and its
+ * look while a value other than All is picked, opening "Filter by progress" with each choice and its
  * count, All set off first.
  */
 export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
@@ -93,14 +93,14 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          // Named by its heading rather than by the button, as Radix would: "Filter by Progress".
+          // Named by its heading rather than by the button, as Radix would: "Filter by progress".
           aria-labelledby={labelId}
           align="start"
           collisionPadding={16}
           container={container}
           className="max-w-[calc(100vw-2rem)]"
         >
-          <DropdownMenuLabel id={labelId}>Filter by Progress</DropdownMenuLabel>
+          <DropdownMenuLabel id={labelId}>Filter by progress</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={progress} onValueChange={(value) => onProgress(parseProgressFilter(value))}>
             {item(all)}
             {values.length > 0 && <DropdownMenuSeparator />}

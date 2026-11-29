@@ -7,13 +7,13 @@ import { sharedPage, VIEWER_COOKIE } from "@/lib/viewer";
 // Not behind Google sign-in (src/proxy.ts doesn't match /journey/*). next.config.ts also sends
 // Referrer-Policy: no-referrer and X-Robots-Tag, so the link's id never leaks to another site.
 export const metadata: Metadata = {
-  title: "Shared Journey · Bigfoot",
+  title: "Shared journey · Bigfoot",
   robots: { index: false, follow: false },
 };
 
 /**
- * A Share link (GLOSSARY.md, docs/adr/0008): the Journey when the Viewer's cookie still opens it;
- * otherwise the Passcode page, or why the link no longer opens.
+ * A share link (GLOSSARY.md, docs/adr/0008): the journey when the viewer's cookie still opens it;
+ * otherwise the passcode page, or why the link no longer opens.
  */
 export default function Page({ params }: PageProps<"/journey/[id]">) {
   return (

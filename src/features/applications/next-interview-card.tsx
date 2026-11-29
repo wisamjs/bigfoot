@@ -12,19 +12,19 @@ import { addDateHref, interviewHref } from "@/features/applications/routes";
 import { roundNumber, roundTitle, type Application, type Interview, type PrepLookBack as LookBack } from "@/lib/applications";
 
 /**
- * The Application's next Interview, first on its page (BIG-174): when it is, its title after its
- * Round number ("Round 3 · Retrospective System Design", BIG-190) and its category, and Open
- * Interview. Under them, what its prep looks back at (BIG-181): up to two takeaways and They
- * asked last time, as on its Interview page. Then its Prep notes, or Add Prep notes to start them
- * on its Interview page: the card is there to get ready, and Interview notes come after (BIG-187).
+ * The application's next interview, first on its page (BIG-174): when it is, its title after its
+ * round number ("Round 3 · Retrospective System Design", BIG-190) and its category, and Open
+ * interview. Under them, what its prep looks back at (BIG-181): up to two takeaways and They
+ * asked last time, as on its interview page. Then its prep notes, or Add prep notes to start them
+ * on its interview page: the card is there to get ready, and interview notes come after (BIG-187).
  *
  * On a phone, its date tile has the time under it, so the day and time beside the category are
  * left to screen readers rather than said twice (BIG-263).
  *
- * An Unscheduled Interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
- * date TBD", and Add the date, which opens its Interview page with Edit details open.
+ * An Unscheduled interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
+ * date TBD", and Add the date, which opens its interview page with Edit details open.
  *
- * On Home (`on="home"`, BIG-183), the job seeker's soonest upcoming Interview: the
+ * On Home (`on="home"`, BIG-183), the job seeker's soonest upcoming interview: the
  * line under its title names the company and role too.
  */
 export function NextInterviewCard({
@@ -86,7 +86,7 @@ export function NextInterviewCard({
   );
 }
 
-/** How far off the Interview is, "in 2 days", or "date TBD" for an Unscheduled one (BIG-221). */
+/** How far off the interview is, "in 2 days", or "date TBD" for an Unscheduled one (BIG-221). */
 function WhenOff({ at }: { at: string | null }) {
   return at === null ? <>date TBD</> : <DaysFromToday date={at} />;
 }
@@ -94,7 +94,7 @@ function WhenOff({ at }: { at: string | null }) {
 /**
  * The line beside the category: the day and time, with the company and role first on Home.
  * On a phone, the tile and the time under it already say when, so the day and time are left to
- * screen readers. An Unscheduled Interview has no day and time, so only Home's part, or
+ * screen readers. An Unscheduled interview has no day and time, so only Home's part, or
  * nothing.
  */
 function Where({ app, at, home }: { app: Application; at: string | null; home: boolean }) {
@@ -113,7 +113,7 @@ function Where({ app, at, home }: { app: Application; at: string | null; home: b
 }
 
 /**
- * "Open Interview →": a CTA link, the card's least important action (buttons.md, Action Hierarchy),
+ * "Open interview →": a CTA link, the card's least important action (buttons.md, Action Hierarchy),
  * as it goes where the title does. Beside the title on wide screens, under the buttons on a phone.
  */
 function OpenInterviewLink({ href, className }: { href: string; className: string }) {
@@ -122,18 +122,18 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
       href={href}
       className={`touch-target items-center gap-1.5 rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${className}`}
     >
-      Open Interview
+      Open interview
       <ArrowRight className="size-4" aria-hidden />
     </Link>
   );
 }
 
 /**
- * The card's buttons: Add the date for an Unscheduled Interview (`addDateHref`, BIG-221), which
- * opens Edit details on its page, and Add Prep notes while it has none; then on a phone, Open
- * Interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
- * brand on the Application page, but Home has none, so there it is secondary, and Add
- * Prep notes always is.
+ * The card's buttons: Add the date for an Unscheduled interview (`addDateHref`, BIG-221), which
+ * opens Edit details on its page, and Add prep notes while it has none; then on a phone, Open
+ * interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
+ * brand on the application page, but Home has none, so there it is secondary, and Add
+ * prep notes always is.
  *
  * On a phone two buttons share one row, splitting it equally (BIG-254), and their icons give way to
  * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
@@ -157,10 +157,10 @@ function Actions({ href, addDateHref, prepNotes, home }: { href: string; addDate
               pair={pair}
             />
           )}
-          {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add Prep notes" short="Prep notes" pair={pair} />}
+          {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add prep notes" short="Prep notes" pair={pair} />}
         </div>
       )}
-      {!prepNotes && <span className="hidden text-sm text-body sm:inline">No Prep notes yet.</span>}
+      {!prepNotes && <span className="hidden text-sm text-body sm:inline">No prep notes yet.</span>}
       <OpenInterviewLink href={href} className="inline-flex sm:hidden" />
     </div>
   );
@@ -195,7 +195,7 @@ function ActionButton({
 
 /**
  * The label of a button in a pair sharing a phone's row: the full one, or the short one where half
- * the row is too narrow for it (BIG-254). Under 18rem, as on a 320 px phone, "Add Prep notes"
+ * the row is too narrow for it (BIG-254). Under 18rem, as on a 320 px phone, "Add prep notes"
  * (101 px) no longer fits its half, and both halves shorten together. The button's `aria-label`
  * keeps the full name either way.
  */

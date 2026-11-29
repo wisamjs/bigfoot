@@ -21,12 +21,12 @@ describe("monthWindow", () => {
 describe("upcomingWindow", () => {
   // Friday 20 November 2026, mid-afternoon.
   const now = new Date(2026, 10, 20, 15, 0);
-  /** One Interview at 18:00 (after `now`) on each given day of the month, `count` times over. */
+  /** One interview at 18:00 (after `now`) on each given day of the month, `count` times over. */
   const on = (month: number, day: number, count = 1) =>
     Array.from({ length: count }, () => new Date(2026, month, day, 18, 0).toISOString());
   const nov = (day: number, count?: number) => on(10, day, count);
   const since = now.toISOString();
-  /** One Interview at `hour`:`minute` on 20 November, today. */
+  /** One interview at `hour`:`minute` on 20 November, today. */
   const todayAt = (hour: number, minute = 0) => new Date(2026, 10, 20, hour, minute).toISOString();
 
   it("keeps the whole month while it holds five or fewer, past ones included", () => {
@@ -58,7 +58,7 @@ describe("upcomingWindow", () => {
     });
   });
 
-  it("leaves completed Interviews earlier today out of the narrowed windows' count (BIG-93)", () => {
+  it("leaves completed interviews earlier today out of the narrowed windows' count (BIG-93)", () => {
     // Five in the next 2 weeks; the one at 10:00 today is completed, so it would make six only if it counted.
     const times = [...nov(1), todayAt(10), ...nov(21, 4), ...nov(26)];
     expect(upcomingWindow(times, now).span).toBe("the next 2 weeks");
@@ -66,7 +66,7 @@ describe("upcomingWindow", () => {
     expect(upcomingWindow([...times, todayAt(16)], now).span).toBe("the next 2 days");
   });
 
-  it("counts an Interview starting right now as upcoming", () => {
+  it("counts an interview starting right now as upcoming", () => {
     const times = [...nov(1), ...nov(21, 4), ...nov(26)];
     expect(upcomingWindow([...times, todayAt(15)], now).span).toBe("the next 2 days");
     expect(upcomingWindow([...times, todayAt(14, 59)], now).span).toBe("the next 2 weeks");
@@ -81,7 +81,7 @@ describe("inWindow", () => {
   const now = new Date(2026, 10, 20, 15, 0);
   const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0).toISOString();
 
-  it("keeps the month window's completed Interviews", () => {
+  it("keeps the month window's completed interviews", () => {
     const month = monthWindow(new Date(2026, 10, 1));
     expect(inWindow(at(2, 10), month)).toBe(true);
     expect(inWindow(at(20, 10), month)).toBe(true);
@@ -89,7 +89,7 @@ describe("inWindow", () => {
     expect(inWindow(new Date(2026, 11, 1, 0, 0).toISOString(), month)).toBe(false);
   });
 
-  it("leaves Interviews before a narrowed window's start out, even earlier the same day", () => {
+  it("leaves interviews before a narrowed window's start out, even earlier the same day", () => {
     const window = { span: "the next 2 days", from: "2026-11-20", to: "2026-11-21", since: now.toISOString() };
     expect(inWindow(at(20, 10), window)).toBe(false);
     expect(inWindow(at(20, 15), window)).toBe(true);

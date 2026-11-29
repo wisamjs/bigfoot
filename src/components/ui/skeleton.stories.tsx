@@ -23,7 +23,7 @@ export const InText: Story = {
 /** A card's loading state: the heading stays real, only the data is shapes. */
 export const InLoadingRegion: Story = {
   render: () => (
-    <LoadingRegion label="Loading your Applications">
+    <LoadingRegion label="Loading your applications">
       <div className="card flex max-w-md flex-col gap-3 p-6">
         <h2 className="m-0 text-xl font-bold text-heading">Applications</h2>
         <Skeleton className="block h-5 w-2/3" />

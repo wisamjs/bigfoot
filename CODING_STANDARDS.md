@@ -35,11 +35,11 @@ targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI 
 Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
 beside it (what makes a control look like one) have the rules; in short: each view (a page, or a dialog
 over it) has at most one brand button, for its main job, and may have none, as Home does.
-Other adds, such as Add Prep notes, are secondary, and sibling cards' adds look alike: the
-Home's Add Application and Add Interview are both secondary, with a +, on the right of their
+Other adds, such as Add prep notes, are secondary, and sibling cards' adds look alike: the
+Home's Add application and Add interview are both secondary, with a +, on the right of their
 card's heading row on wide screens; on a phone the header's floating + adds instead, brand and not
 counted. A group's least important action is a
-CTA link, such as the Next up card's "Open Interview →" on a phone, rather than another button.
+CTA link, such as the next up card's "Open interview →" on a phone, rather than another button.
 A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary
 button. On a phone, a card's buttons share one row, splitting it equally, at most two to a row; a
@@ -67,7 +67,7 @@ React escapes text, so typed values are shown as `{value}` and nothing else. A l
 typed input uses `ExternalLink` (`src/components/ui/external-link.tsx`), which drops anything
 but `http` and `https` and opens with `rel="noopener noreferrer"`. Typed values never go into
 `<script>`, JSON-LD, inline event handlers, or page metadata unescaped. Rich text, such as
-Markdown Interview notes, renders through a sanitizer (DOMPurify, or a Markdown renderer with
+Markdown interview notes, renders through a sanitizer (DOMPurify, or a Markdown renderer with
 raw HTML off), never `dangerouslySetInnerHTML`, which lint refuses. Forms check input with
 `src/lib/validation.ts`, and the Server Action checks it again with the same function.
 `src/features/home/xss.test.tsx` feeds XSS payloads through every display and form: a new
@@ -80,7 +80,7 @@ A change to a component in `src/components/ui/` or `src/features/` updates its s
 - A new component's stories have a story per state it has (default, empty, error, loading, long text, and hover, focus, and disabled for controls). A new entry in the check's lists is a piece truly drawn only inside its parent, or a static page part; a component with states of its own gets stories.
 - A changed component gets a new story for each state it gains, and changes or removes stories for the states it changes or loses. A changed prop, label, or behaviour updates the args and play functions that use it.
 - A story that saves uses the Server Action spies in `__mocks__/actions.ts`, and its play function checks the call, or the error when a story makes the action fail.
-- A page's layout lives in its feature (`home-page.tsx`, `account-page.tsx`, `application-page.tsx`, `interview-page.tsx`, `journey/shared-page.tsx`), and its route in `src/app/` only loads data and renders it. Its **Pages/** stories show each state a job seeker or Viewer sees, at desktop and phone width, from the fixtures and fixed today in `src/test/pages.ts`; a change to a page's states updates them.
+- A page's layout lives in its feature (`home-page.tsx`, `account-page.tsx`, `application-page.tsx`, `interview-page.tsx`, `journey/shared-page.tsx`), and its route in `src/app/` only loads data and renders it. Its **Pages/** stories show each state a job seeker or viewer sees, at desktop and phone width, from the fixtures and fixed today in `src/test/pages.ts`; a change to a page's states updates them.
 
 Review sends back a PR that changes a component's behaviour or look without touching its stories.
 
@@ -171,7 +171,7 @@ change to this table, so the table must say the same.
 | `complexity` (ESLint core) and Ruff `C90` (mccabe), maximum 10 | all, including tests and scripts; `api/` and `scripts/*.py` for Ruff | A function with more than 10 independent paths through it (each `if`, loop, `case`, `&&`, `||`, `?:`, and `catch` adds one). Every path needs a test, and a function with many has more bugs and is slower to change. Split it into smaller functions, or into components in React. |
 | `@eslint-community/eslint-comments` `recommended`, plus `require-description`, and unused disables reported | all | An `eslint-disable` with no rule named, no reason after `--`, or nothing left to silence. A disable at the top of a file covers the whole file on purpose, so it needs no `eslint-enable`. |
 | Testing Library (React) and jest-dom | `**/*.test.tsx` | Tests that reach into the DOM instead of querying as a user would, misnamed render results, and assertions with a clearer jest-dom matcher. |
-| Stories at a fixed now (`no-restricted-syntax`) | `**/*.stories.tsx` | A story dated from the real clock (`new Date()` with no arguments, `Date.now()`), which drifts with the day it runs: the Interview calendar's story failed on the last two days of every month (BIG-261). Date stories from `NOW` or `on()` in `src/test/pages.ts`; every story runs at `NOW` (`parameters.now` in `.storybook/preview.tsx`). |
+| Stories at a fixed now (`no-restricted-syntax`) | `**/*.stories.tsx` | A story dated from the real clock (`new Date()` with no arguments, `Date.now()`), which drifts with the day it runs: the interview calendar's story failed on the last two days of every month (BIG-261). Date stories from `NOW` or `on()` in `src/test/pages.ts`; every story runs at `NOW` (`parameters.now` in `.storybook/preview.tsx`). |
 | `eslint-config-prettier` | all | Last in the config: turns off any rule above that could disagree with Prettier's layout (`npm run format`). |
 
 An inline `eslint-disable` names its rule and gives a reason after `--`, and one that silences nothing is an error: the `eslint-comments` group checks both. Review judges whether the reason holds.

@@ -10,8 +10,8 @@ export const NAV_LINKS = [
 /** The signed-in pages the header can mark current: each top-level page's. */
 export type CurrentPage = (typeof NAV_LINKS)[number]["href"];
 
-/** The Add Application page, opened from the header's + (BIG-271). */
+/** The Add application page, opened from the header's + (BIG-271). */
 export const ADD_APPLICATION_HREF = "/applications/new";
 
-/** The Add Interview page with no Application chosen, opened from the header's + (BIG-271). */
+/** The Add interview page with no application chosen, opened from the header's + (BIG-271). */
 export const ADD_INTERVIEW_HREF = "/interviews/new";

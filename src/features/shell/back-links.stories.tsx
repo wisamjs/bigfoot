@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { ApplicationsBreadcrumb, BackLink } from "./back-links";
 
 // The way back over a signed-in page's heading (BIG-256): a back link, or the breadcrumb two steps
-// from the Applications list, both in one style that reads as a link with nothing hovered.
+// from the applications list, both in one style that reads as a link with nothing hovered.
 
 const meta = {
   component: BackLink,
@@ -26,7 +26,7 @@ async function expectWayBackStyle(link: HTMLElement) {
   brand.remove();
 }
 
-/** "← Applications", over an Application page's heading. */
+/** "← Applications", over an application page's heading. */
 export const Back: Story = {
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Applications" });
@@ -35,7 +35,7 @@ export const Back: Story = {
   },
 };
 
-/** "Applications / <company>", over an Interview page's heading: each link styled as the back link is. */
+/** "Applications / <company>", over an interview page's heading: each link styled as the back link is. */
 export const Breadcrumb: Story = {
   render: () => <ApplicationsBreadcrumb href="/applications/a1">Datadog</ApplicationsBreadcrumb>,
   play: async ({ canvas }) => {

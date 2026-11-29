@@ -36,9 +36,9 @@ describe("viewerCopy", () => {
     const copy = viewerCopy("Wisam Zaghal");
     expect(copy.invitation).toBe("Wisam shared a job search with you");
     expect(copy.open).toBe("See Wisam’s progress");
-    expect(copy.wrongPasscode).toBe("That Passcode didn’t match. Check the message from Wisam and try again.");
+    expect(copy.wrongPasscode).toBe("That passcode didn’t match. Check the message from Wisam and try again.");
     expect(copy.expired).toBe("Ask Wisam to renew it.");
-    expect(copy.heading).toBe("Wisam’s Journey");
+    expect(copy.heading).toBe("Wisam’s journey");
     for (const text of Object.values(copy)) expect(text).not.toMatch(/\b(he|his|him|she|her|they|their|them)\b/i);
   });
 
@@ -71,7 +71,7 @@ describe("journeyGroups", () => {
 });
 
 describe("journeyCounts", () => {
-  it("counts Offers, Interviews in the next 2 weeks, Interviews completed this month and Applications waiting", () => {
+  it("counts Offers, interviews in the next 2 weeks, interviews completed this month and applications waiting", () => {
     const apps = [
       app({ offer: true, interviews: [interview(at(10, 3)), interview(at(9, 20))] }),
       app({ interviews: [interview(at(10, 10)), interview(at(10, 19)), interview(at(10, 30)), interview(at(11, 20))] }),
@@ -85,7 +85,7 @@ describe("journeyCounts", () => {
     ]);
   });
 
-  it("counts the other Done Applications' Interviews completed this month too", () => {
+  it("counts the other Done applications' interviews completed this month too", () => {
     const journey = {
       applications: [app({ interviews: [interview(at(10, 10))] })],
       other_completed_interviews: [at(9, 28), at(10, 4), at(10, 12)],
@@ -93,7 +93,7 @@ describe("journeyCounts", () => {
     expect(journeyCounts(journey, NOW).find((c) => c.id === "completed")?.value).toBe(3);
   });
 
-  it("says one completed Interview in the singular", () => {
+  it("says one completed interview in the singular", () => {
     const journey = { applications: [], other_completed_interviews: [at(10, 4)] };
     expect(journeyCounts(journey, NOW).find((c) => c.id === "completed")?.label).toBe("Interview completed this month");
   });
@@ -108,7 +108,7 @@ describe("journeyCounts", () => {
 });
 
 describe("upcomingJourneyInterviews", () => {
-  it("lists In Progress Applications' upcoming Interviews soonest first, not an Offer's", () => {
+  it("lists In progress applications' upcoming interviews soonest first, not an Offer's", () => {
     const later = app({ company: "Lumen", interviews: [interview(at(10, 25), "Leadership")] });
     const sooner = app({ company: "Tilth", interviews: [interview(at(10, 10)), interview(at(10, 19), "Hiring Manager")] });
     const offer = app({ offer: true, interviews: [interview(at(10, 20), "Paperwork")] });
@@ -123,7 +123,7 @@ describe("waitingDays and interviewsDone", () => {
     expect(waitingDays(app({}), NOW)).toBeNull();
   });
 
-  it("says how many Interviews are done", () => {
+  it("says how many interviews are done", () => {
     const done = interview(at(10, 10));
     const ahead = interview(at(10, 25));
     expect(interviewsDone(app({ interviews: [done, done, ahead, ahead] }))).toBe("2 of 4 done");
@@ -133,12 +133,12 @@ describe("waitingDays and interviewsDone", () => {
   });
 });
 
-describe("Unscheduled Interviews on the Journey (BIG-221)", () => {
+describe("Unscheduled interviews on the journey (BIG-221)", () => {
   const tbd: JourneyInterview = { category: "people_management", title: "Leadership", at: null, completed: false };
   const lumen = app({ company: "Lumen Bio", interviews: [interview(at(10, 8)), tbd] });
   const northwind = app({ company: "Northwind", interviews: [interview(at(10, 29), "Onsite Loop"), tbd] });
 
-  it("put an Application with only Unscheduled ones ahead in its own group, after Interviewing", () => {
+  it("put an application with only Unscheduled ones ahead in its own group, after Interviewing", () => {
     const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: "2026-11-05" });
     expect(journeyGroups([waiting, lumen, northwind]).map((g) => [g.id, g.applications.map((a) => a.company)])).toEqual([
       ["interviewing", ["Northwind"]],
@@ -147,13 +147,13 @@ describe("Unscheduled Interviews on the Journey (BIG-221)", () => {
     ]);
   });
 
-  it("stay off the upcoming list and the counts of Interviews in the next 2 weeks", () => {
+  it("stay off the upcoming list and the counts of interviews in the next 2 weeks", () => {
     expect(upcomingJourneyInterviews([lumen, northwind], NOW).map(({ interview: i }) => i.title)).toEqual(["Onsite Loop"]);
     const [, upcoming] = journeyCounts({ applications: [lumen, northwind], other_completed_interviews: [] }, NOW);
     expect(upcoming).toMatchObject({ id: "upcoming", value: 1 });
   });
 
-  it("count in how many Interviews there are, never as done", () => {
+  it("count in how many interviews there are, never as done", () => {
     expect(interviewsDone(lumen)).toBe("1 of 2 done");
   });
 });

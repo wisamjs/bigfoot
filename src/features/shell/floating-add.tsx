@@ -10,8 +10,8 @@ import { PrefetchRoutes } from "@/features/shell/prefetch-routes";
 
 /** What the + adds, in order: each with its page and icon. */
 const ADDS = [
-  { href: ADD_APPLICATION_HREF, label: "Add Application", Icon: BriefcaseBusiness },
-  { href: ADD_INTERVIEW_HREF, label: "Add Interview", Icon: CalendarPlus },
+  { href: ADD_APPLICATION_HREF, label: "Add application", Icon: BriefcaseBusiness },
+  { href: ADD_INTERVIEW_HREF, label: "Add interview", Icon: CalendarPlus },
 ] as const;
 
 // The add pages' links wait inside the closed drawer, so no <Link> prefetches them until it opens.
@@ -21,8 +21,8 @@ const ADD_HREFS = ADDS.map((add) => add.href);
 /**
  * A phone's + (BIG-271), the one way to add there, as the cards' adds are wide screens' only:
  * Material's floating action button, 56 px, 16 px in from the bottom right, in thumb reach, named
- * "Add". It opens a bottom drawer (shadcn Drawer) with Add Application and Add Interview as large
- * rows, the Interview's Application not yet chosen; a swipe down, Escape, or the backdrop closes
+ * "Add". It opens a bottom drawer (shadcn Drawer) with Add application and Add interview as large
+ * rows, the interview's application not yet chosen; a swipe down, Escape, or the backdrop closes
  * it. The brand fill without the brand button's hover, which a tap would leave stuck dark, and a
  * quick press instead of its 0.3 s transitions. Not shown on wide screens, and it closes by itself
  * if the window widens past a phone's.
@@ -46,7 +46,7 @@ export function FloatingAdd() {
         <DrawerContent>
           <DrawerHeader className="pb-2 text-left">
             <DrawerTitle>Add</DrawerTitle>
-            <DrawerDescription className="sr-only">Add an Application or an Interview.</DrawerDescription>
+            <DrawerDescription className="sr-only">Add an application or an interview.</DrawerDescription>
           </DrawerHeader>
           <ul className="m-0 list-none px-4 pb-6">
             {ADDS.map(({ href, label, Icon }) => (

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Applications · Bigfoot",
 };
 
-// The Progress filter and sort (`?progress=waiting&sort=next`) are read in the browser
+// The progress filter and sort (`?progress=waiting&sort=next`) are read in the browser
 // (useApplicationsView), so the page doesn't wait on searchParams.
 export default function Page() {
   return (

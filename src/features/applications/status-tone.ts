@@ -26,7 +26,7 @@ export const OUTCOME_TONE: Record<Outcome, Tone> = {
   not_the_right_fit: "gray",
 };
 
-/** Each Interview category's colour, kept close to the kinds it replaced (docs/adr/0007). */
+/** Each interview category's colour, kept close to the kinds it replaced (docs/adr/0007). */
 export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {
   recruiter: "purple",
   hiring_manager: "slate",
@@ -41,8 +41,8 @@ export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {
 };
 
 /**
- * The colour of a completed Interview's mark, on the strip and in Home's Progress: green
- * while its Application is In Progress, grey once it is Done and the hiring process is over (BIG-177).
+ * The colour of a completed interview's mark, on the strip and in Home's progress: green
+ * while its application is In progress, grey once it is Done and the hiring process is over (BIG-177).
  */
 export const COMPLETED_MARK: Record<Status, string> = {
   in_progress: "bg-fg-success-strong",
@@ -50,7 +50,7 @@ export const COMPLETED_MARK: Record<Status, string> = {
 };
 
 /**
- * The colour of each Applications list group's label in Progress (BIG-195): Waiting in the warning
+ * The colour of each applications list group's label in progress (BIG-195): Waiting in the warning
  * colour, Next round · date TBD neutral (BIG-221), Interview scheduled blue, Offer the success colour,
  * Done grey.
  */
@@ -62,22 +62,22 @@ export const GROUP_TONE: Record<ApplicationGroup["id"], Tone> = {
   done: "gray",
 };
 
-/** An Unscheduled Interview's mark: a dashed line in the brand colour (BIG-221). */
+/** An Unscheduled interview's mark: a dashed line in the brand colour (BIG-221). */
 export const UNSCHEDULED_MARK = "bg-[repeating-linear-gradient(90deg,var(--brand)_0_6px,transparent_6px_10px)]";
 
 /** The neutral pill of "Next round · date TBD" and "Upcoming · date TBD" (BIG-221): neither warning nor blue. */
 export const UNSCHEDULED_PILL = { pill: "border-line-medium bg-card-strong text-heading", dot: "bg-body-subtle" };
 
-/** An Abandoned Interview's mark (BIG-222): a dashed grey outline, empty inside, as it never took place. */
+/** An Abandoned interview's mark (BIG-222): a dashed grey outline, empty inside, as it never took place. */
 export const ABANDONED_MARK = "border border-dashed border-tone-gray-fg";
 
-/** The grey pill of "Didn't happen" on an Abandoned Interview's page (BIG-222), as a Done Application's Completed ones. */
+/** The grey pill of "Didn't happen" on an Abandoned interview's page (BIG-222), as a Done application's Completed ones. */
 export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
 
 /**
- * Each Interview's mark in Progress and on the strip: completed ones as COMPLETED_MARK says, an
- * Unscheduled one of an In Progress Application dashed (UNSCHEDULED_MARK), an Abandoned one of a Done
- * Application a dashed grey outline (ABANDONED_MARK), the next one in the brand colour, the ones after
+ * Each interview's mark in progress and on the strip: completed ones as COMPLETED_MARK says, an
+ * Unscheduled one of an In progress application dashed (UNSCHEDULED_MARK), an Abandoned one of a Done
+ * application a dashed grey outline (ABANDONED_MARK), the next one in the brand colour, the ones after
  * it muted.
  */
 export function interviewMark(interview: Interview, status: Status, next: boolean): string {

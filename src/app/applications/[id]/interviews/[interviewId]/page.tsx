@@ -25,8 +25,8 @@ export default function Page({ params, searchParams }: Props) {
 async function InterviewPageBody({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
   const user = await getCurrentUser();
   const [{ id, interviewId }, search, applications] = await Promise.all([params, searchParams, getApplications(user.id)]);
-  // The API has no single-Interview read: find it among the job seeker's own Applications. A
-  // deleted Interview, a malformed id and another job seeker's all come up empty, and look the same.
+  // The API has no single-Interview read: find it among the job seeker's own applications. A
+  // deleted interview, a malformed id and another job seeker's all come up empty, and look the same.
   const app = applications.find((a) => a.id === id);
   const interview = app?.interviews.find((i) => i.id === interviewId);
   if (!app || !interview) notFound();
@@ -36,14 +36,14 @@ async function InterviewPageBody({ params, searchParams }: Pick<Props, "params" 
         user={user}
         app={app}
         interview={interview}
-        // Worked out here, from every Application, so only what shows reaches the browser.
-        // An Interview that is over, completed or Abandoned, has no prep still to come.
+        // Worked out here, from every application, so only what shows reaches the browser.
+        // An interview that is over, completed or Abandoned, has no prep still to come.
         lookBack={interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(applications, app, interview)}
         showsOn={takeawayShowsOn(applications, app, interview)}
-        // Add the date on the Application page: Edit details opens at once.
+        // Add the date on the application page: Edit details opens at once.
         editDetails={search[EDIT_PARAM] === "details"}
       />
-      {/* The other Rounds, latest first, then the Application page, also after a save expires them. */}
+      {/* The other Rounds, latest first, then the application page, also after a save expires them. */}
       <PrefetchRoutes hrefs={prefetchHrefs(app, interview.id)} />
     </>
   );

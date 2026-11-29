@@ -18,14 +18,14 @@ import { DATE_TBD } from "@/lib/format";
 const FOLD_LENGTH = 140;
 
 /**
- * One Interview in the Application page's Interviews card (BIG-174): a date tile, its title with its
- * category beside it, its day and time. One still ahead says how far off it is, and Add Interview notes while it has none; a
+ * One interview in the application page's interviews card (BIG-174): a date tile, its title with its
+ * category beside it, its day and time. One still ahead says how far off it is, and Add interview notes while it has none; a
  * still ahead with no date (Unscheduled, BIG-221) has a "TBD" tile and reads "Date TBD"; a
- * Done Application's Abandoned one (`abandoned`, BIG-222) has a dashed grey tile and reads "Didn't
- * happen", with its Interview notes like a completed one's; a
- * completed one is marked Completed and shows its Interview notes in full (BIG-179: How it went, They
+ * Done application's Abandoned one (`abandoned`, BIG-222) has a dashed grey tile and reads "Didn't
+ * happen", with its interview notes like a completed one's; a
+ * completed one is marked Completed and shows its interview notes in full (BIG-179: how it went, They
  * asked and the takeaway), folded to the first paragraph on a phone behind Show all notes. The title is a link whose area covers the row, so the whole row
- * opens the Interview page, where it is edited; the notes sit above that, so their text can be
+ * opens the interview page, where it is edited; the notes sit above that, so their text can be
  * selected.
  */
 export function InterviewRow({
@@ -49,7 +49,7 @@ export function InterviewRow({
             href={interviewHref(applicationId, interview.id)}
             className="type-card-title text-heading group-hover:text-fg-brand-strong after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
           >
-            <span className="sr-only">Open Interview: </span>
+            <span className="sr-only">Open interview: </span>
             {interview.title}
           </Link>
           <CategoryBadge category={interview.category} />
@@ -87,23 +87,23 @@ export function InterviewRow({
 /**
  * The row's right edge, for the eye: what opening it is for. The link says it all to screen readers.
  * One that is over, completed or Abandoned, shows Edit's look (BIG-240); one still ahead with no
- * notes shows Add Interview notes as the secondary button the Interview page has, on wider screens.
+ * notes shows Add interview notes as the secondary button the interview page has, on wider screens.
  */
 function RowEnd({ over, hasNotes }: { over: boolean; hasNotes: boolean }) {
   if (over) return <EditMark className="shrink-0 self-center" />;
   return (
     <span aria-hidden className="flex shrink-0 items-center self-center">
-      {!hasNotes && <span className={`${ADD_NOTES_LOOK} hidden sm:inline-flex`}>Add Interview notes</span>}
+      {!hasNotes && <span className={`${ADD_NOTES_LOOK} hidden sm:inline-flex`}>Add interview notes</span>}
       <ChevronRight className={`size-5 text-body ${hasNotes ? "" : "sm:hidden"}`} />
     </span>
   );
 }
 
-/** The Interview page's secondary Add Interview notes button, followed by the row's hover. */
+/** The interview page's secondary Add interview notes button, followed by the row's hover. */
 const ADD_NOTES_LOOK = `${buttonClasses("secondary")} group-hover:bg-card-strong group-hover:text-heading`;
 
 /**
- * A completed Interview's notes: How it went paragraph by paragraph, They asked as a list, then the
+ * A completed interview's notes: how it went paragraph by paragraph, They asked as a list, then the
  * takeaway. On a phone, long ones show only the first of these, cut to three lines, and Show all
  * notes; wider screens always show them all.
  */

@@ -39,7 +39,7 @@ export const Default: Story = {
   },
 };
 
-/** On the Applications page (BIG-252): its pill is current. */
+/** On the applications page (BIG-252): its pill is current. */
 export const Applications: Story = {
   args: { current: "/applications" },
   play: async ({ canvas }) => {
@@ -90,7 +90,7 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
 
 /**
  * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
- * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, Applications,
+ * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, applications,
  * and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
  * 44 px tall.
  */
@@ -140,7 +140,7 @@ export const PhoneLight: Story = {
   play: Phone.play,
 };
 
-/** On the narrowest phone, 320 px, on the Applications page: Applications is marked in the menu. */
+/** On the narrowest phone, 320 px, on the applications page: applications is marked in the menu. */
 export const PhoneNarrow: Story = {
   ...NARROW_PHONE,
   args: { current: "/applications" },
@@ -200,7 +200,7 @@ export const PhoneLinkCloses: Story = {
 
 /**
  * The floating + opened (BIG-271), on the narrowest phone, 320 px: a bottom drawer (shadcn Drawer)
- * titled "Add", with Add Application and Add Interview as rows at least 64 px tall, inside the window.
+ * titled "Add", with Add application and Add interview as rows at least 64 px tall, inside the window.
  */
 export const PhoneAddOpen: Story = {
   ...NARROW_PHONE,
@@ -209,8 +209,8 @@ export const PhoneAddOpen: Story = {
     const drawer = await screen.findByRole("dialog", { name: "Add" });
     const links = within(drawer).getAllByRole("link");
     await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Add Application", "/applications/new"],
-      ["Add Interview", "/interviews/new"],
+      ["Add application", "/applications/new"],
+      ["Add interview", "/interviews/new"],
     ]);
     await expect(Math.min(...links.map((link) => link.getBoundingClientRect().height))).toBeGreaterThanOrEqual(64);
     const doc = canvasElement.ownerDocument.documentElement;

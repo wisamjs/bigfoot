@@ -167,7 +167,7 @@ def test_a_location_is_one_of_the_choices():
     assert error.startswith("location: Input should be 'in_office', 'remote' or 'hybrid'")
 
 
-# Status, Outcome, Done date and Outcome note
+# Status, outcome, done date and outcome note
 
 
 def test_an_application_starts_in_progress_with_no_outcome():
@@ -235,7 +235,7 @@ def test_a_blank_outcome_note_is_null_so_an_in_progress_application_may_send_one
     assert ApplicationCreate.model_validate(APPLICATION | {"outcome_note": "  "}).outcome_note is None
 
 
-# Changing an Application
+# Changing an application
 
 
 def test_a_patch_changes_only_what_is_sent():
@@ -339,7 +339,7 @@ def test_an_interview_is_unscheduled_when_at_is_null_but_never_when_at_is_left_o
 )
 def test_only_an_in_progress_application_can_add_an_unscheduled_interview(status, at, refused):
     if refused:
-        with pytest.raises(ValueError, match="In Progress"):
+        with pytest.raises(ValueError, match="In progress"):
             check_unscheduled(status, at)
     else:
         check_unscheduled(status, at)
@@ -427,7 +427,7 @@ def test_an_interview_cannot_list_the_same_participant_twice():
     same = "6f1d8a4e-2b7c-4a7e-9a35-0c4d2f1e8b90"
     twice = [{"id": same, "role": "EM"}, {"id": same, "role": "EM"}]
     assert errors(InterviewCreate, INTERVIEW | {"participants": twice}) == [
-        "participants: Value error, lists the same Participant twice"
+        "participants: Value error, lists the same participant twice"
     ]
 
 

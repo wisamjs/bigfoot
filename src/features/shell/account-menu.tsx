@@ -24,7 +24,7 @@ import type { CurrentUser } from "@/lib/dal";
 const ACCOUNT_HREFS = ["/account"];
 
 /**
- * The header's menu. On wide screens, the avatar, which opens a menu (dropdown.md, "With Header"):
+ * The header's menu. On wide screens, the avatar, which opens a menu (dropdown.md, "With header"):
  * who is signed in, Account, and Sign out (BIG-173). It opens inside the header, so its items are in
  * the banner landmark. On a phone, the three lines of PhoneMenu (BIG-262), which take over the
  * screen with the pages too, `current` marked.

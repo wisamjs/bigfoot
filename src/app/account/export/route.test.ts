@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/dal";
 
-// A fake API holding two job seekers' Applications and Access tokens, scoped the way FastAPI scopes them.
+// A fake API holding two job seekers' applications and access tokens, scoped the way FastAPI scopes them.
 const store: Record<string, Application[]> = {};
 const tokens: Record<string, { id: string; name: string }[]> = {
   alice: [{ id: "t1", name: "Alice's cron job" }],
@@ -92,13 +92,13 @@ describe("GET /account/export", () => {
     expect((await get("xml")).status).toBe(400);
   });
 
-  it("excludes another job seeker's Applications from the CSV", async () => {
+  it("excludes another job seeker's applications from the CSV", async () => {
     const csv = await (await get("csv")).text();
     expect(csv).toContain("Alice Corp");
     expect(csv).not.toContain("Bob");
   });
 
-  it("excludes another job seeker's Applications and profile from the JSON", async () => {
+  it("excludes another job seeker's applications and profile from the JSON", async () => {
     const res = await get("json");
     const data = await res.json();
     expect(data.applications.map((a: Application) => a.id)).toEqual(["a1"]);
@@ -106,7 +106,7 @@ describe("GET /account/export", () => {
     expect(JSON.stringify(data).toLowerCase()).not.toContain("bob");
   });
 
-  it("lists the job seeker's own Access tokens in the JSON, by name and dates only", async () => {
+  it("lists the job seeker's own access tokens in the JSON, by name and dates only", async () => {
     const data = await (await get("json")).json();
     expect(data.access_tokens).toEqual([
       {
@@ -118,7 +118,7 @@ describe("GET /account/export", () => {
     ]);
   });
 
-  it("lists the job seeker's own Share links in the JSON, by label and dates only", async () => {
+  it("lists the job seeker's own share links in the JSON, by label and dates only", async () => {
     const data = await (await get("json")).json();
     expect(data.share_links).toEqual([
       {

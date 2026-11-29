@@ -159,7 +159,7 @@ function shareForm(label: string | null, passcode: string | null) {
 describe("createShareLinkAction", () => {
   const created = { ...shareLink, passcode: "maple-river-42" };
 
-  it("creates the link as the signed-in job seeker, returns its Passcode and expires the cached list", async () => {
+  it("creates the link as the signed-in job seeker, returns its passcode and expires the cached list", async () => {
     vi.mocked(api.createShareLink).mockResolvedValue(created);
     expect(await createShareLinkAction(nothing, shareForm("Mom & Dad", "maple-river-42"))).toEqual({ error: null, created });
     expect(api.createShareLink).toHaveBeenCalledWith("seeker-1", "Mom & Dad", "maple-river-42", "Sam");
@@ -223,7 +223,7 @@ describe("renewShareLinkAction", () => {
 });
 
 describe("changePasscodeAction", () => {
-  it("sets the new Passcode as the signed-in job seeker and returns it once", async () => {
+  it("sets the new passcode as the signed-in job seeker and returns it once", async () => {
     const changed = { ...shareLink, passcode: "otter-lake-77" };
     vi.mocked(api.changeShareLinkPasscode).mockResolvedValue(changed);
     expect(await changePasscodeAction("k7Qm2x9PaB", "otter-lake-77")).toEqual({ ok: true, link: changed });
@@ -231,7 +231,7 @@ describe("changePasscodeAction", () => {
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("account:seeker-1");
   });
 
-  it("checks the Passcode first, and asks a signed-out job seeker to sign in again", async () => {
+  it("checks the passcode first, and asks a signed-out job seeker to sign in again", async () => {
     expect(await changePasscodeAction("k7Qm2x9PaB", "short")).toEqual({ ok: false, error: "Use at least 8 characters." });
     vi.mocked(findCurrentUser).mockResolvedValue(null);
     expect(await changePasscodeAction("k7Qm2x9PaB", "otter-lake-77")).toEqual({
@@ -241,7 +241,7 @@ describe("changePasscodeAction", () => {
     expect(api.changeShareLinkPasscode).not.toHaveBeenCalled();
   });
 
-  it("says the Passcode was not changed when the server can't be reached", async () => {
+  it("says the passcode was not changed when the server can't be reached", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(api.changeShareLinkPasscode).mockRejectedValue(new TypeError("fetch failed"));
     expect(await changePasscodeAction("k7Qm2x9PaB", "otter-lake-77")).toEqual({
@@ -284,7 +284,7 @@ describe("deleteAccountAction", () => {
     return data;
   }
 
-  it("deletes the account, drops the job seeker's cached Applications and Account and signs them out", async () => {
+  it("deletes the account, drops the job seeker's cached applications and Account and signs them out", async () => {
     await deleteAccountAction({ error: null }, confirmation("DELETE"));
     expect(api.deleteAccount).toHaveBeenCalledWith("seeker-1");
     expect(updateTag).toHaveBeenCalledWith("applications:seeker-1");

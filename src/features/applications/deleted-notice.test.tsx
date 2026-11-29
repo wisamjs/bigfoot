@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => import("@/test/navigation"));
 afterEach(() => window.history.replaceState(null, "", "/"));
 
 describe("DeletedNotice", () => {
-  it("says the Interview was deleted, then drops the search param so a refresh doesn't repeat it", async () => {
+  it("says the interview was deleted, then drops the search param so a refresh doesn't repeat it", async () => {
     window.history.replaceState(null, "", "/applications/birch?deleted=interview&other=1");
     render(<DeletedNotice />);
     expect(await screen.findByRole("status")).toHaveTextContent("Interview deleted");

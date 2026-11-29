@@ -19,7 +19,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-/** One Interview at 10:00 on each given day of November, with its own company. */
+/** One interview at 10:00 on each given day of November, with its own company. */
 function interviewsOn(...days: number[]): DatedInterview[] {
   return days.map((day, n) => {
     const at = new Date(2026, 10, day, 10, 0).toISOString();
@@ -51,15 +51,15 @@ describe("InterviewCalendar", () => {
     expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent(/^Mon/);
     expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
     expect(screen.getByRole("button", { pressed: true })).toHaveAccessibleName(/November 20$/);
-    expect(screen.getByRole("button", { name: /November 25, 1 Interview$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /November 25, 1 interview$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /November 3$/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Today" })).not.toBeInTheDocument();
   });
 
-  it("lists the whole month while it holds five Interviews", () => {
+  it("lists the whole month while it holds five interviews", () => {
     render(<InterviewCalendar interviews={interviewsOn(2, 3, 21, 25, 30)} />);
     expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
-    expect(screen.getByText("5 Interviews")).toBeInTheDocument();
+    expect(screen.getByText("5 interviews")).toBeInTheDocument();
     expect(agendaItems()).toHaveLength(5);
   });
 
@@ -82,13 +82,13 @@ describe("InterviewCalendar", () => {
     expect(screen.getByText(`Nothing in October yet.`)).toBeInTheDocument();
   });
 
-  it("shows a picked day's Interviews under the grid, each opening its Interview page", async () => {
+  it("shows a picked day's interviews under the grid, each opening its interview page", async () => {
     const user = userEvent.setup();
     render(<InterviewCalendar interviews={interviewsOn(2, 25)} />);
-    expect(within(pickedDay()).getByText("No Interviews this day.")).toBeInTheDocument();
+    expect(within(pickedDay()).getByText("No interviews this day.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /November 25, 1 Interview$/ }));
-    expect(screen.getByRole("button", { name: /November 25, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: /November 25, 1 interview$/ }));
+    expect(screen.getByRole("button", { name: /November 25, 1 interview$/ })).toHaveAttribute("aria-pressed", "true");
     const link = within(pickedDay()).getByRole("link", { name: /Company 1$/ });
     expect(link).toHaveAttribute("href", "/applications/a1/interviews/i1");
     expect(link).toHaveTextContent(/Technical · Company 1/);
@@ -97,7 +97,7 @@ describe("InterviewCalendar", () => {
     expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
   });
 
-  it("leaves completed Interviews earlier today out of the next 2 days (BIG-93)", () => {
+  it("leaves completed interviews earlier today out of the next 2 days (BIG-93)", () => {
     // Six still to come in the next week, three in the next 2 days. Counting the two completed
     // ones earlier today would list them too.
     const interviews = [...interviewsOn(2, 21, 21, 22, 23, 25), ...interviewsToday(9, 11, 16)];
@@ -110,27 +110,27 @@ describe("InterviewCalendar", () => {
     ]);
   });
 
-  it("says all is quiet when every Interview in a narrowed window is completed (BIG-97)", () => {
+  it("says all is quiet when every interview in a narrowed window is completed (BIG-97)", () => {
     const interviews = [...interviewsOn(2, 3, 4, 5, 6), ...interviewsToday(9)];
     render(<InterviewCalendar interviews={interviews} />);
     expect(screen.getByRole("heading", { name: "All quiet in the woods" })).toBeInTheDocument();
     expect(screen.getByText("Interviews you add show up here and on the calendar.")).toBeInTheDocument();
   });
 
-  it("says how many Applications are waiting when this month has no Interviews", () => {
+  it("says how many applications are waiting when this month has no interviews", () => {
     render(<InterviewCalendar interviews={[]} waiting={3} />);
-    expect(screen.getByRole("heading", { name: "No Interviews this month" })).toBeInTheDocument();
-    expect(screen.getByText("3 Applications are waiting to hear back. When an Interview is booked, add it here.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No interviews this month" })).toBeInTheDocument();
+    expect(screen.getByText("3 applications are waiting to hear back. When an interview is booked, add it here.")).toBeInTheDocument();
   });
 
-  it("says there are no upcoming Interviews when this month's are all completed and Applications wait", () => {
+  it("says there are no upcoming interviews when this month's are all completed and applications wait", () => {
     const interviews = [...interviewsOn(2, 3, 4, 5, 6), ...interviewsToday(9)];
     render(<InterviewCalendar interviews={interviews} waiting={1} />);
-    expect(screen.getByRole("heading", { name: "No upcoming Interviews" })).toBeInTheDocument();
-    expect(screen.getByText(/^1 Application is waiting to hear back/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No upcoming interviews" })).toBeInTheDocument();
+    expect(screen.getByText(/^1 application is waiting to hear back/)).toBeInTheDocument();
   });
 
-  it("says all is quiet with no dated Interviews, and keeps other months to one line (BIG-97)", async () => {
+  it("says all is quiet with no dated interviews, and keeps other months to one line (BIG-97)", async () => {
     const user = userEvent.setup();
     render(<InterviewCalendar interviews={[]} />);
     expect(screen.getByRole("heading", { name: "All quiet in the woods" })).toBeInTheDocument();
@@ -138,10 +138,10 @@ describe("InterviewCalendar", () => {
 
     await user.click(screen.getByRole("button", { name: "Next month" }));
     expect(screen.queryByRole("heading", { name: "All quiet in the woods" })).not.toBeInTheDocument();
-    expect(screen.getByText("Add a dated Interview to an Application and it shows up here.")).toBeInTheDocument();
+    expect(screen.getByText("Add a dated interview to an application and it shows up here.")).toBeInTheDocument();
   });
 
-  it("still lists today's completed Interviews, muted, in the month and on the picked day", () => {
+  it("still lists today's completed interviews, muted, in the month and on the picked day", () => {
     render(<InterviewCalendar interviews={interviewsToday(9, 16)} />);
     expect(screen.getByRole("heading", { name: "November" })).toBeInTheDocument();
     expect(agendaItems().map((li) => li.textContent)).toEqual([
@@ -152,13 +152,13 @@ describe("InterviewCalendar", () => {
     expect(within(pickedDay()).getAllByRole("link")).toHaveLength(2);
   });
 
-  it("links every agenda item, past or upcoming, to its Interview page", () => {
+  it("links every agenda item, past or upcoming, to its interview page", () => {
     render(<InterviewCalendar interviews={[...interviewsOn(2), ...interviewsToday(16)]} />);
     const links = within(screen.getByRole("region", { name: "November" })).getAllByRole("link");
     expect(links).toHaveLength(2);
     // 2 November is past, and still opens.
     expect(links[0]).toHaveAttribute("href", "/applications/a0/interviews/i0");
-    expect(links[0]).toHaveAccessibleName(/^Open Interview: Company 0, Technical, Monday, November 2 at /);
+    expect(links[0]).toHaveAccessibleName(/^Open interview: Company 0, Technical, Monday, November 2 at /);
     expect(links[1]).toHaveAttribute("href", "/applications/today-16/interviews/today-16");
   });
 
@@ -172,7 +172,7 @@ describe("InterviewCalendar", () => {
 
     await user.click(screen.getByRole("button", { name: "Previous month" }));
     expect(window.location.search).toBe("");
-    await user.click(screen.getByRole("button", { name: /November 25, 1 Interview$/ }));
+    await user.click(screen.getByRole("button", { name: /November 25, 1 interview$/ }));
     expect(window.location.search).toBe("?day=2026-11-25");
     expect(sessionStorage.getItem("bigfoot:home-view")).toBe("?day=2026-11-25");
 
@@ -181,7 +181,7 @@ describe("InterviewCalendar", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("opens on the month and day the URL gives, as Back from an Interview page does", () => {
+  it("opens on the month and day the URL gives, as Back from an interview page does", () => {
     window.history.replaceState(null, "", "/home?month=2026-12&day=2026-12-04");
     const at = new Date(2026, 11, 4, 10, 0).toISOString();
     render(
@@ -190,7 +190,7 @@ describe("InterviewCalendar", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "December 2026" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /December 4, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /December 4, 1 interview$/ })).toHaveAttribute("aria-pressed", "true");
     expect(within(pickedDay()).getByRole("link", { name: /December Co$/ })).toBeInTheDocument();
     expect(agendaItems().map((li) => li.textContent)).toEqual([expect.stringContaining("December Co")]);
   });
@@ -215,7 +215,7 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows this week, Monday first, with today picked and days with Interviews named", () => {
+  it("shows this week, Monday first, with today picked and days with interviews named", () => {
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
     const week = screen.getByRole("table", { name: "This week" });
     const days = within(week).getAllByRole("button");
@@ -223,15 +223,15 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     expect(days[0]).toHaveAccessibleName(/November 16$/);
     expect(days[6]).toHaveAccessibleName(/November 22$/);
     expect(within(week).getByRole("button", { pressed: true })).toHaveAccessibleName(/November 20$/);
-    expect(within(week).getByRole("button", { name: /November 21, 1 Interview$/ })).toBeInTheDocument();
+    expect(within(week).getByRole("button", { name: /November 21, 1 interview$/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next month" })).not.toBeInTheDocument();
   });
 
   it("picks a day of the week as the month grid does", async () => {
     const user = userEvent.setup();
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
-    await user.click(screen.getByRole("button", { name: /November 21, 1 Interview$/ }));
-    expect(screen.getByRole("button", { name: /November 21, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: /November 21, 1 interview$/ }));
+    expect(screen.getByRole("button", { name: /November 21, 1 interview$/ })).toHaveAttribute("aria-pressed", "true");
     expect(pickedDay()).toHaveTextContent(/Company 0/);
     expect(window.location.search).toBe("?day=2026-11-21");
     expect(screen.getByRole("table", { name: "This week" })).toBeInTheDocument();
@@ -245,7 +245,7 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     expect(screen.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: new RegExp(`^November 2026$`) })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /November 3$/ }));
-    expect(pickedDay()).toHaveTextContent("No Interviews this day.");
+    expect(pickedDay()).toHaveTextContent("No interviews this day.");
     await user.click(screen.getByRole("button", { name: "Show this week" }));
     expect(window.location.search).toBe("");
     expect(screen.getByRole("table", { name: "This week" })).toBeInTheDocument();
@@ -255,10 +255,10 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     window.history.replaceState(null, "", "/home?day=2026-11-25");
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
     expect(screen.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /November 25, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /November 25, 1 interview$/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("lists each Interview with its time under a blue tile, as on desktop, and not how far off it is", () => {
+  it("lists each interview with its time under a blue tile, as on desktop, and not how far off it is", () => {
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
     const [soonest, later] = agendaItems();
     expect(within(soonest).getByText("Company 0")).toBeInTheDocument();
@@ -270,7 +270,7 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
       expect(day.closest("time")).toHaveClass("bg-tone-blue");
       expect(within(item).queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
     }
-    expect(within(soonest).getByRole("link")).toHaveAccessibleName(/^Open Interview: Company 0, Technical, Saturday, November 21 at 10:00/);
+    expect(within(soonest).getByRole("link")).toHaveAccessibleName(/^Open interview: Company 0, Technical, Saturday, November 21 at 10:00/);
   });
 });
 

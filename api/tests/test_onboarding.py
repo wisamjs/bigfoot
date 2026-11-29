@@ -1,4 +1,4 @@
-"""POST /me/onboard: a new job seeker receives Sample Applications once (GLOSSARY.md)."""
+"""POST /me/onboard: a new job seeker receives sample applications once (GLOSSARY.md)."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
@@ -37,7 +37,7 @@ def test_first_time_seeds_sample_applications(client, token):
         ("done", "offer"),
         ("done", "rejected"),
     }
-    # One with a completed and an upcoming Interview, one new and Waiting.
+    # One with a completed and an upcoming interview, one new and Waiting.
     assert any([i["completed"] for i in a["interviews"]] == [True, False] for a in apps)
     assert any(a["is_waiting"] and not a["interviews"] for a in apps)
     # Nothing that looks personal or real.
@@ -45,11 +45,11 @@ def test_first_time_seeds_sample_applications(client, token):
 
     today = datetime.now(UTC).date()
     assert all(date.fromisoformat(a["applied_on"]) < today for a in apps)
-    # Every sample Interview is Scheduled: the samples show none Unscheduled (docs/adr/0009).
+    # Every sample interview is Scheduled: the samples show none Unscheduled (docs/adr/0009).
     assert all(i["at"] is not None for a in apps for i in a["interviews"])
     upcoming = [i for a in apps for i in a["interviews"] if not i["completed"]]
     assert upcoming and all(datetime.fromisoformat(i["at"]) > datetime.now(UTC) for i in upcoming)
-    # Every sample Interview has its Participants (GLOSSARY.md).
+    # Every sample interview has its participants (GLOSSARY.md).
     assert all(i["participants"] for a in apps for i in a["interviews"])
 
 
@@ -93,7 +93,7 @@ def test_job_seekers_with_applications_are_never_seeded(client, token):
 
 @pytest.mark.rebuilds_schema
 def test_job_seekers_from_before_the_migration_are_never_seeded(settings, client, token):
-    """The migration records everyone who already has Applications as seeded, so deleting
+    """The migration records everyone who already has applications as seeded, so deleting
     them all afterwards doesn't bring samples."""
     migrations = sorted(MIGRATIONS.glob("*.sql"))
     at = next(i for i, m in enumerate(migrations) if m.stem.endswith("create_job_seekers"))

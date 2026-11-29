@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Bigfoot API",
-    "description": "Bigfoot's data API: a job seeker's Applications and their Interviews, in Supabase Postgres.\n\nEvery route but `/health` and a Share link's status and Passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the Applications and\n  Interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, Access tokens, and Share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **Viewer token** (`ViewerToken`), names a Share link instead: a Viewer gets one by\ntyping the link's Passcode, and it reads only that link's Journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as Application, Interview, Waiting, Sample Application, and Access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an Access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n",
+    "description": "Bigfoot's data API: a job seeker's applications and their interviews, in Supabase Postgres.\n\nEvery route but `/health` and a share link's status and passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the applications and\n  interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, access tokens, and share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **viewer token** (`ViewerToken`), names a share link instead: a viewer gets one by\ntyping the link's passcode, and it reads only that link's journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as application, interview, Waiting, sample application, and access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -34,7 +34,7 @@
           "Account"
         ],
         "summary": "Onboard the job seeker",
-        "description": "Record the job seeker, and give them Sample Applications the first time only.\n\nIdempotent, and safe to call concurrently: the insert waits on any other transaction\ninserting the same job seeker, and `for update` serializes the seeding check.",
+        "description": "Record the job seeker, and give them sample applications the first time only.\n\nIdempotent, and safe to call concurrently: the insert waits on any other transaction\ninserting the same job seeker, and `for update` serializes the seeding check.",
         "operationId": "onboard_me_onboard_post",
         "responses": {
           "200": {
@@ -58,7 +58,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -105,7 +105,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -136,7 +136,7 @@
           "Account"
         ],
         "summary": "Delete the job seeker's account",
-        "description": "Delete the job seeker, all of their Applications (with their Interviews and Participants), Access tokens and\nShare links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker, who receives Sample Applications again.",
+        "description": "Delete the job seeker, all of their applications (with their interviews and participants), access tokens and\nshare links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker, who receives sample applications again.",
         "operationId": "delete_account_me_delete",
         "responses": {
           "204": {
@@ -153,7 +153,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -175,8 +175,8 @@
         "tags": [
           "Access tokens"
         ],
-        "summary": "List the job seeker's Access tokens",
-        "description": "Every Access token of the job seeker that hasn't been revoked, oldest first, expired ones\nincluded. Never the secrets.",
+        "summary": "List the job seeker's access tokens",
+        "description": "Every access token of the job seeker that hasn't been revoked, oldest first, expired ones\nincluded. Never the secrets.",
         "operationId": "list_access_tokens_me_access_tokens_get",
         "responses": {
           "200": {
@@ -204,7 +204,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -224,8 +224,8 @@
         "tags": [
           "Access tokens"
         ],
-        "summary": "Create an Access token",
-        "description": "Create an Access token and return its secret, this once. Bigfoot stores only a hash of\nthe secret, so a lost one can't be shown again: revoke the token and create another.",
+        "summary": "Create an access token",
+        "description": "Create an access token and return its secret, this once. Bigfoot stores only a hash of\nthe secret, so a lost one can't be shown again: revoke the token and create another.",
         "operationId": "create_access_token_me_access_tokens_post",
         "requestBody": {
           "content": {
@@ -259,7 +259,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,8 +291,8 @@
         "tags": [
           "Access tokens"
         ],
-        "summary": "Revoke an Access token",
-        "description": "Revoke an Access token: it stops working straight away and leaves the list. This can't be undone.",
+        "summary": "Revoke an access token",
+        "description": "Revoke an access token: it stops working straight away and leaves the list. This can't be undone.",
         "operationId": "revoke_access_token_me_access_tokens__access_token_id__delete",
         "security": [
           {
@@ -307,10 +307,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Access token's id.",
+              "description": "The access token's id.",
               "title": "Access Token Id"
             },
-            "description": "The Access token's id."
+            "description": "The access token's id."
           }
         ],
         "responses": {
@@ -328,7 +328,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -338,7 +338,7 @@
             }
           },
           "404": {
-            "description": "No Access token with this id belongs to the job seeker.",
+            "description": "No access token with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -365,8 +365,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "List the job seeker's Share links",
-        "description": "Every Share link of the job seeker, oldest first, expired ones included. Never the Passcodes.",
+        "summary": "List the job seeker's share links",
+        "description": "Every share link of the job seeker, oldest first, expired ones included. Never the passcodes.",
         "operationId": "list_share_links_me_share_links_get",
         "responses": {
           "200": {
@@ -394,7 +394,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -414,8 +414,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "Create a Share link",
-        "description": "Create a Share link that expires in 7 days, and return its Passcode, this once. Bigfoot stores\nonly a hash of the Passcode, so a forgotten one can't be shown again: change it instead.",
+        "summary": "Create a share link",
+        "description": "Create a share link that expires in 7 days, and return its passcode, this once. Bigfoot stores\nonly a hash of the passcode, so a forgotten one can't be shown again: change it instead.",
         "operationId": "create_share_link_me_share_links_post",
         "requestBody": {
           "content": {
@@ -449,7 +449,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -491,8 +491,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "Renew a Share link",
-        "description": "Make the Share link work for 7 days from now (not 7 more days), expired or not. Its link and\nPasscode stay the same.",
+        "summary": "Renew a share link",
+        "description": "Make the share link work for 7 days from now (not 7 more days), expired or not. Its link and\npasscode stay the same.",
         "operationId": "renew_share_link_me_share_links__share_link_id__renew_post",
         "security": [
           {
@@ -507,10 +507,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "responses": {
@@ -535,7 +535,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -545,7 +545,7 @@
             }
           },
           "404": {
-            "description": "No Share link with this id belongs to the job seeker.",
+            "description": "No share link with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -572,8 +572,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "Change a Share link's Passcode",
-        "description": "Set a new Passcode and return it, this once. Every Viewer of the link is signed out: their\ncookies name the old passcode version. The link and its expiry stay the same.",
+        "summary": "Change a share link's passcode",
+        "description": "Set a new passcode and return it, this once. Every viewer of the link is signed out: their\ncookies name the old passcode version. The link and its expiry stay the same.",
         "operationId": "change_passcode_me_share_links__share_link_id__passcode_put",
         "security": [
           {
@@ -588,10 +588,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "requestBody": {
@@ -626,7 +626,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -636,7 +636,7 @@
             }
           },
           "404": {
-            "description": "No Share link with this id belongs to the job seeker.",
+            "description": "No share link with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -663,8 +663,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "Stop sharing a Share link",
-        "description": "Delete the Share link: it stops working straight away and leaves the list. This can't be undone.",
+        "summary": "Stop sharing a share link",
+        "description": "Delete the share link: it stops working straight away and leaves the list. This can't be undone.",
         "operationId": "stop_sharing_me_share_links__share_link_id__delete",
         "security": [
           {
@@ -679,10 +679,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "responses": {
@@ -700,7 +700,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -710,7 +710,7 @@
             }
           },
           "404": {
-            "description": "No Share link with this id belongs to the job seeker.",
+            "description": "No share link with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -737,8 +737,8 @@
         "tags": [
           "Journey"
         ],
-        "summary": "Get a Share link's status",
-        "description": "What the Passcode page shows: the job seeker's name, and whether the link has expired or is\nlocked by wrong Passcodes. Needs no token.",
+        "summary": "Get a share link's status",
+        "description": "What the passcode page shows: the job seeker's name, and whether the link has expired or is\nlocked by wrong passcodes. Needs no token.",
         "operationId": "get_status_share_links__share_link_id__get",
         "parameters": [
           {
@@ -748,10 +748,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "responses": {
@@ -766,7 +766,7 @@
             }
           },
           "404": {
-            "description": "No Share link has this id: it was stopped, or never made.",
+            "description": "No share link has this id: it was stopped, or never made.",
             "content": {
               "application/json": {
                 "schema": {
@@ -793,8 +793,8 @@
         "tags": [
           "Journey"
         ],
-        "summary": "Open a Share link with its Passcode",
-        "description": "Check the Passcode and return a Viewer token for this Share link, valid until it expires.\n\nA wrong Passcode is counted; the 5th within 15 minutes locks the link, and while it is locked\neven the right Passcode is refused. Tries on one link take turns, so the count is exact.",
+        "summary": "Open a share link with its passcode",
+        "description": "Check the passcode and return a viewer token for this share link, valid until it expires.\n\nA wrong passcode is counted; the 5th within 15 minutes locks the link, and while it is locked\neven the right passcode is refused. Tries on one link take turns, so the count is exact.",
         "operationId": "open_share_link_share_links__share_link_id__viewer_token_post",
         "parameters": [
           {
@@ -804,10 +804,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "requestBody": {
@@ -832,7 +832,7 @@
             }
           },
           "404": {
-            "description": "No Share link has this id: it was stopped, or never made.",
+            "description": "No share link has this id: it was stopped, or never made.",
             "content": {
               "application/json": {
                 "schema": {
@@ -842,7 +842,7 @@
             }
           },
           "410": {
-            "description": "The Share link has expired. Renewing it opens it again.",
+            "description": "The share link has expired. Renewing it opens it again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -852,7 +852,7 @@
             }
           },
           "401": {
-            "description": "The Passcode is wrong. The try is counted.",
+            "description": "The passcode is wrong. The try is counted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -862,7 +862,7 @@
             }
           },
           "423": {
-            "description": "5 wrong Passcodes in 15 minutes.",
+            "description": "5 wrong passcodes in 15 minutes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -889,8 +889,8 @@
         "tags": [
           "Journey"
         ],
-        "summary": "Read a Share link's Journey",
-        "description": "The job seeker's Journey: their In Progress Applications and Offers, with each one's company,\nrole, applied date, and Interviews (category, title, and time). Of the other Done Applications,\nonly when their completed Interviews happened, for the count of Interviews completed this month.\nSalary, job postings, Location, Prep notes, Interview notes, and Outcome notes are never read.\n\nEvery request checks the link again, so stopping it, letting it expire, or changing its Passcode\ncuts the Viewer off at once. Records when the link was last opened, to within a minute.",
+        "summary": "Read a share link's journey",
+        "description": "The job seeker's journey: their In progress applications and Offers, with each one's company,\nrole, applied date, and interviews (category, title, and time). Of the other Done applications,\nonly when their completed interviews happened, for the count of interviews completed this month.\nSalary, job postings, location, prep notes, interview notes, and outcome notes are never read.\n\nEvery request checks the link again, so stopping it, letting it expire, or changing its passcode\ncuts the viewer off at once. Records when the link was last opened, to within a minute.",
         "operationId": "get_journey_share_links__share_link_id__journey_get",
         "security": [
           {
@@ -905,10 +905,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{10}$",
-              "description": "The Share link's id: 10 URL-safe characters.",
+              "description": "The share link's id: 10 URL-safe characters.",
               "title": "Share Link Id"
             },
-            "description": "The Share link's id: 10 URL-safe characters."
+            "description": "The share link's id: 10 URL-safe characters."
           }
         ],
         "responses": {
@@ -923,7 +923,7 @@
             }
           },
           "404": {
-            "description": "No Share link has this id: it was stopped, or never made.",
+            "description": "No share link has this id: it was stopped, or never made.",
             "content": {
               "application/json": {
                 "schema": {
@@ -933,7 +933,7 @@
             }
           },
           "410": {
-            "description": "The Share link has expired. Renewing it opens it again.",
+            "description": "The share link has expired. Renewing it opens it again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -943,7 +943,7 @@
             }
           },
           "401": {
-            "description": "No Viewer token for this Share link, or one issued before its Passcode changed.",
+            "description": "No viewer token for this share link, or one issued before its passcode changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -970,8 +970,8 @@
         "tags": [
           "Applications"
         ],
-        "summary": "List the job seeker's Applications",
-        "description": "Every Application of the job seeker, oldest first, each with its Interviews and Waiting data.",
+        "summary": "List the job seeker's applications",
+        "description": "Every application of the job seeker, oldest first, each with its interviews and Waiting data.",
         "operationId": "list_applications_applications_get",
         "responses": {
           "200": {
@@ -1012,8 +1012,8 @@
         "tags": [
           "Applications"
         ],
-        "summary": "Add an Application",
-        "description": "Add an Application for the job seeker. It starts In Progress with no Interviews unless the body\nsays otherwise; a Done Application needs an Outcome, and its Done date is today unless one is sent. The\nnumber of Applications is capped (409).",
+        "summary": "Add an application",
+        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The\nnumber of applications is capped (409).",
         "operationId": "create_application_applications_post",
         "requestBody": {
           "content": {
@@ -1047,7 +1047,7 @@
             }
           },
           "409": {
-            "description": "The job seeker already has 1,000 Applications, the most Bigfoot keeps.",
+            "description": "The job seeker already has 1,000 applications, the most Bigfoot keeps.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1082,8 +1082,8 @@
         "tags": [
           "Applications"
         ],
-        "summary": "Edit an Application",
-        "description": "Change some of an Application's fields and return it with its Interviews.\n\nOnly the fields sent change. Setting the status to `in_progress` reopens the Application and clears\nits Outcome, Done date, and Outcome note; setting it to `done` needs an Outcome, sent now or already\nset, and from `in_progress` sets the Done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In Progress Application Done can send `interviews`: whether each Unscheduled Interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\nInterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
+        "summary": "Edit an application",
+        "description": "Change some of an application's fields and return it with its interviews.\n\nOnly the fields sent change. Setting the status to `in_progress` reopens the application and clears\nits outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already\nset, and from `in_progress` sets the done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\ninterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
         "operationId": "update_application_applications__application_id__patch",
         "security": [
           {
@@ -1101,10 +1101,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           }
         ],
         "requestBody": {
@@ -1139,7 +1139,7 @@
             }
           },
           "404": {
-            "description": "No Application with this id belongs to the job seeker.",
+            "description": "No application with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1149,7 +1149,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the change would leave a Done Application without an Outcome, an In Progress one with an Outcome, a Done date, or an Outcome note, a Done date before the applied date, or office days on a Location that isn't Hybrid; or `interviews` is sent without marking an In Progress Application Done, lists an Interview of another Application, or gives one a date in the future (a message).",
+            "description": "The body is invalid (a list of field errors), or the change would leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1171,8 +1171,8 @@
         "tags": [
           "Applications"
         ],
-        "summary": "Delete an Application",
-        "description": "Delete an Application and all of its Interviews. Sample Applications can be deleted like any other.",
+        "summary": "Delete an application",
+        "description": "Delete an application and all of its interviews. Sample applications can be deleted like any other.",
         "operationId": "delete_application_applications__application_id__delete",
         "security": [
           {
@@ -1190,10 +1190,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           }
         ],
         "responses": {
@@ -1211,7 +1211,7 @@
             }
           },
           "404": {
-            "description": "No Application with this id belongs to the job seeker.",
+            "description": "No application with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1238,8 +1238,8 @@
         "tags": [
           "Interviews"
         ],
-        "summary": "List an Application's Interviews",
-        "description": "The Application's Interviews, ordered by date.",
+        "summary": "List an application's interviews",
+        "description": "The application's interviews, ordered by date.",
         "operationId": "list_interviews_applications__application_id__interviews_get",
         "security": [
           {
@@ -1257,10 +1257,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           }
         ],
         "responses": {
@@ -1289,7 +1289,7 @@
             }
           },
           "404": {
-            "description": "No Application with this id belongs to the job seeker.",
+            "description": "No application with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1314,8 +1314,8 @@
         "tags": [
           "Interviews"
         ],
-        "summary": "Add an Interview",
-        "description": "Add an Interview to an Application. The category, title, `at`, and at least one Participant are\nrequired; `at: null` adds an Unscheduled Interview (docs/adr/0009). A Done Application's new Interview needs a\ndate in the past (422).\nCategories and titles can repeat, and Interview notes and Prep notes are optional. A Participant sent by\n`id` must be one of the Application's (422). The number of Interviews per Application is capped (409).",
+        "summary": "Add an interview",
+        "description": "Add an interview to an application. The category, title, `at`, and at least one participant are\nrequired; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a\ndate in the past (422).\nCategories and titles can repeat, and interview notes and prep notes are optional. A participant sent by\n`id` must be one of the application's (422). The number of interviews per application is capped (409).",
         "operationId": "create_interview_applications__application_id__interviews_post",
         "security": [
           {
@@ -1333,10 +1333,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           }
         ],
         "requestBody": {
@@ -1371,7 +1371,7 @@
             }
           },
           "404": {
-            "description": "No Application with this id belongs to the job seeker.",
+            "description": "No application with this id belongs to the job seeker.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1381,7 +1381,7 @@
             }
           },
           "409": {
-            "description": "The Application already has 50 Interviews, the most it can have.",
+            "description": "The application already has 50 interviews, the most it can have.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1408,8 +1408,8 @@
         "tags": [
           "Interviews"
         ],
-        "summary": "Edit an Interview",
-        "description": "Change an Interview's category, title, date, Interview notes, Prep notes, or Participants.\n\nOnly the fields sent change; send null for `what_they_asked`, `how_it_went`, `takeaway` or `prep_notes` to\nclear it. The category and title can't be cleared. `at: null` makes the Interview Unscheduled, or, on a Done\nApplication, Abandoned (GLOSSARY.md), where a date in the future is refused (422). `participants` replaces\nthe Interview's Participants: at least one, and a Participant left in no Interview is deleted. An `id` that\nisn't one of the Application's Participants is refused (422).",
+        "summary": "Edit an interview",
+        "description": "Change an interview's category, title, date, interview notes, prep notes, or participants.\n\nOnly the fields sent change; send null for `what_they_asked`, `how_it_went`, `takeaway` or `prep_notes` to\nclear it. The category and title can't be cleared. `at: null` makes the interview Unscheduled, or, on a Done\napplication, Abandoned (GLOSSARY.md), where a date in the future is refused (422). `participants` replaces\nthe interview's participants: at least one, and a participant left in no interview is deleted. An `id` that\nisn't one of the application's participants is refused (422).",
         "operationId": "update_interview_applications__application_id__interviews__interview_id__patch",
         "security": [
           {
@@ -1427,10 +1427,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           },
           {
             "name": "interview_id",
@@ -1439,10 +1439,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Interview's id.",
+              "description": "The interview's id.",
               "title": "Interview Id"
             },
-            "description": "The Interview's id."
+            "description": "The interview's id."
           }
         ],
         "requestBody": {
@@ -1477,7 +1477,7 @@
             }
           },
           "404": {
-            "description": "The Application isn't the job seeker's, or has no Interview with this id.",
+            "description": "The application isn't the job seeker's, or has no interview with this id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1502,8 +1502,8 @@
         "tags": [
           "Interviews"
         ],
-        "summary": "Delete an Interview",
-        "description": "Delete an Interview, for example a cancelled one, and its Interview notes and Prep notes with it, and\nits Participants who are in no other Interview.",
+        "summary": "Delete an interview",
+        "description": "Delete an interview, for example a cancelled one, and its interview notes and prep notes with it, and\nits participants who are in no other interview.",
         "operationId": "delete_interview_applications__application_id__interviews__interview_id__delete",
         "security": [
           {
@@ -1521,10 +1521,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Application's id.",
+              "description": "The application's id.",
               "title": "Application Id"
             },
-            "description": "The Application's id."
+            "description": "The application's id."
           },
           {
             "name": "interview_id",
@@ -1533,10 +1533,10 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The Interview's id.",
+              "description": "The interview's id.",
               "title": "Interview Id"
             },
-            "description": "The Interview's id."
+            "description": "The interview's id."
           }
         ],
         "responses": {
@@ -1554,7 +1554,7 @@
             }
           },
           "404": {
-            "description": "The Application isn't the job seeker's, or has no Interview with this id.",
+            "description": "The application isn't the job seeker's, or has no interview with this id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1581,8 +1581,8 @@
         "tags": [
           "Share links"
         ],
-        "summary": "Preview the job seeker's Journey",
-        "description": "The Journey every one of the job seeker's Share links shows, read as the signed-in job seeker,\nso they can check what a Viewer sees without a Passcode, before making a link or after. It\nrecords no Share link as opened. `shared_by` is null: Bigfoot stores the name only on a link.",
+        "summary": "Preview the job seeker's journey",
+        "description": "The journey every one of the job seeker's share links shows, read as the signed-in job seeker,\nso they can check what a viewer sees without a passcode, before making a link or after. It\nrecords no share link as opened. `shared_by` is null: Bigfoot stores the name only on a link.",
         "operationId": "preview_journey_me_journey_get",
         "responses": {
           "200": {
@@ -1606,7 +1606,7 @@
             }
           },
           "403": {
-            "description": "The bearer token is an Access token, which can't use Account routes.",
+            "description": "The bearer token is an access token, which can't use Account routes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1710,7 +1710,7 @@
           "name"
         ],
         "title": "AccessTokenCreate",
-        "description": "A new Access token. Only its name is chosen; it always expires a year after it is created."
+        "description": "A new access token. Only its name is chosen; it always expires a year after it is created."
       },
       "Application": {
         "properties": {
@@ -1765,7 +1765,7 @@
               }
             ],
             "title": "Location",
-            "description": "How often the role is in the office (GLOSSARY.md, Location): in_office, remote, or hybrid.",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
             "examples": [
               "hybrid"
             ]
@@ -1780,7 +1780,7 @@
               }
             ],
             "title": "Office Days",
-            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the Location is hybrid, and optional then.",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
             "examples": [
               3
             ]
@@ -1816,7 +1816,7 @@
               "done"
             ],
             "title": "Status",
-            "description": "Whether the Application is still going (GLOSSARY.md, Status)."
+            "description": "Whether the application is still going (GLOSSARY.md, status)."
           },
           "outcome": {
             "anyOf": [
@@ -1836,7 +1836,7 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done Application ended. Required when the status is `done`, and only then."
+            "description": "How a Done application ended. Required when the status is `done`, and only then."
           },
           "done_on": {
             "anyOf": [
@@ -1849,7 +1849,7 @@
               }
             ],
             "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the Application was marked Done. Only for a Done Application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an Application marked Done before Bigfoot recorded the date.",
+            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -1864,7 +1864,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the Application ended, as plain text of at most 2,000 characters. Only for a Done Application; cleared when it is reopened. Null when there is none.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -1875,12 +1875,12 @@
             },
             "type": "array",
             "title": "Interviews",
-            "description": "Ordered by date, then Unscheduled Interviews last in the order they were added (docs/adr/0009)."
+            "description": "Ordered by date, then Unscheduled interviews last in the order they were added (docs/adr/0009)."
           },
           "is_waiting": {
             "type": "boolean",
             "title": "Is Waiting",
-            "description": "Derived (GLOSSARY.md, Waiting): In Progress with no upcoming Interview, Scheduled or Unscheduled, including a new one."
+            "description": "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a new one."
           },
           "waiting_since": {
             "anyOf": [
@@ -1897,7 +1897,7 @@
               }
             ],
             "title": "Waiting Since",
-            "description": "While waiting: when the last dated, completed Interview happened (a timestamp), or else the applied date. Null when not waiting.",
+            "description": "While waiting: when the last dated, completed interview happened (a timestamp), or else the applied date. Null when not waiting.",
             "examples": [
               "2026-11-08T17:00:00Z"
             ]
@@ -1905,7 +1905,7 @@
           "is_sample": {
             "type": "boolean",
             "title": "Is Sample",
-            "description": "A Sample Application that Bigfoot created for a new job seeker."
+            "description": "A sample application that Bigfoot created for a new job seeker."
           },
           "created_at": {
             "type": "string",
@@ -1940,7 +1940,7 @@
           "updated_at"
         ],
         "title": "Application",
-        "description": "One role at one company that the job seeker has applied to, with its Interviews."
+        "description": "One role at one company that the job seeker has applied to, with its interviews."
       },
       "ApplicationCreate": {
         "properties": {
@@ -1993,7 +1993,7 @@
               }
             ],
             "title": "Location",
-            "description": "How often the role is in the office (GLOSSARY.md, Location): in_office, remote, or hybrid.",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
             "examples": [
               "hybrid"
             ]
@@ -2010,7 +2010,7 @@
               }
             ],
             "title": "Office Days",
-            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the Location is hybrid, and optional then.",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
             "examples": [
               3
             ]
@@ -2054,7 +2054,7 @@
               "done"
             ],
             "title": "Status",
-            "description": "Whether the Application is still going (GLOSSARY.md, Status).",
+            "description": "Whether the application is still going (GLOSSARY.md, status).",
             "default": "in_progress"
           },
           "outcome": {
@@ -2075,7 +2075,7 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done Application ended. Required when the status is `done`, and only then."
+            "description": "How a Done application ended. Required when the status is `done`, and only then."
           },
           "done_on": {
             "anyOf": [
@@ -2088,7 +2088,7 @@
               }
             ],
             "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the Application was marked Done. Only for a Done Application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an Application marked Done before Bigfoot recorded the date.",
+            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -2104,7 +2104,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the Application ended, as plain text of at most 2,000 characters. Only for a Done Application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -2117,7 +2117,7 @@
           "title"
         ],
         "title": "ApplicationCreate",
-        "description": "A new Application. Blank optional text is stored as null."
+        "description": "A new application. Blank optional text is stored as null."
       },
       "ApplicationPatch": {
         "properties": {
@@ -2184,7 +2184,7 @@
               }
             ],
             "title": "Location",
-            "description": "How often the role is in the office (GLOSSARY.md, Location): in_office, remote, or hybrid.",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
             "examples": [
               "hybrid"
             ]
@@ -2201,7 +2201,7 @@
               }
             ],
             "title": "Office Days",
-            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the Location is hybrid, and optional then.",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
             "examples": [
               3
             ]
@@ -2252,7 +2252,7 @@
               }
             ],
             "title": "Status",
-            "description": "Whether the Application is still going (GLOSSARY.md, Status). Cannot be cleared.",
+            "description": "Whether the application is still going (GLOSSARY.md, status). Cannot be cleared.",
             "examples": [
               "done"
             ]
@@ -2275,7 +2275,7 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done Application ended. Required when the status is `done`, and only then.",
+            "description": "How a Done application ended. Required when the status is `done`, and only then.",
             "examples": [
               "offer"
             ]
@@ -2291,7 +2291,7 @@
               }
             ],
             "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the Application was marked Done. Only for a Done Application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an Application marked Done before Bigfoot recorded the date.",
+            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -2307,7 +2307,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the Application ended, as plain text of at most 2,000 characters. Only for a Done Application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -2326,7 +2326,7 @@
               }
             ],
             "title": "Interviews",
-            "description": "Only when marking an In Progress Application Done (GLOSSARY.md, Abandoned): whether each Unscheduled Interview, or each one still dated after now, happened. Applied in the same transaction as the Status. Each `id` is one of this Application's Interviews, listed once. An Unscheduled Interview left out stays undated and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too.",
+            "description": "Only when marking an In progress application Done (GLOSSARY.md, Abandoned): whether each Unscheduled interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each `id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too.",
             "examples": [
               [
                 {
@@ -2339,7 +2339,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ApplicationPatch",
-        "description": "Only the fields sent are changed; send null to clear an optional field.\n\nSetting the status to in_progress without an outcome clears the outcome, Done date, and Outcome note\n(reopening); setting it to done from in_progress without a done_on sets the Done date to today. Setting the\nlocation to anything but hybrid without office_days clears the office days. Marking an In Progress\nApplication Done can say, in `interviews`, whether each Unscheduled Interview, or each one still dated after\nnow, happened."
+        "description": "Only the fields sent are changed; send null to clear an optional field.\n\nSetting the status to in_progress without an outcome clears the outcome, done date, and outcome note\n(reopening); setting it to done from in_progress without a done_on sets the done date to today. Setting the\nlocation to anything but hybrid without office_days clears the office days. Marking an In progress\napplication Done can say, in `interviews`, whether each Unscheduled interview, or each one still dated after\nnow, happened."
       },
       "ErrorMessage": {
         "properties": {
@@ -2396,7 +2396,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Application Id",
-            "description": "The Application this Interview belongs to."
+            "description": "The application this interview belongs to."
           },
           "category": {
             "type": "string",
@@ -2413,7 +2413,7 @@
               "decision_maker"
             ],
             "title": "Category",
-            "description": "What the Interview assesses (GLOSSARY.md, Interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
+            "description": "What the interview assesses (GLOSSARY.md, interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
             "examples": [
               "system_design"
             ]
@@ -2421,7 +2421,7 @@
           "title": {
             "type": "string",
             "title": "Title",
-            "description": "The Interview's name in the job seeker's own words (GLOSSARY.md, Interview title), at most 200 characters. Required; the ends are trimmed.",
+            "description": "The interview's name in the job seeker's own words (GLOSSARY.md, interview title), at most 200 characters. Required; the ends are trimmed.",
             "examples": [
               "Retrospective System Design"
             ]
@@ -2437,7 +2437,7 @@
               }
             ],
             "title": "At",
-            "description": "When the Interview happens: a date and time, with a time zone. Null when the Interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the Interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -2452,7 +2452,7 @@
               }
             ],
             "title": "What They Asked",
-            "description": "What they asked (GLOSSARY.md, Interview notes): the questions the Interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none.",
+            "description": "What they asked (GLOSSARY.md, interview notes): the questions the interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none.",
             "examples": [
               "How would you cache a feed?\nTell me about a disagreement with a designer."
             ]
@@ -2467,7 +2467,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none.",
+            "description": "How it went (GLOSSARY.md, interview notes): what the job seeker wrote about this interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none.",
             "examples": [
               "**Friendly.** The caching question ran long.\n\n- Send a thank-you"
             ]
@@ -2482,7 +2482,7 @@
               }
             ],
             "title": "Takeaway",
-            "description": "Takeaway for next time (GLOSSARY.md, Interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none.",
+            "description": "Takeaway for next time (GLOSSARY.md, interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none.",
             "examples": [
               "Draw the diagram first."
             ]
@@ -2497,7 +2497,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this interview, separate from its interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]
@@ -2508,12 +2508,12 @@
             },
             "type": "array",
             "title": "Participants",
-            "description": "Participants (GLOSSARY.md): who the job seeker meets, in the order they listed them. Empty for an Interview added before Bigfoot recorded Participants."
+            "description": "Participants (GLOSSARY.md): who the job seeker meets, in the order they listed them. Empty for an interview added before Bigfoot recorded participants."
           },
           "completed": {
             "type": "boolean",
             "title": "Completed",
-            "description": "Derived, never stored: the date is in the past. An Interview with no date, Unscheduled or Abandoned, is never completed.",
+            "description": "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never completed.",
             "examples": [
               false
             ]
@@ -2546,7 +2546,7 @@
           "updated_at"
         ],
         "title": "Interview",
-        "description": "One conversation in a company's hiring process, belonging to one Application."
+        "description": "One conversation in a company's hiring process, belonging to one application."
       },
       "InterviewAnswer": {
         "properties": {
@@ -2554,7 +2554,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Id",
-            "description": "One of this Application's Interviews."
+            "description": "One of this application's interviews."
           },
           "at": {
             "anyOf": [
@@ -2567,7 +2567,7 @@
               }
             ],
             "title": "At",
-            "description": "When the Interview took place, a date and time in the past with a time zone; or null when it didn't happen, which leaves it Abandoned. An Interview still dated after now can keep that date by sending it unchanged.",
+            "description": "When the interview took place, a date and time in the past with a time zone; or null when it didn't happen, which leaves it Abandoned. An interview still dated after now can keep that date by sending it unchanged.",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -2580,7 +2580,7 @@
           "at"
         ],
         "title": "InterviewAnswer",
-        "description": "Whether one Interview happened, sent with marking its Application Done (GLOSSARY.md, Abandoned)."
+        "description": "Whether one interview happened, sent with marking its application Done (GLOSSARY.md, Abandoned)."
       },
       "InterviewCreate": {
         "properties": {
@@ -2599,7 +2599,7 @@
               "decision_maker"
             ],
             "title": "Category",
-            "description": "What the Interview assesses (GLOSSARY.md, Interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
+            "description": "What the interview assesses (GLOSSARY.md, interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
             "examples": [
               "system_design"
             ]
@@ -2608,7 +2608,7 @@
             "type": "string",
             "maxLength": 200,
             "title": "Title",
-            "description": "The Interview's name in the job seeker's own words (GLOSSARY.md, Interview title), at most 200 characters. Required; the ends are trimmed.",
+            "description": "The interview's name in the job seeker's own words (GLOSSARY.md, interview title), at most 200 characters. Required; the ends are trimmed.",
             "examples": [
               "Retrospective System Design"
             ]
@@ -2624,7 +2624,7 @@
               }
             ],
             "title": "At",
-            "description": "When the Interview happens: a date and time, with a time zone. Null when the Interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the Interview is Abandoned: it never took place, shown as \"Didn't happen\". Required: send null for an Unscheduled Interview; leaving the key out is refused. On a Done Application, null and a date in the future are refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Required: send null for an Unscheduled interview; leaving the key out is refused. On a Done application, null and a date in the future are refused (422).",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -2640,7 +2640,7 @@
               }
             ],
             "title": "What They Asked",
-            "description": "What they asked (GLOSSARY.md, Interview notes): the questions the Interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none. Blank is stored as null.",
+            "description": "What they asked (GLOSSARY.md, interview notes): the questions the interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none. Blank is stored as null.",
             "examples": [
               null
             ]
@@ -2656,7 +2656,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
+            "description": "How it went (GLOSSARY.md, interview notes): what the job seeker wrote about this interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
             "examples": [
               null
             ]
@@ -2672,7 +2672,7 @@
               }
             ],
             "title": "Takeaway",
-            "description": "Takeaway for next time (GLOSSARY.md, Interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none. Blank is stored as null.",
+            "description": "Takeaway for next time (GLOSSARY.md, interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none. Blank is stored as null.",
             "examples": [
               null
             ]
@@ -2688,7 +2688,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this interview, separate from its interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]
@@ -2701,7 +2701,7 @@
             "maxItems": 20,
             "minItems": 1,
             "title": "Participants",
-            "description": "Participants (GLOSSARY.md): the people from the company the job seeker meets in this Interview, in the order the job seeker listed them, 1 to 20. Each is a Participant already on this Application, by `id`, or someone new, without one. Sending an existing Participant's `role` and `name` changes them on every Interview they are in. A Participant left in no Interview is deleted. Required.",
+            "description": "Participants (GLOSSARY.md): the people from the company the job seeker meets in this interview, in the order the job seeker listed them, 1 to 20. Each is a participant already on this application, by `id`, or someone new, without one. Sending an existing participant's `role` and `name` changes them on every interview they are in. A participant left in no interview is deleted. Required.",
             "examples": [
               [
                 {
@@ -2724,7 +2724,7 @@
           "participants"
         ],
         "title": "InterviewCreate",
-        "description": "A new Interview for an Application."
+        "description": "A new interview for an application."
       },
       "InterviewPatch": {
         "properties": {
@@ -2750,7 +2750,7 @@
               }
             ],
             "title": "Category",
-            "description": "What the Interview assesses (GLOSSARY.md, Interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker. Cannot be cleared.",
+            "description": "What the interview assesses (GLOSSARY.md, interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker. Cannot be cleared.",
             "examples": [
               "hiring_manager"
             ]
@@ -2766,7 +2766,7 @@
               }
             ],
             "title": "Title",
-            "description": "The Interview's name in the job seeker's own words (GLOSSARY.md, Interview title), at most 200 characters. Required; the ends are trimmed. Cannot be cleared.",
+            "description": "The interview's name in the job seeker's own words (GLOSSARY.md, interview title), at most 200 characters. Required; the ends are trimmed. Cannot be cleared.",
             "examples": [
               "Strategic Alignment with Sr Director"
             ]
@@ -2782,7 +2782,7 @@
               }
             ],
             "title": "At",
-            "description": "When the Interview happens: a date and time, with a time zone. Null when the Interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the Interview is Abandoned: it never took place, shown as \"Didn't happen\". Send null to make it Unscheduled, or Abandoned on a Done Application, where a date in the future is refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Send null to make it Unscheduled, or Abandoned on a Done application, where a date in the future is refused (422).",
             "examples": [
               "2026-11-27T15:30:00Z"
             ]
@@ -2798,7 +2798,7 @@
               }
             ],
             "title": "What They Asked",
-            "description": "What they asked (GLOSSARY.md, Interview notes): the questions the Interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none. Blank is stored as null.",
+            "description": "What they asked (GLOSSARY.md, interview notes): the questions the interview asked, one per line, as plain text of at most 20,000 characters. Null when there are none. Blank is stored as null.",
             "examples": [
               "How would you cache a feed?\nTell me about a disagreement with a designer."
             ]
@@ -2814,7 +2814,7 @@
               }
             ],
             "title": "How It Went",
-            "description": "How it went (GLOSSARY.md, Interview notes): what the job seeker wrote about this Interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
+            "description": "How it went (GLOSSARY.md, interview notes): what the job seeker wrote about this interview, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there is none. Blank is stored as null.",
             "examples": [
               "**Friendly.** The caching question ran long.\n\n- Send a thank-you"
             ]
@@ -2830,7 +2830,7 @@
               }
             ],
             "title": "Takeaway",
-            "description": "Takeaway for next time (GLOSSARY.md, Interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none. Blank is stored as null.",
+            "description": "Takeaway for next time (GLOSSARY.md, interview notes): one thing to do differently, as plain text of at most 500 characters. Null when there is none. Blank is stored as null.",
             "examples": [
               "Draw the diagram first."
             ]
@@ -2846,7 +2846,7 @@
               }
             ],
             "title": "Prep Notes",
-            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this Interview, separate from its Interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
+            "description": "Prep notes (GLOSSARY.md): what the job seeker wrote to get ready for this interview, separate from its interview notes, as Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a line break; other HTML in it is text. At most 20,000 characters of Markdown. Null when there are none. Blank is stored as null.",
             "examples": [
               "# Review\n\nThe caching chapter.\n\n1. Ask about the on-call rotation."
             ]
@@ -2866,7 +2866,7 @@
               }
             ],
             "title": "Participants",
-            "description": "Participants (GLOSSARY.md): the people from the company the job seeker meets in this Interview, in the order the job seeker listed them, 1 to 20. Each is a Participant already on this Application, by `id`, or someone new, without one. Sending an existing Participant's `role` and `name` changes them on every Interview they are in. A Participant left in no Interview is deleted. Cannot be cleared.",
+            "description": "Participants (GLOSSARY.md): the people from the company the job seeker meets in this interview, in the order the job seeker listed them, 1 to 20. Each is a participant already on this application, by `id`, or someone new, without one. Sending an existing participant's `role` and `name` changes them on every interview they are in. A participant left in no interview is deleted. Cannot be cleared.",
             "examples": [
               [
                 {
@@ -2883,7 +2883,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "InterviewPatch",
-        "description": "Only the fields sent are changed; send null for one of the Interview notes fields or `prep_notes` to clear it.\n\nSend `at: null` to make the Interview Unscheduled, or Abandoned on a Done Application. `participants`, when sent,\nreplaces the Interview's Participants and needs at least one."
+        "description": "Only the fields sent are changed; send null for one of the interview notes fields or `prep_notes` to clear it.\n\nSend `at: null` to make the interview Unscheduled, or Abandoned on a Done application. `participants`, when sent,\nreplaces the interview's participants and needs at least one."
       },
       "JobSeeker": {
         "properties": {
@@ -2909,7 +2909,7 @@
               }
             ],
             "title": "Samples Seeded At",
-            "description": "When they received their Sample Applications; null until then."
+            "description": "When they received their sample applications; null until then."
           },
           "last_seen_at": {
             "type": "string",
@@ -2926,7 +2926,7 @@
           "last_seen_at"
         ],
         "title": "JobSeeker",
-        "description": "Everything Bigfoot's database holds about the job seeker besides their Applications."
+        "description": "Everything Bigfoot's database holds about the job seeker besides their applications."
       },
       "Journey": {
         "properties": {
@@ -2940,7 +2940,7 @@
               }
             ],
             "title": "Shared By",
-            "description": "The job seeker's name as their Viewers see it; null for a link made before Bigfoot stored it.",
+            "description": "The job seeker's name as their viewers see it; null for a link made before Bigfoot stored it.",
             "examples": [
               "Wisam Zaghal"
             ]
@@ -2960,7 +2960,7 @@
             },
             "type": "array",
             "title": "Other Completed Interviews",
-            "description": "When each completed Interview of the other Done Applications, those without an Offer, happened, oldest first: for the count of Interviews completed this month (BIG-206). Nothing else of those Applications is sent.",
+            "description": "When each completed interview of the other Done applications, those without an Offer, happened, oldest first: for the count of interviews completed this month (BIG-206). Nothing else of those applications is sent.",
             "examples": [
               [
                 "2026-11-12T15:00:00Z"
@@ -2976,7 +2976,7 @@
           "other_completed_interviews"
         ],
         "title": "Journey",
-        "description": "What a Viewer of a Share link sees (GLOSSARY.md, Journey; docs/adr/0008): the job seeker's In\nProgress Applications and Offers, when their other Done Applications' Interviews happened, and\nnothing the job seeker keeps private."
+        "description": "What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In\nprogress applications and Offers, when their other Done applications' interviews happened, and\nnothing the job seeker keeps private."
       },
       "JourneyApplication": {
         "properties": {
@@ -3008,12 +3008,12 @@
           "offer": {
             "type": "boolean",
             "title": "Offer",
-            "description": "Done with an Offer; otherwise the Application is In Progress."
+            "description": "Done with an Offer; otherwise the application is In progress."
           },
           "is_waiting": {
             "type": "boolean",
             "title": "Is Waiting",
-            "description": "Derived (GLOSSARY.md, Waiting): In Progress with no upcoming Interview, Scheduled or Unscheduled, including a new one."
+            "description": "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a new one."
           },
           "waiting_since": {
             "anyOf": [
@@ -3030,7 +3030,7 @@
               }
             ],
             "title": "Waiting Since",
-            "description": "While waiting: when the last completed Interview happened (a timestamp), or else the applied date. Null when not waiting.",
+            "description": "While waiting: when the last completed interview happened (a timestamp), or else the applied date. Null when not waiting.",
             "examples": [
               "2026-11-08T17:00:00Z"
             ]
@@ -3041,7 +3041,7 @@
             },
             "type": "array",
             "title": "Interviews",
-            "description": "Ordered by date, then Unscheduled Interviews last in the order they were added (docs/adr/0009)."
+            "description": "Ordered by date, then Unscheduled interviews last in the order they were added (docs/adr/0009)."
           }
         },
         "additionalProperties": false,
@@ -3056,7 +3056,7 @@
           "interviews"
         ],
         "title": "JourneyApplication",
-        "description": "An In Progress Application or an Offer as a Viewer sees it: no salary, job posting, Location, or notes."
+        "description": "An In progress application or an Offer as a viewer sees it: no salary, job posting, location, or notes."
       },
       "JourneyInterview": {
         "properties": {
@@ -3075,7 +3075,7 @@
               "decision_maker"
             ],
             "title": "Category",
-            "description": "What the Interview assesses (GLOSSARY.md, Interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
+            "description": "What the interview assesses (GLOSSARY.md, interview category, docs/adr/0007): recruiter, hiring_manager, technical, system_design, project_deep_dive, people_management, project_delivery, collaboration, culture, or decision_maker.",
             "examples": [
               "hiring_manager"
             ]
@@ -3083,7 +3083,7 @@
           "title": {
             "type": "string",
             "title": "Title",
-            "description": "The Interview's name in the job seeker's own words (GLOSSARY.md, Interview title), at most 200 characters. Required; the ends are trimmed.",
+            "description": "The interview's name in the job seeker's own words (GLOSSARY.md, interview title), at most 200 characters. Required; the ends are trimmed.",
             "examples": [
               "Hiring Manager"
             ]
@@ -3099,7 +3099,7 @@
               }
             ],
             "title": "At",
-            "description": "When the Interview happens: a date and time, with a time zone. Null when the Interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the Interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
             "examples": [
               "2026-11-24T19:00:00Z"
             ]
@@ -3107,7 +3107,7 @@
           "completed": {
             "type": "boolean",
             "title": "Completed",
-            "description": "Derived, never stored: the date is in the past. An Interview with no date, Unscheduled or Abandoned, is never completed.",
+            "description": "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never completed.",
             "examples": [
               false
             ]
@@ -3122,7 +3122,7 @@
           "completed"
         ],
         "title": "JourneyInterview",
-        "description": "An Interview as a Viewer sees it: what it is and when, never its notes."
+        "description": "An interview as a viewer sees it: what it is and when, never its notes."
       },
       "NewAccessToken": {
         "properties": {
@@ -3197,7 +3197,7 @@
           "token"
         ],
         "title": "NewAccessToken",
-        "description": "An Access token as returned once, when it is created."
+        "description": "An access token as returned once, when it is created."
       },
       "NewShareLink": {
         "properties": {
@@ -3226,7 +3226,7 @@
             "type": "string",
             "format": "date-time",
             "title": "Passcode Set At",
-            "description": "When the Passcode was last set: at creation, or by Change passcode.",
+            "description": "When the passcode was last set: at creation, or by Change passcode.",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -3251,7 +3251,7 @@
               }
             ],
             "title": "Last Opened At",
-            "description": "When a Viewer last opened the link; null until one does.",
+            "description": "When a viewer last opened the link; null until one does.",
             "examples": [
               "2026-11-21T13:12:00Z"
             ]
@@ -3267,7 +3267,7 @@
           "passcode": {
             "type": "string",
             "title": "Passcode",
-            "description": "The Passcode, shown only in this response.",
+            "description": "The passcode, shown only in this response.",
             "examples": [
               "maple-river-42"
             ]
@@ -3285,14 +3285,14 @@
           "passcode"
         ],
         "title": "NewShareLink",
-        "description": "A Share link as returned when it is created or its Passcode changes: the one time the Passcode is shown."
+        "description": "A share link as returned when it is created or its passcode changes: the one time the passcode is shown."
       },
       "Onboarding": {
         "properties": {
           "samples_seeded": {
             "type": "boolean",
             "title": "Samples Seeded",
-            "description": "Whether this call gave the job seeker Sample Applications. True the first time only."
+            "description": "Whether this call gave the job seeker sample applications. True the first time only."
           }
         },
         "type": "object",
@@ -3311,7 +3311,7 @@
           "role": {
             "type": "string",
             "title": "Role",
-            "description": "What the Participant does at the company, in the job seeker's words, at most 200 characters. Required; the ends are trimmed.",
+            "description": "What the participant does at the company, in the job seeker's words, at most 200 characters. Required; the ends are trimmed.",
             "examples": [
               "Sr Director, Product"
             ]
@@ -3326,7 +3326,7 @@
               }
             ],
             "title": "Name",
-            "description": "The Participant's name, at most 200 characters. Optional: null when the job seeker knows only the role.",
+            "description": "The participant's name, at most 200 characters. Optional: null when the job seeker knows only the role.",
             "examples": [
               "Dana Lee"
             ]
@@ -3339,7 +3339,7 @@
           "name"
         ],
         "title": "Participant",
-        "description": "Someone from the company whom the job seeker meets (GLOSSARY.md). Belongs to one Application and can be\nin several of its Interviews."
+        "description": "Someone from the company whom the job seeker meets (GLOSSARY.md). Belongs to one application and can be\nin several of its interviews."
       },
       "ParticipantInput": {
         "properties": {
@@ -3354,13 +3354,13 @@
               }
             ],
             "title": "Id",
-            "description": "A Participant already on this Application. Omit for someone new. Their role and name become those sent, on every Interview they are in."
+            "description": "A participant already on this application. Omit for someone new. Their role and name become those sent, on every interview they are in."
           },
           "role": {
             "type": "string",
             "maxLength": 200,
             "title": "Role",
-            "description": "What the Participant does at the company, in the job seeker's words, at most 200 characters. Required; the ends are trimmed.",
+            "description": "What the participant does at the company, in the job seeker's words, at most 200 characters. Required; the ends are trimmed.",
             "examples": [
               "Sr Director, Product"
             ]
@@ -3376,7 +3376,7 @@
               }
             ],
             "title": "Name",
-            "description": "The Participant's name, at most 200 characters. Optional: null when the job seeker knows only the role. Blank is stored as null."
+            "description": "The participant's name, at most 200 characters. Optional: null when the job seeker knows only the role. Blank is stored as null."
           }
         },
         "additionalProperties": false,
@@ -3385,7 +3385,7 @@
           "role"
         ],
         "title": "ParticipantInput",
-        "description": "A Participant as an Interview sends them: one already on the Application, by `id`, or someone new."
+        "description": "A participant as an interview sends them: one already on the application, by `id`, or someone new."
       },
       "PasscodeAttempt": {
         "properties": {
@@ -3393,7 +3393,7 @@
             "type": "string",
             "maxLength": 128,
             "title": "Passcode",
-            "description": "The Passcode as typed."
+            "description": "The passcode as typed."
           }
         },
         "additionalProperties": false,
@@ -3402,7 +3402,7 @@
           "passcode"
         ],
         "title": "PasscodeAttempt",
-        "description": "What a Viewer typed to open a Share link."
+        "description": "What a viewer typed to open a share link."
       },
       "PasscodeChange": {
         "properties": {
@@ -3411,7 +3411,7 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Passcode",
-            "description": "The Passcode (GLOSSARY.md) a Viewer types to open the Share link: 8 to 128 characters, kept exactly as sent. Bigfoot stores only an argon2id hash of it.",
+            "description": "The passcode (GLOSSARY.md) a viewer types to open the share link: 8 to 128 characters, kept exactly as sent. Bigfoot stores only an argon2id hash of it.",
             "examples": [
               "maple-river-42"
             ]
@@ -3423,7 +3423,7 @@
           "passcode"
         ],
         "title": "PasscodeChange",
-        "description": "A Share link's new Passcode."
+        "description": "A share link's new passcode."
       },
       "ShareLink": {
         "properties": {
@@ -3452,7 +3452,7 @@
             "type": "string",
             "format": "date-time",
             "title": "Passcode Set At",
-            "description": "When the Passcode was last set: at creation, or by Change passcode.",
+            "description": "When the passcode was last set: at creation, or by Change passcode.",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -3477,7 +3477,7 @@
               }
             ],
             "title": "Last Opened At",
-            "description": "When a Viewer last opened the link; null until one does.",
+            "description": "When a viewer last opened the link; null until one does.",
             "examples": [
               "2026-11-21T13:12:00Z"
             ]
@@ -3502,7 +3502,7 @@
           "expired"
         ],
         "title": "ShareLink",
-        "description": "A private link a job seeker makes so a Viewer can follow their search (GLOSSARY.md). Never\nincludes the Passcode: Bigfoot stores only its hash."
+        "description": "A private link a job seeker makes so a viewer can follow their search (GLOSSARY.md). Never\nincludes the passcode: Bigfoot stores only its hash."
       },
       "ShareLinkCreate": {
         "properties": {
@@ -3520,7 +3520,7 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Passcode",
-            "description": "The Passcode (GLOSSARY.md) a Viewer types to open the Share link: 8 to 128 characters, kept exactly as sent. Bigfoot stores only an argon2id hash of it.",
+            "description": "The passcode (GLOSSARY.md) a viewer types to open the share link: 8 to 128 characters, kept exactly as sent. Bigfoot stores only an argon2id hash of it.",
             "examples": [
               "maple-river-42"
             ]
@@ -3529,7 +3529,7 @@
             "type": "string",
             "maxLength": 200,
             "title": "Shared By",
-            "description": "The job seeker's name as their Viewers see it: \"Shared by Wisam Zaghal\".",
+            "description": "The job seeker's name as their viewers see it: \"Shared by Wisam Zaghal\".",
             "examples": [
               "Wisam Zaghal"
             ]
@@ -3543,7 +3543,7 @@
           "shared_by"
         ],
         "title": "ShareLinkCreate",
-        "description": "A new Share link: who it's for and its Passcode. It always expires 7 days after it is created."
+        "description": "A new share link: who it's for and its passcode. It always expires 7 days after it is created."
       },
       "ShareLinkStatus": {
         "properties": {
@@ -3557,7 +3557,7 @@
               }
             ],
             "title": "Shared By",
-            "description": "The job seeker's name as their Viewers see it; null for a link made before Bigfoot stored it.",
+            "description": "The job seeker's name as their viewers see it; null for a link made before Bigfoot stored it.",
             "examples": [
               "Wisam Zaghal"
             ]
@@ -3570,7 +3570,7 @@
           "locked": {
             "type": "boolean",
             "title": "Locked",
-            "description": "5 wrong Passcodes were typed in the last 15 minutes, so none is accepted until they age out."
+            "description": "5 wrong passcodes were typed in the last 15 minutes, so none is accepted until they age out."
           }
         },
         "type": "object",
@@ -3580,7 +3580,7 @@
           "locked"
         ],
         "title": "ShareLinkStatus",
-        "description": "What a Share link's Passcode page needs, before the Passcode is typed. Nothing else about the\njob seeker: the link id alone opens no more than this."
+        "description": "What a share link's passcode page needs, before the passcode is typed. Nothing else about the\njob seeker: the link id alone opens no more than this."
       },
       "ValidationError": {
         "properties": {
@@ -3627,13 +3627,13 @@
           "token": {
             "type": "string",
             "title": "Token",
-            "description": "Send as `Authorization: Bearer …` to read the Journey."
+            "description": "Send as `Authorization: Bearer …` to read the journey."
           },
           "expires_at": {
             "type": "string",
             "format": "date-time",
             "title": "Expires At",
-            "description": "When the token stops working: when the Share link expires."
+            "description": "When the token stops working: when the share link expires."
           }
         },
         "type": "object",
@@ -3642,7 +3642,7 @@
           "expires_at"
         ],
         "title": "ViewerToken",
-        "description": "A Viewer's credential for one Share link, returned when the Passcode is right (docs/adr/0008)."
+        "description": "A viewer's credential for one share link, returned when the passcode is right (docs/adr/0008)."
       }
     },
     "securitySchemes": {
@@ -3654,13 +3654,13 @@
       },
       "ViewerToken": {
         "type": "http",
-        "description": "A Viewer token: an HS256 JWT this API returns when a Viewer types a Share link's Passcode. It reads that Share link's Journey only, and stops working when the link is stopped, expires, or gets a new Passcode. The Next.js server keeps it in the Viewer's cookie for that link.",
+        "description": "A viewer token: an HS256 JWT this API returns when a viewer types a share link's passcode. It reads that share link's journey only, and stops working when the link is stopped, expires, or gets a new passcode. The Next.js server keeps it in the viewer's cookie for that link.",
         "scheme": "bearer",
         "bearerFormat": "JWT"
       },
       "AccessToken": {
         "type": "http",
-        "description": "An Access token: a secret starting with `bigfoot_` that a job seeker creates on their Account page and gives a script. It reads and writes that job seeker's Applications and Interviews, expires a year after it is created, and stops working when revoked. It can't reach the Account routes.",
+        "description": "An access token: a secret starting with `bigfoot_` that a job seeker creates on their Account page and gives a script. It reads and writes that job seeker's applications and interviews, expires a year after it is created, and stops working when revoked. It can't reach the Account routes.",
         "scheme": "bearer"
       }
     }
@@ -3676,19 +3676,19 @@
     },
     {
       "name": "Share links",
-      "description": "Private links that let a Viewer follow the job seeker's search, each with its own Passcode. Web tokens only."
+      "description": "Private links that let a viewer follow the job seeker's search, each with its own passcode. Web tokens only."
     },
     {
       "name": "Journey",
-      "description": "A Viewer's side of a Share link: its status and Passcode check need no token; the Journey needs the Viewer token the Passcode check returns."
+      "description": "A viewer's side of a share link: its status and passcode check need no token; the journey needs the viewer token the passcode check returns."
     },
     {
       "name": "Applications",
-      "description": "Roles the job seeker has applied to, each with its Interviews."
+      "description": "Roles the job seeker has applied to, each with its interviews."
     },
     {
       "name": "Interviews",
-      "description": "Conversations in a company's hiring process, one Application each."
+      "description": "Conversations in a company's hiring process, one application each."
     },
     {
       "name": "Health",

@@ -2,16 +2,16 @@ import type { ShareLink } from "@/lib/api";
 import { shortDay, time } from "@/lib/format";
 
 // Share links (GLOSSARY.md): the words the Account page uses for their dates, worked out in the
-// viewer's time zone from `now`, and the Passcodes Suggest offers.
+// viewer's time zone from `now`, and the passcodes Suggest offers.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The path a Viewer opens: `/journey/<id>`. */
+/** The path a viewer opens: `/journey/<id>`. */
 export function shareLinkPath(id: string) {
   return `/journey/${id}`;
 }
 
-/** Where the job seeker previews their own Journey as their Viewers see it (BIG-198). */
+/** Where the job seeker previews their own journey as their viewers see it (BIG-198). */
 export const JOURNEY_PREVIEW_PATH = "/account/journey-preview";
 
 /** "Nov 20", in the viewer's time zone. */
@@ -119,7 +119,7 @@ function randomBelow(max: number) {
   return value % max;
 }
 
-/** A Passcode like "maple-river-otter-42": three different words and a number, easy to say out loud. */
+/** A passcode like "maple-river-otter-42": three different words and a number, easy to say out loud. */
 export function suggestPasscode(random: (max: number) => number = randomBelow): string {
   const words: string[] = [];
   while (words.length < 3) {

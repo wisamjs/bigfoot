@@ -30,7 +30,7 @@ function nov(day: number, hour = 14) {
   return new Date(2026, 10, day, hour, 0).toISOString();
 }
 
-/** Each body row's company and Progress label, in order. */
+/** Each body row's company and progress label, in order. */
 function rows() {
   return screen
     .getAllByRole("row")
@@ -41,12 +41,12 @@ function rows() {
     });
 }
 
-/** A row's cell: 0 Application (with the phone's stacked copy), 1 Progress, 2 Next, 3 Location. */
+/** A row's cell: 0 application (with the phone's stacked copy), 1 progress, 2 Next, 3 location. */
 function cell(company: string, n: number) {
   return within(row(company)).getAllByRole("cell")[n];
 }
 
-/** The classes of each Interview's mark in a cell's Progress. */
+/** The classes of each interview's mark in a cell's progress. */
 function marks(container: HTMLElement) {
   // The marks are decoration (aria-hidden), with no role or text to query by.
   return [...container.querySelectorAll("[data-mark]")].map((mark) => mark.className);
@@ -58,18 +58,18 @@ function row(company: string) {
 }
 
 describe("ApplicationList", () => {
-  it("is one table: Application, Progress, Next, Location", () => {
+  it("is one table: application, progress, Next, location", () => {
     render(<ApplicationList applications={all} linked />);
     expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
       "Application",
       "Progress",
       "Next",
       "Location",
-      "Opens the Application",
+      "Opens the application",
     ]);
   });
 
-  it("orders rows in Progress order, Interview scheduled, Waiting, then Offer, leaving other Done ones off", () => {
+  it("orders rows in progress order, Interview scheduled, Waiting, then Offer, leaving other Done ones off", () => {
     render(<ApplicationList applications={all} />);
     expect(rows()).toEqual([
       ["Birch", "Interview scheduled"],
@@ -83,7 +83,7 @@ describe("ApplicationList", () => {
     expect(rows()).toEqual([["Umbrella", "Done"]]);
   });
 
-  it("marks every Interview: completed green, the next in the brand colour, later ones muted", () => {
+  it("marks every interview: completed green, the next in the brand colour, later ones muted", () => {
     const app = application("Birch", {
       is_waiting: false,
       interviews: [
@@ -97,18 +97,18 @@ describe("ApplicationList", () => {
     expect(completed).toContain("bg-fg-success-strong");
     expect(next).toContain("bg-brand");
     expect(later).toContain("bg-line-medium");
-    expect(within(cell("Birch", 1)).getByText("1 of 3 Interviews completed")).toBeInTheDocument();
+    expect(within(cell("Birch", 1)).getByText("1 of 3 interviews completed")).toBeInTheDocument();
     // The phone's stacked copy marks them the same way.
     expect(marks(cell("Birch", 0))).toEqual([completed, next, later]);
   });
 
-  it("marks a Done Application's completed Interviews grey (BIG-177)", () => {
+  it("marks a Done application's completed interviews grey (BIG-177)", () => {
     const past = interview("u-past", { at: "2026-11-02T15:00:00Z", completed: true, category: "recruiter", title: "Recruiter Screen" });
     render(<ApplicationList applications={[{ ...rejected, interviews: [past] }]} shown="done" />);
     expect(marks(cell("Umbrella", 1))).toEqual([expect.stringContaining("bg-tone-gray-fg")]);
   });
 
-  it("labels Progress by group, each in its own colour", () => {
+  it("labels progress by group, each in its own colour", () => {
     render(<ApplicationList applications={all} />);
     expect(within(cell("Acme", 1)).getByText("Waiting · 19 days")).toHaveClass("text-fg-warning");
     expect(within(cell("Birch", 1)).getByText("Interview scheduled")).toHaveClass("text-tone-blue-fg");
@@ -118,10 +118,10 @@ describe("ApplicationList", () => {
   it("explains the list when there's nothing to show", () => {
     render(<ApplicationList applications={[rejected]} />);
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByText(/Open Applications show up here/)).toBeInTheDocument();
+    expect(screen.getByText(/Open applications show up here/)).toBeInTheDocument();
   });
 
-  it("shows each upcoming Interview's title, soonest first, with its category and date for screen readers", () => {
+  it("shows each upcoming interview's title, soonest first, with its category and date for screen readers", () => {
     const app = application("Birch", {
       is_waiting: false,
       interviews: [
@@ -135,14 +135,14 @@ describe("ApplicationList", () => {
     expect(within(next).getByText("Final Round")).toHaveClass("font-semibold", "text-heading");
     expect(within(next).getByText("+1 later")).toBeInTheDocument();
     expect(next).toHaveTextContent(
-      /Upcoming Interviews: Final Round, Hiring Manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,
+      /Upcoming interviews: Final Round, Hiring manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,
     );
     // eslint-disable-next-line testing-library/no-node-access -- the hover text is on Next's wrapper.
-    expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring Manager · Tue, Jan 5 · /));
+    expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring manager · Tue, Jan 5 · /));
     expect(screen.queryByText("Recruiter Screen")).not.toBeInTheDocument();
   });
 
-  it("puts the next Interview's day and time in the brand colour when it is today or tomorrow", () => {
+  it("puts the next interview's day and time in the brand colour when it is today or tomorrow", () => {
     const soon = application("Birch", { is_waiting: false, interviews: [interview("t", { at: nov(21), completed: false })] });
     const later = application("Cedar", { is_waiting: false, interviews: [interview("l", { at: nov(25), completed: false })] });
     render(<ApplicationList applications={[soon, later]} />);
@@ -153,14 +153,14 @@ describe("ApplicationList", () => {
     expect(within(cell("Cedar", 0)).getByText("in 5 days")).toBeInTheDocument();
   });
 
-  it("leaves Next empty while Waiting, as the Progress pill already says it", () => {
+  it("leaves Next empty while Waiting, as the progress pill already says it", () => {
     render(<ApplicationList applications={[waiting]} />);
     expect(cell("Acme", 2)).toHaveTextContent(/^—$/);
     expect(screen.queryByText("Nothing booked")).not.toBeInTheDocument();
     expect(screen.queryByText(/Waiting since/)).not.toBeInTheDocument();
   });
 
-  it("names an Unscheduled next Interview without Date TBD, which the Progress pill already says", () => {
+  it("names an Unscheduled next interview without Date TBD, which the progress pill already says", () => {
     const tbd = application("Birch", { is_waiting: false, interviews: [interview("u", { at: null, completed: false, title: "Onsite" })] });
     render(<ApplicationList applications={[tbd]} />);
     expect(within(cell("Birch", 2)).getByText("Onsite")).toBeInTheDocument();
@@ -168,15 +168,15 @@ describe("ApplicationList", () => {
     expect(cell("Birch", 0)).not.toHaveTextContent(/Onsite\s*·/);
   });
 
-  it("stacks a phone's row: role · Location, Progress, then Next", () => {
+  it("stacks a phone's row: role · Location, progress, then Next", () => {
     const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid]} />);
     const first = cell("Acme", 0);
-    expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a Week");
+    expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a week");
     expect(within(first).getByText("Waiting · 19 days")).toBeInTheDocument();
   });
 
-  it("marks each completed Interview without showing or counting its Interview notes", () => {
+  it("marks each completed interview without showing or counting its interview notes", () => {
     const app = application("Birch", {
       is_waiting: true,
       interviews: [
@@ -186,27 +186,27 @@ describe("ApplicationList", () => {
       ],
     });
     render(<ApplicationList applications={[app]} />);
-    // The Progress column and its phone-width copy under the role.
-    expect(screen.getAllByText("3 of 3 Interviews completed")).toHaveLength(2);
+    // The progress column and its phone-width copy under the role.
+    expect(screen.getAllByText("3 of 3 interviews completed")).toHaveLength(2);
     expect(screen.queryByText(/Asked about caching/)).not.toBeInTheDocument();
     expect(screen.queryByText(/with notes/)).not.toBeInTheDocument();
   });
 
-  it("shows a Done row's Outcome in Next, but not an Offer's, which Progress already says", () => {
+  it("shows a Done row's outcome in Next, but not an Offer's, which progress already says", () => {
     render(<ApplicationList applications={[offer]} />);
     render(<ApplicationList applications={[rejected]} shown="done" />);
     expect(within(cell("Umbrella", 2)).getByText("Rejected")).toBeInTheDocument();
     expect(within(within(row("Cedar")).getAllByRole("cell")[2]).getByText("—")).toBeInTheDocument();
   });
 
-  it("shows the Location as text, or a dash", () => {
+  it("shows the location as text, or a dash", () => {
     const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid, offer]} />);
-    expect(within(row("Acme")).getByText("Hybrid - 3x a Week")).toBeInTheDocument();
+    expect(within(row("Acme")).getByText("Hybrid - 3x a week")).toBeInTheDocument();
     expect(within(row("Cedar")).getAllByRole("cell")[3]).toHaveTextContent("—");
   });
 
-  it("links a row to its Application's page", () => {
+  it("links a row to its application's page", () => {
     render(<ApplicationList applications={all} linked />);
     expect(screen.getByRole("link", { name: /^Open Birch\b/ })).toHaveAttribute("href", "/applications/Birch");
   });

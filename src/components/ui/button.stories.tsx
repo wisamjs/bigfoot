@@ -104,7 +104,7 @@ export const AriaDisabled: Story = { args: { "aria-disabled": true, children: "S
 
 /** A button never wraps its label; long labels widen it. */
 export const LongText: Story = {
-  args: { children: "Add an Application you applied to through a recruiter last week" },
+  args: { children: "Add an application you applied to through a recruiter last week" },
 };
 
 /** `buttonClasses` gives an element that can't be a <Button>, such as a link, the same look. */

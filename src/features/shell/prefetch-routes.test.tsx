@@ -41,7 +41,7 @@ describe("PrefetchRoutes (BIG-205)", () => {
     expect(prefetched()).toEqual(["/a/r1"]);
   });
 
-  it("prefetches the new list when it changes, as after an Interview is added", () => {
+  it("prefetches the new list when it changes, as after an interview is added", () => {
     const { rerender } = render(<PrefetchRoutes hrefs={["/a/r1"]} />);
     rerender(<PrefetchRoutes hrefs={["/a/r2", "/a/r1"]} />);
     expect(prefetched()).toEqual(["/a/r1", "/a/r1", "/a/r2"]);

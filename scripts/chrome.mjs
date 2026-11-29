@@ -283,8 +283,8 @@ function settledExpression(quietMs = QUIET_MS, timeoutMs = SETTLE_TIMEOUT_MS) {
 
 /**
  * Waits until the page is ready for a key press to be judged: hydrated, and no longer swapping what
- * it shows (a client component replacing its server skeleton, as the Journey does once the browser
- * knows the Viewer's time zone). False if it never settles.
+ * it shows (a client component replacing its server skeleton, as the journey does once the browser
+ * knows the viewer's time zone). False if it never settles.
  */
 async function settled(chrome) {
   const { result } = await chrome.send("Runtime.evaluate", {

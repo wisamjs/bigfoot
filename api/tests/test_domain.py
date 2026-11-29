@@ -1,4 +1,4 @@
-"""Rules about an Interview's date that every route shares (docs/adr/0009)."""
+"""Rules about an interview's date that every route shares (docs/adr/0009)."""
 
 from datetime import UTC, date, datetime, timedelta
 

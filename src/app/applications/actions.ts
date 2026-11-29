@@ -30,7 +30,7 @@ async function run(
     console.error(error);
     return { ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." };
   }
-  // Applications and Interviews are one cached read (getApplications): expire it so the next read,
+  // Applications and interviews are one cached read (getApplications): expire it so the next read,
   // on this page or any other, is fresh. `refreshes` is only about re-rendering this page.
   updateTag(applicationsTag(user.id));
   if (refreshes) refresh();
@@ -39,7 +39,7 @@ async function run(
 
 export type CreateApplicationResult = ActionResult | { ok: true; id: string };
 
-/** Adds the Application and gives back its id, so the form can open its page. */
+/** Adds the application and gives back its id, so the form can open its page. */
 export async function createApplicationAction(fields: Partial<ApplicationFields>): Promise<CreateApplicationResult> {
   let id = "";
   const result = await run(
@@ -56,7 +56,7 @@ export async function updateApplicationAction(id: string, changes: ApplicationCh
 }
 
 /**
- * Deletes the Application and goes to Home. The page it was deleted from would be a
+ * Deletes the application and goes to Home. The page it was deleted from would be a
  * not-found page once refreshed, so this redirects instead of refreshing.
  */
 export async function deleteApplicationAction(id: string) {
@@ -74,7 +74,7 @@ export async function updateInterviewAction(applicationId: string, id: string, c
 }
 
 /**
- * Deletes the Interview from its own page and goes to its Application page, which says "Interview
+ * Deletes the interview from its own page and goes to its application page, which says "Interview
  * deleted". Like deleteApplicationAction, it redirects instead of refreshing a page that would
  * now be not found.
  */

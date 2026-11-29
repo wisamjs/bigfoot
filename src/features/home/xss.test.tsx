@@ -15,7 +15,7 @@ import { InterviewCalendar } from "./interview-calendar";
 import { HomeApplications } from "./home-applications";
 
 // Everything a job seeker types is shown as text and never runs (BIG-89): each payload goes into
-// every Application field and the Interview notes, then through each display and form.
+// every application field and the interview notes, then through each display and form.
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
@@ -39,7 +39,7 @@ beforeEach(() => {
   for (const action of Object.values(actions)) {
     if (typeof action === "function") vi.mocked(action).mockReset().mockResolvedValue({ ok: true });
   }
-  // A month ahead, so the Interview is upcoming and on the calendar.
+  // A month ahead, so the interview is upcoming and on the calendar.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 2, 9, 0));
 });
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** An Application with `payload` in every text field, a `url` Posting link and an upcoming Interview. */
+/** An application with `payload` in every text field, a `url` Posting link and an upcoming interview. */
 function poisoned(payload: string, url: string) {
   const upcoming = interview("i1", {
     application_id: "x",
@@ -73,24 +73,24 @@ function expectNothingInjected() {
 }
 
 describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j with Posting link %j", (payload, url) => {
-  it("shows as text in the Applications list, with no Posting link", () => {
+  it("shows as text in the applications list, with no Posting link", () => {
     render(<HomeApplications applications={[poisoned(payload, url)]} />);
     expect(screen.getAllByText(payload, { exact: false }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: /job posting/ })).not.toBeInTheDocument();
     expectNothingInjected();
   });
 
-  it("shows as text on the Application page, with no Posting link", () => {
+  it("shows as text on the application page, with no Posting link", () => {
     render(<ApplicationEditor app={poisoned(payload, url)} />);
     expect(screen.getByRole("heading", { level: 1, name: payload.trim() })).toBeInTheDocument();
-    // The next Interview's notes show on its card; the salary once revealed.
+    // The next interview's notes show on its card; the salary once revealed.
     expect(screen.getAllByText(payload.trim().split("\n")[0], { exact: false }).length).toBeGreaterThan(1);
     fireEvent.click(screen.getByRole("button", { name: "Reveal salary" }));
     expect(screen.queryByRole("link", { name: /new tab/ })).not.toBeInTheDocument();
     expectNothingInjected();
   });
 
-  it("shows as text in a Done Application's Outcome card and Details", () => {
+  it("shows as text in a Done application's outcome card and Details", () => {
     const app = poisoned(payload, url);
     const done = {
       ...app,
@@ -101,7 +101,7 @@ describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j
       interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }],
     };
     render(<ApplicationEditor app={done} />);
-    // The Outcome note in quotes and the takeaway, both under the Outcome card.
+    // The outcome note in quotes and the takeaway, both under the outcome card.
     const outcome = screen.getByRole("region", { name: "Rejected" });
     expect(within(outcome).getAllByText(payload.trim().split("\n")[0], { exact: false })).toHaveLength(2);
     expectNothingInjected();
@@ -114,15 +114,15 @@ describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j
     expectNothingInjected();
   });
 
-  it("shows as text in the Add Interview page's Application picker", () => {
+  it("shows as text in the Add interview page's application picker", () => {
     render(<NewInterviewForm applications={[poisoned(payload, url)]} />);
     expect(screen.getByRole("option", { name: `${payload} · ${payload}` })).toBeInTheDocument();
     expectNothingInjected();
   });
 });
 
-describe("the Add Interview form", () => {
-  it.each(XSS_TEXT)("sends a Participant %j exactly as typed, and How it went as Markdown that reads back as it", async (payload) => {
+describe("the Add interview form", () => {
+  it.each(XSS_TEXT)("sends a participant %j exactly as typed, and how it went as Markdown that reads back as it", async (payload) => {
     const user = userEvent.setup();
     render(<NewInterviewForm applications={[application("birch", { company: "Birch" })]} applicationId="birch" />);
     await user.click(screen.getByRole("button", { name: /^Date, / }));
@@ -137,7 +137,7 @@ describe("the Add Interview form", () => {
     await user.paste(payload);
     await user.click(screen.getByLabelText(/^Name/));
     await user.paste(payload);
-    await user.click(screen.getByRole("button", { name: "Add Interview" }));
+    await user.click(screen.getByRole("button", { name: "Add interview" }));
 
     expect(actions.createInterviewAction).toHaveBeenCalledWith(
       "birch",
@@ -152,7 +152,7 @@ describe("the Add Interview form", () => {
   });
 });
 
-describe("the edit forms on the Application page", () => {
+describe("the edit forms on the application page", () => {
   const birch = application("birch", {
     company: "Birch",
     is_waiting: false,
@@ -186,7 +186,7 @@ describe("the edit forms on the Application page", () => {
   });
 });
 
-describe("the Outcome note on a Done Application's page", () => {
+describe("the outcome note on a Done application's page", () => {
   it.each(XSS_TEXT)("sends %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
     const past = interview("i1", { application_id: "birch", at: new Date(2026, 9, 20, 10, 0).toISOString() });
@@ -201,15 +201,15 @@ describe("the Outcome note on a Done Application's page", () => {
   });
 });
 
-describe("the Interview notes on the Interview page", () => {
+describe("the interview notes on the interview page", () => {
   it.each(XSS_TEXT)("send %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
     const current = interview("i1", { application_id: "birch", at: new Date(2026, 10, 20, 10, 0).toISOString(), completed: false });
     render(<InterviewEditor app={application("birch", { company: "Birch", interviews: [current] })} interview={current} />);
-    await user.click(screen.getByRole("button", { name: "Add Interview notes" }));
+    await user.click(screen.getByRole("button", { name: "Add interview notes" }));
     await user.paste(payload);
     await user.tab();
-    // Add Interview notes puts focus in the first field, What they asked.
+    // Add interview notes puts focus in the first field, what they asked.
     expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", { what_they_asked: payload.trim() });
     expectNothingInjected();
     // Read back as text too.
@@ -222,7 +222,7 @@ describe("the Add form", () => {
   async function openAdd() {
     const user = userEvent.setup();
     render(<NewApplicationForm />);
-    const panel = screen.getByRole("form", { name: "New Application" });
+    const panel = screen.getByRole("form", { name: "New application" });
     /** Pastes rather than types: user-event reads braces and brackets as key names. */
     async function fill(label: string, value: string) {
       const input = within(panel).getByLabelText(label);
@@ -240,7 +240,7 @@ describe("the Add form", () => {
       await fill("Company", "Birch");
       await fill("Title", "Engineer");
       await fill("Job posting URL", url);
-      await user.click(within(panel).getByRole("button", { name: "Add Application" }));
+      await user.click(within(panel).getByRole("button", { name: "Add application" }));
 
       const field = within(panel).getByLabelText("Job posting URL");
       expect(field).toBeInvalid();
@@ -254,7 +254,7 @@ describe("the Add form", () => {
   it("names every missing or too-long field at once, and focuses the first", async () => {
     const { user, panel, fill } = await openAdd();
     await fill("Job posting URL", `https://example.com/${"x".repeat(2100)}`);
-    await user.click(within(panel).getByRole("button", { name: "Add Application" }));
+    await user.click(within(panel).getByRole("button", { name: "Add application" }));
 
     expect(within(panel).getByLabelText("Company")).toHaveFocus();
     expect(within(panel).getByLabelText("Company")).toHaveAccessibleDescription("Enter the company.");
@@ -276,7 +276,7 @@ describe("the Add form", () => {
     const { user, panel, fill } = await openAdd();
     await fill("Company", "Birch");
     await fill("Title", "Engineer");
-    await user.click(within(panel).getByRole("button", { name: "Add Application" }));
+    await user.click(within(panel).getByRole("button", { name: "Add application" }));
     expect(within(panel).getByLabelText("Title")).toHaveAccessibleDescription("Title can be at most 200 characters.");
   });
 
@@ -284,7 +284,7 @@ describe("the Add form", () => {
     const { user, panel, fill } = await openAdd();
     await fill("Company", payload);
     await fill("Title", payload);
-    await user.click(within(panel).getByRole("button", { name: "Add Application" }));
+    await user.click(within(panel).getByRole("button", { name: "Add application" }));
 
     expect(actions.createApplicationAction).toHaveBeenCalledWith(
       expect.objectContaining({ company: payload.trim(), title: payload.trim() }),

@@ -3,7 +3,7 @@ import { expect, screen, userEvent, within } from "storybook/test";
 import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "./applications-page";
 
-// The Applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
+// The applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
 // width and a phone's. The filter and sort come from the URL (`?progress=waiting`), as a story's
 // `query` sets them.
 
@@ -24,7 +24,7 @@ function at(query: Record<string, string>) {
 }
 
 /**
- * Add Application on the right of the "Applications" heading (BIG-258), a 44 px touch target, and
+ * Add application on the right of the "Applications" heading (BIG-258), a 44 px touch target, and
  * the page's one brand button. On a phone, none: the header's floating + is the one brand button
  * (BIG-271).
  */
@@ -32,11 +32,11 @@ async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
   if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
-    await expect(within(canvasElement.querySelector("main")!).queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
+    await expect(within(canvasElement.querySelector("main")!).queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
     await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
     return;
   }
-  const add = canvas.getByRole("link", { name: "Add Application" });
+  const add = canvas.getByRole("link", { name: "Add application" });
   await expect(add).toHaveClass("btn-brand");
   const box = add.getBoundingClientRect();
   const heading = canvas.getByRole("heading", { level: 1, name: "Applications" }).getBoundingClientRect();
@@ -47,12 +47,12 @@ async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
   await expect(brand).toHaveLength(1);
 }
 
-/** All: In Progress Applications and Offers, the filter's counts, and a line pointing to Done. */
+/** All: In progress applications and Offers, the filter's counts, and a line pointing to Done. */
 const all: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
-    await expect(canvas.getByRole("region", { name: "All Applications" })).toBeVisible();
-    await expect(canvas.getByText("2 Done Applications aren’t shown. Pick Done to see them.")).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
+    await expect(canvas.getByText("2 Done applications aren’t shown. Pick Done to see them.")).toBeVisible();
     await expect(canvas.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
   },
 };
@@ -93,7 +93,7 @@ export const AllNarrow: Story = {
 const waiting: Story = {
   ...at({ progress: "waiting" }),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("region", { name: "Waiting Applications" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Waiting applications" })).toBeVisible();
     const showing = canvas.getAllByText(/^Showing \d+ of \d+$/).find((status) => status.checkVisibility())!;
     await expect(showing).toHaveAttribute("aria-live", "polite");
     await expect(canvas.getAllByRole("button", { name: "Clear filter" }).some((b) => b.checkVisibility())).toBe(true);
@@ -109,7 +109,7 @@ export const WaitingMobile: Story = {
   },
 };
 
-/** Filtered to Done: the Done Applications, "Showing 2 Done", and no line pointing to them. */
+/** Filtered to Done: the Done applications, "Showing 2 Done", and no line pointing to them. */
 const done: Story = {
   ...at({ progress: "done" }),
   play: async ({ canvas }) => {
@@ -121,7 +121,7 @@ const done: Story = {
 export const DoneDesktop: Story = { ...done, ...DESKTOP };
 export const DoneMobile: Story = { ...done, ...MOBILE };
 
-/** Unscheduled Interviews (BIG-221): Next round · date TBD between Interview scheduled and Waiting, in the filter too. */
+/** Unscheduled interviews (BIG-221): Next round · date TBD between Interview scheduled and Waiting, in the filter too. */
 export const DateTbdDesktop: Story = {
   ...DESKTOP,
   args: { applications: unscheduledApplications },
@@ -134,13 +134,13 @@ export const DateTbdDesktop: Story = {
   },
 };
 
-/** No Applications at all: Bigfoot and Add your first Application, the page's one brand button. */
+/** No applications at all: Bigfoot and Add your first application, the page's one brand button. */
 const none: Story = {
   args: { applications: [] },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Your search starts here" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Add your first Application" })).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Add your first application" })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
   },
 };
 export const NoApplicationsDesktop: Story = { ...none, ...DESKTOP };
@@ -150,20 +150,20 @@ export const NoApplicationsMobile: Story = { ...none, ...MOBILE };
 const noMatches: Story = {
   ...at({ progress: "unscheduled" }),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "No Next round · date TBD Applications right now" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "No Next round · date TBD applications right now" })).toBeVisible();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
   },
 };
 export const NoMatchesDesktop: Story = { ...noMatches, ...DESKTOP };
 export const NoMatchesMobile: Story = { ...noMatches, ...MOBILE };
 
-/** On a phone, the filter's menu, open: All set off first, then each Progress value with its count. */
+/** On a phone, the filter's menu, open: All set off first, then each progress value with its count. */
 export const FilterMenuMobile: Story = {
   ...at({ progress: "waiting" }),
   ...MOBILE,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filter: Waiting" }));
-    const menu = screen.getByRole("menu", { name: "Filter by Progress" });
+    const menu = screen.getByRole("menu", { name: "Filter by progress" });
     await expect(within(menu).getByRole("menuitemradio", { name: /^Waiting/ })).toBeChecked();
     await expect(within(menu).getByRole("menuitemradio", { name: /^All/ })).toBeVisible();
   },
@@ -180,7 +180,7 @@ export const FilterMenuNarrow: Story = {
   },
 };
 
-/** While the Applications load: the real heading and filter label, shapes for the rest. */
+/** While the applications load: the real heading and filter label, shapes for the rest. */
 const loading: Story = {
   render: () => <ApplicationsPageSkeleton />,
   play: async ({ canvas }) => {

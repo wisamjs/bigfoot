@@ -32,7 +32,7 @@ export const Disabled: Story = {
   },
 };
 
-/** The same look inside a link, hidden from screen readers, as a completed Interview's row shows it. */
+/** The same look inside a link, hidden from screen readers, as a completed interview's row shows it. */
 export const InsideALink: Story = {
   render: () => (
     <a href="#interview" className="group flex items-center justify-between gap-4 rounded-card border border-line p-4 text-heading">

@@ -7,7 +7,7 @@ import { FormPage } from "@/features/shell/form-page";
 import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 
-const TITLE = "Add Interview";
+const TITLE = "Add interview";
 
 export const metadata: Metadata = {
   title: `${TITLE} · Bigfoot`,
@@ -24,7 +24,7 @@ export default function NewInterviewPage({ searchParams }: PageProps<"/interview
 async function NewInterview({ searchParams }: Pick<PageProps<"/interviews/new">, "searchParams">) {
   const user = await getCurrentUser();
   const [applications, params] = await Promise.all([getApplications(user.id), searchParams]);
-  // An Application page's Add Interview chooses its Application; an id that isn't one of theirs chooses none.
+  // An application page's Add interview chooses its application; an id that isn't one of theirs chooses none.
   const chosen = params[APPLICATION_PARAM];
   const applicationId = applications.some((app) => app.id === chosen) ? (chosen as string) : "";
   return (

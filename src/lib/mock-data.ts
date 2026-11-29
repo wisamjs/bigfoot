@@ -1,9 +1,9 @@
-// Made-up Applications for the landing-page preview. Home reads real data from the API.
-// Upcoming Interviews are dated from `now`, so Next reads "Tomorrow" and "In 2 days". A page built
+// Made-up applications for the landing-page preview. Home reads real data from the API.
+// Upcoming interviews are dated from `now`, so Next reads "Tomorrow" and "In 2 days". A page built
 // ahead of time can't read the clock, so landing/hero-preview.tsx passes the visitor's today once hydrated.
 import type { Application, InterviewCategory } from "@/lib/applications";
 
-/** An Interview as its category and title, and who's in it as [role, name] (GLOSSARY.md, Participant). */
+/** An interview as its category and title, and who's in it as [role, name] (GLOSSARY.md, participant). */
 type Entry = [InterviewCategory, string, ([string, string | null][] | undefined)?];
 
 /** 2:00 PM local time, `days` after `now`. */
@@ -37,7 +37,7 @@ function sample(
     how_it_went: null,
     takeaway: null,
     prep_notes: null,
-    // The same role and name is the same Participant across an Application's Interviews.
+    // The same role and name is the same participant across an application's interviews.
     participants: people.map(([role, name]) => ({ id: `${id}-${role}-${name ?? ""}`, role, name })),
     completed,
     created_at: "2026-11-01T00:00:00Z",
@@ -69,7 +69,7 @@ function sample(
   };
 }
 
-/** The sample Applications, their upcoming Interviews dated from `now`. */
+/** The sample applications, their upcoming interviews dated from `now`. */
 export function previewApplications(now: Date = new Date()): Application[] {
   return [
     sample(now, "stripe", "Stripe", "Software Engineer II", {
