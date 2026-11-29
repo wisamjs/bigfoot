@@ -19,12 +19,12 @@ from app.models import (
 )
 from app.participants import prune_participants, set_participants
 from app.queries import INTERVIEW_COLUMNS, INTERVIEW_ORDER, interview_views, owned, pool
-from app.responses import APPLICATION_NOT_FOUND, INTERVIEW_NOT_FOUND, UNAUTHORIZED
+from app.responses import APPLICATION_NOT_FOUND, INTERVIEW_NOT_FOUND, TOO_MANY_REQUESTS, UNAUTHORIZED
 
 router = APIRouter(
     prefix="/applications/{application_id}/interviews",
     tags=["Interviews"],
-    responses={**UNAUTHORIZED, **INTERVIEW_NOT_FOUND},
+    responses={**UNAUTHORIZED, **INTERVIEW_NOT_FOUND, **TOO_MANY_REQUESTS},
 )
 
 

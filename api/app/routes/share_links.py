@@ -15,9 +15,11 @@ from app.models import (
     ShareLinkId,
 )
 from app.queries import SHARE_LINK_COLUMNS, pool
-from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
+from app.responses import ACCOUNT_ONLY, TOO_MANY_REQUESTS, UNAUTHORIZED
 
-router = APIRouter(prefix="/me/share-links", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
+router = APIRouter(
+    prefix="/me/share-links", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS}
+)
 
 NOT_FOUND = {404: {"model": ErrorMessage, "description": "No share link with this id belongs to the job seeker."}}
 LIMIT_REACHED = f"You can share with up to {SHARE_LINKS_MAX} people. Stop sharing one to add another."
