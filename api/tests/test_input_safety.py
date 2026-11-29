@@ -6,6 +6,7 @@ allowlist, control characters are stripped, a job posting is http(s) only, and a
 the input or a stack trace back."""
 
 import re
+import time
 from typing import Any
 
 import psycopg
@@ -102,11 +103,24 @@ def test_markdown_notes_keep_no_html_but_underline(field, payload):
         ("Q&amp;A &lt;b&gt;", "Q&amp;A &lt;b&gt;"),
         ("\\<b> as text", "\\<b> as text"),
         ("<!-- hidden -->Seen", "Seen"),
+        ("<!-- a > b -->Seen", "b -->Seen"),
         ("<b>", None),
     ],
 )
 def test_the_markdown_allowlist_removes_html_and_leaves_the_rest(sent, stored):
     assert InterviewPatch(prep_notes=sent).prep_notes == stored
+
+
+@pytest.mark.parametrize(
+    "notes",
+    ["<!--" * 5_000, "<a" * 10_000, "<" * 20_000, "<a " + "x" * 19_997],
+    ids=["unclosed comments", "unclosed tags", "angle brackets", "one long unclosed tag"],
+)
+def test_the_markdown_allowlist_stays_fast_on_the_longest_notes(notes):
+    """The pattern is public, so text built to make it backtrack must not tie up the API (BIG-88)."""
+    started = time.perf_counter()
+    InterviewPatch(prep_notes=notes)
+    assert time.perf_counter() - started < 1
 
 
 def test_the_markdown_allowlist_applies_through_the_api(client, token):

@@ -91,10 +91,12 @@ def _lines(value: str | None) -> str | None:
     return "".join(char for char in value if char in "\n\t" or unicodedata.category(char) != "Cc")
 
 
-# Anything a browser would read as HTML: a comment, or `<` then a letter, `/`, `!` or `?`, up to the
-# next `>`. Broader than what Markdown reads as HTML, so a tag Markdown would leave as text (such as
-# "<svg/onload=…>") can't run where the notes are ever shown as HTML. A backslash before `<` keeps it text.
-RAW_HTML = re.compile(r"(?<!\\)(?:<!--.*?-->|<[A-Za-z/!?][^>]*>)", re.DOTALL)
+# Anything a browser would read as a tag: `<` then a letter, `/`, `!` or `?`, up to the next `>`.
+# Broader than what Markdown reads as HTML, so a tag Markdown would leave as text (such as
+# "<svg/onload=…>") can't run where the notes are ever shown as HTML. A comment (`<!--`) is one too,
+# up to its first `>`: matching on to `-->` would make text of many unclosed `<!--` slow to clean,
+# and what a comment leaves behind is text. A backslash before `<` keeps it text.
+RAW_HTML = re.compile(r"(?<!\\)<[A-Za-z/!?][^>]*>")
 # The only HTML notes' Markdown keeps (BIG-214), as src/components/ui/markdown.ts reads it.
 UNDERLINE_TAG = re.compile(r"</?u>", re.IGNORECASE)
 
