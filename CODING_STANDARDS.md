@@ -70,8 +70,9 @@ but `http` and `https` and opens with `rel="noopener noreferrer"`. Typed values 
 Markdown interview notes, renders through a sanitizer (DOMPurify, or a Markdown renderer with
 raw HTML off), never `dangerouslySetInnerHTML`, which lint refuses. Forms check input with
 `src/lib/validation.ts`, and the Server Action checks it again with the same function.
-`src/features/home/xss.test.tsx` feeds XSS payloads through every display and form: a new
-display or form of typed text joins it.
+Each display and form of typed text feeds the XSS payloads in `src/test/xss.ts` through itself in
+its own test, as a `typed script (BIG-89)` block: `poisoned()` puts a payload in every field of an
+application, and `expectNothingInjected()` checks none ran. A new display or form adds its block.
 
 ## Storybook shows the app as it is
 
