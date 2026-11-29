@@ -7,11 +7,8 @@ import { SHARE_LINK_ID_PATTERN } from "@/lib/journey";
 import { shareLinkPath } from "@/lib/share-links";
 import { VIEWER_COOKIE, viewerCookie } from "@/lib/viewer";
 
-/**
- * The Passcode form's result: nothing yet, a wrong Passcode, the link locked, too many requests from
- * the Viewer's address (the API's rate limit, BIG-88), or the server unreachable.
- */
-export type PasscodeState = { status: "idle" | "wrong" | "locked" | "busy" | "error" };
+/** The Passcode form's result: nothing yet, a wrong Passcode, the link locked, or the server unreachable. */
+export type PasscodeState = { status: "idle" | "wrong" | "locked" | "error" };
 
 /**
  * Checks a Viewer's Passcode for Share link `id`. The right one sets the Viewer's cookie and
@@ -32,7 +29,6 @@ export async function openJourneyAction(id: string, _: PasscodeState, form: Form
     }
     if (error.status === 401 || error.status === 422) return { status: "wrong" };
     if (error.status === 423) return { status: "locked" };
-    if (error.status === 429) return { status: "busy" };
     // Stopped (404) or expired (410) since the page loaded: the page says which.
     redirect(shareLinkPath(id));
   }

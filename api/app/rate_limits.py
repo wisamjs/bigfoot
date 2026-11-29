@@ -1,13 +1,16 @@
-"""The API's rate limits (BIG-88): how many requests a caller can make a minute. Every limit is set
-here, and the OpenAPI description lists them from LIMITS.
+"""The API's rate limits (BIG-88): how many requests a job seeker and each of their Access tokens can
+make a minute. Every limit is set here, and the OpenAPI description lists them from LIMITS.
 
 A job seeker's requests count against their own limits, for reads and writes separately. A request
 with an Access token also counts against that token's limits, which are lower, so one script can't
-spend its job seeker's whole budget, and several can't add up to more than it. The routes a Viewer
-uses count per IP address instead, since no job seeker signs them. `/health` isn't limited.
+spend its job seeker's whole budget, and several can't add up to more than it.
+
+Limits per IP address are the Vercel Firewall's (BIG-19), at the edge, where the caller's own
+address is known: a Viewer's requests reach this API from the Next.js server. So a Share link's
+routes, which no job seeker signs, and `/health` aren't limited here.
 
 Counts live in Postgres (rate_limit_counts), so every serverless instance shares them. Callers are
-stored only as a keyed hash: never a job seeker id, a token, or an IP address.
+stored only as a keyed hash, never a job seeker id or a token.
 """
 
 import hashlib
@@ -28,16 +31,9 @@ JOB_SEEKER_READS = Limit("job_seeker_reads", 600, "Reads (`GET`) by one job seek
 JOB_SEEKER_WRITES = Limit("job_seeker_writes", 120, "Writes (any other method) by one job seeker")
 ACCESS_TOKEN_READS = Limit("access_token_reads", 300, "Reads by one Access token")
 ACCESS_TOKEN_WRITES = Limit("access_token_writes", 60, "Writes by one Access token")
-IP_REQUESTS = Limit("ip_requests", 120, "Requests to a Share link's routes (the Journey tag) from one IP address")
-LIMITS = (JOB_SEEKER_READS, JOB_SEEKER_WRITES, ACCESS_TOKEN_READS, ACCESS_TOKEN_WRITES, IP_REQUESTS)
+LIMITS = (JOB_SEEKER_READS, JOB_SEEKER_WRITES, ACCESS_TOKEN_READS, ACCESS_TOKEN_WRITES)
 
 READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
-
-# The Next.js server calls a Share link's routes for the Viewer, so the API sees the server's address,
-# not the Viewer's. Next.js sends the Viewer's address in this header, with an HMAC of it under
-# API_SECRET, so a caller who doesn't know the secret can't claim another address.
-VIEWER_IP_HEADER = "x-bigfoot-viewer-ip"
-VIEWER_IP_SIGNATURE_HEADER = "x-bigfoot-viewer-ip-signature"
 
 TOO_MANY = "Too many requests. Try again in {seconds} seconds."
 
@@ -64,26 +60,8 @@ def is_read(method: str) -> bool:
 
 def caller_hash(secret: str, caller: str) -> str:
     """How rate_limit_counts names a caller: an HMAC-SHA256 under API_SECRET, so the table can't be
-    matched back to a job seeker or an IP address without the secret."""
+    matched back to a job seeker or a token without the secret."""
     return hmac.new(secret.encode(), f"rate-limit:{caller}".encode(), hashlib.sha256).hexdigest()
-
-
-def viewer_ip_signature(secret: str, ip: str) -> str:
-    """What Next.js sends in VIEWER_IP_SIGNATURE_HEADER for a Viewer's IP address."""
-    return hmac.new(secret.encode(), f"viewer-ip:{ip}".encode(), hashlib.sha256).hexdigest()
-
-
-def client_ip(request: Request) -> str:
-    """The IP address a request counts against: the Viewer's, when Next.js signed it; otherwise the
-    caller's own. On Vercel that is `x-forwarded-for`, which Vercel sets itself and a caller can't."""
-    settings = request.app.state.settings
-    forwarded = request.headers.get(VIEWER_IP_HEADER, "")
-    signature = request.headers.get(VIEWER_IP_SIGNATURE_HEADER, "")
-    if forwarded and hmac.compare_digest(signature, viewer_ip_signature(settings.api_secret, forwarded)):
-        return forwarded
-    if settings.on_vercel and request.headers.get("x-forwarded-for"):
-        return request.headers["x-forwarded-for"].split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
 
 
 def count(request: Request, callers: list[tuple[Limit, str]]) -> None:
@@ -109,11 +87,6 @@ def count_job_seeker(request: Request, job_seeker: str, access_token_id: str | N
     count(request, callers)
 
 
-def per_ip(request: Request) -> None:
-    """A route dependency: counts the request against its IP address."""
-    count(request, [(IP_REQUESTS, client_ip(request))])
-
-
 def description() -> str:
     """The rate limits as the OpenAPI description lists them."""
     rows = "\n".join(f"| {limit.applies_to} | {limit.per_minute} |" for limit in LIMITS)
@@ -121,7 +94,8 @@ def description() -> str:
         "## Rate limits\n\n"
         "Requests are counted per calendar minute. A request over any limit gets `429 Too Many Requests`, with "
         "`Retry-After` saying how many seconds are left in the minute. A request with an Access token counts "
-        "against both the token's limit and its job seeker's. `/health` isn't limited.\n\n"
+        "against both the token's limit and its job seeker's. A Share link's routes and `/health` aren't limited "
+        "here: limits per IP address are set at Vercel's firewall.\n\n"
         "| Requests | A minute |\n|---|---|\n"
         f"{rows}\n"
     )

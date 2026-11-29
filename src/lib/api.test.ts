@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
 import { cacheLife, cacheTag } from "next/cache";
-import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeJwt } from "jose";
 import {
@@ -39,7 +38,6 @@ import {
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ setUser: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
 const fetchMock = vi.fn();
 
@@ -47,7 +45,6 @@ beforeEach(() => {
   vi.stubEnv("API_SECRET", "test-secret-test-secret-test-secret");
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation(async () => Response.json([{ id: "app-1" }]));
-  vi.mocked(headers).mockResolvedValue(new Headers() as Awaited<ReturnType<typeof headers>>);
 });
 
 afterEach(() => {
@@ -133,25 +130,6 @@ describe("a Viewer's requests (docs/adr/0008)", () => {
     fetchMock.mockImplementation(async () => Response.json({ shared_by: null, applications: [], other_completed_interviews: [] }));
     await getJourney("k7Qm2x9PaB", "viewer");
     expect(fetchMock.mock.calls[1][1].headers.authorization).toBe("Bearer viewer");
-  });
-
-  it("sends the Viewer's IP address, signed, for the API's per-IP rate limit (BIG-88)", async () => {
-    vi.mocked(headers).mockResolvedValue(
-      new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }) as Awaited<ReturnType<typeof headers>>,
-    );
-    fetchMock.mockImplementation(async () => Response.json({ shared_by: null, expired: false, locked: false }));
-    await getShareLinkStatus("k7Qm2x9PaB");
-    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({
-      "x-bigfoot-viewer-ip": "203.0.113.7",
-      // The HMAC api/tests/test_rate_limits.py expects for the same secret and address.
-      "x-bigfoot-viewer-ip-signature": "c2a7931d844b98cc7f347880fa3cc27fa22440b716df16c66f7223ecedb92a06",
-    });
-  });
-
-  it("sends no address when the request has none", async () => {
-    fetchMock.mockImplementation(async () => Response.json({ shared_by: null, expired: false, locked: false }));
-    await getShareLinkStatus("k7Qm2x9PaB");
-    expect(fetchMock.mock.calls[0][1].headers).not.toHaveProperty("x-bigfoot-viewer-ip");
   });
 
   it("turns a refusal into an ApiError with the API's message", async () => {

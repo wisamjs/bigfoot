@@ -92,19 +92,6 @@ export const Locked: Story = {
   },
 };
 
-/** Over the API's per-address rate limit (BIG-88): wait a minute, unlike the link's 15-minute lock. */
-export const TooManyRequests: Story = {
-  beforeEach: () => {
-    mocked(openJourneyAction).mockResolvedValue({ status: "busy" });
-  },
-  play: async ({ canvas }) => {
-    await userEvent.type(canvas.getByLabelText("Passcode"), "maple-river-42");
-    await userEvent.click(canvas.getByRole("button", { name: "See Wisam’s progress" }));
-    await expect(await canvas.findByText("Too many requests from your network. Wait a minute and try again.")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "See Wisam’s progress" })).toBeEnabled();
-  },
-};
-
 /** Bigfoot couldn't reach its server. */
 export const ServerUnreachable: Story = {
   beforeEach: () => {

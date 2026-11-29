@@ -46,7 +46,6 @@ describe("openJourneyAction", () => {
     [401, "wrong"],
     [422, "wrong"],
     [423, "locked"],
-    [429, "busy"],
   ] as const)("answers %i with %s, setting no cookie", async (status, expected) => {
     vi.mocked(api.openShareLink).mockRejectedValue(new api.ApiError(status, "No"));
     expect(await openJourneyAction(ID, idle, form("otter-lake-7"))).toEqual({ status: expected });

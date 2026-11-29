@@ -1,9 +1,7 @@
 import "server-only";
-import { createHmac } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import { SignJWT } from "jose";
 import { cacheLife, cacheTag } from "next/cache";
-import { headers } from "next/headers";
 import { accountTag } from "@/lib/account";
 import {
   applicationsTag,
@@ -41,14 +39,9 @@ export class ApiError extends Error {
   }
 }
 
-function apiSecret() {
+async function token(jobSeekerId: string) {
   const secret = process.env.API_SECRET;
   if (!secret) throw new Error("API_SECRET is not set (see .env.example)");
-  return secret;
-}
-
-async function token(jobSeekerId: string) {
-  const secret = apiSecret();
   return new SignJWT()
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(jobSeekerId)
@@ -293,24 +286,10 @@ export function previewJourney(jobSeekerId: string) {
 // A Viewer's side of a Share link (docs/adr/0008). No job seeker signs these requests: the status
 // and Passcode check need no token, and the Journey takes the Viewer token the check returned.
 
-/**
- * The Viewer's IP address, for the API's per-IP rate limit on a Share link's routes (BIG-88,
- * api/app/rate_limits.py). The API sees this server's address, so it counts against the one sent
- * here, signed with API_SECRET so no one else can claim an address. On Vercel, x-forwarded-for is
- * the Viewer's, set by Vercel itself.
- */
-async function viewerIpHeaders(): Promise<Record<string, string>> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
-  if (!ip) return {};
-  const signature = createHmac("sha256", apiSecret()).update(`viewer-ip:${ip}`).digest("hex");
-  return { "x-bigfoot-viewer-ip": ip, "x-bigfoot-viewer-ip-signature": signature };
-}
-
 async function viewerRequest<T>(path: string, init: { method?: string; body?: unknown; viewerToken?: string } = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
     headers: {
-      ...(await viewerIpHeaders()),
       ...(init.viewerToken ? { authorization: `Bearer ${init.viewerToken}` } : {}),
       ...(init.body === undefined ? {} : { "content-type": "application/json" }),
     },
@@ -331,7 +310,7 @@ export async function getShareLinkStatus(id: string) {
   }
 }
 
-/** A Viewer token for the link when the Passcode is right. ApiError 401 wrong, 423 locked, 410 expired, 404 not active, 429 too many requests. */
+/** A Viewer token for the link when the Passcode is right. ApiError 401 wrong, 423 locked, 410 expired, 404 not active. */
 export function openShareLink(id: string, passcode: string) {
   return viewerRequest<{ token: string; expires_at: string }>(`/share-links/${encodeURIComponent(id)}/viewer-token`, {
     method: "POST",

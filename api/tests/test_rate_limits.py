@@ -3,21 +3,13 @@ Retry-After, counted in Postgres. The limits are lowered here so a test needs on
 
 import time
 from dataclasses import replace
-from types import SimpleNamespace
-from typing import Any
 
 import psycopg
 import pytest
 from psycopg import sql
 
 from app import rate_limits
-from app.rate_limits import (
-    VIEWER_IP_HEADER,
-    VIEWER_IP_SIGNATURE_HEADER,
-    caller_hash,
-    client_ip,
-    viewer_ip_signature,
-)
+from app.rate_limits import caller_hash
 from tests.conftest import TEST_SCHEMA
 
 UNKNOWN_LINK = "/share-links/AAAAAAAAAA"
@@ -109,31 +101,6 @@ def test_an_access_tokens_requests_count_against_its_job_seeker_too(client, toke
     assert_too_many(client.get("/applications", headers=scripts[1]))
 
 
-def test_a_share_links_routes_are_limited_per_ip_address(client, limit):
-    limit("IP_REQUESTS", 2)
-    assert client.get(UNKNOWN_LINK).status_code == 404
-    assert client.post(f"{UNKNOWN_LINK}/viewer-token", json={"passcode": "x"}).status_code == 404
-    assert_too_many(client.get(UNKNOWN_LINK))
-    assert_too_many(client.get(f"{UNKNOWN_LINK}/journey"))
-    assert client.get("/health").status_code == 200
-
-
-def test_the_viewer_ip_next_js_signs_has_its_own_count(settings, client, limit):
-    limit("IP_REQUESTS", 1)
-
-    def viewer(ip: str, signature: str | None = None) -> dict[str, str]:
-        signature = viewer_ip_signature(settings.api_secret, ip) if signature is None else signature
-        return {VIEWER_IP_HEADER: ip, VIEWER_IP_SIGNATURE_HEADER: signature}
-
-    assert client.get(UNKNOWN_LINK, headers=viewer("203.0.113.7")).status_code == 404
-    assert_too_many(client.get(UNKNOWN_LINK, headers=viewer("203.0.113.7")))
-    assert client.get(UNKNOWN_LINK, headers=viewer("203.0.113.8")).status_code == 404
-    # Unsigned, or signed for another address: the caller's own address, used once already here.
-    assert client.get(UNKNOWN_LINK).status_code == 404
-    assert_too_many(client.get(UNKNOWN_LINK, headers=viewer("203.0.113.9", signature="")))
-    assert_too_many(client.get(UNKNOWN_LINK, headers=viewer("203.0.113.9", viewer_ip_signature("x", "203.0.113.9"))))
-
-
 def test_the_count_starts_again_each_minute(settings, client, token, limit):
     limit("JOB_SEEKER_READS", 1)
     assert client.get("/applications", headers=token()).status_code == 200
@@ -154,38 +121,12 @@ def test_counts_name_callers_by_a_keyed_hash_and_idle_ones_are_deleted(settings,
     ]
 
 
-# Which IP address a request counts against, without a database.
-
-
-def stand_in(headers: dict[str, str], on_vercel: bool = False, host: str | None = "10.0.0.1") -> Any:
-    settings = SimpleNamespace(api_secret="secret", on_vercel=on_vercel)
-    return SimpleNamespace(
-        app=SimpleNamespace(state=SimpleNamespace(settings=settings)),
-        headers=headers,
-        client=SimpleNamespace(host=host) if host else None,
-    )
-
-
-def test_the_ip_address_is_the_callers_own_unless_next_js_signs_the_viewers():
-    assert client_ip(stand_in({})) == "10.0.0.1"
-    assert client_ip(stand_in({}, host=None)) == "unknown"
-    signed = {VIEWER_IP_HEADER: "203.0.113.7", VIEWER_IP_SIGNATURE_HEADER: viewer_ip_signature("secret", "203.0.113.7")}
-    assert client_ip(stand_in(signed)) == "203.0.113.7"
-    assert client_ip(stand_in({**signed, VIEWER_IP_SIGNATURE_HEADER: "0" * 64})) == "10.0.0.1"
-
-
-def test_the_signature_is_the_one_next_js_makes():
-    # The same vector as src/lib/api.test.ts, so the two sides stay in step.
-    assert viewer_ip_signature("test-secret-test-secret-test-secret", "203.0.113.7") == (
-        "c2a7931d844b98cc7f347880fa3cc27fa22440b716df16c66f7223ecedb92a06"
-    )
-
-
-def test_x_forwarded_for_is_trusted_only_on_vercel():
-    forwarded = {"x-forwarded-for": "198.51.100.4, 10.1.1.1"}
-    assert client_ip(stand_in(forwarded)) == "10.0.0.1"
-    assert client_ip(stand_in(forwarded, on_vercel=True)) == "198.51.100.4"
-    assert client_ip(stand_in({}, on_vercel=True)) == "10.0.0.1"
+def test_a_share_links_viewer_routes_and_health_are_not_counted(settings, client):
+    """Limits per IP address are the Vercel Firewall's (BIG-19)."""
+    assert client.get(UNKNOWN_LINK).status_code == 404
+    assert client.post(f"{UNKNOWN_LINK}/viewer-token", json={"passcode": "x"}).status_code == 404
+    assert client.get("/health").status_code == 200
+    assert query(settings, "select key from rate_limit_counts") == []
 
 
 def test_reads_are_get_head_and_options():

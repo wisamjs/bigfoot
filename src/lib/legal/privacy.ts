@@ -11,7 +11,7 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
   {
     date: "2026-11-29",
     summary:
-      "To stop any one person or script from overloading Bigfoot, we now count each minute’s requests: yours, each of your Access tokens’, and, for Share links, those from each IP address. We store each count under a one-way, keyed hash, never your account id, a token, or the IP address itself, and delete it within 10 minutes.",
+      "To stop any one person or script from overloading Bigfoot, we now count how many requests you and each of your Access tokens make each minute. We store each count under a one-way, keyed hash, never your account id or a token, and delete it within 10 minutes.",
   },
   {
     date: "2026-11-28",

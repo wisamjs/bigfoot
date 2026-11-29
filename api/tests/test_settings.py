@@ -68,10 +68,3 @@ def test_every_problem_is_reported_together():
 def test_every_required_variable_is_in_env_example():
     documented = set(re.findall(r"^([A-Z][A-Z0-9_]*)=", ENV_EXAMPLE.read_text(), re.MULTILINE))
     assert set(REQUIRED_ENV) <= documented
-
-
-@pytest.mark.parametrize(("value", "on_vercel"), [(None, False), ("", False), ("0", False), ("1", True)])
-def test_on_vercel_when_vercel_says_so(value, on_vercel):
-    # Vercel sets VERCEL=1 in its functions; the rate limits then trust x-forwarded-for.
-    env = COMPLETE if value is None else COMPLETE | {"VERCEL": value}
-    assert get_settings(env).on_vercel is on_vercel

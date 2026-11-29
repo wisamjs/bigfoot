@@ -65,9 +65,10 @@ def test_every_operation_but_health_and_opening_a_share_link_needs_a_token_and_d
             assert "403" not in operation["responses"], name
 
 
-def test_every_operation_but_health_documents_its_rate_limit(schema):
+def test_every_operation_a_job_seeker_signs_documents_its_rate_limit(schema):
+    # A Viewer's routes and /health are limited per IP address at Vercel's firewall (BIG-19), not here.
     for name, operation in operations(schema):
-        if name == "GET /health":
+        if name == "GET /health" or operation["tags"] == ["Journey"]:
             assert "429" not in operation["responses"], name
             continue
         assert "Retry-After" in operation["responses"]["429"]["headers"], name

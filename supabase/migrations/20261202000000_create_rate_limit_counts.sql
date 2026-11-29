@@ -3,7 +3,7 @@
 -- same requests.
 --
 -- One row per limit and caller. `key` is the limit's name and a keyed hash of the caller (a job
--- seeker, an Access token, or an IP address), never the caller itself. A row's count starts again
+-- seeker or an Access token), never the caller itself. A row's count starts again
 -- at 1 when a request comes in a later minute, and rows idle for 10 minutes are deleted.
 create table rate_limit_counts (
   key text primary key check (char_length(key) <= 100),
