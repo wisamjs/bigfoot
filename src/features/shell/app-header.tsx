@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Container, Skeleton } from "@/components/ui";
 import { AccountMenu } from "@/features/shell/account-menu";
 import { FloatingAdd } from "@/features/shell/floating-add";
 import { NAV_LINKS, type CurrentPage } from "@/features/shell/nav";

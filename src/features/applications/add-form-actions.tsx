@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { SaveStatus } from "@/components/ui/save-status";
+import { Button, SaveStatus } from "@/components/ui";
 import type { SaveTracker } from "@/hooks/use-save-status";
 
 /**

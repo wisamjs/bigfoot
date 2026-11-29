@@ -3,11 +3,7 @@
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
-import { Button } from "@/components/ui/button";
-import { EditButton } from "@/components/ui/edit-button";
-import { ExternalLink } from "@/components/ui/external-link";
-import { RequiredNote } from "@/components/ui/field";
-import { SaveStatus } from "@/components/ui/save-status";
+import { Button, EditButton, ExternalLink, RequiredNote, SaveStatus } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DaysFromToday } from "@/features/applications/application-when";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";

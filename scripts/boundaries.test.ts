@@ -9,7 +9,7 @@ const eslint = new ESLint();
 
 // Real files, so the TypeScript project service can parse them; only their text is replaced.
 const IN = {
-  ui: "src/components/ui/badge.tsx",
+  ui: "src/components/ui/badge/badge.tsx",
   lib: "src/lib/calendar.ts",
   app: "src/app/page.tsx",
   applications: "src/features/applications/status-tone.ts",
@@ -39,7 +39,7 @@ describe("import boundaries", () => {
     [IN.ui, "@/lib/applications"],
     [IN.ui, "@/features/auth/auth-card"],
     [IN.ui, "@/app/actions"],
-    [IN.lib, "@/components/ui/badge"],
+    [IN.lib, "@/components/ui"],
     [IN.auth, "@/features/landing/hero"],
     [IN.applications, "@/features/home/interview-calendar"],
     [IN.auth, "@/app/page"],
@@ -52,11 +52,11 @@ describe("import boundaries", () => {
   });
 
   it.each([
-    [IN.ui, "@/components/ui/button"],
+    [IN.ui, "@/components/ui/button/button"],
     [IN.ui, "@/hooks/use-is-client"],
     [IN.ui, "@/lib/format"],
     [IN.ui, "@/lib/calendar"],
-    [IN.auth, "@/components/ui/container"],
+    [IN.auth, "@/components/ui"],
     [IN.auth, "@/app/actions"],
     [IN.home, "@/features/applications/application-list"],
     [IN.landing, "@/features/auth/sign-in-note"],

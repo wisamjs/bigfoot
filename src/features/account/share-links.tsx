@@ -10,13 +10,18 @@ import {
   stopSharingAction,
   type CreateShareLinkState,
 } from "@/app/account/actions";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Field } from "@/components/ui/field";
-import { invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Modal } from "@/components/ui/modal";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Field,
+  invalidProps,
+  Input,
+  Label,
+  Modal,
+} from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
 import { SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";

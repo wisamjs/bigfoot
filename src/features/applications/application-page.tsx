@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Container } from "@/components/ui/container";
+import { Container } from "@/components/ui";
 import { ApplicationEditor } from "@/features/applications/application-editor";
 import { ApplicationNotFound } from "@/features/applications/application-not-found";
 import { DeletedNotice } from "@/features/applications/deleted-notice";

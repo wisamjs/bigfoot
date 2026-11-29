@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createApplicationAction, type CreateApplicationResult } from "@/app/applications/actions";
-import { RequiredNote } from "@/components/ui/field";
+import { RequiredNote } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions";

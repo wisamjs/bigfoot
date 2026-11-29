@@ -4,15 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { createInterviewAction, type ActionResult } from "@/app/applications/actions";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DateTimePicker, type DateAndTime } from "@/components/ui/date-time-picker";
-import { Field, GroupLabel, RequiredNote } from "@/components/ui/field";
-import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Button,
+  Checkbox,
+  DateTimePicker,
+  type DateAndTime,
+  Field,
+  GroupLabel,
+  RequiredNote,
+  FieldError,
+  invalidProps,
+  Input,
+  Label,
+  RichTextEditor,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions";
 import { FormAlert } from "@/features/applications/details-fields";

@@ -2,8 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { TextSkeleton } from "@/components/ui/skeleton";
+import { Badge, TextSkeleton } from "@/components/ui";
 import { ApplicationProgress } from "@/features/applications/application-progress";
 import { InterviewDayTime } from "@/features/applications/application-when";
 import { applicationHref } from "@/features/applications/routes";

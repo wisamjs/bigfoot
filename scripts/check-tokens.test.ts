@@ -128,7 +128,7 @@ describe("componentProblems: named type styles and widths (BIG-261)", () => {
   it("passes the design system's own components, the allowlist, and named styles", () => {
     expect(
       componentProblems(real, [
-        { path: "src/components/ui/c.tsx", text: '<p className="text-[13px] max-w-[42rem]" />' },
+        { path: "src/components/ui/c/c.tsx", text: '<p className="text-[13px] max-w-[42rem]" />' },
         { path: "src/features/d.tsx", text: '<div className="max-w-[calc(100vw-2rem)] type-meta max-w-form text-body" />' },
       ]),
     ).toEqual([]);

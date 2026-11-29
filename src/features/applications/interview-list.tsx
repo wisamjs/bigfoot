@@ -8,7 +8,7 @@ import { InterviewRow } from "@/features/applications/interview-row";
 import { addInterviewHref } from "@/features/applications/routes";
 import { PonderingCalendarBigfoot } from "@/features/shell/illustrations";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 const ADD_INTERVIEW_ID = "add-interview";
 

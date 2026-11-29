@@ -3,15 +3,15 @@
 import { ChevronDown, Ellipsis, Trash2 } from "lucide-react";
 import { useRef, useState, type RefObject } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SaveStatus } from "@/components/ui/save-status";
+  SaveStatus,
+} from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";

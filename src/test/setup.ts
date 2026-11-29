@@ -45,7 +45,7 @@ if (typeof document !== "undefined" && !globalThis.localStorage) {
   afterEach(() => storage.clear());
 }
 
-// Radix's Select (src/components/ui/select.tsx) captures the pointer and scrolls the chosen item
+// Radix's Select (src/components/ui/select/select.tsx) captures the pointer and scrolls the chosen item
 // into view, which happy-dom doesn't do; these stand in, doing nothing.
 if (typeof Element !== "undefined") {
   Element.prototype.hasPointerCapture ??= () => false;

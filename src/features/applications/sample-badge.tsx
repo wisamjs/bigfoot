@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui";
 
 /**
  * Marks a sample application (GLOSSARY.md). Says "Sample" in text, so it never relies on colour,

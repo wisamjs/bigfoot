@@ -8,7 +8,7 @@ import { NewApplicationForm } from "@/features/applications/new-application-form
 import { NewInterviewForm } from "@/features/applications/new-interview-form";
 import { getUpcoming } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { MarkdownView } from "@/components/ui/markdown-view";
+import { MarkdownView } from "@/components/ui";
 import { richValue, typeRich } from "@/test/rich-text";
 import { INJECTED_ELEMENTS, XSS_TEXT, XSS_URLS } from "@/test/xss";
 import { InterviewCalendar } from "./interview-calendar";

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { SaveStatus } from "@/components/ui/save-status";
+import { Button, SaveStatus } from "@/components/ui";
 import type { SaveTracker } from "@/hooks/use-save-status";
 import { summarize, type FieldErrors } from "@/lib/validation";
 

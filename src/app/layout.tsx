@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { ThemeScript } from "@/features/shell/theme-script";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 // Allo (allo-font, SIL OFL 1.1), self-hosted from the npm package so dev, smoke and build
 // never reach a font CDN. The full variable font, so globals.css can set its roundness axis;

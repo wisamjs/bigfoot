@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { shortMonth } from "@/lib/format";
 

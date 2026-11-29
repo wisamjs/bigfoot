@@ -4,17 +4,30 @@ import { Ellipsis, Pencil, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type RefObject } from "react";
 import { deleteInterviewAndLeaveAction, updateInterviewAction } from "@/app/applications/actions";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { DateTimePicker, splitDateTime, type DateAndTime } from "@/components/ui/date-time-picker";
-import { Field, GroupLabel } from "@/components/ui/field";
-import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { SaveStatus } from "@/components/ui/save-status";
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DateTimePicker,
+  splitDateTime,
+  type DateAndTime,
+  Field,
+  GroupLabel,
+  FieldError,
+  invalidProps,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  SaveStatus,
+} from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DeleteInterviewDialog } from "@/features/applications/application-dialogs";

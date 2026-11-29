@@ -2,8 +2,8 @@
 
 import { ChevronDown, Funnel, X } from "lucide-react";
 import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
@@ -11,8 +11,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/components/ui";
 import { parseProgressFilter, PROGRESS_LABELS, PROGRESS_VALUES, type ProgressFilter } from "@/lib/applications";
 
 // The applications page's progress filter (BIG-252): a toggle group on wide screens, a menu button in

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RecentlyViewed, type ViewedApplication } from "@/features/applications/recently-viewed";
 import { MagnifierBigfoot } from "@/features/shell/illustrations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 export const NOT_FOUND_TITLE = "Application not found";
 

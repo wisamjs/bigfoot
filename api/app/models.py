@@ -97,7 +97,7 @@ def _lines(value: str | None) -> str | None:
 # up to its first `>`: matching on to `-->` would make text of many unclosed `<!--` slow to clean,
 # and what a comment leaves behind is text. A backslash before `<` keeps it text.
 RAW_HTML = re.compile(r"(?<!\\)<[A-Za-z/!?][^>]*>")
-# The only HTML notes' Markdown keeps (BIG-214), as src/components/ui/markdown.ts reads it.
+# The only HTML notes' Markdown keeps (BIG-214), as src/components/ui/markdown-view/markdown.ts reads it.
 UNDERLINE_TAG = re.compile(r"</?u>", re.IGNORECASE)
 
 

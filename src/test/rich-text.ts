@@ -1,6 +1,6 @@
 import { act, waitFor } from "@testing-library/react";
 import type { Editor } from "@tiptap/react";
-import { readableMarkdown } from "@/components/ui/markdown";
+import { readableMarkdown } from "@/components/ui";
 
 /**
  * Writing in a RichTextEditor from a component test. happy-dom's editing is too thin for

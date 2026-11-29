@@ -3,12 +3,7 @@
 import { Check, Copy, Plus } from "lucide-react";
 import { useActionState, useId, useState, useTransition, type ReactNode } from "react";
 import { createAccessTokenAction, revokeAccessTokenAction } from "@/app/account/actions";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Modal } from "@/components/ui/modal";
-import { TextSkeleton } from "@/components/ui/skeleton";
+import { Badge, Button, Input, Label, Modal, TextSkeleton } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { ACCESS_TOKEN_NAME_MAX } from "@/lib/account";
 import type { AccessToken, NewAccessToken } from "@/lib/api";

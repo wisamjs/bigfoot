@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui";
 import { Avatar } from "@/features/shell/avatar";
 import type { CurrentPage } from "@/features/shell/nav";
 import { PhoneMenu } from "@/features/shell/phone-menu";

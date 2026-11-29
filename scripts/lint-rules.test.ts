@@ -18,7 +18,7 @@ async function rulesOn(file: string) {
     .toSorted();
 }
 
-const FILES = ["src/components/ui/modal.tsx", "src/components/ui/modal.test.tsx"];
+const FILES = ["src/components/ui/modal/modal.tsx", "src/components/ui/modal/modal.test.tsx"];
 
 describe.each(FILES)("lint rules on for %s", (file) => {
   // The first lint starts the TypeScript project service, which takes over 10s on a cold CI
@@ -79,7 +79,7 @@ describe.each(FILES)("lint rules on for %s", (file) => {
 });
 
 describe("story files (BIG-261)", () => {
-  const story = "src/components/ui/modal.stories.tsx";
+  const story = "src/components/ui/modal/modal.stories.tsx";
 
   beforeAll(async () => {
     await eslint.lintText("", { filePath: story });
@@ -100,10 +100,60 @@ describe("story files (BIG-261)", () => {
 
   it("allow a date built from a value, and the real clock outside stories", async () => {
     expect(await errors('export const at = new Date("2026-11-18T09:30:00Z");')).toEqual([]);
-    expect(await errors("export const at = Date.now();", "src/components/ui/modal.tsx")).toEqual([]);
+    expect(await errors("export const at = Date.now();", "src/components/ui/modal/modal.tsx")).toEqual([]);
   });
 
   it("still refuse a barrel file", async () => {
-    expect(await errors('export * from "./modal";')).toEqual([expect.stringContaining("No barrel files")]);
+    expect(await errors('export * from "@/components/ui/modal/modal";')).toEqual([expect.stringContaining("No barrel files")]);
+  });
+});
+
+describe("the design system's one index.ts (BIG-280)", () => {
+  const index = "src/components/ui/index.ts";
+  const component = "src/components/ui/modal/modal.tsx";
+  const feature = "src/features/auth/auth-card.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: index });
+  }, 60_000);
+
+  async function errors(code: string, filePath = index) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.severity === 2).map((m) => m.message);
+  }
+
+  it("allow named re-exports", async () => {
+    expect(await errors('export { Modal } from "@/components/ui/modal/modal";\n')).toEqual([]);
+  });
+
+  it.each([
+    ["an export *", 'export * from "@/components/ui/modal/modal";\n', "No barrel files"],
+    [
+      "anything besides re-exports",
+      'export { Modal } from "@/components/ui/modal/modal";\nexport const x = 1;\n',
+      "The design system's index.ts",
+    ],
+  ])("refuse %s", async (_, code, message) => {
+    expect(await errors(code)).toContainEqual(expect.stringContaining(message));
+  });
+
+  it("let code outside import the barrel, and nothing deeper", async () => {
+    expect(await errors('import { Button } from "@/components/ui";\nexport { Button };\n', feature)).toEqual([]);
+    expect(await errors('import { Button } from "@/components/ui/button/button";\nexport { Button };\n', feature)).toEqual([
+      expect.stringContaining('Import the design system from "@/components/ui"'),
+    ]);
+  });
+
+  it.each([
+    ["the barrel", "@/components/ui", "import the file itself"],
+    ["another component by relative path", "../button/button", "not relative path"],
+    ["a file beside it by relative path", "./modal", "not relative path"],
+  ])("stop a component importing %s", async (_, source, message) => {
+    const found = await errors(`import { Button } from "${source}";\nexport { Button };\n`, component);
+    expect(found).toContainEqual(expect.stringContaining(message));
+  });
+
+  it("let a component import another's file by alias", async () => {
+    expect(await errors('import { Button } from "@/components/ui/button/button";\nexport { Button };\n', component)).toEqual([]);
   });
 });

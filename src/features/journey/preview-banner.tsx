@@ -1,6 +1,6 @@
 import { ArrowLeft, Eye } from "lucide-react";
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
+import { Container } from "@/components/ui";
 
 /**
  * Above the job seeker's own preview of their journey (BIG-198): what this page is, and the way

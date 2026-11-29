@@ -1,4 +1,4 @@
-import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, Skeleton } from "@/components/ui";
 import { JourneyView } from "@/features/journey/journey-view";
 import { LinkGone } from "@/features/journey/link-gone";
 import { PasscodeForm } from "@/features/journey/passcode-form";

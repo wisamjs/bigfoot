@@ -5,8 +5,7 @@ import { ApplicationsCard, FilteredApplications } from "@/features/applications/
 import { AppFooter } from "@/features/shell/app-footer";
 import { AppHeader } from "@/features/shell/app-header";
 import { SummaryLine } from "@/features/shell/summary-line";
-import { Container } from "@/components/ui/container";
-import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { applicationsSummary, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every component has stories (CODING_STANDARDS.md, "Storybook shows the app as it is"): each
-// .tsx in src/components/ui/ and src/features/*/ has <name>.stories.tsx beside it, or an entry
+// .tsx in src/components/ui/*/ and src/features/*/ has <name>.stories.tsx beside it, or an entry
 // below saying where else it is shown. Whether the stories cover a change's states is review's call.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { PAGES } from "./pages.mjs";
 
 /** Pieces drawn inside a larger component, shown through that component's stories. */
 export const SHOWN_IN = {
-  "src/components/ui/field-error.tsx": "src/components/ui/field.stories.tsx",
+  "src/components/ui/field/field-error.tsx": "src/components/ui/field/field.stories.tsx",
   "src/features/applications/add-form-actions.tsx": "src/features/applications/new-application-form.stories.tsx",
   "src/features/applications/application-dialogs.tsx": "src/features/applications/interview-heading.stories.tsx",
   "src/features/applications/application-progress.tsx": "src/features/applications/application-list.stories.tsx",
@@ -70,7 +70,12 @@ export const ON_PAGE = {
   "src/features/shell/theme-script.tsx": "/",
 };
 
-const ROOTS = ["src/components/ui", ...readdirSync("src/features").map((name) => join("src/features", name))];
+/** One folder per design-system component, one per feature. */
+const ROOTS = ["src/components/ui", "src/features"].flatMap((parent) =>
+  readdirSync(parent, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(parent, entry.name)),
+);
 
 /** The component files under the roots: .tsx files that are neither a test nor a story. */
 function components(roots) {

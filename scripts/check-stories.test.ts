@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { storyProblems } from "./check-stories.mjs";
 
-const UI = "src/components/ui/badge.tsx";
+const UI = "src/components/ui/badge/badge.tsx";
 const ROW = "src/features/applications/application-row.tsx";
 const HERO = "src/features/landing/hero.tsx";
 const LIST_STORIES = "src/features/applications/application-list.stories.tsx";
@@ -20,11 +20,11 @@ function check(files: string[], stories: string[], entries: { shownIn?: Record<s
 
 describe("storyProblems", () => {
   it("passes a component with stories beside it", () => {
-    expect(check([UI], ["src/components/ui/badge.stories.tsx"])).toEqual([]);
+    expect(check([UI], ["src/components/ui/badge/badge.stories.tsx"])).toEqual([]);
   });
 
   it("names a component with no stories and no entry", () => {
-    expect(check([UI], [])).toEqual([expect.stringMatching(/^src\/components\/ui\/badge\.tsx: add badge\.stories\.tsx beside it/)]);
+    expect(check([UI], [])).toEqual([expect.stringMatching(/^src\/components\/ui\/badge\/badge\.tsx: add badge\.stories\.tsx beside it/)]);
   });
 
   it("passes a piece shown through its parent's stories, and a static part on a checked page", () => {

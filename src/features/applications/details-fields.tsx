@@ -2,14 +2,7 @@
 
 import { ExternalLink as ExternalLinkIcon, Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { DatePicker } from "@/components/ui/date-picker";
-import { ExternalLink } from "@/components/ui/external-link";
-import { Field } from "@/components/ui/field";
-import { invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Button, DatePicker, ExternalLink, Field, invalidProps, Input, Textarea, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type Application } from "@/lib/applications";
 import { applicationErrors, isValid, summarize, type FieldErrors } from "@/lib/validation";
