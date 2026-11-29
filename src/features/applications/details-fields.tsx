@@ -10,13 +10,7 @@ import { invalidProps } from "@/components/ui/field-error";
 import { inputClasses } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
-import {
-  APPLICATION_MAX_LENGTHS,
-  LOCATION_OPTIONS,
-  LOCATIONS,
-  OFFICE_DAYS,
-  type Application,
-} from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type Application } from "@/lib/applications";
 import { applicationErrors, isValid, summarize, type FieldErrors } from "@/lib/validation";
 
 export const DETAIL_FIELDS = [
@@ -250,11 +244,7 @@ export function DetailsFields({
             {...invalidProps(`${id}-office_days-error`, fieldErrors.office_days)}
           >
             {OFFICE_DAYS.map((days) => (
-              <ToggleGroupItem
-                key={days}
-                value={String(days)}
-                aria-label={`${days} ${days === 1 ? "day" : "days"} a week`}
-              >
+              <ToggleGroupItem key={days} value={String(days)} aria-label={`${days} ${days === 1 ? "day" : "days"} a week`}>
                 {days}
               </ToggleGroupItem>
             ))}
@@ -303,11 +293,7 @@ function SalaryInput({ hintId, ...props }: InputHTMLAttributes<HTMLInputElement>
           data-bwignore
           aria-describedby={describedBy}
         />
-        <Button
-          variant="secondary"
-          className="shrink-0"
-          onClick={() => setShown(!shown)}
-        >
+        <Button variant="secondary" className="shrink-0" onClick={() => setShown(!shown)}>
           {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
           {shown ? "Hide" : "Show"}
           <span className="sr-only"> salary</span>

@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: LayoutProps<"/">) {
             <ThemeToggle />
             <Link
               href="/"
-              className="touch-target whitespace-nowrap rounded-control text-base font-medium text-heading transition-colors hover:text-body"
+              className="touch-target rounded-control text-base font-medium whitespace-nowrap text-heading transition-colors hover:text-body"
             >
               Back to Bigfoot
             </Link>

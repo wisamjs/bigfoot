@@ -46,7 +46,7 @@ export function DateTile({
     return (
       <span
         aria-hidden
-        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-xl font-bold leading-none ${ABANDONED_TILE} ${className}`}
+        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-xl leading-none font-bold ${ABANDONED_TILE} ${className}`}
       >
         –
       </span>
@@ -56,7 +56,7 @@ export function DateTile({
     return (
       <span
         aria-hidden
-        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-base font-bold leading-none tracking-wide ${TBD_TONES[tone]} ${className}`}
+        className={`flex size-14 shrink-0 items-center justify-center rounded-control text-base leading-none font-bold tracking-wide ${TBD_TONES[tone]} ${className}`}
       >
         TBD
       </span>

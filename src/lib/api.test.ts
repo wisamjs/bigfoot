@@ -189,13 +189,7 @@ describe("a job seeker's requests", () => {
     ["updateApplication", () => updateApplication("s", "a 1", changes), "PATCH", "/applications/a%201", changes],
     ["deleteApplication", () => deleteApplication("s", "a1"), "DELETE", "/applications/a1", undefined],
     ["listInterviews", () => listInterviews("s", "a1"), "GET", "/applications/a1/interviews", undefined],
-    [
-      "createInterview",
-      () => createInterview("s", "a1", { title: "Screen" }),
-      "POST",
-      "/applications/a1/interviews",
-      { title: "Screen" },
-    ],
+    ["createInterview", () => createInterview("s", "a1", { title: "Screen" }), "POST", "/applications/a1/interviews", { title: "Screen" }],
     [
       "updateInterview",
       () => updateInterview("s", "a1", "i1", { title: "Screen" }),

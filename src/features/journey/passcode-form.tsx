@@ -38,7 +38,7 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
         // (inside the card's padding, clear of the field) overlaps the card. Narrow: mirrored, its
         // straight edge on the screen's right edge (the card is centred, at most 30rem wide), the
         // top above the card and the rest above the heading.
-        <PeekRightBigfoot className="pointer-events-none absolute -top-6 right-[min(-1rem,calc((30rem-100vw)/2))] h-auto w-20 -scale-x-100 md:left-[calc(100%-10px)] md:right-auto md:top-[70px] md:w-32 md:scale-x-100" />
+        <PeekRightBigfoot className="pointer-events-none absolute -top-6 right-[min(-1rem,calc((30rem-100vw)/2))] h-auto w-20 -scale-x-100 md:top-[70px] md:right-auto md:left-[calc(100%-10px)] md:w-32 md:scale-x-100" />
       }
     >
       <span

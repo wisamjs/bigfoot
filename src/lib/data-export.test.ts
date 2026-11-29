@@ -80,9 +80,54 @@ describe("applicationsCsv", () => {
           outcome_note: "They went with an internal candidate.",
           is_sample: true,
           interviews: [
-            { id: "i1", application_id: "a1", category: "recruiter", title: "Recruiter Screen", at: ts, what_they_asked: "Why us?\nSalary range?", how_it_went: "Friendly, asked about salary.", takeaway: null, prep_notes: "Know the salary range.", participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }], completed: true, created_at: ts, updated_at: ts },
-            { id: "i2", application_id: "a1", category: "technical", title: "Technical", at: ts, what_they_asked: null, how_it_went: null, takeaway: null, prep_notes: null, participants: [], completed: true, created_at: ts, updated_at: ts },
-            { id: "i3", application_id: "a1", category: "system_design", title: "Retrospective System Design", at: ts, what_they_asked: null, how_it_went: "Drew the cache late.\nStart with the diagram.", takeaway: "Diagram first.", prep_notes: null, participants: [{ id: "p2", role: "EM", name: null }, { id: "p1", role: "Recruiter", name: "Dana Lee" }], completed: true, created_at: ts, updated_at: ts },
+            {
+              id: "i1",
+              application_id: "a1",
+              category: "recruiter",
+              title: "Recruiter Screen",
+              at: ts,
+              what_they_asked: "Why us?\nSalary range?",
+              how_it_went: "Friendly, asked about salary.",
+              takeaway: null,
+              prep_notes: "Know the salary range.",
+              participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }],
+              completed: true,
+              created_at: ts,
+              updated_at: ts,
+            },
+            {
+              id: "i2",
+              application_id: "a1",
+              category: "technical",
+              title: "Technical",
+              at: ts,
+              what_they_asked: null,
+              how_it_went: null,
+              takeaway: null,
+              prep_notes: null,
+              participants: [],
+              completed: true,
+              created_at: ts,
+              updated_at: ts,
+            },
+            {
+              id: "i3",
+              application_id: "a1",
+              category: "system_design",
+              title: "Retrospective System Design",
+              at: ts,
+              what_they_asked: null,
+              how_it_went: "Drew the cache late.\nStart with the diagram.",
+              takeaway: "Diagram first.",
+              prep_notes: null,
+              participants: [
+                { id: "p2", role: "EM", name: null },
+                { id: "p1", role: "Recruiter", name: "Dana Lee" },
+              ],
+              completed: true,
+              created_at: ts,
+              updated_at: ts,
+            },
           ],
         }),
         application({ company: "Second" }),
@@ -122,7 +167,21 @@ describe("applicationsCsv", () => {
   });
 
   it("leaves an Unscheduled Interview's date empty", () => {
-    const unscheduled: Interview = { id: "i1", application_id: "a1", category: "people_management", title: "Leadership", at: null, what_they_asked: null, how_it_went: null, takeaway: null, prep_notes: null, participants: [], completed: false, created_at: ts, updated_at: ts };
+    const unscheduled: Interview = {
+      id: "i1",
+      application_id: "a1",
+      category: "people_management",
+      title: "Leadership",
+      at: null,
+      what_they_asked: null,
+      how_it_went: null,
+      takeaway: null,
+      prep_notes: null,
+      participants: [],
+      completed: false,
+      created_at: ts,
+      updated_at: ts,
+    };
     const rows = parseCsv(applicationsCsv([application({ interviews: [unscheduled] })]).slice(1));
     expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People Management)");
   });
@@ -134,11 +193,9 @@ describe("applicationsCsv", () => {
 
   it("neutralizes cells a spreadsheet would run as a formula", () => {
     const rows = parseCsv(
-      applicationsCsv([
-        application({ company: "=HYPERLINK(\"http://evil\")", title: "+1", posting_url: "-2", salary: "@SUM(A1)" }),
-      ]).slice(1),
+      applicationsCsv([application({ company: '=HYPERLINK("http://evil")', title: "+1", posting_url: "-2", salary: "@SUM(A1)" })]).slice(1),
     );
-    expect(rows[1].slice(0, 5)).toEqual(["'=HYPERLINK(\"http://evil\")", "'+1", "'-2", "", "'@SUM(A1)"]);
+    expect(rows[1].slice(0, 5)).toEqual(['\'=HYPERLINK("http://evil")', "'+1", "'-2", "", "'@SUM(A1)"]);
   });
 });
 
@@ -175,7 +232,21 @@ describe("dataExportJson", () => {
   };
 
   it("holds the profile, every Application field (is_sample, the Done date, the Outcome note, Participants, Interview notes and Prep notes included) Access token names and dates, and Share link labels and dates", () => {
-    const noted: Interview = { id: "i1", application_id: "a1", category: "technical", title: "Pair Programming", at: ts, what_they_asked: "Why us?", how_it_went: "Went well.", takeaway: "Smile.", prep_notes: "Review caching.", participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }], completed: true, created_at: ts, updated_at: ts };
+    const noted: Interview = {
+      id: "i1",
+      application_id: "a1",
+      category: "technical",
+      title: "Pair Programming",
+      at: ts,
+      what_they_asked: "Why us?",
+      how_it_went: "Went well.",
+      takeaway: "Smile.",
+      prep_notes: "Review caching.",
+      participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }],
+      completed: true,
+      created_at: ts,
+      updated_at: ts,
+    };
     const app = application({
       is_sample: true,
       status: "done",

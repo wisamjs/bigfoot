@@ -27,18 +27,12 @@ function sample(
     offer?: boolean;
   } = {},
 ): Application {
-  const interview = (
-    [category, title, people = []]: Entry,
-    i: number,
-    completed: boolean,
-  ) => ({
+  const interview = ([category, title, people = []]: Entry, i: number, completed: boolean) => ({
     id: `${id}-${i}`,
     application_id: id,
     category,
     title,
-    at: completed
-      ? `2026-11-0${i + 2}T17:00:00Z`
-      : daysAhead(now, options.nextIn ?? 1),
+    at: completed ? `2026-11-0${i + 2}T17:00:00Z` : daysAhead(now, options.nextIn ?? 1),
     what_they_asked: null,
     how_it_went: null,
     takeaway: null,
@@ -88,7 +82,14 @@ export function previewApplications(now: Date = new Date()): Application[] {
     }),
     sample(now, "datadog", "Datadog", "Software Engineer", {
       done: [["recruiter", "Recruiter Screen", [["Recruiter", "Jordan Kim"]]]],
-      next: ["technical", "Technical", [["Senior Engineer", "Priya Shah"], ["Engineering Manager", null]]],
+      next: [
+        "technical",
+        "Technical",
+        [
+          ["Senior Engineer", "Priya Shah"],
+          ["Engineering Manager", null],
+        ],
+      ],
       nextIn: 3,
     }),
     sample(now, "linear", "Linear", "Product Engineer", {

@@ -92,8 +92,14 @@ describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j
 
   it("shows as text in a Done Application's Outcome card and Details", () => {
     const app = poisoned(payload, url);
-    const done = { ...app, status: "done" as const, outcome: "rejected" as const, done_on: "2026-11-02", outcome_note: payload,
-      interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }] };
+    const done = {
+      ...app,
+      status: "done" as const,
+      outcome: "rejected" as const,
+      done_on: "2026-11-02",
+      outcome_note: payload,
+      interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }],
+    };
     render(<ApplicationEditor app={done} />);
     // The Outcome note in quotes and the takeaway, both under the Outcome card.
     const outcome = screen.getByRole("region", { name: "Rejected" });
@@ -167,20 +173,17 @@ describe("the edit forms on the Application page", () => {
     return { user, fill };
   }
 
-  it.each(XSS_URLS.filter((url) => url.trim() === url))(
-    "refuse Posting link %j beside the field, and send nothing",
-    async (url) => {
-      const { user, fill } = await openBirch();
-      await fill("Job posting URL", url);
-      await user.tab();
+  it.each(XSS_URLS.filter((url) => url.trim() === url))("refuse Posting link %j beside the field, and send nothing", async (url) => {
+    const { user, fill } = await openBirch();
+    await fill("Job posting URL", url);
+    await user.tab();
 
-      const field = screen.getByLabelText("Job posting URL");
-      expect(field).toBeInvalid();
-      expect(field).toHaveAccessibleDescription("Enter a link that starts with http:// or https://.");
-      expect(screen.getByRole("alert")).toHaveTextContent("Enter a link that starts with http:// or https://.");
-      expect(actions.updateApplicationAction).not.toHaveBeenCalled();
-    },
-  );
+    const field = screen.getByLabelText("Job posting URL");
+    expect(field).toBeInvalid();
+    expect(field).toHaveAccessibleDescription("Enter a link that starts with http:// or https://.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a link that starts with http:// or https://.");
+    expect(actions.updateApplicationAction).not.toHaveBeenCalled();
+  });
 });
 
 describe("the Outcome note on a Done Application's page", () => {

@@ -15,9 +15,7 @@ export function ApplicationNotFound({ applications }: { applications: ViewedAppl
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <MagnifierBigfoot className="h-auto w-[240px] max-w-full" />
       <div className="flex max-w-prose flex-col gap-3">
-        <h1 className="m-0 type-page-title text-heading">
-          {NOT_FOUND_TITLE}
-        </h1>
+        <h1 className="m-0 type-page-title text-heading">{NOT_FOUND_TITLE}</h1>
         <p className="m-0 type-lead text-body">
           It may have been deleted, or the link may be wrong. Everything else you’ve added is on Home.
         </p>

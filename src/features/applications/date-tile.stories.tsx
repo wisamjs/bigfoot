@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
+import { on } from "@/test/pages";
 import { DateTile } from "./date-tile";
 
 // An Interview's month and day, as the Interviews list and the Next interview card show it beside
-// the written-out date. Midday UTC, so the tile reads the 25th in every time zone from UTC−11 to
-// UTC+11. The tile is aria-hidden, so the play functions find it by its text.
-const at = "2026-11-25T12:00:00Z";
+// the written-out date. Midday local time on the 25th, so the tile reads the 25th in every time
+// zone. The tile is aria-hidden, so the play functions find it by its text.
+const at = on(7, 12);
 const month = "Nov";
 
 const meta = {

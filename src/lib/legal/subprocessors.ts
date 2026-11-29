@@ -16,8 +16,7 @@ export const SUBPROCESSORS: readonly Subprocessor[] = [
   {
     name: "Google",
     purpose: "Sign-in",
-    receives:
-      "Your sign-in request. Google tells us your name, email address, profile photo, and Google account id.",
+    receives: "Your sign-in request. Google tells us your name, email address, profile photo, and Google account id.",
     location: "United States and other countries",
     privacyUrl: "https://policies.google.com/privacy",
   },

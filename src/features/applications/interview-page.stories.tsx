@@ -161,7 +161,11 @@ const harbourRejected: Application = { ...harbour, status: "done", outcome: "rej
  * notes that can still be added, with nothing asking how it went.
  */
 const abandoned: Story = {
-  args: page(harbourRejected, "leadership", unscheduledApplications.map((a) => (a.id === "harbour" ? harbourRejected : a))),
+  args: page(
+    harbourRejected,
+    "leadership",
+    unscheduledApplications.map((a) => (a.id === "harbour" ? harbourRejected : a)),
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText("Didn’t happen")[0]).toBeVisible();
     await expect(canvas.getByText("No date")).toBeVisible();

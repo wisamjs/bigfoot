@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Candy design tokens (the colour tokens in .claude/skills/typeui-design-system/). Two checks:
-// - Components use token utilities, never raw colours or ad-hoc radii.
+// - Components use token utilities, never raw colours or ad-hoc radii, and outside
+//   src/components/ui, the named type styles and content widths, never text-[…], leading-[…],
+//   tracking-[…] or max-w-[…] (BIG-238, BIG-261).
 // - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
 //   repeated, and no token that nothing uses.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -63,9 +65,7 @@ function utilityPatterns(css) {
   for (const { name, value } of declarations(tokenBlock(css, "theme"))) {
     const token = /^var\(--([\w-]+)\)$/.exec(value)?.[1];
     if (!token) continue;
-    const utility = name.startsWith("color-")
-      ? `(?:${COLOUR_UTILITIES})-${name.slice("color-".length)}`
-      : name; // shadow-xs, radius-… are utilities by their own name
+    const utility = name.startsWith("color-") ? `(?:${COLOUR_UTILITIES})-${name.slice("color-".length)}` : name; // shadow-xs, radius-… are utilities by their own name
     patterns.set(token, new RegExp(`(?<![\\w-])${utility}(?:/\\d+)?(?![\\w-])`));
   }
   return patterns;
@@ -112,16 +112,47 @@ function componentRules(css) {
   ];
 }
 
-/** Raw colours, ad-hoc radii and grey shadows in component code. */
+/** The design system's own components, which may size type and widths as their primitives need. */
+const DESIGN_SYSTEM = "src/components/ui/";
+
+/** Arbitrary values outside the design system that no named type style or width fits, and why. */
+export const ARBITRARY_ALLOWED = new Set([
+  // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, Progress filter).
+  "max-w-[calc(100vw-2rem)]",
+  // Home's Interviews card width (380px), so its story shows the calendar as Home does.
+  "max-w-[23.75rem]",
+]);
+
+// Type and width utilities with an arbitrary value: text-[13px], leading-[1.4], tracking-[0.02em],
+// max-w-[42rem]. Feature code uses the type-* styles and named widths from globals.css instead.
+function typeRule(css) {
+  const styles = [...css.matchAll(/^@utility (type-[\w-]+)/gm)].map((m) => m[1]);
+  const widths = [...css.matchAll(/^\s*--container-([\w-]+):/gm)].map((m) => `max-w-${m[1]}`);
+  return {
+    pattern: /(?<![\w-])(?:text|leading|tracking|max-w)-\[[^\]\s]+\]/g,
+    fix: `use a type style (${styles.join(", ")}) or a named width (${widths.join(", ")}); a value none fits goes in ARBITRARY_ALLOWED in scripts/check-tokens.mjs, with why`,
+  };
+}
+
+/** Text sizes, line heights, letter spacing and widths with arbitrary values on one line, less the allowed ones. */
+function arbitraryValues(line, pattern) {
+  return [...line.matchAll(pattern)].map((m) => m[0]).filter((value) => !ARBITRARY_ALLOWED.has(value));
+}
+
+/** Raw colours, ad-hoc radii, grey shadows, and outside the design system arbitrary type and widths, in component code. */
 export function componentProblems(css, files) {
   const rules = componentRules(css);
+  const type = typeRule(css);
   return files.flatMap(({ path, text }) =>
-    text.split("\n").flatMap((line, i) =>
-      rules.flatMap(({ pattern, fix }) => {
+    text.split("\n").flatMap((line, i) => {
+      const where = `${path}:${i + 1}`;
+      const found = rules.flatMap(({ pattern, fix }) => {
         const match = line.match(pattern);
-        return match ? [`${path}:${i + 1}  "${match[0]}"  ${fix}`] : [];
-      }),
-    ),
+        return match ? [`${where}  "${match[0]}"  ${fix}`] : [];
+      });
+      if (path.startsWith(DESIGN_SYSTEM)) return found;
+      return [...found, ...arbitraryValues(line, type.pattern).map((value) => `${where}  "${value}"  ${type.fix}`)];
+    }),
   );
 }
 

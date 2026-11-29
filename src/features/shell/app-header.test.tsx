@@ -37,7 +37,11 @@ describe("AppHeader", () => {
   it("opens the phone's menu over the page: who is signed in, Home, Applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
     const pointer = userEvent.setup();
     // A phone's width: wider than that, the menu closes itself.
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList);
     render(<AppHeader user={user} current="/applications" />);
     await pointer.click(screen.getByRole("button", { name: "Menu" }));
     const menu = screen.getByRole("dialog", { name: "Menu" });
@@ -55,11 +59,19 @@ describe("AppHeader", () => {
   it("marks no page in the phone's menu on a page outside the nav, and closes it with Close", async () => {
     const pointer = userEvent.setup();
     // A phone's width: wider than that, the menu closes itself.
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList);
     render(<AppHeader user={user} />);
     await pointer.click(screen.getByRole("button", { name: "Menu" }));
     const menu = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(menu).getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toEqual([]);
+    expect(
+      within(menu)
+        .getAllByRole("link")
+        .filter((link) => link.hasAttribute("aria-current")),
+    ).toEqual([]);
     await pointer.click(within(menu).getByRole("button", { name: "Close menu" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -89,7 +101,11 @@ describe("AppHeader's nav (BIG-256)", () => {
   it("names Home and Applications, in that order", () => {
     render(<AppHeader user={user} current="/home" />);
     const nav = screen.getByRole("navigation", { name: "Signed in" });
-    expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
       ["Home", "/home"],
       ["Applications", "/applications"],
     ]);

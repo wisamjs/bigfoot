@@ -62,15 +62,7 @@ export function DeleteConfirmation({
 }
 
 /** The Delete application? dialog. On success the action redirects, so only a failure shows. */
-export function DeleteApplicationDialog({
-  app,
-  open,
-  onClose,
-}: {
-  app: Application;
-  open: boolean;
-  onClose: () => void;
-}) {
+export function DeleteApplicationDialog({ app, open, onClose }: { app: Application; open: boolean; onClose: () => void }) {
   return (
     <Modal open={open} onClose={onClose} title="Delete application?">
       <DeleteConfirmation onConfirm={() => deleteApplicationAction(app.id)} onCancel={onClose}>
@@ -107,11 +99,7 @@ export function DeleteInterviewDialog({
   return (
     <Modal open={interview !== null} onClose={onClose} title="Delete Interview?">
       {interview && (
-        <DeleteConfirmation
-          onConfirm={() => onConfirm(interview)}
-          onCancel={onClose}
-          onDeleted={() => onDeleted(interview)}
-        >
+        <DeleteConfirmation onConfirm={() => onConfirm(interview)} onCancel={onClose} onDeleted={() => onDeleted(interview)}>
           <span className="font-medium text-heading">
             {interview.title}
             {interview.at !== null && ` on ${shortDay(new Date(interview.at))}`}

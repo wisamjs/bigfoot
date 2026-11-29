@@ -1,5 +1,5 @@
 // Headless Chrome over the DevTools protocol, shared by scripts/screenshots.mjs, scripts/a11y.mjs
-// and scripts/capture.mjs. CHROME_PATH picks the binary (default: macOS Google Chrome, else the
+// and scripts/capture.mjs, and the one way a page's text is matched, which scripts/smoke.mjs uses too. CHROME_PATH picks the binary (default: macOS Google Chrome, else the
 // Linux one GitHub's runners have, which the unit tests use).
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -28,8 +28,17 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAGE_TEXT_TIMEOUT_MS = 15_000;
 
 /**
+ * Whether a page's `text` shows `expect`, ignoring case. Smoke reads the HTML and the browser
+ * checks read `innerText`, which applies `text-transform`, so a label in an uppercase style
+ * (type-eyebrow) reads "ADDED" to one and "Added" to the other; both match it this way.
+ */
+export function showsText(text, expect) {
+  return (text ?? "").toLowerCase().includes(expect.toLowerCase());
+}
+
+/**
  * Loads `url`, waits until the page shows `expect` (so an error page is never checked or
- * captured) and its fonts have loaded. Removes the Next.js dev tools badge.
+ * captured), its fonts have loaded and nothing is moving. Removes the Next.js dev tools badge.
  */
 export async function openPage(chrome, url, expect) {
   const loaded = chrome.nextEvent("Page.loadEventFired");
@@ -38,6 +47,45 @@ export async function openPage(chrome, url, expect) {
   await expectText(chrome, expect, url, PAGE_TEXT_TIMEOUT_MS);
   await chrome.send("Runtime.evaluate", { expression: "document.fonts.ready.then(() => true)", awaitPromise: true });
   await chrome.send("Runtime.evaluate", { expression: `document.querySelectorAll("nextjs-portal").forEach((e) => e.remove())` });
+  await stillPage(chrome);
+}
+
+/**
+ * The expression stillPage() runs: resolves true once no animation or transition that ends is
+ * running, two frames in a row (so one that starts as another ends is waited for too), or false
+ * after `timeoutMs`. One that never ends (a spinner) can't be waited out, so it doesn't count; nor
+ * does a finished one that holds its last frame (fill-mode-forwards), which getAnimations() keeps.
+ */
+export function stillPageExpression(timeoutMs = PAGE_TEXT_TIMEOUT_MS) {
+  return `new Promise((resolve) => {
+    const start = performance.now();
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const moving = () => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity);
+    const check = async () => {
+      for (;;) {
+        const running = moving();
+        if (!running.length) {
+          await frame();
+          await frame();
+          if (!moving().length) return resolve(true);
+        } else if (performance.now() - start >= ${timeoutMs}) {
+          return resolve(false);
+        } else {
+          await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 100))]);
+        }
+      }
+    };
+    check();
+  })`;
+}
+
+/**
+ * Waits, within the page's usual timeout, until nothing on it is moving: a notice animating in can
+ * cover a link mid-way and fail target-size, and a button fading back in fails contrast. A page
+ * still moving after that is checked as it is.
+ */
+export async function stillPage(chrome) {
+  await chrome.send("Runtime.evaluate", { expression: stillPageExpression(), awaitPromise: true, returnByValue: true });
 }
 
 /** How a failed wait quotes the page: enough of its text to tell what it was showing. */
@@ -52,7 +100,7 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const { result } = await chrome.send("Runtime.evaluate", { expression: "document.body?.innerText" });
-    if (result.value?.includes(expect)) return;
+    if (showsText(result.value, expect)) return;
     if (Date.now() >= deadline) {
       throw new Error(
         `${where} did not show "${expect}"${timeoutMs ? ` within ${timeoutMs / 1000}s` : ""}; ` +
@@ -68,7 +116,7 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
  * matching it whose text includes `text`, once React has hydrated it, as a pointer click in Chrome does, so a dialog it opens
  * knows where to return focus. With `pointer: true` it presses instead of clicking, for a Radix menu,
  * which opens on pointerdown. A `fill` step types `value` into the first element matching it, once React has hydrated it. Then
- * waits for the page to show the state's `expect`, failing if it never does.
+ * waits for the page to show the state's `expect`, failing if it never does, and for nothing on it to be moving.
  */
 export async function enterState(chrome, state) {
   const filled = [];
@@ -84,6 +132,7 @@ export async function enterState(chrome, state) {
   // Waits, not just checks: some states show text only once client components render, which a cold
   // server (CI) is slow to do.
   await expectText(chrome, state.expect, `State "${state.name}"`, PAGE_TEXT_TIMEOUT_MS);
+  await stillPage(chrome);
 }
 
 /** The expression that runs one step, true when it matched an element. */
@@ -348,4 +397,80 @@ export async function launchChrome() {
       return close();
     },
   };
+}
+
+/**
+ * Follows the header's link named `label` as a job seeker would at the current width: the pill, or
+ * in the menu that holds it (the three lines on a phone, the avatar on a wide screen, BIG-262).
+ * True once it was clicked; false while nothing matches yet (the page is still hydrating).
+ */
+function followHeaderLinkExpression(label) {
+  return `(async () => {
+    const hydrated = (el) => el && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
+    const named = (els) => [...els].find((el) => el.checkVisibility() && el.textContent.trim() === ${JSON.stringify(label)});
+    const wait = () => new Promise((r) => setTimeout(r, 400));
+    let link = named(document.querySelectorAll("header nav a"));
+    if (!link) {
+      const trigger = [...document.querySelectorAll("header button[aria-expanded]")].find((el) => el.checkVisibility());
+      if (!hydrated(trigger)) return false;
+      // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
+      trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
+      trigger.click();
+      await wait();
+      link = named(document.querySelectorAll("[role=dialog] a, [role=menu] a"));
+    }
+    if (!hydrated(link)) return false;
+    link.click();
+    return true;
+  })()`;
+}
+
+/**
+ * Following the header's links from a page scrolled to its foot (BIG-268): each page must open at
+ * its top. `tour` is the labels to follow in turn, from the page open now; a page Next.js kept from
+ * an earlier visit (<Activity>) is scrolled by its router, which `scroll-behavior: smooth` sent to
+ * the footer. Returns one line per page that didn't open at its top.
+ */
+export async function navigationScrollProblems(chrome, tour) {
+  const problems = [];
+  for (const label of tour) {
+    const before = await chrome.send("Runtime.evaluate", {
+      returnByValue: true,
+      // cspell:disable-next-line -- "behavior" is the DOM API's own name.
+      expression: `(() => { scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); return location.pathname; })()`,
+    });
+    const expression = followHeaderLinkExpression(label);
+    let clicked = false;
+    for (let waited = 0; !clicked && waited < PAGE_TEXT_TIMEOUT_MS; waited += 250) {
+      clicked = (await chrome.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+      if (!clicked) await sleep(250);
+    }
+    if (!clicked) {
+      problems.push(`no header link named "${label}" on ${before.result.value}`);
+      break;
+    }
+    let path = before.result.value;
+    for (let waited = 0; path === before.result.value && waited < PAGE_TEXT_TIMEOUT_MS; waited += 250) {
+      await sleep(250);
+      path = (await chrome.send("Runtime.evaluate", { expression: "location.pathname", returnByValue: true })).result.value;
+    }
+    await settled(chrome);
+    await stillPage(chrome);
+    // A smooth scroll isn't an animation stillPage waits for, so wait until scrollY holds still.
+    const { result } = await chrome.send("Runtime.evaluate", {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `(async () => {
+        let last = -1;
+        for (let i = 0; i < 20 && Math.round(scrollY) !== last; i++) {
+          last = Math.round(scrollY);
+          await new Promise((r) => setTimeout(r, 250));
+        }
+        return Math.round(scrollY);
+      })()`,
+    });
+    if (result.value !== 0)
+      problems.push(`following "${label}" from ${before.result.value} opened ${path} scrolled ${result.value}px down, not at its top`);
+  }
+  return problems;
 }

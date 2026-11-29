@@ -4,6 +4,7 @@ import { sb } from "storybook/test";
 import { themes } from "storybook/theming";
 import { MINIMAL_VIEWPORTS } from "storybook/viewport";
 import "../src/app/globals.css";
+import { NOW } from "../src/test/pages";
 import { fixNow } from "./fixed-now";
 import { applyTheme } from "./theme";
 import "./preview.css";
@@ -22,9 +23,9 @@ sb.mock(import("../src/app/journey/[id]/actions.ts"));
 // Pages with no stories (tokens.mdx) run no decorator: start dark, and follow the toolbar from the
 // preview channel.
 applyTheme();
-addons.getChannel().on("globalsUpdated", ({ globals }: { globals: Record<string, unknown> }) =>
-  applyTheme(globals.theme === "light" ? "light" : "dark"),
-);
+addons
+  .getChannel()
+  .on("globalsUpdated", ({ globals }: { globals: Record<string, unknown> }) => applyTheme(globals.theme === "light" ? "light" : "dark"));
 
 const preview: Preview = {
   globalTypes: {
@@ -44,8 +45,10 @@ const preview: Preview = {
   initialGlobals: { theme: "dark" },
   // Every story starts with an empty sessionStorage, so a view one story remembers (back-links.tsx,
   // such as the Applications list's `?progress=waiting`) can't leak into the next story's links when
-  // the test runner shares a browser between them. A story with `parameters.now` (an ISO timestamp)
-  // runs at that time: the Pages stories use it so relative dates never drift (fixed-now.ts).
+  // the test runner shares a browser between them. Every story runs at `parameters.now` (an ISO
+  // timestamp, NOW from src/test/pages.ts unless a story sets its own), so relative dates never
+  // drift (fixed-now.ts). Story data is dated from NOW or on() too: ESLint rejects the real clock
+  // in a story file, since a date built as the file loads is outside fixNow's reach.
   beforeEach: ({ parameters }) => {
     sessionStorage.clear();
     return typeof parameters.now === "string" ? fixNow(parameters.now) : undefined;
@@ -60,6 +63,7 @@ const preview: Preview = {
     },
   ],
   parameters: {
+    now: NOW.toISOString(),
     docs: { theme: themes.dark },
     nextjs: { appDirectory: true },
     // Storybook's own, plus the 375 px phone every UI change is checked at (mobile1 is 320 px).

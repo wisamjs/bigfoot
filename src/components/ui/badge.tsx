@@ -1,19 +1,7 @@
 import type { ReactNode } from "react";
 
 export type Tone =
-  | "brand"
-  | "neutral"
-  | "success"
-  | "warning"
-  | "dark"
-  | "purple"
-  | "slate"
-  | "blue"
-  | "green"
-  | "yellow"
-  | "orange"
-  | "red"
-  | "gray";
+  "brand" | "neutral" | "success" | "warning" | "dark" | "purple" | "slate" | "blue" | "green" | "yellow" | "orange" | "red" | "gray";
 
 // badges.md variants, plus the Round and Stage colours (globals.css --tone-*).
 export const toneClasses: Record<Tone, string> = {
@@ -51,7 +39,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex w-auto items-center gap-1 border px-1.5 py-0.5 text-xs font-medium leading-4 ${
+      className={`inline-flex w-auto items-center gap-1 border px-1.5 py-0.5 text-xs leading-4 font-medium ${
         pill ? "rounded-full px-2.5" : "rounded-control"
       } ${nowrap ? "whitespace-nowrap" : ""} ${toneClasses[tone]}`}
     >

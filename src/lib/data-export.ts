@@ -118,10 +118,7 @@ function isoUtc(timestamp: string) {
 
 /** One row per Application, with display labels. UTF-8 with a BOM so Excel reads accents. */
 export function applicationsCsv(applications: Application[]) {
-  const rows = [
-    CSV_COLUMNS.map((c) => c.header),
-    ...applications.map((app) => CSV_COLUMNS.map((c) => c.value(app))),
-  ];
+  const rows = [CSV_COLUMNS.map((c) => c.header), ...applications.map((app) => CSV_COLUMNS.map((c) => c.value(app)))];
   return `﻿${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
@@ -150,14 +147,12 @@ export function dataExportJson(
       last_seen_at: record?.last_seen_at ?? null,
     },
     applications,
-    access_tokens: accessTokens.map(
-      ({ name, created_at, last_used_at, expires_at }) => ({
-        name,
-        created_at,
-        last_used_at,
-        expires_at,
-      }),
-    ),
+    access_tokens: accessTokens.map(({ name, created_at, last_used_at, expires_at }) => ({
+      name,
+      created_at,
+      last_used_at,
+      expires_at,
+    })),
     // Labels and dates only: Bigfoot never has a Passcode to give, and its hash stays in the database.
     share_links: shareLinks.map(({ label, created_at, passcode_set_at, expires_at, last_opened_at }) => ({
       label,

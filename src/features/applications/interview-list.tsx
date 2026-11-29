@@ -109,7 +109,7 @@ function Group({
 /** No Interviews yet: Bigfoot, how long since applying, what adding one does, and Add Interview. */
 function NoInterviews({ app }: { app: Application }) {
   return (
-    <div className="flex flex-col items-center gap-4 pb-4 pt-6 text-center">
+    <div className="flex flex-col items-center gap-4 pt-6 pb-4 text-center">
       <PonderingCalendarBigfoot className="h-auto w-[340px] max-w-full" />
       <div className="flex max-w-prose flex-col gap-2">
         <h3 className="m-0 type-card-title text-heading">No Interviews yet</h3>

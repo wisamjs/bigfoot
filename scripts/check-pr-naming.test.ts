@@ -25,9 +25,7 @@ describe("prNamingProblems", () => {
   });
 
   it("rejects different ticket numbers", () => {
-    expect(prNamingProblems({ ...ok, body: "Closes BIG-34" })).toEqual([
-      "branch, title and body name different tickets: BIG-35, BIG-34",
-    ]);
+    expect(prNamingProblems({ ...ok, body: "Closes BIG-34" })).toEqual(["branch, title and body name different tickets: BIG-35, BIG-34"]);
   });
 
   it("does not read BIG-3 as the start of BIG-35", () => {
@@ -51,9 +49,7 @@ describe("prNamingProblems", () => {
 
   it("rejects a body that links a Claude Code session", () => {
     const body = `${ok.body}\n\nClaude-Session: https://claude.ai/code/session_01G6LSzpc1xaoGqHGnY5gHFq`;
-    expect(prNamingProblems({ ...ok, body })).toEqual([
-      "body links a Claude Code session (claude.ai/code/session_…); remove that line",
-    ]);
+    expect(prNamingProblems({ ...ok, body })).toEqual(["body links a Claude Code session (claude.ai/code/session_…); remove that line"]);
   });
 
   it("reports everything when nothing is set", () => {

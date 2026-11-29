@@ -134,7 +134,9 @@ describe("ApplicationList", () => {
     const next = cell("Birch", 2);
     expect(within(next).getByText("Final Round")).toHaveClass("font-semibold", "text-heading");
     expect(within(next).getByText("+1 later")).toBeInTheDocument();
-    expect(next).toHaveTextContent(/Upcoming Interviews: Final Round, Hiring Manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /);
+    expect(next).toHaveTextContent(
+      /Upcoming Interviews: Final Round, Hiring Manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,
+    );
     // eslint-disable-next-line testing-library/no-node-access -- the hover text is on Next's wrapper.
     expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring Manager · Tue, Jan 5 · /));
     expect(screen.queryByText("Recruiter Screen")).not.toBeInTheDocument();
@@ -227,9 +229,7 @@ describe("ApplicationList", () => {
 
   it("is a single labelled picture when decorative", () => {
     render(<ApplicationList applications={all} decorative />);
-    expect(
-      screen.getByRole("img", { name: "Applications ordered as Interview scheduled, Waiting, Offer" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Applications ordered as Interview scheduled, Waiting, Offer" })).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

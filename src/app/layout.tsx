@@ -19,8 +19,7 @@ const allo = localFont({
 });
 
 const title = "Bigfoot: job application tracker";
-const description =
-  "Job hunting can feel like chasing Bigfoot. Track your Applications, organize your Interviews, and find yours.";
+const description = "Job hunting can feel like chasing Bigfoot. Track your Applications, organize your Interviews, and find yours.";
 
 // The home-screen icons (apple-icon.png, manifest.webmanifest) and the shared-link preview
 // (opengraph-image.png, twitter-image.png) are files beside this one; scripts/app-icons.sh makes
@@ -39,7 +38,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme on <html> before React hydrates (BIG-251).
-    <html lang="en" className={`${allo.variable} antialiased`} suppressHydrationWarning>
+    // data-scroll-behavior="smooth" has Next.js scroll instantly when the page changes, since
+    // globals.css scrolls smoothly for in-page links. Smoothly, a page Next.js kept from an earlier
+    // visit opened scrolled to its footer (BIG-268).
+    <html lang="en" data-scroll-behavior="smooth" className={`${allo.variable} antialiased`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

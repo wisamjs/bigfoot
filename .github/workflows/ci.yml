@@ -20,7 +20,7 @@ jobs:
   # Everything without a database, cheapest first. Each step runs even when an earlier one failed,
   # so one red run names every problem.
   fast-checks:
-    name: "fast-checks: spelling, tokens, Python lint, API unit tests, OpenAPI, types, ESLint, build"
+    name: "fast-checks: spelling, formatting, tokens, Python lint, API unit tests, OpenAPI, types, ESLint, build"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,6 +29,8 @@ jobs:
         with:
           uv: "true"
       - run: npm run spell
+        if: success() || failure()
+      - run: npm run format:check
         if: success() || failure()
       - run: npm run tokens
         if: success() || failure()
@@ -62,7 +64,7 @@ jobs:
   # Storybook (BIG-8): builds it, then renders every story in Chrome (the runner's preinstalled
   # Google Chrome), failing on a play function or an axe violation. Visual diffs are BIG-25's.
   storybook:
-    name: "storybook: build, story tests with axe"
+    name: "storybook: build, story tests with axe, in two time zones"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,6 +73,13 @@ jobs:
       - run: npm run build-storybook
       - run: npm run test-storybook
         if: success() || failure()
+      # Again where the day turns over far from UTC (UTC+13 in November), so a story that takes a
+      # UTC date for a local one fails here, not on some PR at the end of a month (BIG-261).
+      - name: npm run test-storybook (TZ=Pacific/Auckland)
+        run: npm run test-storybook
+        if: success() || failure()
+        env:
+          TZ: Pacific/Auckland
 
   # Postgres 17, the major version Supabase runs, on the runner itself: no network distance
   # (the same tests took 33s next to Supabase and 447s from a far region) and no secret.
@@ -126,8 +135,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           uv: "true"
+      # A guard against a hung run, not a budget: a shard takes 2–3 minutes and grows with the pages.
       - run: npm run a11y
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           A11Y_SHARD: ${{ matrix.shard }}
           CHROME_PATH: /usr/bin/google-chrome

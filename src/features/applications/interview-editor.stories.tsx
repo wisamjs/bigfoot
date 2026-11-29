@@ -5,17 +5,14 @@ import { prepLookBack, takeawayShowsOn } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { expectBigfootClear } from "@/test/art";
 import { InterviewEditor } from "./interview-editor";
+import { on } from "@/test/pages";
 import { UnsavedChanges } from "./unsaved-changes";
 
 // The Interview page under its "Home / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
 // Interview outlined, the Prep notes and Interview notes (BIG-180), and links to the Rounds either side. Dates are counted from today. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const lumen = application("lumen", {
   company: "Lumen Bio",
@@ -23,10 +20,17 @@ const lumen = application("lumen", {
   is_waiting: false,
   waiting_since: null,
   interviews: [
-    interview("screen", { application_id: "lumen", category: "recruiter", title: "Recruiter Screen", at: daysFromNow(-17, 10), how_it_went: "Quick walkthrough of my last team." }),
+    interview("screen", {
+      application_id: "lumen",
+      category: "recruiter",
+      title: "Recruiter Screen",
+      at: daysFromNow(-17, 10),
+      how_it_went: "Quick walkthrough of my last team.",
+    }),
     interview("manager", {
       application_id: "lumen",
-      category: "hiring_manager", title: "Hiring Manager",
+      category: "hiring_manager",
+      title: "Hiring Manager",
       at: daysFromNow(-10, 11),
       what_they_asked:
         "Tell me about a time you had to let someone go.\nHow do you decide what your team does not build?\nWhat does a good first 90 days look like here?",
@@ -34,8 +38,20 @@ const lumen = application("lumen", {
         "Dug into how I handle underperformance and how I split time between hands-on work and people work. The incident story landed well: clear timeline, what I changed after.\n\nRambled on the roadmap question.",
       takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
     }),
-    interview("deep-dive", { application_id: "lumen", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(2, 11), completed: false }),
-    interview("leadership", { application_id: "lumen", category: "people_management", title: "Leadership", at: daysFromNow(9, 13), completed: false }),
+    interview("deep-dive", {
+      application_id: "lumen",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
+      at: daysFromNow(2, 11),
+      completed: false,
+    }),
+    interview("leadership", {
+      application_id: "lumen",
+      category: "people_management",
+      title: "Leadership",
+      at: daysFromNow(9, 13),
+      completed: false,
+    }),
   ],
 });
 const [, completed, upcoming] = lumen.interviews;
@@ -46,7 +62,15 @@ const tilth = application("tilth", {
   company: "Tilth Agritech",
   is_waiting: false,
   waiting_since: null,
-  interviews: [interview("tilth-manager", { application_id: "tilth", category: "hiring_manager", title: "Hiring Manager", at: daysFromNow(1, 10), completed: false })],
+  interviews: [
+    interview("tilth-manager", {
+      application_id: "tilth",
+      category: "hiring_manager",
+      title: "Hiring Manager",
+      at: daysFromNow(1, 10),
+      completed: false,
+    }),
+  ],
 });
 const fernway = application("fernway", {
   company: "Fernway Health",
@@ -56,7 +80,8 @@ const fernway = application("fernway", {
   interviews: [
     interview("fernway-dive", {
       application_id: "fernway",
-      category: "project_deep_dive", title: "Technical Deep-Dive",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
       at: daysFromNow(-30, 14),
       takeaway: "Draw the system before talking through it.",
     }),
@@ -183,7 +208,9 @@ export const UpcomingWithTakeaways: Story = {
 
 /** Coming up with Prep notes written: they show first, with Edit, above the After card, and without Bigfoot. */
 export const UpcomingWithPrepNotes: Story = {
-  args: { interview: { ...upcoming, prep_notes: "Review the caching chapter.\n\n- Draw the diagram first\n- Ask about the on-call rotation" } },
+  args: {
+    interview: { ...upcoming, prep_notes: "Review the caching chapter.\n\n- Draw the diagram first\n- Ask about the on-call rotation" },
+  },
   play: async ({ canvas, canvasElement }) => {
     await expect(art(canvasElement, "notebook")).not.toBeInTheDocument();
     await expect(art(canvasElement, "writing")).toBeInTheDocument();
@@ -211,16 +238,19 @@ export const WritingPrepNotes: Story = {
     await waitFor(() => expect(field).toHaveFocus());
     await userEvent.keyboard("Review caching.");
     await userEvent.tab();
-    await waitFor(() =>
-      expect(updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, { prep_notes: "Review caching." }),
-    );
+    await waitFor(() => expect(updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, { prep_notes: "Review caching." }));
     await expect(await canvas.findByText("Saved")).toBeVisible();
   },
 };
 
 /** Done: Interview notes first, then the Prep notes folded to their first lines behind Show Prep notes. */
 export const CompletedWithPrepNotes: Story = {
-  args: { interview: { ...completed, prep_notes: "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.\nBring the take-home." } },
+  args: {
+    interview: {
+      ...completed,
+      prep_notes: "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.\nBring the take-home.",
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     const headings = canvas.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     await expect(headings).toEqual(["Takeaway for next time", "Interview notes", "Prep notes"]);

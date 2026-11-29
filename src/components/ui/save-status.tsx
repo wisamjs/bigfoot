@@ -39,7 +39,7 @@ export function SaveStatus({
           // SAVED_FOR_MS; with reduced motion it just goes.
           <span
             key={status.run}
-            className="inline-flex items-center gap-1 text-fg-success-strong animate-out fade-out fill-mode-forwards duration-400 delay-1600"
+            className="inline-flex animate-out items-center gap-1 text-fg-success-strong delay-1600 duration-400 fill-mode-forwards fade-out"
           >
             <Check className="size-3.5" aria-hidden />
             <span className="sr-only">{label}: </span>

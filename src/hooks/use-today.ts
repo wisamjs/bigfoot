@@ -9,8 +9,6 @@ import { useIsClient } from "@/hooks/use-is-client";
  */
 export function useToday(): Date | null {
   // Read only in the browser: a static page (the landing page) is rendered ahead of time, which can't read the clock.
-  const [now] = useState(() =>
-    typeof window === "undefined" ? null : new Date(),
-  );
+  const [now] = useState(() => (typeof window === "undefined" ? null : new Date()));
   return useIsClient() ? now : null;
 }

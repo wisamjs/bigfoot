@@ -32,11 +32,7 @@ const title = (level: 1 | 2 | 3, label: string, icon: LucideIcon): Format => ({
   run: (editor) => editor.chain().focus().toggleHeading({ level }).run(),
 });
 
-const TITLES: Format[] = [
-  title(1, "Large title", Heading1),
-  title(2, "Medium title", Heading2),
-  title(3, "Small title", Heading3),
-];
+const TITLES: Format[] = [title(1, "Large title", Heading1), title(2, "Medium title", Heading2), title(3, "Small title", Heading3)];
 
 const MARKS: Format[] = [
   {
@@ -265,8 +261,7 @@ function editorAttributes({
 function FormatToolbar({ editor, controls }: { editor: Editor | null; controls: string }) {
   const pressed = useEditorState({
     editor,
-    selector: ({ editor: current }) =>
-      Object.fromEntries(FORMATS.map((format) => [format.name, current ? format.active(current) : false])),
+    selector: ({ editor: current }) => Object.fromEntries(FORMATS.map((format) => [format.name, current ? format.active(current) : false])),
   });
   return (
     <Toolbar.Root aria-label="Formatting" aria-controls={controls} className="flex flex-wrap gap-2">
@@ -297,7 +292,7 @@ function FormatButton({ format, editor, on }: { format: Format; editor: Editor |
       className={cn(
         "relative -ml-px inline-flex size-11 cursor-pointer items-center justify-center border border-line-medium bg-surface-white text-heading transition-colors first:ml-0 first:rounded-s-control last:rounded-e-control",
         "hover:z-10 hover:border-line-brand-subtle hover:bg-brand-softer",
-        "focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none",
         "aria-pressed:z-10 aria-pressed:border-line-brand aria-pressed:bg-brand-soft aria-pressed:text-fg-brand-strong",
         "disabled:cursor-not-allowed disabled:opacity-60",
       )}

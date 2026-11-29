@@ -32,7 +32,11 @@ describe.each(FILES)("lint rules on for %s", (file) => {
   });
 
   it.each([
-    ["raw HTML", "@eslint-react/dom-no-dangerously-set-innerhtml", `export const A = ({ t }: { t: string }) => <div dangerouslySetInnerHTML={{ __html: t }} />;`],
+    [
+      "raw HTML",
+      "@eslint-react/dom-no-dangerously-set-innerhtml",
+      `export const A = ({ t }: { t: string }) => <div dangerouslySetInnerHTML={{ __html: t }} />;`,
+    ],
     ["a script URL", "@eslint-react/dom-no-script-url", `export const A = () => <a href="javascript:void 0">x</a>;`],
     ["eval", "no-eval", `export const f = (t: string) => eval(t);`],
     ["new Function", "no-new-func", `export const f = (t: string) => new Function(t);`],
@@ -49,8 +53,16 @@ describe.each(FILES)("lint rules on for %s", (file) => {
   });
 
   it.each([
-    ["with no reason", "@eslint-community/eslint-comments/require-description", `// eslint-disable-next-line no-eval\nexport const f = (t: string) => eval(t);`],
-    ["with no rule named", "@eslint-community/eslint-comments/no-unlimited-disable", `// eslint-disable-next-line -- because\nexport const f = (t: string) => eval(t);`],
+    [
+      "with no reason",
+      "@eslint-community/eslint-comments/require-description",
+      `// eslint-disable-next-line no-eval\nexport const f = (t: string) => eval(t);`,
+    ],
+    [
+      "with no rule named",
+      "@eslint-community/eslint-comments/no-unlimited-disable",
+      `// eslint-disable-next-line -- because\nexport const f = (t: string) => eval(t);`,
+    ],
     ["that silences nothing", null, `// eslint-disable-next-line no-eval -- because\nexport const f = 1;`],
   ])("refuse an inline disable %s (BIG-236)", async (_, rule, code) => {
     const [result] = await eslint.lintText(code, { filePath: file });
@@ -63,5 +75,35 @@ describe.each(FILES)("lint rules on for %s", (file) => {
       .filter((name) => name.startsWith("react-hooks/"))
       .filter((name) => on.has(name.replace("react-hooks/", "@eslint-react/")));
     expect(twice).toEqual([]);
+  });
+});
+
+describe("story files (BIG-261)", () => {
+  const story = "src/components/ui/modal.stories.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: story });
+  }, 60_000);
+
+  /** The error messages ESLint gives `code` as a story file. */
+  async function errors(code: string, filePath = story) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.severity === 2).map((m) => m.message);
+  }
+
+  it.each([
+    ["new Date()", "export const at = new Date().toISOString();"],
+    ["Date.now()", "export const at = Date.now();"],
+  ])("refuse %s, naming NOW and on() as the fix", async (_, code) => {
+    expect(await errors(code)).toEqual([expect.stringContaining("Date stories from NOW or on() in src/test/pages.ts")]);
+  });
+
+  it("allow a date built from a value, and the real clock outside stories", async () => {
+    expect(await errors('export const at = new Date("2026-11-18T09:30:00Z");')).toEqual([]);
+    expect(await errors("export const at = Date.now();", "src/components/ui/modal.tsx")).toEqual([]);
+  });
+
+  it("still refuse a barrel file", async () => {
+    expect(await errors('export * from "./modal";')).toEqual([expect.stringContaining("No barrel files")]);
   });
 });

@@ -51,12 +51,7 @@ describe("AccessTokens", () => {
   }
 
   it("lists each token's name, created date, last use and expiry, and never a secret", () => {
-    render(
-      <AccessTokens
-        tokens={[token(), token({ id: "t3", name: "Old laptop", last_used_at: "2026-11-17T09:30:00Z" })]}
-        apiUrl={API}
-      />,
-    );
+    render(<AccessTokens tokens={[token(), token({ id: "t3", name: "Old laptop", last_used_at: "2026-11-17T09:30:00Z" })]} apiUrl={API} />);
     const [first, second] = screen.getAllByRole("listitem");
     expect(within(first).getByText("Calendar cron job")).toBeVisible();
     expect(fact(first, "Created")).toHaveTextContent("2026");

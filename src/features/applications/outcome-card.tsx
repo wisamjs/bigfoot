@@ -5,15 +5,7 @@ import { Lightbulb } from "lucide-react";
 import { CelebratingBigfoot, SadBigfoot } from "@/features/shell/illustrations";
 import { ShortDay } from "@/features/applications/application-when";
 import { shortDay } from "@/lib/format";
-import {
-  DIDNT_HAPPEN,
-  OUTCOME_OPTIONS,
-  outcomeSummary,
-  parseDay,
-  takeaways,
-  type Application,
-  type Outcome,
-} from "@/lib/applications";
+import { DIDNT_HAPPEN, OUTCOME_OPTIONS, outcomeSummary, parseDay, takeaways, type Application, type Outcome } from "@/lib/applications";
 
 // The card leaves out the year, as the Application page's Interviews do.
 
@@ -42,7 +34,7 @@ export function OutcomeCard({ app }: { app: Application }) {
       {/* Out of the flow, so the card keeps its height: it sits in the top padding and ends level with
           the heading's bottom, above the summary line, which keeps its full width. The label and the
           heading leave room for it on the right. */}
-      {Art && <Art className="pointer-events-none absolute right-4 top-3 h-14 w-auto sm:right-6 sm:top-4 sm:h-16" />}
+      {Art && <Art className="pointer-events-none absolute top-3 right-4 h-14 w-auto sm:top-4 sm:right-6 sm:h-16" />}
       <div className="min-w-0">
         <p className={`m-0 type-eyebrow text-body${roomForArt}`}>
           Outcome
@@ -53,13 +45,10 @@ export function OutcomeCard({ app }: { app: Application }) {
             </>
           )}
         </p>
-        <h2
-          id="outcome-title"
-          className={`m-0 mt-1 break-words type-section text-heading${roomForArt}`}
-        >
+        <h2 id="outcome-title" className={`m-0 mt-1 type-section break-words text-heading${roomForArt}`}>
           {OUTCOME_OPTIONS[app.outcome].label}
         </h2>
-        <p className="m-0 mt-2 break-words text-base text-body">
+        <p className="m-0 mt-2 text-base break-words text-body">
           {outcomeSummary(app)}
           {app.outcome_note && (
             <>
@@ -78,7 +67,7 @@ export function OutcomeCard({ app }: { app: Application }) {
               <li key={from.id} className="flex gap-3">
                 <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
                 <div className="min-w-0">
-                  <p className="m-0 break-words text-base text-heading">{text}</p>
+                  <p className="m-0 text-base break-words text-heading">{text}</p>
                   <p className="m-0 mt-1 text-sm text-body">
                     From {from.title}
                     {" · "}

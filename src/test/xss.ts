@@ -7,7 +7,7 @@ export const XSS_TEXT = [
   '<img src=x onerror="window.__xss = true">',
   '"><svg onload="window.__xss = true">',
   "'); window.__xss = true; //",
-  "<iframe src=\"javascript:window.__xss = true\"></iframe>",
+  '<iframe src="javascript:window.__xss = true"></iframe>',
 ] as const;
 
 /* eslint-disable no-script-url -- these are the attacks the tests check are refused. */

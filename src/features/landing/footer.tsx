@@ -28,9 +28,7 @@ export function Footer() {
           </div>
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="m-0 mb-4 type-eyebrow text-heading">
-                {col.title}
-              </h2>
+              <h2 className="m-0 mb-4 type-eyebrow text-heading">{col.title}</h2>
               <ul className="m-0 flex list-none flex-col gap-3 p-0">
                 {col.links.map((link) => (
                   <li key={link.label}>

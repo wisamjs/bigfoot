@@ -224,9 +224,7 @@ export function UnsavedChanges({ children }: { children: ReactNode }) {
           role="alert"
           className="mb-6 flex flex-col gap-3 rounded-card border border-line-warning-subtle bg-warning-soft p-4"
         >
-          <p className="m-0 text-sm font-medium text-fg-warning">
-            You have unsaved changes. Leaving now throws them away.
-          </p>
+          <p className="m-0 text-sm font-medium text-fg-warning">You have unsaved changes. Leaving now throws them away.</p>
           <div className="flex flex-wrap gap-3">
             <Button ref={keepRef} size="sm" onClick={keepEditing}>
               Keep editing

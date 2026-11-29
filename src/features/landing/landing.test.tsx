@@ -30,12 +30,11 @@ describe("landing sections", () => {
   it("Features is a section named by its h2, with an h3 per feature, sharing a Journey last", () => {
     render(<Features />);
     const section = sectionNamedBy(2);
-    expect(within(section).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "Applications",
-      "Interviews",
-      "Interview calendar",
-      "Share your Journey",
-    ]);
+    expect(
+      within(section)
+        .getAllByRole("heading", { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(["Applications", "Interviews", "Interview calendar", "Share your Journey"]);
   });
 
   it("SignUpCall is a section named by its h2, ending in the sign-up button", () => {
@@ -59,7 +58,11 @@ describe("landing sections", () => {
   it("Footer links to the Privacy Policy, the Terms and the accessibility statement", () => {
     render(<Footer />);
     const company = screen.getByRole("navigation", { name: "Company" });
-    expect(within(company).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/privacy", "/terms", "/accessibility"]);
+    expect(
+      within(company)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/privacy", "/terms", "/accessibility"]);
   });
 });
 

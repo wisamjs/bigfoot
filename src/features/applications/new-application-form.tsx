@@ -60,10 +60,7 @@ function NewApplicationFields() {
     // Salary is the Application page's to fill in, not this form's (BIG-163), and a new
     // Application is In Progress, with no Done date or Outcome note.
     const fields = Object.fromEntries(
-      DETAIL_FIELDS.filter((name) => name !== "salary" && !DONE_FIELDS.has(name)).map((name) => [
-        name,
-        apiValue(name, values[name]),
-      ]),
+      DETAIL_FIELDS.filter((name) => name !== "salary" && !DONE_FIELDS.has(name)).map((name) => [name, apiValue(name, values[name])]),
     );
     if (!details.check(fields, { creating: true })) return;
     void tracker

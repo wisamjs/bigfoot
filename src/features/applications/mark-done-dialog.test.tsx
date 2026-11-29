@@ -24,7 +24,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function open(app: Application = lumen, onConfirm = vi.fn<(changes: ApplicationChanges) => Promise<SaveResult>>(async () => ({ ok: true }))) {
+function open(
+  app: Application = lumen,
+  onConfirm = vi.fn<(changes: ApplicationChanges) => Promise<SaveResult>>(async () => ({ ok: true })),
+) {
   const user = userEvent.setup();
   const onClose = vi.fn();
   const asking: MarkDoneAsking = { change: REJECT, interviews: [ahead, tbd] };
@@ -99,7 +102,10 @@ describe("Mark done dialog (BIG-222)", () => {
   });
 
   it("keeps a failure in the dialog, beside its button", async () => {
-    const { user, dialog, onClose } = open(lumen, vi.fn(async (): Promise<SaveResult> => ({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." })));
+    const { user, dialog, onClose } = open(
+      lumen,
+      vi.fn(async (): Promise<SaveResult> => ({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." })),
+    );
     await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Couldn’t reach Bigfoot’s server. Try again.");
     expect(onClose).not.toHaveBeenCalled();

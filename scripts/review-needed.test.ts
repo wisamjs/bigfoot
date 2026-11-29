@@ -38,8 +38,7 @@ describe("isDoc", () => {
 });
 
 describe("the command line", () => {
-  const run = (input: string) =>
-    execFileSync("node", ["scripts/review-needed.mjs"], { input, encoding: "utf8" }).trim();
+  const run = (input: string) => execFileSync("node", ["scripts/review-needed.mjs"], { input, encoding: "utf8" }).trim();
 
   it("prints review=false for .md-only paths", () => {
     expect(run("README.md\ndocs/a.md\n")).toBe("review=false");

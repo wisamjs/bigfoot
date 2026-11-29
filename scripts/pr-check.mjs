@@ -11,7 +11,10 @@ import { prNamingProblems } from "./check-pr-naming.mjs";
 
 /** The problem with a branch that is `behind` commits behind origin/main, or false. */
 export function behindProblem(behind) {
-  return behind > 0 && `branch is ${behind} commit${behind === 1 ? "" : "s"} behind origin/main; run \`git merge origin/main\`, rerun the checks, then push`;
+  return (
+    behind > 0 &&
+    `branch is ${behind} commit${behind === 1 ? "" : "s"} behind origin/main; run \`git merge origin/main\`, rerun the checks, then push`
+  );
 }
 
 /** Reads `--body-file <file>`, `--title <title>` and a PR number from the arguments. */

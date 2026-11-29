@@ -7,7 +7,6 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
-
 beforeEach(() => {
   // Friday 20 November 2026, mid-afternoon. Only Date is faked, so user events still run.
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -121,9 +120,7 @@ describe("InterviewCalendar", () => {
   it("says how many Applications are waiting when this month has no Interviews", () => {
     render(<InterviewCalendar interviews={[]} waiting={3} />);
     expect(screen.getByRole("heading", { name: "No Interviews this month" })).toBeInTheDocument();
-    expect(
-      screen.getByText("3 Applications are waiting to hear back. When an Interview is booked, add it here."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("3 Applications are waiting to hear back. When an Interview is booked, add it here.")).toBeInTheDocument();
   });
 
   it("says there are no upcoming Interviews when this month's are all completed and Applications wait", () => {
@@ -268,8 +265,9 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     expect(within(soonest).getByText(/^10:00/)).toBeInTheDocument();
     for (const item of [soonest, later]) {
       // The tile is aria-hidden, with no role, so this finds it by its day.
+      const day = within(item).getByText(/^2[15]$/);
       // eslint-disable-next-line testing-library/no-node-access -- see above
-      expect(within(item).getByText(/^2[15]$/).closest("time")).toHaveClass("bg-tone-blue");
+      expect(day.closest("time")).toHaveClass("bg-tone-blue");
       expect(within(item).queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
     }
     expect(within(soonest).getByRole("link")).toHaveAccessibleName(/^Open Interview: Company 0, Technical, Saturday, November 21 at 10:00/);

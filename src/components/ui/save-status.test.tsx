@@ -101,9 +101,7 @@ describe("SaveStatus", () => {
   });
 
   it("takes its own words, such as Adding… and Added", () => {
-    const { rerender } = render(
-      <SaveStatus status={{ phase: "saving" }} label="New Interview" savingText="Adding…" savedText="Added" />,
-    );
+    const { rerender } = render(<SaveStatus status={{ phase: "saving" }} label="New Interview" savingText="Adding…" savedText="Added" />);
     expect(screen.getByRole("status")).toHaveTextContent("Adding…");
     rerender(<SaveStatus status={{ phase: "saved", run: 1 }} label="New Interview" savingText="Adding…" savedText="Added" />);
     expect(screen.getByRole("status")).toHaveTextContent("Added");

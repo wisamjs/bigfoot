@@ -4,7 +4,25 @@
 // with any values. FastAPI and the database still check everything; this only answers sooner.
 
 import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX } from "@/lib/account";
-import { APPLICATION_MAX_LENGTHS, DIDNT_HAPPEN, INTERVIEW_CATEGORIES, INTERVIEW_NOTES_FIELDS, INTERVIEW_NOTES_LABELS, INTERVIEW_NOTES_MAX_LENGTHS, INTERVIEW_PREP_NOTES_MAX_LENGTH, INTERVIEW_TITLE_MAX_LENGTH, INTERVIEWS_PER_APPLICATION_MAX, LOCATIONS, OFFICE_DAYS, OUTCOMES, PARTICIPANT_MAX_LENGTHS, PARTICIPANTS_PER_INTERVIEW_MAX, STATUSES, type ApplicationFields, type InterviewFields } from "@/lib/applications";
+import {
+  APPLICATION_MAX_LENGTHS,
+  DIDNT_HAPPEN,
+  INTERVIEW_CATEGORIES,
+  INTERVIEW_NOTES_FIELDS,
+  INTERVIEW_NOTES_LABELS,
+  INTERVIEW_NOTES_MAX_LENGTHS,
+  INTERVIEW_PREP_NOTES_MAX_LENGTH,
+  INTERVIEW_TITLE_MAX_LENGTH,
+  INTERVIEWS_PER_APPLICATION_MAX,
+  LOCATIONS,
+  OFFICE_DAYS,
+  OUTCOMES,
+  PARTICIPANT_MAX_LENGTHS,
+  PARTICIPANTS_PER_INTERVIEW_MAX,
+  STATUSES,
+  type ApplicationFields,
+  type InterviewFields,
+} from "@/lib/applications";
 import { count, DATE_TBD } from "@/lib/format";
 
 /** A message for each field that needs fixing, keyed by field name; empty when all is well. */
@@ -92,8 +110,7 @@ type ApplicationInput = Partial<Record<keyof ApplicationFields | "interviews", u
 function applicationTextErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   for (const name of ["company", "title"] as const) {
-    const problem =
-      (creating || name in fields) && requiredText(fields[name], APPLICATION_LABELS[name], APPLICATION_MAX_LENGTHS[name]);
+    const problem = (creating || name in fields) && requiredText(fields[name], APPLICATION_LABELS[name], APPLICATION_MAX_LENGTHS[name]);
     if (problem) errors[name] = problem;
   }
   const salary = optionalText(fields.salary, APPLICATION_LABELS.salary, APPLICATION_MAX_LENGTHS.salary);

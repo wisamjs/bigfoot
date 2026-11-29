@@ -14,17 +14,7 @@ import { DayGrid, MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { Skeleton } from "@/components/ui/skeleton";
 import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
 import { DATE_TBD, fullDay, shortMonth, shortWeekday, time } from "@/lib/format";
-import {
-  dayKey,
-  groupByDay,
-  inWindow,
-  monthOffset,
-  monthParam,
-  monthStart,
-  monthWindow,
-  upcomingWindow,
-  weekOf,
-} from "@/lib/calendar";
+import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWindow, upcomingWindow, weekOf } from "@/lib/calendar";
 
 function interviewCount(n: number) {
   return `${n} ${n === 1 ? "Interview" : "Interviews"}`;
@@ -107,7 +97,13 @@ export function InterviewCalendar({
   const start = monthStart(now, offset);
   const byDay = groupByDay(interviews, (d) => d.interview.at);
   const picked = parseDayKey(view.day) ?? now;
-  const agendaWindow = offset === 0 ? upcomingWindow(interviews.map((d) => d.interview.at), now) : monthWindow(start);
+  const agendaWindow =
+    offset === 0
+      ? upcomingWindow(
+          interviews.map((d) => d.interview.at),
+          now,
+        )
+      : monthWindow(start);
   // byDay is already in date and time order.
   const agendaItems = [...byDay.values()].flat().filter((d) => inWindow(d.interview.at, agendaWindow));
 
@@ -291,7 +287,7 @@ function Agenda({
   }
   return (
     <section aria-labelledby="calendar-agenda" className="border-t border-line">
-      <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 sm:px-6">
+      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
         <h3 id="calendar-agenda" className="m-0 type-eyebrow text-body">
           {agendaTitle(span)}
         </h3>
@@ -319,7 +315,7 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="calendar-unscheduled" className="border-t border-line">
-      <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-4 sm:px-6">
+      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
         <h3 id="calendar-unscheduled" className="m-0 type-eyebrow text-body">
           {DATE_TBD}
         </h3>
@@ -342,8 +338,8 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
                   TBD
                 </span>
                 <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-                  <span className="break-words font-semibold text-heading">{interview.title}</span>
-                  <span className="break-words text-sm text-body">
+                  <span className="font-semibold break-words text-heading">{interview.title}</span>
+                  <span className="text-sm break-words text-body">
                     {application.company} · Round {round}
                   </span>
                 </span>
@@ -374,30 +370,21 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
       >
         {/* The link's name, in full; the row below is the same, laid out for the eye (WCAG 2.5.3:
             a name from the content, not an aria-label that leaves the visible text out). */}
-        <span className="sr-only">
-          {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
-        </span>
-        <time
-          aria-hidden
-          dateTime={interview.at}
-          className={dateTile(past)}
-        >
+        <span className="sr-only">{`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
+        <time aria-hidden dateTime={interview.at} className={dateTile(past)}>
           <span className="type-eyebrow">{shortWeekday(at)}</span>
-          <span className="text-xl font-bold leading-none">{at.getDate()}</span>
+          <span className="text-xl leading-none font-bold">{at.getDate()}</span>
         </time>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
-          <span className="break-words text-sm text-body">
+          <span className={`font-semibold break-words ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
+          <span className="text-sm break-words text-body">
             {application.company} · {application.title}
           </span>
         </span>
-        <span aria-hidden className="shrink-0 whitespace-nowrap text-sm text-body">
+        <span aria-hidden className="shrink-0 text-sm whitespace-nowrap text-body">
           {time(at)}
         </span>
-        <ChevronRight
-          className="size-4 shrink-0 text-body transition-transform duration-200 group-hover:translate-x-0.5"
-          aria-hidden
-        />
+        <ChevronRight className="size-4 shrink-0 text-body transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
       </Link>
     </li>
   );
@@ -415,19 +402,17 @@ function PhoneAgendaItem({ item: { application, interview }, past }: { item: Dat
         href={interviewHref(application.id, interview.id)}
         className={`${agendaItemClasses} transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
       >
-        <span className="sr-only">
-          {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
-        </span>
+        <span className="sr-only">{`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
         <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
           <time dateTime={interview.at} className={dateTile(past)}>
             <span className="type-eyebrow">{shortMonth(at)}</span>
-            <span className="text-xl font-bold leading-none">{at.getDate()}</span>
+            <span className="text-xl leading-none font-bold">{at.getDate()}</span>
           </time>
-          <span className="whitespace-nowrap text-xs font-medium text-body">{time(at)}</span>
+          <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span>
         </span>
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
-          <span className="break-words text-sm text-body">{application.company}</span>
+          <span className={`font-semibold break-words ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
+          <span className="text-sm break-words text-body">{application.company}</span>
         </span>
       </Link>
     </li>
@@ -446,8 +431,7 @@ function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; mo
         illustration={<ClockBigfoot className="h-auto w-[200px] max-w-full" />}
         title={monthHasInterviews ? "No upcoming Interviews" : "No Interviews this month"}
       >
-        {waiting} {one ? "Application is" : "Applications are"} waiting to hear back. When an Interview is booked, add
-        it here.
+        {waiting} {one ? "Application is" : "Applications are"} waiting to hear back. When an Interview is booked, add it here.
       </EmptyAgenda>
     );
   }
@@ -460,7 +444,7 @@ function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; mo
 
 function EmptyAgenda({ illustration, title, children }: { illustration: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 border-t border-line px-6 pb-8 pt-6 text-center">
+    <div className="flex flex-col items-center gap-3 border-t border-line px-6 pt-6 pb-8 text-center">
       {illustration}
       <h3 className="m-0 type-card-title text-heading">{title}</h3>
       <p className="m-0 max-w-xs type-meta text-body">{children}</p>
@@ -499,7 +483,7 @@ export function InterviewCalendarSkeleton() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="flex justify-between px-4 pb-2 pt-4 sm:px-6">
+        <div className="flex justify-between px-4 pt-4 pb-2 sm:px-6">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 w-20" />
         </div>

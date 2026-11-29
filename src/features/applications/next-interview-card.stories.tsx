@@ -3,21 +3,19 @@ import { expect, within } from "storybook/test";
 import { prepTakeaways } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { expectButtonsShareARow, expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
+import { on } from "@/test/pages";
 import { NextInterviewCard } from "./next-interview-card";
 
 // The Next up card. On the Application page it is shown through application-editor.stories.tsx;
 // these stories are Home's (BIG-183): the job seeker's soonest upcoming Interview, with
 // the takeaways that apply (prepTakeaways) and its Prep notes. Dates are counted from today.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const deepDive = interview("deep-dive", {
   application_id: "lumen",
-  category: "project_deep_dive", title: "Technical Deep-Dive",
+  category: "project_deep_dive",
+  title: "Technical Deep-Dive",
   at: daysFromNow(1, 11),
   completed: false,
 });
@@ -29,7 +27,8 @@ const lumen = application("lumen", {
   interviews: [
     interview("manager", {
       application_id: "lumen",
-      category: "hiring_manager", title: "Hiring Manager",
+      category: "hiring_manager",
+      title: "Hiring Manager",
       at: daysFromNow(-10, 11),
       takeaway: "Lead with the decision, then the trade-off, then what I would measure.",
     }),
@@ -46,7 +45,8 @@ const fernway = application("fernway", {
   interviews: [
     interview("fernway-dive", {
       application_id: "fernway",
-      category: "project_deep_dive", title: "Technical Deep-Dive",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
       at: daysFromNow(-30, 14),
       takeaway: "Draw the system before talking through it.",
     }),
@@ -163,9 +163,7 @@ export const DateTbdWithoutPrepNotes: Story = {
   },
   play: async ({ canvas }) => {
     const date = canvas.getByRole("link", { name: "Add the date" });
-    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add Prep notes" }))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add Prep notes" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // The Application page's one brand button (BIG-240).
     await expect(canvas.getByRole("link", { name: "Add the date" })).toHaveClass("btn-brand");
   },
@@ -174,7 +172,13 @@ export const DateTbdWithoutPrepNotes: Story = {
 // On a phone, inside the page's 24 px gutter, as Home shows the card.
 const onAPhone = (value: "mobile1" | "phone") => ({
   globals: { viewport: { value, isRotated: false } },
-  decorators: [(Story: () => React.JSX.Element) => <div className="px-6"><Story /></div>],
+  decorators: [
+    (Story: () => React.JSX.Element) => (
+      <div className="px-6">
+        <Story />
+      </div>
+    ),
+  ],
 });
 
 /**
@@ -204,10 +208,14 @@ export const WhenOnAPhone: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
     const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(deepDive.at!));
-    const tileTime = within(card).getAllByText(time).find((t) => t.closest("[aria-hidden]"))!;
+    const tileTime = within(card)
+      .getAllByText(time)
+      .find((t) => t.closest("[aria-hidden]"))!;
     await expect(tileTime).toBeVisible();
     // Read out but not shown: sr-only clips it to a 1 px box.
-    const dayAndTime = within(card).getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /).closest("time")!.parentElement!;
+    const dayAndTime = within(card)
+      .getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /)
+      .closest("time")!.parentElement!;
     await expect(dayAndTime.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   },
 };
@@ -238,7 +246,11 @@ export const OnlyTheLinkOnAPhone: Story = {
   ...onAPhone("mobile1"),
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
-    await expect(within(card).queryAllByRole("link").filter((l) => l.classList.contains("btn"))).toEqual([]);
+    await expect(
+      within(card)
+        .queryAllByRole("link")
+        .filter((l) => l.classList.contains("btn")),
+    ).toEqual([]);
     await expectCtaLinkBelowButtons(card, "Open Interview");
   },
 };

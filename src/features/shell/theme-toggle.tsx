@@ -14,7 +14,11 @@ function subscribe(onChange: () => void) {
 
 /** Whether the page is in dark mode now. The server can't know, so it renders light until hydration. */
 function useDarkMode() {
-  return useSyncExternalStore(subscribe, () => currentTheme() === "dark", () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => currentTheme() === "dark",
+    () => false,
+  );
 }
 
 function switchMode() {

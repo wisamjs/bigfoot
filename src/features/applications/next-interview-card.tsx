@@ -47,7 +47,7 @@ export function NextInterviewCard({
         <div className="flex shrink-0 flex-col items-center gap-1.5">
           <DateTile at={interview.at} tone="brand" />
           {interview.at !== null && (
-            <span aria-hidden className="whitespace-nowrap text-sm font-medium text-heading sm:hidden">
+            <span aria-hidden className="text-sm font-medium whitespace-nowrap text-heading sm:hidden">
               <InterviewTime at={interview.at} />
             </span>
           )}
@@ -56,10 +56,10 @@ export function NextInterviewCard({
           <p className="m-0 type-eyebrow text-fg-brand">
             Next up · <WhenOff at={interview.at} />
           </p>
-          <h2 id="next-up-title" className="m-0 mt-1 break-words type-section text-heading">
+          <h2 id="next-up-title" className="m-0 mt-1 type-section break-words text-heading">
             {roundTitle(roundNumber(app, interview), interview.title)}
           </h2>
-          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 break-words text-base text-body">
+          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base break-words text-body">
             <CategoryBadge category={interview.category} />
             <Where app={app} at={interview.at} home={home} />
           </p>
@@ -76,7 +76,12 @@ export function NextInterviewCard({
         </div>
       )}
 
-      <Actions href={href} addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null} prepNotes={Boolean(prepNotes)} home={home} />
+      <Actions
+        href={href}
+        addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null}
+        prepNotes={Boolean(prepNotes)}
+        home={home}
+      />
     </section>
   );
 }
@@ -134,24 +139,23 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
  * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
  * row is too narrow for a full label (`ButtonLabel`).
  */
-function Actions({
-  href,
-  addDateHref,
-  prepNotes,
-  home,
-}: {
-  href: string;
-  addDateHref: string | null;
-  prepNotes: boolean;
-  home: boolean;
-}) {
+function Actions({ href, addDateHref, prepNotes, home }: { href: string; addDateHref: string | null; prepNotes: boolean; home: boolean }) {
   const pair = addDateHref !== null && !prepNotes;
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {(addDateHref !== null || !prepNotes) && (
-        <div className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:@container" : ""}`}>
+        <div
+          className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:@container max-sm:grid max-sm:w-full max-sm:grid-cols-2" : ""}`}
+        >
           {addDateHref && (
-            <ActionButton href={addDateHref} variant={home ? "secondary" : "brand"} icon={CalendarPlus} full="Add the date" short="Date" pair={pair} />
+            <ActionButton
+              href={addDateHref}
+              variant={home ? "secondary" : "brand"}
+              icon={CalendarPlus}
+              full="Add the date"
+              short="Date"
+              pair={pair}
+            />
           )}
           {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add Prep notes" short="Prep notes" pair={pair} />}
         </div>

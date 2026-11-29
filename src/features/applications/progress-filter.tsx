@@ -117,13 +117,7 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
  * politely, and Clear filter, back to All. The live region stays in place while unfiltered, empty,
  * so the first filter is announced too.
  */
-export function FilterStatus({
-  progress,
-  shown,
-  counts,
-  onProgress,
-  className = "",
-}: FilterProps & { shown: number; className?: string }) {
+export function FilterStatus({ progress, shown, counts, onProgress, className = "" }: FilterProps & { shown: number; className?: string }) {
   const text = progress === "all" ? "" : progress === "done" ? `Showing ${shown} Done` : `Showing ${shown} of ${counts.all}`;
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>

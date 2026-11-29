@@ -8,10 +8,7 @@ import { ParticipantsField, type ParticipantDraft, type ParticipantsProblem } fr
 const dana = { id: "dana", role: "Recruiter", name: "Dana Lee" };
 const sam = { id: "sam", role: "Engineering Manager", name: "Sam Okafor" };
 
-function Stateful({
-  initial,
-  ...props
-}: { initial: ParticipantDraft[] } & Omit<Parameters<typeof ParticipantsField>[0], "value">) {
+function Stateful({ initial, ...props }: { initial: ParticipantDraft[] } & Omit<Parameters<typeof ParticipantsField>[0], "value">) {
   const [value, setValue] = useState(initial);
   return (
     <ParticipantsField
@@ -86,7 +83,9 @@ export const MissingRole: Story = {
 /** Long roles and names wrap their rows rather than the page; on a phone, Name goes under Role. */
 export const LongText: Story = {
   args: {
-    known: [{ id: "vp", role: "Vice President, Platform Engineering and Developer Productivity", name: "Maximiliana Featherstonehaugh-Okonkwo" }],
+    known: [
+      { id: "vp", role: "Vice President, Platform Engineering and Developer Productivity", name: "Maximiliana Featherstonehaugh-Okonkwo" },
+    ],
     initial: [{ key: "a", role: "Senior Director, Product Strategy and Operations", name: "Bartholomew Montgomery-Vasquez" }],
   },
 };

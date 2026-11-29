@@ -24,14 +24,21 @@ beforeEach(() => {
   vi.mocked(actions.updateInterviewAction).mockReset().mockResolvedValue({ ok: true });
   // On success the action redirects, so it never comes back.
   // On success the action redirects, so it never comes back.
-  vi.mocked(actions.deleteInterviewAndLeaveAction).mockReset().mockReturnValue(new Promise(() => {}));
+  vi.mocked(actions.deleteInterviewAndLeaveAction)
+    .mockReset()
+    .mockReturnValue(new Promise(() => {}));
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query: string) =>
       ({ matches: query.includes("min-width"), addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
   );
 });
 
-const technical = interview("i1", { application_id: "birch", category: "technical", title: "Technical", how_it_went: "Asked about caching" });
+const technical = interview("i1", {
+  application_id: "birch",
+  category: "technical",
+  title: "Technical",
+  how_it_went: "Asked about caching",
+});
 const birch = application("birch", { company: "Birch", interviews: [technical] });
 
 /** The page puts the editor inside UnsavedChanges, with the heading. */
@@ -169,7 +176,7 @@ describe("Interview notes", () => {
     return { user, notes: notesField() };
   }
 
-  it("has Done, no Save button, and no \"Saves as you type\" text", async () => {
+  it('has Done, no Save button, and no "Saves as you type" text', async () => {
     await openNotes();
     expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
@@ -282,7 +289,11 @@ describe("Interview notes", () => {
     expect(within(region).getByText("weak").tagName).toBe("U");
     const list = within(region).getAllByRole("list")[0];
     expect(list.tagName).toBe("OL");
-    expect(within(list).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Send a thank-you", "Ask about on-call"]);
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Send a thank-you", "Ask about on-call"]);
   });
 
   it("shows lines starting with a dash as a list", () => {
@@ -344,7 +355,11 @@ describe("Interview notes", () => {
     openPage({ ...oak, interviews: [full] }, full);
     expect(screen.getByRole("region", { name: "Takeaway for next time" })).toHaveTextContent("Lead with the decision.");
     const asked = screen.getByRole("list", { name: "They asked" });
-    expect(within(asked).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Why us?", "Why now?"]);
+    expect(
+      within(asked)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Why us?", "Why now?"]);
     expect(screen.getByText("Went well.")).toBeInTheDocument();
   });
 
@@ -396,13 +411,13 @@ describe("Prep notes", () => {
       expect(screen.queryByRole("button", { name: /Show Prep notes/ })).not.toBeInTheDocument();
     });
 
-    it("says \"Get ready for\" the weekday within the next 7 days, and the date after that", async () => {
+    it('says "Get ready for" the weekday within the next 7 days, and the date after that', async () => {
       const soon = inDays(2);
       page({ completed: false, at: soon });
       expect(await screen.findByText(`Get ready for ${weekdayOf(soon)}`)).toBeInTheDocument();
     });
 
-    it("says \"Get ready for\" the date when it is a week or more away", async () => {
+    it('says "Get ready for" the date when it is a week or more away', async () => {
       const later = inDays(20);
       page({ completed: false, at: later });
       expect(await screen.findByText(`Get ready for ${dateOf(later)}`)).toBeInTheDocument();
@@ -505,14 +520,27 @@ describe("takeaways that apply (BIG-181)", () => {
   const daysFromNow = (days: number) => new Date(Date.now() + days * DAY).toISOString();
   const manager = interview("manager", {
     application_id: "lumen",
-    category: "hiring_manager", title: "Hiring Manager",
+    category: "hiring_manager",
+    title: "Hiring Manager",
     at: daysFromNow(-10),
     what_they_asked: "Why us?\nWhy now?",
     takeaway: "Lead with the decision.",
   });
-  const deepDive = interview("deep-dive", { application_id: "lumen", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(2), completed: false });
+  const deepDive = interview("deep-dive", {
+    application_id: "lumen",
+    category: "project_deep_dive",
+    title: "Technical Deep-Dive",
+    at: daysFromNow(2),
+    completed: false,
+  });
   const lumen = application("lumen", { company: "Lumen Bio", interviews: [manager, deepDive] });
-  const tilthManager = interview("tilth-manager", { application_id: "tilth", category: "hiring_manager", title: "Hiring Manager", at: daysFromNow(1), completed: false });
+  const tilthManager = interview("tilth-manager", {
+    application_id: "tilth",
+    category: "hiring_manager",
+    title: "Hiring Manager",
+    at: daysFromNow(1),
+    completed: false,
+  });
   const tilth = application("tilth", { company: "Tilth Agritech", interviews: [tilthManager] });
   const apps = [lumen, tilth];
 

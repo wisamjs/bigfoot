@@ -12,14 +12,7 @@ import { JourneyNextInterview } from "@/features/journey/journey-next-interview"
 import { FamilyBigfoot } from "@/features/shell/illustrations";
 import { useToday } from "@/hooks/use-today";
 import { timeZoneName } from "@/lib/format";
-import {
-  journeyCounts,
-  journeyInterviews,
-  upcomingJourneyInterviews,
-  viewerCopy,
-  type Journey,
-  type JourneyCount,
-} from "@/lib/journey";
+import { journeyCounts, journeyInterviews, upcomingJourneyInterviews, viewerCopy, type Journey, type JourneyCount } from "@/lib/journey";
 
 const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
   offers: "text-fg-success-strong",
@@ -36,17 +29,7 @@ const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
  * `id`, so there is no Lock, and a `banner` above it all. Right of the heading, a Bigfoot family in a
  * group hug (BIG-229): the people the Journey is shared with.
  */
-export function JourneyView({
-  id,
-  journey,
-  banner,
-  now: fixedNow,
-}: {
-  id?: string;
-  journey: Journey;
-  banner?: ReactNode;
-  now?: Date;
-}) {
+export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: string; journey: Journey; banner?: ReactNode; now?: Date }) {
   const today = useToday();
   const now = fixedNow ?? today;
   const copy = viewerCopy(journey.shared_by);
@@ -59,10 +42,8 @@ export function JourneyView({
           <div className="relative pr-20 sm:pr-28">
             {/* Out of the flow, so nothing moves; the padding keeps a long name from running under it.
                 Smaller on a phone, where the heading needs the room. */}
-            <FamilyBigfoot className="pointer-events-none absolute right-0 top-1/2 h-auto w-16 -translate-y-1/2 sm:w-24" />
-            <h1 className="m-0 type-page-title text-heading">
-              {copy.heading}
-            </h1>
+            <FamilyBigfoot className="pointer-events-none absolute top-1/2 right-0 h-auto w-16 -translate-y-1/2 sm:w-24" />
+            <h1 className="m-0 type-page-title text-heading">{copy.heading}</h1>
             <p className="m-0 mt-2 text-body">
               {now ? `Times are in your time zone (${timeZoneName(now)})` : <Skeleton className="inline-block h-4 w-64" />}
             </p>
@@ -76,7 +57,10 @@ export function JourneyView({
             <Lock className="size-4 shrink-0" aria-hidden />
             {copy.footer}
           </p>
-          <Link href="/privacy" className="touch-target rounded-control text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong">
+          <Link
+            href="/privacy"
+            className="touch-target rounded-control text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
+          >
             Privacy Policy
           </Link>
         </Container>
@@ -94,10 +78,13 @@ function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
   const [next, ...after] = upcoming;
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <ul aria-label="At a glance" className="m-0 grid list-none grid-cols-2 gap-3 p-0 max-lg:order-2 sm:gap-4 lg:col-span-2 lg:grid-cols-4">
+      <ul
+        aria-label="At a glance"
+        className="m-0 grid list-none grid-cols-2 gap-3 p-0 max-lg:order-2 sm:gap-4 lg:col-span-2 lg:grid-cols-4"
+      >
         {journeyCounts(journey, now).map((count) => (
           <li key={count.id} className="card flex flex-col gap-1 p-4 sm:p-5">
-            <span className={`text-3xl font-bold leading-none ${COUNT_COLOUR[count.id]}`}>{count.value}</span>
+            <span className={`text-3xl leading-none font-bold ${COUNT_COLOUR[count.id]}`}>{count.value}</span>
             <span className="text-sm text-body">{count.label}</span>
           </li>
         ))}

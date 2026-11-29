@@ -30,7 +30,11 @@ beforeEach(() => {
   wide = true;
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query: string) =>
-      ({ matches: query.includes("min-width") && wide, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
+      ({
+        matches: query.includes("min-width") && wide,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
   );
 });
 
@@ -162,16 +166,35 @@ describe("the Interviews", () => {
     company: "Oak",
     is_waiting: false,
     interviews: [
-      interview("screen", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", at: daysFromNow(-10), how_it_went: "Friendly.\n\nLead with the decision next time." }),
+      interview("screen", {
+        application_id: "oak",
+        category: "recruiter",
+        title: "Recruiter Screen",
+        at: daysFromNow(-10),
+        how_it_went: "Friendly.\n\nLead with the decision next time.",
+      }),
       interview("manager", {
         application_id: "oak",
-        category: "hiring_manager", title: "Hiring Manager",
+        category: "hiring_manager",
+        title: "Hiring Manager",
         at: daysFromNow(-3),
         how_it_went: "Went long.\n\nAsk about on-call.",
         takeaway: "Lead with the decision.",
       }),
-      interview("deep", { application_id: "oak", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(2), completed: false }),
-      interview("lead", { application_id: "oak", category: "people_management", title: "Leadership", at: daysFromNow(9), completed: false }),
+      interview("deep", {
+        application_id: "oak",
+        category: "project_deep_dive",
+        title: "Technical Deep-Dive",
+        at: daysFromNow(2),
+        completed: false,
+      }),
+      interview("lead", {
+        application_id: "oak",
+        category: "people_management",
+        title: "Leadership",
+        at: daysFromNow(9),
+        completed: false,
+      }),
     ],
   });
   const rows = () => screen.getAllByRole("link", { name: /^Open Interview: / }).map((row) => row.textContent);
@@ -179,9 +202,20 @@ describe("the Interviews", () => {
   it("shows the next one first, on its own, with the takeaways that apply and They asked last time", () => {
     const elm = application("elm", {
       company: "Elm Health",
-      interviews: [interview("elm-dive", { application_id: "elm", category: "project_deep_dive", title: "Technical Deep-Dive", at: daysFromNow(-20), takeaway: "Draw it first." })],
+      interviews: [
+        interview("elm-dive", {
+          application_id: "elm",
+          category: "project_deep_dive",
+          title: "Technical Deep-Dive",
+          at: daysFromNow(-20),
+          takeaway: "Draw it first.",
+        }),
+      ],
     });
-    const asked = { ...oak, interviews: oak.interviews.map((i) => (i.id === "manager" ? { ...i, what_they_asked: "Why Oak?\nWhat would you not build?" } : i)) };
+    const asked = {
+      ...oak,
+      interviews: oak.interviews.map((i) => (i.id === "manager" ? { ...i, what_they_asked: "Why Oak?\nWhat would you not build?" } : i)),
+    };
     open(asked, { lookBack: prepLookBack([asked, elm], asked, asked.interviews[2]) });
     const next = screen.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
     expect(next).toHaveTextContent(/Next up · in 2 days/);
@@ -207,11 +241,7 @@ describe("the Interviews", () => {
     expect(within(screen.getByRole("list", { name: "Later" })).getAllByRole("listitem")).toHaveLength(1);
     expect(within(screen.getByRole("list", { name: "Completed" })).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.queryByRole("list", { name: "Done" })).not.toBeInTheDocument();
-    expect(rows()).toEqual([
-      "Open Interview: Leadership",
-      "Open Interview: Hiring Manager",
-      "Open Interview: Recruiter Screen",
-    ]);
+    expect(rows()).toEqual(["Open Interview: Leadership", "Open Interview: Hiring Manager", "Open Interview: Recruiter Screen"]);
   });
 
   it("shows a completed Interview's notes in full", () => {
@@ -398,7 +428,11 @@ describe("the details", () => {
     const { user } = await editBirch();
     await user.click(screen.getByRole("radio", { name: "In-Office" }));
     await waitFor(() =>
-      expect(within(details()).getAllByRole("status").map((s) => s.textContent)).toContain("Location: Saved"),
+      expect(
+        within(details())
+          .getAllByRole("status")
+          .map((s) => s.textContent),
+      ).toContain("Location: Saved"),
     );
   });
 });

@@ -17,13 +17,10 @@ export function Hero() {
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
           <WelcomeBigfoot className="mx-auto h-auto w-[176px] sm:w-[220px] lg:order-last lg:w-[300px]" />
           <div className="text-center lg:text-left">
-            <h1
-              id="hero-title"
-              className="text-balance type-display text-heading"
-            >
+            <h1 id="hero-title" className="type-display text-balance text-heading">
               Job hunting can feel like chasing Bigfoot. <span className="inline-block md:block">Let’s find yours.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-prose text-balance type-lead text-body lg:mx-0">
+            <p className="mx-auto mt-6 max-w-prose type-lead text-balance text-body lg:mx-0">
               Track your Applications, organize your Interviews, and bring a little clarity to the chaos of job hunting.
             </p>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
@@ -35,7 +32,7 @@ export function Hero() {
         </div>
 
         <div className="relative mt-24 sm:mt-28">
-          <PeekOverBigfoot className="pointer-events-none absolute bottom-[calc(100%-4px)] right-4 z-10 h-auto w-28 sm:right-10 sm:w-36 lg:left-10 lg:right-auto" />
+          <PeekOverBigfoot className="pointer-events-none absolute right-4 bottom-[calc(100%-4px)] z-10 h-auto w-28 sm:right-10 sm:w-36 lg:right-auto lg:left-10" />
           {/* On a phone the preview stops after a few rows and fades out, so it doesn't take a whole
               screen of scrolling to reach the features. */}
           <div className="max-md:max-h-[480px] max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]">

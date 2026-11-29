@@ -30,11 +30,7 @@ const THEY_SEE = [
   "Interview titles as you wrote them",
   "Offers",
 ];
-const STAYS_PRIVATE = [
-  "Your Prep notes and Interview notes",
-  "Salary and job links",
-  "Applications that ended without an Offer",
-];
+const STAYS_PRIVATE = ["Your Prep notes and Interview notes", "Salary and job links", "Applications that ended without an Offer"];
 
 /** The link a Viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
@@ -82,8 +78,8 @@ export function ShareLinks({ links, firstName }: { links: ShareLink[]; firstName
       {first ? (
         <>
           <p className="m-0 type-body text-body">
-            Make a private link so family can follow along: when your Interviews are and how each Application is
-            going. Opening it takes the link and a passcode you choose, and it can’t change anything.
+            Make a private link so family can follow along: when your Interviews are and how each Application is going. Opening it takes the
+            link and a passcode you choose, and it can’t change anything.
           </p>
           <WhatTheySee />
         </>
@@ -174,9 +170,7 @@ function ActiveLinks({
       </ul>
       <div className="border-t border-line pt-4">
         {links.length >= SHARE_LINKS_MAX ? (
-          <p className="m-0 type-meta text-body">
-            You can share with up to {SHARE_LINKS_MAX} people. Stop sharing one to add another.
-          </p>
+          <p className="m-0 type-meta text-body">You can share with up to {SHARE_LINKS_MAX} people. Stop sharing one to add another.</p>
         ) : (
           <div className="-mx-2">
             <Button variant="tertiary" onClick={onToggle} aria-expanded={adding} aria-controls={adding ? formId : undefined}>
@@ -341,15 +335,7 @@ function ShareLinkCard({
         hideLabel
         value={url}
         copyText="Copy link"
-        aside={
-          <LinkMenu
-            label={link.label}
-            isRenewing={isRenewing}
-            onChangePasscode={onChangePasscode}
-            onRenew={renew}
-            onStop={onStop}
-          />
-        }
+        aside={<LinkMenu label={link.label} isRenewing={isRenewing} onChangePasscode={onChangePasscode} onRenew={renew} onStop={onStop} />}
       />
       {error && (
         <p role="alert" className="m-0 text-sm text-fg-danger">
@@ -435,9 +421,7 @@ function ShareLinkFacts({ link }: { link: ShareLink }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className={`m-0 break-words type-card-title ${link.expired ? "text-body" : "text-heading"}`}>
-          {link.label}
-        </h3>
+        <h3 className={`m-0 type-card-title break-words ${link.expired ? "text-body" : "text-heading"}`}>{link.label}</h3>
         <p className="m-0 min-h-[1.6em] type-meta text-body">
           {now && `Created ${shortDate(link.created_at)} · Passcode set ${shortDate(link.passcode_set_at)}`}
         </p>
@@ -451,9 +435,7 @@ function ShareLinkStatus({ link, now }: { link: ShareLink; now: Date }) {
   const ends = expiry(link, now);
   return (
     <div className="flex flex-col items-start gap-1 text-sm sm:items-end">
-      <p className={`m-0 ${link.last_opened_at ? "font-medium text-fg-success-strong" : "text-body"}`}>
-        {lastOpened(link, now)}
-      </p>
+      <p className={`m-0 ${link.last_opened_at ? "font-medium text-fg-success-strong" : "text-body"}`}>{lastOpened(link, now)}</p>
       <p className={`m-0 ${EXPIRY_TONE[ends.tone]}`}>{ends.text}</p>
     </div>
   );
@@ -564,8 +546,7 @@ function PasscodeShown({
       <CopyField label="Link" value={url} copyText="Copy link" brand />
       <CopyField label="Passcode" value={link.passcode} copyText="Copy" />
       <Notice title="You’ll only see this passcode now.">
-        Send it in a different message from the link, or say it on the phone. Lost it? Choose Change passcode on the
-        link.
+        Send it in a different message from the link, or say it on the phone. Lost it? Choose Change passcode on the link.
       </Notice>
       <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
         {footer && <div className="mr-auto">{footer}</div>}
@@ -706,15 +687,7 @@ function ChangePasscodeForm({
   );
 }
 
-function StopSharingConfirmation({
-  link,
-  onCancel,
-  onStopped,
-}: {
-  link: ShareLink;
-  onCancel: () => void;
-  onStopped: () => void;
-}) {
+function StopSharingConfirmation({ link, onCancel, onStopped }: { link: ShareLink; onCancel: () => void; onStopped: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -728,9 +701,7 @@ function StopSharingConfirmation({
 
   return (
     <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">
-        The link stops working straight away. You can’t undo this.
-      </p>
+      <p className="m-0 type-body text-body">The link stops working straight away. You can’t undo this.</p>
       {error && (
         <p role="alert" className="m-0 text-sm text-fg-danger">
           {error}

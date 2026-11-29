@@ -213,7 +213,11 @@ export const MenuOpen: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
     const menu = screen.getByRole("menu");
-    await expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Account", "Sign out"]);
+    await expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Account", "Sign out"]);
     await expect(within(menu).queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
     await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
     await expect(within(menu).getByRole("menuitem", { name: "Account" })).toHaveAttribute("href", "/account");

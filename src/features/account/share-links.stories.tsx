@@ -1,33 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, screen, spyOn, waitFor, within } from "storybook/test";
-import {
-  changePasscodeAction,
-  createShareLinkAction,
-  renewShareLinkAction,
-  stopSharingAction,
-} from "@/app/account/actions";
+import { changePasscodeAction, createShareLinkAction, renewShareLinkAction, stopSharingAction } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
+import { NOW, on } from "@/test/pages";
 import { ShareLinks } from "./share-links";
 
 // The Account page's Share your progress card. Server Actions are mocked
 // (src/app/account/__mocks__/actions.ts) and succeed unless a story says otherwise. Dates are
-// relative to now, so "Expires in 3 days" and "Viewed today" read the same on any day.
+// relative to the stories' fixed now (NOW), so "Expires in 3 days" and "Viewed today" never drift.
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-const at = (offset: number) => new Date(Date.now() + offset).toISOString();
+const at = (offset: number) => new Date(NOW.getTime() + offset).toISOString();
 /** A time later today: `share` of the way from now to midnight. */
-const untilMidnight = (share: number) => {
-  const midnight = new Date();
-  midnight.setHours(24, 0, 0, 0);
-  return at((midnight.getTime() - Date.now()) * share);
-};
+const untilMidnight = (share: number) => at((Date.parse(on(1, 0)) - NOW.getTime()) * share);
 /** Today at `hour`:`minute` in the viewer's time zone. */
-function today(hour: number, minute = 0) {
-  const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  return date.toISOString();
-}
+const today = (hour: number, minute = 0) => on(0, hour, minute);
 
 const momAndDad: ShareLink = {
   id: "k7Qm2x9PaB",
@@ -103,7 +91,14 @@ export const Create: Story = {
   beforeEach: () => {
     mocked(createShareLinkAction).mockResolvedValue({
       error: null,
-      created: { ...momAndDad, created_at: at(0), passcode_set_at: at(0), expires_at: at(7 * DAY), last_opened_at: null, passcode: "maple-river-otter-42" },
+      created: {
+        ...momAndDad,
+        created_at: at(0),
+        passcode_set_at: at(0),
+        expires_at: at(7 * DAY),
+        last_opened_at: null,
+        passcode: "maple-river-otter-42",
+      },
     });
   },
   play: async ({ canvas, userEvent }) => {
@@ -115,10 +110,7 @@ export const Create: Story = {
     const dialog = await screen.findByRole("dialog", { name: "Link ready for Mom & Dad" });
     await expect(within(dialog).getByRole("textbox", { name: "Passcode" })).toHaveValue("maple-river-otter-42");
     await expect(within(dialog).getByText("You’ll only see this passcode now.")).toBeVisible();
-    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s Journey" })).toHaveAttribute(
-      "href",
-      "/account/journey-preview",
-    );
+    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s Journey" })).toHaveAttribute("href", "/account/journey-preview");
   },
 };
 
@@ -187,7 +179,10 @@ export const Renew: Story = {
 /** Renewing fails: the card says why. */
 export const RenewFails: Story = {
   beforeEach: () => {
-    mocked(renewShareLinkAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. The link was not renewed. Try again." });
+    mocked(renewShareLinkAction).mockResolvedValue({
+      ok: false,
+      error: "Couldn’t reach Bigfoot’s server. The link was not renewed. Try again.",
+    });
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Renew the link for Mom & Dad" }));
