@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { buttonClasses } from "@/components/ui/button-classes";
 import { ThemeScript } from "@/features/shell/theme-script";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
+import { Button } from "@/components/ui/button";
 
 // Allo (allo-font, SIL OFL 1.1), self-hosted from the npm package so dev, smoke and build
 // never reach a font CDN. The full variable font, so globals.css can set its roundness axis;
@@ -48,9 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh font-sans">
         {/* First stop for Tab on every page. Each page's <main> has id="main". */}
-        <a href="#main" className={`skip-link ${buttonClasses("brand")}`}>
-          Skip to main content
-        </a>
+        <Button asChild className="skip-link">
+          <a href="#main">Skip to main content</a>
+        </Button>
         {children}
       </body>
     </html>

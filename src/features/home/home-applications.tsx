@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AddApplicationLink, EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { EmptyApplications, NoApplications } from "@/features/applications/no-applications";
@@ -145,13 +146,12 @@ function ViewAll({ count, noun = false }: { count: number; noun?: boolean }) {
 
 function ViewAllLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-base font-medium text-fg-brand transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
-      {children}
-      <ArrowRight aria-hidden className="size-4" />
-    </Link>
+    <Button asChild variant="link" className="min-h-11 text-base">
+      <Link href={href}>
+        {children}
+        <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </Button>
   );
 }
 

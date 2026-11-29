@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { SignInNote } from "@/features/auth/sign-in-note";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ThemeToggle } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
@@ -21,22 +21,22 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 md:gap-3">
           <ThemeToggle />
-          <Link href="/sign-in" className={`${buttonClasses("tertiary", "sm")} hidden md:inline-flex`}>
-            Sign in
-          </Link>
-          <Link href="/sign-up" className={`${buttonClasses("brand", "sm")} hidden md:inline-flex`}>
-            Find your Bigfoot
-          </Link>
-          <button
-            type="button"
-            className="btn btn-tertiary size-11 md:hidden"
+          <Button asChild variant="tertiary" size="sm" className="hidden md:inline-flex">
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
+          <Button asChild size="sm" className="hidden md:inline-flex">
+            <Link href="/sign-up">Find your Bigfoot</Link>
+          </Button>
+          <Button
+            variant="tertiary"
+            className="size-11 p-0 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
-          </button>
+          </Button>
         </div>
       </Container>
 
@@ -44,12 +44,12 @@ export function Navbar() {
         <div id="mobile-menu" className="border-t border-line bg-surface md:hidden">
           <Container className="py-6">
             <div className="flex gap-3">
-              <Link href="/sign-in" className={`${buttonClasses("tertiary")} flex-1`}>
-                Sign in
-              </Link>
-              <Link href="/sign-up" className={`${buttonClasses("brand")} flex-1`}>
-                Sign up
-              </Link>
+              <Button asChild variant="tertiary" className="flex-1">
+                <Link href="/sign-in">Sign in</Link>
+              </Button>
+              <Button asChild className="flex-1">
+                <Link href="/sign-up">Sign up</Link>
+              </Button>
             </div>
             <SignInNote className="mt-4" />
           </Container>

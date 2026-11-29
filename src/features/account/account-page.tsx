@@ -7,7 +7,7 @@ import { AccessTokens } from "@/features/account/access-tokens";
 import { deletedApplicationsText } from "@/features/account/account-text";
 import { DeleteAccountForm } from "@/features/account/delete-account-form";
 import { PreviewJourneyLink, ShareLinks } from "@/features/account/share-links";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { ACCESS_TOKEN_LIFETIME, GOOGLE_PERMISSIONS_URL } from "@/lib/account";
@@ -100,16 +100,12 @@ function AccountLayout({
               <ul className="m-0 flex list-none flex-col gap-4 p-0 sm:flex-row">
                 {DOWNLOADS.map(({ format, label, type, description }) => (
                   <li key={format} className="flex flex-1 flex-col items-start gap-2">
-                    <a
-                      href={`/account/export?format=${format}`}
-                      download
-                      type={type}
-                      aria-describedby={`download-${format}-hint`}
-                      className={buttonClasses("secondary")}
-                    >
-                      <Download aria-hidden="true" className="size-4" />
-                      Download {label}
-                    </a>
+                    <Button asChild variant="secondary">
+                      <a href={`/account/export?format=${format}`} download type={type} aria-describedby={`download-${format}-hint`}>
+                        <Download aria-hidden="true" className="size-4" />
+                        Download {label}
+                      </a>
+                    </Button>
                     <p id={`download-${format}-hint`} className="m-0 type-meta text-body">
                       {description}
                     </p>

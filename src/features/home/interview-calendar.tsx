@@ -10,6 +10,7 @@ import { interviewHref } from "@/features/applications/routes";
 import { capitalize } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { Button } from "@/components/ui/button";
 import { DayGrid, MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { Skeleton } from "@/components/ui/skeleton";
 import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
@@ -184,13 +185,9 @@ function DayPicker({
 /** "Show month" under the phone's week row, or "Show this week" under the grid it opened: underlined at rest, as phones don't hover. */
 function ViewToggle({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="touch-target self-start rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
+    <Button variant="link" onClick={onClick} className="self-start">
       {children}
-    </button>
+    </Button>
   );
 }
 

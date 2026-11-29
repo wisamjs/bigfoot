@@ -5,6 +5,7 @@ import * as actions from "@/app/applications/actions";
 import type { Application } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { typeRich } from "@/test/rich-text";
+import { chooseOption } from "@/test/select";
 import { ApplicationEditor } from "./application-editor";
 import { UnsavedChanges } from "./unsaved-changes";
 import { NewApplicationForm } from "./new-application-form";
@@ -365,7 +366,7 @@ describe("Add interview", () => {
       </Page>,
     );
     expect(clickGoesThrough("Home")).toBe(true);
-    await user.selectOptions(screen.getByLabelText(/^Application/), "Birch · Engineer");
+    await chooseOption(user, screen.getByLabelText(/^Application/), "Birch · Engineer");
     expect(clickGoesThrough("Home")).toBe(false);
   });
 

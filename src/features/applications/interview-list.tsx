@@ -3,12 +3,12 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { buttonClasses } from "@/components/ui/button-classes";
 import { DaysFromToday } from "@/features/applications/application-when";
 import { InterviewRow } from "@/features/applications/interview-row";
 import { addInterviewHref } from "@/features/applications/routes";
 import { PonderingCalendarBigfoot } from "@/features/shell/illustrations";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
+import { Button } from "@/components/ui/button";
 
 const ADD_INTERVIEW_ID = "add-interview";
 
@@ -54,10 +54,12 @@ export function InterviewList({
           Interviews
         </h2>
         {!empty && (
-          <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)} className={buttonClasses("secondary")}>
-            <Plus className="size-4" aria-hidden />
-            Add interview
-          </Link>
+          <Button asChild variant="secondary">
+            <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
+              <Plus className="size-4" aria-hidden />
+              Add interview
+            </Link>
+          </Button>
         )}
       </div>
       {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an interview lined up? Add it here.</p>}
@@ -120,10 +122,12 @@ function NoInterviews({ app }: { app: Application }) {
             : "When an interview gets booked, add it here and this moves to Interview scheduled."}
         </p>
       </div>
-      <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)} className={buttonClasses("brand", "lg")}>
-        <Plus className="size-4" aria-hidden />
-        Add interview
-      </Link>
+      <Button asChild size="lg">
+        <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
+          <Plus className="size-4" aria-hidden />
+          Add interview
+        </Link>
+      </Button>
     </div>
   );
 }

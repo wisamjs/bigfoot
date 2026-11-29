@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button-classes";
 import { RecentlyViewed, type ViewedApplication } from "@/features/applications/recently-viewed";
 import { MagnifierBigfoot } from "@/features/shell/illustrations";
+import { Button } from "@/components/ui/button";
 
 export const NOT_FOUND_TITLE = "Application not found";
 
@@ -20,9 +20,9 @@ export function ApplicationNotFound({ applications }: { applications: ViewedAppl
           It may have been deleted, or the link may be wrong. Everything else you’ve added is on Home.
         </p>
       </div>
-      <Link href="/home" className={buttonClasses("brand", "lg")}>
-        Back to Home
-      </Link>
+      <Button asChild size="lg">
+        <Link href="/home">Back to Home</Link>
+      </Button>
       <div className="mt-6 flex w-full justify-center">
         <RecentlyViewed applications={applications} />
       </div>

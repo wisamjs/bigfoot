@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { chooseOption } from "@/test/select";
 import { ParticipantsField, type ParticipantDraft, type ParticipantsProblem } from "./participants-field";
 
 // Who the job seeker meets in an interview (BIG-191), as Add interview and Edit details show it.
@@ -38,13 +39,20 @@ export const Empty: Story = {};
 export const PickSomeoneMet: Story = {
   args: { known: [dana, sam] },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Add someone you’ve met" }), "sam");
+    await chooseOption(userEvent, canvas.getByRole("combobox", { name: "Add someone you’ve met" }), /Sam Okafor/);
     const names = canvas.getAllByRole("textbox", { name: /^Name/ });
     await expect(names[1]).toHaveValue("Sam Okafor");
     await waitFor(() => expect(names[1]).toHaveFocus());
     await expect(canvas.getByText(/changes them on every interview they’re in/)).toBeVisible();
     // Sam is in, so only Dana is still offered.
-    await expect(canvas.getAllByRole("option").map((o) => o.textContent)).toEqual(["Add someone you’ve met", "Dana Lee · Recruiter"]);
+    await userEvent.click(canvas.getByRole("combobox", { name: "Add someone you’ve met" }));
+    const listbox = await screen.findByRole("listbox");
+    await expect(
+      within(listbox)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Dana Lee · Recruiter"]);
+    await userEvent.keyboard("{Escape}");
   },
 };
 

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "cn";
 import { DatePicker } from "@/components/ui/date-picker";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 
 /** A date (`yyyy-mm-dd`) and a time (`hh:mm`); either is "" until given. */
 export type DateAndTime = { date: string; time: string };
@@ -74,7 +73,7 @@ export function DateTimePicker({
         className="min-w-0 flex-1"
         {...describe(invalid?.date)}
       />
-      <input
+      <Input
         id={`${id}-time`}
         type="time"
         aria-label={timeLabel}
@@ -89,10 +88,7 @@ export function DateTimePicker({
           setSentTime(time);
           onChange?.({ date, time });
         }}
-        className={cn(
-          inputClasses,
-          "w-28 shrink-0 appearance-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-calendar-picker-indicator]:hidden",
-        )}
+        className="w-28 shrink-0 appearance-none [&::-webkit-calendar-picker-indicator]:hidden"
         {...describe(invalid?.time)}
       />
     </div>

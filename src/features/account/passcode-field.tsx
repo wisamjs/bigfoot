@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH } from "@/lib/account";
 import { suggestPasscode } from "@/lib/share-links";
 
@@ -43,7 +43,7 @@ export function PasscodeField({
     <Field id={id} label={label} required error={error}>
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
-          <input
+          <Input
             ref={inputRef}
             id={id}
             name="passcode"
@@ -59,7 +59,7 @@ export function PasscodeField({
             onChange={onEdit}
             {...invalid}
             aria-describedby={[hintId, invalid["aria-describedby"]].filter(Boolean).join(" ")}
-            className={`${inputClasses} pr-12 font-mono`}
+            className="pr-12 font-mono"
           />
           <button
             type="button"

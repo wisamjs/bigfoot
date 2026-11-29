@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "cn";
 
 export type Tone =
   "brand" | "neutral" | "success" | "warning" | "dark" | "purple" | "slate" | "blue" | "green" | "yellow" | "orange" | "red" | "gray";
@@ -39,9 +40,12 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex w-auto items-center gap-1 border px-1.5 py-0.5 text-xs leading-4 font-medium ${
-        pill ? "rounded-full px-2.5" : "rounded-control"
-      } ${nowrap ? "whitespace-nowrap" : ""} ${toneClasses[tone]}`}
+      className={cn(
+        "inline-flex w-auto items-center gap-1 border px-1.5 py-0.5 text-xs leading-4 font-medium",
+        pill ? "rounded-full px-2.5" : "rounded-control",
+        nowrap && "whitespace-nowrap",
+        toneClasses[tone],
+      )}
     >
       {dot && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />}
       {children}

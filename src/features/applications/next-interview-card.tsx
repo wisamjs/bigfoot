@@ -1,9 +1,9 @@
 import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button-classes";
 import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";
+import { Button } from "@/components/ui/button";
 import { DotList } from "@/components/ui/dot-list";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { NO_LOOK_BACK } from "@/features/applications/interview-notes-form";
@@ -186,10 +186,12 @@ function ActionButton({
   pair: boolean;
 }) {
   return (
-    <Link href={href} aria-label={full} className={buttonClasses(variant)}>
-      <Icon className={`size-4 ${pair ? "max-sm:hidden" : ""}`} aria-hidden />
-      {pair ? <ButtonLabel full={full} short={short} /> : full}
-    </Link>
+    <Button asChild variant={variant}>
+      <Link href={href} aria-label={full}>
+        <Icon className={`size-4 ${pair ? "max-sm:hidden" : ""}`} aria-hidden />
+        {pair ? <ButtonLabel full={full} short={short} /> : full}
+      </Link>
+    </Button>
   );
 }
 

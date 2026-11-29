@@ -4,6 +4,7 @@ import Link from "next/link";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { application, interview } from "@/test/applications";
+import { chooseOption } from "@/test/select";
 import { InterviewEditor } from "./interview-editor";
 import { UnsavedChanges } from "./unsaved-changes";
 
@@ -165,7 +166,7 @@ describe("the interview page heading", () => {
     const { user } = openPage();
     await user.click(editButton());
     expect(screen.getByLabelText(/^Category/)).toHaveFocus();
-    expect(screen.getByLabelText(/^Category/)).toHaveValue("technical");
+    expect(screen.getByLabelText(/^Category/)).toHaveTextContent("Technical");
     expect(within(form()).getByLabelText(/^Title/)).toHaveValue("Technical");
     expect(screen.getByRole("group", { name: "Date and time" })).toBeInTheDocument();
     // The notes card has no category.
@@ -175,7 +176,7 @@ describe("the interview page heading", () => {
   it("saves a new category on Enter, its name following as the title, and gives focus back to the edit button", async () => {
     const { user } = openPage();
     await user.click(editButton());
-    await user.selectOptions(screen.getByLabelText(/^Category/), "culture");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "Culture");
     expect(within(form()).getByLabelText(/^Title/)).toHaveValue("Culture");
     await user.keyboard("{Enter}");
 
@@ -190,7 +191,7 @@ describe("the interview page heading", () => {
     const title = within(form()).getByLabelText(/^Title/);
     await user.clear(title);
     await user.type(title, "  Retrospective System Design ");
-    await user.selectOptions(screen.getByLabelText(/^Category/), "system_design");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "System design");
     expect(title).toHaveValue("  Retrospective System Design ");
     await user.click(within(form()).getByRole("button", { name: "Save" }));
 
@@ -243,7 +244,7 @@ describe("the interview page heading", () => {
   it("saves on leaving the fields", async () => {
     const { user } = openPage();
     await user.click(editButton());
-    await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "People management");
     // A completed interview with no notes opens with its notes fields.
     await user.click(screen.getByLabelText("How it went"));
     expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", {
@@ -362,7 +363,7 @@ describe("the interview page heading", () => {
   it("puts back the saved category, title and date on Escape, without saving", async () => {
     const { user } = openPage();
     await user.click(editButton());
-    await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "People management");
     await user.keyboard("{Escape}");
 
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
@@ -374,7 +375,7 @@ describe("the interview page heading", () => {
   it("puts them back on Cancel too", async () => {
     const { user } = openPage();
     await user.click(editButton());
-    await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "People management");
     await user.click(within(form()).getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("heading", { level: 1, name: "Round 1 · Technical" })).toBeInTheDocument();
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
@@ -395,7 +396,7 @@ describe("the interview page heading", () => {
     // The save on leaving the fields hangs, so the change is still unsaved when the link is followed.
     vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
     await user.click(editButton());
-    await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
+    await chooseOption(user, screen.getByLabelText(/^Category/), "People management");
     await user.click(screen.getByRole("link", { name: "Home" }));
     expect(await screen.findByRole("button", { name: "Keep editing" })).toHaveFocus();
   });

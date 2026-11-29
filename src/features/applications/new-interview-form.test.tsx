@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import type { Application } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
+import { chooseOption } from "@/test/select";
 import { typeRich } from "@/test/rich-text";
 import { AddInterviewLink } from "./add-links";
 import { NewInterviewForm } from "./new-interview-form";
@@ -48,11 +49,13 @@ describe("Add interview", () => {
     expect(screen.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new");
   });
 
-  it("offers each application as “company · role”, In progress ones first, then Done ones under their own heading", () => {
-    const { form } = openAdd();
+  it("offers each application as “company · role”, In progress ones first, then Done ones under their own heading", async () => {
+    const { user, form } = openAdd();
     const picker = within(form!).getByLabelText("Application");
-    const groups = within(picker).getAllByRole("group");
-    expect(groups.map((group) => group.getAttribute("label"))).toEqual(["In progress", "Done"]);
+    expect(picker).toHaveTextContent("Choose an application");
+    await user.click(picker);
+    const groups = within(await screen.findByRole("listbox")).getAllByRole("group");
+    expect(groups.map((group) => group.firstElementChild?.textContent)).toEqual(["In progress", "Done"]);
     expect(
       within(groups[0])
         .getAllByRole("option")
@@ -63,12 +66,12 @@ describe("Add interview", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Cedar · Manager"]);
-    expect(picker).toHaveValue("");
+    await user.keyboard("{Escape}");
   });
 
   it("starts with the application it was opened for chosen", () => {
     const { form } = openAdd(undefined, "oak");
-    expect(within(form!).getByLabelText("Application")).toHaveValue("oak");
+    expect(within(form!).getByLabelText("Application")).toHaveTextContent("Oak · Engineer");
   });
 
   it("marks application, Category, Title and Date and time required, and starts with no time", async () => {
@@ -76,7 +79,7 @@ describe("Add interview", () => {
     expect(form).toHaveTextContent("* Required");
     expect(within(form!).getByLabelText("Application")).toBeRequired();
     expect(within(form!).getByLabelText("Category")).toBeRequired();
-    expect(within(form!).getByLabelText("Category")).toHaveValue("recruiter");
+    expect(within(form!).getByLabelText("Category")).toHaveTextContent("Recruiter");
     expect(within(form!).getByLabelText("Title")).toBeRequired();
     expect(within(form!).getByLabelText("Title")).toHaveValue("Recruiter");
     expect(within(form!).getByRole("group", { name: "Date and time" })).toBeInTheDocument();
@@ -128,7 +131,7 @@ describe("Add interview", () => {
   it("doesn't offer Date TBD for a Done application, whose interviews have a date", async () => {
     const { user, form } = openAdd(undefined, "oak");
     await user.click(within(form!).getByRole("checkbox", { name: "Date TBD" }));
-    await user.selectOptions(within(form!).getByLabelText("Application"), "cedar");
+    await chooseOption(user, within(form!).getByLabelText("Application"), "Cedar · Manager");
     expect(within(form!).queryByRole("checkbox", { name: "Date TBD" })).not.toBeInTheDocument();
     expect(within(form!).getByRole("button", { name: /^Date, / })).toBeEnabled();
     await meet(user, form!);
@@ -164,8 +167,8 @@ describe("Add interview", () => {
 
   it("opened from Home, adds the interview to the chosen application, then goes back to Home", async () => {
     const { user, form } = openAdd();
-    await user.selectOptions(within(form!).getByLabelText("Application"), "cedar");
-    await user.selectOptions(within(form!).getByLabelText("Category"), "technical");
+    await chooseOption(user, within(form!).getByLabelText("Application"), "Cedar · Manager");
+    await chooseOption(user, within(form!).getByLabelText("Category"), "Technical");
     // The title follows the category until it's edited.
     expect(within(form!).getByLabelText("Title")).toHaveValue("Technical");
     await pickDate(user, form!, "14:30");
@@ -189,7 +192,7 @@ describe("Add interview", () => {
     const title = within(form!).getByLabelText("Title");
     await user.clear(title);
     await user.type(title, " Retrospective System Design ");
-    await user.selectOptions(within(form!).getByLabelText("Category"), "system_design");
+    await chooseOption(user, within(form!).getByLabelText("Category"), "System design");
     expect(title).toHaveValue(" Retrospective System Design ");
     await pickDate(user, form!, "09:00");
     await meet(user, form!);
@@ -244,7 +247,7 @@ describe("Add interview", () => {
     const met = application("oak", { company: "Oak", interviews: [interview("i1", { application_id: "oak", participants: [dana] })] });
     const { user, form } = openAdd([met, birch], "oak");
     await user.click(within(form!).getByRole("button", { name: "Remove person 1" }));
-    await user.selectOptions(within(form!).getByLabelText("Add someone you’ve met"), "p1");
+    await chooseOption(user, within(form!).getByLabelText("Add someone you’ve met"), /Dana Lee/);
     expect(within(form!).getByLabelText("Role")).toHaveValue("Recruiter");
     expect(form).toHaveTextContent("Changing someone you’ve met before changes them on every interview they’re in.");
     // Everyone met is in, so nobody else is offered.
@@ -265,8 +268,8 @@ describe("Add interview", () => {
     const met = application("oak", { company: "Oak", interviews: [interview("i1", { application_id: "oak", participants: [dana] })] });
     const { user, form } = openAdd([met, birch], "oak");
     await user.click(within(form!).getByRole("button", { name: "Remove person 1" }));
-    await user.selectOptions(within(form!).getByLabelText("Add someone you’ve met"), "p1");
-    await user.selectOptions(within(form!).getByLabelText("Application"), "birch");
+    await chooseOption(user, within(form!).getByLabelText("Add someone you’ve met"), /Dana Lee/);
+    await chooseOption(user, within(form!).getByLabelText("Application"), "Birch · Designer");
     await pickDate(user, form!, "09:00");
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
     expect(actions.createInterviewAction).toHaveBeenCalledWith(

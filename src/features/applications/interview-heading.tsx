@@ -8,9 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DateTimePicker, splitDateTime, type DateAndTime } from "@/components/ui/date-time-picker";
-import { Field, RequiredMark } from "@/components/ui/field";
+import { Field, GroupLabel } from "@/components/ui/field";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { SaveStatus } from "@/components/ui/save-status";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -151,7 +153,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   // The participants row a problem is about, to mark it.
   const [participantsKey, setParticipantsKey] = useState<string | undefined>();
   const tracker = useSaveStatus();
-  const categoryRef = useRef<HTMLSelectElement>(null);
+  const categoryRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -322,30 +324,35 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
       errors={errors}
     >
       <Field label="Category" required id={`${id}-category`} error={errors.category}>
-        <select
-          ref={categoryRef}
-          id={`${id}-category`}
+        <Select
           value={values.category}
           required
-          // eslint-disable-next-line jsx-a11y/no-autofocus -- Pressing the edit button is the request to change these.
-          autoFocus
-          onChange={(e) => {
-            const category = e.target.value as InterviewCategory;
+          onValueChange={(value) => {
+            const category = value as InterviewCategory;
             setValues((prev) => ({ ...prev, category, title: titleForCategory(prev.title, prev.category, category) }));
             setErrors((prev) => ({ ...prev, category: undefined }));
           }}
-          className={inputClasses}
-          {...invalidProps(`${id}-category-error`, errors.category)}
         >
-          {INTERVIEW_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {categoryLabel(category)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            ref={categoryRef}
+            id={`${id}-category`}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- Pressing the edit button is the request to change these.
+            autoFocus
+            {...invalidProps(`${id}-category-error`, errors.category)}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {INTERVIEW_CATEGORIES.map((category) => (
+              <SelectItem key={category} value={category}>
+                {categoryLabel(category)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Field label="Title" required id={`${id}-title`} error={errors.title}>
-        <input
+        <Input
           ref={titleRef}
           id={`${id}-title`}
           value={values.title}
@@ -357,7 +364,6 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
             setValues((prev) => ({ ...prev, title }));
             setErrors((prev) => ({ ...prev, title: undefined }));
           }}
-          className={inputClasses}
           {...invalidProps(`${id}-title-error`, errors.title)}
         />
       </Field>
@@ -425,10 +431,9 @@ function DateField({
 }) {
   return (
     <div>
-      <div className="mb-2 block text-sm font-medium text-heading">
-        <span id={`${id}-label`}>Date and time</span>
-        <RequiredMark />
-      </div>
+      <GroupLabel id={`${id}-label`} required>
+        Date and time
+      </GroupLabel>
       <fieldset aria-labelledby={`${id}-label`} className="m-0 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 border-0 p-0">
         <div className="min-w-0 flex-[1_1_20rem]">
           <DateTimePicker
@@ -443,7 +448,7 @@ function DateField({
             aria-describedby={`${id}-error`}
           />
         </div>
-        <label
+        <Label
           htmlFor={`${id}-no-date`}
           className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
         >
@@ -455,7 +460,7 @@ function DateField({
             onCheckedChange={onNoDate}
           />
           {noDateChoice}
-        </label>
+        </Label>
       </fieldset>
       <FieldError id={`${id}-error`} error={error} />
     </div>

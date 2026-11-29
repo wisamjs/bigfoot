@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { capitalize } from "@/features/applications/when-text";
 import { dayDotClasses } from "@/features/journey/journey-text";
@@ -37,15 +38,15 @@ export function JourneyCalendar({
         <h2 id="journey-interviews-title" className="m-0 type-section text-heading">
           Interviews
         </h2>
-        <button
-          type="button"
+        <Button
+          variant="link"
           aria-expanded={showMonth}
           aria-controls="journey-month"
           onClick={() => setShowMonth(!showMonth)}
-          className="touch-target rounded-control font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:hidden"
+          className="sm:hidden"
         >
           {showMonth ? "Hide month" : "Show month"}
-        </button>
+        </Button>
       </div>
 
       <div id="journey-month" className={`flex flex-col gap-3 px-4 pb-4 sm:px-6 ${showMonth ? "" : "max-sm:hidden"}`}>

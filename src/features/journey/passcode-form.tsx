@@ -6,8 +6,8 @@ import { useActionState, useState } from "react";
 import { openJourneyAction, type PasscodeState } from "@/app/journey/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { invalidProps } from "@/components/ui/field-error";
-import { fieldLabelClasses } from "@/components/ui/field";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ShareLinkFrame } from "@/features/journey/share-link-frame";
 import { initials } from "@/features/shell/avatar";
 import { PeekRightBigfoot } from "@/features/shell/illustrations";
@@ -62,11 +62,11 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
       <p className="m-0 mt-3 type-body text-body">{copy.intro}</p>
       <form action={submit} className="mt-6 flex w-full flex-col gap-4 text-left">
         <div>
-          <label htmlFor="passcode" className={fieldLabelClasses}>
+          <Label htmlFor="passcode" className="mb-2">
             Passcode
-          </label>
+          </Label>
           <div className="relative">
-            <input
+            <Input
               id="passcode"
               name="passcode"
               type={shown ? "text" : "password"}
@@ -78,7 +78,7 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
               spellCheck={false}
               disabled={isLocked}
               {...invalid}
-              className={`${inputClasses} pr-12 font-mono`}
+              className="pr-12 font-mono"
             />
             <button
               type="button"

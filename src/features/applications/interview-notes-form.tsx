@@ -5,13 +5,15 @@ import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode,
 import { Button } from "@/components/ui/button";
 import { EditButton } from "@/components/ui/edit-button";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { GetReadyFor } from "@/features/applications/application-when";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { PrepLookBack, TakeawayShowsOn } from "@/features/applications/prep-look-back";
 import { SaveStatus } from "@/components/ui/save-status";
+import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
 import { NotebookBigfoot, WritingBigfoot } from "@/features/shell/illustrations";
 import type { SaveResult, SaveTracker } from "@/hooks/use-save-status";
@@ -425,9 +427,9 @@ function NotesField({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label id={labelId} htmlFor={id} className="text-sm font-bold text-heading">
+        <Label id={labelId} htmlFor={id} className="font-bold">
           {label}
-        </label>
+        </Label>
         <SaveStatus status={tracker.status} label={label} onRetry={tracker.retry} />
       </div>
       {field === "how_it_went" ? (
@@ -443,15 +445,15 @@ function NotesField({
           focusOnOpen={focusFirst}
         />
       ) : field === "takeaway" ? (
-        <input ref={focusRef} {...shared} type="text" onChange={(e) => draft.change(e.target.value)} className={inputClasses} />
+        <Input ref={focusRef} {...shared} type="text" onChange={(e) => draft.change(e.target.value)} />
       ) : (
-        <textarea
+        <Textarea
           ref={focusRef}
           {...shared}
           rows={3}
           onChange={(e) => draft.change(e.target.value)}
           // Grows with the text where the browser supports it; otherwise it scrolls and resizes.
-          className={`${inputClasses} field-sizing-content max-h-96 min-h-20 resize-y`}
+          className="max-h-96 min-h-20"
         />
       )}
       {nearLimit && (

@@ -10,7 +10,7 @@ import { Toolbar } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { inputVariants } from "@/components/ui/input";
 import { readableMarkdown } from "@/components/ui/markdown";
 
 /** One formatting button: its label, its shortcut if it has one, icon, whether it's on, and what it does. */
@@ -253,7 +253,7 @@ function editorAttributes({
     "aria-multiline": "true",
     "aria-labelledby": labelledBy,
     ...Object.fromEntries(invalid),
-    class: cn(inputClasses, "rich-text max-h-96 min-h-24 overflow-y-auto text-base leading-[1.6]"),
+    class: cn(inputVariants(), "rich-text max-h-96 min-h-24 overflow-y-auto text-base leading-[1.6]"),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ComponentProps } from "react";
 import { expect, fn } from "storybook/test";
-import { fieldLabelClasses } from "./field";
+import { GroupLabel } from "./field";
 import { FieldError, invalidProps } from "./field-error";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 
@@ -18,9 +18,7 @@ function Controlled({ options, value: initial = "", disabled, error, onValueChan
   const [value, setValue] = useState(initial);
   return (
     <div>
-      <div id="location-label" className={fieldLabelClasses}>
-        Location
-      </div>
+      <GroupLabel id="location-label">Location</GroupLabel>
       <ToggleGroup
         type="single"
         aria-labelledby="location-label"

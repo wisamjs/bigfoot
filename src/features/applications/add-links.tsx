@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button-classes";
 import { ADD_APPLICATION_HREF, addInterviewHref } from "@/features/applications/routes";
+import { Button } from "@/components/ui/button";
 
 /**
  * Where Add application sits, which sets its look (buttons.md, Action Hierarchy):
@@ -36,10 +36,12 @@ export function AddInterviewLink() {
  */
 export function EmptyAddApplicationLink({ children = "Add application" }: { children?: string }) {
   return (
-    <Link href={ADD_APPLICATION_HREF} className={buttonClasses("brand")}>
-      <Plus className="size-4" aria-hidden />
-      {children}
-    </Link>
+    <Button asChild>
+      <Link href={ADD_APPLICATION_HREF}>
+        <Plus className="size-4" aria-hidden />
+        {children}
+      </Link>
+    </Button>
   );
 }
 
@@ -49,9 +51,11 @@ export function EmptyAddApplicationLink({ children = "Add application" }: { chil
  */
 function AddLink({ href, variant, children }: { href: string; variant: "brand" | "secondary"; children: string }) {
   return (
-    <Link href={href} className={`${buttonClasses(variant)} max-sm:hidden`}>
-      <Plus className="size-4" aria-hidden />
-      {children}
-    </Link>
+    <Button asChild variant={variant} className="max-sm:hidden">
+      <Link href={href}>
+        <Plus className="size-4" aria-hidden />
+        {children}
+      </Link>
+    </Button>
   );
 }

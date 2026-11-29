@@ -5,7 +5,8 @@ import { useActionState, useId, useState, useTransition, type ReactNode } from "
 import { createAccessTokenAction, revokeAccessTokenAction } from "@/app/account/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { TextSkeleton } from "@/components/ui/skeleton";
 import { useIsClient } from "@/hooks/use-is-client";
@@ -122,11 +123,9 @@ function CreateTokenForm({ state, create, isCreating }: { state: CreateState; cr
       }}
       className="flex flex-col gap-2"
     >
-      <label htmlFor={nameId} className="block text-sm font-medium text-heading">
-        Name of a new access token
-      </label>
+      <Label htmlFor={nameId}>Name of a new access token</Label>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input
+        <Input
           id={nameId}
           name="name"
           required
@@ -138,7 +137,7 @@ function CreateTokenForm({ state, create, isCreating }: { state: CreateState; cr
             setClientNameError(null);
             setEditedState(state);
           }}
-          className={`${inputClasses} sm:max-w-xs`}
+          className="sm:max-w-xs"
         />
         <Button type="submit" variant="secondary" aria-disabled={isCreating || undefined} className="self-start">
           <Plus className="size-4" aria-hidden />

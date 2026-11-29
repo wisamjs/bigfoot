@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { createInterviewAction, type ActionResult } from "@/app/applications/actions";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DateTimePicker, type DateAndTime } from "@/components/ui/date-time-picker";
-import { Field, RequiredMark, RequiredNote, fieldLabelClasses } from "@/components/ui/field";
+import { Field, GroupLabel, RequiredNote } from "@/components/ui/field";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions";
 import { FormAlert } from "@/features/applications/details-fields";
@@ -116,9 +119,9 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
         <p className="m-0 text-sm text-body">
           An interview belongs to an application. Add the application for the role you’re interviewing for first.
         </p>
-        <Link href={ADD_APPLICATION_HREF} className={buttonClasses("brand", "sm")}>
-          Add application
-        </Link>
+        <Button asChild size="sm">
+          <Link href={ADD_APPLICATION_HREF}>Add application</Link>
+        </Button>
       </div>
     );
   }
@@ -213,9 +216,9 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
 
   /** One application as a choice: its company, and its role to tell two at one company apart. */
   const option = (app: Application) => (
-    <option key={app.id} value={app.id}>
+    <SelectItem key={app.id} value={app.id}>
       {app.company} · {app.title}
-    </option>
+    </SelectItem>
   );
 
   return (
@@ -223,55 +226,62 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     <form onSubmit={submit} noValidate aria-label="New interview" className="flex flex-col gap-4">
       <RequiredNote />
       <Field id={`${id}-application`} label="Application" required error={fieldErrors.application}>
-        <select
-          id={`${id}-application`}
+        <Select
           value={applicationId}
           required
-          onChange={(e) => {
-            setApplicationId(e.target.value);
+          onValueChange={(value) => {
+            setApplicationId(value);
             // People picked from the other application aren't this one's: they stay, as someone new.
             setParticipants((prev) => prev.map(({ key, role, name }) => ({ key, role, name })));
             clear("application");
           }}
-          className={inputClasses}
-          {...invalidProps(`${id}-application-error`, fieldErrors.application)}
         >
-          <option value="" disabled>
-            Choose an application
-          </option>
-          {done.length > 0 ? (
-            <>
-              <optgroup label="In progress">{inProgress.map(option)}</optgroup>
-              <optgroup label="Done">{done.map(option)}</optgroup>
-            </>
-          ) : (
-            inProgress.map(option)
-          )}
-        </select>
+          <SelectTrigger id={`${id}-application`} {...invalidProps(`${id}-application-error`, fieldErrors.application)}>
+            <SelectValue placeholder="Choose an application" />
+          </SelectTrigger>
+          <SelectContent>
+            {done.length > 0 ? (
+              <>
+                <SelectGroup>
+                  <SelectLabel>In progress</SelectLabel>
+                  {inProgress.map(option)}
+                </SelectGroup>
+                <SelectGroup>
+                  <SelectLabel>Done</SelectLabel>
+                  {done.map(option)}
+                </SelectGroup>
+              </>
+            ) : (
+              inProgress.map(option)
+            )}
+          </SelectContent>
+        </Select>
       </Field>
       <Field id={`${id}-category`} label="Category" required error={fieldErrors.category}>
-        <select
-          id={`${id}-category`}
+        <Select
           value={category}
           required
-          onChange={(e) => {
-            const next = e.target.value as InterviewCategory;
+          onValueChange={(value) => {
+            const next = value as InterviewCategory;
             setCategory(next);
             setTitle((prev) => titleForCategory(prev, category, next));
             clear("category");
           }}
-          className={inputClasses}
-          {...invalidProps(`${id}-category-error`, fieldErrors.category)}
         >
-          {INTERVIEW_CATEGORIES.map((value) => (
-            <option key={value} value={value}>
-              {categoryLabel(value)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id={`${id}-category`} {...invalidProps(`${id}-category-error`, fieldErrors.category)}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {INTERVIEW_CATEGORIES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {categoryLabel(value)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Field id={`${id}-title`} label="Title" required error={fieldErrors.title}>
-        <input
+        <Input
           id={`${id}-title`}
           value={title}
           required
@@ -281,7 +291,6 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
             setTitle(e.target.value);
             clear("title");
           }}
-          className={inputClasses}
           {...invalidProps(`${id}-title-error`, fieldErrors.title)}
         />
       </Field>
@@ -377,10 +386,9 @@ function DateOrTbdField({
   const error = errors.date ?? errors.time;
   return (
     <fieldset aria-labelledby={`${id}-at-label`} className="m-0 min-w-0 border-0 p-0">
-      <div className={fieldLabelClasses}>
-        <span id={`${id}-at-label`}>Date and time</span>
-        <RequiredMark />
-      </div>
+      <GroupLabel id={`${id}-at-label`} required>
+        Date and time
+      </GroupLabel>
       <DateTimePicker
         key={unscheduled ? "tbd" : "dated"}
         id={`${id}-at`}
@@ -393,20 +401,18 @@ function DateOrTbdField({
         aria-describedby={`${id}-at-error`}
       />
       {canBeUnscheduled && (
-        <label
+        <Label
           htmlFor={`${id}-unscheduled`}
           className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
         >
-          <input
-            type="checkbox"
+          <Checkbox
             id={`${id}-unscheduled`}
             checked={unscheduled}
             aria-describedby={error ? `${id}-at-error` : undefined}
-            onChange={(e) => onUnscheduled(e.target.checked)}
-            className="size-[18px] cursor-pointer rounded-control accent-brand"
+            onCheckedChange={(checked) => onUnscheduled(checked === true)}
           />
           {DATE_TBD}
-        </label>
+        </Label>
       )}
       <FieldError id={`${id}-at-error`} error={error} />
     </fieldset>

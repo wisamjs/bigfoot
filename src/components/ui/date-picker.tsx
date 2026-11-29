@@ -4,7 +4,7 @@ import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
 import { Calendar } from "@/components/ui/calendar";
-import { inputClasses } from "@/components/ui/input";
+import { inputVariants } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import { dayWithYear } from "@/lib/format";
@@ -70,12 +70,7 @@ export function DatePicker({
           type="button"
           disabled={disabled}
           aria-label={`${label}, ${shown ?? placeholder}`}
-          className={cn(
-            inputClasses,
-            "flex items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60",
-            !shown && "text-body",
-            className,
-          )}
+          className={cn(inputVariants(), "flex items-center gap-2 text-left", !shown && "text-body", className)}
           {...aria}
         >
           <CalendarIcon className="size-4 shrink-0 text-body" aria-hidden />

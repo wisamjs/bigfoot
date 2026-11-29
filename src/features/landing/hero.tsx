@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { HeroPreview } from "@/features/landing/hero-preview";
 import { PeekOverBigfoot, WelcomeBigfoot } from "@/features/shell/illustrations";
@@ -24,9 +24,9 @@ export function Hero() {
               Track your applications, organize your interviews, and bring a little clarity to the chaos of job hunting.
             </p>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
-              <Link href="/sign-up" className={buttonClasses("brand", "xl")}>
-                Find your Bigfoot
-              </Link>
+              <Button asChild size="xl">
+                <Link href="/sign-up">Find your Bigfoot</Link>
+              </Button>
             </div>
           </div>
         </div>

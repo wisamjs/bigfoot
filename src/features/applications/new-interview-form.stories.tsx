@@ -3,6 +3,7 @@ import { expect, mocked, screen, waitFor, within } from "storybook/test";
 import { createInterviewAction } from "@/app/applications/actions";
 import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
+import { chooseOption } from "@/test/select";
 import { NewInterviewForm } from "./new-interview-form";
 
 // The Add interview page's form, for the landing page's sample applications. Server Actions are
@@ -72,7 +73,7 @@ export const DateTbd: Story = {
 export const Add: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Category/ }), "system_design");
+    await chooseOption(userEvent, canvas.getByRole("combobox", { name: /^Category/ }), "System design");
     const title = canvas.getByRole("textbox", { name: /^Title/ });
     await expect(title).toHaveValue("System design");
     await userEvent.clear(title);
@@ -81,7 +82,7 @@ export const Add: Story = {
     await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
     await userEvent.type(canvas.getByLabelText("Time"), "14:30");
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Staff Engineer");
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Add someone you’ve met" }), "datadog-Senior Engineer-Priya Shah");
+    await chooseOption(userEvent, canvas.getByRole("combobox", { name: "Add someone you’ve met" }), /Priya Shah/);
     await userEvent.type(canvas.getByRole("textbox", { name: "How it went" }), "Bring the system design notes");
     await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await waitFor(() =>
