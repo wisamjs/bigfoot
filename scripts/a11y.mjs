@@ -16,7 +16,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseShard, shardPages } from "./a11y-shard.mjs";
-import { dialogKeyboardProblems, enterState, launchChrome, openPage, skipLinkProblems } from "./chrome.mjs";
+import { dialogKeyboardProblems, enterState, launchChrome, openPage, skipLinkProblems, stillPage } from "./chrome.mjs";
 import { withNoApplications, withTestApplications } from "./dev-applications.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { clippedTextProblems, fieldZoomProblems, touchTargetProblems, emulateDesktop, emulatePhone } from "./mobile-checks.mjs";
@@ -52,12 +52,9 @@ const dataPages = rendered.filter(needsData);
 /** axe violations on the page as it stands, one line per failing element. */
 async function violations(chrome, where) {
   await chrome.send("Runtime.evaluate", { expression: AXE_SOURCE });
-  // Colours are measured at rest: a button re-enabled by a save fades back in over .btn's
-  // transition, and mid-fade it fails contrast. Animations (spinners, "Saved" fading out) run on.
-  await chrome.send("Runtime.evaluate", {
-    expression: `Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})))`,
-    awaitPromise: true,
-  });
+  // Checked at rest: openPage and enterState wait until nothing is moving (stillPage in
+  // scripts/chrome.mjs), and so does this, for anything set moving since.
+  await stillPage(chrome);
   const { result, exceptionDetails } = await chrome.send("Runtime.evaluate", {
     expression: `axe.run(document, { runOnly: { type: "tag", values: ${JSON.stringify(AXE_TAGS)} } }).then((r) =>
       r.violations.flatMap((v) => v.nodes.map((n) => \`\${v.id} (\${v.impact}): \${n.target.join(" ")}: \${n.failureSummary.split("\\n").slice(1).join(" ").trim()}\`)))`,

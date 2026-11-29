@@ -3,17 +3,14 @@ import { expect, within } from "storybook/test";
 import { prepTakeaways } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { expectButtonsShareARow, expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
+import { on } from "@/test/pages";
 import { NextInterviewCard } from "./next-interview-card";
 
 // The Next up card. On the Application page it is shown through application-editor.stories.tsx;
 // these stories are the dashboard's (BIG-183): the job seeker's soonest upcoming Interview, with
 // the takeaways that apply (prepTakeaways) and its Prep notes. Dates are counted from today.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const deepDive = interview("deep-dive", {
   application_id: "lumen",

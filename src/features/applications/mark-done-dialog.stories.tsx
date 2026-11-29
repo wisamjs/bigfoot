@@ -2,16 +2,13 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, within } from "storybook/test";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { application, interview } from "@/test/applications";
+import { dayOf, on } from "@/test/pages";
 import { MarkDoneDialog } from "./mark-done-dialog";
 
 // The Mark done dialog (BIG-222), as Mark Rejected opens it on an Application page. Dates are
 // counted from today, so the Interview still ahead is always ahead.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const screenRound = interview("screen", { application_id: "lumen", category: "recruiter", title: "Recruiter Screen", at: daysFromNow(-12) });
 const deepDive = interview("deep-dive", {
@@ -24,7 +21,7 @@ const deepDive = interview("deep-dive", {
 const leadership = interview("leadership", { application_id: "lumen", category: "people_management", title: "Leadership", at: null, completed: false });
 const lumen = application("lumen", {
   company: "Lumen Bio",
-  applied_on: daysFromNow(-26).slice(0, 10),
+  applied_on: dayOf(-26),
   is_waiting: false,
   interviews: [screenRound, deepDive, leadership],
 });
@@ -33,7 +30,7 @@ const meta = {
   component: MarkDoneDialog,
   args: {
     app: lumen,
-    asking: { change: { status: "done", outcome: "rejected", done_on: daysFromNow(0).slice(0, 10) }, interviews: [deepDive, leadership] },
+    asking: { change: { status: "done", outcome: "rejected", done_on: dayOf(0) }, interviews: [deepDive, leadership] },
     onConfirm: fn(async (): Promise<SaveResult> => ({ ok: true })),
     onClose: fn(),
   },

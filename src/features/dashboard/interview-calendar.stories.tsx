@@ -19,7 +19,7 @@ import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calend
  * past), at 10:00 local time.
  */
 function on(id: string, [category, title]: [InterviewCategory, string], days: number): DatedInterview {
-  const application = previewApplications().find((a) => a.id === id)!;
+  const application = previewApplications(NOW).find((a) => a.id === id)!;
   const at = new Date(NOW);
   at.setDate(at.getDate() + days); // calendar days: days × 24h misses by one across a DST change
   at.setHours(10, 0, 0, 0);
@@ -42,7 +42,7 @@ const interviews = [
 
 /** An Unscheduled Interview of the sample Application `id` (BIG-221): through to the next round, no date yet. */
 function tbd(id: string, [category, title]: [InterviewCategory, string]): DatedInterview<Interview> {
-  const application = previewApplications().find((a) => a.id === id)!;
+  const application = previewApplications(NOW).find((a) => a.id === id)!;
   return {
     application,
     interview: { ...application.interviews[0], id: `${id}-${category}-tbd`, category, title, at: null, completed: false, created_at: NOW.toISOString() },
@@ -54,7 +54,7 @@ const unscheduled = [tbd("figma", ["people_management", "Leadership"]), tbd("not
 const meta = {
   component: InterviewCalendar,
   args: { interviews, waiting: 0 },
-  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/dashboard" } } },
+  parameters: { nextjs: { navigation: { pathname: "/dashboard" } } },
   // As on the dashboard: inside the Interviews card, at the card's width.
   decorators: [
     (Story) => (
@@ -156,7 +156,7 @@ export const Busy: Story = {
           ["people_management", "People Management"],
           ["decision_maker", "Strategic Alignment with Sr Director"],
         ] as const
-      ).map(([category, title], i) => on(previewApplications()[i].id, [category, title], 3 + i)),
+      ).map(([category, title], i) => on(previewApplications(NOW)[i].id, [category, title], 3 + i)),
     ],
   },
 };

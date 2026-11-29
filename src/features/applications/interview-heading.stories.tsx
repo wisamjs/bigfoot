@@ -2,17 +2,14 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, waitFor } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { application, interview } from "@/test/applications";
+import { on } from "@/test/pages";
 import { InterviewHeading } from "./interview-heading";
 
 // The Interview page's heading (BIG-178). Dates are counted from today, so the badge reads as it
 // would on the page. Server Actions are mocked (src/app/applications/__mocks__/actions.ts) and
 // succeed unless a story says otherwise.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
 const upcoming = interview("deep-dive", {
   application_id: "lumen",

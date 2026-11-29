@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { pageList } from "./page-path.mjs";
 import { PAGES } from "./pages.mjs";
 
 /** `src/app/(legal)/privacy/page.tsx` -> `/privacy`. Route groups and slots don't add a segment. */
@@ -31,5 +32,20 @@ describe("scripts/pages.mjs", () => {
 
   it("lists only routes that exist", () => {
     for (const page of PAGES) expect(routes).toContain(page.path);
+  });
+});
+
+describe("pageList (npm run capture -- --list, BIG-261)", () => {
+  it("prints each page that renders with its expect, and its states below it", () => {
+    const pages = [
+      { path: "/", signedIn: false, expect: "Find your Bigfoot" },
+      { path: "/", signedIn: true, redirect: "/dashboard" },
+      { path: "/dashboard", signedIn: true, expect: "Add Interview", states: [{ name: "account-menu", steps: [], expect: "Sign out" }] },
+    ];
+    expect(pageList(pages).split("\n")).toEqual([
+      '/ --signed-out  expect "Find your Bigfoot"',
+      '/dashboard  expect "Add Interview"',
+      '    --state account-menu  expect "Sign out"',
+    ]);
   });
 });

@@ -50,3 +50,18 @@ async function routePath(page, jobSeekerId) {
   if (!interview) throw new Error(`${page.path}: no ${page.interview} Interview on ${page.application}`);
   return fillParams(page.path, { id: found.id, interviewId: interview.id });
 }
+
+/**
+ * Every page entry that renders, one line each, with its states indented below: what
+ * `npm run capture -- --list` prints, so a path, `--expect` and `--state` can be picked without
+ * reading scripts/pages.mjs.
+ */
+export function pageList(pages) {
+  return pages
+    .filter((page) => !page.redirect)
+    .flatMap((page) => [
+      `${page.path}${page.signedIn ? "" : " --signed-out"}  expect "${page.expect}"`,
+      ...(page.states ?? []).map((state) => `    --state ${state.name}  expect "${state.expect}"`),
+    ])
+    .join("\n");
+}

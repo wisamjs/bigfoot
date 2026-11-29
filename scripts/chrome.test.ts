@@ -1,5 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { launchChrome, openPage, seenText, skipLinkProblems } from "./chrome.mjs";
+import { launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
+
+describe("showsText", () => {
+  // BIG-261: smoke reads the HTML and capture innerText, which applies text-transform.
+  it("matches a label in an uppercase style however it was read", () => {
+    expect(showsText("<p class=\"type-eyebrow\">Coming up</p>", "Coming up")).toBe(true);
+    expect(showsText("COMING UP", "Coming up")).toBe(true);
+  });
+
+  it("fails text the page doesn't show, and a page with none", () => {
+    expect(showsText("Coming soon", "Coming up")).toBe(false);
+    expect(showsText(undefined, "Coming up")).toBe(false);
+  });
+});
 
 describe("seenText", () => {
   it("quotes the page's text on one line", () => {
@@ -74,5 +87,46 @@ describe("skipLinkProblems", () => {
     expect(
       await check(page({ before: '<div id="main"></div>', main: "<p>Loading…</p>", delayMs: 1000, later: "<button>Open</button>" })),
     ).toEqual(['after the skip link, Tab doesn\'t continue inside <main>; it lands on <a> "Home"']);
+  });
+});
+
+describe("stillPageExpression", () => {
+  let chrome: Awaited<ReturnType<typeof launchChrome>>;
+  beforeAll(async () => {
+    chrome = await launchChrome();
+    await chrome.send("Page.enable");
+  }, 30_000);
+  afterAll(() => chrome?.close());
+
+  /** How long, in ms, the page `html` takes to be still, and whether it got there. */
+  async function settle(html: string, timeoutMs = 5000) {
+    await chrome.send("Page.navigate", { url: "about:blank" });
+    const { frameTree } = await chrome.send("Page.getFrameTree");
+    await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html });
+    const started = Date.now();
+    const { result } = await chrome.send("Runtime.evaluate", { expression: stillPageExpression(timeoutMs), awaitPromise: true, returnByValue: true });
+    return { still: result.value, ms: Date.now() - started };
+  }
+
+  const keyframes = "<style>@keyframes in { from { opacity: 0 } to { opacity: 1 } } .spin { animation: in 1s infinite }</style>";
+
+  // BIG-261: a notice animating in covered a link and failed target-size on /applications/new.
+  it("waits for an animation to end, and one that starts later", async () => {
+    const html = `${keyframes}<p style="animation: in 600ms">Added</p><script>
+      setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<p style="animation: in 400ms">Later</p>'), 500);
+    </script>`;
+    const { still, ms } = await settle(html);
+    expect(still).toBe(true);
+    expect(ms).toBeGreaterThanOrEqual(800);
+  });
+
+  it("doesn't wait on a spinner, or on a finished animation that holds its last frame", async () => {
+    const { still, ms } = await settle(`${keyframes}<p class="spin">…</p><p style="animation: in 10ms forwards">Saved</p>`);
+    expect(still).toBe(true);
+    expect(ms).toBeLessThan(1000);
+  });
+
+  it("gives up after its timeout", async () => {
+    expect(await settle(`${keyframes}<p style="animation: in 5s">Slow</p>`, 300)).toMatchObject({ still: false });
   });
 });

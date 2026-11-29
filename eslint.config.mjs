@@ -8,6 +8,7 @@ import jestDom from "eslint-plugin-jest-dom";
 import unicorn from "eslint-plugin-unicorn";
 import boundaries from "eslint-plugin-boundaries";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import prettier from "eslint-config-prettier/flat";
 
 // Rule groups and what each guards are listed in CODING_STANDARDS.md ("Lint rule groups").
 
@@ -25,6 +26,25 @@ function asErrors(config) {
 
 const typeScriptFiles = ["src/**/*.{ts,tsx}"];
 const componentTestFiles = ["**/*.test.tsx"];
+
+// bundle-barrel-imports: no `export *` barrels for modules to import through. A shared constant,
+// since a later no-restricted-syntax setting replaces an earlier one rather than adding to it.
+const noBarrels = {
+  selector: "ExportAllDeclaration",
+  message: "No barrel files: export each name from its own module, and import it from there.",
+};
+
+// A story's dates come from its fixed now, never the real clock: a date built as the file loads is
+// outside fixNow's reach (.storybook/fixed-now.ts), so a story dated that way drifts with the day it
+// runs (BIG-261: the Interview calendar failed on the last two days of every month).
+const realClockFix = "Date stories from NOW or on() in src/test/pages.ts, not the real clock.";
+const noRealClock = [
+  { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: `new Date() reads the real clock. ${realClockFix}` },
+  {
+    selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+    message: `Date.now() reads the real clock. ${realClockFix}`,
+  },
+];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -83,14 +103,7 @@ const eslintConfig = defineConfig([
       "@eslint-react/no-unstable-context-value": "error",
       // async-parallel: independent awaits in a loop run one after another.
       "no-await-in-loop": "error",
-      // bundle-barrel-imports: no `export *` barrels for modules to import through.
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "ExportAllDeclaration",
-          message: "No barrel files: export each name from its own module, and import it from there.",
-        },
-      ],
+      "no-restricted-syntax": ["error", noBarrels],
       // js-tosorted-immutable: .sort() mutates, so it can change props or state in place.
       "unicorn/no-array-sort": "error",
       // js-set-map-lookups: Set#has over Array#includes for a fixed list checked repeatedly.
@@ -191,6 +204,9 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // Stories at a fixed now: no real clock in a story file.
+  { files: ["**/*.stories.tsx"], rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock] } },
+
   // Script injection: nothing a job seeker types may run as code (BIG-89). ESLint React's preset
   // above already bans dangerouslySetInnerHTML and javascript: URLs in JSX; these close the
   // other ways to turn a string into code.
@@ -234,6 +250,10 @@ const eslintConfig = defineConfig([
   // Testing Library and jest-dom, in component tests only.
   { ...asErrors(testingLibrary.configs["flat/react"]), files: componentTestFiles },
   { ...asErrors(jestDom.configs["flat/recommended"]), files: componentTestFiles },
+
+  // Prettier owns layout (npm run format): last, so it turns off every stylistic rule above that
+  // could disagree with it.
+  prettier,
 
   // Override default ignores of eslint-config-next.
   globalIgnores([

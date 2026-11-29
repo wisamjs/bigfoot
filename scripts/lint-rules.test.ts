@@ -65,3 +65,33 @@ describe.each(FILES)("lint rules on for %s", (file) => {
     expect(twice).toEqual([]);
   });
 });
+
+describe("story files (BIG-261)", () => {
+  const story = "src/components/ui/modal.stories.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: story });
+  }, 60_000);
+
+  /** The error messages ESLint gives `code` as a story file. */
+  async function errors(code: string, filePath = story) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.severity === 2).map((m) => m.message);
+  }
+
+  it.each([
+    ["new Date()", "export const at = new Date().toISOString();"],
+    ["Date.now()", "export const at = Date.now();"],
+  ])("refuse %s, naming NOW and on() as the fix", async (_, code) => {
+    expect(await errors(code)).toEqual([expect.stringContaining("Date stories from NOW or on() in src/test/pages.ts")]);
+  });
+
+  it("allow a date built from a value, and the real clock outside stories", async () => {
+    expect(await errors('export const at = new Date("2026-11-18T09:30:00Z");')).toEqual([]);
+    expect(await errors("export const at = Date.now();", "src/components/ui/modal.tsx")).toEqual([]);
+  });
+
+  it("still refuse a barrel file", async () => {
+    expect(await errors('export * from "./modal";')).toEqual([expect.stringContaining("No barrel files")]);
+  });
+});

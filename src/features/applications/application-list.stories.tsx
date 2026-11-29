@@ -3,18 +3,14 @@ import { expect, fn } from "storybook/test";
 import type { Application, InterviewCategory, Location, Outcome } from "@/lib/applications";
 import { previewApplications } from "@/lib/mock-data";
 import { application, interview as testInterview } from "@/test/applications";
+import { dayOf, NOW, on } from "@/test/pages";
 import { ApplicationList } from "./application-list";
 
-// The dashboard's Applications for a job search a few weeks in.
+// The dashboard's Applications for a job search a few weeks in, counted from the stories' fixed
+// today (NOW).
 
-
-/** An ISO timestamp `days` from now (negative is past), at 10:00 or 14:30 local time. */
-function daysFromNow(days: number, afternoon = false) {
-  const at = new Date();
-  at.setDate(at.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  at.setHours(afternoon ? 14 : 10, afternoon ? 30 : 0, 0, 0);
-  return at.toISOString();
-}
+/** An ISO timestamp `days` from today (negative is past), at 10:00 or 14:30 local time. */
+const daysFromNow = (days: number, afternoon = false) => (afternoon ? on(days, 14, 30) : on(days, 10));
 
 /** The Interview titles these stories use, each with its category. */
 const CATEGORY_OF = {
@@ -97,7 +93,7 @@ function app(company: string, title: string, plan: Plan = {}): Application {
     { ...DEFAULT_PLAN, ...plan };
   const id = company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const applied = appliedDaysAgo ?? 7 + done.length * 7;
-  const appliedOn = daysFromNow(-applied).slice(0, 10);
+  const appliedOn = dayOf(-applied);
   const completed = completedInterviews(id, applied, done);
   const upcoming = next.map(([title, days], i) =>
     interview(id, 10 + i, title, daysFromNow(days, i % 2 === 0), false),
@@ -419,7 +415,7 @@ export const Empty: Story = { args: { applications: [] } };
 /** Sample Applications, which a new job seeker starts with, carry a Sample badge. */
 export const Sample: Story = {
   args: {
-    applications: previewApplications().map((a) => ({ ...a, is_sample: true })),
+    applications: previewApplications(NOW).map((a) => ({ ...a, is_sample: true })),
   },
 };
 
@@ -470,5 +466,5 @@ export const SortedByLocation: Story = { args: { sort: "location", onSort: fn() 
 
 /** The landing page's decorative copy: hidden from screen readers, not interactive. */
 export const Decorative: Story = {
-  args: { applications: previewApplications(), linked: false, decorative: true },
+  args: { applications: previewApplications(NOW), linked: false, decorative: true },
 };

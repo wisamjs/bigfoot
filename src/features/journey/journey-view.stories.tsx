@@ -3,23 +3,16 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { expectBigfootClear } from "@/test/art";
 import { lockAction } from "@/app/journey/[id]/actions";
 import type { Journey, JourneyApplication, JourneyInterview } from "@/lib/journey";
+import { dayOf, on } from "@/test/pages";
 import { JourneySkeleton, JourneyView } from "./journey-view";
 
-// A Share link's Journey (BIG-197), as a Viewer sees it. Times are relative to now, so "Tomorrow"
-// and "In 9 days" read the same on any day; they show in the browser's time zone. Lock is mocked
+// A Share link's Journey (BIG-197), as a Viewer sees it. Times are relative to the stories' fixed now
+// (NOW, through `on`), so "Tomorrow" and "In 9 days" never drift; they show in the browser's time zone. Lock is mocked
 // (src/app/journey/[id]/__mocks__/actions.ts).
 
 /** Rows draw Progress and Next twice, stacked for a phone and in columns wider: the ones showing. */
 const showing = (elements: HTMLElement[]) => elements.filter((element) => element.checkVisibility());
 
-/** `days` from now at `hour`:00 in the viewer's time zone. */
-function on(days: number, hour: number) {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-}
-const isoDay = (days: number) => on(days, 12).slice(0, 10);
 
 function interview(title: string, category: JourneyInterview["category"], days: number, hour = 14): JourneyInterview {
   return { title, category, at: on(days, hour), completed: days < 0 };
@@ -29,10 +22,10 @@ function application(fields: Partial<JourneyApplication> & Pick<JourneyApplicati
   const interviews = fields.interviews ?? [];
   const waiting = !fields.offer && interviews.every((i) => i.completed);
   return {
-    applied_on: isoDay(-30),
+    applied_on: dayOf(-30),
     offer: false,
     is_waiting: waiting,
-    waiting_since: waiting ? (interviews.at(-1)?.at ?? fields.applied_on ?? isoDay(-30)) : null,
+    waiting_since: waiting ? (interviews.at(-1)?.at ?? fields.applied_on ?? dayOf(-30)) : null,
     interviews,
     ...fields,
   };
@@ -74,7 +67,7 @@ const fernway = application({
   title: "Engineering Manager, Platform",
   interviews: [interview("Recruiter", "recruiter", -13)],
 });
-const quillon = application({ company: "Quillon Learning", title: "Senior Engineering Manager", applied_on: isoDay(-5) });
+const quillon = application({ company: "Quillon Learning", title: "Senior Engineering Manager", applied_on: dayOf(-5) });
 
 const journey: Journey = {
   shared_by: "Wisam Zaghal",
@@ -191,7 +184,7 @@ export const DateTbd: Story = {
         application({
           company: "Harbour Analytics",
           title: "Senior Engineering Manager",
-          applied_on: isoDay(-20),
+          applied_on: dayOf(-20),
           is_waiting: false,
           interviews: [interview("Recruiter Screen", "recruiter", -10), { title: "Leadership", category: "people_management", at: null, completed: false }],
         }),

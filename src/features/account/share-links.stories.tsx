@@ -7,27 +7,20 @@ import {
   stopSharingAction,
 } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
+import { NOW, on } from "@/test/pages";
 import { ShareLinks } from "./share-links";
 
 // The Account page's Share your progress card. Server Actions are mocked
 // (src/app/account/__mocks__/actions.ts) and succeed unless a story says otherwise. Dates are
-// relative to now, so "Expires in 3 days" and "Viewed today" read the same on any day.
+// relative to the stories' fixed now (NOW), so "Expires in 3 days" and "Viewed today" never drift.
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-const at = (offset: number) => new Date(Date.now() + offset).toISOString();
+const at = (offset: number) => new Date(NOW.getTime() + offset).toISOString();
 /** A time later today: `share` of the way from now to midnight. */
-const untilMidnight = (share: number) => {
-  const midnight = new Date();
-  midnight.setHours(24, 0, 0, 0);
-  return at((midnight.getTime() - Date.now()) * share);
-};
+const untilMidnight = (share: number) => at((Date.parse(on(1, 0)) - NOW.getTime()) * share);
 /** Today at `hour`:`minute` in the viewer's time zone. */
-function today(hour: number, minute = 0) {
-  const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  return date.toISOString();
-}
+const today = (hour: number, minute = 0) => on(0, hour, minute);
 
 const momAndDad: ShareLink = {
   id: "k7Qm2x9PaB",

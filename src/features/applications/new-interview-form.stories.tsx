@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, screen, waitFor, within } from "storybook/test";
 import { createInterviewAction } from "@/app/applications/actions";
 import { previewApplications } from "@/lib/mock-data";
+import { NOW } from "@/test/pages";
 import { NewInterviewForm } from "./new-interview-form";
 
 // The Add Interview page's form, for the landing page's sample Applications. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const meta = {
   component: NewInterviewForm,
-  args: { applications: previewApplications() },
+  args: { applications: previewApplications(NOW) },
   decorators: [(Story) => <div className="max-w-2xl">{Story()}</div>],
 } satisfies Meta<typeof NewInterviewForm>;
 
@@ -124,7 +125,7 @@ export const LongText: Story = {
     applicationId: "long",
     applications: [
       {
-        ...previewApplications()[0],
+        ...previewApplications(NOW)[0],
         id: "long",
         company: "Northern Lights Software Engineering Co-operative of British Columbia",
         title: "Senior Staff Software Engineer, Developer Experience and Internal Platform Tooling",

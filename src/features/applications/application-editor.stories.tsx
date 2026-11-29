@@ -4,18 +4,15 @@ import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
+import { dayOf, on } from "@/test/pages";
 import { ApplicationEditor } from "./application-editor";
 
 // The Application page under its "← Dashboard" link (BIG-174). Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
-const daysFromNow = (days: number, hour = 15) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days); // calendar days: days × 24h misses by one across a DST change
-  date.setHours(hour, 0, 0, 0);
-  return date.toISOString();
-};
-const appliedDaysAgo = (days: number) => daysFromNow(-days).slice(0, 10);
+/** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
+const daysFromNow = (days: number, hour = 15) => on(days, hour);
+const appliedDaysAgo = (days: number) => dayOf(-days);
 
 const lumen = application("lumen", {
   company: "Lumen Bio",
@@ -63,10 +60,7 @@ const rejected = {
 };
 
 /** Today in the viewer's time zone, as the Done date a pick of Mark <Outcome> sends. */
-function todayLocal() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
+const todayLocal = () => dayOf(0);
 
 const quillon = application("quillon", {
   company: "Quillon Learning",

@@ -79,3 +79,34 @@ describe("componentProblems", () => {
     expect(componentProblems(real, [{ path: "b.tsx", text: '<div className="bg-card rounded-card shadow-md" />' }])).toEqual([]);
   });
 });
+
+describe("componentProblems: named type styles and widths (BIG-261)", () => {
+  const real = readFileSync("src/app/globals.css", "utf8");
+
+  it("fails arbitrary text sizes, line heights, letter spacing and widths outside src/components/ui", () => {
+    const problems = componentProblems(real, [
+      { path: "src/features/a.tsx", text: '<p className="text-[13px] sm:leading-[1.4] tracking-[0.02em]" />\n<div className="max-w-[42rem]" />' },
+    ]);
+    expect(problems).toEqual([
+      expect.stringContaining('src/features/a.tsx:1  "text-[13px]"'),
+      expect.stringContaining('src/features/a.tsx:1  "leading-[1.4]"'),
+      expect.stringContaining('src/features/a.tsx:1  "tracking-[0.02em]"'),
+      expect.stringContaining('src/features/a.tsx:2  "max-w-[42rem]"'),
+    ]);
+  });
+
+  it("names the type styles and widths from globals.css as the fix", () => {
+    const [problem] = componentProblems(real, [{ path: "src/app/b.tsx", text: '<p className="text-[13px]" />' }]);
+    expect(problem).toContain("type-eyebrow");
+    expect(problem).toContain("max-w-prose, max-w-form, max-w-narrow");
+  });
+
+  it("passes the design system's own components, the allowlist, and named styles", () => {
+    expect(
+      componentProblems(real, [
+        { path: "src/components/ui/c.tsx", text: '<p className="text-[13px] max-w-[42rem]" />' },
+        { path: "src/features/d.tsx", text: '<div className="max-w-[calc(100vw-2rem)] type-meta max-w-form text-body" />' },
+      ]),
+    ).toEqual([]);
+  });
+});

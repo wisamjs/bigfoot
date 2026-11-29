@@ -7,9 +7,9 @@ import { previewApplications } from "@/lib/mock-data";
 import { application, interview } from "@/test/applications";
 
 // The Pages stories' data (BIG-203): one job seeker's search, seen on every page at one fixed
-// "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. `PAGE` makes a story run
-// at that time (.storybook/fixed-now.ts), so "Today", "Tomorrow" and the calendar's month never
-// drift. The companies are the ones the feature stories use.
+// "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. Every story runs at that
+// time (`parameters.now` in .storybook/preview.tsx, and .storybook/fixed-now.ts), so "Today",
+// "Tomorrow" and the calendar's month never drift. The companies are the ones the feature stories use.
 
 const YEAR = 2026;
 const MONTH = 10; // November
@@ -34,7 +34,7 @@ export function dayOf(days: number) {
  * <h1>, so axe checks those too, as scripts/a11y.mjs does on the running app.
  */
 export const PAGE = {
-  parameters: { layout: "fullscreen", now: NOW.toISOString(), a11y: {
+  parameters: { layout: "fullscreen", a11y: {
       config: {
         rules: ["region", "landmark-one-main", "page-has-heading-one"].map((id) => ({ id, enabled: true })),
       },
