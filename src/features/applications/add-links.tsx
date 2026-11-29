@@ -7,7 +7,8 @@ import { ADD_APPLICATION_HREF, addInterviewHref } from "@/features/applications/
  * Where Add application sits, which sets its look (buttons.md, Action Hierarchy):
  * - `card`: a Home card's heading row, matching Add interview beside its own: secondary.
  * - `page`: the applications page's heading row, where adding is the page's main job: brand.
- * Both show the + alone on a phone (`AddLink`). An empty state's first Add is `EmptyAddApplicationLink`.
+ * Neither is on a phone, where the header's floating + adds instead (BIG-271). An empty state's
+ * first Add is `EmptyAddApplicationLink`, at every width.
  */
 type AddApplicationPlace = "card" | "page";
 
@@ -43,15 +44,14 @@ export function EmptyAddApplicationLink({ children = "Add application" }: { chil
 }
 
 /**
- * An add in a heading row, on its right: a + and its full label, or below `sm`, where a phone's row
- * has no room for both beside the heading, the + alone in a 44 px square. The label stays in the
- * DOM as the link's accessible name.
+ * An add in a heading row, on its right: a + and its full label. Hidden on a phone, where the
+ * header's floating + adds instead (BIG-271).
  */
 function AddLink({ href, variant, children }: { href: string; variant: "brand" | "secondary"; children: string }) {
   return (
-    <Link href={href} className={`${buttonClasses(variant)} max-sm:size-11 max-sm:px-0`}>
+    <Link href={href} className={`${buttonClasses(variant)} max-sm:hidden`}>
       <Plus className="size-4" aria-hidden />
-      <span className="max-sm:sr-only">{children}</span>
+      {children}
     </Link>
   );
 }

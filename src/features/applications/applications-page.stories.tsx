@@ -24,11 +24,18 @@ function at(query: Record<string, string>) {
 }
 
 /**
- * Add application on the right of the "Applications" heading (BIG-258), the + alone on a phone,
- * a 44 px touch target, and the page's one brand button.
+ * Add application on the right of the "Applications" heading (BIG-258), a 44 px touch target, and
+ * the page's one brand button. On a phone, none: the header's floating + is the one brand button
+ * (BIG-271).
  */
 async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
+  const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
+  if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
+    await expect(within(canvasElement.querySelector("main")!).queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
+    await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
+    return;
+  }
   const add = canvas.getByRole("link", { name: "Add application" });
   await expect(add).toHaveClass("btn-brand");
   const box = add.getBoundingClientRect();
@@ -37,7 +44,7 @@ async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
   await expect(box.bottom).toBeGreaterThan(heading.top);
   await expect(box.left).toBeGreaterThan(heading.right);
   await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-  await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(1);
+  await expect(brand).toHaveLength(1);
 }
 
 /** All: In progress applications and Offers, the filter's counts, and a line pointing to Done. */
@@ -70,7 +77,7 @@ export const AllMobile: Story = {
     await expectAddInTheHeadingRow(context.canvasElement);
   },
 };
-/** The narrowest phone, 320px: nothing scrolls sideways, and Add application stays beside the heading. */
+/** The narrowest phone, 320px: nothing scrolls sideways. */
 export const AllNarrow: Story = {
   ...all,
   ...NARROW,

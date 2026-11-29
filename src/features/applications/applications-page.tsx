@@ -42,7 +42,7 @@ export function ApplicationsPageSkeleton() {
             <Skeleton className="inline-block h-4 w-56 max-w-full align-middle" />
           </p>
         }
-        add={<Skeleton className="size-11 sm:w-44" />}
+        add={<Skeleton className="h-11 w-44 max-sm:hidden" />}
       >
         <div className="hidden items-center gap-3 lg:flex">
           <span className="text-sm font-medium text-heading">Progress</span>

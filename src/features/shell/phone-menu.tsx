@@ -1,13 +1,13 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { signOutAction } from "@/app/actions";
 import { Container } from "@/components/ui/container";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NAV_LINKS, type CurrentPage } from "@/features/shell/nav";
-import { ThemeToggle } from "@/features/shell/theme-toggle";
+import { switchMode, useDarkMode } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { CurrentUser } from "@/lib/dal";
@@ -20,9 +20,9 @@ const ROW =
 
 /**
  * The header's menu on a phone (BIG-262): the three lines open a panel over the whole screen. Its
- * top bar matches the header's, Bigfoot, the dark mode toggle, and an X where the three lines were,
- * so the menu seems to take over from the header. Under it, who is signed in, then Home,
- * applications, and Account as large rows, `current` marked, and Sign out.
+ * top bar matches the header's, Bigfoot and an X where the three lines were, so the menu seems to
+ * take over from the header. Under it, who is signed in, then Home, applications, and Account as
+ * large rows, `current` marked, then Dark mode with its moon or sun (BIG-271), and Sign out.
  *
  * A Dialog: focus stays inside, the page behind is inert, and Escape or the X closes it, with focus
  * back on the three lines. Following a link closes it too. It closes by itself if the window widens
@@ -31,6 +31,7 @@ const ROW =
 export function PhoneMenu({ user, current }: { user: CurrentUser; current?: CurrentPage }) {
   const [open, setOpen] = useState(false);
   const [signingOut, startSignOut] = useTransition();
+  const dark = useDarkMode();
   // Closed for good, not just hidden, once the window is wider than a phone's.
   if (useMediaQuery("(min-width: 640px)") && open) setOpen(false);
   // Not DialogClose around each link: Next.js's <Link> prevents the click's default, which stops it.
@@ -38,7 +39,7 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger aria-label="Menu" className={`${SQUARE} sm:hidden`}>
+      <DialogTrigger aria-label="Menu" className={`${SQUARE} ml-auto sm:hidden`}>
         <Menu className="size-5" aria-hidden />
       </DialogTrigger>
       <DialogContent
@@ -53,8 +54,7 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
             <Link href="/home" aria-label="Bigfoot home" onClick={close} className="touch-target min-w-11 shrink-0 rounded-control">
               <Wordmark compact mark="bigfoot" />
             </Link>
-            <ThemeToggle className="ml-auto" />
-            <DialogClose aria-label="Close menu" className={SQUARE}>
+            <DialogClose aria-label="Close menu" className={`${SQUARE} ml-auto`}>
               <X className="size-5" aria-hidden />
             </DialogClose>
           </Container>
@@ -80,6 +80,12 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
               ))}
             </ul>
           </nav>
+          {/* The header toggle's icons (BIG-251): a moon in light mode, a sun in dark mode, pressed while dark. */}
+          <button type="button" aria-pressed={dark} onClick={switchMode} className={`${ROW} cursor-pointer justify-between gap-4`}>
+            Dark mode
+            <Moon className="size-5 dark:hidden" aria-hidden />
+            <Sun className="hidden size-5 dark:block" aria-hidden />
+          </button>
           <button
             type="button"
             disabled={signingOut}

@@ -65,28 +65,34 @@ const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } sa
 const NARROW_PHONE = { globals: { viewport: { value: "mobile1", isRotated: false } } } satisfies Story;
 
 /**
- * On a phone (BIG-262): only Bigfoot, the dark mode toggle, and the three-line menu, on one line with
- * no sideways scroll. No pills and no avatar.
+ * On a phone (BIG-262): only Bigfoot and the three-line menu, on one line with no sideways scroll.
+ * No pills, no avatar, and no dark mode toggle, which is in the menu (BIG-271). The + floats at the
+ * screen's bottom right instead (BIG-271): a 56 px circle, 16 px in from each edge.
  */
 async function expectPhoneHeader(canvasElement: HTMLElement) {
   const doc = canvasElement.ownerDocument.documentElement;
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   await expectOneLine(canvasElement, [
     ["link", "Bigfoot home"],
-    ["button", "Dark mode"],
     ["button", "Menu"],
   ]);
   const header = within(canvasElement.querySelector("header")!);
   await expect(header.getAllByRole("link")).toHaveLength(1);
-  await expect(header.getAllByRole("button")).toHaveLength(2);
+  await expect(header.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Menu", "Add"]);
   await expect(header.queryByRole("navigation")).not.toBeInTheDocument();
+  const add = header.getByRole("button", { name: "Add" });
+  await expect(getComputedStyle(add).position).toBe("fixed");
+  const box = add.getBoundingClientRect();
+  await expect(Number.parseFloat(getComputedStyle(add).borderRadius)).toBeGreaterThanOrEqual(box.width / 2);
+  await expect([box.width, box.height]).toEqual([56, 56]);
+  await expect([doc.clientWidth - box.right, doc.clientHeight - box.bottom]).toEqual([16, 16]);
 }
 
 /**
  * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
- * was, with Bigfoot, the dark mode toggle, and Close where the three lines were. Then who is signed
- * in, Home, applications, and Account as large rows with `current` marked, and Sign out, each at
- * least 44 px tall.
+ * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, applications,
+ * and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
+ * 44 px tall.
  */
 async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
@@ -97,7 +103,8 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
   await expect(within(menu).getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
-  await expect(within(menu).getByRole("button", { name: "Dark mode" })).toBeVisible();
+  const dark = within(menu).getByRole("button", { name: "Dark mode" });
+  await expect(dark).toBeVisible();
   const close = within(menu).getByRole("button", { name: "Close menu" });
   const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
@@ -109,7 +116,7 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
     current ? [current] : [],
   );
   const signOut = within(menu).getByRole("button", { name: "Sign out" });
-  const targets = [close, ...links, signOut].map((target) => target.getBoundingClientRect());
+  const targets = [close, ...links, dark, signOut].map((target) => target.getBoundingClientRect());
   await expect(Math.min(...targets.map((target) => Math.min(target.width, target.height)))).toBeGreaterThanOrEqual(44);
   // Close sits where the three lines were.
   await expect(close.getBoundingClientRect().right).toBeGreaterThan(doc.clientWidth - 32);
@@ -188,6 +195,53 @@ export const PhoneLinkCloses: Story = {
     const menu = await screen.findByRole("dialog", { name: "Menu" });
     await userEvent.click(within(menu).getByRole("link", { name: "Home" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * The floating + opened (BIG-271), on the narrowest phone, 320 px: a bottom drawer (shadcn Drawer)
+ * titled "Add", with Add application and Add interview as rows at least 64 px tall, inside the window.
+ */
+export const PhoneAddOpen: Story = {
+  ...NARROW_PHONE,
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add" }));
+    const drawer = await screen.findByRole("dialog", { name: "Add" });
+    const links = within(drawer).getAllByRole("link");
+    await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Add application", "/applications/new"],
+      ["Add interview", "/interviews/new"],
+    ]);
+    await expect(Math.min(...links.map((link) => link.getBoundingClientRect().height))).toBeGreaterThanOrEqual(64);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await waitFor(() => expect(drawer.getBoundingClientRect().bottom).toBeLessThanOrEqual(doc.clientHeight + 0.5));
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+
+/** On an Add page on a phone: no floating +, as the form's sticky Save bar sits there (BIG-271). */
+export const PhoneAddPage: Story = {
+  ...PHONE,
+  args: { onAddPage: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+  },
+};
+
+/** Dark mode in the phone's menu (BIG-271): the toggle's moon or sun, pressed while dark. */
+export const PhoneDarkMode: Story = {
+  ...PHONE,
+  globals: { ...PHONE.globals, theme: "light" },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
+    const menu = await screen.findByRole("dialog", { name: "Menu" });
+    const dark = within(menu).getByRole("button", { name: "Dark mode" });
+    await expect(dark).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(dark);
+    await waitFor(() => expect(dark).toHaveAttribute("aria-pressed", "true"));
+    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    await userEvent.click(dark);
+    await waitFor(() => expect(dark).toHaveAttribute("aria-pressed", "false"));
   },
 };
 

@@ -56,7 +56,7 @@ export function HomePageSkeleton() {
         nextUp={null}
         applications={<HomeApplicationsSkeleton />}
         interviews={<InterviewCalendarSkeleton />}
-        addInterview={<Skeleton className="size-11 sm:w-40" />}
+        addInterview={<Skeleton className="h-11 w-40 max-sm:hidden" />}
       />
     </LoadingRegion>
   );

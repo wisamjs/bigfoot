@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function NewInterviewPage({ searchParams }: PageProps<"/interviews/new">) {
   return (
-    <Suspense fallback={<FormPage header={<AppHeader current="/home" />} title={TITLE} />}>
+    <Suspense fallback={<FormPage header={<AppHeader current="/home" onAddPage />} title={TITLE} />}>
       <NewInterview searchParams={searchParams} />
     </Suspense>
   );
@@ -28,7 +28,7 @@ async function NewInterview({ searchParams }: Pick<PageProps<"/interviews/new">,
   const chosen = params[APPLICATION_PARAM];
   const applicationId = applications.some((app) => app.id === chosen) ? (chosen as string) : "";
   return (
-    <FormPage header={<AppHeader user={user} current="/home" />} title={TITLE}>
+    <FormPage header={<AppHeader user={user} current="/home" onAddPage />} title={TITLE}>
       <NewInterviewForm applications={applications} applicationId={applicationId} />
     </FormPage>
   );

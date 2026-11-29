@@ -31,14 +31,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The two cards' adds look the same (BIG-258): secondary, with a +, on the right of their card's
- * heading row, the + alone on a phone with the label as its name, each a 44 px touch target. And the
- * Home has no brand button: it's for reading what's next.
+ * On wide screens the two cards' adds look the same (BIG-258): secondary, with a +, on the right of
+ * their card's heading row, each a 44 px touch target, and Home has no brand button: it's for reading
+ * what's next. On a phone the cards have no adds; the header's floating + is the one brand button
+ * (BIG-271).
  */
 async function expectMatchingAdds(canvasElement: HTMLElement) {
+  const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
+  if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
+    const main = within(canvasElement.querySelector("main")!);
+    await expect(main.queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
+    await expect(main.queryByRole("link", { name: "Add interview" })).not.toBeInTheDocument();
+    await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
+    return;
+  }
   await expectAddInHeadingRow(canvasElement, "Applications", "Add application");
   await expectAddInHeadingRow(canvasElement, "Interviews", "Add interview");
-  await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(0);
+  await expect(brand).toHaveLength(0);
 }
 
 /**

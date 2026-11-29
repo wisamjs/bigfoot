@@ -33,7 +33,7 @@ import { enterState, launchChrome, openPage } from "./chrome.mjs";
 import { withNoApplications, withTestApplications } from "./dev-applications.mjs";
 import { pageList, pagePath } from "./page-path.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
-import { PAGES } from "./pages.mjs";
+import { loadedText, PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
 const { values: options, positionals } = parseArgs({
@@ -126,7 +126,7 @@ async function captureAll(chrome, jobSeekerId, session) {
     await chrome.send("Network.clearBrowserCookies");
     if (session) await chrome.send("Network.setCookie", { name: SESSION_COOKIE, value: session, url: base });
     await chrome.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
-    await openPage(chrome, url, page.expect);
+    await openPage(chrome, url, loadedText(page, state));
     if (state) await enterState(chrome, state);
     const { data } = await chrome.send("Page.captureScreenshot", {
       format: "png",

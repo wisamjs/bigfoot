@@ -37,7 +37,8 @@ beside it (what makes a control look like one) have the rules; in short: each vi
 over it) has at most one brand button, for its main job, and may have none, as Home does.
 Other adds, such as Add prep notes, are secondary, and sibling cards' adds look alike: the
 Home's Add application and Add interview are both secondary, with a +, on the right of their
-card's heading row, the + alone where the label doesn't fit. A group's least important action is a
+card's heading row on wide screens; on a phone the header's floating + adds instead, brand and not
+counted. A group's least important action is a
 CTA link, such as the next up card's "Open interview →" on a phone, rather than another button.
 A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary

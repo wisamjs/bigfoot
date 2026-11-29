@@ -13,7 +13,7 @@ function subscribe(onChange: () => void) {
 }
 
 /** Whether the page is in dark mode now. The server can't know, so it renders light until hydration. */
-function useDarkMode() {
+export function useDarkMode() {
   return useSyncExternalStore(
     subscribe,
     () => currentTheme() === "dark",
@@ -21,14 +21,16 @@ function useDarkMode() {
   );
 }
 
-function switchMode() {
+/** Switches between light and dark mode, remembered in this browser. */
+export function switchMode() {
   chooseTheme(currentTheme() === "dark" ? "light" : "dark");
 }
 
 /**
  * The header's light and dark mode switch (BIG-251): a moon in light mode, a sun in dark mode, and
  * pressed while dark. The icon follows `data-theme` through CSS, so it is right from the first
- * paint, before React knows the mode. It is in the header at every width (BIG-262).
+ * paint, before React knows the mode. In every header; on a phone, the signed-in header's is in
+ * its three lines' menu instead (BIG-271).
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const dark = useDarkMode();

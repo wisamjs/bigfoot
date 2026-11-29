@@ -20,6 +20,15 @@
 //             the first element matching `fill`; `expect` is text the state must show.
 //             `applications: "none"` signs in as a job seeker with no applications instead, for
 //             empty states.
+/**
+ * The text that says `page` has loaded when opened for `state`: an empty state (`applications:
+ * "none"`, no steps) is the page as it loads for a job seeker with no applications, so its own
+ * `expect`, as the page's may need applications to show.
+ */
+export function loadedText(page, state) {
+  return state?.applications === "none" && state.steps.length === 0 ? state.expect : page.expect;
+}
+
 export const PAGES = [
   { path: "/", signedIn: false, expect: "Find your Bigfoot" },
   { path: "/", signedIn: true, redirect: "/home" },
@@ -37,12 +46,17 @@ export const PAGES = [
   {
     path: "/home",
     signedIn: true,
-    // In the loaded page, with applications or none, not the skeleton: the interviews card's button.
-    expect: "Add interview",
+    // In the loaded page, with applications or none, at every width, not the skeleton: the
+    // interviews calendar's weekday headings, on the month grid and on a phone's week row.
+    expect: "Mon",
     states: [
       { name: "nothing-scheduled", applications: "none", steps: [], expect: "All quiet in the woods" },
       // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
-      { name: "header-menu", steps: [{ click: "header button[aria-expanded]", pointer: true }], expect: "Sign out" },
+      {
+        name: "header-menu",
+        steps: [{ click: 'header button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
+        expect: "Sign out",
+      },
     ],
   },
   // The applications list (BIG-252): filtered by progress (`?progress=`) and sorted (`?sort=`).
@@ -51,10 +65,9 @@ export const PAGES = [
     path: "/applications",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, with applications or none (applications-none), not the skeleton: Add
-    // application, or Add your first application with none. The skeleton has the heading and the
-    // filter's label, and a shape where Add application goes.
-    expect: "Add ",
+    // In the loaded page, not the skeleton: the line under the table pointing to the Done filter. The
+    // skeleton has the heading and the filter's label.
+    expect: "Pick Done to see",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
       // The wide-screen toggle group: states open at a laptop's width, so the phone's filter menu is
