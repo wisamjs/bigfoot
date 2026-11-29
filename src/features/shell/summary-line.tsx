@@ -2,10 +2,9 @@ import { Fragment } from "react";
 import type { SummaryCount } from "@/lib/applications";
 
 /**
- * The line under a page's heading, the counts that aren’t zero, Offers in the success colour: the
- * dashboard's (BIG-183, dashboardSummary), "1 Offer to decide · 4 Interviews in the next 2 weeks · 2
- * awaiting a date · 2 waiting to hear back", and the Applications page's (BIG-252,
- * applicationsSummary), "12 In Progress · 1 Offer · 4 Done". Nothing when every count is zero.
+ * The line under the Applications page’s heading (BIG-252, applicationsSummary), the counts that
+ * aren’t zero, Offers in the success colour: "12 In Progress · 1 Offer · 4 Done". Nothing when
+ * every count is zero.
  */
 export function SummaryLine({ counts }: { counts: SummaryCount[] }) {
   if (counts.length === 0) return null;

@@ -7,7 +7,7 @@ import { expectBigfootClear } from "@/test/art";
 import { InterviewEditor } from "./interview-editor";
 import { UnsavedChanges } from "./unsaved-changes";
 
-// The Interview page under its "Dashboard / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
+// The Interview page under its "Home / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
 // Interview outlined, the Prep notes and Interview notes (BIG-180), and links to the Rounds either side. Dates are counted from today. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const daysFromNow = (days: number, hour = 15) => {

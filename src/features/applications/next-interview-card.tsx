@@ -21,7 +21,7 @@ import { roundNumber, roundTitle, type Application, type Interview, type PrepLoo
  * An Unscheduled Interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
  * date TBD", and Add the date, which opens its Interview page with Edit details open.
  *
- * On the dashboard (`on="dashboard"`, BIG-183), the job seeker's soonest upcoming Interview: the
+ * On Home (`on="home"`, BIG-183), the job seeker's soonest upcoming Interview: the
  * line under its title names the company and role too.
  */
 export function NextInterviewCard({
@@ -33,10 +33,10 @@ export function NextInterviewCard({
   app: Application;
   interview: Interview;
   lookBack?: LookBack;
-  on?: "application" | "dashboard";
+  on?: "application" | "home";
 }) {
   const href = interviewHref(app.id, interview.id);
-  const dashboard = on === "dashboard";
+  const home = on === "home";
   const prepNotes = interview.prep_notes;
   return (
     <section aria-labelledby="next-up-title" className="card flex flex-col gap-5 border-line-brand-subtle p-5 sm:p-8">
@@ -51,7 +51,7 @@ export function NextInterviewCard({
           </h2>
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 break-words text-base text-body">
             <CategoryBadge category={interview.category} />
-            <Where app={app} at={interview.at} dashboard={dashboard} />
+            <Where app={app} at={interview.at} home={home} />
           </p>
         </div>
         <OpenInterviewLink href={href} className="hidden shrink-0 sm:inline-flex" />
@@ -66,7 +66,7 @@ export function NextInterviewCard({
         </div>
       )}
 
-      <Actions href={href} addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null} prepNotes={Boolean(prepNotes)} dashboard={dashboard} />
+      <Actions href={href} addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null} prepNotes={Boolean(prepNotes)} home={home} />
     </section>
   );
 }
@@ -77,14 +77,14 @@ function WhenOff({ at }: { at: string | null }) {
 }
 
 /**
- * The line beside the category: the day and time, with the company and role first on the dashboard.
- * An Unscheduled Interview has no day and time, so only the dashboard's part, or nothing.
+ * The line beside the category: the day and time, with the company and role first on Home.
+ * An Unscheduled Interview has no day and time, so only Home's part, or nothing.
  */
-function Where({ app, at, dashboard }: { app: Application; at: string | null; dashboard: boolean }) {
+function Where({ app, at, home }: { app: Application; at: string | null; home: boolean }) {
   return (
     <DotList
       className="min-w-0"
-      parts={{ company: dashboard && app.company, role: dashboard && app.title, when: at !== null && <InterviewDayTime at={at} /> }}
+      parts={{ company: home && app.company, role: home && app.title, when: at !== null && <InterviewDayTime at={at} /> }}
     />
   );
 }
@@ -109,7 +109,7 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
  * The card's buttons: Add the date for an Unscheduled Interview (`addDateHref`, BIG-221), which
  * opens Edit details on its page, and Add Prep notes while it has none; then on a phone, Open
  * Interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
- * brand on the Application page, but the dashboard has none, so there it is secondary, and Add
+ * brand on the Application page, but Home has none, so there it is secondary, and Add
  * Prep notes always is.
  *
  * On a phone two buttons share one row, splitting it equally (BIG-254), and their icons give way to
@@ -120,12 +120,12 @@ function Actions({
   href,
   addDateHref,
   prepNotes,
-  dashboard,
+  home,
 }: {
   href: string;
   addDateHref: string | null;
   prepNotes: boolean;
-  dashboard: boolean;
+  home: boolean;
 }) {
   const pair = addDateHref !== null && !prepNotes;
   return (
@@ -133,7 +133,7 @@ function Actions({
       {(addDateHref !== null || !prepNotes) && (
         <div className={`flex flex-wrap items-center gap-3 ${pair ? "max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:@container" : ""}`}>
           {addDateHref && (
-            <ActionButton href={addDateHref} variant={dashboard ? "secondary" : "brand"} icon={CalendarPlus} full="Add the date" short="Date" pair={pair} />
+            <ActionButton href={addDateHref} variant={home ? "secondary" : "brand"} icon={CalendarPlus} full="Add the date" short="Date" pair={pair} />
           )}
           {!prepNotes && <ActionButton href={href} variant="secondary" icon={Plus} full="Add Prep notes" short="Prep notes" pair={pair} />}
         </div>

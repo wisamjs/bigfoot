@@ -1,5 +1,5 @@
 /** Where sign-in goes when there is no `next`, or one that isn't safe to follow. */
-export const DEFAULT_NEXT = "/dashboard";
+export const DEFAULT_NEXT = "/home";
 
 /** The search param that says where to go once signed in, a path with its search, URL-encoded. */
 export const NEXT_PARAM = "next";
@@ -8,7 +8,7 @@ export const NEXT_PARAM = "next";
 const PROBE = "https://bigfoot.invalid";
 
 /**
- * `value` when it is a path on Bigfoot (`/dashboard`, `/applications/1?x=2`), else `/dashboard`.
+ * `value` when it is a path on Bigfoot (`/home`, `/applications/1?x=2`), else `/home`.
  * Refuses absolute URLs, protocol-relative ones (`//evil.example`) and backslashes, which some
  * browsers read as slashes (`/\evil.example`), so `next` can't send a job seeker to another site.
  */

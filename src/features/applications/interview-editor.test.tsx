@@ -39,7 +39,7 @@ function openPage(app = birch, current = technical) {
   const user = userEvent.setup();
   render(
     <UnsavedChanges>
-      <Link href="/dashboard">Dashboard</Link>
+      <Link href="/home">Home</Link>
       <InterviewEditor app={app} interview={current} />
     </UnsavedChanges>,
   );
@@ -137,7 +137,7 @@ describe("the Interview page", () => {
     vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
     await user.click(editNotes());
     await typeRich(notesField(), " and queues");
-    await user.click(screen.getByRole("link", { name: "Dashboard" }));
+    await user.click(screen.getByRole("link", { name: "Home" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("You have unsaved changes.");
     expect(screen.getByRole("button", { name: "Keep editing" })).toHaveFocus();
   });
@@ -365,7 +365,7 @@ describe("Interview notes", () => {
     vi.mocked(actions.updateInterviewAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server." });
     const { user } = await openNotes();
     await user.type(takeawayField(), "Kept");
-    await user.click(screen.getByRole("link", { name: "Dashboard" }));
+    await user.click(screen.getByRole("link", { name: "Home" }));
     expect(await screen.findByText(/You have unsaved changes/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
     await waitFor(() => expect(takeawayField()).toHaveFocus());
@@ -438,7 +438,7 @@ describe("Prep notes", () => {
       vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
       await user.click(screen.getByRole("button", { name: "Add Prep notes" }));
       await typeRich(prepField(), "Review caching");
-      await user.click(screen.getByRole("link", { name: "Dashboard" }));
+      await user.click(screen.getByRole("link", { name: "Home" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("You have unsaved changes.");
     });
 

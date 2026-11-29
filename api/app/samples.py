@@ -1,5 +1,5 @@
 """Sample Applications (GLOSSARY.md): what a new job seeker finds in their Applications the first
-time they load the dashboard, to show how Bigfoot works before they add their own.
+time they load Home, to show how Bigfoot works before they add their own.
 
 Companies are made up. Dates are relative to when the job seeker is onboarded: applied in the
 past few weeks, with an Interview a few days ahead so the Interviews calendar isn't empty. Each

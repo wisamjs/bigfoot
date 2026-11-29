@@ -1,15 +1,15 @@
 import type { ComponentType, ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { AppFooter } from "@/features/shell/app-footer";
-import { DashboardBackLink } from "@/features/shell/back-links";
+import { HomeBackLink } from "@/features/shell/back-links";
 
 /**
  * A signed-in page that holds one form or one record, such as Add Application or an Application's
- * own page: the header, a "← Dashboard" link (back to the calendar view the job seeker left), the
+ * own page: the header, a "← Home" link (back to the calendar view the job seeker left), the
  * page's heading (with a `subtitle` and a `badge` under it), and the content in a card. Without
  * `children` it is the page's loading state, which mustn't hold a form that would throw away what
  * was typed.
- * A `back` link replaces "← Dashboard", for a page that belongs to another, such as an Interview
+ * A `back` link replaces "← Home", for a page that belongs to another, such as an Interview
  * page to its Application page. A `notice` (a status line such as "Interview deleted") sits over
  * the heading.
  * A `heading` replaces the title, subtitle and badge, for a page that edits them in place. A
@@ -43,7 +43,7 @@ export function FormPage({
 }) {
   const column = (
     <>
-      {back ?? <DashboardBackLink />}
+      {back ?? <HomeBackLink />}
       {notice}
       {wide && children ? children : (heading ?? <TitleBlock title={title} subtitle={subtitle} badge={badge} />)}
       {!wide && <div className="card p-6">{children}</div>}

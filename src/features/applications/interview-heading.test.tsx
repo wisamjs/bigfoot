@@ -45,7 +45,7 @@ function openPage(current = technical, app = birch) {
   const user = userEvent.setup();
   render(
     <UnsavedChanges>
-      <Link href="/dashboard">Dashboard</Link>
+      <Link href="/home">Home</Link>
       <InterviewEditor app={app} interview={current} />
     </UnsavedChanges>,
   );
@@ -387,7 +387,7 @@ describe("the Interview page heading", () => {
     vi.mocked(actions.updateInterviewAction).mockReturnValue(new Promise(() => {}));
     await user.click(editButton());
     await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
-    await user.click(screen.getByRole("link", { name: "Dashboard" }));
+    await user.click(screen.getByRole("link", { name: "Home" }));
     expect(await screen.findByRole("button", { name: "Keep editing" })).toHaveFocus();
   });
 

@@ -8,17 +8,17 @@ To see a page the way a phone does: `npm run capture -- <page> --width 375`.
 
 ## Navigation
 
-1. **Every signed-in page but the Dashboard opens with one way back, above its heading, in one
+1. **Every signed-in page but Home opens with one way back, above its heading, in one
    style that looks like a link.** Testers lost their way on the Application and Interview pages,
    where the way back was small grey text. Source: NN/g heuristic 3, user control and freedom; the
    NHS design system's "Back to [parent]" link on mobile. *Checked by human review with
    `npm run capture`.*
-2. **Each top-level page (Dashboard, Applications) is named in the header at every width, with
-   the current one marked.** The wordmark also opens the Dashboard, but isn't the only way:
-   testers didn't think to tap it. Source: NN/g heuristic 6, recognition rather than recall.
-   *Checked by human review.*
+2. **Each top-level page (Home, Applications) is named in the header on wide screens and in
+   the header's menu on phones, with the current one marked.** The wordmark also opens Home, but
+   isn't the only way: testers didn't think to tap it. Source: NN/g heuristic 6, recognition rather
+   than recall. *Checked by human review.*
 3. **A page's name appears once in its body: its heading.** The header marks the page; no column
-   header or card title repeats it. Source: NN/g heuristic 8, aesthetic and minimalist design.
+   header or card title repeats it. Home's heading is for screen readers only: it opens on its cards. Source: NN/g heuristic 8, aesthetic and minimalist design.
    *Checked by human review.*
 
 ## Content

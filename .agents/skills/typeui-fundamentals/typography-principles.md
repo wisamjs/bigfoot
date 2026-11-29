@@ -170,7 +170,7 @@ Pick **one** ratio and derive every size from a single base.
 
 | Ratio | Use case |
 |---|---|
-| **1.125** (Major Second) | Dense data UIs, dashboards, admin panels — subtle steps preserve density. |
+| **1.125** (Major Second) | Dense data UIs, admin panels — subtle steps preserve density. |
 | **1.2** (Minor Third) | General product UI; the safe default. |
 | **1.25** (Major Third) | Marketing sites with moderate hierarchy contrast. |
 | **1.333** (Perfect Fourth) | Bold marketing/landing pages. |
@@ -378,7 +378,7 @@ Larger display headings use **`line-height: 1`**; body and captions stay looser.
 ## 3.5 Long-form vs. UI text
 
 - **Long-form (articles, docs)**: 18–20px body, 1.6 line-height, 65ch measure, generous paragraph spacing. Prioritize comfort over density.
-- **UI (forms, lists, dashboards)**: 14–16px body, 1.4 line-height, density-driven measure. Prioritize scanning over reading.
+- **UI (forms, lists, app screens)**: 14–16px body, 1.4 line-height, density-driven measure. Prioritize scanning over reading.
 - **Tables of numbers**: enable `font-variant-numeric: tabular-nums` so digits align column-wise. Right-align numeric columns; left-align text columns.
 
 ## 3.6 Letter case

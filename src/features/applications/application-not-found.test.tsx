@@ -12,10 +12,10 @@ const applications = [
 afterEach(() => localStorage.removeItem(KEY));
 
 describe("Application not found (BIG-174)", () => {
-  it("says why, and links back to the dashboard", () => {
+  it("says why, and links back to Home", () => {
     render(<ApplicationNotFound applications={applications} />);
     expect(screen.getByRole("heading", { level: 1, name: "Application not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/home");
   });
 
   it("lists the Applications viewed last that still exist, newest first", () => {

@@ -6,9 +6,9 @@ A job search tracker. Job hunting is chasing Bigfoot: Bigfoot keeps every Applic
 
 ## Status
 
-Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their Interviews, and follow them on a dashboard with two sections: **Interviews**, a calendar and agenda of what's coming, and **Applications**, a table ordered by what each one is waiting on.
+Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their Interviews, and follow them on Home, the page with two sections: **Interviews**, a calendar and agenda of what's coming, and **Applications**, a table ordered by what each one is waiting on.
 
-![Bigfoot dashboard](docs/screenshots/dashboard.png)
+![Bigfoot home](docs/screenshots/home.png)
 
 ## Use the API from a terminal
 
@@ -59,7 +59,7 @@ You need Node.js 24, [uv](https://docs.astral.sh/uv/getting-started/installation
 2. Fill in `.env.local`:
    - `AUTH_SECRET` and `API_SECRET`: each from `openssl rand -base64 33`.
    - `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`: create an **OAuth client ID** of type **Web application** in [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), with `http://localhost:3300/api/auth/callback/google` as a redirect URI. To skip Google, see [Contributing](docs/contributing.md#skip-google-sign-in).
-   - `DATABASE_URL`: in the Supabase dashboard, **Connect → Session pooler**, with your database password. Apply [`supabase/migrations`](supabase/migrations) to the project (SQL editor or `supabase db push`).
+   - `DATABASE_URL`: in Supabase, **Connect → Session pooler**, with your database password. Apply [`supabase/migrations`](supabase/migrations) to the project (SQL editor or `supabase db push`).
 
 3. Start the API and the dev server in two terminals, then open [http://localhost:3300](http://localhost:3300):
 

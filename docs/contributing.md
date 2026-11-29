@@ -31,9 +31,9 @@ Coverage floors live in [`vitest.config.mts`](../vitest.config.mts) and the `tes
 
 ## Skip Google sign-in
 
-You need only `AUTH_SECRET`, the database and the API. `node scripts/dev-session.mjs` prints a session cookie for a test user: in your browser's developer tools, add it as `authjs.session-token` for `localhost`, then open [localhost:3300/dashboard](http://localhost:3300/dashboard).
+You need only `AUTH_SECRET`, the database and the API. `node scripts/dev-session.mjs` prints a session cookie for a test user: in your browser's developer tools, add it as `authjs.session-token` for `localhost`, then open [localhost:3300/home](http://localhost:3300/home).
 
-The test user gets Sample Applications on first visit. `node scripts/dev-applications.mjs remove`, then `add`, gives them a fuller dashboard (`remove` again empties it).
+The test user gets Sample Applications on first visit. `node scripts/dev-applications.mjs remove`, then `add`, gives them a fuller Home (`remove` again empties it).
 
 ## Pictures
 

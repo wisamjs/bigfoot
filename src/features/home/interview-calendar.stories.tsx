@@ -5,10 +5,10 @@ import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applica
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
-import { DashboardCard } from "./dashboard-card";
+import { HomeCard } from "./home-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "./interview-calendar";
 
-// The dashboard's Interviews card, for the landing page's sample Applications. Dates are set from the
+// Home's Interviews card, for the landing page's sample Applications. Dates are set from the
 // Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
 // week and month a date falls in never depends on the day the tests run (BIG-238: near a month's
 // end, "in 2 days" fell in the next month and left the Phone story's agenda).
@@ -54,14 +54,14 @@ const unscheduled = [tbd("figma", ["people_management", "Leadership"]), tbd("not
 const meta = {
   component: InterviewCalendar,
   args: { interviews, waiting: 0 },
-  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/dashboard" } } },
-  // As on the dashboard: inside the Interviews card, at the card's width.
+  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/home" } } },
+  // As on Home: inside the Interviews card, at the card's width.
   decorators: [
     (Story) => (
       <div className="max-w-[23.75rem]">
-        <DashboardCard id="interviews-title" title="Interviews" actions={<AddInterviewLink />}>
+        <HomeCard id="interviews-title" title="Interviews" actions={<AddInterviewLink />}>
           <Story />
-        </DashboardCard>
+        </HomeCard>
       </div>
     ),
   ],
@@ -93,7 +93,7 @@ const pickedDay = { month: monthParam(monthStart(twoDaysOn, 0)), day: dayKey(two
  * router doesn't follow, so the story starts with the day in it.
  */
 export const PickedDay: Story = {
-  parameters: { nextjs: { navigation: { pathname: "/dashboard", query: pickedDay } } },
+  parameters: { nextjs: { navigation: { pathname: "/home", query: pickedDay } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /, 2 Interviews$/ })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("region", { name: /^\w+day, / })).toHaveTextContent(/Technical/);
@@ -108,7 +108,7 @@ export const PickedEmptyDay: Story = {
   parameters: {
     nextjs: {
       navigation: {
-        pathname: "/dashboard",
+        pathname: "/home",
         query: { month: monthParam(monthStart(inThreeDays, 0)), day: dayKey(inThreeDays) },
       },
     },
@@ -118,7 +118,7 @@ export const PickedEmptyDay: Story = {
   },
 };
 
-// A rejected Application's Interview 3 days ago: the dashboard keeps it once the Application is Done (BIG-206).
+// A rejected Application's Interview 3 days ago: Home keeps it once the Application is Done (BIG-206).
 const rejected = on("stripe", ["technical", "Rejected Loop"], -3);
 rejected.application = { ...rejected.application, status: "done", outcome: "rejected" };
 const rejectedDay = new Date(rejected.interview.at);
@@ -128,7 +128,7 @@ export const DoneApplication: Story = {
   args: { interviews: [rejected] },
   parameters: {
     nextjs: {
-      navigation: { pathname: "/dashboard", query: { month: monthParam(monthStart(rejectedDay, 0)), day: dayKey(rejectedDay) } },
+      navigation: { pathname: "/home", query: { month: monthParam(monthStart(rejectedDay, 0)), day: dayKey(rejectedDay) } },
     },
   },
   play: async ({ canvas }) => {
@@ -139,7 +139,7 @@ export const DoneApplication: Story = {
 /** Next month: that month's Interviews, or a line saying it has none. */
 export const NextMonth: Story = {
   parameters: {
-    nextjs: { navigation: { pathname: "/dashboard", query: { month: monthParam(monthStart(NOW, 1)) } } },
+    nextjs: { navigation: { pathname: "/home", query: { month: monthParam(monthStart(NOW, 1)) } } },
   },
 };
 
@@ -197,7 +197,7 @@ export const Phone: Story = {
 /** On a phone after "Show month": the month grid, with "Show this week" to go back. */
 export const PhoneMonth: Story = {
   globals: phone,
-  parameters: { nextjs: { navigation: { pathname: "/dashboard", query: { calendar: "month" } } } },
+  parameters: { nextjs: { navigation: { pathname: "/home", query: { calendar: "month" } } } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Next month" })).toBeVisible();

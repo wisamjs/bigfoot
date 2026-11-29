@@ -22,26 +22,27 @@
 //             empty states.
 export const PAGES = [
   { path: "/", signedIn: false, expect: "Find your Bigfoot" },
-  { path: "/", signedIn: true, redirect: "/dashboard" },
+  { path: "/", signedIn: true, redirect: "/home" },
   { path: "/sign-in", signedIn: false, expect: "Continue with Google" },
-  { path: "/sign-in", signedIn: true, redirect: "/dashboard" },
+  { path: "/sign-in", signedIn: true, redirect: "/home" },
   { path: "/sign-up", signedIn: false, expect: "Continue with Google" },
-  { path: "/sign-up", signedIn: true, redirect: "/dashboard" },
+  { path: "/sign-up", signedIn: true, redirect: "/home" },
   { path: "/privacy", signedIn: false, expect: "Privacy Policy" },
   { path: "/privacy", signedIn: true, expect: "Privacy Policy" },
   { path: "/terms", signedIn: false, expect: "Terms of Service" },
   { path: "/terms", signedIn: true, expect: "Terms of Service" },
   { path: "/accessibility", signedIn: false, expect: "Report a barrier" },
   { path: "/accessibility", signedIn: true, expect: "Report a barrier" },
-  { path: "/dashboard", signedIn: false, redirect: "/sign-in" },
+  { path: "/home", signedIn: false, redirect: "/sign-in" },
   {
-    path: "/dashboard",
+    path: "/home",
     signedIn: true,
     // In the loaded page, with Applications or none, not the skeleton: the Interviews card's button.
     expect: "Add Interview",
     states: [
       { name: "nothing-scheduled", applications: "none", steps: [], expect: "All quiet in the woods" },
-      { name: "account-menu", steps: [{ click: "button", text: "Account menu", pointer: true }], expect: "Sign out" },
+      // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
+      { name: "header-menu", steps: [{ click: "header button[aria-expanded]", pointer: true }], expect: "Sign out" },
     ],
   },
   // The Applications list (BIG-252): filtered by Progress (`?progress=`) and sorted (`?sort=`).
@@ -264,7 +265,7 @@ export const PAGES = [
         steps: [
           { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
           { fill: 'input[id$="-company"]', value: "Acme" },
-          { click: "main a", text: "Dashboard" },
+          { click: "main a", text: "Home" },
         ],
         expect: "You have unsaved changes.",
       },

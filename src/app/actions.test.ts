@@ -25,10 +25,10 @@ describe("signInWithGoogle", () => {
   });
 
   it.each([["no next", undefined], ["another site", "https://evil.example"], ["a protocol-relative URL", "//evil.example"]])(
-    "goes to the dashboard for %s",
+    "goes to Home for %s",
     async (_, next) => {
       await signInWithGoogle(form(next));
-      expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/dashboard" });
+      expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/home" });
     },
   );
 });

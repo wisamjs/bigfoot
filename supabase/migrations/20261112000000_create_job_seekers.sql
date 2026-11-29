@@ -1,6 +1,6 @@
 -- Job seekers: the people using Bigfoot (GLOSSARY.md). A job seeker is identified by their
 -- Google account id, the `sub` of the API token (docs/adr/0001). The row is created the first
--- time they load the dashboard (POST /me/onboard), and records that they received their
+-- time they load Home (POST /me/onboard), and records that they received their
 -- Sample Applications, so they get them only once.
 
 create table job_seekers (

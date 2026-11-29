@@ -5,7 +5,7 @@ import { previewApplications } from "@/lib/mock-data";
 import { application, interview as testInterview } from "@/test/applications";
 import { ApplicationList } from "./application-list";
 
-// The dashboard's Applications for a job search a few weeks in.
+// Home's Applications for a job search a few weeks in.
 
 
 /** An ISO timestamp `days` from now (negative is past), at 10:00 or 14:30 local time. */
@@ -288,7 +288,7 @@ const jobSearch: Application[] = [
 const meta = {
   component: ApplicationList,
   args: { applications: jobSearch, linked: true },
-  // A page around the list, as wide as the dashboard's: the menus open inside its main landmark.
+  // A page around the list, as wide as Home's: the menus open inside its main landmark.
   decorators: [(Story) => <main className="max-w-6xl">{Story()}</main>],
 } satisfies Meta<typeof ApplicationList>;
 
@@ -439,7 +439,7 @@ function rowCompanies(canvasElement: HTMLElement) {
 }
 
 /**
- * Sorted by Progress, the dashboard's default (BIG-209): Interviews booked first, the highest Round
+ * Sorted by Progress, Home's default (BIG-209): Interviews booked first, the highest Round
  * first (Asana and Okta both have Round 7 booked; Asana's is sooner), then Waiting with the most Interviews behind it first, then Offers.
  * Each column header sorts by its column; the sorted one shows an arrow.
  */

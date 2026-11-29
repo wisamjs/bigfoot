@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
 /**
- * The pages a link can lead back to in the view the job seeker left them in: the dashboard (its
+ * The pages a link can lead back to in the view the job seeker left them in: Home (its
  * calendar's month and picked day) and the Applications list (its Progress filter and sort,
  * BIG-252). Each view is kept as a search string, for this tab only. A convenience: without it, the
  * link opens the page's default view.
  */
-export type RememberedPage = "dashboard" | "applications";
+export type RememberedPage = "home" | "applications";
 
 const KEYS: Record<RememberedPage, string> = {
-  dashboard: "bigfoot:dashboard-view",
+  home: "bigfoot:home-view",
   applications: "bigfoot:applications-view",
 };
 
@@ -63,9 +63,9 @@ export function BackLink({ href, children }: { href: string; children: string })
   );
 }
 
-/** "← Dashboard", back to the view the job seeker left: the month and day its calendar showed. */
-export function DashboardBackLink() {
-  return <BackLink href={useRememberedHref("dashboard", "/dashboard")}>Dashboard</BackLink>;
+/** "← Home", back to the view the job seeker left: the month and day its calendar showed. */
+export function HomeBackLink() {
+  return <BackLink href={useRememberedHref("home", "/home")}>Home</BackLink>;
 }
 
 /** "← Applications", back to the Applications list with the filter and sort it was left with (BIG-252). */

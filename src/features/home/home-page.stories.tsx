@@ -7,26 +7,25 @@ import {
   everyGroupApplications,
   MOBILE,
   NARROW,
-  NOW,
   PAGE,
   plinth,
   samples,
   unscheduledApplications,
   user,
 } from "@/test/pages";
-import { DashboardPage, DashboardPageSkeleton } from "./dashboard-page";
+import { HomePage, HomePageSkeleton } from "./home-page";
 
-// The dashboard, whole, as /dashboard renders it (BIG-203): every state at a laptop's width and a
+// Home, whole, as /home renders it (BIG-203): every state at a laptop's width and a
 // phone's. "Today" is fixed (src/test/pages.ts), so the calendar opens on November 2026 and the Next
 // up card's Interview is this afternoon on every run.
 
 const meta = {
-  title: "Pages/Dashboard",
-  component: DashboardPage,
-  args: { user, applications, now: NOW },
+  title: "Pages/Home",
+  component: HomePage,
+  args: { user, applications },
   ...PAGE,
-  parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/dashboard" } } },
-} satisfies Meta<typeof DashboardPage>;
+  parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/home" } } },
+} satisfies Meta<typeof HomePage>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -34,12 +33,23 @@ type Story = StoryObj<typeof meta>;
 /**
  * The two cards' adds look the same (BIG-258): secondary, with a +, on the right of their card's
  * heading row, the + alone on a phone with the label as its name, each a 44 px touch target. And the
- * dashboard has no brand button: it's for reading what's next.
+ * Home has no brand button: it's for reading what's next.
  */
 async function expectMatchingAdds(canvasElement: HTMLElement) {
   await expectAddInHeadingRow(canvasElement, "Applications", "Add Application");
   await expectAddInHeadingRow(canvasElement, "Interviews", "Add Interview");
   await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(0);
+}
+
+/**
+ * No visible heading or summary line (BIG-262): the page's one h1, "Home", is for screen readers,
+ * and the first thing on screen in main is a card.
+ */
+async function expectNoVisibleHeading(canvasElement: HTMLElement) {
+  const headings = within(canvasElement).getAllByRole("heading", { level: 1 });
+  await expect(headings.map((heading) => heading.textContent)).toEqual(["Home"]);
+  await expect(headings[0]).toHaveClass("sr-only");
+  await expect(within(canvasElement).queryByText(/to hear back|in the next 2 weeks|awaiting a date/)).not.toBeInTheDocument();
 }
 
 async function expectAddInHeadingRow(canvasElement: HTMLElement, title: string, name: string) {
@@ -105,6 +115,7 @@ const inFlight: Story = {
     await expect(within(card).getByRole("link", { name: /^Show the 3 Applications with an Interview scheduled\./ })).toBeVisible();
     await expect(within(card).queryByText(/^Done/)).not.toBeInTheDocument();
     await expectMatchingAdds(canvasElement);
+    await expectNoVisibleHeading(canvasElement);
   },
 };
 export const InFlightDesktop: Story = { ...inFlight, ...DESKTOP };
@@ -114,12 +125,11 @@ export const InFlightNarrow: Story = { ...inFlight, ...NARROW };
 
 /**
  * Unscheduled Interviews (BIG-221): Harbour's "Next round · date TBD" after Waiting, Northwind's
- * "+1 later", "2 awaiting a date" in the summary line, and a Date TBD group ending the agenda.
+ * "+1 later", and a Date TBD group ending the agenda.
  */
 const dateTbd: Story = {
   args: { applications: unscheduledApplications },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText(/2 awaiting a date/)).toBeVisible();
     await expect(canvas.getByRole("link", { name: /^Open Harbour Analytics, Senior Engineering Manager\./ })).toBeVisible();
     await expect(await canvas.findByRole("region", { name: "Date TBD" })).toBeVisible();
     await expectMatchingAdds(canvasElement);
@@ -164,9 +174,9 @@ export const EveryGroupNarrow: Story = { ...everyGroup, ...NARROW };
 
 /** While the Applications load. */
 const loading: Story = {
-  render: () => <DashboardPageSkeleton />,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  render: () => <HomePageSkeleton />,
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoVisibleHeading(canvasElement);
     await expect(canvas.getByRole("heading", { level: 2, name: "Applications" })).toBeVisible();
   },
 };

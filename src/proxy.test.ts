@@ -29,7 +29,7 @@ describe("proxy", () => {
       "/",
       "/sign-in",
       "/sign-up",
-      "/dashboard",
+      "/home",
       "/applications/:path*",
       "/interviews/:path*",
       "/account",
@@ -41,10 +41,10 @@ describe("proxy", () => {
     for (const pattern of config.matcher) expect(pattern).not.toMatch(/^\/(journey|s)(\/|$)/);
   });
 
-  it.each(["/", "/sign-in", "/sign-up"])("redirects a job seeker with a valid session from %s to /dashboard", (path) => {
+  it.each(["/", "/sign-in", "/sign-up"])("redirects a job seeker with a valid session from %s to /home", (path) => {
     const response = run(path, session);
     expect(response?.status).toBe(307);
-    expect(response?.headers.get("location")).toBe("http://localhost:3300/dashboard");
+    expect(response?.headers.get("location")).toBe("http://localhost:3300/home");
   });
 
   it("sends a signed-in job seeker on to /sign-in's next", () => {
@@ -54,14 +54,14 @@ describe("proxy", () => {
 
   it("ignores a next that leaves Bigfoot", () => {
     const response = run(signInHref("//evil.example"), session);
-    expect(response?.headers.get("location")).toBe("http://localhost:3300/dashboard");
+    expect(response?.headers.get("location")).toBe("http://localhost:3300/home");
   });
 
   it("lets a signed-out page render without a valid session", () => {
     expect(run("/", null)).toBeUndefined();
   });
 
-  it("lets the page render for a session that names no job seeker, as the dashboard would reject it", () => {
+  it("lets the page render for a session that names no job seeker, as Home would reject it", () => {
     const noEmail = { ...session, user: { id: "google-123" } };
     expect(run("/", noEmail)).toBeUndefined();
   });
@@ -70,7 +70,7 @@ describe("proxy", () => {
     expect(run("/sign-in", session, "POST")).toBeUndefined();
   });
 
-  it.each(["/dashboard?month=2026-12&day=2026-12-04", "/applications/a1/interviews/i1", "/account", "/account/journey-preview"])(
+  it.each(["/home?month=2026-12&day=2026-12-04", "/applications/a1/interviews/i1", "/account", "/account/journey-preview"])(
     "sends a signed-out visitor from %s to /sign-in, with the page as next",
     (path) => {
       const response = run(path, null);

@@ -124,7 +124,7 @@ export const lumen = inProgress("lumen", {
   ],
 });
 
-/** An Interview this afternoon: the dashboard's Next up. */
+/** An Interview this afternoon: Home's Next up. */
 export const tilth = inProgress("tilth", {
   company: "Tilth Agritech",
   title: "Head of Engineering",
@@ -262,7 +262,7 @@ export const saltmarsh = inProgress("saltmarsh", { company: "Saltmarsh Energy", 
 export const brightline = inProgress("brightline", { company: "Brightline Robotics", title: "Director of Engineering", applied_on: dayOf(-9) });
 
 /**
- * Every Progress group on the dashboard's Applications card (BIG-253): three with an Interview
+ * Every Progress group on Home's Applications card (BIG-253): three with an Interview
  * scheduled, Harbour alone awaiting a date, four Waiting ("+1 more"), and Cobalt's Offer alone.
  */
 export const everyGroupApplications = [...unscheduledApplications, quillon, saltmarsh, brightline];

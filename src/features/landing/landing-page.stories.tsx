@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { DESKTOP, MOBILE, PAGE } from "@/test/pages";
 import { LandingPage } from "./landing-page";
 
-// The home page, signed out, as / renders it (BIG-231), at a laptop's width and a phone's: Bigfoot in
+// The landing page, signed out, as / renders it (BIG-231), at a laptop's width and a phone's: Bigfoot in
 // the hero, peeking over the Applications preview, on each feature card and cheering in the closing
 // call. Every Bigfoot shows on a phone too. "Today" is fixed (src/test/pages.ts).
 
