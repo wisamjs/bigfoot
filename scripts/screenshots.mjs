@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Retakes the README screenshots in docs/screenshots/ from the running dev server and API:
 //   landing.png    signed out, 1440×990 viewport at 2x
-//   home.png  signed in as its own screenshot user, full page at 1440px wide and 2x,
+//   home.png       signed in as its own screenshot user, full page at 1440px wide and 2x,
 //                  filled with scripts/dev-applications.mjs and emptied again afterwards.
 //                  The dev-session test user's Applications are never touched.
 // Uses headless Chrome from scripts/chrome.mjs (CHROME_PATH, default: macOS Google Chrome).

@@ -51,9 +51,10 @@ export const PAGES = [
     path: "/applications",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, with Applications or none (applications-none), not the skeleton: it has
-    // the heading and the filter's label, and a shape where the avatar goes.
-    expect: "Account menu",
+    // In the loaded page, with Applications or none (applications-none), not the skeleton: Add
+    // Application, or Add your first Application with none. The skeleton has the heading and the
+    // filter's label, and a shape where Add Application goes.
+    expect: "Add ",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
       // The wide-screen toggle group: states open at a laptop's width, so the phone's filter menu is

@@ -100,9 +100,10 @@ function stepExpression(step) {
       })()`;
   }
   return `(() => {
-        // Only one that's shown: the header has a trigger for each width, one hidden by CSS (BIG-262).
-        const el = [...document.querySelectorAll(${JSON.stringify(step.click)})]
-          .find((e) => e.checkVisibility() && e.textContent.includes(${JSON.stringify(step.text ?? "")}));
+        const matches = [...document.querySelectorAll(${JSON.stringify(step.click)})]
+          .filter((e) => e.textContent.includes(${JSON.stringify(step.text ?? "")}));
+        // One that's shown first: the header has a menu trigger for each width, one hidden by CSS (BIG-262).
+        const el = matches.find((e) => e.checkVisibility()) ?? matches[0];
         // Not until React has hydrated it: a click before then is lost, as a value typed is.
         if (!el || !Object.keys(el).some((key) => key.startsWith("__reactProps$"))) return false;
         el.focus();
