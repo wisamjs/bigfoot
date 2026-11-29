@@ -4,7 +4,7 @@ import type { SaveTracker } from "@/hooks/use-save-status";
 
 /**
  * The foot of an Add page's form: its save status and its submit button. There's no Cancel: the
- * page's back link leaves it. And no "Saved": the page goes back to the dashboard once it's added.
+ * page's back link leaves it. And no "Saved": the page goes back to Home once it's added.
  */
 export function AddFormActions({
   tracker,

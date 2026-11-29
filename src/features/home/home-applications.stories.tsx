@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { brightwater, cobalt, everyGroupApplications, harbour, plinth } from "@/test/pages";
-import { DashboardApplications, DashboardApplicationsSkeleton } from "./dashboard-applications";
+import { HomeApplications, HomeApplicationsSkeleton } from "./home-applications";
 
-// The dashboard's Applications card (BIG-253): a row per Progress group, each opening the
-// Applications behind it. Pages/Dashboard shows it in the whole page.
+// Home's Applications card (BIG-253): a row per Progress group, each opening the
+// Applications behind it. Pages/Home shows it in the whole page.
 
 const meta = {
-  component: DashboardApplications,
+  component: HomeApplications,
   args: { applications: everyGroupApplications },
-  parameters: { nextjs: { navigation: { pathname: "/dashboard" } } },
-} satisfies Meta<typeof DashboardApplications>;
+  parameters: { nextjs: { navigation: { pathname: "/home" } } },
+} satisfies Meta<typeof HomeApplications>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -67,7 +67,7 @@ export const AllDone: Story = {
 
 /** While the Applications load: the real heading over four group rows in skeleton shapes. */
 export const Loading: Story = {
-  render: () => <DashboardApplicationsSkeleton />,
+  render: () => <HomeApplicationsSkeleton />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("heading", { name: "Applications" })).toBeVisible();
   },

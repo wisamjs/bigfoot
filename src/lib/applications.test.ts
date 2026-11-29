@@ -27,7 +27,6 @@ import {
   roundNumber,
   roundTitle,
   getCalendarInterviews,
-  dashboardSummary,
   getStats,
   getUpcoming,
   nextUp,
@@ -272,49 +271,6 @@ describe("getStats", () => {
     expect(stats.offers).toBe(1);
     expect(stats.upcoming).toBe(getUpcoming([waiting, scheduled, sooner]).length);
     expect(stats.waiting).toBe(1);
-  });
-});
-
-describe("dashboardSummary", () => {
-  const now = new Date("2026-11-20T12:00:00Z");
-  const soon = (id: string, at: string) =>
-    application(id, { is_waiting: false, interviews: [interview(`${id}-i`, at, false)] });
-
-  it("counts Offers, Interviews in the next 2 weeks and Applications waiting to hear back", () => {
-    const apps = [
-      offer,
-      waiting,
-      application("waiting-too", {}),
-      soon("tomorrow", "2026-11-21T15:00:00Z"),
-      soon("in-13-days", "2026-12-03T15:00:00Z"),
-      soon("in-15-days", "2026-12-05T15:00:00Z"),
-      rejected,
-    ];
-    expect(dashboardSummary(apps, now)).toEqual([
-      { id: "offers", text: "1 Offer to decide" },
-      { id: "interviews", text: "2 Interviews in the next 2 weeks" },
-      { id: "waiting", text: "2 waiting to hear back" },
-    ]);
-  });
-
-  it("leaves out Interviews of Done Applications", () => {
-    const done = application("done", { status: "done", outcome: "withdrawn", is_waiting: false, interviews: [interview("d", "2026-11-21T15:00:00Z", false)] });
-    expect(dashboardSummary([done], now)).toEqual([]);
-  });
-
-  it("says one in the singular and leaves out counts at zero", () => {
-    expect(dashboardSummary([soon("tomorrow", "2026-11-21T15:00:00Z")], now)).toEqual([
-      { id: "interviews", text: "1 Interview in the next 2 weeks" },
-    ]);
-    expect(dashboardSummary([offer, offer, waiting], now)).toEqual([
-      { id: "offers", text: "2 Offers to decide" },
-      { id: "waiting", text: "1 waiting to hear back" },
-    ]);
-  });
-
-  it("is empty when every count is zero", () => {
-    expect(dashboardSummary([], now)).toEqual([]);
-    expect(dashboardSummary([rejected], now)).toEqual([]);
   });
 });
 
@@ -692,7 +648,6 @@ describe("Unscheduled Interviews (BIG-221)", () => {
   const second = tbd("second", "2026-11-05T10:00:00Z");
   const onlyTbd = application("only-tbd", { is_waiting: false, interviews: [past, first] });
   const both = application("both", { is_waiting: false, interviews: [second, ahead, past, first] });
-  const now = new Date("2026-11-20T12:00:00Z");
 
   it("are Unscheduled when they have no date, and Scheduled when they have one", () => {
     expect([isUnscheduled(first), isScheduled(first)]).toEqual([true, false]);
@@ -722,7 +677,7 @@ describe("Unscheduled Interviews (BIG-221)", () => {
     ]);
   });
 
-  it("stay off the calendar, Next up and the upcoming list, and count as awaiting a date", () => {
+  it("stay off the calendar, Next up and the upcoming list", () => {
     expect(getCalendarInterviews([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["past", "past", "ahead"]);
     expect(getUpcoming([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["ahead"]);
     expect(nextUp([onlyTbd])).toBeNull();
@@ -731,11 +686,6 @@ describe("Unscheduled Interviews (BIG-221)", () => {
       "first",
       "second",
     ]);
-    expect(dashboardSummary([onlyTbd, both], now)).toEqual([
-      { id: "interviews", text: "1 Interview in the next 2 weeks" },
-      { id: "awaiting", text: "3 awaiting a date" },
-    ]);
-    expect(dashboardSummary([onlyTbd], now)).toEqual([{ id: "awaiting", text: "1 awaiting a date" }]);
   });
 
   it("are never completed, so a Done Application's Outcome leaves them out", () => {

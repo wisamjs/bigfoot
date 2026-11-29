@@ -112,7 +112,7 @@ For each law: **Definition → Why it matters → Agent rules (do / do not) → 
 - Do not present long unbroken lists, paragraphs > 4 lines, or forms > 8 fields without grouping.
 - Do not chunk arbitrarily — every group must answer a user question or task.
 
-**Apply when** — Forms, navigation, tables, long-form content, dashboards, settings.
+**Apply when** — Forms, navigation, tables, long-form content, app screens, settings.
 
 **Examples** — Stepper for checkout (Shipping → Payment → Review); section headers in settings; collapsible groups in a long FAQ.
 
@@ -237,7 +237,7 @@ For each law: **Definition → Why it matters → Agent rules (do / do not) → 
 - Do not break the user's mental train with disruptive route changes mid‑flow.
 - Do not auto‑advance the focus or scroll without the user's intent.
 
-**Apply when** — Editors, dashboards, gameplay, design tools, terminal/IDE‑like UIs.
+**Apply when** — Editors, app screens, gameplay, design tools, terminal/IDE‑like UIs.
 
 **Examples** — Distraction‑free writing mode; autosave with timestamp; keyboard shortcuts surfaced contextually.
 
@@ -335,7 +335,7 @@ For each law: **Definition → Why it matters → Agent rules (do / do not) → 
 - Do not over‑draw borders — every line is cognitive cost.
 - Do not nest more than two levels of region without a strong hierarchy reason.
 
-**Apply when** — Cards, settings groups, dashboard widgets, notification toasts, tables of records.
+**Apply when** — Cards, settings groups, app widgets, notification toasts, tables of records.
 
 **Examples** — A pricing card grouping plan name, price, features, CTA; a settings page with bordered sections per topic.
 
@@ -718,7 +718,7 @@ For each law: **Definition → Why it matters → Agent rules (do / do not) → 
 - Do not rely on color alone to isolate an item (use shape, size, position).
 - Do not isolate items that don't merit attention (decorative emphasis = noise).
 
-**Apply when** — CTAs, plan comparisons, dashboards, search results, error and success states.
+**Apply when** — CTAs, plan comparisons, app screens, search results, error and success states.
 
 **Examples** — One filled "Get started" button alongside ghost secondary buttons; a "Recommended" badge on a single plan; a destructive button in a unique color.
 

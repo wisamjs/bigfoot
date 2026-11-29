@@ -8,7 +8,7 @@ export const NOT_FOUND_TITLE = "Application not found";
 /**
  * What the Application page shows for a deleted Application, a malformed id and another job
  * seeker's Application alike (BIG-174): Bigfoot with an empty folder, why it may be missing, Back
- * to dashboard, and the Applications this browser opened recently that still exist.
+ * to Home, and the Applications this browser opened recently that still exist.
  */
 export function ApplicationNotFound({ applications }: { applications: ViewedApplication[] }) {
   return (
@@ -19,11 +19,11 @@ export function ApplicationNotFound({ applications }: { applications: ViewedAppl
           {NOT_FOUND_TITLE}
         </h1>
         <p className="m-0 type-lead text-body">
-          It may have been deleted, or the link may be wrong. Everything else you’ve added is on your dashboard.
+          It may have been deleted, or the link may be wrong. Everything else you’ve added is on Home.
         </p>
       </div>
-      <Link href="/dashboard" className={buttonClasses("brand", "lg")}>
-        Back to dashboard
+      <Link href="/home" className={buttonClasses("brand", "lg")}>
+        Back to Home
       </Link>
       <div className="mt-6 flex w-full justify-center">
         <RecentlyViewed applications={applications} />

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function NewApplicationPage() {
   return (
-    <Suspense fallback={<FormPage header={<AppHeader current="/dashboard" />} title={TITLE} />}>
+    <Suspense fallback={<FormPage header={<AppHeader current="/home" />} title={TITLE} />}>
       <NewApplication />
     </Suspense>
   );
@@ -22,7 +22,7 @@ export default function NewApplicationPage() {
 async function NewApplication() {
   const user = await getCurrentUser();
   return (
-    <FormPage header={<AppHeader user={user} current="/dashboard" />} title={TITLE}>
+    <FormPage header={<AppHeader user={user} current="/home" />} title={TITLE}>
       <NewApplicationForm />
     </FormPage>
   );

@@ -33,7 +33,7 @@ export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {
 };
 
 /**
- * The colour of a completed Interview's mark, on the strip and in the dashboard's Progress: green
+ * The colour of a completed Interview's mark, on the strip and in Home's Progress: green
  * while its Application is In Progress, grey once it is Done and the hiring process is over (BIG-177).
  */
 export const COMPLETED_MARK: Record<Status, string> = {

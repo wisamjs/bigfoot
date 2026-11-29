@@ -50,7 +50,7 @@ const FIRST_CATEGORY: InterviewCategory = "recruiter";
  * it clears and disables them; it isn't offered for a Done Application), who the job seeker is meeting (at least one
  * Participant, picked from the Application's or added), and How it went (Interview notes;
  * the other two fields are written on its Interview page). Adding it
- * goes back to the Application page it was opened from, or to the dashboard. With no Applications,
+ * goes back to the Application page it was opened from, or to Home. With no Applications,
  * it explains that an Interview needs one.
  */
 export function NewInterviewForm(props: {
@@ -88,7 +88,7 @@ function NewInterviewFields({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Control>>({});
   // What's wrong before anything is sent; errors from the save itself show in SaveStatus.
   const [invalid, setInvalid] = useState<string | null>(null);
-  // Once it's added, the page is on its way back to the dashboard: nothing is lost by leaving.
+  // Once it's added, the page is on its way back to Home: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
   // The first control changed from where the form started; the Application chosen for it doesn't count.
   const changed = (
@@ -199,8 +199,8 @@ function NewInterviewFields({
         } else {
           setAdded(true);
           // Back where it was opened from: an Application page (the Application it was added to,
-          // should another have been chosen), or the dashboard.
-          router.push(chosen ? applicationHref(applicationId) : "/dashboard");
+          // should another have been chosen), or Home.
+          router.push(chosen ? applicationHref(applicationId) : "/home");
         }
       });
   }

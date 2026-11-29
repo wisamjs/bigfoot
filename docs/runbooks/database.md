@@ -20,7 +20,7 @@ The prod database URLs live only in the `bigfoot-api` Vercel project's Productio
 | `DATABASE_URL` | Transaction pooler (port 6543) | The API at runtime |
 | `MIGRATIONS_DATABASE_URL` | Session pooler (port 5432) | The build step that applies migrations (see "Applying migrations") |
 
-- **From Vercel Functions**, use the **transaction pooler** (Supabase dashboard → Connect → Transaction pooler, port 6543). `configure()` in `api/app/main.py` already turns off prepared statements. Its session-level `set search_path` and `set timezone` don't stick across transactions in this mode, but prod doesn't need them: the server's time zone is UTC, and the `postgres` role's `search_path` includes `public`.
+- **From Vercel Functions**, use the **transaction pooler** (Supabase → Connect → Transaction pooler, port 6543). `configure()` in `api/app/main.py` already turns off prepared statements. Its session-level `set search_path` and `set timezone` don't stick across transactions in this mode, but prod doesn't need them: the server's time zone is UTC, and the `postgres` role's `search_path` includes `public`.
 - **From your machine** (one-off checks), use the session pooler (port 5432). The direct host is IPv6-only.
 
 To check the role defaults after any Supabase change:
@@ -60,17 +60,17 @@ Only when the build can't, for example while `MIGRATIONS_DATABASE_URL` is being 
 
 1. Run its SQL through the Supabase MCP's `apply_migration` against project `bvgfhfuofzfmjmqyraee`, with the name from the filename after the timestamp (`20261112000000_create_job_seekers.sql` → `create_job_seekers`). Or, from your machine: `DATABASE_URL='<prod session pooler URI>' npm run db:status -- --apply`, which applies every missing one the same way. Type the URL into the command; never save it in `.env.local`.
 2. Check that prod matches the repo: `DATABASE_URL='<prod session pooler URI>' npm run db:status`.
-3. Check the Security Advisor (dashboard → Advisors, or the MCP's `get_advisors`). The only expected finding is `rls_enabled_no_policy` (INFO) on each table: only FastAPI reads the tables, so RLS with no policies keeps them closed to Supabase's public API.
+3. Check the Security Advisor (Supabase → Advisors, or the MCP's `get_advisors`). The only expected finding is `rls_enabled_no_policy` (INFO) on each table: only FastAPI reads the tables, so RLS with no policies keeps them closed to Supabase's public API.
 
 ### Setting up the build step
 
-Once, in Vercel → `bigfoot-api` → Settings → Environment Variables: add `MIGRATIONS_DATABASE_URL` for **Production**, with the prod session pooler URI (Supabase dashboard → `bigfoot-prod` → Connect → Session pooler, user `postgres.bvgfhfuofzfmjmqyraee`, host `aws-1-us-east-1.pooler.supabase.com:5432`). Mark it Sensitive. Update it whenever the database password changes, together with `DATABASE_URL`.
+Once, in Vercel → `bigfoot-api` → Settings → Environment Variables: add `MIGRATIONS_DATABASE_URL` for **Production**, with the prod session pooler URI (Supabase → `bigfoot-prod` → Connect → Session pooler, user `postgres.bvgfhfuofzfmjmqyraee`, host `aws-1-us-east-1.pooler.supabase.com:5432`). Mark it Sensitive. Update it whenever the database password changes, together with `DATABASE_URL`.
 
 Preview builds apply nothing unless Preview has its own `MIGRATIONS_DATABASE_URL`. Set one, to the **dev** database only, to test the build step with a CLI preview deployment (`vercel deploy` from the repo root, linked to `bigfoot-api`), and remove it afterwards.
 
 ## Restoring from a backup
 
-Supabase takes a daily physical backup and keeps 7 days (dashboard → `bigfoot-prod` → Database → Backups → Scheduled backups). Each backup row has two buttons, and they do very different things:
+Supabase takes a daily physical backup and keeps 7 days (Supabase → `bigfoot-prod` → Database → Backups → Scheduled backups). Each backup row has two buttons, and they do very different things:
 
 | Button | What it does | Use it for |
 | --- | --- | --- |
@@ -82,17 +82,17 @@ Supabase takes a daily physical backup and keeps 7 days (dashboard → `bigfoot-
 ### Restore to a new project
 
 1. Pick the backup, click **Restore to a new project**, and confirm.
-2. When it's ready, copy the **new** project's ref from the address bar (`/dashboard/project/<ref>`). It must not be `bvgfhfuofzfmjmqyraee`: that is prod.
+2. When it's ready, copy the **new** project's ref from the address bar (the part after `/project/`). It must not be `bvgfhfuofzfmjmqyraee`: that is prod.
 3. Run the checks below against the new ref.
 4. Copy back what you need, then delete the new project (Project Settings → General → Delete project).
 
 ### Before you restore in place
 
-1. Check the project name at the top of the dashboard says `bigfoot-prod`, and that this is what you mean to overwrite.
+1. Check the project name at the top of Supabase's page says `bigfoot-prod`, and that this is what you mean to overwrite.
 2. Pick the newest backup taken *before* the problem. Note its time: every row and every migration applied after it will be lost.
 3. If any data since then matters, restore to a new project first and copy it from there afterwards.
 
-Then click **Restore** on that backup, confirm, and wait for the dashboard's "restoration complete" notice.
+Then click **Restore** on that backup, confirm, and wait for Supabase's "restoration complete" notice.
 
 ### After any restore
 
@@ -105,7 +105,7 @@ Then click **Restore** on that backup, confirm, and wait for the dashboard's "re
    ```
 
 2. If you restored in place, re-apply every migration missing from that list (see "Applying migrations"), then run its checks: `npm run db:status` and the Security Advisor.
-3. Sign in to the dashboard and check that Applications show.
+3. Sign in to Bigfoot and check that Applications show on Home.
 
 ### Restore test log
 

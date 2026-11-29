@@ -100,12 +100,16 @@ function stepExpression(step) {
       })()`;
   }
   return `(() => {
-        const el = [...document.querySelectorAll(${JSON.stringify(step.click)})]
-          .find((e) => e.textContent.includes(${JSON.stringify(step.text ?? "")}));
+        const matches = [...document.querySelectorAll(${JSON.stringify(step.click)})]
+          .filter((e) => e.textContent.includes(${JSON.stringify(step.text ?? "")}));
+        // One that's shown first: the header has a menu trigger for each width, one hidden by CSS (BIG-262).
+        const el = matches.find((e) => e.checkVisibility()) ?? matches[0];
         // Not until React has hydrated it: a click before then is lost, as a value typed is.
         if (!el || !Object.keys(el).some((key) => key.startsWith("__reactProps$"))) return false;
         el.focus();
-        ${step.pointer ? 'el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));' : "el.click();"}
+        // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
+        ${step.pointer ? 'el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));' : ""}
+        el.click();
         (window.__clicked ??= []).push(el);
         return true;
       })()`;

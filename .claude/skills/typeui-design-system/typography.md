@@ -91,7 +91,7 @@ Hierarchy stays identical. Only color tokens change (automatic via CSS custom pr
 
 | Utility | Mobile → md | Use |
 |---|---|---|
-| `type-display` | 32 → 44 → 56px (lg) | The home page hero only |
+| `type-display` | 32 → 44 → 56px (lg) | The landing page hero only |
 | `type-page-title` | 32 → 40px | Every page's `h1`. An Interview's title is no bigger than its Application's, so Candy's 60px desktop `h1` isn't used |
 | `type-section` | 20 → 24px | A section's or card's heading |
 | `type-card-title` | 18 → 20px | A title inside a section: a row, a feature card, an empty state |

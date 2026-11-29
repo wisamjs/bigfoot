@@ -12,7 +12,7 @@ export type CurrentUser = {
 /**
  * The job seeker a session belongs to, or null when it doesn't name one. The one rule for
  * "signed in": the Data Access Layer and src/proxy.ts both use it, so the proxy never sends
- * someone to /dashboard that the dashboard would send back.
+ * someone to /home that Home would send back.
  */
 export function toCurrentUser(session: Session | null): CurrentUser | null {
   const user = session?.user;

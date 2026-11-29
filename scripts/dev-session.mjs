@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prints an Auth.js session-cookie value for a fake test user, signed with AUTH_SECRET.
 // Use it to load signed-in pages locally without Google:
-//   curl -b "authjs.session-token=$(node scripts/dev-session.mjs)" http://localhost:3300/dashboard
+//   curl -b "authjs.session-token=$(node scripts/dev-session.mjs)" http://localhost:3300/home
 // Works only against a server using the same AUTH_SECRET (.env.local or the environment).
 import { readFileSync } from "node:fs";
 import { encode } from "@auth/core/jwt";

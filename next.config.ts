@@ -10,12 +10,17 @@ const nextConfig: NextConfig = {
     // The browser keeps a visited page for 5 minutes (the length of getApplications's cacheLife
     // `stale`), so going back to it shows it at once instead of waiting on the server. Changes the job
     // seeker makes through a Server Action drop it sooner. Without this, a page that reads the session
-    // is never reused (dynamic defaults to 0), and the Dashboard shows its skeleton on every visit.
+    // is never reused (dynamic defaults to 0), and Home shows its skeleton on every visit.
     staleTimes: { dynamic: 300 },
   },
-  // Share links made before BIG-197 pointed at /s/<id>; those already sent keep working.
   async redirects() {
-    return [{ source: "/s/:id", destination: "/journey/:id", permanent: true }];
+    return [
+      // Share links made before BIG-197 pointed at /s/<id>; those already sent keep working.
+      { source: "/s/:id", destination: "/journey/:id", permanent: true },
+      // Home's old address (BIG-262), for bookmarks and old links. The query string, such as the
+      // calendar's month and day, goes along. cspell:ignore dashboard
+      { source: "/dashboard", destination: "/home", permanent: true },
+    ];
   },
   // A Share link's pages (BIG-197): its id is half of what opens a Journey, so no Referer carries
   // it to another site, and search engines don't index it.

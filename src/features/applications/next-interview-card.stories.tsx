@@ -6,7 +6,7 @@ import { expectButtonsShareARow, expectCtaLinkBelowButtons, expectLabelsFit, vis
 import { NextInterviewCard } from "./next-interview-card";
 
 // The Next up card. On the Application page it is shown through application-editor.stories.tsx;
-// these stories are the dashboard's (BIG-183): the job seeker's soonest upcoming Interview, with
+// these stories are Home's (BIG-183): the job seeker's soonest upcoming Interview, with
 // the takeaways that apply (prepTakeaways) and its Prep notes. Dates are counted from today.
 const daysFromNow = (days: number, hour = 15) => {
   const date = new Date();
@@ -58,12 +58,12 @@ const prepNotes = "Review the feature store migration.\nAsk who owns on-call for
 const meta = {
   component: NextInterviewCard,
   args: {
-    on: "dashboard",
+    on: "home",
     app: { ...lumen, interviews: [lumen.interviews[0], { ...deepDive, prep_notes: prepNotes }] },
     interview: { ...deepDive, prep_notes: prepNotes },
     lookBack: { takeaways: prepTakeaways([lumen, fernway], lumen, deepDive), theyAsked: null },
   },
-  parameters: { nextjs: { navigation: { pathname: "/dashboard" } } },
+  parameters: { nextjs: { navigation: { pathname: "/home" } } },
 } satisfies Meta<typeof NextInterviewCard>;
 
 export default meta;
@@ -88,7 +88,7 @@ export const WithTakeawaysAndPrepNotes: Story = {
 
 /**
  * No takeaways apply and no Prep notes yet: Add Prep notes opens its Interview page. It is
- * secondary, as Add Application is the dashboard's one brand button (BIG-240).
+ * secondary, as Add Application is Home's one brand button (BIG-240).
  */
 export const WithoutTakeawaysOrPrepNotes: Story = {
   args: {
@@ -135,7 +135,7 @@ export const PrepNotesWithoutTakeaways: Story = {
 /**
  * An Unscheduled Interview as the Application page's Next up (BIG-221), when nothing ahead is
  * Scheduled: a "TBD" tile, "Next up · date TBD" and Add the date, which opens Edit details. The
- * dashboard's Next up is only ever a Scheduled one.
+ * Home's Next up is only ever a Scheduled one.
  */
 export const DateTbd: Story = {
   args: {
@@ -171,7 +171,7 @@ export const DateTbdWithoutPrepNotes: Story = {
   },
 };
 
-// On a phone, inside the page's 24 px gutter, as the dashboard shows the card.
+// On a phone, inside the page's 24 px gutter, as Home shows the card.
 const onAPhone = (value: "mobile1" | "phone") => ({
   globals: { viewport: { value, isRotated: false } },
   decorators: [(Story: () => React.JSX.Element) => <div className="px-6"><Story /></div>],

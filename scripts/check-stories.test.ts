@@ -7,12 +7,12 @@ const ROW = "src/features/applications/application-row.tsx";
 const HERO = "src/features/landing/hero.tsx";
 const LIST_STORIES = "src/features/applications/application-list.stories.tsx";
 
-/** A tree holding `files` and the stories files in `stories`, with the pages "/" and "/dashboard". */
+/** A tree holding `files` and the stories files in `stories`, with the pages "/" and "/home". */
 function check(files: string[], stories: string[], entries: { shownIn?: Record<string, string>; onPage?: Record<string, string> } = {}) {
   return storyProblems({
     files,
     exists: (path: string) => stories.includes(path),
-    pages: ["/", "/dashboard"],
+    pages: ["/", "/home"],
     shownIn: entries.shownIn ?? {},
     onPage: entries.onPage ?? {},
   });

@@ -25,8 +25,8 @@ export function pagesStoryFiles(root = ROOT) {
 }
 
 /**
- * The snapshot's path under SNAPSHOT_DIR, from a Pages story's id: `pages-dashboard--in-flight-mobile`
- * in dark is `dashboard/in-flight-mobile-dark.png`. Any other story has none.
+ * The snapshot's path under SNAPSHOT_DIR, from a Pages story's id: `pages-home--in-flight-mobile`
+ * in dark is `home/in-flight-mobile-dark.png`. Any other story has none.
  * @param {string} storyId
  * @param {"dark" | "light"} theme
  * @returns {string | null}

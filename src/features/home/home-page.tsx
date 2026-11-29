@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 import { AppFooter } from "@/features/shell/app-footer";
 import { AppHeader } from "@/features/shell/app-header";
-import { SummaryLine } from "@/features/shell/summary-line";
 import { AddInterviewLink } from "@/features/applications/add-links";
 import { NextInterviewCard } from "@/features/applications/next-interview-card";
-import { DashboardApplications, DashboardApplicationsSkeleton } from "@/features/dashboard/dashboard-applications";
-import { DashboardCard } from "@/features/dashboard/dashboard-card";
-import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/dashboard/interview-calendar";
+import { HomeApplications, HomeApplicationsSkeleton } from "@/features/home/home-applications";
+import { HomeCard } from "@/features/home/home-card";
+import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar";
 import { Container } from "@/components/ui/container";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import {
-  dashboardSummary,
   getCalendarInterviews,
   getUnscheduled,
   getStats,
@@ -21,27 +19,26 @@ import {
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The dashboard (/dashboard) for a job seeker's Applications at `now`: the route loads them, and
- * the Pages/Dashboard stories pass fixed ones (BIG-203).
+ * Home (/home) for a job seeker's Applications: the route loads them, and
+ * the Pages/Home stories pass fixed ones (BIG-203).
  */
-export function DashboardPage({ user, applications, now }: { user: CurrentUser; applications: Application[]; now: Date }) {
+export function HomePage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   const next = nextUp(applications);
 
   return (
-    <DashboardLayout
-      header={<AppHeader user={user} current="/dashboard" />}
-      summary={<SummaryLine counts={dashboardSummary(applications, now)} />}
+    <HomeLayout
+      header={<AppHeader user={user} current="/home" />}
       nextUp={
         next && (
           <NextInterviewCard
-            on="dashboard"
+            on="home"
             app={next.application}
             interview={next.interview}
             lookBack={{ takeaways: prepTakeaways(applications, next.application, next.interview), theyAsked: null }}
           />
         )
       }
-      applications={<DashboardApplications applications={applications} />}
+      applications={<HomeApplications applications={applications} />}
       interviews={
         <InterviewCalendar
           interviews={getCalendarInterviews(applications)}
@@ -55,21 +52,16 @@ export function DashboardPage({ user, applications, now }: { user: CurrentUser; 
 }
 
 /**
- * The dashboard with skeleton shapes wherever the job seeker's data goes (BIG-73). Text that
+ * Home with skeleton shapes wherever the job seeker's data goes (BIG-73). Text that
  * doesn't wait on data, such as the headings, is real.
  */
-export function DashboardPageSkeleton() {
+export function HomePageSkeleton() {
   return (
-    <LoadingRegion label="Loading your dashboard…">
-      <DashboardLayout
-        header={<AppHeader current="/dashboard" />}
-        summary={
-          <p className="m-0">
-            <Skeleton className="inline-block h-4 w-72 max-w-full align-middle" />
-          </p>
-        }
+    <LoadingRegion label="Loading Home…">
+      <HomeLayout
+        header={<AppHeader current="/home" />}
         nextUp={null}
-        applications={<DashboardApplicationsSkeleton />}
+        applications={<HomeApplicationsSkeleton />}
         interviews={<InterviewCalendarSkeleton />}
         addInterview={<Skeleton className="size-11 sm:w-40" />}
       />
@@ -78,20 +70,18 @@ export function DashboardPageSkeleton() {
 }
 
 /**
- * The dashboard's layout (BIG-173), shared by the page and its skeleton so they can't drift apart:
- * the heading and summary line, then the Applications card, with the Next up card above it (BIG-183),
+ * Home's layout (BIG-173), shared by the page and its skeleton so they can't drift apart:
+ * a screen-reader heading, then the Applications card, with the Next up card above it (BIG-183),
  * beside the Interviews card on wide screens, one above the other on narrow ones.
  */
-function DashboardLayout({
+function HomeLayout({
   header,
-  summary,
   nextUp,
   applications,
   interviews,
   addInterview,
 }: {
   header: ReactNode;
-  summary: ReactNode;
   nextUp: ReactNode;
   applications: ReactNode;
   interviews: ReactNode;
@@ -102,19 +92,17 @@ function DashboardLayout({
       {header}
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
-          <div className="flex flex-col gap-1">
-            <h1 className="m-0 type-page-title text-heading">Dashboard</h1>
-            {summary}
-          </div>
-
+          {/* No visible heading or summary line (BIG-262): Home opens on its cards, and the
+              header's current pill names it. The heading stays for screen readers. */}
+          <h1 className="sr-only">Home</h1>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23.75rem]">
             <div className="flex min-w-0 flex-col gap-6">
               {nextUp}
               {applications}
             </div>
-            <DashboardCard id="interviews-title" title="Interviews" actions={addInterview}>
+            <HomeCard id="interviews-title" title="Interviews" actions={addInterview}>
               {interviews}
-            </DashboardCard>
+            </HomeCard>
           </div>
         </Container>
       </main>

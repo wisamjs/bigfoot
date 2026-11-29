@@ -20,7 +20,7 @@ export const SHOWN_IN = {
   "src/features/applications/filtered-applications.tsx": "src/features/applications/applications-page.stories.tsx",
   "src/features/applications/no-applications.tsx": "src/features/applications/applications-page.stories.tsx",
   "src/features/applications/progress-filter.tsx": "src/features/applications/applications-page.stories.tsx",
-  "src/features/applications/sort-menu.tsx": "src/features/dashboard/dashboard-applications.stories.tsx",
+  "src/features/applications/sort-menu.tsx": "src/features/home/home-applications.stories.tsx",
   "src/features/applications/editable-heading.tsx": "src/features/applications/interview-heading.stories.tsx",
   "src/features/applications/application-header.tsx": "src/features/applications/application-editor.stories.tsx",
   "src/features/applications/interview-list.tsx": "src/features/applications/application-editor.stories.tsx",
@@ -32,7 +32,7 @@ export const SHOWN_IN = {
   "src/features/applications/round-nav.tsx": "src/features/applications/interview-editor.stories.tsx",
   "src/features/applications/recently-viewed.tsx": "src/features/applications/application-not-found.stories.tsx",
   "src/features/applications/unsaved-changes.tsx": "src/features/applications/interview-editor.stories.tsx",
-  "src/features/dashboard/dashboard-card.tsx": "src/features/dashboard/dashboard-applications.stories.tsx",
+  "src/features/home/home-card.tsx": "src/features/home/home-applications.stories.tsx",
   "src/features/journey/journey-applications.tsx": "src/features/journey/journey-view.stories.tsx",
   "src/features/journey/journey-calendar.tsx": "src/features/journey/journey-view.stories.tsx",
   "src/features/journey/journey-header.tsx": "src/features/journey/journey-view.stories.tsx",
@@ -45,6 +45,7 @@ export const SHOWN_IN = {
   "src/features/landing/sign-up-call.tsx": "src/features/landing/landing-page.stories.tsx",
   "src/features/journey/share-link-frame.tsx": "src/features/journey/link-gone.stories.tsx",
   "src/features/shell/account-menu.tsx": "src/features/shell/app-header.stories.tsx",
+  "src/features/shell/phone-menu.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/avatar.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/wordmark.tsx": "src/features/shell/app-header.stories.tsx",
 };
@@ -54,14 +55,14 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/add-links.tsx": "/dashboard",
+  "src/features/applications/add-links.tsx": "/home",
   "src/features/applications/deleted-notice.tsx": "/applications/[id]",
   "src/features/auth/auth-button.tsx": "/sign-in",
   "src/features/auth/auth-card.tsx": "/sign-in",
   "src/features/auth/sign-in-note.tsx": "/sign-in",
   "src/features/landing/account-deleted-notice.tsx": "/",
   "src/features/legal/legal.tsx": "/privacy",
-  "src/features/shell/app-footer.tsx": "/dashboard",
+  "src/features/shell/app-footer.tsx": "/home",
   "src/features/shell/prefetch-routes.tsx": "/applications/[id]",
   "src/features/shell/form-page.tsx": "/applications/new",
   "src/features/shell/theme-script.tsx": "/",
