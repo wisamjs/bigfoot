@@ -37,12 +37,20 @@ export const PAGES = [
   {
     path: "/home",
     signedIn: true,
-    // In the loaded page, with Applications or none, not the skeleton: the Interviews card's button.
-    expect: "Add Interview",
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: the Applications card's View all, in its heading on
+    // wide screens and at its foot on a phone.
+    expect: "View all",
     states: [
       { name: "nothing-scheduled", applications: "none", steps: [], expect: "All quiet in the woods" },
       // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
-      { name: "header-menu", steps: [{ click: "header button[aria-expanded]", pointer: true }], expect: "Sign out" },
+      {
+        name: "header-menu",
+        steps: [{ click: 'header button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
+        expect: "Sign out",
+      },
+      // The header's + (BIG-271), at every width.
+      { name: "add-menu", steps: [{ click: 'header button[aria-label="Add"]', pointer: true }], expect: "Add Interview" },
     ],
   },
   // The Applications list (BIG-252): filtered by Progress (`?progress=`) and sorted (`?sort=`).
@@ -51,10 +59,9 @@ export const PAGES = [
     path: "/applications",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, with Applications or none (applications-none), not the skeleton: Add
-    // Application, or Add your first Application with none. The skeleton has the heading and the
-    // filter's label, and a shape where Add Application goes.
-    expect: "Add ",
+    // In the loaded page, not the skeleton: the line under the table pointing to the Done filter. The
+    // skeleton has the heading and the filter's label.
+    expect: "Pick Done to see them.",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
       // The wide-screen toggle group: states open at a laptop's width, so the phone's filter menu is

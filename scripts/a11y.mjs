@@ -255,7 +255,7 @@ try {
     await signIn(chrome, jobSeekerId);
     for (const [where, emulate] of widths) {
       await emulate();
-      await openPage(chrome, `${base}/home`, "Add Interview");
+      await openPage(chrome, `${base}/home`, "View all");
       report(`header links open each page at its top ${where}`, await navigationScrollProblems(chrome, tour));
     }
     await setWidth(chrome, DESKTOP);

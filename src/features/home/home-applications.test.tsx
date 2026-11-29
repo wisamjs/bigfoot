@@ -34,10 +34,10 @@ const rows = () =>
     .map((link) => [link.getAttribute("href"), link.textContent]);
 
 describe("Home Applications card", () => {
-  it("is a card named by its heading, with Add Application and View all", () => {
+  it("is a card named by its heading, with View all and no add, which is the header's + (BIG-271)", () => {
     render(<HomeApplications applications={[lumen, ...waitingApps, offer, rejected]} />);
     const card = screen.getByRole("region", { name: "Applications" });
-    expect(within(card).getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
+    expect(within(card).queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
     // All counts In Progress Applications and Offers, as the Applications list's All does.
     const viewAll = within(card).getAllByRole("link", { name: /^View all 6 Applications/ });
     expect(viewAll).toHaveLength(2); // the heading's on wide screens, the foot's on a phone

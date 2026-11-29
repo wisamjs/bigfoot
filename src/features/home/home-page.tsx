@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import { AppFooter } from "@/features/shell/app-footer";
 import { AppHeader } from "@/features/shell/app-header";
-import { AddInterviewLink } from "@/features/applications/add-links";
 import { NextInterviewCard } from "@/features/applications/next-interview-card";
 import { HomeApplications, HomeApplicationsSkeleton } from "@/features/home/home-applications";
 import { HomeCard } from "@/features/home/home-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar";
 import { Container } from "@/components/ui/container";
-import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/ui/skeleton";
 import { getCalendarInterviews, getUnscheduled, getStats, nextUp, prepTakeaways, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
@@ -39,7 +38,6 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
           waiting={getStats(applications).waiting}
         />
       }
-      addInterview={<AddInterviewLink />}
     />
   );
 }
@@ -56,7 +54,6 @@ export function HomePageSkeleton() {
         nextUp={null}
         applications={<HomeApplicationsSkeleton />}
         interviews={<InterviewCalendarSkeleton />}
-        addInterview={<Skeleton className="size-11 sm:w-40" />}
       />
     </LoadingRegion>
   );
@@ -72,13 +69,11 @@ function HomeLayout({
   nextUp,
   applications,
   interviews,
-  addInterview,
 }: {
   header: ReactNode;
   nextUp: ReactNode;
   applications: ReactNode;
   interviews: ReactNode;
-  addInterview: ReactNode;
 }) {
   return (
     <>
@@ -93,7 +88,7 @@ function HomeLayout({
               {nextUp}
               {applications}
             </div>
-            <HomeCard id="interviews-title" title="Interviews" actions={addInterview}>
+            <HomeCard id="interviews-title" title="Interviews">
               {interviews}
             </HomeCard>
           </div>

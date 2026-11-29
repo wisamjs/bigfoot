@@ -45,6 +45,7 @@ export const SHOWN_IN = {
   "src/features/landing/sign-up-call.tsx": "src/features/landing/landing-page.stories.tsx",
   "src/features/journey/share-link-frame.tsx": "src/features/journey/link-gone.stories.tsx",
   "src/features/shell/account-menu.tsx": "src/features/shell/app-header.stories.tsx",
+  "src/features/shell/add-menu.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/phone-menu.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/avatar.tsx": "src/features/shell/app-header.stories.tsx",
   "src/features/shell/wordmark.tsx": "src/features/shell/app-header.stories.tsx",
@@ -55,7 +56,7 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/add-links.tsx": "/home",
+  "src/features/applications/empty-add-application-link.tsx": "/home",
   "src/features/applications/deleted-notice.tsx": "/applications/[id]",
   "src/features/auth/auth-button.tsx": "/sign-in",
   "src/features/auth/auth-card.tsx": "/sign-in",

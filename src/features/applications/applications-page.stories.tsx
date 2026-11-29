@@ -24,20 +24,14 @@ function at(query: Record<string, string>) {
 }
 
 /**
- * Add Application on the right of the "Applications" heading (BIG-258), the + alone on a phone,
- * a 44 px touch target, and the page's one brand button.
+ * Adding is the header's + (BIG-271), the brand button on every signed-in page: no Add Application
+ * beside the heading, and no brand button in the page itself.
  */
-async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
-  const canvas = within(canvasElement);
-  const add = canvas.getByRole("link", { name: "Add Application" });
-  await expect(add).toHaveClass("btn-brand");
-  const box = add.getBoundingClientRect();
-  const heading = canvas.getByRole("heading", { level: 1, name: "Applications" }).getBoundingClientRect();
-  await expect(box.top).toBeLessThan(heading.bottom);
-  await expect(box.bottom).toBeGreaterThan(heading.top);
-  await expect(box.left).toBeGreaterThan(heading.right);
-  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-  await expect(canvasElement.querySelectorAll(".btn-brand")).toHaveLength(1);
+async function expectAddOnlyInTheHeader(canvasElement: HTMLElement) {
+  const main = canvasElement.querySelector("main")!;
+  await expect(within(main).queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
+  await expect(main.querySelectorAll(".btn-brand")).toHaveLength(0);
+  await expect(within(canvasElement.querySelector("header")!).getByRole("button", { name: "Add" })).toHaveClass("btn-brand");
 }
 
 /** All: In Progress Applications and Offers, the filter's counts, and a line pointing to Done. */
@@ -58,7 +52,7 @@ export const AllDesktop: Story = {
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
     // The header's pill marks the page; on a phone the header's menu does (BIG-262).
     await expect(context.canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectAddOnlyInTheHeader(context.canvasElement);
   },
 };
 export const AllMobile: Story = {
@@ -67,10 +61,10 @@ export const AllMobile: Story = {
   play: async (context) => {
     await all.play!(context);
     await expect(context.canvas.getByRole("button", { name: "Filter: All" })).toBeVisible();
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectAddOnlyInTheHeader(context.canvasElement);
   },
 };
-/** The narrowest phone, 320px: nothing scrolls sideways, and Add Application stays beside the heading. */
+/** The narrowest phone, 320px: nothing scrolls sideways. */
 export const AllNarrow: Story = {
   ...all,
   ...NARROW,
@@ -78,7 +72,7 @@ export const AllNarrow: Story = {
     await all.play!(context);
     const doc = context.canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectAddOnlyInTheHeader(context.canvasElement);
   },
 };
 
@@ -127,7 +121,7 @@ export const DateTbdDesktop: Story = {
   },
 };
 
-/** No Applications at all: Bigfoot and Add your first Application, the page's one brand button. */
+/** No Applications at all: Bigfoot and Add your first Application, the page's one brand button besides the header's +. */
 const none: Story = {
   args: { applications: [] },
   play: async ({ canvas }) => {

@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 
 /**
- * One of Home's two cards, Applications and Interviews (BIG-173): a section named by its
- * h2, with the card's controls on the right of the heading and its content below, edge to edge,
- * framed in the brand-tinted --line-brand-subtle border the Next up card shares (BIG-195).
+ * One of Home's two cards, Applications and Interviews (BIG-173): a section named by its h2, with
+ * the card's controls, when it has any, on the right of the heading and its content below, edge to
+ * edge, framed in the brand-tinted --line-brand-subtle border the Next up card shares (BIG-195).
  */
 export function HomeCard({
   id,
   title,
-  actions,
+  actions = null,
   children,
   className = "",
 }: {
   id: string;
   title: string;
-  actions: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {

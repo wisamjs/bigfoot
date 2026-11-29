@@ -33,8 +33,15 @@ export const Default: Story = {
     await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
     await expect(canvas.getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
     await expect(canvas.getByRole("button", { name: "Account menu, Alex Morgan" })).toHaveTextContent("AM");
-    // The dark mode toggle sits just before the avatar (BIG-251), and the phone's menu isn't shown.
-    await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
+    // The + (BIG-271), then the dark mode toggle just before the avatar (BIG-251); the phone's menu
+    // isn't shown.
+    await expectOneLine(canvasElement, [
+      ["link", "Applications"],
+      ["button", "Add"],
+      ["button", "Dark mode"],
+      ["button", "Account menu, Alex Morgan"],
+    ]);
+    await expect(canvas.getByRole("button", { name: "Add" })).toHaveTextContent("Add");
     await expect(canvas.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
   },
 };
@@ -45,6 +52,33 @@ export const Applications: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+  },
+};
+
+/**
+ * The + opened (BIG-271): Add Application and Add Interview, inside the header, under the + and
+ * inside the window.
+ */
+async function expectAddMenu(canvasElement: HTMLElement) {
+  const header = canvasElement.querySelector("header")!;
+  await userEvent.click(within(header).getByRole("button", { name: "Add" }));
+  const menu = await within(header).findByRole("menu");
+  const items = within(menu).getAllByRole("menuitem");
+  await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
+    ["Add Application", "/applications/new"],
+    ["Add Interview", "/interviews/new"],
+  ]);
+  const box = menu.getBoundingClientRect();
+  const doc = canvasElement.ownerDocument.documentElement;
+  await expect(box.top).toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom - 16);
+  await expect(box.left).toBeGreaterThanOrEqual(0);
+  await expect(box.right).toBeLessThanOrEqual(doc.clientWidth);
+}
+
+/** The + opened on a wide screen. */
+export const AddOpen: Story = {
+  play: async ({ canvasElement }) => {
+    await expectAddMenu(canvasElement);
   },
 };
 
@@ -65,20 +99,24 @@ const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } sa
 const NARROW_PHONE = { globals: { viewport: { value: "mobile1", isRotated: false } } } satisfies Story;
 
 /**
- * On a phone (BIG-262): only Bigfoot, the dark mode toggle, and the three-line menu, on one line with
- * no sideways scroll. No pills and no avatar.
+ * On a phone (BIG-262): only Bigfoot, the + (BIG-271), the dark mode toggle, and the three-line menu,
+ * on one line with no sideways scroll, the + a 44 px square with no visible label. No pills and no
+ * avatar.
  */
 async function expectPhoneHeader(canvasElement: HTMLElement) {
   const doc = canvasElement.ownerDocument.documentElement;
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   await expectOneLine(canvasElement, [
     ["link", "Bigfoot home"],
+    ["button", "Add"],
     ["button", "Dark mode"],
     ["button", "Menu"],
   ]);
   const header = within(canvasElement.querySelector("header")!);
   await expect(header.getAllByRole("link")).toHaveLength(1);
-  await expect(header.getAllByRole("button")).toHaveLength(2);
+  await expect(header.getAllByRole("button")).toHaveLength(3);
+  const add = header.getByRole("button", { name: "Add" }).getBoundingClientRect();
+  await expect([add.width, add.height]).toEqual([44, 44]);
   await expect(header.queryByRole("navigation")).not.toBeInTheDocument();
 }
 
@@ -191,7 +229,15 @@ export const PhoneLinkCloses: Story = {
   },
 };
 
-/** A phone page's loading state: a shape where the menu goes. */
+/** The + opened on the narrowest phone, 320 px: the menu stays inside the window. */
+export const PhoneAddOpen: Story = {
+  ...NARROW_PHONE,
+  play: async ({ canvasElement }) => {
+    await expectAddMenu(canvasElement);
+  },
+};
+
+/** A phone page's loading state: the +, and a shape where the menu goes. */
 export const PhoneLoading: Story = { ...PHONE, args: { user: undefined } };
 
 /** On the Account page, which isn't in the nav (it's in the avatar's menu): nothing is highlighted. */

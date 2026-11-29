@@ -1,4 +1,8 @@
+import { ADD_APPLICATION_HREF, ADD_INTERVIEW_HREF } from "@/features/shell/nav";
 import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/lib/applications";
+
+// The add pages' addresses live with the header's +, which links to them too (BIG-271).
+export { ADD_APPLICATION_HREF };
 
 /** The Applications list's search param for its Progress filter (BIG-252): `?progress=waiting`. */
 export const PROGRESS_PARAM = "progress";
@@ -8,16 +12,13 @@ export function applicationsHref(progress: ProgressFilter = "all") {
   return progress === "all" ? "/applications" : `/applications?${new URLSearchParams({ [PROGRESS_PARAM]: progress })}`;
 }
 
-/** The Add Application page. */
-export const ADD_APPLICATION_HREF = "/applications/new";
-
 /** The search param that chooses the Add Interview page's Application. */
 export const APPLICATION_PARAM = "application";
 
 /** The Add Interview page, with an Application already chosen when `applicationId` is given. */
 export function addInterviewHref(applicationId?: string) {
-  if (!applicationId) return "/interviews/new";
-  return `/interviews/new?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
+  if (!applicationId) return ADD_INTERVIEW_HREF;
+  return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
 }
 
 /** The search param that marks an Application page opened just after adding it. */

@@ -20,6 +20,43 @@ describe("AppHeader", () => {
     expect(vi.mocked(useRouter().prefetch).mock.calls.map(([href]) => href)).toContain("/account");
   });
 
+  it("prefetches the Add Application and Add Interview pages, whose links wait inside the closed + menu (BIG-271)", () => {
+    render(<AppHeader user={user} current="/home" />);
+    const prefetched = vi.mocked(useRouter().prefetch).mock.calls.map(([href]) => href);
+    expect(prefetched).toEqual(expect.arrayContaining(["/applications/new", "/interviews/new"]));
+  });
+
+  it("opens the + menu: Add Application and Add Interview, the Interview's Application not yet chosen (BIG-271)", async () => {
+    const pointer = userEvent.setup();
+    render(<AppHeader user={user} current="/applications" />);
+    const add = within(screen.getByRole("banner")).getByRole("button", { name: "Add" });
+    expect(add).toHaveClass("btn-brand");
+
+    await pointer.click(add);
+    const menu = screen.getByRole("menu");
+    expect(screen.getByRole("banner")).toContainElement(menu);
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => [item.textContent, item.getAttribute("href")]),
+    ).toEqual([
+      ["Add Application", "/applications/new"],
+      ["Add Interview", "/interviews/new"],
+    ]);
+  });
+
+  it("opens the + menu from the keyboard, and Escape closes it with focus back on the +", async () => {
+    const keyboard = userEvent.setup();
+    render(<AppHeader user={user} />);
+    const add = screen.getByRole("button", { name: "Add" });
+    add.focus();
+    await keyboard.keyboard("{Enter}");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await keyboard.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(add).toHaveFocus();
+  });
+
   it("opens the avatar's menu: who is signed in, Account and Sign out", async () => {
     const pointer = userEvent.setup();
     render(<AppHeader user={user} current="/home" />);
@@ -86,8 +123,9 @@ describe("AppHeader", () => {
 });
 
 describe("AppHeader without a user", () => {
-  it("keeps the real nav, without Account, with a shape where the avatar goes", () => {
+  it("keeps the real nav and the +, without Account, with a shape where the avatar goes", () => {
     render(<AppHeader current="/home" />);
+    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Signed in" });
     expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");

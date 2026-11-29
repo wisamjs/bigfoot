@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { AddInterviewLink } from "@/features/applications/add-links";
 import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applications";
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
@@ -66,7 +65,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="max-w-[23.75rem]">
-        <HomeCard id="interviews-title" title="Interviews" actions={<AddInterviewLink />}>
+        <HomeCard id="interviews-title" title="Interviews">
           <Story />
         </HomeCard>
       </div>
