@@ -15,7 +15,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
     <html lang="en">
       <body className="min-h-dvh font-sans">
         <main id="main" className="mx-auto max-w-prose p-6">
-          <h1 className="text-2xl font-semibold">Something went wrong</h1>
+          <h1 className="m-0 type-page-title text-heading">Something went wrong</h1>
           <p className="mt-2">We&rsquo;ve been told about it. Reload the page to try again.</p>
         </main>
       </body>

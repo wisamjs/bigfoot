@@ -275,8 +275,8 @@ function NotesHeading({ id, justFinished, after }: { id: string; justFinished: b
   if (!justFinished) {
     return (
       <div className="flex flex-col gap-1">
-        {after && <p className="m-0 text-xs font-bold uppercase tracking-wide text-body">After</p>}
-        <h2 id={id} className="m-0 text-2xl font-bold leading-[1.25] text-heading">
+        {after && <p className="m-0 type-eyebrow text-body">After</p>}
+        <h2 id={id} className="m-0 type-section text-heading">
           Interview notes
         </h2>
       </div>
@@ -284,10 +284,10 @@ function NotesHeading({ id, justFinished, after }: { id: string; justFinished: b
   }
   return (
     <div className="flex flex-col gap-1">
-      <p className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-fg-brand">
+      <p className="m-0 type-eyebrow text-fg-brand">
         Just finished · write it down while it’s fresh
       </p>
-      <h2 id={id} className="m-0 text-2xl font-bold leading-[1.25] text-heading">
+      <h2 id={id} className="m-0 type-section text-heading">
         How did it go?
       </h2>
       <p className="m-0 text-sm text-body">Two minutes now beats twenty from memory. Every field is optional.</p>
@@ -485,10 +485,10 @@ function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTa
     >
       <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
       <div className="min-w-0">
-        <h2 id={headingId} className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-fg-brand">
+        <h2 id={headingId} className="m-0 type-eyebrow text-fg-brand">
           {INTERVIEW_NOTES_LABELS.takeaway}
         </h2>
-        <p className="m-0 mt-1 break-words text-lg font-bold leading-[1.4] text-heading">{takeaway}</p>
+        <p className="m-0 mt-1 break-words type-card-title text-heading">{takeaway}</p>
         <TakeawayShowsOn showsOn={showsOn} />
       </div>
     </section>
@@ -499,7 +499,7 @@ function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTa
 function NotesText({ howItWent, whatTheyAsked }: { howItWent: string | null; whatTheyAsked: string | null }) {
   const asked = questions(whatTheyAsked);
   return (
-    <div className="flex min-w-0 flex-col gap-4 break-words text-base leading-[1.7] text-heading md:text-lg">
+    <div className="flex min-w-0 flex-col gap-4 break-words type-lead text-heading">
       {howItWent && <MarkdownView markdown={howItWent} />}
       {asked.length > 0 && <TheyAsked questions={asked} />}
     </div>
@@ -518,7 +518,7 @@ export function TheyAsked({ questions: asked, className = "" }: { questions: str
   });
   return (
     <div className={className}>
-      <h3 id={headingId} className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-body">
+      <h3 id={headingId} className="m-0 type-eyebrow text-body">
         They asked
       </h3>
       <ul aria-labelledby={headingId} className="m-0 mt-2 flex list-disc flex-col gap-1 pl-5">
@@ -669,8 +669,8 @@ function PrepHeading({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-col gap-1">
-        {!folded && <p className="m-0 text-xs font-bold uppercase tracking-wide text-body">Before</p>}
-        <h2 id={id} className={`m-0 font-bold leading-[1.25] text-heading ${folded ? "text-xl" : "text-2xl"}`}>
+        {!folded && <p className="m-0 type-eyebrow text-body">Before</p>}
+        <h2 id={id} className={`m-0 text-heading ${folded ? "type-card-title" : "type-section"}`}>
           {PREP_NOTES_TITLE}
         </h2>
       </div>
@@ -721,7 +721,7 @@ function PrepRead({
 }) {
   return (
     <>
-      <div className="flex min-w-0 flex-col gap-4 break-words text-base leading-[1.7] text-heading md:text-lg">
+      <div className="flex min-w-0 flex-col gap-4 break-words type-lead text-heading">
         <MarkdownView markdown={folded && !open ? firstLines(notes) : notes} />
       </div>
       {folded && (

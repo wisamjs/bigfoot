@@ -42,10 +42,10 @@ export function NextInterviewCard({
       <div className="flex items-start gap-4">
         <DateTile at={interview.at} tone="brand" className="hidden sm:flex" />
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-fg-brand">
+          <p className="m-0 type-eyebrow text-fg-brand">
             Next up · <WhenOff at={interview.at} />
           </p>
-          <h2 id="next-up-title" className="m-0 mt-1 break-words text-2xl font-bold leading-[1.2] text-heading">
+          <h2 id="next-up-title" className="m-0 mt-1 break-words type-section text-heading">
             {roundTitle(roundNumber(app, interview), interview.title)}
           </h2>
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 break-words text-base text-body">
@@ -60,7 +60,7 @@ export function NextInterviewCard({
 
       {prepNotes && (
         <div className="min-w-0">
-          <h3 className="m-0 text-sm font-medium text-body">Prep notes</h3>
+          <h3 className="m-0 type-eyebrow text-body">Prep notes</h3>
           <MarkdownView markdown={prepNotes} headingLevel={4} className="mt-1 line-clamp-6 text-base text-heading" />
         </div>
       )}

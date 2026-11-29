@@ -65,9 +65,9 @@ export function EmptyApplications({
   return (
     <div className={`flex flex-col items-center gap-4 px-6 pb-14 pt-10 text-center ${className}`}>
       {bigfoot}
-      <div className="flex max-w-[460px] flex-col gap-2">
-        <Heading className="m-0 text-2xl font-bold leading-[1.25] text-heading">{heading}</Heading>
-        <p className="m-0 text-base leading-[1.7] text-body">{children}</p>
+      <div className="flex max-w-prose flex-col gap-2">
+        <Heading className="m-0 type-section text-heading">{heading}</Heading>
+        <p className="m-0 type-body text-body">{children}</p>
       </div>
       {action}
     </div>

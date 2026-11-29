@@ -63,11 +63,11 @@ function AccountLayout({
       <AppHeader user={user} />
       <main id="main" className="py-12">
         <Container>
-          <div className="mx-auto flex max-w-[768px] flex-col gap-8">
-            <h1 className="m-0 text-[32px] font-bold leading-[1.1] text-heading md:text-[40px]">Account</h1>
+          <div className="mx-auto flex max-w-form flex-col gap-8">
+            <h1 className="m-0 type-page-title text-heading">Account</h1>
 
             <section aria-labelledby="signed-in-title" className="card flex flex-col gap-4 p-6">
-              <h2 id="signed-in-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+              <h2 id="signed-in-title" className="m-0 type-section text-heading">
                 Signed in with Google
               </h2>
               <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ function AccountLayout({
                   </p>
                 </div>
               </div>
-              <p className="m-0 text-sm leading-[1.6] text-body">
+              <p className="m-0 type-meta text-body">
                 Your name, email, and photo come from your Google account. To change them, change them
                 in Google, then sign in to Bigfoot again.
               </p>
@@ -90,10 +90,10 @@ function AccountLayout({
             <ShareSection user={user} shareLinks={shareLinks} />
 
             <section aria-labelledby="download-title" className="card flex flex-col gap-4 p-6">
-              <h2 id="download-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+              <h2 id="download-title" className="m-0 type-section text-heading">
                 Download my data
               </h2>
-              <p className="m-0 text-base leading-[1.7] text-body">
+              <p className="m-0 type-body text-body">
                 Download a copy of everything Bigfoot holds about you, to keep your records, move them
                 somewhere else, or check what we store.
               </p>
@@ -110,7 +110,7 @@ function AccountLayout({
                       <Download aria-hidden="true" className="size-4" />
                       Download {label}
                     </a>
-                    <p id={`download-${format}-hint`} className="m-0 text-sm leading-[1.6] text-body">
+                    <p id={`download-${format}-hint`} className="m-0 type-meta text-body">
                       {description}
                     </p>
                   </li>
@@ -119,10 +119,10 @@ function AccountLayout({
             </section>
 
             <section aria-labelledby="tokens-title" className="card flex flex-col gap-4 p-6">
-              <h2 id="tokens-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+              <h2 id="tokens-title" className="m-0 type-section text-heading">
                 Access tokens
               </h2>
-              <p className="m-0 text-base leading-[1.7] text-body">
+              <p className="m-0 type-body text-body">
                 An Access token lets a script, such as a cron job, read and change your Applications
                 and Interviews without a browser. Anyone who has one can do the same, so treat it like
                 a password. A token can’t delete your account or create other tokens. Each one stops
@@ -133,9 +133,9 @@ function AccountLayout({
 
             <section
               aria-labelledby="delete-title"
-              className="card flex flex-col gap-4 border-line-danger-subtle p-6 text-base leading-[1.7] text-body"
+              className="card flex flex-col gap-4 border-line-danger-subtle p-6 type-body text-body"
             >
-              <h2 id="delete-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+              <h2 id="delete-title" className="m-0 type-section text-heading">
                 Delete account
               </h2>
               <p className="m-0">Deleting your account removes, straight away:</p>
@@ -199,7 +199,7 @@ function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: S
   return (
     <section aria-labelledby="share-title" className="card flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 id="share-title" className="m-0 text-xl font-bold leading-[1.25] text-heading">
+        <h2 id="share-title" className="m-0 type-section text-heading">
           Share your progress
         </h2>
         {user && <PreviewJourneyLink firstName={user.firstName} />}
@@ -230,7 +230,7 @@ const DOWNLOADS: { format: ExportFormat; label: string; type: string; descriptio
 ];
 
 function Subheading({ children }: { children: ReactNode }) {
-  return <h3 className="m-0 mt-2 text-base font-medium leading-[1.25] text-heading">{children}</h3>;
+  return <h3 className="m-0 mt-2 type-card-title text-heading">{children}</h3>;
 }
 
 /** DeleteAccountForm's label, input, hint and button as shapes. */

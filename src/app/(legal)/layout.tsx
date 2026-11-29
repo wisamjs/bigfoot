@@ -26,7 +26,7 @@ export default function LegalLayout({ children }: LayoutProps<"/">) {
       </header>
       <main id="main" className="py-8 md:py-12 lg:py-16">
         <Container>
-          <div className="mx-auto max-w-[768px]">{children}</div>
+          <div className="mx-auto max-w-form">{children}</div>
         </Container>
       </main>
       <Footer />

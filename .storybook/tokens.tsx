@@ -98,20 +98,30 @@ export function RoleTable() {
 }
 
 const WEIGHTS = [400, 500, 700];
-const SIZES = ["text-xs", "text-sm", "text-base", "text-lg", "text-xl", "text-[30px]", "text-[44px]"];
+
+/** The text styles globals.css names with `@utility type-…`, each with the comment above it (BIG-238). */
+export const textStyles = [...css.matchAll(/\/\*\s*([^*]+?)\s*\*\/\s*@utility (type-[\w-]+)/g)].map((m) => ({
+  name: m[2],
+  use: m[1].replace(/\s+/g, " "),
+}));
+/** The named content widths: `--container-prose` and its siblings, as max-w-prose… */
+export const widths = theme.filter((d) => d.name.startsWith("container-"));
 
 export function Typography() {
   return (
-    <div className="flex flex-col gap-4">
-      <p className="m-0 text-sm">
+    <div className="flex flex-col gap-6">
+      <p className="m-0 type-meta">
         <span className={code}>--font-sans</span>: {fontSans}. Body text: {bodyValue("font-size")}, line height{" "}
-        {bodyValue("line-height")}, Allo’s roundness axis {bodyValue("font-variation-settings")}.
+        {bodyValue("line-height")}, Allo’s roundness axis {bodyValue("font-variation-settings")}. Each style sets size,
+        weight, line height and tracking, and steps up once at md; resize the canvas to see it.
       </p>
-      {SIZES.map((size) => (
-        <p key={size} className={`m-0 ${size} leading-[1.25] text-heading`}>
-          <span className={`${code} mr-3 inline-block w-24`}>{size}</span>
-          Track every application
-        </p>
+      {textStyles.map(({ name, use }) => (
+        <div key={name} className="flex flex-col gap-1">
+          <p className="m-0 type-meta text-body">
+            <span className={code}>{name}</span> · {use}
+          </p>
+          <p className={`m-0 ${name} text-heading`}>Track every application</p>
+        </div>
       ))}
       <div className="flex flex-wrap gap-6">
         {WEIGHTS.map((weight) => (
@@ -120,6 +130,22 @@ export function Typography() {
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Each named content width as a bar of that width, capped at the canvas. */
+export function Widths() {
+  return (
+    <div className="flex flex-col gap-3">
+      {widths.map(({ name, value }) => (
+        <div key={name} className="flex flex-col gap-1">
+          <p className="m-0 type-meta">
+            <span className={code}>max-w-{name.slice("container-".length)}</span>: {value}
+          </p>
+          <div className="h-6 rounded-control border border-line-brand-subtle bg-brand-soft" style={{ width: value, maxWidth: "100%" }} />
+        </div>
+      ))}
     </div>
   );
 }

@@ -44,15 +44,16 @@ export function Features() {
         <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
           {features.map(({ Art, title, body }) => (
             // From md two cards share a row, too narrow for Bigfoot beside the text until lg, so he
-            // stands above it in between.
+            // stands above it in between. Each Bigfoot fits the same box, as wide as the widest, so the
+            // text starts at the same place in every card (BIG-238).
             <li
               key={title}
               className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8 md:flex-col md:items-stretch lg:flex-row lg:items-center"
             >
-              <Art className="mx-auto h-32 w-auto shrink-0 sm:mx-0 md:mx-auto lg:mx-0 lg:h-36" />
+              <Art className="mx-auto h-32 w-36 shrink-0 object-contain sm:mx-0 md:mx-auto lg:mx-0 lg:h-36 lg:w-40" />
               <div>
-                <h3 className="m-0 mb-2 text-base font-medium leading-[1.25] text-heading lg:text-xl">{title}</h3>
-                <p className="m-0 text-pretty text-base leading-[1.7] text-body">{body}</p>
+                <h3 className="m-0 mb-2 type-card-title text-heading">{title}</h3>
+                <p className="m-0 text-pretty type-body text-body">{body}</p>
               </div>
             </li>
           ))}

@@ -11,7 +11,7 @@ type Mark = "footprint" | "tile" | "bigfoot";
  */
 export function Wordmark({ compact = false, mark = "footprint" }: { compact?: boolean; mark?: Mark }) {
   return (
-    <span className="inline-flex items-center gap-2.5 text-xl font-bold tracking-[-0.01em] text-heading">
+    <span className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-heading">
       <WordmarkMark mark={mark} />
       <span className={compact ? "max-sm:sr-only" : undefined}>Bigfoot</span>
     </span>

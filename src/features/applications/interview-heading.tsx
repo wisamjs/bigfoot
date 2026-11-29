@@ -266,9 +266,11 @@ export function InterviewHeading({
   const title = shown.title;
   const round = roundNumber(app, interview);
   const display = (
-    <div className="flex items-start justify-between gap-3 sm:items-end">
-      <div className="min-w-0">
-        <p className="m-0 break-words text-base leading-[1.6] text-body">
+    // A grid, so the actions sit at the top right on a phone and, from sm, centred on the date row
+    // (BIG-238), while staying last in tab order.
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+      <div className="col-start-1 min-w-0">
+        <p className="m-0 break-words type-body text-body">
           {/* Brand pink, so a link (hierarchy.md, Signifiers 1). */}
           <Link
             href={applicationHref(app.id)}
@@ -279,23 +281,25 @@ export function InterviewHeading({
           · {app.title}
         </p>
         <p className="m-0 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xl font-bold leading-[1.3] text-heading md:text-2xl">Round {round}</span>
+          <span className="type-section text-heading">Round {round}</span>
           <CategoryBadge category={shown.category} />
         </p>
-        <h1 className="m-0 mt-1 break-words text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-heading md:text-[52px]">
+        <h1 className="m-0 mt-1 break-words type-page-title text-heading">
           {/* The Round line above is in the heading's name too, as screen readers announce only the h1. */}
           <span className="sr-only">{`Round ${round} · `}</span>
           {title}
         </h1>
         <Participants participants={shown.participants} onAdd={() => startEditing(true)} />
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <WhenLine app={app} at={shown.at} />
-          <WhenBadge app={app} at={shown.at} completed={interview.completed} />
-          <DoneBadge app={app} />
-        </div>
+      </div>
+      <div className="col-start-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <WhenLine app={app} at={shown.at} />
+        <WhenBadge app={app} at={shown.at} completed={interview.completed} />
+        <DoneBadge app={app} />
+      </div>
+      <div className="col-start-1">
         <SaveStatus status={tracker.status} label={STATUS_LABEL} onRetry={tracker.retry} />
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="col-start-2 row-start-1 flex items-center gap-3 self-start sm:row-start-2 sm:mt-3 sm:self-center">
         <Button ref={editRef} variant="tertiary" className="hidden sm:inline-flex" onClick={() => startEditing()}>
           <Pencil className="size-4" aria-hidden />
           Edit details
@@ -411,7 +415,7 @@ export function InterviewHeading({
  */
 function WhenLine({ app, at }: { app: Application; at: string | null }) {
   const withoutDate = isAbandoned(app, { at }) ? "No date" : DATE_TBD;
-  return <p className="m-0 text-base leading-[1.6] text-body md:text-lg">{at === null ? withoutDate : <InterviewWhenLong at={at} />}</p>;
+  return <p className="m-0 type-lead text-body">{at === null ? withoutDate : <InterviewWhenLong at={at} />}</p>;
 }
 
 /**
@@ -475,9 +479,9 @@ function DateField({
 /** "With Dana Lee (Recruiter), Sam (EM)", or, when nobody is recorded yet, "Add who you’re meeting". */
 function Participants({ participants, onAdd }: { participants: Participant[]; onAdd: () => void }) {
   const line = withParticipants(participants);
-  if (line) return <p className="m-0 mt-2 break-words text-base leading-[1.6] text-body md:text-lg">{line}</p>;
+  if (line) return <p className="m-0 mt-2 break-words type-lead text-body">{line}</p>;
   return (
-    <Button variant="tertiary" size="sm" className="mt-2 -ml-3" onClick={onAdd}>
+    <Button variant="tertiary" size="sm" className="mt-2" onClick={onAdd}>
       <UserPlus className="size-4" aria-hidden />
       Add who you’re meeting
     </Button>

@@ -50,11 +50,11 @@ type SectionId = (typeof sections)[number]["id"];
 
 export default function PrivacyPage() {
   return (
-    <article className="text-base leading-[1.7] text-body">
+    <article className="type-body text-body">
       <LegalHeader title="Privacy Policy" effective={PRIVACY_EFFECTIVE_DATE} />
 
       <section aria-labelledby="summary" className="card mb-12 p-6 md:p-8">
-        <h2 id="summary" className="m-0 mb-4 text-xl font-bold leading-[1.25] text-heading">
+        <h2 id="summary" className="m-0 mb-4 type-section text-heading">
           The short version
         </h2>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
@@ -187,7 +187,7 @@ export default function PrivacyPage() {
           provide their service to us.
         </p>
         <div className="my-6 overflow-x-auto rounded-card border border-line">
-          <table className="w-full min-w-[560px] border-collapse text-left text-sm leading-[1.6]">
+          <table className="w-full min-w-[560px] border-collapse text-left type-meta">
             <caption className="sr-only">Service providers and what each receives</caption>
             <thead className="bg-surface">
               <tr>
@@ -397,7 +397,7 @@ export default function PrivacyPage() {
   );
 }
 
-const th = "px-4 py-3 text-xs font-medium uppercase tracking-[0.4px] text-heading";
+const th = "px-4 py-3 type-eyebrow text-heading";
 const td = "px-4 py-3";
 
 function Section({ id, children }: { id: SectionId; children: ReactNode }) {

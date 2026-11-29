@@ -50,7 +50,7 @@ export function InterviewList({
   return (
     <section aria-labelledby="interviews-title" className="card flex min-w-0 flex-col px-5 py-6 sm:px-8 sm:py-7">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 id="interviews-title" className="m-0 text-2xl font-bold leading-[1.25] text-heading">
+        <h2 id="interviews-title" className="m-0 type-section text-heading">
           Interviews
         </h2>
         {!empty && (
@@ -94,7 +94,7 @@ function Group({
   if (interviews.length === 0) return null;
   return (
     <div className="mt-5 border-t border-line pt-5 first:mt-0 first:border-t-0 first:pt-0">
-      <h3 id={id} className="m-0 text-sm font-bold uppercase tracking-[0.08em] text-body">
+      <h3 id={id} className="m-0 type-eyebrow text-body">
         {title}
       </h3>
       <ul aria-labelledby={id} className="m-0 mt-2 list-none p-0">
@@ -111,9 +111,9 @@ function NoInterviews({ app }: { app: Application }) {
   return (
     <div className="flex flex-col items-center gap-4 pb-4 pt-6 text-center">
       <PonderingCalendarBigfoot className="h-auto w-[340px] max-w-full" />
-      <div className="flex max-w-[480px] flex-col gap-2">
-        <h3 className="m-0 text-2xl font-bold leading-[1.25] text-heading">No Interviews yet</h3>
-        <p className="m-0 text-base leading-[1.7] text-body">
+      <div className="flex max-w-prose flex-col gap-2">
+        <h3 className="m-0 type-card-title text-heading">No Interviews yet</h3>
+        <p className="m-0 type-body text-body">
           <Applied on={app.applied_on} />{" "}
           {isDone(app)
             ? "You can still add one to keep a record of how it went."

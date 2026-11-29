@@ -109,7 +109,7 @@ export const PAGES = [
     path: "/applications/[id]",
     signedIn: true,
     application: "Vercel",
-    expect: "What you’re taking from it",
+    expect: "WHAT YOU’RE TAKING FROM IT", // an eyebrow, so capitals in innerText
     states: [
       {
         name: "done-details-editing",
@@ -202,7 +202,7 @@ export const PAGES = [
     signedIn: true,
     application: "Datadog",
     interview: "Technical",
-    expect: "They asked last time",
+    expect: "THEY ASKED LAST TIME", // an eyebrow, so capitals in innerText
     states: [
       {
         name: "interview-add-interview-notes",

@@ -21,7 +21,7 @@ export function DashboardCard({
   return (
     <section aria-labelledby={id} className={`card flex min-w-0 flex-col border-line-brand-subtle ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-5 sm:px-6">
-        <h2 id={id} className="m-0 text-xl font-bold leading-[1.25] text-heading">
+        <h2 id={id} className="m-0 type-section text-heading">
           {title}
         </h2>
         <div className="flex flex-wrap items-center gap-4">{actions}</div>

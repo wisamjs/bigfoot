@@ -84,3 +84,20 @@ Do not apply paragraph line-height (1.7) to control labels.
 ## Dark Mode
 
 Hierarchy stays identical. Only color tokens change (automatic via CSS custom properties). Size, weight, and spacing remain constant.
+
+## In Bigfoot's code
+
+`src/app/globals.css` names the styles as utilities (BIG-238). Each sets size, weight, line height and tracking, never colour, so add one such as `text-heading` beside it. Don't write `text-[…]`, `leading-[…]` or `tracking-[…]` outside `src/components/ui/`.
+
+| Utility | Mobile → md | Use |
+|---|---|---|
+| `type-display` | 32 → 44 → 56px (lg) | The home page hero only |
+| `type-page-title` | 32 → 40px | Every page's `h1`. An Interview's title is no bigger than its Application's, so Candy's 60px desktop `h1` isn't used |
+| `type-section` | 20 → 24px | A section's or card's heading |
+| `type-card-title` | 18 → 20px | A title inside a section: a row, a feature card, an empty state |
+| `type-eyebrow` | 12px, uppercase, 0.08em | Small labels; one label, one style everywhere |
+| `type-lead` | 16 → 18px | The line under a page title |
+| `type-body` | 16px, 1.7 | Paragraphs |
+| `type-meta` | 14px, 1.6 | Helper text, counts, captions |
+
+Nothing is smaller than 12px.

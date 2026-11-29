@@ -55,7 +55,7 @@ export function FormPage({
       {header}
       <main id="main" className="py-12">
         <Container>
-          <div className={`mx-auto flex flex-col gap-6 ${wide ? "" : "max-w-[768px]"}`}>
+          <div className={`mx-auto flex flex-col gap-6 ${wide ? "" : "max-w-form"}`}>
             {Guard ? <Guard>{column}</Guard> : column}
           </div>
         </Container>
@@ -79,10 +79,10 @@ export function TitleBlock({
 }) {
   return (
     <div className={className}>
-      <h1 className="m-0 text-[32px] font-bold leading-[1.1] text-heading md:text-[40px]">{title}</h1>
+      <h1 className="m-0 type-page-title text-heading">{title}</h1>
       {Boolean(subtitle || badge) && (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {subtitle && <p className="m-0 text-base leading-[1.7] text-body">{subtitle}</p>}
+          {subtitle && <p className="m-0 type-body text-body">{subtitle}</p>}
           {badge}
         </div>
       )}
