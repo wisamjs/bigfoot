@@ -13,7 +13,7 @@ import { summarize, type FieldErrors } from "@/lib/validation";
  */
 function staysInForm(form: HTMLElement, next: EventTarget | null) {
   if (!(next instanceof Element)) return false;
-  return form.contains(next) || next.closest('[data-slot="popover-content"]') !== null;
+  return form.contains(next) || next.closest('[data-slot="popover-content"], [data-slot="select-content"]') !== null;
 }
 
 /**
@@ -79,18 +79,33 @@ export function EditableHeading({
     if (e.key === "Escape") {
       e.stopPropagation();
       onCancel();
-    } else if (e.key === "Enter" && e.target instanceof HTMLSelectElement) {
-      // A select doesn't submit its form on Enter the way a text field does.
-      e.preventDefault();
-      onSave();
     }
+  }
+
+  /**
+   * Enter on a closed Select saves, as it does in a text field, rather than opening its list: caught
+   * on the way down, before the Select's own handler, which then stands aside. Space and the arrow
+   * keys still open it.
+   */
+  function enterSaves(e: KeyboardEvent<HTMLFormElement>) {
+    if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.matches('[data-slot="select-trigger"]')) return;
+    e.preventDefault();
+    onSave();
   }
 
   if (!editing) return display;
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a form only relays its fields' events here: Escape and focus leaving the fields.
-    <form onSubmit={submit} onBlur={blur} onKeyDown={keyDown} noValidate aria-label={editLabel} className="flex flex-col gap-4">
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a form only relays its fields' events here: Escape, Enter on a Select, and focus leaving the fields.
+    <form
+      onSubmit={submit}
+      onBlur={blur}
+      onKeyDown={keyDown}
+      onKeyDownCapture={enterSaves}
+      noValidate
+      aria-label={editLabel}
+      className="flex flex-col gap-4"
+    >
       <h1 className="sr-only">{title}</h1>
       {children}
       {summary && (

@@ -3,6 +3,7 @@
 import { BriefcaseBusiness, CalendarPlus, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ADD_APPLICATION_HREF, ADD_INTERVIEW_HREF } from "@/features/shell/nav";
@@ -37,11 +38,13 @@ export function FloatingAdd() {
     <>
       <PrefetchRoutes hrefs={ADD_HREFS} />
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerTrigger
-          aria-label="Add"
-          className="btn btn-brand fixed right-4 bottom-4 z-40 size-14 cursor-pointer rounded-full p-0 filter-none transition-transform duration-100 active:scale-95 sm:hidden"
-        >
-          <Plus className="size-6" aria-hidden />
+        <DrawerTrigger asChild>
+          <Button
+            aria-label="Add"
+            className="fixed right-4 bottom-4 z-40 size-14 cursor-pointer rounded-full p-0 filter-none transition-transform duration-100 active:scale-95 sm:hidden"
+          >
+            <Plus className="size-6" aria-hidden />
+          </Button>
         </DrawerTrigger>
         <DrawerContent>
           <DrawerHeader className="pb-2 text-left">

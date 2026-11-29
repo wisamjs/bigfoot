@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DoubleThumbsUpBigfoot } from "@/features/shell/illustrations";
 
@@ -19,9 +19,9 @@ export function SignUpCall() {
                 Sign in with Google, add your first application, and let Bigfoot help you stay organized along the way.
               </p>
             </div>
-            <Link href="/sign-up" className={`${buttonClasses("brand", "xl")} shrink-0`}>
-              Find your Bigfoot
-            </Link>
+            <Button asChild size="xl" className="shrink-0">
+              <Link href="/sign-up">Find your Bigfoot</Link>
+            </Button>
           </div>
         </div>
       </Container>

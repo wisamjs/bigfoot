@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/ui/field";
 import { invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
@@ -265,7 +266,7 @@ function CreateLinkForm({
       <h3 className="m-0 type-card-title text-heading">{heading}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={labelId} label="Who it’s for" required error={errors.label ?? undefined}>
-          <input
+          <Input
             id={labelId}
             name="label"
             required
@@ -275,7 +276,6 @@ function CreateLinkForm({
             onChange={edited}
             {...labelInvalid}
             aria-describedby={[hintId, labelInvalid["aria-describedby"]].filter(Boolean).join(" ")}
-            className={inputClasses}
           />
           <p id={hintId} className="m-0 mt-1 type-meta text-body">
             Only you see this, so you can tell links apart.
@@ -478,17 +478,11 @@ function CopyField({
 
   return (
     <div>
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "mb-2 block text-sm font-medium text-heading"}>
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : "mb-2"}>
         {label}
-      </label>
+      </Label>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          id={id}
-          readOnly
-          value={value}
-          onFocus={(e) => e.currentTarget.select()}
-          className={`${inputClasses} min-w-0 flex-1 font-mono`}
-        />
+        <Input id={id} readOnly value={value} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 font-mono" />
         <div className="flex shrink-0 gap-2 self-start sm:self-auto">
           <Button
             variant={brand && !copied ? "brand" : "secondary"}

@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { Button } from "./button";
-import { buttonClasses } from "./button-classes";
 
 const meta = {
   component: Button,
   args: { children: "Add application", onClick: fn() },
   argTypes: {
-    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger"] },
+    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger", "link"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
   },
 } satisfies Meta<typeof Button>;
@@ -43,18 +42,18 @@ export const WithIcon: Story = {
 };
 
 export const Sizes: Story = {
-  render: (args) => (
+  render: ({ onClick }) => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} size="sm">
+      <Button onClick={onClick} size="sm">
         Small
       </Button>
-      <Button {...args} size="md">
+      <Button onClick={onClick} size="md">
         Medium
       </Button>
-      <Button {...args} size="lg">
+      <Button onClick={onClick} size="lg">
         Large
       </Button>
-      <Button {...args} size="xl">
+      <Button onClick={onClick} size="xl">
         Extra large
       </Button>
     </div>
@@ -77,6 +76,9 @@ export const Hovered: Story = {
       </Button>
       <Button {...args} variant="danger">
         Danger
+      </Button>
+      <Button onClick={args.onClick} variant="link">
+        Link
       </Button>
     </div>
   ),
@@ -107,11 +109,50 @@ export const LongText: Story = {
   args: { children: "Add an application you applied to through a recruiter last week" },
 };
 
-/** `buttonClasses` gives an element that can't be a <Button>, such as a link, the same look. */
+/** `asChild` gives its one child the look instead, such as a Next.js <Link> or the skip link's <a>. */
 export const AsLink: Story = {
   render: () => (
-    <a href="#main" className={buttonClasses("secondary")}>
-      Skip to main content
-    </a>
+    <Button asChild variant="secondary">
+      <a href="#main">Skip to main content</a>
+    </Button>
   ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Skip to main content" })).toHaveClass("btn", "btn-secondary");
+  },
+};
+
+/**
+ * A CTA link (buttons.md's Action Hierarchy): the least important action in a group, such as Show
+ * month or Show all notes. Brand, underlined, the size of the text around it, and 44px to touch.
+ */
+export const Link: Story = { args: { variant: "link", children: "Show month" } };
+
+/** A link-styled Next.js <Link>, with an arrow as it goes somewhere: Home's View all. */
+export const LinkAsLink: Story = {
+  render: () => (
+    <Button asChild variant="link" className="text-base">
+      <a href="#applications">
+        View all 13
+        <ArrowRight aria-hidden className="size-4" />
+      </a>
+    </Button>
+  ),
+};
+
+/** Darker brand under the pointer. */
+export const LinkHovered: Story = { args: { variant: "link", children: "Show all notes" }, parameters: { pseudo: { hover: true } } };
+
+/** Focused from the keyboard: the 2px brand outline. */
+export const LinkFocused: Story = {
+  args: { variant: "link", children: "Show month" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Show month" })).toHaveFocus();
+  },
+};
+
+/** A long link wraps, unlike a button. */
+export const LinkLongText: Story = {
+  args: { variant: "link", children: "Show every interview you’ve had with this company since you first applied" },
+  decorators: [(Story) => <div className="max-w-60">{Story()}</div>],
 };

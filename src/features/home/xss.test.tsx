@@ -114,10 +114,13 @@ describe.each(XSS_TEXT.map((payload, n) => [payload, XSS_URLS[n]] as const))("%j
     expectNothingInjected();
   });
 
-  it("shows as text in the Add interview page's application picker", () => {
+  it("shows as text in the Add interview page's application picker", async () => {
+    const user = userEvent.setup();
     render(<NewInterviewForm applications={[poisoned(payload, url)]} />);
-    expect(screen.getByRole("option", { name: `${payload} · ${payload}` })).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: /^Application/ }));
+    expect(await screen.findByRole("option", { name: `${payload} · ${payload}` })).toBeInTheDocument();
     expectNothingInjected();
+    await user.keyboard("{Escape}");
   });
 });
 

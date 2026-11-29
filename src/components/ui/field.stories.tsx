@@ -1,24 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { Field, RequiredNote } from "./field";
+import { Field, GroupLabel, RequiredNote } from "./field";
 import { invalidProps } from "./field-error";
-import { inputClasses } from "./input";
+import { Input } from "./input";
 import { SaveStatus } from "./save-status";
 
-// Field, FieldError, RequiredMark/RequiredNote and inputClasses, which together make a form field.
+// Field, FieldError, RequiredMark/RequiredNote and Input, which together make a form field.
 const meta = {
   component: Field,
   decorators: [(Story) => <div className="max-w-sm">{Story()}</div>],
   args: { id: "company", label: "Company", children: null },
   render: (args) => (
     <Field {...args}>
-      <input
-        id={args.id}
-        className={inputClasses}
-        defaultValue="Stripe"
-        required={args.required}
-        {...invalidProps(`${args.id}-error`, args.error)}
-      />
+      <Input id={args.id} defaultValue="Stripe" required={args.required} {...invalidProps(`${args.id}-error`, args.error)} />
     </Field>
   ),
 } satisfies Meta<typeof Field>;
@@ -35,7 +29,7 @@ export const Required: Story = {
     <div className="flex flex-col gap-3">
       <RequiredNote />
       <Field {...args}>
-        <input id={args.id} className={inputClasses} required />
+        <Input id={args.id} required />
       </Field>
     </div>
   ),
@@ -55,7 +49,7 @@ export const Focused: Story = {
 export const Disabled: Story = {
   render: (args) => (
     <Field {...args}>
-      <input id={args.id} className={`${inputClasses} disabled:opacity-60`} defaultValue="Stripe" disabled />
+      <Input id={args.id} defaultValue="Stripe" disabled />
     </Field>
   ),
 };
@@ -77,5 +71,23 @@ export const LongText: Story = {
   args: {
     label: "Where did you first hear about this role, and who referred you to the hiring team?",
     error: "Keep this under 200 characters so it fits on the application’s card in the list.",
+  },
+};
+
+/** GroupLabel names a group a <label> can't, such as a fieldset of date and time. */
+export const Group: Story = {
+  render: () => (
+    <fieldset aria-labelledby="when-label" className="m-0 min-w-0 border-0 p-0">
+      <GroupLabel id="when-label" required>
+        Date and time
+      </GroupLabel>
+      <div className="flex gap-2">
+        <Input aria-label="Date" defaultValue="2026-12-03" />
+        <Input aria-label="Time" defaultValue="10:30" className="w-28 shrink-0" />
+      </div>
+    </fieldset>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("group", { name: "Date and time" })).toBeInTheDocument();
   },
 };

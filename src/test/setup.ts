@@ -45,6 +45,15 @@ if (typeof document !== "undefined" && !globalThis.localStorage) {
   afterEach(() => storage.clear());
 }
 
+// Radix's Select (src/components/ui/select.tsx) captures the pointer and scrolls the chosen item
+// into view, which happy-dom doesn't do; these stand in, doing nothing.
+if (typeof Element !== "undefined") {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+}
+
 // Every component test is an accessibility test too: whatever it rendered must pass axe, so a
 // test fails on any violation without having to ask. Vitest globals are off, so Testing Library
 // can't register its own cleanup; it runs here, after axe has looked.

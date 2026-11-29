@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dayKey, monthWeeks, type CalendarDay } from "@/lib/calendar";
 import { fullDay, longWeekday, monthYear, shortWeekday } from "@/lib/format";
+import { cn } from "cn";
 
 /**
  * What a calendar puts in one of its days: a dot in a colour of its own (a background class, say
@@ -83,7 +84,7 @@ export function DayGrid({
       aria-labelledby={labelledBy}
       aria-label={label}
       // Days to pick reach into the card's padding on a phone, so each is a 44px touch target.
-      className={`table-fixed border-collapse ${picking ? "-mx-2 w-[calc(100%+1rem)] sm:mx-0 sm:w-full" : "w-full"}`}
+      className={cn("table-fixed border-collapse", picking ? "-mx-2 w-[calc(100%+1rem)] sm:mx-0 sm:w-full" : "w-full")}
     >
       <thead>
         <tr>
@@ -143,7 +144,7 @@ function DayCell({
     <span aria-hidden className={tileClasses({ marked: Boolean(mark), isToday, isPicked, inMonth: day.inMonth })}>
       {day.date.getDate()}
       {/* An empty dot keeps every day's number at the same height. */}
-      <span className={`size-1.5 rounded-full ${mark ? (isPicked ? "bg-on-brand" : mark.dot) : ""}`} />
+      <span className={cn("size-1.5 rounded-full", mark && (isPicked ? "bg-on-brand" : mark.dot))} />
     </span>
   );
 

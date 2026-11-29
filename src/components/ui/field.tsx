@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import { FieldError } from "@/components/ui/field-error";
-
-/** A form field's label: above its control, in the heading colour. */
-export const fieldLabelClasses = "mb-2 block text-sm font-medium text-heading";
-
-/** The label's line when a status sits at its end: the label on the left, the status on the right. */
-const fieldRowClasses = "mb-2 flex min-h-5 flex-wrap items-center justify-between gap-x-2 text-sm font-medium text-heading";
+import { Label } from "@/components/ui/label";
+import { cn } from "cn";
 
 /**
  * The red * after a required field's label. Hidden from screen readers, which hear "required"
@@ -25,7 +21,7 @@ export function RequiredMark() {
  */
 export function RequiredNote({ className }: { className?: string }) {
   return (
-    <p aria-hidden className={`m-0 text-xs text-body ${className ?? ""}`}>
+    <p aria-hidden className={cn("m-0 text-xs text-body", className)}>
       <span className="text-fg-danger">*</span> Required
     </p>
   );
@@ -61,25 +57,38 @@ export function Field({
     <div className={className}>
       {/* The mark sits beside the label, not in it, so the label's text is only its name. */}
       {status ? (
-        <div className={fieldRowClasses}>
+        <div className="mb-2 flex min-h-5 flex-wrap items-center justify-between gap-x-2 text-sm font-medium text-heading">
           <span>
-            <label id={`${id}-label`} htmlFor={id}>
+            <Label id={`${id}-label`} htmlFor={id} className="inline">
               {label}
-            </label>
+            </Label>
             {required && <RequiredMark />}
           </span>
           {status}
         </div>
       ) : (
-        <div className={fieldLabelClasses}>
-          <label id={`${id}-label`} htmlFor={id}>
+        <div className="mb-2 text-sm font-medium text-heading">
+          <Label id={`${id}-label`} htmlFor={id} className="inline">
             {label}
-          </label>
+          </Label>
           {required && <RequiredMark />}
         </div>
       )}
       {children}
       <FieldError id={`${id}-error`} error={error} />
+    </div>
+  );
+}
+
+/**
+ * The label of a group of controls that a <label> can't name, such as a fieldset of date and time,
+ * or a ToggleGroup: Field's label look, on a span whose `id` the group's `aria-labelledby` names.
+ */
+export function GroupLabel({ id, required = false, children }: { id: string; required?: boolean; children: ReactNode }) {
+  return (
+    <div className="mb-2 text-sm font-medium text-heading">
+      <span id={id}>{children}</span>
+      {required && <RequiredMark />}
     </div>
   );
 }

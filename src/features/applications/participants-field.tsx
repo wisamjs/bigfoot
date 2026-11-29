@@ -1,11 +1,13 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { RequiredMark, fieldLabelClasses } from "@/components/ui/field";
+import { GroupLabel } from "@/components/ui/field";
 import { FieldError } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import {
   PARTICIPANT_MAX_LENGTHS,
@@ -54,7 +56,7 @@ export function participantInputs(drafts: ParticipantDraft[]): { inputs: Partici
  * name (optional), in rows. "Add someone you’ve met" offers the application's other participants
  * ("Dana Lee · Recruiter"), and Add someone new adds a blank row. Changing someone already on the
  * application changes them on every interview they're in, which the field says under the rows. The
- * label shows a RequiredMark; the form checks there's at least one (participantsError).
+ * label shows a required mark; the form checks there's at least one (participantsError).
  */
 export function ParticipantsField({
   id,
@@ -74,6 +76,8 @@ export function ParticipantsField({
   disabled?: boolean;
 }) {
   const pickId = useId();
+  // Set when someone is picked from the list: focus then goes to their new row, not back to the list's field.
+  const pickedRef = useRef(false);
   const chosen = new Set(value.flatMap((d) => (d.id ? [d.id] : [])));
   const offered = known.filter((p) => !chosen.has(p.id));
   const full = value.length >= PARTICIPANTS_PER_INTERVIEW_MAX;
@@ -101,10 +105,9 @@ export function ParticipantsField({
 
   return (
     <fieldset id={id} aria-labelledby={`${id}-label`} aria-describedby={problem ? errorId : undefined} className="m-0 min-w-0 border-0 p-0">
-      <div className={fieldLabelClasses}>
-        <span id={`${id}-label`}>Who you’re meeting</span>
-        <RequiredMark />
-      </div>
+      <GroupLabel id={`${id}-label`} required>
+        Who you’re meeting
+      </GroupLabel>
       {value.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {value.map((draft, index) => {
@@ -115,10 +118,10 @@ export function ParticipantsField({
               <li key={draft.key} className="flex items-end gap-2">
                 <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
                   <div className="min-w-0">
-                    <label htmlFor={`${id}-${draft.key}-role`} className="mb-1 block text-xs font-medium text-heading">
+                    <Label htmlFor={`${id}-${draft.key}-role`} className="mb-1 text-xs">
                       Role
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       id={`${id}-${draft.key}-role`}
                       value={draft.role}
                       required
@@ -127,22 +130,20 @@ export function ParticipantsField({
                       autoComplete="off"
                       placeholder={PLACEHOLDERS.participant_role}
                       onChange={(e) => update(draft.key, { role: e.target.value })}
-                      className={inputClasses}
                       {...(invalid ? { "aria-invalid": true, "aria-describedby": errorId } : {})}
                     />
                   </div>
                   <div className="min-w-0">
-                    <label htmlFor={`${id}-${draft.key}-name`} className="mb-1 block text-xs font-medium text-heading">
+                    <Label htmlFor={`${id}-${draft.key}-name`} className="mb-1 text-xs">
                       Name <span className="font-normal text-body">(optional)</span>
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       id={`${id}-${draft.key}-name`}
                       value={draft.name}
                       disabled={disabled}
                       maxLength={PARTICIPANT_MAX_LENGTHS.name}
                       autoComplete="off"
                       onChange={(e) => update(draft.key, { name: e.target.value })}
-                      className={inputClasses}
                     />
                   </div>
                 </div>
@@ -167,28 +168,35 @@ export function ParticipantsField({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {offered.length > 0 && (
           <>
-            <label htmlFor={pickId} className="sr-only">
+            <Label htmlFor={pickId} className="sr-only">
               Add someone you’ve met
-            </label>
-            <select
-              id={pickId}
+            </Label>
+            <Select
               value=""
               disabled={disabled || full}
-              onChange={(e) => {
-                const person = offered.find((p) => p.id === e.target.value);
-                if (person) add({ key: person.id, id: person.id, role: person.role, name: person.name ?? "" });
+              onValueChange={(value) => {
+                const person = offered.find((p) => p.id === value);
+                if (!person) return;
+                pickedRef.current = true;
+                add({ key: person.id, id: person.id, role: person.role, name: person.name ?? "" });
               }}
-              className={`${inputClasses} w-auto max-w-full`}
             >
-              <option value="" disabled>
-                Add someone you’ve met
-              </option>
-              {offered.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {participantOption(p)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id={pickId} className="w-auto max-w-full">
+                <SelectValue placeholder="Add someone you’ve met" />
+              </SelectTrigger>
+              <SelectContent
+                onCloseAutoFocus={(e) => {
+                  if (pickedRef.current) e.preventDefault();
+                  pickedRef.current = false;
+                }}
+              >
+                {offered.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {participantOption(p)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </>
         )}
         <Button id={`${id}-add`} variant="secondary" size="sm" disabled={disabled || full} onClick={() => add(blankDraft())}>

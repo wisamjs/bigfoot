@@ -7,7 +7,8 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { ExternalLink } from "@/components/ui/external-link";
 import { Field } from "@/components/ui/field";
 import { invalidProps } from "@/components/ui/field-error";
-import { inputClasses } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type Application } from "@/lib/applications";
@@ -140,7 +141,6 @@ export function DetailsFields({
       onBlur: onCommit && ((e: FocusEvent<HTMLInputElement>) => onCommit(name, e.target.value)),
       maxLength: APPLICATION_MAX_LENGTHS[name],
       placeholder: PLACEHOLDERS[name],
-      className: inputClasses,
       ...invalidProps(`${id}-${name}-error`, fieldErrors[name]),
     };
   }
@@ -159,10 +159,10 @@ export function DetailsFields({
       {identity && (
         <>
           <Field label="Company" required {...field("company")}>
-            <input type="text" required {...input("company")} />
+            <Input type="text" required {...input("company")} />
           </Field>
           <Field label="Title" required {...field("title")}>
-            <input type="text" required {...input("title")} />
+            <Input type="text" required {...input("title")} />
           </Field>
         </>
       )}
@@ -195,7 +195,7 @@ export function DetailsFields({
             />
           </Field>
           <Field label="Outcome note" {...field("outcome_note")}>
-            <textarea
+            <Textarea
               id={`${id}-outcome_note`}
               value={values.outcome_note}
               rows={2}
@@ -204,7 +204,7 @@ export function DetailsFields({
               onChange={(e) => set("outcome_note", e.target.value)}
               onBlur={onCommit && ((e) => onCommit("outcome_note", e.target.value))}
               {...invalidProps(`${id}-outcome_note-error`, fieldErrors.outcome_note)}
-              className={`${inputClasses} field-sizing-content max-h-60 min-h-16 resize-y`}
+              className="max-h-60"
             />
           </Field>
         </>
@@ -258,7 +258,7 @@ export function DetailsFields({
       )}
       <Field label="Job posting URL" {...field("posting_url")}>
         <div className="flex items-center gap-1">
-          <input type="url" {...input("posting_url")} />
+          <Input type="url" {...input("posting_url")} />
           {app && (
             <ExternalLink
               href={app.posting_url}
@@ -284,7 +284,7 @@ function SalaryInput({ hintId, ...props }: InputHTMLAttributes<HTMLInputElement>
   return (
     <>
       <div className="flex items-center gap-2">
-        <input
+        <Input
           {...props}
           type={shown ? "text" : "password"}
           autoComplete="off"

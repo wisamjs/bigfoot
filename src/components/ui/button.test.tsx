@@ -31,4 +31,19 @@ describe("Button", () => {
     expect(link).toHaveClass("btn", "btn-tertiary");
     expect(link).not.toHaveAttribute("type");
   });
+
+  it("is a text link with variant link: brand and underlined, with no button padding or rim", () => {
+    render(<Button variant="link">Show month</Button>);
+    const button = screen.getByRole("button", { name: "Show month" });
+    expect(button).toHaveClass("text-fg-brand", "underline", "touch-target");
+    expect(button).not.toHaveClass("btn");
+    expect(button.className).not.toMatch(/\bp[xy]-/);
+  });
+
+  it("lets a caller's class win over a default", () => {
+    render(<Button className="px-2.5">Remove</Button>);
+    const button = screen.getByRole("button", { name: "Remove" });
+    expect(button).toHaveClass("px-2.5");
+    expect(button).not.toHaveClass("px-4");
+  });
 });

@@ -2,8 +2,9 @@
 
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react";
+import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { cn } from "cn";
+import { useInertOutside } from "@/hooks/use-inert-outside";
 
 /**
  * shadcn/ui Dialog on Radix, styled per modals.md. Radix traps focus, closes on Escape and on a
@@ -46,31 +47,9 @@ function returnFocusToOpener(event: Event) {
   if (opener?.isConnected) opener.focus();
 }
 
-/** Makes inert what is beside `node`, except scripts and overlays, and returns what it changed. */
-function makeSiblingsInert(node: Element) {
-  const made: Element[] = [];
-  for (const sibling of node.parentElement?.children ?? []) {
-    if (sibling === node || sibling.hasAttribute("inert") || sibling.matches("script, [data-slot$='-overlay']")) continue;
-    sibling.setAttribute("inert", "");
-    made.push(sibling);
-  }
-  return made;
-}
-
-/** Makes everything outside the dialog inert, from its own level up to <body>. */
-function makeOutsideInert(from: HTMLElement | null) {
-  const made: Element[] = [];
-  for (let node = from?.parentElement; node && node !== document.body; node = node.parentElement) {
-    made.push(...makeSiblingsInert(node));
-  }
-  return made;
-}
-
 /**
  * Renders first inside dialog content while it is open. Notes the opener, and makes everything
- * outside the dialog inert, as a native modal <dialog> does. Radix only hides the page with
- * aria-hidden, which leaves it, and Radix's focus guards, focusable inside an aria-hidden region
- * (axe's aria-hidden-focus). Backdrops stay live so a click on one still lands.
+ * outside the dialog inert (useInertOutside).
  */
 function InertOutside() {
   const ref = useRef<HTMLDivElement>(null);
@@ -80,18 +59,7 @@ function InertOutside() {
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body && !active.closest(CONTENT)) opener = active;
   }, []);
-  useEffect(() => {
-    let made: Element[] = [];
-    let live = true;
-    // After this commit's other effects, which add Radix's focus guards to <body>.
-    queueMicrotask(() => {
-      if (live) made = makeOutsideInert(ref.current);
-    });
-    return () => {
-      live = false;
-      made.forEach((el) => el.removeAttribute("inert"));
-    };
-  }, []);
+  useInertOutside(ref);
   return <div ref={ref} hidden />;
 }
 

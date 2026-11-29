@@ -3,7 +3,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { buttonClasses } from "@/components/ui/button-classes";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EditMark } from "@/components/ui/edit-button";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
@@ -13,6 +13,7 @@ import { interviewHref } from "@/features/applications/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form";
 import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
+import { cn } from "cn";
 
 /** Notes longer than this fold on a phone, behind Show all notes. */
 const FOLD_LENGTH = 140;
@@ -100,7 +101,7 @@ function RowEnd({ over, hasNotes }: { over: boolean; hasNotes: boolean }) {
 }
 
 /** The interview page's secondary Add interview notes button, followed by the row's hover. */
-const ADD_NOTES_LOOK = `${buttonClasses("secondary")} group-hover:bg-card-strong group-hover:text-heading`;
+const ADD_NOTES_LOOK = cn(buttonVariants({ variant: "secondary" }), "group-hover:bg-card-strong group-hover:text-heading");
 
 /**
  * A completed interview's notes: how it went paragraph by paragraph, They asked as a list, then the
@@ -140,15 +141,15 @@ function Notes({ interview }: { interview: Interview }) {
         )}
       </div>
       {folds && (
-        <button
-          type="button"
+        <Button
+          variant="link"
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setExpanded(!expanded)}
-          className="touch-target rounded-control text-sm font-medium text-fg-brand hover:text-fg-brand-strong sm:hidden"
+          className="text-sm sm:hidden"
         >
           {expanded ? "Show less" : "Show all notes"}
-        </button>
+        </Button>
       )}
     </div>
   );

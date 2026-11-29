@@ -3,16 +3,16 @@ import { useState, type ComponentProps } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import { DatePicker } from "./date-picker";
 import { FieldError, invalidProps } from "./field-error";
-import { fieldLabelClasses } from "./field";
+import { Label } from "./label";
 
 /** Holds the value, as a form would, so picking a date shows it. */
 function Controlled(props: ComponentProps<typeof DatePicker>) {
   const [value, setValue] = useState(props.value);
   return (
     <div className="max-w-xs">
-      <label htmlFor={props.id} className={fieldLabelClasses}>
+      <Label htmlFor={props.id} className="mb-2">
         {props.label}
-      </label>
+      </Label>
       <DatePicker
         {...props}
         value={value}

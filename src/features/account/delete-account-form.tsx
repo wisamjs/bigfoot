@@ -2,9 +2,10 @@
 
 import { useActionState, useId, useState } from "react";
 import { deleteAccountAction } from "@/app/account/actions";
-import { inputClasses } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { DELETE_CONFIRMATION } from "@/lib/account";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Type DELETE, then delete: the button stays disabled until the word matches. */
 export function DeleteAccountForm() {
@@ -17,10 +18,10 @@ export function DeleteAccountForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <div>
-        <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-heading">
+        <Label htmlFor={inputId} className="mb-2">
           Type {DELETE_CONFIRMATION} to confirm
-        </label>
-        <input
+        </Label>
+        <Input
           id={inputId}
           name="confirmation"
           value={confirmation}
@@ -29,7 +30,7 @@ export function DeleteAccountForm() {
           autoCapitalize="characters"
           spellCheck={false}
           aria-describedby={hintId}
-          className={`${inputClasses} max-w-xs`}
+          className="max-w-xs"
         />
         <p id={hintId} className="m-0 mt-2 type-meta text-body">
           This can’t be undone.

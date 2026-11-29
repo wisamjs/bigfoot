@@ -3,6 +3,7 @@ import { expect, screen, waitFor } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { application, interview } from "@/test/applications";
 import { on } from "@/test/pages";
+import { chooseOption } from "@/test/select";
 import { InterviewHeading } from "./interview-heading";
 
 // The interview page's heading (BIG-178). Dates are counted from today, so the badge reads as it
@@ -133,7 +134,7 @@ export const Editing: Story = {
 export const SaveCategoryAndTitle: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Category/ }), "system_design");
+    await chooseOption(userEvent, canvas.getByRole("combobox", { name: /^Category/ }), "System design");
     const title = canvas.getByRole("textbox", { name: /^Title/ });
     await expect(title).toHaveValue("Technical Deep-Dive");
     await userEvent.clear(title);
