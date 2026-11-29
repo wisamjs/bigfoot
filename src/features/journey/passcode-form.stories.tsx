@@ -104,6 +104,19 @@ export const ServerUnreachable: Story = {
   },
 };
 
+/** Too many tries from one network: the firewall answers before the action runs (BIG-19), and the form says to wait. */
+export const RateLimited: Story = {
+  beforeEach: () => {
+    mocked(openJourneyAction).mockRejectedValue(new Error("An unexpected response was received from the server."));
+  },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByLabelText("Passcode"), "maple-river-42");
+    await userEvent.click(canvas.getByRole("button", { name: "See Wisam’s progress" }));
+    await expect(await canvas.findByText("Too many tries from this network. Wait a minute and try again.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "See Wisam’s progress" })).toBeEnabled();
+  },
+};
+
 /** A link made before Bigfoot stored names: the same page, worded without one. */
 export const NoName: Story = {
   args: { sharedBy: null },

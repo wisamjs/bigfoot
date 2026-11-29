@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { assertEnv, inProduction } from "./src/lib/env";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -22,10 +23,13 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/home", permanent: true },
     ];
   },
-  // A Share link's pages (BIG-197): its id is half of what opens a Journey, so no Referer carries
-  // it to another site, and search engines don't index it.
   async headers() {
     return [
+      // Every response (BIG-19). src/proxy.ts adds each page's Content Security Policy.
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // A Share link's pages (BIG-197): its id is half of what opens a Journey, so no Referer carries
+      // it to another site, and search engines don't index it. Listed last, so its Referrer-Policy
+      // replaces the one above.
       {
         source: "/journey/:id",
         headers: [

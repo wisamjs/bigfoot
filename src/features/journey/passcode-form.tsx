@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState } from "react";
 import { openJourneyAction, type PasscodeState } from "@/app/journey/[id]/actions";
 import { Button } from "@/components/ui/button";
@@ -18,14 +19,24 @@ const IDLE: PasscodeState = { status: "idle" };
 /**
  * A Share link's Passcode page (BIG-197): who shared it, the Passcode field with Show, and the
  * button that opens their Journey. A wrong Passcode says so under the field; 5 wrong ones in 15
- * minutes lock the link (`locked` on load, or the 5th try), and the button stays disabled. Bigfoot
+ * minutes lock the link (`locked` on load, or the 5th try), and the button stays disabled. A try
+ * the firewall turns away says to wait, rather than opening the error page. Bigfoot
  * leans out from behind the card's right edge, one paw on it (BIG-229), where there is room beside
  * the card. Narrower than that, he peeks in from the screen's right edge instead, turned to face the
  * card, over its empty corner beside the initials.
  */
 export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sharedBy: string | null; locked?: boolean }) {
   const copy = viewerCopy(sharedBy);
-  const [state, submit, pending] = useActionState(openJourneyAction.bind(null, id), IDLE);
+  const [state, submit, pending] = useActionState(async (previous: PasscodeState, form: FormData): Promise<PasscodeState> => {
+    try {
+      return await openJourneyAction(id, previous, form);
+    } catch (error) {
+      // The action's redirect, after the right Passcode, arrives as an error to pass on.
+      unstable_rethrow(error);
+      // Turned away before the action ran: the firewall's rate limit answers 429 (BIG-19).
+      return { status: "busy" };
+    }
+  }, IDLE);
   const [shown, setShown] = useState(false);
   const isLocked = locked || state.status === "locked";
   const error = passcodeError(state.status, locked, sharedBy);

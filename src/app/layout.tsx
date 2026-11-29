@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { ThemeScript } from "@/features/shell/theme-script";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 // Allo (allo-font, SIL OFL 1.1), self-hosted from the npm package so dev, smoke and build
@@ -27,7 +28,7 @@ const description = "Job hunting can feel like chasing Bigfoot. Track your Appli
 // preview, so it never shows anything about a job seeker.
 export const metadata: Metadata = {
   // Only main deploys (docs/runbooks/vercel.md), so preview images always point at Production.
-  metadataBase: new URL("https://bigfoot.wisamzaghal.com"),
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   appleWebApp: { title: "Bigfoot" },

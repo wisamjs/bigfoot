@@ -7,8 +7,12 @@ import { SHARE_LINK_ID_PATTERN } from "@/lib/journey";
 import { shareLinkPath } from "@/lib/share-links";
 import { VIEWER_COOKIE, viewerCookie } from "@/lib/viewer";
 
-/** The Passcode form's result: nothing yet, a wrong Passcode, the link locked, or the server unreachable. */
-export type PasscodeState = { status: "idle" | "wrong" | "locked" | "error" };
+/**
+ * The Passcode form's result: nothing yet, a wrong Passcode, the link locked, or the server
+ * unreachable. `busy` never comes from here: the form sets it when a try never reached this action,
+ * as when the firewall's rate limit turned it away (BIG-19).
+ */
+export type PasscodeState = { status: "idle" | "wrong" | "locked" | "error" | "busy" };
 
 /**
  * Checks a Viewer's Passcode for Share link `id`. The right one sets the Viewer's cookie and

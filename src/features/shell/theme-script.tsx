@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { THEME_SCRIPT, restoreTheme } from "./theme";
+import { THEME_SCRIPT } from "@/lib/theme-script";
+import { restoreTheme } from "./theme";
 
 /**
  * The root layout's theme script (BIG-251), in <head>: it sets the mode before the first paint
@@ -15,7 +16,7 @@ export function ThemeScript() {
     <script
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
-      // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- THEME_SCRIPT is a constant in theme.ts, with nothing from a request or a job seeker in it.
+      // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- THEME_SCRIPT is a constant in src/lib/theme-script.ts, with nothing from a request or a job seeker in it.
       dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
     />
   );

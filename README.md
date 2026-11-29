@@ -71,7 +71,7 @@ You need Node.js 24, [uv](https://docs.astral.sh/uv/getting-started/installation
 ## More
 
 - [Contributing](docs/contributing.md): checks, CI, test data, the local API docs
-- Runbooks: [database](docs/runbooks/database.md) (the two Supabase projects, migrations, backups) and [Vercel](docs/runbooks/vercel.md) (only `main` deploys)
+- Runbooks: [database](docs/runbooks/database.md) (the two Supabase projects, migrations, backups), [Vercel](docs/runbooks/vercel.md) (only `main` deploys), and [firewall](docs/runbooks/firewall.md) (rate limits per IP address, and Attack Mode)
 - [`GLOSSARY.md`](GLOSSARY.md): the product's terms
 - [`docs/adr/`](docs/adr): design decisions
 - [`AGENTS.md`](AGENTS.md): Bigfoot is built by AI coding agents working from these rules

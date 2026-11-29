@@ -1,12 +1,12 @@
 /**
  * Light or dark mode (BIG-251). `data-theme` on <html> picks the tokens in globals.css. The mode a
  * job seeker chooses is kept in this browser's localStorage. With nothing saved, the page follows
- * the system setting, live.
+ * the system setting, live. THEME_SCRIPT, which sets the mode before the first paint, is in
+ * src/lib/theme-script.ts, where the Content Security Policy allows it by its hash.
  */
-export type Theme = "light" | "dark";
+import { DARK_QUERY, THEME_KEY } from "@/lib/theme-script";
 
-export const THEME_KEY = "theme";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
+export type Theme = "light" | "dark";
 
 /** The mode on the page now. */
 export function currentTheme(): Theme {
@@ -44,27 +44,3 @@ function savedTheme(): Theme | null {
     return null;
   }
 }
-
-/**
- * Runs in <head> before the first paint, so a page never flashes the other mode: the saved mode,
- * else the system's, which it keeps following while nothing is saved. The same rules as above, as
- * a string, since it runs before any bundle loads.
- */
-export const THEME_SCRIPT = `(function () {
-  var query = matchMedia(${JSON.stringify(DARK_QUERY)});
-  function saved() {
-    try {
-      var value = localStorage.getItem(${JSON.stringify(THEME_KEY)});
-      return value === "light" || value === "dark" ? value : null;
-    } catch (error) {
-      return null;
-    }
-  }
-  function apply() {
-    document.documentElement.dataset.theme = saved() || (query.matches ? "dark" : "light");
-  }
-  apply();
-  query.addEventListener("change", function () {
-    if (!saved()) apply();
-  });
-})();`;

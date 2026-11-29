@@ -1,7 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { THEME_KEY, THEME_SCRIPT, restoreTheme } from "./theme";
+import { THEME_KEY, THEME_SCRIPT } from "@/lib/theme-script";
+import { restoreTheme } from "./theme";
 import { ThemeToggle } from "./theme-toggle";
 
 const html = document.documentElement;
