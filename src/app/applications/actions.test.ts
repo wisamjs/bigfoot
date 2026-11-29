@@ -42,7 +42,7 @@ describe("Applications Server Actions", () => {
     expect(await updateApplicationAction("app-1", { company: "Birch" })).toEqual({ ok: true });
     expect(api.updateApplication).toHaveBeenCalledWith("seeker-1", "app-1", { company: "Birch" });
     expect(refresh).toHaveBeenCalledOnce();
-    // The cached read that Home and the Application page share is expired, for this job seeker only.
+    // The cached read that Home and the application page share is expired, for this job seeker only.
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
   });
 
@@ -67,7 +67,7 @@ describe("Applications Server Actions", () => {
     });
     expect(await updateInterviewAction("app-1", "int-1", { category: "<script>" as never })).toMatchObject({
       ok: false,
-      fieldErrors: { category: "Choose an Interview category." },
+      fieldErrors: { category: "Choose an interview category." },
     });
     expect(api.updateApplication).not.toHaveBeenCalled();
     expect(api.createApplication).not.toHaveBeenCalled();
@@ -95,10 +95,10 @@ describe("Applications Server Actions", () => {
   });
 });
 
-describe("adding and deleting an Application", () => {
+describe("adding and deleting an application", () => {
   const fields = { company: "Birch", title: "Engineer" };
 
-  it("give back the new Application's id, so the form can open its page", async () => {
+  it("give back the new application's id, so the form can open its page", async () => {
     vi.mocked(api.createApplication).mockResolvedValue({ id: "new-id" } as Awaited<ReturnType<typeof api.createApplication>>);
     expect(await createApplicationAction(fields)).toEqual({ ok: true, id: "new-id" });
     expect(api.createApplication).toHaveBeenCalledWith("seeker-1", fields);
@@ -110,12 +110,12 @@ describe("adding and deleting an Application", () => {
     expect(await createApplicationAction(fields)).toEqual({ ok: false, error: "Title is required" });
   });
 
-  it("delete the Application and go to Home, without refreshing the page it was on", async () => {
+  it("delete the application and go to Home, without refreshing the page it was on", async () => {
     await deleteApplicationAction("app-1");
     expect(api.deleteApplication).toHaveBeenCalledWith("seeker-1", "app-1");
     expect(redirect).toHaveBeenCalledWith("/home");
     expect(refresh).not.toHaveBeenCalled();
-    // Home, where it goes, must not list the deleted Application from the cache.
+    // Home, where it goes, must not list the deleted application from the cache.
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
   });
 
@@ -127,8 +127,8 @@ describe("adding and deleting an Application", () => {
   });
 });
 
-describe("deleting an Interview from its own page", () => {
-  it("deletes it and goes to its Application page, which says so, without refreshing the page it was on", async () => {
+describe("deleting an interview from its own page", () => {
+  it("deletes it and goes to its application page, which says so, without refreshing the page it was on", async () => {
     await deleteInterviewAndLeaveAction("app-1", "int-1");
     expect(api.deleteInterview).toHaveBeenCalledWith("seeker-1", "app-1", "int-1");
     expect(redirect).toHaveBeenCalledWith("/applications/app-1?deleted=interview");

@@ -29,14 +29,14 @@ import {
   type PrepTakeaway,
 } from "@/lib/applications";
 
-/** Nothing to look back at, or nowhere a takeaway shows: what a page with no other Applications passes. */
+/** Nothing to look back at, or nowhere a takeaway shows: what a page with no other applications passes. */
 export const NO_LOOK_BACK: LookBack = { takeaways: [], theyAsked: null };
 const NOWHERE: PrepTakeaway[] = [];
 
-/** How long typing must stop before an Interview notes field saves by itself. */
+/** How long typing must stop before an interview notes field saves by itself. */
 export const NOTES_PAUSE_MS = 1000;
 
-/** A field of notes an Interview carries: one of the Interview notes fields, or its Prep notes. */
+/** A field of notes an interview carries: one of the interview notes fields, or its prep notes. */
 export type NotesFieldName = InterviewNotesField | "prep_notes";
 
 /** What saving a field came to: the problem found before sending, and the save itself if one was sent. */
@@ -48,13 +48,13 @@ export function notesFieldId(interviewId: string, field: NotesFieldName) {
 }
 
 /**
- * An Interview's notes on its Interview page (BIG-178, BIG-179): What they asked, How it went and
- * Takeaway for next time, written, read and cleared here. They read as text until edited: the
- * takeaway in its own card above, then How it went (Markdown, formatted: BIG-214) and They asked,
- * one question per line, with Edit at the top right (Add Interview notes while there are none).
- * A completed Interview with none opens straight into the three empty fields under "How did it go?";
+ * An interview's notes on its interview page (BIG-178, BIG-179): what they asked, how it went and
+ * takeaway for next time, written, read and cleared here. They read as text until edited: the
+ * takeaway in its own card above, then how it went (Markdown, formatted: BIG-214) and They asked,
+ * one question per line, with Edit at the top right (Add interview notes while there are none).
+ * A completed interview with none opens straight into the three empty fields under "How did it go?";
  * an upcoming one is the "After" card, dashed with "Nothing yet, that's expected" until written
- * (BIG-180). The takeaway's card says which upcoming Interviews' prep it shows on (BIG-181).
+ * (BIG-180). The takeaway's card says which upcoming interviews' prep it shows on (BIG-181).
  * Edit turns them into fields, as the Details card does its details, and Done goes back to the
  * text, unless a save has failed or a field is over its limit: then focus goes to that field.
  * While there are none to read, Bigfoot writes in the card's empty right side (BIG-228).
@@ -78,17 +78,17 @@ export function InterviewNotesForm({
    * afterwards; an Abandoned one never took place, so nothing is expected and nothing asks how it went.
    */
   upcoming: boolean;
-  /** The upcoming Interviews whose prep shows this one's takeaway (takeawayShowsOn). */
+  /** The upcoming interviews whose prep shows this one's takeaway (takeawayShowsOn). */
   showsOn?: PrepTakeaway[];
-  /** One per field, owned by the Interview page's editor, so "Saved" outlasts this form re-rendering with the saved value. */
+  /** One per field, owned by the interview page's editor, so "Saved" outlasts this form re-rendering with the saved value. */
   trackers: Record<InterviewNotesField, SaveTracker>;
   /** Checks and saves one field, or says why not. */
   onSave: (field: InterviewNotesField, value: string | null) => NotesSave;
 }) {
-  // Fresh: a completed Interview with nothing written yet opens straight into the fields.
+  // Fresh: a completed interview with nothing written yet opens straight into the fields.
   const [fresh] = useState(() => interview.completed && !hasInterviewNotes(interview));
   const [editing, setEditing] = useState(fresh);
-  // Edit (or Add Interview notes) was pressed: the first field takes focus. Not on arriving at the page.
+  // Edit (or Add interview notes) was pressed: the first field takes focus. Not on arriving at the page.
   const [asked, setAsked] = useState(false);
   const headingId = useId();
   const editRef = useRef<HTMLButtonElement>(null);
@@ -132,7 +132,7 @@ export function InterviewNotesForm({
     string | null
   >;
   const any = hasInterviewNotes(shown);
-  // An upcoming Interview with nothing written yet waits for afterwards.
+  // An upcoming interview with nothing written yet waits for afterwards.
   const empty = !any && !editing;
   const waiting = empty && upcoming;
 
@@ -228,12 +228,12 @@ function NotesStatuses({
       {INTERVIEW_NOTES_FIELDS.map((field) => (
         <SaveStatus key={field} status={trackers[field].status} label={INTERVIEW_NOTES_LABELS[field]} onRetry={trackers[field].retry} />
       ))}
-      {canEdit && <EditButton ref={editRef} label="Edit Interview notes" onClick={onEdit} />}
+      {canEdit && <EditButton ref={editRef} label="Edit interview notes" onClick={onEdit} />}
     </span>
   );
 }
 
-/** The notes read as text, or, with none, says so with Add Interview notes. */
+/** The notes read as text, or, with none, says so with Add interview notes. */
 function NotesRead({
   notes,
   waiting,
@@ -241,7 +241,7 @@ function NotesRead({
   onAdd,
 }: {
   notes: Record<InterviewNotesField, string | null>;
-  /** An upcoming Interview with none: dashed "Nothing yet" instead of "No Interview notes yet." */
+  /** An upcoming interview with none: dashed "Nothing yet" instead of "No interview notes yet." */
   waiting: boolean;
   editRef: RefObject<HTMLButtonElement | null>;
   onAdd: () => void;
@@ -255,18 +255,18 @@ function NotesRead({
           <p className="m-0 text-base text-body">Write down how it went once it’s over.</p>
         </div>
       ) : (
-        <p className="m-0 text-base text-body">No Interview notes yet.</p>
+        <p className="m-0 text-base text-body">No interview notes yet.</p>
       )}
       <Button ref={editRef} variant="secondary" onClick={onAdd}>
-        Add Interview notes
+        Add interview notes
       </Button>
     </div>
   );
 }
 
 /**
- * The card's heading: "Interview notes" (under "After" before the Interview), or "How did it go?"
- * for a completed Interview just opened with none.
+ * The card's heading: "Interview notes" (under "After" before the interview), or "How did it go?"
+ * for a completed interview just opened with none.
  */
 function NotesHeading({ id, justFinished, after }: { id: string; justFinished: boolean; after: boolean }) {
   if (!justFinished) {
@@ -300,7 +300,7 @@ type NotesDraft = {
 };
 
 /**
- * The draft of one Interview notes or Prep notes field: saved about a second after typing stops and when the
+ * The draft of one interview notes or prep notes field: saved about a second after typing stops and when the
  * field is left (`flush`), one save at a time. A value saved elsewhere replaces the draft unless it
  * was typed over. Reports itself unsaved, so leaving the page asks first; Keep editing reopens it.
  */
@@ -400,7 +400,7 @@ function NotesField({
   field: InterviewNotesField;
   draft: NotesDraft;
   tracker: SaveTracker;
-  /** Pressing Edit or Add Interview notes is the request to write; arriving at the page isn't. */
+  /** Pressing Edit or Add interview notes is the request to write; arriving at the page isn't. */
   focusOnOpen: boolean;
 }) {
   const label = INTERVIEW_NOTES_LABELS[field];
@@ -517,13 +517,13 @@ export function TheyAsked({ questions: asked, className = "" }: { questions: str
 }
 
 /**
- * An Interview's Prep notes card (BIG-180): what the job seeker writes to get ready for it, kept
- * apart from the Interview notes about how it went. Before the Interview it is the first card
- * ("Get ready for Wednesday"); afterwards it folds under the Interview notes, as their first lines
- * until opened, and is left out while empty. It reads, edits and saves like the Interview notes:
- * as text until Edit, saving by itself with its own save status. Before the Interview, the
+ * An interview's prep notes card (BIG-180): what the job seeker writes to get ready for it, kept
+ * apart from the interview notes about how it went. Before the interview it is the first card
+ * ("Get ready for Wednesday"); afterwards it folds under the interview notes, as their first lines
+ * until opened, and is left out while empty. It reads, edits and saves like the interview notes:
+ * as text until Edit, saving by itself with its own save status. Before the interview, the
  * takeaways that apply and They asked last time show under its heading (BIG-181). Empty before
- * the Interview, Bigfoot holds a blank notebook in its right side (BIG-228).
+ * the interview, Bigfoot holds a blank notebook in its right side (BIG-228).
  */
 export function PrepNotesForm({
   interview,
@@ -538,16 +538,16 @@ export function PrepNotesForm({
    * Abandoned one's notes stay open, as before it, with nothing ahead to get ready for (BIG-222).
    */
   upcoming: boolean;
-  /** The takeaways and They asked last time this Interview's prep looks back at (prepLookBack). */
+  /** The takeaways and They asked last time this interview's prep looks back at (prepLookBack). */
   lookBack?: LookBack;
-  /** Owned by the Interview page's editor, so "Saved" outlasts this form re-rendering with the saved notes. */
+  /** Owned by the interview page's editor, so "Saved" outlasts this form re-rendering with the saved notes. */
   tracker: SaveTracker;
   /** Checks and saves the notes, or says why not. */
   onSave: (notes: string | null) => NotesSave;
 }) {
   const folded = interview.completed;
   const [editing, setEditing] = useState(false);
-  // Folded Prep notes show their first lines until opened.
+  // Folded prep notes show their first lines until opened.
   const [open, setOpen] = useState(false);
   const headingId = useId();
   const editRef = useRef<HTMLButtonElement>(null);
@@ -575,7 +575,7 @@ export function PrepNotesForm({
     setEditing(false);
   }
 
-  // Prep notes of a completed Interview that has none aren't shown empty.
+  // Prep notes of a completed interview that has none aren't shown empty.
   const empty = !notes && !editing;
   if (folded && empty) return null;
   return (
@@ -586,7 +586,7 @@ export function PrepNotesForm({
         status={<SaveStatus status={tracker.status} label={PREP_NOTES_TITLE} onRetry={tracker.retry} />}
         edit={
           prepCanEdit({ editing, notes, folded, open }) && (
-            <EditButton ref={editRef} label={`Edit ${PREP_NOTES_TITLE}`} onClick={() => setEditing(true)} />
+            <EditButton ref={editRef} label="Edit prep notes" onClick={() => setEditing(true)} />
           )
         }
       />
@@ -615,7 +615,7 @@ function prepCanEdit({ editing, notes, folded, open }: { editing: boolean; notes
   return !editing && Boolean(notes) && (!folded || open);
 }
 
-/** How many lines of folded Prep notes show before "Show Prep notes". */
+/** How many lines of folded prep notes show before "Show prep notes". */
 const FOLDED_LINES = 2;
 
 /** The first lines of some notes, with "…" when there are more. */
@@ -624,13 +624,13 @@ function firstLines(notes: string): string {
   return lines.length > FOLDED_LINES ? `${lines.slice(0, FOLDED_LINES).join("\n")}\n…` : lines.join("\n");
 }
 
-/** "Get ready for Wednesday", above Prep notes before the Interview. */
-/** "Get ready for Wednesday", or just "Get ready" for an Unscheduled Interview, which has no day yet. */
+/** "Get ready for Wednesday", above prep notes before the interview. */
+/** "Get ready for Wednesday", or just "Get ready" for an Unscheduled interview, which has no day yet. */
 function GetReadyLine({ at }: { at: string | null }) {
   return <p className="m-0 text-base font-medium text-heading">{at === null ? "Get ready" : <GetReadyFor at={at} />}</p>;
 }
 
-/** The Prep notes heading, with its "Before" label while the Interview is ahead, the save status and Edit. */
+/** The prep notes heading, with its "Before" label while the interview is ahead, the save status and Edit. */
 function PrepHeading({ id, folded, status, edit }: { id: string; folded: boolean; status: ReactNode; edit: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -648,7 +648,7 @@ function PrepHeading({ id, folded, status, edit }: { id: string; folded: boolean
   );
 }
 
-/** Prep notes read as text, or, with none, the Add Prep notes button. */
+/** Prep notes read as text, or, with none, the Add prep notes button. */
 function PrepBody({
   notes,
   folded,
@@ -668,12 +668,12 @@ function PrepBody({
   return (
     <Button ref={editRef} variant="secondary" className="self-start" onClick={onAdd}>
       <Plus className="size-4" aria-hidden />
-      Add {PREP_NOTES_TITLE}
+      Add prep notes
     </Button>
   );
 }
 
-/** Prep notes as text: whole, or while folded their first lines with Show or Hide Prep notes. */
+/** Prep notes as text: whole, or while folded their first lines with Show or Hide prep notes. */
 function PrepRead({ notes, folded, open, onToggle }: { notes: string; folded: boolean; open: boolean; onToggle: () => void }) {
   return (
     <>
@@ -682,14 +682,14 @@ function PrepRead({ notes, folded, open, onToggle }: { notes: string; folded: bo
       </div>
       {folded && (
         <Button variant="tertiary" className="self-start px-2.5" onClick={onToggle} aria-expanded={open}>
-          {open ? `Hide ${PREP_NOTES_TITLE}` : `Show ${PREP_NOTES_TITLE}`}
+          {open ? "Hide prep notes" : "Show prep notes"}
         </Button>
       )}
     </>
   );
 }
 
-/** The Prep notes field that formats as it's written and saves by itself, its character count near the limit, its error and Done. */
+/** The prep notes field that formats as it's written and saves by itself, its character count near the limit, its error and Done. */
 function PrepField({ id, headingId, draft, onDone }: { id: string; headingId: string; draft: NotesDraft; onDone: () => void }) {
   const errorId = `${id}-error`;
   const max = INTERVIEW_PREP_NOTES_MAX_LENGTH;

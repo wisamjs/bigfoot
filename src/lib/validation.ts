@@ -106,7 +106,7 @@ function unknownFields(input: object, known: readonly string[]): FieldErrors {
 
 type ApplicationInput = Partial<Record<keyof ApplicationFields | "interviews", unknown>>;
 
-/** Company and Title (required), and Salary, Posting link and Outcome note (optional). */
+/** Company and Title (required), and Salary, Posting link and outcome note (optional). */
 function applicationTextErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   for (const name of ["company", "title"] as const) {
@@ -123,32 +123,32 @@ function applicationTextErrors(fields: ApplicationInput, creating: boolean): Fie
 }
 
 /**
- * The Location, one of its choices or none, and its office days: 1 to 4, and only for Hybrid. A
- * change that sends days without a Location leaves that check to the API, which knows the saved one.
+ * The location, one of its choices or none, and its office days: 1 to 4, and only for Hybrid. A
+ * change that sends days without a location leaves that check to the API, which knows the saved one.
  */
 function locationErrors(fields: ApplicationInput): FieldErrors {
   const errors: FieldErrors = {};
   const { location, office_days: days } = fields;
-  if (location !== undefined && location !== null && !LOCATION_SET.has(location)) errors.location = "Choose a Location.";
+  if (location !== undefined && location !== null && !LOCATION_SET.has(location)) errors.location = "Choose a location.";
   if (days === undefined || days === null) return errors;
   if (!OFFICE_DAYS_SET.has(days)) errors.office_days = `Choose ${OFFICE_DAYS[0]} to ${OFFICE_DAYS.at(-1)} days in office.`;
-  else if ("location" in fields && location !== "hybrid") errors.office_days = "Only a Hybrid Location has days in office.";
+  else if ("location" in fields && location !== "hybrid") errors.office_days = "Only a Hybrid location has days in office.";
   return errors;
 }
 
-/** The Outcome's problem given the Status: only a Done Application has one, and it must. */
+/** The outcome's problem given the status: only a Done application has one, and it must. */
 function outcomeError(status: unknown, outcome: unknown) {
-  if (outcome !== null && !OUTCOME_SET.has(outcome)) return "Choose an Outcome.";
-  if (status === "done" && outcome === null) return "Choose an Outcome for a Done Application.";
-  if (status === "in_progress" && outcome !== null) return "Only a Done Application has an Outcome.";
+  if (outcome !== null && !OUTCOME_SET.has(outcome)) return "Choose an outcome.";
+  if (status === "done" && outcome === null) return "Choose an outcome for a Done application.";
+  if (status === "in_progress" && outcome !== null) return "Only a Done application has an outcome.";
   return null;
 }
 
-/** Status, and the Outcome that goes with it. */
+/** Status, and the outcome that goes with it. */
 function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   const status = "status" in fields ? fields.status : creating ? "in_progress" : undefined;
-  if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a Status.";
+  if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a status.";
   const outcome = outcomeError(status, fields.outcome ?? null);
   if (outcome) errors.outcome = outcome;
   return errors;
@@ -156,14 +156,14 @@ function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors 
 
 /**
  * The Mark done dialog's answers (BIG-222), as the API checks their shape: only with a change that
- * marks the Application Done, each one an Interview id and a date and time or null, no Interview
- * twice. Whether each id is the Application's and each date is in the past is the API's to say.
+ * marks the application Done, each one an interview id and a date and time or null, no interview
+ * twice. Whether each id is the application's and each date is in the past is the API's to say.
  */
 function answersErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   if (!("interviews" in fields)) return {};
-  if (creating || fields.status !== "done") return { interviews: "Say whether Interviews happened only when marking it Done." };
+  if (creating || fields.status !== "done") return { interviews: "Say whether interviews happened only when marking it Done." };
   const answers = fields.interviews;
-  if (!Array.isArray(answers) || answers.length > INTERVIEWS_PER_APPLICATION_MAX) return { interviews: "Answer for each Interview." };
+  if (!Array.isArray(answers) || answers.length > INTERVIEWS_PER_APPLICATION_MAX) return { interviews: "Answer for each interview." };
   const ids = new Set<unknown>();
   for (const answer of answers) {
     const problem = answerError(answer, ids);
@@ -172,16 +172,16 @@ function answersErrors(fields: ApplicationInput, creating: boolean): FieldErrors
   return {};
 }
 
-/** One answer's problem: an Interview id not already answered, and a date and time or null. Adds the id to `ids`. */
+/** One answer's problem: an interview id not already answered, and a date and time or null. Adds the id to `ids`. */
 function answerError(answer: unknown, ids: Set<unknown>): string | null {
   const { id, at } = (answer ?? {}) as Record<string, unknown>;
-  if (typeof id !== "string" || ids.has(id)) return "Answer once for each Interview.";
+  if (typeof id !== "string" || ids.has(id)) return "Answer once for each interview.";
   ids.add(id);
   return at === null || (typeof at === "string" && isTimestamp(at)) ? null : "Enter when it happened.";
 }
 
 /**
- * Problems with an Application's fields. `creating` checks a whole new Application, so Company
+ * Problems with an application's fields. `creating` checks a whole new application, so Company
  * and Title are required; otherwise only the fields given are checked, as a change.
  */
 export function applicationErrors(input: unknown, { creating }: { creating: boolean }): FieldErrors {
@@ -194,7 +194,7 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
   if ("applied_on" in fields && (typeof fields.applied_on !== "string" || !isIsoDate(fields.applied_on))) {
     errors.applied_on = "Enter the date you applied.";
   }
-  // Optional, and only for a Done Application: the API checks that against the saved Status.
+  // Optional, and only for a Done application: the API checks that against the saved status.
   const doneOn = fields.done_on;
   if (doneOn !== undefined && doneOn !== null && (typeof doneOn !== "string" || !isIsoDate(doneOn))) {
     errors.done_on = "Enter the date it ended.";
@@ -203,7 +203,7 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
 }
 
 /**
- * What's wrong with the order of an Application's dates, as the API checks it: the Done date is
+ * What's wrong with the order of an application's dates, as the API checks it: the done date is
  * never before the applied date nor after `today` (the viewer's, YYYY-MM-DD). `changes` holds the
  * dates being saved; the others come from `saved`. Null when they're in order.
  */
@@ -216,15 +216,15 @@ export function dateOrderError(
   const doneOn = changes.done_on === undefined ? saved.done_on : changes.done_on;
   if (!doneOn) return null;
   if (doneOn < appliedOn) {
-    return "done_on" in changes ? "The Done date can’t be before the applied date." : "The applied date can’t be after the Done date.";
+    return "done_on" in changes ? "The done date can’t be before the applied date." : "The applied date can’t be after the done date.";
   }
-  return "done_on" in changes && doneOn > today ? "The Done date can’t be in the future." : null;
+  return "done_on" in changes && doneOn > today ? "The done date can’t be in the future." : null;
 }
 
 type InterviewInput = Partial<Record<keyof InterviewFields, unknown>>;
 
 function interviewCategoryError(fields: InterviewInput, creating: boolean) {
-  return (creating || "category" in fields) && !CATEGORY_SET.has(fields.category) ? "Choose an Interview category." : null;
+  return (creating || "category" in fields) && !CATEGORY_SET.has(fields.category) ? "Choose an interview category." : null;
 }
 
 /** The title's problem: required when creating, and never cleared by a change. */
@@ -237,16 +237,16 @@ const isBlankDate = (at: unknown) => at === undefined || at === null || at === "
 
 /**
  * Where the date can be left out, the choice that leaves it out: Date TBD (Unscheduled), or, for a Done
- * Application's Interview in Edit details, Didn't happen (Abandoned, BIG-222). Null where neither
- * is offered, a new Interview of a Done Application, so no message points at one.
+ * application's interview in Edit details, Didn't happen (Abandoned, BIG-222). Null where neither
+ * is offered, a new interview of a Done application, so no message points at one.
  */
 export type NoDateChoice = typeof DATE_TBD | typeof DIDNT_HAPPEN | null;
 
 /**
  * The date and time's problem (docs/adr/0009). A date and time, or the no-date choice (`noDate`),
  * is required when creating, and a change that sends `at` needs one of them too: nothing is assumed
- * from a date left empty. `latest`, when given, is the latest date allowed: a Done Application's
- * Interviews are given dates in the past.
+ * from a date left empty. `latest`, when given, is the latest date allowed: a Done application's
+ * interviews are given dates in the past.
  */
 function interviewDateError(fields: InterviewInput, creating: boolean, choice: NoDateChoice, latest?: Date) {
   if (fields.noDate !== undefined && typeof fields.noDate !== "boolean") return `Choose ${choiceText(choice)}.`;
@@ -264,7 +264,7 @@ function choiceText(choice: NoDateChoice) {
 /** A date and time given: a real one, and no later than `latest` when that is set. */
 function timestampError(at: unknown, latest: Date | undefined) {
   if (typeof at !== "string" || !isTimestamp(at)) return "Enter a date and time.";
-  return latest && Date.parse(at) > latest.getTime() ? "Enter a date and time in the past: the Application is Done." : null;
+  return latest && Date.parse(at) > latest.getTime() ? "Enter a date and time in the past: the application is Done." : null;
 }
 
 /** The no-date choice made: fine with no date where it's offered. */
@@ -273,7 +273,7 @@ function noDateError(at: unknown, choice: NoDateChoice) {
   return isBlankDate(at) ? null : `Choose a date and time, or ${choice}, not both.`;
 }
 
-/** No date and no no-date choice: Add Interview's checkbox is chosen, Edit details' switch is turned on. */
+/** No date and no no-date choice: Add interview's checkbox is chosen, Edit details' switch is turned on. */
 function missingDateError(creating: boolean, choice: NoDateChoice) {
   if (!choice) return "Enter the date and time.";
   return creating ? `Enter the date and time, or choose ${choice}.` : `Enter the date and time, or turn on ${choice}.`;
@@ -292,20 +292,20 @@ export function happenedError(at: string | null, appliedOn: string, now: Date): 
   return day < appliedOn ? "Enter a date on or after the day you applied." : null;
 }
 
-/** The Participants' problem: at least one when creating, and never emptied by a change. */
+/** The participants' problem: at least one when creating, and never emptied by a change. */
 function interviewParticipantsError(fields: InterviewInput, creating: boolean) {
   return creating || "participants" in fields ? (participantsError(fields.participants)?.message ?? null) : null;
 }
 
 /**
- * What's wrong with an Interview's Participants, as the API checks them: 1 to 20, each with a role
+ * What's wrong with an interview's participants, as the API checks them: 1 to 20, each with a role
  * and maybe a name, no one listed twice. Null when they're fine. `index` is the first one with a
  * problem, so a form can mark it; undefined when the problem is the list itself.
  */
 export function participantsError(value: unknown): { message: string; index?: number } | null {
   if (!Array.isArray(value) || value.length === 0) return { message: "Add at least one person you’re meeting." };
   if (value.length > PARTICIPANTS_PER_INTERVIEW_MAX) {
-    return { message: `An Interview can have at most ${PARTICIPANTS_PER_INTERVIEW_MAX} people.` };
+    return { message: `An interview can have at most ${PARTICIPANTS_PER_INTERVIEW_MAX} people.` };
   }
   return peopleError(value);
 }
@@ -322,7 +322,7 @@ function peopleError(value: unknown[]): { message: string; index: number } | nul
   return null;
 }
 
-/** One Participant's problem: a role is required, a name optional, both within their limits and visible. */
+/** One participant's problem: a role is required, a name optional, both within their limits and visible. */
 function personError(role: unknown, name: unknown): string | null {
   if (typeof role !== "string" || role.trim() === "") return "Enter each person’s role.";
   const problem =
@@ -333,11 +333,11 @@ function personError(role: unknown, name: unknown): string | null {
 }
 
 /**
- * Problems with an Interview's fields. `creating` checks a whole new Interview, so the category, the
- * title, the date and time (or the no-date choice) and at least one Participant are required;
+ * Problems with an interview's fields. `creating` checks a whole new interview, so the category, the
+ * title, the date and time (or the no-date choice) and at least one participant are required;
  * otherwise only the fields given are checked, as a change, and none of those can be cleared.
  * `noDateChoice` says which choice leaves the date out (Date TBD unless said otherwise), and
- * `latest` is the latest date allowed, for a Done Application's Interview.
+ * `latest` is the latest date allowed, for a Done application's interview.
  */
 export function interviewErrors(
   input: unknown,
@@ -376,21 +376,21 @@ export function interviewErrors(
 /** Control characters, and the invisible ones that reorder text, as the API refuses them in names. */
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f؜‎‏‪-‮⁦-⁩]/;
 
-/** What's wrong with a new Access token's name, as the API checks it; null when it's fine. */
+/** What's wrong with a new access token's name, as the API checks it; null when it's fine. */
 export function accessTokenNameError(name: unknown): string | null {
   const problem = requiredText(name, "Name", ACCESS_TOKEN_NAME_MAX);
   if (problem) return problem;
   return CONTROL_CHARACTERS.test(name as string) ? "Use only characters you can see in the name." : null;
 }
 
-/** What's wrong with a new Share link's label, as the API checks it; null when it's fine. */
+/** What's wrong with a new share link's label, as the API checks it; null when it's fine. */
 export function shareLinkLabelError(label: unknown): string | null {
   if (typeof label !== "string" || label.trim() === "") return "Say who the link is for.";
   if (label.length > SHARE_LINK_LABEL_MAX) return tooLong("Who it’s for", SHARE_LINK_LABEL_MAX);
   return CONTROL_CHARACTERS.test(label) ? "Use only characters you can see." : null;
 }
 
-/** What's wrong with a Passcode, as the API checks it; null when it's fine. Kept exactly as typed. */
+/** What's wrong with a passcode, as the API checks it; null when it's fine. Kept exactly as typed. */
 export function passcodeError(passcode: unknown): string | null {
   if (typeof passcode !== "string" || passcode.trim() === "") return "Choose a passcode, or press Suggest.";
   if (passcode.length < PASSCODE_MIN_LENGTH) return `Use at least ${PASSCODE_MIN_LENGTH} characters.`;

@@ -7,7 +7,7 @@ import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/
 import { dayOf, on } from "@/test/pages";
 import { ApplicationEditor } from "./application-editor";
 
-// The Application page under its "← Home" link (BIG-174). Dates are counted from today, so
+// The application page under its "← Home" link (BIG-174). Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
@@ -61,7 +61,7 @@ const lumen = application("lumen", {
   ],
 });
 
-/** Lumen Bio, Rejected the day before yesterday: its two completed Interviews, the screen with a takeaway too. */
+/** Lumen Bio, Rejected the day before yesterday: its two completed interviews, the screen with a takeaway too. */
 const rejected = {
   ...lumen,
   status: "done" as const,
@@ -73,7 +73,7 @@ const rejected = {
     .map((i) => (i.id === "screen" ? { ...i, takeaway: "Ask the recruiter about internal candidates early." } : i)),
 };
 
-/** Today in the viewer's time zone, as the Done date a pick of Mark <Outcome> sends. */
+/** Today in the viewer's time zone, as the done date a pick of Mark <Outcome> sends. */
 const todayLocal = () => dayOf(0);
 
 const quillon = application("quillon", {
@@ -86,7 +86,7 @@ const quillon = application("quillon", {
   waiting_since: appliedDaysAgo(5),
 });
 
-// Another Application with a Technical Deep-Dive behind it, for the Next up card's second takeaway.
+// Another application with a Technical Deep-Dive behind it, for the next up card's second takeaway.
 const fernway = application("fernway", {
   company: "Fernway Health",
   status: "done",
@@ -104,7 +104,7 @@ const fernway = application("fernway", {
 });
 const lookBack = prepLookBack([lumen, fernway], lumen, lumen.interviews[2]);
 
-/** The strip's segments drawn in a colour: a completed Interview's is green, or grey once Done. */
+/** The strip's segments drawn in a colour: a completed interview's is green, or grey once Done. */
 function completedBars(canvas: ReturnType<typeof within>, colour: string) {
   return within(canvas.getByRole("list", { name: "Interviews by date" }))
     .getAllByRole("listitem")
@@ -121,10 +121,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * An Interview scheduled: the strip (completed Interviews green, each segment "R1 · <title>" with
- * its Round number), the next Interview, "Round 3 · Technical Deep-Dive", with the
- * takeaways that apply (this Application's Hiring Manager, and the last Technical Deep-Dive at
- * Fernway Health) and They asked last time, Later and Completed (each with its Interview notes inline), and the Details card with the salary hidden.
+ * An interview scheduled: the strip (completed interviews green, each segment "R1 · <title>" with
+ * its round number), the next interview, "Round 3 · Technical Deep-Dive", with the
+ * takeaways that apply (this application's Hiring Manager, and the last Technical Deep-Dive at
+ * Fernway Health) and They asked last time, Later and Completed (each with its interview notes inline), and the Details card with the salary hidden.
  */
 export const Default: Story = {
   play: async ({ canvas }) => {
@@ -136,31 +136,31 @@ export const Default: Story = {
     await expect(segments[3]).toHaveAccessibleName(/^Round 4 · .*Leadership$/);
     await expect(canvas.getByRole("heading", { level: 2, name: "Round 3 · Technical Deep-Dive" })).toBeVisible();
     const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    const takeaways = within(within(next).getByRole("list", { name: "Takeaways for this Interview" })).getAllByRole("listitem");
+    const takeaways = within(within(next).getByRole("list", { name: "Takeaways for this interview" })).getAllByRole("listitem");
     await expect(takeaways).toHaveLength(2);
     await expect(takeaways[0]).toHaveTextContent(/^Takeaway from Hiring Manager · .+Lead with the decision/);
-    await expect(takeaways[1]).toHaveTextContent("From your last Project Deep-dive · Fernway HealthDraw the system");
+    await expect(takeaways[1]).toHaveTextContent("From your last Project deep-dive · Fernway HealthDraw the system");
     await expect(within(within(next).getByRole("list", { name: "They asked last time" })).getAllByRole("listitem")).toHaveLength(3);
     await expect(within(next).queryByText(/Carried forward/)).not.toBeInTheDocument();
     await expect(canvas.getByText("Interview scheduled")).toBeVisible();
-    // A completed Interview shows all three Interview notes fields inline.
+    // A completed interview shows all three interview notes fields inline.
     const completed = canvas.getByRole("list", { name: "Completed" });
     await expect(within(completed).getByRole("list", { name: "They asked" })).toBeVisible();
     await expect(within(completed).getByText(/Lead with the decision, then the trade-off, then what I would measure/)).toBeVisible();
     await expect(canvas.queryByText("$210k–$240k")).not.toBeInTheDocument();
-    // In Progress: no Outcome card, and no Ended in the Details card.
+    // In progress: no outcome card, and no Ended in the Details card.
     await expect(canvas.queryByRole("heading", { name: "Rejected" })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Ended")).not.toBeInTheDocument();
-    const rows = canvas.getAllByRole("link", { name: /^Open Interview: / });
+    const rows = canvas.getAllByRole("link", { name: /^Open interview: / });
     await expect(rows.map((row) => row.textContent)).toEqual([
-      "Open Interview: Leadership",
-      "Open Interview: Hiring Manager",
-      "Open Interview: Recruiter Screen",
+      "Open interview: Leadership",
+      "Open interview: Hiring Manager",
+      "Open interview: Recruiter Screen",
     ]);
   },
 };
 
-/** A completed Interview's formatted How it went (BIG-214), inline in Completed: a title, bold and a numbered list. */
+/** A completed interview's formatted how it went (BIG-214), inline in Completed: a title, bold and a numbered list. */
 export const FormattedNotes: Story = {
   args: {
     app: {
@@ -178,27 +178,27 @@ export const FormattedNotes: Story = {
   },
 };
 
-/** Waiting, with no Interviews yet: Bigfoot and a first Add Interview. */
+/** Waiting, with no interviews yet: Bigfoot and a first Add interview. */
 export const NoInterviews: Story = {
   args: { app: quillon },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "No Interviews yet" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Add Interview" })).toHaveAttribute("href", "/interviews/new?application=quillon");
+    await expect(canvas.getByRole("heading", { name: "No interviews yet" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new?application=quillon");
     await expect(await canvas.findByText(/Waiting · 5 days/)).toBeVisible();
   },
 };
 
-/** Opened straight after adding the Application: focus lands on Add Interview, which asks for the first one. */
+/** Opened straight after adding the application: focus lands on Add interview, which asks for the first one. */
 export const JustAdded: Story = {
   args: { app: quillon, justAdded: true },
   play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByRole("link", { name: "Add Interview" })).toHaveFocus());
+    await waitFor(() => expect(canvas.getByRole("link", { name: "Add interview" })).toHaveFocus());
   },
 };
 
 /**
- * Done with an Offer, marked before Bigfoot recorded when: its Interviews all completed and grey on
- * the strip (the hiring process is over), and the Outcome card and Ended with no Done date.
+ * Done with an Offer, marked before Bigfoot recorded when: its interviews all completed and grey on
+ * the strip (the hiring process is over), and the outcome card and Ended with no done date.
  */
 export const Offer: Story = {
   args: {
@@ -214,34 +214,34 @@ export const Offer: Story = {
     await expect(completedBars(canvas, "bg-tone-gray-fg")).toHaveLength(4);
     await expect(completedBars(canvas, "bg-fg-success-strong")).toHaveLength(0);
     await expect(canvas.getByRole("heading", { level: 2, name: "Offer" })).toBeVisible();
-    await expect(canvas.getByText("After 4 Interviews.")).toBeVisible();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add Done date · Offer");
+    await expect(canvas.getByText("After 4 interviews.")).toBeVisible();
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add done date · Offer");
   },
 };
 
 /**
- * Rejected, with a Done date and an Outcome note: the Outcome card above the Interviews card, with
- * the takeaways of both Interviews, newest first, and Ended (the Done date and Outcome) in Details.
+ * Rejected, with a done date and an outcome note: the outcome card above the interviews card, with
+ * the takeaways of both interviews, newest first, and Ended (the done date and outcome) in Details.
  */
 export const Done: Story = {
   args: { app: rejected },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Rejected" })).toBeVisible();
-    await expect(canvas.getByText(/^After 2 Interviews, 24 days from applying\./)).toBeVisible();
+    await expect(canvas.getByText(/^After 2 interviews, 24 days from applying\./)).toBeVisible();
     await expect(canvas.getByText("They went with an internal candidate.")).toBeVisible();
     await expect(canvas.getByText("What you’re taking from it")).toBeVisible();
     await expect(canvas.getByText("From Hiring Manager", { exact: false })).toBeVisible();
     const ended = canvas.getByText("Ended").nextElementSibling;
     await expect(ended).toHaveTextContent(/ · Rejected$/);
-    await expect(ended).not.toHaveTextContent("Add Done date");
-    // The Outcome card comes before the Interviews card.
+    await expect(ended).not.toHaveTextContent("Add done date");
+    // The outcome card comes before the interviews card.
     const outcome = canvas.getByRole("region", { name: "Rejected" });
     const interviews = canvas.getByRole("region", { name: "Interviews" });
     await expect(outcome.compareDocumentPosition(interviews) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   },
 };
 
-/** Done without a Done date, Outcome note or takeaways: the card has only the Outcome and the Interviews counted. */
+/** Done without a done date, outcome note or takeaways: the card has only the outcome and the interviews counted. */
 export const DoneWithNothingAdded: Story = {
   args: {
     app: {
@@ -252,13 +252,13 @@ export const DoneWithNothingAdded: Story = {
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("After 2 Interviews.")).toBeVisible();
+    await expect(canvas.getByText("After 2 interviews.")).toBeVisible();
     await expect(canvas.queryByText("What you’re taking from it")).not.toBeInTheDocument();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add Done date · Rejected");
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add done date · Rejected");
   },
 };
 
-/** A Done Application's details add its Done date and Outcome note as fields; the note saves when it's left. */
+/** A Done application's details add its done date and outcome note as fields; the note saves when it's left. */
 export const EditDoneDetails: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
@@ -273,7 +273,7 @@ export const EditDoneDetails: Story = {
   },
 };
 
-/** A Done date before the applied date is refused beside the field and never sent. */
+/** A done date before the applied date is refused beside the field and never sent. */
 export const DoneDateBeforeApplied: Story = {
   args: { app: { ...rejected, done_on: rejected.applied_on } },
   play: async ({ canvas, userEvent }) => {
@@ -281,16 +281,16 @@ export const DoneDateBeforeApplied: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /^Done date, / }));
     // The calendar opens on the picked day: pick the day before it.
     await userEvent.keyboard("{ArrowLeft}{Enter}");
-    await expect((await canvas.findAllByText("The Done date can’t be before the applied date."))[0]).toBeVisible();
+    await expect((await canvas.findAllByText("The done date can’t be before the applied date."))[0]).toBeVisible();
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };
 
-/** Change Status… once Done holds Reopen, which clears the Outcome, Done date and Outcome note. */
+/** Change status… once Done holds Reopen, which clears the outcome, done date and outcome note. */
 export const Reopen: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Change Status…" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Change status…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Reopen" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", {
@@ -303,29 +303,29 @@ export const Reopen: Story = {
   },
 };
 
-/** Picking another Outcome once Done keeps the Done date: only the Outcome is sent. */
+/** Picking another outcome once Done keeps the done date: only the outcome is sent. */
 export const ChangeOutcome: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Change Status…" }));
-    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Position Filled" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Change status…" }));
+    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Position filled" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { status: "done", outcome: "position_filled" }),
     );
   },
 };
 
-/** Nothing to look back at: no completed Interview has a takeaway or questions, so the Next up card shows neither. */
+/** Nothing to look back at: no completed interview has a takeaway or questions, so the next up card shows neither. */
 export const NothingToLookBackAt: Story = {
   args: { lookBack: { takeaways: [], theyAsked: null } },
   play: async ({ canvas }) => {
     const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    await expect(within(next).queryByRole("list", { name: "Takeaways for this Interview" })).not.toBeInTheDocument();
+    await expect(within(next).queryByRole("list", { name: "Takeaways for this interview" })).not.toBeInTheDocument();
     await expect(within(next).queryByRole("list", { name: "They asked last time" })).not.toBeInTheDocument();
   },
 };
 
-/** The next Interview already has Prep notes: they show instead of Add Prep notes. */
+/** The next interview already has prep notes: they show instead of Add prep notes. */
 export const NextHasPrepNotes: Story = {
   args: {
     app: {
@@ -338,22 +338,22 @@ export const NextHasPrepNotes: Story = {
   play: async ({ canvas }) => {
     const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
     await expect(within(next).getByText(/Bring the feature store migration story/)).toBeVisible();
-    await expect(within(next).queryByRole("link", { name: "Add Prep notes" })).not.toBeInTheDocument();
+    await expect(within(next).queryByRole("link", { name: "Add prep notes" })).not.toBeInTheDocument();
   },
 };
 
 /**
- * A 320 px phone (BIG-258): Add Prep notes is the lone button, in full, and Open Interview is a CTA
+ * A 320 px phone (BIG-258): Add prep notes is the lone button, in full, and Open interview is a CTA
  * link under it.
  */
 export const NextUpOnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
     const next = canvas.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    const add = visibleLink(next, "Add Prep notes");
-    await expect(add.innerText).toBe("Add Prep notes");
+    const add = visibleLink(next, "Add prep notes");
+    await expect(add.innerText).toBe("Add prep notes");
     await expectLabelsFit([add]);
-    await expectCtaLinkBelowButtons(next, "Open Interview");
+    await expectCtaLinkBelowButtons(next, "Open interview");
   },
 };
 
@@ -363,7 +363,7 @@ export const NextUpOnA375Phone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 };
 
-/** An Unscheduled Interview (BIG-221): through to the next round, with no date yet. */
+/** An Unscheduled interview (BIG-221): through to the next round, with no date yet. */
 const unscheduledLeadership = interview("leadership", {
   application_id: "lumen",
   category: "people_management",
@@ -374,9 +374,9 @@ const unscheduledLeadership = interview("leadership", {
 });
 
 /**
- * Only an Unscheduled Interview ahead (BIG-221): "Next round · date TBD" in a neutral pill, the
+ * Only an Unscheduled interview ahead (BIG-221): "Next round · date TBD" in a neutral pill, the
  * strip ending in a dashed "R3 · Date TBD" segment, and Next up with a "TBD" tile, "Next up · date
- * TBD" and Add the date, which opens its Interview page with Edit details open.
+ * TBD" and Add the date, which opens its interview page with Edit details open.
  */
 export const NextUpDateTbd: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.completed), unscheduledLeadership] } },
@@ -394,14 +394,14 @@ export const NextUpDateTbd: Story = {
   },
 };
 
-/** The same on a phone: the strip's line, Add the date in full, and Open Interview a CTA link under it. */
+/** The same on a phone: the strip's line, Add the date in full, and Open interview a CTA link under it. */
 export const NextUpDateTbdOnAPhone: Story = {
   ...NextUpDateTbd,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
 /**
- * A Scheduled Interview ahead and an Unscheduled one after it (BIG-221): still "Interview
+ * A Scheduled interview ahead and an Unscheduled one after it (BIG-221): still "Interview
  * scheduled", Next up is the Scheduled one, and Later lists the Unscheduled one last, as "Date TBD".
  */
 export const LaterDateTbd: Story = {
@@ -492,8 +492,8 @@ export const SaveFails: Story = {
 };
 
 /**
- * Mark done… holds the Change Status choices; with no Interview Unscheduled or still ahead, picking
- * one saves at once, with today as the Done date, and asks nothing.
+ * Mark done… holds the Change status choices; with no interview Unscheduled or still ahead, picking
+ * one saves at once, with today as the done date, and asks nothing.
  */
 export const MarkDone: Story = {
   args: { app: { ...lumen, is_waiting: true, interviews: lumen.interviews.filter((i) => i.completed) } },
@@ -511,15 +511,15 @@ export const MarkDone: Story = {
 };
 
 /**
- * With an Interview still ahead and an Unscheduled one (BIG-222), Mark Rejected first asks "Did these
- * Interviews happen?"; confirming sends the Status, the Outcome and each answer in one change.
+ * With an interview still ahead and an Unscheduled one (BIG-222), Mark Rejected first asks "Did these
+ * interviews happen?"; confirming sends the status, the outcome and each answer in one change.
  */
 export const MarkDoneAsks: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.id !== "leadership"), unscheduledLeadership] } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Mark done…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these Interviews happen?" });
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these interviews happen?" });
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
     await waitFor(() =>
@@ -543,7 +543,7 @@ export const MarkDoneAsksThenEscape: Story = {
     const markDone = canvas.getByRole("button", { name: "Mark done…" });
     await userEvent.click(markDone);
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
-    await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these Interviews happen?" });
+    await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these interviews happen?" });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(markDone).toHaveFocus());
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
@@ -551,9 +551,9 @@ export const MarkDoneAsksThenEscape: Story = {
 };
 
 /**
- * Rejected with an Interview that never took place (Abandoned, BIG-222): its strip segment a dashed
- * grey outline reading "R3 · Didn't happen", its own Didn't happen group in the Interviews card, left
- * out of the Outcome card's count, and no Next up card.
+ * Rejected with an interview that never took place (Abandoned, BIG-222): its strip segment a dashed
+ * grey outline reading "R3 · Didn't happen", its own Didn't happen group in the interviews card, left
+ * out of the outcome card's count, and no next up card.
  */
 export const DoneWithAnAbandonedInterview: Story = {
   args: { app: { ...rejected, interviews: [...rejected.interviews, { ...unscheduledLeadership, takeaway: "Ask who decides." }] } },
@@ -561,7 +561,7 @@ export const DoneWithAnAbandonedInterview: Story = {
     const segments = within(canvas.getByRole("list", { name: "Interviews by date" })).getAllByRole("link");
     await expect(segments[2]).toHaveAccessibleName(/^Round 3 · Didn’t happen.*Leadership$/);
     await expect(canvas.getByRole("list", { name: "Didn’t happen" })).toHaveTextContent("Leadership");
-    await expect(canvas.getByText(/^After 2 Interviews, /)).toBeVisible();
+    await expect(canvas.getByText(/^After 2 interviews, /)).toBeVisible();
     await expect(canvas.getByText("From Leadership · Didn’t happen")).toBeVisible();
     await expect(canvas.queryByText(/Next up/i)).not.toBeInTheDocument();
   },

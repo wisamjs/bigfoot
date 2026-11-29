@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * The pages a link can lead back to in the view the job seeker left them in: Home (its
- * calendar's month and picked day) and the Applications list (its Progress filter and sort,
+ * calendar's month and picked day) and the applications list (its progress filter and sort,
  * BIG-252). Each view is kept as a search string, for this tab only. A convenience: without it, the
  * link opens the page's default view.
  */
@@ -72,14 +72,14 @@ export function HomeBackLink() {
   return <BackLink href={useRememberedHref("home", "/home")}>Home</BackLink>;
 }
 
-/** "← Applications", back to the Applications list with the filter and sort it was left with (BIG-252). */
+/** "← Applications", back to the applications list with the filter and sort it was left with (BIG-252). */
 export function ApplicationsBackLink() {
   return <BackLink href={useRememberedHref("applications", "/applications")}>Applications</BackLink>;
 }
 
 /**
- * "Applications / <page>", over the heading of a page two steps from the Applications list, such as
- * an Interview page under its Application (BIG-202): both links styled as BackLink is, Applications
+ * "Applications / <page>", over the heading of a page two steps from the applications list, such as
+ * an interview page under its application (BIG-202): both links styled as BackLink is, applications
  * back to the filter and sort the job seeker left, as ApplicationsBackLink does.
  */
 export function ApplicationsBreadcrumb({ href, children }: { href: string; children: string }) {

@@ -1,6 +1,6 @@
-"""Migrations that change what job seekers already recorded: Interviews (BIG-38), Locations, requiring an
-Interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting Interview notes (BIG-179),
-the Done date and Outcome note (BIG-182) and Interview category and title (BIG-189)."""
+"""Migrations that change what job seekers already recorded: interviews (BIG-38), locations, requiring an
+interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting interview notes (BIG-179),
+the done date and outcome note (BIG-182) and interview category and title (BIG-189)."""
 
 from datetime import UTC
 
@@ -254,7 +254,7 @@ KIND_TO_CATEGORY_AND_TITLE = {
     "people_management": ("people_management", "People Management"),
     "leadership": ("people_management", "Leadership"),
     "behavioural": ("culture", "Behavioural"),
-    "cross_functional_interview": ("collaboration", "Cross-Functional Interview"),
+    "cross_functional_interview": ("collaboration", "Cross-Functional interview"),
     "strategy_and_values_alignment": ("decision_maker", "Strategy & Values Alignment"),
     "onsite_loop": ("hiring_manager", "Onsite Loop"),
 }

@@ -4,7 +4,7 @@ import { createAccessTokenAction, revokeAccessTokenAction } from "@/app/account/
 import type { AccessToken } from "@/lib/api";
 import { AccessTokens } from "./access-tokens";
 
-// The Account page's Access tokens. Server Actions are mocked (src/app/account/__mocks__/actions.ts)
+// The Account page's access tokens. Server Actions are mocked (src/app/account/__mocks__/actions.ts)
 // and succeed unless a story says otherwise.
 
 const calendar: AccessToken = {
@@ -47,17 +47,17 @@ export const Create: Story = {
     });
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox", { name: "Name of a new Access token" }), "Morning brief");
-    await userEvent.click(canvas.getByRole("button", { name: "Create Access token" }));
-    await expect(await canvas.findByRole("heading", { name: "Copy your Access token now" })).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name of a new access token" }), "Morning brief");
+    await userEvent.click(canvas.getByRole("button", { name: "Create access token" }));
+    await expect(await canvas.findByRole("heading", { name: "Copy your access token now" })).toBeVisible();
   },
 };
 
 /** A blank name shows its error beside the field and sends nothing. */
 export const NameNeeded: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Create Access token" }));
-    await expect(canvas.getByRole("textbox", { name: "Name of a new Access token" })).toHaveAttribute("aria-invalid", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Create access token" }));
+    await expect(canvas.getByRole("textbox", { name: "Name of a new access token" })).toHaveAttribute("aria-invalid", "true");
     await expect(createAccessTokenAction).not.toHaveBeenCalled();
   },
 };
@@ -71,8 +71,8 @@ export const CreateFails: Story = {
     });
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox", { name: "Name of a new Access token" }), "Morning brief");
-    await userEvent.click(canvas.getByRole("button", { name: "Create Access token" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name of a new access token" }), "Morning brief");
+    await userEvent.click(canvas.getByRole("button", { name: "Create access token" }));
     await expect(await canvas.findByText(/No token was created/)).toBeVisible();
   },
 };
@@ -81,7 +81,7 @@ export const CreateFails: Story = {
 export const Revoke: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Revoke Calendar cron job" }));
-    const dialog = await screen.findByRole("dialog", { name: "Revoke Access token" });
+    const dialog = await screen.findByRole("dialog", { name: "Revoke access token" });
     await expect(dialog).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Revoke" }));
     await waitFor(() => expect(revokeAccessTokenAction).toHaveBeenCalledWith("t1"));
@@ -95,7 +95,7 @@ export const RevokeFails: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Revoke Calendar cron job" }));
-    await screen.findByRole("dialog", { name: "Revoke Access token" });
+    await screen.findByRole("dialog", { name: "Revoke access token" });
     await userEvent.click(screen.getByRole("button", { name: "Revoke" }));
     await expect(await screen.findByText(/Couldn’t reach Bigfoot’s server/)).toBeVisible();
   },
@@ -103,6 +103,6 @@ export const RevokeFails: Story = {
 
 export const LongText: Story = {
   args: {
-    tokens: [{ ...calendar, name: "Nightly sync of every Application and Interview into my personal planning spreadsheet" }],
+    tokens: [{ ...calendar, name: "Nightly sync of every application and interview into my personal planning spreadsheet" }],
   },
 };

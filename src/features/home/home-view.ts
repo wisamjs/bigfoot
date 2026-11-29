@@ -8,7 +8,7 @@ import { viewSearch } from "@/features/shell/view-params";
 /**
  * Home's view, kept in its URL so Back from another page and a shared link show the same
  * view: the calendar's month (`2026-12`), picked day (`2026-12-04`) and, on a phone, whether "Show
- * month" swapped this week's row for the month grid (`calendar=month`). The Applications list's
+ * month" swapped this week's row for the month grid (`calendar=month`). The applications list's
  * sort moved to its own page (BIG-252), so a `sort` here is ignored.
  */
 export const MONTH_PARAM = "month";

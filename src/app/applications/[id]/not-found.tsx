@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: `${NOT_FOUND_TITLE} · Bigfoot`,
 };
 
-/** Shown for a deleted Application, a malformed id and another job seeker's Application alike. */
+/** Shown for a deleted application, a malformed id and another job seeker's application alike. */
 export default function NotFound() {
   return (
     <Suspense fallback={<ApplicationNotFoundPage applications={[]} />}>

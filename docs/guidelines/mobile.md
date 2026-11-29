@@ -19,13 +19,13 @@ Other guidelines (BIG-78) are added to this folder beside this file.
    it sits in a sticky footer (`AddFormActions`). Source: reach on a tall form, which is what
    BIG-123's audit found. *Checked by human review with `npm run capture`.*
 4. **The main task on a page starts within one screen.** On Home that is the
-   Applications card, which comes first, above the Interviews card.
+   applications card, which comes first, above the interviews card.
    Long lists get a sticky row of chips that jump to each group. *Checked by human review.*
 5. **Pages reflow at 320px with no sideways scrolling.** Source: WCAG 1.4.10 Reflow.
    *Checked by `npm run a11y`.*
 6. **Text fields are at least 16px on touch screens.** iOS Safari zooms in on a focused field
    under 16px and stays zoomed when the page changes under it, so the next page comes up cut off
-   at both edges (BIG-204: a Journey opened from its Passcode field). `globals.css` raises every
+   at both edges (BIG-204: a journey opened from its passcode field). `globals.css` raises every
    field to 16px on touch screens; don't override it. *Checked by `npm run a11y`.*
 
 ## Exceptions

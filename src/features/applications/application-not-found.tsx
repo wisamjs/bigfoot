@@ -6,9 +6,9 @@ import { MagnifierBigfoot } from "@/features/shell/illustrations";
 export const NOT_FOUND_TITLE = "Application not found";
 
 /**
- * What the Application page shows for a deleted Application, a malformed id and another job
- * seeker's Application alike (BIG-174): Bigfoot with an empty folder, why it may be missing, Back
- * to Home, and the Applications this browser opened recently that still exist.
+ * What the application page shows for a deleted application, a malformed id and another job
+ * seeker's application alike (BIG-174): Bigfoot with an empty folder, why it may be missing, Back
+ * to Home, and the applications this browser opened recently that still exist.
  */
 export function ApplicationNotFound({ applications }: { applications: ViewedApplication[] }) {
   return (

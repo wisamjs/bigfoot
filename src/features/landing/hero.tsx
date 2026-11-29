@@ -7,7 +7,7 @@ import { PeekOverBigfoot, WelcomeBigfoot } from "@/features/shell/illustrations"
 /**
  * The landing page's first screen. On a phone Bigfoot stands above the heading, so the first thing a
  * job seeker sees on a shared link is him; from lg he stands beside it (BIG-231). Bigfoot peeks over
- * the Applications preview at every width: at its right edge, and from lg at its left, so he isn't
+ * the applications preview at every width: at its right edge, and from lg at its left, so he isn't
  * stacked under the one beside the heading.
  */
 export function Hero() {
@@ -21,7 +21,7 @@ export function Hero() {
               Job hunting can feel like chasing Bigfoot. <span className="inline-block md:block">Let’s find yours.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-prose type-lead text-balance text-body lg:mx-0">
-              Track your Applications, organize your Interviews, and bring a little clarity to the chaos of job hunting.
+              Track your applications, organize your interviews, and bring a little clarity to the chaos of job hunting.
             </p>
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
               <Link href="/sign-up" className={buttonClasses("brand", "xl")}>

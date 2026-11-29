@@ -1,20 +1,20 @@
 # Bigfoot
 
-A job search tracker. Job hunting is chasing Bigfoot: Bigfoot keeps every Application in one place until you find yours, so nothing lives in a spreadsheet or a forgotten email thread.
+A job search tracker. Job hunting is chasing Bigfoot: Bigfoot keeps every application in one place until you find yours, so nothing lives in a spreadsheet or a forgotten email thread.
 
 ![Bigfoot landing page](docs/screenshots/landing.png)
 
 ## Status
 
-Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their Interviews, and follow them on Home, the page with two sections: **Interviews**, a calendar and agenda of what's coming, and **Applications**, a table ordered by what each one is waiting on.
+Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their interviews, and follow them on Home, the page with two sections: **interviews**, a calendar and agenda of what's coming, and **applications**, a table ordered by what each one is waiting on.
 
 ![Bigfoot home](docs/screenshots/home.png)
 
 ## Use the API from a terminal
 
-A script can read and change your Applications and Interviews without a browser, for example a cron job that adds an Interview when one appears in your calendar.
+A script can read and change your applications and interviews without a browser, for example a cron job that adds an interview when one appears in your calendar.
 
-1. Sign in, open the **Account** page and create an **Access token**. Copy the secret straight away: Bigfoot shows it once.
+1. Sign in, open the **Account** page and create an **access token**. Copy the secret straight away: Bigfoot shows it once.
 2. Send it as a bearer token:
 
    ```bash
@@ -36,7 +36,7 @@ A script can read and change your Applications and Interviews without a browser,
           "participants": [{"name": "Dana Lee", "role": "Staff Engineer"}]}'
    ```
 
-Every route and field is in [`api/openapi.json`](api/openapi.json). Treat a token like a password: it can do anything to your Applications and Interviews, though not to your account or tokens. It expires after a year, and you can revoke it on the Account page.
+Every route and field is in [`api/openapi.json`](api/openapi.json). Treat a token like a password: it can do anything to your applications and interviews, though not to your account or tokens. It expires after a year, and you can revoke it on the Account page.
 
 ## Tech stack
 

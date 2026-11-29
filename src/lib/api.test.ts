@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe("getApplications", () => {
-  it("reads the job seeker's own Applications from the API, with a token naming them", async () => {
+  it("reads the job seeker's own applications from the API, with a token naming them", async () => {
     expect(await getApplications("seeker-1")).toEqual([{ id: "app-1" }]);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/applications$/);
@@ -75,7 +75,7 @@ describe("the Account page's kept reads (BIG-205)", () => {
   it.each([
     ["getAccessTokens", getAccessTokens, "/me/access-tokens"],
     ["getShareLinks", getShareLinks, "/me/share-links"],
-  ])("%s reads from the API, tagged with the job seeker's Account and kept as long as their Applications", async (_, read, path) => {
+  ])("%s reads from the API, tagged with the job seeker's Account and kept as long as their applications", async (_, read, path) => {
     await getApplications("seeker-1");
     const [applicationsLife] = vi.mocked(cacheLife).mock.calls.find(([life]) => life !== "max")!;
     vi.mocked(cacheLife).mockClear();
@@ -95,7 +95,7 @@ describe("naming the job seeker to Sentry", () => {
 });
 
 describe("previewJourney (BIG-198)", () => {
-  it("reads the job seeker's own Journey with a token naming them, not a Viewer token", async () => {
+  it("reads the job seeker's own journey with a token naming them, not a viewer token", async () => {
     fetchMock.mockImplementation(async () => Response.json({ shared_by: null, applications: [], other_completed_interviews: [] }));
     expect(await previewJourney("seeker-1")).toEqual({ shared_by: null, applications: [], other_completed_interviews: [] });
     const [url, init] = fetchMock.mock.calls[0];
@@ -104,8 +104,8 @@ describe("previewJourney (BIG-198)", () => {
   });
 });
 
-describe("a Viewer's requests (docs/adr/0008)", () => {
-  it("reads a Share link's status with no token, and null when no link has the id", async () => {
+describe("a viewer's requests (docs/adr/0008)", () => {
+  it("reads a share link's status with no token, and null when no link has the id", async () => {
     fetchMock.mockImplementation(async () => Response.json({ shared_by: "Wisam", expired: false, locked: false }));
     expect(await getShareLinkStatus("k7Qm2x9PaB")).toEqual({ shared_by: "Wisam", expired: false, locked: false });
     const [url, init] = fetchMock.mock.calls[0];
@@ -118,7 +118,7 @@ describe("a Viewer's requests (docs/adr/0008)", () => {
     await expect(getShareLinkStatus("k7Qm2x9PaB")).rejects.toMatchObject({ status: 503 });
   });
 
-  it("sends the Passcode with no token, and the Journey request with the Viewer token alone", async () => {
+  it("sends the passcode with no token, and the journey request with the viewer token alone", async () => {
     fetchMock.mockImplementation(async () => Response.json({ token: "viewer", expires_at: "2026-12-02T15:00:00Z" }));
     expect(await openShareLink("k7Qm2x9PaB", "maple-river-42")).toMatchObject({ token: "viewer" });
     const [url, init] = fetchMock.mock.calls[0];
@@ -133,10 +133,10 @@ describe("a Viewer's requests (docs/adr/0008)", () => {
   });
 
   it("turns a refusal into an ApiError with the API's message", async () => {
-    fetchMock.mockImplementation(async () => Response.json({ detail: "That Passcode didn't match" }, { status: 401 }));
+    fetchMock.mockImplementation(async () => Response.json({ detail: "That passcode didn't match" }, { status: 401 }));
     await expect(openShareLink("k7Qm2x9PaB", "otter-lake-7")).rejects.toMatchObject({
       status: 401,
-      message: "That Passcode didn't match",
+      message: "That passcode didn't match",
     });
   });
 });
@@ -253,9 +253,9 @@ describe("the API's errors", () => {
   }
 
   it("keeps a plain message as it is", async () => {
-    const error = await refusal(JSON.stringify({ detail: "Too many Share links" }), 409);
+    const error = await refusal(JSON.stringify({ detail: "Too many share links" }), 409);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 409, message: "Too many Share links", fieldErrors: undefined });
+    expect(error).toMatchObject({ status: 409, message: "Too many share links", fieldErrors: undefined });
   });
 
   it("words each validation problem to stand alone beside its field", async () => {

@@ -3,7 +3,7 @@ import { expect, mocked, waitFor } from "storybook/test";
 import { createApplicationAction } from "@/app/applications/actions";
 import { NewApplicationForm } from "./new-application-form";
 
-// The Add Application page's form. Server Actions are mocked
+// The Add application page's form. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const meta = {
   component: NewApplicationForm,
@@ -16,13 +16,13 @@ type Story = StoryObj<typeof meta>;
 /** Empty, with Applied at today. */
 export const Default: Story = {};
 
-/** The details, trimmed, create the Application. */
+/** The details, trimmed, create the application. */
 export const Add: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: /^Company/ }), " Shopify ");
     await userEvent.type(canvas.getByRole("textbox", { name: /^Title/ }), "Senior Developer");
     await userEvent.click(canvas.getByRole("radio", { name: "Remote" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Add Application" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add application" }));
     await waitFor(() =>
       expect(createApplicationAction).toHaveBeenCalledWith(
         expect.objectContaining({ company: "Shopify", title: "Senior Developer", location: "remote" }),
@@ -34,7 +34,7 @@ export const Add: Story = {
 /** Adding with nothing filled in shows each missing detail's error and sends nothing. */
 export const MissingDetails: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add Application" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add application" }));
     await expect(canvas.getByRole("textbox", { name: /^Company/ })).toHaveAttribute("aria-invalid", "true");
     await expect(canvas.getByRole("textbox", { name: /^Title/ })).toHaveAttribute("aria-invalid", "true");
     await expect(createApplicationAction).not.toHaveBeenCalled();
@@ -49,7 +49,7 @@ export const AddFails: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: /^Company/ }), "Shopify");
     await userEvent.type(canvas.getByRole("textbox", { name: /^Title/ }), "Senior Developer");
-    await userEvent.click(canvas.getByRole("button", { name: "Add Application" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add application" }));
     await expect(await canvas.findByText(/Couldn’t reach Bigfoot’s server/)).toBeVisible();
   },
 };

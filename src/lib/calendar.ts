@@ -1,7 +1,7 @@
 import { monthName } from "@/lib/format";
 
-// Month-grid arithmetic for the Interviews calendar. Every function works in the time zone of the
-// machine it runs on, so call them in the browser: an Interview belongs to the job seeker's day.
+// Month-grid arithmetic for the interviews calendar. Every function works in the time zone of the
+// machine it runs on, so call them in the browser: an interview belongs to the job seeker's day.
 
 export type CalendarDay = {
   /** Local midnight. */
@@ -50,20 +50,20 @@ export function weekOf(date: Date): CalendarDay[] {
   });
 }
 
-/** The most Interviews the Interviews agenda lists before it narrows its window. */
+/** The most interviews the interviews agenda lists before it narrows its window. */
 export const AGENDA_LIMIT = 5;
 
-/** The days the Interviews agenda lists: local YYYY-MM-DD keys, both ends included. */
+/** The days the interviews agenda lists: local YYYY-MM-DD keys, both ends included. */
 export type AgendaWindow = {
   /** Completes "Interviews in …" and "Nothing in … yet.", e.g. "November" or "the next week". */
   span: string;
   from: string;
   to: string;
-  /** For the narrowed windows, the ISO moment they start (BIG-93): earlier Interviews, completed ones, are left out. */
+  /** For the narrowed windows, the ISO moment they start (BIG-93): earlier interviews, completed ones, are left out. */
   since?: string;
 };
 
-/** Whether an Interview at `at` is in `window`. */
+/** Whether an interview at `at` is in `window`. */
 export function inWindow(at: string, window: AgendaWindow): boolean {
   const key = dayKey(new Date(at));
   if (key < window.from || key > window.to) return false;
@@ -82,7 +82,7 @@ export function monthWindow(start: Date): AgendaWindow {
 /**
  * The widest window that holds no more than `limit` Interviews (BIG-72): this month (past ones
  * included), then the next 2 weeks, the next week and the next 2 days, each starting now, so
- * Interviews earlier today are left out (BIG-93). When even the next 2 days hold more, it is still
+ * interviews earlier today are left out (BIG-93). When even the next 2 days hold more, it is still
  * the next 2 days.
  */
 export function upcomingWindow(times: string[], now: Date, limit = AGENDA_LIMIT): AgendaWindow {

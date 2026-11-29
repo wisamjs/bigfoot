@@ -1,7 +1,7 @@
-"""A Viewer's side of a Share link (GLOSSARY.md, docs/adr/0008): the Passcode page's status, the
-Passcode check that issues a Viewer token, and the Journey that token reads. No job seeker signs
-these requests; the link id and the Passcode are the only way in. Also the job seeker's own preview
-of the same Journey (BIG-198), which they sign."""
+"""A viewer's side of a share link (GLOSSARY.md, docs/adr/0008): the passcode page's status, the
+passcode check that issues a viewer token, and the journey that token reads. No job seeker signs
+these requests; the link id and the passcode are the only way in. Also the job seeker's own preview
+of the same journey (BIG-198), which they sign."""
 
 from datetime import UTC, date, datetime
 from typing import Any
@@ -25,25 +25,25 @@ from app.queries import pool
 from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
 
 router = APIRouter(prefix="/share-links/{share_link_id}", tags=["Journey"])
-# The job seeker's own preview: an Account route like their Share links, so web tokens only.
+# The job seeker's own preview: an Account route like their share links, so web tokens only.
 preview_router = APIRouter(prefix="/me", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
 
-# 5 wrong Passcodes within 15 minutes lock the link until the oldest of them is 15 minutes old.
+# 5 wrong passcodes within 15 minutes lock the link until the oldest of them is 15 minutes old.
 WRONG_TRIES_MAX = 5
 WRONG_TRIES_WINDOW = "15 minutes"
-# How stale last_opened_at may get, as for an Access token's last_used_at.
+# How stale last_opened_at may get, as for an access token's last_used_at.
 LAST_OPENED_RESOLUTION = "1 minute"
 
 NOT_ACTIVE = "This link isn't active"
 EXPIRED = "This link has expired"
 LOCKED = "Too many tries. Try again in 15 minutes."
-WRONG = "That Passcode didn't match"
+WRONG = "That passcode didn't match"
 
 NOT_FOUND: dict[int | str, dict[str, Any]] = {
-    404: {"model": ErrorMessage, "description": "No Share link has this id: it was stopped, or never made."}
+    404: {"model": ErrorMessage, "description": "No share link has this id: it was stopped, or never made."}
 }
 GONE: dict[int | str, dict[str, Any]] = {
-    410: {"model": ErrorMessage, "description": "The Share link has expired. Renewing it opens it again."}
+    410: {"model": ErrorMessage, "description": "The share link has expired. Renewing it opens it again."}
 }
 
 
@@ -51,10 +51,10 @@ def _shared_by(name: str) -> str | None:
     return name or None
 
 
-@router.get("", summary="Get a Share link's status", responses=NOT_FOUND)
+@router.get("", summary="Get a share link's status", responses=NOT_FOUND)
 def get_status(request: Request, share_link_id: ShareLinkId) -> ShareLinkStatus:
-    """What the Passcode page shows: the job seeker's name, and whether the link has expired or is
-    locked by wrong Passcodes. Needs no token."""
+    """What the passcode page shows: the job seeker's name, and whether the link has expired or is
+    locked by wrong passcodes. Needs no token."""
     with pool(request).connection() as conn:
         row = conn.execute(
             f"""
@@ -72,19 +72,19 @@ def get_status(request: Request, share_link_id: ShareLinkId) -> ShareLinkStatus:
 
 @router.post(
     "/viewer-token",
-    summary="Open a Share link with its Passcode",
+    summary="Open a share link with its passcode",
     responses={
         **NOT_FOUND,
         **GONE,
-        401: {"model": ErrorMessage, "description": "The Passcode is wrong. The try is counted."},
-        423: {"model": ErrorMessage, "description": f"{WRONG_TRIES_MAX} wrong Passcodes in {WRONG_TRIES_WINDOW}."},
+        401: {"model": ErrorMessage, "description": "The passcode is wrong. The try is counted."},
+        423: {"model": ErrorMessage, "description": f"{WRONG_TRIES_MAX} wrong passcodes in {WRONG_TRIES_WINDOW}."},
     },
 )
 def open_share_link(request: Request, share_link_id: ShareLinkId, body: PasscodeAttempt) -> ViewerToken:
-    """Check the Passcode and return a Viewer token for this Share link, valid until it expires.
+    """Check the passcode and return a viewer token for this share link, valid until it expires.
 
-    A wrong Passcode is counted; the 5th within 15 minutes locks the link, and while it is locked
-    even the right Passcode is refused. Tries on one link take turns, so the count is exact."""
+    A wrong passcode is counted; the 5th within 15 minutes locks the link, and while it is locked
+    even the right passcode is refused. Tries on one link take turns, so the count is exact."""
     with pool(request).connection() as conn, conn.transaction():
         link = conn.execute(
             "select passcode_hash, passcode_version, expires_at, expires_at <= now() as expired"
@@ -122,26 +122,26 @@ def open_share_link(request: Request, share_link_id: ShareLinkId, body: Passcode
 
 @router.get(
     "/journey",
-    summary="Read a Share link's Journey",
+    summary="Read a share link's journey",
     responses={
         **NOT_FOUND,
         **GONE,
         401: {
             "model": ErrorMessage,
-            "description": "No Viewer token for this Share link, or one issued before its Passcode changed.",
+            "description": "No viewer token for this share link, or one issued before its passcode changed.",
         },
     },
 )
 def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) -> Journey:
-    """The job seeker's Journey: their In Progress Applications and Offers, with each one's company,
-    role, applied date, and Interviews (category, title, and time). Of the other Done Applications,
-    only when their completed Interviews happened, for the count of Interviews completed this month.
-    Salary, job postings, Location, Prep notes, Interview notes, and Outcome notes are never read.
+    """The job seeker's journey: their In progress applications and Offers, with each one's company,
+    role, applied date, and interviews (category, title, and time). Of the other Done applications,
+    only when their completed interviews happened, for the count of interviews completed this month.
+    Salary, job postings, location, prep notes, interview notes, and outcome notes are never read.
 
-    Every request checks the link again, so stopping it, letting it expire, or changing its Passcode
-    cuts the Viewer off at once. Records when the link was last opened, to within a minute."""
+    Every request checks the link again, so stopping it, letting it expire, or changing its passcode
+    cuts the viewer off at once. Records when the link was last opened, to within a minute."""
     if viewer.share_link_id != share_link_id:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This token is for another Share link")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This token is for another share link")
     with pool(request).connection() as conn:
         link = conn.execute(
             f"""
@@ -164,21 +164,21 @@ def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) 
         if link["expired"]:
             raise HTTPException(status.HTTP_410_GONE, EXPIRED)
         if link["passcode_version"] != viewer.passcode_version:
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "The Passcode has changed")
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "The passcode has changed")
         return journey_of(conn, link["job_seeker_id"], _shared_by(link["shared_by"]))
 
 
-@preview_router.get("/journey", summary="Preview the job seeker's Journey")
+@preview_router.get("/journey", summary="Preview the job seeker's journey")
 def preview_journey(request: Request, job_seeker: SignedInJobSeekerId) -> Journey:
-    """The Journey every one of the job seeker's Share links shows, read as the signed-in job seeker,
-    so they can check what a Viewer sees without a Passcode, before making a link or after. It
-    records no Share link as opened. `shared_by` is null: Bigfoot stores the name only on a link."""
+    """The journey every one of the job seeker's share links shows, read as the signed-in job seeker,
+    so they can check what a viewer sees without a passcode, before making a link or after. It
+    records no share link as opened. `shared_by` is null: Bigfoot stores the name only on a link."""
     with pool(request).connection() as conn:
         return journey_of(conn, job_seeker, None)
 
 
 def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: str | None) -> Journey:
-    """The one projection of a job seeker's Applications into a Journey, for a Viewer and for the
+    """The one projection of a job seeker's applications into a journey, for a viewer and for the
     job seeker's own preview alike."""
     applications = conn.execute(
         "select id, company, title, applied_on, outcome is not distinct from 'offer' as offer from applications"
@@ -186,7 +186,7 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
         " order by applied_on, created_at, id",
         (job_seeker_id,),
     ).fetchall()
-    # An Offer's Interviews with no date are Abandoned (GLOSSARY.md): they never took place, so a Viewer
+    # An Offer's interviews with no date are Abandoned (GLOSSARY.md): they never took place, so a viewer
     # doesn't see them.
     interviews = conn.execute(
         "select application_id, category, title, at from interviews where application_id = any(%s)"

@@ -5,7 +5,7 @@ import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
 import { NewInterviewForm } from "./new-interview-form";
 
-// The Add Interview page's form, for the landing page's sample Applications. Server Actions are
+// The Add interview page's form, for the landing page's sample applications. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const meta = {
   component: NewInterviewForm,
@@ -16,19 +16,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Opened from Home: no Application chosen, In Progress ones first, then Done. */
+/** Opened from Home: no application chosen, In progress ones first, then Done. */
 export const Default: Story = {};
 
-/** Opened from an Application page's Add Interview: that Application is already chosen. */
+/** Opened from an application page's Add interview: that application is already chosen. */
 export const FromApplication: Story = { args: { applicationId: "datadog" } };
 
-/** With no Applications, it explains that an Interview needs one. */
+/** With no applications, it explains that an interview needs one. */
 export const NoApplications: Story = { args: { applications: [] } };
 
 /** Adding with nothing filled in shows each missing field's error, focuses the first, and sends nothing. */
 export const MissingFields: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await expect(canvas.getByRole("combobox", { name: /^Application/ })).toHaveFocus();
     await expect(canvas.getByRole("button", { name: /^Date, / })).toHaveAttribute("aria-invalid", "true");
     await expect(canvas.getByRole("group", { name: "Who you’re meeting" })).toHaveAccessibleDescription(
@@ -43,7 +43,7 @@ export const NoDateChosen: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Recruiter");
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await expect(canvas.getByRole("button", { name: /^Date, / })).toHaveAccessibleDescription(
       "Enter the date and time, or choose Date TBD.",
     );
@@ -51,7 +51,7 @@ export const NoDateChosen: Story = {
   },
 };
 
-/** Date TBD ticked (BIG-221): the date and time clear and disable, and the Interview is added Unscheduled. */
+/** Date TBD ticked (BIG-221): the date and time clear and disable, and the interview is added Unscheduled. */
 export const DateTbd: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
@@ -59,22 +59,22 @@ export const DateTbd: Story = {
     await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
     await expect(canvas.getByLabelText("Time")).toBeDisabled();
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "VP Engineering");
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await waitFor(() => expect(createInterviewAction).toHaveBeenCalledWith("datadog", expect.objectContaining({ at: null, noDate: true })));
   },
 };
 
 /**
  * The category (its name filling in the title), a title in the job seeker's words, the date and
- * time, who they're meeting (someone already met at Datadog, and someone new), and How it went
- * create the Interview.
+ * time, who they're meeting (someone already met at Datadog, and someone new), and how it went
+ * create the interview.
  */
 export const Add: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Category/ }), "system_design");
     const title = canvas.getByRole("textbox", { name: /^Title/ });
-    await expect(title).toHaveValue("System Design");
+    await expect(title).toHaveValue("System design");
     await userEvent.clear(title);
     await userEvent.type(title, "Retrospective System Design");
     await userEvent.click(canvas.getByRole("button", { name: /^Date, / }));
@@ -83,7 +83,7 @@ export const Add: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Staff Engineer");
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Add someone you’ve met" }), "datadog-Senior Engineer-Priya Shah");
     await userEvent.type(canvas.getByRole("textbox", { name: "How it went" }), "Bring the system design notes");
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await waitFor(() =>
       expect(createInterviewAction).toHaveBeenCalledWith(
         "datadog",
@@ -112,12 +112,12 @@ export const AddFails: Story = {
     await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
     await userEvent.type(canvas.getByLabelText("Time"), "09:00");
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Recruiter");
-    await userEvent.click(canvas.getByRole("button", { name: "Add Interview" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await expect(await canvas.findByText(/Couldn’t reach Bigfoot’s server/)).toBeVisible();
   },
 };
 
-/** Long company names and roles in the Application choice. */
+/** Long company names and roles in the application choice. */
 export const LongText: Story = {
   args: {
     applicationId: "long",

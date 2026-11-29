@@ -6,7 +6,7 @@ import { GOVERNING_LAW, TERMS_CHANGES, TERMS_EFFECTIVE_DATE } from "@/lib/legal/
 
 export const metadata: Metadata = {
   title: "Terms of Service · Bigfoot",
-  description: "The rules for using Bigfoot: who can use it, what you may not do with it, who owns your Applications, and what we promise.",
+  description: "The rules for using Bigfoot: who can use it, what you may not do with it, who owns your applications, and what we promise.",
 };
 
 // Section ids double as the table of contents.
@@ -37,7 +37,7 @@ export default function TermsPage() {
         </h2>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
           <li>You must be 13 or older to use Bigfoot.</li>
-          <li>Your Applications are yours. We store them only so Bigfoot can show them to you.</li>
+          <li>Your applications are yours. We store them only so Bigfoot can show them to you.</li>
           <li>Don’t break the law with Bigfoot, abuse it, or scrape it.</li>
           <li>Bigfoot is a free side project. It comes with no guarantees, and it may be down or change.</li>
           <li>
@@ -66,18 +66,18 @@ export default function TermsPage() {
         </p>
         <p>
           You sign in with your Google account, so you also need to follow Google’s rules for it. Keep your Google account secure: anyone
-          who can sign in to it can see your Applications.
+          who can sign in to it can see your applications.
         </p>
         <p>
-          On your <A href="/account">Account page</A> you can create Access tokens, which let your own scripts read and change your
-          Applications. Keep them secret: anyone who has one can do the same, and what is done with your Access tokens counts as done by
+          On your <A href="/account">Account page</A> you can create access tokens, which let your own scripts read and change your
+          applications. Keep them secret: anyone who has one can do the same, and what is done with your access tokens counts as done by
           you. Revoke a token on your Account page if someone else may have it.
         </p>
       </Section>
 
       <Section id="content">
         <p>
-          Your content is everything you enter in Bigfoot: your Applications, their Interviews, and the details you add. Your content stays
+          Your content is everything you enter in Bigfoot: your applications, their interviews, and the details you add. Your content stays
           yours.
         </p>
         <p>
@@ -95,7 +95,7 @@ export default function TermsPage() {
           <li>harass or harm anyone, or enter content that does;</li>
           <li>
             scrape Bigfoot, or use bots or scripts to access it, other than downloading your own data on your Account page, or reaching your
-            own Applications with an Access token you created there;
+            own applications with an access token you created there;
           </li>
           <li>try to reach other job seekers’ data, or get around Bigfoot’s security or limits;</li>
           <li>overload Bigfoot or disrupt it for others; or</li>
@@ -113,7 +113,7 @@ export default function TermsPage() {
       <Section id="closing">
         <p>
           You can close your account at any time. Delete it on your <A href="/account">Account page</A>: it removes you and all of your
-          Applications straight away, and signs you out. Before you do, you can download a copy of your data there.
+          applications straight away, and signs you out. Before you do, you can download a copy of your data there.
         </p>
       </Section>
 
@@ -133,7 +133,7 @@ export default function TermsPage() {
         <p>
           To the fullest extent the law allows, we are not liable for any indirect, incidental, special, consequential, or punitive damages,
           or for lost profits, data, opportunities or goodwill, that come from your use of Bigfoot. This includes a job you didn’t get, or
-          an Interview you missed.
+          an interview you missed.
         </p>
         <p>To the fullest extent the law allows, our total liability for any claim about Bigfoot is limited to CA$100.</p>
         <p>

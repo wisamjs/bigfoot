@@ -1,7 +1,7 @@
 import type { Session } from "next-auth";
 
 export type CurrentUser = {
-  /** Job seeker id: scopes every Application to this job seeker. */
+  /** Job seeker id: scopes every application to this job seeker. */
   id: string;
   name: string;
   firstName: string;

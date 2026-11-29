@@ -1,7 +1,7 @@
 [project]
 name = "bigfoot-api"
 version = "0.1.0"
-description = "Bigfoot data API: Applications in Supabase Postgres"
+description = "Bigfoot data API: applications in Supabase Postgres"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",

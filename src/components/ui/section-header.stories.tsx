@@ -6,7 +6,7 @@ const meta = {
   args: {
     id: "features",
     title: "Everything in one place",
-    lead: "Every Application, Interview and follow-up, from the first message to the Offer.",
+    lead: "Every application, interview and follow-up, from the first message to the Offer.",
   },
 } satisfies Meta<typeof SectionHeader>;
 
@@ -18,6 +18,6 @@ export const Default: Story = {};
 export const LongText: Story = {
   args: {
     title: "Stop losing track of which company you’re waiting to hear back from this week",
-    lead: "Bigfoot groups your Applications by what they’re waiting on, so the next thing to do is always at the top. ".repeat(2),
+    lead: "Bigfoot groups your applications by what they’re waiting on, so the next thing to do is always at the top. ".repeat(2),
   },
 };

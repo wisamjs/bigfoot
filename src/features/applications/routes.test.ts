@@ -11,7 +11,7 @@ describe("prefetchHrefs (BIG-205)", () => {
     ],
   });
 
-  it("lists an Application page's Interview pages from the latest Round to Round 1", () => {
+  it("lists an application page's interview pages from the latest Round to Round 1", () => {
     expect(prefetchHrefs(app)).toEqual([
       "/applications/a1/interviews/r3",
       "/applications/a1/interviews/r2",
@@ -19,11 +19,11 @@ describe("prefetchHrefs (BIG-205)", () => {
     ]);
   });
 
-  it("from an Interview page, leaves it out and ends with the Application page it goes back to", () => {
+  it("from an interview page, leaves it out and ends with the application page it goes back to", () => {
     expect(prefetchHrefs(app, "r2")).toEqual(["/applications/a1/interviews/r3", "/applications/a1/interviews/r1", "/applications/a1"]);
   });
 
-  it("from an Application with no Interviews, lists nothing", () => {
+  it("from an application with no interviews, lists nothing", () => {
     expect(prefetchHrefs(application("a2", { interviews: [] }))).toEqual([]);
   });
 });

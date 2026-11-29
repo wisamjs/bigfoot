@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { applicationHref } from "@/features/applications/routes";
 
-// The Applications opened last in this browser, newest first: their ids only, never their text.
+// The applications opened last in this browser, newest first: their ids only, never their text.
 // A convenience for the "Application not found" page; without storage it lists nothing.
 const KEY = "bigfoot:recent-applications";
 const LIMIT = 5;
@@ -19,7 +19,7 @@ function readIds(): string[] {
   }
 }
 
-/** Puts an Application first among the recently viewed, once its page is open. */
+/** Puts an application first among the recently viewed, once its page is open. */
 export function RememberViewed({ id }: { id: string }) {
   useEffect(() => {
     try {
@@ -31,7 +31,7 @@ export function RememberViewed({ id }: { id: string }) {
   return null;
 }
 
-/** What the list needs of each of the job seeker's Applications. */
+/** What the list needs of each of the job seeker's applications. */
 export type ViewedApplication = { id: string; company: string; title: string };
 
 // Read once per render of the list; the ids only change on another page.
@@ -39,7 +39,7 @@ const subscribe = () => () => {};
 const EMPTY = "[]";
 
 /**
- * "Recently viewed" on the Application not found page (BIG-174): the Applications this browser
+ * "Recently viewed" on the application not found page (BIG-174): the applications this browser
  * opened last that still exist among `applications`, newest first, each a link to its page. Nothing
  * when there are none, and nothing on the server, which can't see this browser's storage.
  */

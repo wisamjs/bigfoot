@@ -21,7 +21,7 @@ APPLICATION_COLUMNS = (
     " outcome_note, is_sample, created_at, updated_at"
 )
 COLUMNS = sql.SQL(APPLICATION_COLUMNS)
-# `expired` is derived on every read, never stored, like an Interview's `completed`.
+# `expired` is derived on every read, never stored, like an interview's `completed`.
 ACCESS_TOKEN_COLUMNS = sql.SQL("id, name, created_at, last_used_at, expires_at, expires_at <= now() as expired")
 SHARE_LINK_COLUMNS = sql.SQL(
     "id, label, created_at, passcode_set_at, expires_at, last_opened_at, expires_at <= now() as expired"
@@ -30,7 +30,7 @@ INTERVIEW_COLUMNS = sql.SQL(
     "id, application_id, category, title, at, what_they_asked, how_it_went, takeaway, prep_notes, created_at,"
     " updated_at"
 )
-# By date, then Unscheduled Interviews (no date) last in the order added: Postgres sorts nulls last
+# By date, then Unscheduled interviews (no date) last in the order added: Postgres sorts nulls last
 # (docs/adr/0009).
 INTERVIEW_ORDER = sql.SQL("order by at nulls last, created_at, id")
 
@@ -40,7 +40,7 @@ def interview_view(row: dict[str, Any], participants: list[dict[str, Any]], now:
 
 
 def participants_of(conn: Any, interview_ids: list[UUID]) -> dict[UUID, list[dict[str, Any]]]:
-    """Each Interview's Participants, in the order the job seeker listed them; [] for one with none."""
+    """Each interview's participants, in the order the job seeker listed them; [] for one with none."""
     by_interview: dict[UUID, list[dict[str, Any]]] = {interview_id: [] for interview_id in interview_ids}
     if interview_ids:
         rows = conn.execute(
@@ -55,7 +55,7 @@ def participants_of(conn: Any, interview_ids: list[UUID]) -> dict[UUID, list[dic
 
 
 def interview_views(conn: Any, rows: list[dict[str, Any]], now: datetime) -> list[Interview]:
-    """The Interviews of these rows with their Participants."""
+    """The interviews of these rows with their participants."""
     participants = participants_of(conn, [row["id"] for row in rows])
     return [interview_view(row, participants[row["id"]], now) for row in rows]
 
@@ -69,7 +69,7 @@ def _application(row: dict[str, Any], views: list[Interview], now: datetime) -> 
 
 
 def application_views(conn: Any, rows: list[dict[str, Any]]) -> list[Application]:
-    """Attach each row's Interviews and derived Waiting data, reading the clock once."""
+    """Attach each row's interviews and derived Waiting data, reading the clock once."""
     now = datetime.now(UTC)
     by_application: dict[UUID, list[Interview]] = {row["id"]: [] for row in rows}
     if rows:
@@ -85,8 +85,8 @@ def application_views(conn: Any, rows: list[dict[str, Any]]) -> list[Application
 
 
 def owned(conn: Any, job_seeker: str, application_id: UUID, *, lock: bool = False) -> str:
-    """The Application's Status; 404 unless the Application is the job seeker's. `lock` holds its row
-    until the transaction ends, so concurrent Interview inserts on it take turns."""
+    """The application's status; 404 unless the application is the job seeker's. `lock` holds its row
+    until the transaction ends, so concurrent interview inserts on it take turns."""
     found = conn.execute(
         sql.SQL("select status from applications where id = %s and job_seeker_id = %s {}").format(
             sql.SQL("for update" if lock else "")

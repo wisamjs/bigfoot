@@ -41,7 +41,7 @@ beforeEach(() => {
 const DAY = 86_400_000;
 const daysFromNow = (days: number) => new Date(Date.now() + days * DAY).toISOString();
 
-/** What the Application page puts around the editor. */
+/** What the application page puts around the editor. */
 function Editor({ app, justAdded = false, lookBack }: { app: Application; justAdded?: boolean; lookBack?: PrepLookBack }) {
   return (
     <main>
@@ -77,26 +77,26 @@ async function editBirch(app = birch) {
 const details = () => screen.getByRole("region", { name: /details$/i });
 
 describe("the heading", () => {
-  it("shows the company, then the role and Location, and where the Application stands", () => {
+  it("shows the company, then the role and location, and where the application stands", () => {
     open({ ...birch, interviews: [interview("next", { completed: false, at: daysFromNow(3) })], is_waiting: false });
     expect(screen.getByRole("heading", { level: 1, name: "Birch" })).toBeInTheDocument();
     expect(screen.getByText("Engineer · Remote")).toBeInTheDocument();
     expect(screen.getByText("Interview scheduled")).toBeInTheDocument();
   });
 
-  it("says how long a Waiting Application has waited", () => {
+  it("says how long a Waiting application has waited", () => {
     open({ ...birch, waiting_since: new Date(Date.now() - 5 * DAY).toISOString() });
     expect(screen.getByText(/^Waiting · 5 days$/)).toBeInTheDocument();
   });
 
-  it("shows a Done Application's Outcome", () => {
+  it("shows a Done application's outcome", () => {
     open({ ...birch, status: "done", outcome: "rejected", is_waiting: false });
     expect(screen.getByText("Done · Rejected")).toBeInTheDocument();
   });
 });
 
 describe("Mark done…", () => {
-  it("marks the Application Done with the Outcome picked and today as its Done date, in one save", async () => {
+  it("marks the application Done with the outcome picked and today as its done date, in one save", async () => {
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "Mark done…" }));
     await user.click(screen.getByRole("menuitem", { name: "Mark Withdrawn" }));
@@ -108,9 +108,9 @@ describe("Mark done…", () => {
     expect(await screen.findByText("Saved")).toBeInTheDocument();
   });
 
-  it("reopens a Done Application, clearing its Outcome, Done date and Outcome note", async () => {
+  it("reopens a Done application, clearing its outcome, done date and outcome note", async () => {
     const { user } = open({ ...birch, status: "done", outcome: "rejected", done_on: "2026-11-16", outcome_note: "Not now." });
-    await user.click(screen.getByRole("button", { name: "Change Status…" }));
+    await user.click(screen.getByRole("button", { name: "Change status…" }));
     expect(screen.queryByRole("menuitem", { name: "Mark Rejected" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Reopen" }));
     expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", {
@@ -130,7 +130,7 @@ describe("Mark done…", () => {
   });
 });
 
-describe("deleting an Application", () => {
+describe("deleting an application", () => {
   async function askToDelete() {
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
@@ -139,7 +139,7 @@ describe("deleting an Application", () => {
     return { user, confirm: await screen.findByRole("dialog", { name: "Delete application?" }) };
   }
 
-  it("asks for confirmation first, and Cancel keeps the Application", async () => {
+  it("asks for confirmation first, and Cancel keeps the application", async () => {
     const { user, confirm } = await askToDelete();
     expect(confirm).toHaveTextContent("Birch, Engineer will be deleted");
     await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
@@ -153,7 +153,7 @@ describe("deleting an Application", () => {
     expect(actions.deleteApplicationAction).toHaveBeenCalledWith("birch");
   });
 
-  it("stays on the Application and says why when deleting fails", async () => {
+  it("stays on the application and says why when deleting fails", async () => {
     vi.mocked(actions.deleteApplicationAction).mockResolvedValue({ ok: false, error: "Application not found" });
     const { user, confirm } = await askToDelete();
     await user.click(within(confirm).getByRole("button", { name: "Delete" }));
@@ -161,7 +161,7 @@ describe("deleting an Application", () => {
   });
 });
 
-describe("the Interviews", () => {
+describe("the interviews", () => {
   const oak = application("oak", {
     company: "Oak",
     is_waiting: false,
@@ -197,7 +197,7 @@ describe("the Interviews", () => {
       }),
     ],
   });
-  const rows = () => screen.getAllByRole("link", { name: /^Open Interview: / }).map((row) => row.textContent);
+  const rows = () => screen.getAllByRole("link", { name: /^Open interview: / }).map((row) => row.textContent);
 
   it("shows the next one first, on its own, with the takeaways that apply and They asked last time", () => {
     const elm = application("elm", {
@@ -219,20 +219,20 @@ describe("the Interviews", () => {
     open(asked, { lookBack: prepLookBack([asked, elm], asked, asked.interviews[2]) });
     const next = screen.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
     expect(next).toHaveTextContent(/Next up · in 2 days/);
-    const takeaways = within(within(next).getByRole("list", { name: "Takeaways for this Interview" })).getAllByRole("listitem");
+    const takeaways = within(within(next).getByRole("list", { name: "Takeaways for this interview" })).getAllByRole("listitem");
     expect(takeaways.map((t) => t.textContent)).toEqual([
       expect.stringMatching(/^Takeaway from Hiring Manager · .+Lead with the decision\.$/),
-      "From your last Project Deep-dive · Elm HealthDraw it first.",
+      "From your last Project deep-dive · Elm HealthDraw it first.",
     ]);
     expect(within(within(next).getByRole("list", { name: "They asked last time" })).getAllByRole("listitem")).toHaveLength(2);
     expect(within(next).queryByText(/Carried forward/)).not.toBeInTheDocument();
-    expect(within(next).getByRole("link", { name: "Add Prep notes" })).toHaveAttribute("href", "/applications/oak/interviews/deep");
+    expect(within(next).getByRole("link", { name: "Add prep notes" })).toHaveAttribute("href", "/applications/oak/interviews/deep");
   });
 
   it("looks back at nothing when there is nothing to look back at", () => {
     open(oak);
     const next = screen.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
-    expect(within(next).queryByRole("list", { name: "Takeaways for this Interview" })).not.toBeInTheDocument();
+    expect(within(next).queryByRole("list", { name: "Takeaways for this interview" })).not.toBeInTheDocument();
     expect(within(next).queryByRole("list", { name: "They asked last time" })).not.toBeInTheDocument();
   });
 
@@ -241,24 +241,24 @@ describe("the Interviews", () => {
     expect(within(screen.getByRole("list", { name: "Later" })).getAllByRole("listitem")).toHaveLength(1);
     expect(within(screen.getByRole("list", { name: "Completed" })).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.queryByRole("list", { name: "Done" })).not.toBeInTheDocument();
-    expect(rows()).toEqual(["Open Interview: Leadership", "Open Interview: Hiring Manager", "Open Interview: Recruiter Screen"]);
+    expect(rows()).toEqual(["Open interview: Leadership", "Open interview: Hiring Manager", "Open interview: Recruiter Screen"]);
   });
 
-  it("shows a completed Interview's notes in full", () => {
+  it("shows a completed interview's notes in full", () => {
     open(oak);
     expect(screen.getByText("Went long.")).toBeInTheDocument();
     expect(screen.getByText("Ask about on-call.", { selector: "li p" })).toBeInTheDocument();
   });
 
-  it("shows the next one's Prep notes instead of Add Prep notes once it has some", () => {
+  it("shows the next one's prep notes instead of Add prep notes once it has some", () => {
     open({ ...oak, interviews: oak.interviews.map((i) => (i.id === "deep" ? { ...i, prep_notes: "Bring the migration story." } : i)) });
     const next = screen.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
     expect(within(next).getByRole("heading", { name: "Prep notes" })).toBeInTheDocument();
     expect(within(next).getByText("Bring the migration story.")).toBeInTheDocument();
-    expect(within(next).queryByRole("link", { name: "Add Prep notes" })).not.toBeInTheDocument();
+    expect(within(next).queryByRole("link", { name: "Add prep notes" })).not.toBeInTheDocument();
   });
 
-  it("never asks for Interview notes on the next one, which hasn't happened yet", () => {
+  it("never asks for interview notes on the next one, which hasn't happened yet", () => {
     open(oak);
     const next = screen.getByRole("region", { name: "Round 3 · Technical Deep-Dive" });
     expect(within(next).queryByText(/Interview notes/)).not.toBeInTheDocument();
@@ -267,10 +267,10 @@ describe("the Interviews", () => {
   it("strips them by date, counting the completed ones", () => {
     open(oak);
     expect(within(screen.getByRole("list", { name: "Interviews by date" })).getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.getByText("2 of 4 Interviews completed")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4 interviews completed")).toBeInTheDocument();
   });
 
-  it("opens each Interview's page from its segment", () => {
+  it("opens each interview's page from its segment", () => {
     open(oak);
     const segments = within(screen.getByRole("list", { name: "Interviews by date" })).getAllByRole("link");
     expect(segments).toHaveLength(4);
@@ -278,7 +278,7 @@ describe("the Interviews", () => {
     expect(segments.some((link) => link.hasAttribute("aria-current"))).toBe(false);
   });
 
-  it("strips completed Interviews green while In Progress and grey once Done (BIG-177)", () => {
+  it("strips completed interviews green while In progress and grey once Done (BIG-177)", () => {
     const bars = () =>
       within(screen.getByRole("list", { name: "Interviews by date" }))
         .getAllByRole("listitem")
@@ -293,15 +293,15 @@ describe("the Interviews", () => {
     expect(bars().filter((bar) => bar?.classList.contains("bg-fg-success-strong"))).toHaveLength(0);
   });
 
-  it("opens the Add Interview page with this Application chosen", () => {
+  it("opens the Add interview page with this application chosen", () => {
     open(oak);
-    expect(screen.getByRole("link", { name: "Add Interview" })).toHaveAttribute("href", "/interviews/new?application=oak");
+    expect(screen.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new?application=oak");
   });
 
-  it("shows Bigfoot and a first Add Interview when there are none", () => {
+  it("shows Bigfoot and a first Add interview when there are none", () => {
     open({ ...oak, interviews: [], is_waiting: true });
-    expect(screen.getByRole("heading", { name: "No Interviews yet" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Add Interview" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "No interviews yet" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Add interview" })).toHaveLength(1);
     expect(screen.queryByRole("list", { name: "Interviews by date" })).not.toBeInTheDocument();
   });
 });
@@ -367,7 +367,7 @@ describe("the details", () => {
     expect(screen.getByRole("button", { name: "Edit details" })).toHaveFocus();
   });
 
-  it("save the Location as soon as it's picked, and clear it when the picked one is picked again", async () => {
+  it("save the location as soon as it's picked, and clear it when the picked one is picked again", async () => {
     const { user } = await editBirch();
     const location = screen.getByRole("radiogroup", { name: "Location" });
     expect(within(location).getByRole("radio", { name: "Remote" })).toBeChecked();
@@ -437,19 +437,19 @@ describe("the details", () => {
   });
 });
 
-describe("just after adding the Application", () => {
+describe("just after adding the application", () => {
   const fresh = application("fresh", { company: "Fresh", interviews: [] });
 
-  it("focuses Add Interview, prompts for the first Interview and announces the add", async () => {
+  it("focuses Add interview, prompts for the first interview and announces the add", async () => {
     open(fresh, { justAdded: true });
-    await waitFor(() => expect(screen.getByRole("link", { name: "Add Interview" })).toHaveFocus());
-    expect(screen.getByText("Added. Got an Interview lined up? Add it here.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("link", { name: "Add interview" })).toHaveFocus());
+    expect(screen.getByText("Added. Got an interview lined up? Add it here.")).toBeInTheDocument();
     expect(screen.getByText("Fresh added")).toBeInTheDocument();
   });
 
   it("shows no prompt when the page is opened any other way", () => {
     open(fresh);
-    expect(screen.queryByText(/Got an Interview lined up/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add Interview" })).not.toHaveFocus();
+    expect(screen.queryByText(/Got an interview lined up/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add interview" })).not.toHaveFocus();
   });
 });

@@ -17,7 +17,7 @@ export type CreateAccessTokenState = {
   created: api.NewAccessToken | null;
 };
 
-/** Creates an Access token for the signed-in job seeker and returns its secret, this once. */
+/** Creates an access token for the signed-in job seeker and returns its secret, this once. */
 export async function createAccessTokenAction(_: CreateAccessTokenState, form: FormData): Promise<CreateAccessTokenState> {
   const user = await findCurrentUser();
   if (!user) return { error: "Your session has ended. Sign in again.", created: null };
@@ -36,7 +36,7 @@ export async function createAccessTokenAction(_: CreateAccessTokenState, form: F
   }
 }
 
-/** Revokes one of the signed-in job seeker's Access tokens: it stops working straight away. */
+/** Revokes one of the signed-in job seeker's access tokens: it stops working straight away. */
 export async function revokeAccessTokenAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await findCurrentUser();
   if (!user) return { ok: false, error: "Your session has ended. Sign in again." };
@@ -61,11 +61,11 @@ export type CreateShareLinkState = {
   /** What's wrong with each field, shown beside it; `error` is for everything else. */
   labelError?: string | null;
   passcodeError?: string | null;
-  /** The link just created, Passcode included. Held only in the page's state: reloading drops it. */
+  /** The link just created, passcode included. Held only in the page's state: reloading drops it. */
   created: api.NewShareLink | null;
 };
 
-/** Creates a Share link for the signed-in job seeker and returns its Passcode, this once. */
+/** Creates a share link for the signed-in job seeker and returns its passcode, this once. */
 export async function createShareLinkAction(_: CreateShareLinkState, form: FormData): Promise<CreateShareLinkState> {
   const user = await findCurrentUser();
   if (!user) return { error: SESSION_ENDED, created: null };
@@ -76,7 +76,7 @@ export async function createShareLinkAction(_: CreateShareLinkState, form: FormD
   const passcodeProblem = passcodeError(passcode);
   if (labelError || passcodeProblem) return { error: null, labelError, passcodeError: passcodeProblem, created: null };
   try {
-    // The name Viewers see ("Wisam shared a job search with you"), from the Google account.
+    // The name viewers see ("Wisam shared a job search with you"), from the Google account.
     const created = await api.createShareLink(user.id, String(label), String(passcode), user.name);
     updateTag(accountTag(user.id));
     return { error: null, created };
@@ -87,7 +87,7 @@ export async function createShareLinkAction(_: CreateShareLinkState, form: FormD
 
 type ShareLinkResult<T> = { ok: true; link: T } | { ok: false; error: string };
 
-/** Makes a Share link work for 7 days from now, keeping its link and Passcode. */
+/** Makes a share link work for 7 days from now, keeping its link and passcode. */
 export async function renewShareLinkAction(id: string): Promise<ShareLinkResult<api.ShareLink>> {
   const user = await findCurrentUser();
   if (!user) return { ok: false, error: SESSION_ENDED };
@@ -100,7 +100,7 @@ export async function renewShareLinkAction(id: string): Promise<ShareLinkResult<
   }
 }
 
-/** Sets a Share link's new Passcode, signing out its Viewers, and returns it, this once. */
+/** Sets a share link's new passcode, signing out its viewers, and returns it, this once. */
 export async function changePasscodeAction(id: string, passcode: string): Promise<ShareLinkResult<api.NewShareLink>> {
   const user = await findCurrentUser();
   if (!user) return { ok: false, error: SESSION_ENDED };
@@ -115,7 +115,7 @@ export async function changePasscodeAction(id: string, passcode: string): Promis
   }
 }
 
-/** Stops sharing one of the signed-in job seeker's Share links: it stops working straight away. */
+/** Stops sharing one of the signed-in job seeker's share links: it stops working straight away. */
 export async function stopSharingAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await findCurrentUser();
   if (!user) return { ok: false, error: SESSION_ENDED };
@@ -140,7 +140,7 @@ function failure(error: unknown, unchanged: string) {
 
 export type DeleteAccountState = { error: string | null };
 
-/** Deletes the signed-in job seeker and all of their Applications, then signs them out. */
+/** Deletes the signed-in job seeker and all of their applications, then signs them out. */
 export async function deleteAccountAction(_: DeleteAccountState, form: FormData): Promise<DeleteAccountState> {
   const user = await findCurrentUser();
   if (!user) redirect("/");

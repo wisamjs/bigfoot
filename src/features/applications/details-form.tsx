@@ -38,7 +38,7 @@ const LABELS: Record<DetailField, string> = {
   posting_url: "Job posting URL",
 };
 
-/** The details as the Application has them saved: what each field is compared with when it's left. */
+/** The details as the application has them saved: what each field is compared with when it's left. */
 function savedDetails(app: Application): DetailValues {
   return {
     company: app.company,
@@ -54,11 +54,11 @@ function savedDetails(app: Application): DetailValues {
 }
 
 /**
- * The Application page's Details card (BIG-174). It shows the applied date, once Done when it
- * ended ("Ended": the Done date and the Outcome), the salary (hidden behind Reveal each time the
+ * The application page's Details card (BIG-174). It shows the applied date, once Done when it
+ * ended ("Ended": the done date and the outcome), the salary (hidden behind Reveal each time the
  * page opens) and the job posting as text, and its edit button turns every detail, company and
- * title included, and for a Done Application the Done date and Outcome note, into fields. Each field saves by itself when it's left
- * (the applied date and Location, when picked), and only if it changed, so every value saved was
+ * title included, and for a Done application the done date and outcome note, into fields. Each field saves by itself when it's left
+ * (the applied date and location, when picked), and only if it changed, so every value saved was
  * checked first. A field that fails its check shows why beside it, keeps what was typed, and isn't
  * sent. Done goes back to the text, unless a field still needs fixing: then focus goes there.
  *
@@ -117,7 +117,7 @@ export function DetailsCard({ app }: { app: Application }) {
   function commit(name: DetailField, value: string) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
-    // The Done date stays between the applied date and today, in the viewer's time zone.
+    // The done date stays between the applied date and today, in the viewer's time zone.
     const order = name === "applied_on" || name === "done_on" ? dateOrderError({ [name]: next as string | null }, app, todayLocal()) : null;
     if (!details.checkField(name, next, order)) return;
     // Days in office are picked under Hybrid: sending it too keeps them valid however saves interleave.
@@ -169,7 +169,7 @@ export function DetailsCard({ app }: { app: Application }) {
 }
 
 /**
- * The details as text: the applied date and how long ago, when a Done Application ended, the salary
+ * The details as text: the applied date and how long ago, when a Done application ended, the salary
  * behind Reveal, and the job posting. A detail not added yet is an add link (hierarchy.md,
  * Hierarchy 5), which `onAdd` opens the fields at.
  */
@@ -216,14 +216,14 @@ function AppliedOn({ date }: { date: string }) {
   );
 }
 
-/** "Nov 16, 2026 · Rejected": the Done date ("Add Done date" without one) and the Outcome. */
+/** "Nov 16, 2026 · Rejected": the done date ("Add done date" without one) and the outcome. */
 function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
   return (
     <>
       {app.done_on ? (
         <time dateTime={app.done_on}>{dayWithYear(parseDay(app.done_on))}</time>
       ) : (
-        <AddDetail label="Done date" onClick={onAdd} />
+        <AddDetail label="done date" onClick={onAdd} />
       )}
       {app.outcome && ` · ${OUTCOME_OPTIONS[app.outcome].label}`}
     </>

@@ -33,61 +33,61 @@ const rows = () =>
     .getAllByRole("link")
     .map((link) => [link.getAttribute("href"), link.textContent]);
 
-describe("Home Applications card", () => {
-  it("is a card named by its heading, with Add Application and View all", () => {
+describe("Home applications card", () => {
+  it("is a card named by its heading, with Add application and View all", () => {
     render(<HomeApplications applications={[lumen, ...waitingApps, offer, rejected]} />);
     const card = screen.getByRole("region", { name: "Applications" });
-    expect(within(card).getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
-    // All counts In Progress Applications and Offers, as the Applications list's All does.
-    const viewAll = within(card).getAllByRole("link", { name: /^View all 6 Applications/ });
+    expect(within(card).getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
+    // All counts In progress applications and Offers, as the applications list's All does.
+    const viewAll = within(card).getAllByRole("link", { name: /^View all 6 applications/ });
     expect(viewAll).toHaveLength(2); // the heading's on wide screens, the foot's on a phone
     for (const link of viewAll) expect(link).toHaveAttribute("href", "/applications");
     expect(within(card).queryByRole("table")).not.toBeInTheDocument();
     expect(within(card).queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("has a row per Progress group in Progress order, leaving out empty groups and Done", () => {
+  it("has a row per progress group in progress order, leaving out empty groups and Done", () => {
     render(<HomeApplications applications={[rejected, offer, ...waitingApps, harbour, lumen, kestrel]} />);
     expect(rows()).toEqual([
       [
         "/applications?progress=scheduled",
-        "Show the 2 Applications with an Interview scheduled. Interview scheduled · 2 Lumen Bio, Kestrel AI",
+        "Show the 2 applications with an interview scheduled. Interview scheduled · 2 Lumen Bio, Kestrel AI",
       ],
       ["/applications/harbour", "Open Harbour Analytics, Senior Engineering Manager. Next round · date TBD · 1 Harbour Analytics"],
       [
         "/applications?progress=waiting",
-        "Show the 4 Waiting Applications. Waiting · 4 Fernway Health, Brightline Robotics, Saltmarsh Energy +1 more",
+        "Show the 4 Waiting applications. Waiting · 4 Fernway Health, Brightline Robotics, Saltmarsh Energy +1 more",
       ],
       ["/applications/Cobalt", "Open Cobalt, Engineer. Offer · 1 Cobalt"],
     ]);
   });
 
-  it("lists a group's names in the Applications list's Progress order", () => {
+  it("lists a group's names in the applications list's progress order", () => {
     render(<HomeApplications applications={[kestrel, lumen]} />);
     expect(rows()[0][1]).toMatch(/· 2 Lumen Bio, Kestrel AI$/);
   });
 
-  it("shows each group's badge in the list's Progress colour", () => {
+  it("shows each group's badge in the list's progress colour", () => {
     render(<HomeApplications applications={[lumen, ...waitingApps, offer]} />);
     expect(screen.getByText("Interview scheduled · 1")).toHaveClass("text-tone-blue-fg");
     expect(screen.getByText("Waiting · 4")).toHaveClass("text-fg-warning");
     expect(screen.getByText("Offer · 1")).toHaveClass("text-fg-success-strong");
   });
 
-  it("welcomes a job seeker with no Applications, with one brand button and no View all", () => {
+  it("welcomes a job seeker with no applications, with one brand button and no View all", () => {
     render(<HomeApplications applications={[]} />);
     expect(screen.getByRole("heading", { name: "Your search starts here" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add your first Application" })).toHaveAttribute("href", "/applications/new");
-    expect(screen.queryByRole("link", { name: "Add Application" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add your first application" })).toHaveAttribute("href", "/applications/new");
+    expect(screen.queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^View all/ })).not.toBeInTheDocument();
   });
 
-  it("says every Application is wrapped up when all are Done and none an Offer", () => {
+  it("says every application is wrapped up when all are Done and none an Offer", () => {
     render(<HomeApplications applications={[rejected, done("Maple", "rejected")]} />);
-    expect(screen.getByRole("heading", { name: "Every Application is wrapped up" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Every application is wrapped up" })).toBeInTheDocument();
     expect(screen.getByText("Add the next role you apply for, or look back at the 2 you’ve finished.")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Add Application" })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "View all 2 Done Applications" })).toHaveAttribute("href", "/applications?progress=done");
+    expect(screen.getAllByRole("link", { name: "Add application" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "View all 2 Done applications" })).toHaveAttribute("href", "/applications?progress=done");
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });

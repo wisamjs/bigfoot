@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { PasscodeField } from "./passcode-field";
 
-// A Share link's Passcode field, as the create form and the Change passcode dialog show it.
+// A share link's passcode field, as the create form and the Change passcode dialog show it.
 
 const meta = {
   component: PasscodeField,
@@ -18,7 +18,7 @@ export const Default: Story = {};
 
 export const WithError: Story = { args: { error: "Use at least 8 characters." } };
 
-/** Suggest fills in a Passcode that's easy to say out loud, and shows it. */
+/** Suggest fills in a passcode that's easy to say out loud, and shows it. */
 export const Suggest: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Suggest" }));

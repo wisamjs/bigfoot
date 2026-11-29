@@ -1,4 +1,4 @@
-// A job seeker's copy of their data (BIG-12): a CSV of their Applications for spreadsheets, and
+// A job seeker's copy of their data (BIG-12): a CSV of their applications for spreadsheets, and
 // JSON with everything Bigfoot holds about them. Served by src/app/account/export/route.ts.
 
 import {
@@ -70,7 +70,7 @@ const CSV_COLUMNS: {
     value: (a) => a.interviews.map(interviewName).join("; "),
   },
   {
-    // Participants: a line per Interview that has any, named as in the Interviews column.
+    // Participants: a line per interview that has any, named as in the interviews column.
     header: "Participants",
     value: (a) =>
       a.interviews
@@ -78,8 +78,8 @@ const CSV_COLUMNS: {
         .map((i) => `${interviewName(i)}: ${i.participants.map(participantText).join(", ")}`)
         .join("\n"),
   },
-  // Interview notes, a column for each field: one paragraph per Interview that has it, named as in
-  // the Interviews column.
+  // Interview notes, a column for each field: one paragraph per interview that has it, named as in
+  // the interviews column.
   ...INTERVIEW_NOTES_FIELDS.map((field) => ({
     header: INTERVIEW_NOTES_LABELS[field],
     value: (a: Application) =>
@@ -89,7 +89,7 @@ const CSV_COLUMNS: {
         .join("\n\n"),
   })),
   {
-    // Likewise: one paragraph per Interview that has Prep notes.
+    // Likewise: one paragraph per interview that has prep notes.
     header: "Prep notes",
     value: (a) =>
       a.interviews
@@ -97,14 +97,14 @@ const CSV_COLUMNS: {
         .map((i) => `${interviewName(i)}: ${i.prep_notes}`)
         .join("\n\n"),
   },
-  { header: "Sample Application", value: (a) => (a.is_sample ? "Yes" : "No") },
+  { header: "Sample application", value: (a) => (a.is_sample ? "Yes" : "No") },
   { header: "Created", value: (a) => isoUtc(a.created_at) },
   { header: "Updated", value: (a) => isoUtc(a.updated_at) },
 ];
 
 /**
  * `Retrospective System Design (System Design, 2026-11-11T15:30:00Z)`: its title, category and date.
- * An Unscheduled Interview has no date, so that part is left empty: `Leadership (People Management)`.
+ * An Unscheduled interview has no date, so that part is left empty: `Leadership (People Management)`.
  */
 function interviewName(interview: Interview) {
   const when = interview.at === null ? "" : `, ${isoUtc(interview.at)}`;
@@ -116,16 +116,16 @@ function isoUtc(timestamp: string) {
   return new Date(timestamp).toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-/** One row per Application, with display labels. UTF-8 with a BOM so Excel reads accents. */
+/** One row per application, with display labels. UTF-8 with a BOM so Excel reads accents. */
 export function applicationsCsv(applications: Application[]) {
   const rows = [CSV_COLUMNS.map((c) => c.header), ...applications.map((app) => CSV_COLUMNS.map((c) => c.value(app)))];
   return `﻿${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
 /**
- * Everything Bigfoot holds about the job seeker: their profile, every Application field (each
- * Interview's Participants, Interview notes and Prep notes included), their Access tokens' names and dates, and their Share links' labels and dates. Never a
- * token's secret or a Share link's Passcode: Bigfoot stores only a hash of each.
+ * Everything Bigfoot holds about the job seeker: their profile, every application field (each
+ * interview's participants, interview notes and prep notes included), their access tokens' names and dates, and their share links' labels and dates. Never a
+ * token's secret or a share link's passcode: Bigfoot stores only a hash of each.
  */
 export function dataExportJson(
   user: CurrentUser,
@@ -153,7 +153,7 @@ export function dataExportJson(
       last_used_at,
       expires_at,
     })),
-    // Labels and dates only: Bigfoot never has a Passcode to give, and its hash stays in the database.
+    // Labels and dates only: Bigfoot never has a passcode to give, and its hash stays in the database.
     share_links: shareLinks.map(({ label, created_at, passcode_set_at, expires_at, last_opened_at }) => ({
       label,
       created_at,

@@ -24,7 +24,7 @@ export const DETAIL_FIELDS = [
   "salary",
   "posting_url",
 ] as const;
-/** The details only a Done Application has, which Add Application never sends. */
+/** The details only a Done application has, which Add application never sends. */
 export const DONE_FIELDS: ReadonlySet<DetailField> = new Set(["done_on", "outcome_note"]);
 export type DetailField = (typeof DETAIL_FIELDS)[number];
 /** Each detail as the form holds it: text, with "" for none (office days as "1" to "4"). */
@@ -39,7 +39,7 @@ export function apiValue(name: DetailField, value: string): string | number | nu
 
 /**
  * What the details form being filled in holds: each detail as typed, the errors beside them, and
- * the error announced for the whole form. Shared by Add Application and the Application page's details.
+ * the error announced for the whole form. Shared by Add application and the application page's details.
  */
 export function useDetails(initial: DetailValues) {
   const id = useId();
@@ -104,12 +104,12 @@ export function useDetails(initial: DetailValues) {
 export type Details = ReturnType<typeof useDetails>;
 
 /**
- * An Application's details as fields: company, title, applied date, for a Done `app` its Done date
- * and Outcome note, Location (and days in office, when Hybrid), salary (with `salary`) and job posting.
+ * An application's details as fields: company, title, applied date, for a Done `app` its done date
+ * and outcome note, location (and days in office, when Hybrid), salary (with `salary`) and job posting.
  * Company, Title and Applied are required. Without `identity`, Company and Title are left out.
  * With `salary`, the salary is a field too, masked until Show is pressed (SalaryInput); Add
- * Application leaves it out. With `app`, the job posting has a link out.
- * With `onCommit`, each detail reports when it's left (the date and Location, when picked), for a form that
+ * application leaves it out. With `app`, the job posting has a link out.
+ * With `onCommit`, each detail reports when it's left (the date and location, when picked), for a form that
  * saves them one by one; `status` then gives each its SaveStatus, shown beside its label.
  */
 export function DetailsFields({
@@ -126,7 +126,7 @@ export function DetailsFields({
   status?: (name: DetailField) => ReactNode;
   /** Whether Company and Title are fields here. */
   identity?: boolean;
-  /** Whether the salary is a field here, as on the Application page. */
+  /** Whether the salary is a field here, as on the application page. */
   salary?: boolean;
 }) {
   const { id, values, set, fieldErrors } = details;

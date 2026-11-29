@@ -1,5 +1,5 @@
 """Share links: what only Postgres and the routes together decide (GLOSSARY.md, docs/adr/0008).
-test_models.py checks the label and Passcode rules; test_auth.py the id and the hash."""
+test_models.py checks the label and passcode rules; test_auth.py the id and the hash."""
 
 import psycopg
 import pytest
@@ -120,7 +120,7 @@ def test_gives_up_when_every_id_drawn_is_taken(monkeypatch, client, token):
     taken = create(client, token())["id"]
     monkeypatch.setattr(auth, "new_share_link_id", lambda: taken)
 
-    with pytest.raises(RuntimeError, match="No free Share link id"):
+    with pytest.raises(RuntimeError, match="No free share link id"):
         client.post(
             "/me/share-links",
             json={"label": "Uncle Sami", "passcode": PASSCODE, "shared_by": SHARED_BY},

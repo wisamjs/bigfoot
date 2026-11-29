@@ -75,15 +75,15 @@ export function DeleteApplicationDialog({ app, open, onClose }: { app: Applicati
   );
 }
 
-/** ", with its Interview notes", ", with its Prep notes" or both; nothing when it has neither. */
+/** ", with its interview notes", ", with its prep notes" or both; nothing when it has neither. */
 function withNotes(interview: Interview) {
-  const held = [hasInterviewNotes(interview) && "Interview notes", interview.prep_notes && "Prep notes"].filter(Boolean);
+  const held = [hasInterviewNotes(interview) && "interview notes", interview.prep_notes && "prep notes"].filter(Boolean);
   return held.length ? `, with its ${held.join(" and ")}` : "";
 }
 
 /**
- * The Delete Interview? dialog, for the Interview being deleted (null while closed). It names the
- * Interview by title and date, and warns about its Interview notes and Prep notes when it has any.
+ * The Delete interview? dialog, for the interview being deleted (null while closed). It names the
+ * interview by title and date, and warns about its interview notes and prep notes when it has any.
  */
 export function DeleteInterviewDialog({
   interview,
@@ -97,7 +97,7 @@ export function DeleteInterviewDialog({
   onDeleted: (interview: Interview) => void;
 }) {
   return (
-    <Modal open={interview !== null} onClose={onClose} title="Delete Interview?">
+    <Modal open={interview !== null} onClose={onClose} title="Delete interview?">
       {interview && (
         <DeleteConfirmation onConfirm={() => onConfirm(interview)} onCancel={onClose} onDeleted={() => onDeleted(interview)}>
           <span className="font-medium text-heading">

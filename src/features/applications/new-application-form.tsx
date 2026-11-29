@@ -13,8 +13,8 @@ import { applicationHref } from "@/features/applications/routes";
 import { UnsavedChanges, useUnsavedChanges } from "@/features/applications/unsaved-changes";
 
 /**
- * The details of an Application that doesn't exist yet, on the Add Application page. Applied
- * starts at today. Adding it creates the Application and opens its page. Leaving with any detail
+ * The details of an application that doesn't exist yet, on the Add application page. Applied
+ * starts at today. Adding it creates the application and opens its page. Leaving with any detail
  * filled in asks first.
  */
 export function NewApplicationForm() {
@@ -46,7 +46,7 @@ function NewApplicationFields() {
     applied_on: typed.values.applied_on || (isClient ? todayLocal() : ""),
   };
   const details = { ...typed, values };
-  // Once it's added, the page is on its way to the new Application: nothing is lost by leaving.
+  // Once it's added, the page is on its way to the new application: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
   const filledIn = DETAIL_FIELDS.find((name) => typed.values[name] !== "");
   useUnsavedChanges(!added && filledIn !== undefined, () => {
@@ -57,8 +57,8 @@ function NewApplicationFields() {
     e.preventDefault();
     // The submit button is only aria-disabled while saving, so it keeps focus; refuse a second submit here.
     if (tracker.saving) return;
-    // Salary is the Application page's to fill in, not this form's (BIG-163), and a new
-    // Application is In Progress, with no Done date or Outcome note.
+    // Salary is the application page's to fill in, not this form's (BIG-163), and a new
+    // application is In progress, with no done date or outcome note.
     const fields = Object.fromEntries(
       DETAIL_FIELDS.filter((name) => name !== "salary" && !DONE_FIELDS.has(name)).map((name) => [name, apiValue(name, values[name])]),
     );
@@ -77,11 +77,11 @@ function NewApplicationFields() {
   return (
     // noValidate: the browser's own bubbles would stop the submit before these checks, which
     // show every problem at once, beside its field, in Bigfoot's words.
-    <form onSubmit={submit} noValidate aria-label="New Application" className="flex flex-col gap-4">
+    <form onSubmit={submit} noValidate aria-label="New application" className="flex flex-col gap-4">
       <RequiredNote />
       <DetailsFields details={details} />
       <FormAlert message={details.invalid} />
-      <AddFormActions tracker={tracker} label="New Application" submitText="Add Application" />
+      <AddFormActions tracker={tracker} label="New application" submitText="Add application" />
     </form>
   );
 }

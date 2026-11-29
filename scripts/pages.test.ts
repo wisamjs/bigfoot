@@ -38,11 +38,11 @@ describe("pageList (npm run capture -- --list, BIG-261)", () => {
     const pages = [
       { path: "/", signedIn: false, expect: "Find your Bigfoot" },
       { path: "/", signedIn: true, redirect: "/home" },
-      { path: "/home", signedIn: true, expect: "Add Interview", states: [{ name: "account-menu", steps: [], expect: "Sign out" }] },
+      { path: "/home", signedIn: true, expect: "Add interview", states: [{ name: "account-menu", steps: [], expect: "Sign out" }] },
     ];
     expect(pageList(pages).split("\n")).toEqual([
       '/ --signed-out  expect "Find your Bigfoot"',
-      '/home  expect "Add Interview"',
+      '/home  expect "Add interview"',
       '    --state account-menu  expect "Sign out"',
     ]);
   });

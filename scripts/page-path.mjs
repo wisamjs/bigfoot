@@ -1,6 +1,6 @@
 // The URL path of a page entry in scripts/pages.mjs. A dynamic route's entry gives what fills its
-// `[param]` segments: `params` as they are, or `application`, the company of one of the Applications
-// from scripts/dev-applications.mjs (and `interview`, the title of one of its Interviews), looked up
+// `[param]` segments: `params` as they are, or `application`, the company of one of the applications
+// from scripts/dev-applications.mjs (and `interview`, the title of one of its interviews), looked up
 // for the job seeker who will open the page.
 import { call } from "./dev-applications.mjs";
 
@@ -13,8 +13,8 @@ export function fillParams(path, params = {}) {
 }
 
 /**
- * Whether opening `page` needs scripts/dev-applications.mjs's data: an Application, its
- * Applications (`holdsApplications`), or the test Share link (`shareLink`, its label), whose id is
+ * Whether opening `page` needs scripts/dev-applications.mjs's data: an application, its
+ * applications (`holdsApplications`), or the test share link (`shareLink`, its label), whose id is
  * made fresh each run.
  */
 export function needsData(page) {
@@ -30,9 +30,9 @@ export async function pagePath(page, jobSeekerId) {
 }
 
 /**
- * The route's path for `page` as `jobSeekerId`, who holds the Applications when `page.application` is
- * set. `page.interview` is the title of one of that Application's Interviews, for `[interviewId]`.
- * `page.shareLink` is the label of one of their Share links, for `/journey/[id]`.
+ * The route's path for `page` as `jobSeekerId`, who holds the applications when `page.application` is
+ * set. `page.interview` is the title of one of that application's interviews, for `[interviewId]`.
+ * `page.shareLink` is the label of one of their share links, for `/journey/[id]`.
  */
 async function routePath(page, jobSeekerId) {
   if (page.shareLink) {

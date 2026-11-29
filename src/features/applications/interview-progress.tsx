@@ -10,17 +10,17 @@ import { DATE_TBD, shortDay } from "@/lib/format";
 import { TextSkeleton } from "@/components/ui/skeleton";
 
 /**
- * The Application's Interviews as a strip of segments, by date (BIG-174): one for each completed
- * Interview, green while the Application is In Progress and grey once it is Done (BIG-177), the
+ * The application's interviews as a strip of segments, by date (BIG-174): one for each completed
+ * interview, green while the application is In progress and grey once it is Done (BIG-177), the
  * brand colour for the next, a light line for the rest, and a dashed one in the brand colour, last,
- * for each Unscheduled Interview (BIG-221), a dashed grey outline for each Abandoned one of a Done
- * Application ("R4 · Didn't happen", BIG-222), each with "R3 · Nov 25 · In 2 days" or "R4 · Date TBD"
- * (its Round number, BIG-190) and its title under it (BIG-202). Each segment opens its Interview page. On a phone, the segments
- * alone and "2 of 4 Interviews completed". Nothing when there are no Interviews.
+ * for each Unscheduled interview (BIG-221), a dashed grey outline for each Abandoned one of a Done
+ * application ("R4 · Didn't happen", BIG-222), each with "R3 · Nov 25 · In 2 days" or "R4 · Date TBD"
+ * (its round number, BIG-190) and its title under it (BIG-202). Each segment opens its interview page. On a phone, the segments
+ * alone and "2 of 4 interviews completed". Nothing when there are no interviews.
  *
- * On an Interview page (`current` is that Interview's id, BIG-178), its segment is outlined and
+ * On an interview page (`current` is that interview's id, BIG-178), its segment is outlined and
  * labelled "This interview · Nov 13", and a phone's line reads "Round 2 of 4" with a link to
- * "R3 · <title> →", or "Round 4 of 4 · Date TBD" for an Unscheduled Interview ("· Didn't happen"
+ * "R3 · <title> →", or "Round 4 of 4 · Date TBD" for an Unscheduled interview ("· Didn't happen"
  * for an Abandoned one).
  */
 export function InterviewProgress({ app, current }: { app: Application; current?: string }) {
@@ -65,7 +65,7 @@ export function InterviewProgress({ app, current }: { app: Application; current?
           </>
         ) : (
           <span>
-            {completed} of {app.interviews.length} Interviews completed
+            {completed} of {app.interviews.length} interviews completed
           </span>
         )}
       </p>
@@ -83,7 +83,7 @@ function Segment({
 }: {
   applicationId: string;
   interview: Interview;
-  /** Its Round number, shown as "R3" before the title. */
+  /** Its round number, shown as "R3" before the title. */
   round: number;
   status: Status;
   next: boolean;
@@ -93,7 +93,7 @@ function Segment({
   const title = interview.title;
   return (
     <li className="min-w-0">
-      {/* A phone's thin bar gets a touch target of 44px from the link's own padding; the outline of the current Interview is drawn on the inner box, close around the segment. */}
+      {/* A phone's thin bar gets a touch target of 44px from the link's own padding; the outline of the current interview is drawn on the inner box, close around the segment. */}
       <Link
         href={interviewHref(applicationId, interview.id)}
         aria-current={current ? "page" : undefined}
@@ -121,13 +121,13 @@ function Segment({
   );
 }
 
-/** What an Interview with no date reads as: "Didn't happen" when Abandoned, "Date TBD" when Unscheduled. */
+/** What an interview with no date reads as: "Didn't happen" when Abandoned, "Date TBD" when Unscheduled. */
 function noDateText(app: Pick<Application, "status">, interview: Interview): string {
   return isAbandoned(app, interview) ? DIDNT_HAPPEN : DATE_TBD;
 }
 
 /**
- * "Nov 6 · Completed", "Nov 25 · In 2 days", "Date TBD", "Didn't happen", or on an Interview's own
+ * "Nov 6 · Completed", "Nov 25 · In 2 days", "Date TBD", "Didn't happen", or on an interview's own
  * page "This interview · Nov 13" ("This interview · Date TBD").
  */
 function SegmentWhen({ interview, status, current }: { interview: Interview; status: Status; current: boolean }) {

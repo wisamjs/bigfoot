@@ -8,7 +8,7 @@ const EDIT_CLASSES = "touch-target px-2.5";
 
 /**
  * A card's Edit (BIG-240): an icon-only tertiary button with a pencil, named by `label`, such as
- * "Edit details" or "Edit Prep notes". An action for the whole page is a labelled tertiary Button
+ * "Edit details" or "Edit prep notes". An action for the whole page is a labelled tertiary Button
  * instead.
  */
 function EditButton({ label, className, ...props }: Omit<ComponentProps<"button">, "children"> & { label: string }) {
@@ -21,7 +21,7 @@ function EditButton({ label, className, ...props }: Omit<ComponentProps<"button"
 
 /**
  * EditButton's look, for the eye only, inside a link that already says where it goes (a completed
- * Interview's row). It follows the link's hover through the `group` class on the link.
+ * interview's row). It follows the link's hover through the `group` class on the link.
  */
 function EditMark({ className }: { className?: string }) {
   return (

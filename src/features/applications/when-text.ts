@@ -1,7 +1,7 @@
 import { calendarDaysBetween } from "@/lib/applications";
 import { dayTime, relativeDays, time, weekdayTime } from "@/lib/format";
 
-// How an Interview's day and time are written, as plain functions so each choice has a unit test
+// How an interview's day and time are written, as plain functions so each choice has a unit test
 // (when-text.test.ts). The components that show them only add hydration and markup.
 
 /** "in 2 days" → "In 2 days": text that starts a line or follows a " · ". */
@@ -21,7 +21,7 @@ export function nearness(days: number): Nearness {
 }
 
 /**
- * When the next Interview is, as an Applications row shows it: "Tomorrow · 2:00 PM", "In 2 days ·
+ * When the next interview is, as an applications row shows it: "Tomorrow · 2:00 PM", "In 2 days ·
  * Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line: "tomorrow
  * 2:00 PM", "in 2 days". `soon` (today or tomorrow) shows it in the brand colour.
  */
@@ -35,7 +35,7 @@ export function nextWhen(at: Date, today: Date, short = false): { text: string; 
   return { text: `${capitalize(relative)} · ${format(at)}`, soon };
 }
 
-/** Whether "Get ready for …" names the Interview's weekday (within the next 7 days) rather than its date (BIG-180). */
+/** Whether "Get ready for …" names the interview's weekday (within the next 7 days) rather than its date (BIG-180). */
 export function readyByWeekday(at: Date, today: Date): boolean {
   const days = calendarDaysBetween(today, at);
   return days >= 0 && days < 7;

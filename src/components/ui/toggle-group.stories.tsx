@@ -75,7 +75,7 @@ export const Keyboard: Story = {
 
 export const Disabled: Story = { args: { value: "Remote", disabled: true } };
 
-export const Error: Story = { args: { error: "Choose a Location." } };
+export const Error: Story = { args: { error: "Choose a location." } };
 
 /** Short numbered choices, like days in office. */
 export const Numbers: Story = { args: { options: ["1", "2", "3", "4"], value: "3" } };

@@ -46,7 +46,7 @@ const technical = interview("i1", {
 });
 const birch = application("birch", { company: "Birch", title: "Senior Engineer", interviews: [technical] });
 
-/** The Interview page's guarded column: the heading, the strip and the notes under one UnsavedChanges. */
+/** The interview page's guarded column: the heading, the strip and the notes under one UnsavedChanges. */
 function openPage(current = technical, app = birch) {
   const user = userEvent.setup();
   render(
@@ -61,11 +61,11 @@ function openPage(current = technical, app = birch) {
 const editButton = () => screen.getByRole("button", { name: "Edit details" });
 const form = () => screen.getByRole("form", { name: "Edit details" });
 
-describe("the Interview page heading", () => {
+describe("the interview page heading", () => {
   it("shows the company and role, the title with its category, and the date and time", () => {
     openPage();
     expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Birch · Senior Engineer")).toBeInTheDocument();
-    // Brand pink only where it's a link (BIG-257): the company opens its Application page; the Round is heading colour.
+    // Brand pink only where it's a link (BIG-257): the company opens its application page; the Round is heading colour.
     expect(screen.getByRole("link", { name: "Birch" })).toHaveAttribute("href", `/applications/${birch.id}`);
     expect(screen.getByText("Round 1", { selector: "p > span" })).toHaveClass("text-heading");
     expect(screen.getByRole("heading", { level: 1, name: "Round 1 · Technical" })).toBeInTheDocument();
@@ -80,14 +80,14 @@ describe("the Interview page heading", () => {
     expect(screen.getByText("Technical")).toBeInTheDocument();
   });
 
-  it("says how far off a coming Interview is, and how long ago a completed one was", () => {
+  it("says how far off a coming interview is, and how long ago a completed one was", () => {
     const soon = interview("i2", { application_id: "birch", completed: false, at: new Date(Date.now() + 2 * 86_400_000).toISOString() });
     const { user } = openPage(soon, application("birch", { company: "Birch", interviews: [soon] }));
     expect(screen.getByText("Upcoming · in 2 days")).toBeInTheDocument();
     expect(user).toBeDefined();
   });
 
-  it("says Completed with the days ago, grey once the Application is Done, and shows its Done badge", () => {
+  it("says Completed with the days ago, grey once the application is Done, and shows its Done badge", () => {
     const ago = interview("i3", { application_id: "birch", at: new Date(Date.now() - 10 * 86_400_000).toISOString() });
     openPage(ago, application("birch", { company: "Birch", interviews: [ago], status: "done", outcome: "rejected" }));
     const badge = screen.getByText("Completed · 10 days ago");
@@ -95,7 +95,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByText("Done · Rejected")).toBeInTheDocument();
   });
 
-  it("shows no Done badge while the Application is In Progress", () => {
+  it("shows no Done badge while the application is In progress", () => {
     openPage();
     // The notes card's Done button (its fields are open: completed, no notes) isn't a badge.
     expect(screen.queryByText(/^Done ·/)).not.toBeInTheDocument();
@@ -109,7 +109,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByText("With Dana Lee (Recruiter), Sam (EM)")).toBeInTheDocument();
   });
 
-  it("asks who the job seeker is meeting on an Interview from before Participants, opening Edit details there", async () => {
+  it("asks who the job seeker is meeting on an interview from before participants, opening Edit details there", async () => {
     const older = { ...technical, participants: [] };
     const { user } = openPage(older, application("birch", { company: "Birch", interviews: [older] }));
     expect(screen.queryByText(/^With /)).not.toBeInTheDocument();
@@ -136,11 +136,11 @@ describe("the Interview page heading", () => {
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
-  it("edits a Participant, changing them on every Interview, and refuses removing the last one", async () => {
+  it("edits a participant, changing them on every interview, and refuses removing the last one", async () => {
     const { user } = openPage();
     await user.click(editButton());
     const name = within(form()).getByLabelText(/^Name/);
-    expect(form()).toHaveTextContent("Changing someone you’ve met before changes them on every Interview they’re in.");
+    expect(form()).toHaveTextContent("Changing someone you’ve met before changes them on every interview they’re in.");
     await user.clear(name);
     await user.type(name, "Dana Lee-Park");
     await user.click(within(form()).getByRole("button", { name: "Save" }));
@@ -151,7 +151,7 @@ describe("the Interview page heading", () => {
 
     await user.click(editButton());
     await user.click(within(form()).getByRole("button", { name: "Remove Dana Lee-Park" }));
-    // With nobody left, focus goes to adding someone; she's still offered among the Application's people.
+    // With nobody left, focus goes to adding someone; she's still offered among the application's people.
     await waitFor(() => expect(within(form()).getByRole("button", { name: "Add someone new" })).toHaveFocus());
     expect(within(form()).getByLabelText("Add someone you’ve met")).toBeInTheDocument();
     await user.click(within(form()).getByRole("button", { name: "Save" }));
@@ -199,7 +199,7 @@ describe("the Interview page heading", () => {
       title: "Retrospective System Design",
     });
     expect(await screen.findByRole("heading", { level: 1, name: "Round 1 · Retrospective System Design" })).toBeInTheDocument();
-    expect(screen.getByText("System Design")).toBeInTheDocument();
+    expect(screen.getByText("System design")).toBeInTheDocument();
   });
 
   it("refuses an empty title, says why, focuses it and sends nothing", async () => {
@@ -244,11 +244,11 @@ describe("the Interview page heading", () => {
     const { user } = openPage();
     await user.click(editButton());
     await user.selectOptions(screen.getByLabelText(/^Category/), "people_management");
-    // A completed Interview with no notes opens with its notes fields.
+    // A completed interview with no notes opens with its notes fields.
     await user.click(screen.getByLabelText("How it went"));
     expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", {
       category: "people_management",
-      title: "People Management",
+      title: "People management",
     });
   });
 
@@ -264,7 +264,7 @@ describe("the Interview page heading", () => {
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
-  it("makes the Interview Unscheduled with the Date TBD switch, which clears and disables the date and time", async () => {
+  it("makes the interview Unscheduled with the Date TBD switch, which clears and disables the date and time", async () => {
     const { user } = openPage();
     await user.click(editButton());
     const tbd = within(form()).getByRole("switch", { name: "Date TBD" });
@@ -279,7 +279,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByText("Upcoming · date TBD")).toBeInTheDocument();
   });
 
-  it("shows an Unscheduled Interview as Date TBD, and asks for both when the switch is turned off", async () => {
+  it("shows an Unscheduled interview as Date TBD, and asks for both when the switch is turned off", async () => {
     const tbd = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
     const { user } = openPage(tbd, application("birch", { company: "Birch", interviews: [tbd] }));
     expect(screen.getByText("Upcoming · date TBD")).toBeInTheDocument();
@@ -300,7 +300,7 @@ describe("the Interview page heading", () => {
     expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { at: expect.stringMatching(/T/) });
   });
 
-  it("offers Didn't happen instead of Date TBD on a Done Application, which takes the date away (BIG-222)", async () => {
+  it("offers Didn't happen instead of Date TBD on a Done application, which takes the date away (BIG-222)", async () => {
     const done = application("birch", { company: "Birch", status: "done", outcome: "rejected", interviews: [technical] });
     const { user } = openPage(technical, done);
     await user.click(editButton());
@@ -311,7 +311,7 @@ describe("the Interview page heading", () => {
     expect(await screen.findByText("No date")).toBeInTheDocument();
   });
 
-  it("gives a Done Application's Interview only a date in the past (BIG-222)", async () => {
+  it("gives a Done application's interview only a date in the past (BIG-222)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 10, 10, 12));
     try {
@@ -321,14 +321,14 @@ describe("the Interview page heading", () => {
       await user.click(within(form()).getByRole("button", { name: /^Date, / }));
       await user.click(within(screen.getByRole("grid")).getByText("15"));
       await user.click(within(form()).getByRole("button", { name: "Save" }));
-      expect(screen.getByRole("alert")).toHaveTextContent("Enter a date and time in the past: the Application is Done.");
+      expect(screen.getByRole("alert")).toHaveTextContent("Enter a date and time in the past: the application is Done.");
       expect(actions.updateInterviewAction).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("shows an Abandoned Interview as Didn't happen, opening on its Prep notes, and gives it a past date (BIG-222)", async () => {
+  it("shows an Abandoned interview as Didn't happen, opening on its prep notes, and gives it a past date (BIG-222)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 10, 28, 12));
     try {
@@ -339,7 +339,7 @@ describe("the Interview page heading", () => {
       expect(screen.getByText("No date")).toBeInTheDocument();
       expect(screen.queryByText("Get ready")).not.toBeInTheDocument();
       expect(screen.queryByText("How did it go?")).not.toBeInTheDocument();
-      expect(screen.getByText("No Interview notes yet.")).toBeInTheDocument();
+      expect(screen.getByText("No interview notes yet.")).toBeInTheDocument();
       const [first] = screen.getAllByRole("heading", { level: 2 });
       expect(first).toHaveTextContent("Prep notes");
 
@@ -400,22 +400,22 @@ describe("the Interview page heading", () => {
     expect(await screen.findByRole("button", { name: "Keep editing" })).toHaveFocus();
   });
 
-  it("holds Delete Interview in ⋯, which asks first, and no card holds it", async () => {
+  it("holds Delete interview in ⋯, which asks first, and no card holds it", async () => {
     const { user } = openPage();
-    expect(screen.queryByRole("button", { name: "Delete Interview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete interview" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "More actions, Technical" }));
     expect(screen.queryByRole("menuitem", { name: "Edit details" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete Interview?" });
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     expect(actions.deleteInterviewAndLeaveAction).toHaveBeenCalledWith("birch", "i1");
   });
 
-  it("keeps the Interview when the delete dialog is cancelled", async () => {
+  it("keeps the interview when the delete dialog is cancelled", async () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: "More actions, Technical" }));
-    await user.click(screen.getByRole("menuitem", { name: "Delete Interview" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
@@ -430,7 +430,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByLabelText(/^Category/)).toHaveFocus();
   });
 
-  it("outlines this Interview on the strip, with every segment linking to its page", async () => {
+  it("outlines this interview on the strip, with every segment linking to its page", async () => {
     const first = interview("i0", {
       application_id: "birch",
       category: "recruiter",
@@ -458,7 +458,7 @@ describe("the Interview page heading", () => {
     expect(screen.getByRole("link", { name: "Next: R3 · Leadership →" })).toHaveAttribute("href", "/applications/birch/interviews/i2");
   });
 
-  it("has no link to a next Interview on the last one", () => {
+  it("has no link to a next interview on the last one", () => {
     openPage();
     expect(screen.getByText("Round 1 of 1")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Next:/ })).not.toBeInTheDocument();

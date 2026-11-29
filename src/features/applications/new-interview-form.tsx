@@ -53,18 +53,18 @@ type Control = keyof typeof CONTROLS;
 const FIRST_CATEGORY: InterviewCategory = "recruiter";
 
 /**
- * An Interview that doesn't exist yet, on the Add Interview page: the Application it belongs to,
- * its Interview category, its title (filled in from the category until the job seeker edits it),
+ * An interview that doesn't exist yet, on the Add interview page: the application it belongs to,
+ * its interview category, its title (filled in from the category until the job seeker edits it),
  * its date and time (both required, no time assumed) or Date TBD (Unscheduled, docs/adr/0009: ticking
- * it clears and disables them; it isn't offered for a Done Application), who the job seeker is meeting (at least one
- * Participant, picked from the Application's or added), and How it went (Interview notes;
- * the other two fields are written on its Interview page). Adding it
- * goes back to the Application page it was opened from, or to Home. With no Applications,
- * it explains that an Interview needs one.
+ * it clears and disables them; it isn't offered for a Done application), who the job seeker is meeting (at least one
+ * participant, picked from the application's or added), and how it went (Interview notes;
+ * the other two fields are written on its interview page). Adding it
+ * goes back to the application page it was opened from, or to Home. With no applications,
+ * it explains that an interview needs one.
  */
 export function NewInterviewForm(props: {
   applications: Application[];
-  /** The Application already chosen, as when an Application page's Add Interview opens this page. */
+  /** The application already chosen, as when an application page's Add interview opens this page. */
   applicationId?: string;
 }) {
   return (
@@ -86,14 +86,14 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   const [howItWent, setHowItWent] = useState("");
   // One blank row to start, keyed the same on the server and in the browser.
   const [participants, setParticipants] = useState<ParticipantDraft[]>([{ key: "first", role: "", name: "" }]);
-  // The row a Participants problem is about, to mark it.
+  // The row a participants problem is about, to mark it.
   const [participantsKey, setParticipantsKey] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Control>>({});
   // What's wrong before anything is sent; errors from the save itself show in SaveStatus.
   const [invalid, setInvalid] = useState<string | null>(null);
   // Once it's added, the page is on its way back to Home: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
-  // The first control changed from where the form started; the Application chosen for it doesn't count.
+  // The first control changed from where the form started; the application chosen for it doesn't count.
   const changed = (
     [
       ["application", applicationId !== chosen],
@@ -114,23 +114,23 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     return (
       <div className="flex flex-col items-start gap-4">
         <p className="m-0 text-sm text-body">
-          An Interview belongs to an Application. Add the Application for the role you’re interviewing for first.
+          An interview belongs to an application. Add the application for the role you’re interviewing for first.
         </p>
         <Link href={ADD_APPLICATION_HREF} className={buttonClasses("brand", "sm")}>
-          Add Application
+          Add application
         </Link>
       </div>
     );
   }
 
-  // Date TBD is for an Interview still ahead, so a Done Application's Interviews always have a date.
+  // Date TBD is for an interview still ahead, so a Done application's interviews always have a date.
   const canBeUnscheduled = offersDateTbd(applications, applicationId);
   const unscheduled = dateTbd && canBeUnscheduled;
   const byCompany = applications.toSorted((a, b) => a.company.localeCompare(b.company, "en-CA"));
   const inProgress = byCompany.filter((app) => app.status === "in_progress");
   const done = byCompany.filter((app) => app.status !== "in_progress");
 
-  /** Focus on a control; for Participants, the row with the problem, or else the first row or Add someone. */
+  /** Focus on a control; for participants, the row with the problem, or else the first row or Add someone. */
   function focusControl(name: Control, rowKey?: string) {
     if (name === "participants") {
       const key = rowKey ?? participants[0]?.key;
@@ -157,8 +157,8 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     keys: string[],
   ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
-    if (!applicationId) errors.application = "Choose the Application this Interview belongs to.";
-    // A Done Application's new Interview took place already: a date in the past (BIG-222).
+    if (!applicationId) errors.application = "Choose the application this interview belongs to.";
+    // A Done application's new interview took place already: a date in the past (BIG-222).
     const api = interviewErrors(fields, {
       creating: true,
       noDateChoice: canBeUnscheduled ? DATE_TBD : null,
@@ -204,14 +204,14 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
           setFieldErrors({ ...rest, ...(atError ? { date: atError } : {}) });
         } else {
           setAdded(true);
-          // Back where it was opened from: an Application page (the Application it was added to,
+          // Back where it was opened from: an application page (the application it was added to,
           // should another have been chosen), or Home.
           router.push(chosen ? applicationHref(applicationId) : "/home");
         }
       });
   }
 
-  /** One Application as a choice: its company, and its role to tell two at one company apart. */
+  /** One application as a choice: its company, and its role to tell two at one company apart. */
   const option = (app: Application) => (
     <option key={app.id} value={app.id}>
       {app.company} · {app.title}
@@ -220,7 +220,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
 
   return (
     // noValidate: every problem shows at once, beside its field, in Bigfoot's words.
-    <form onSubmit={submit} noValidate aria-label="New Interview" className="flex flex-col gap-4">
+    <form onSubmit={submit} noValidate aria-label="New interview" className="flex flex-col gap-4">
       <RequiredNote />
       <Field id={`${id}-application`} label="Application" required error={fieldErrors.application}>
         <select
@@ -229,7 +229,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
           required
           onChange={(e) => {
             setApplicationId(e.target.value);
-            // People picked from the other Application aren't this one's: they stay, as someone new.
+            // People picked from the other application aren't this one's: they stay, as someone new.
             setParticipants((prev) => prev.map(({ key, role, name }) => ({ key, role, name })));
             clear("application");
           }}
@@ -237,11 +237,11 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
           {...invalidProps(`${id}-application-error`, fieldErrors.application)}
         >
           <option value="" disabled>
-            Choose an Application
+            Choose an application
           </option>
           {done.length > 0 ? (
             <>
-              <optgroup label="In Progress">{inProgress.map(option)}</optgroup>
+              <optgroup label="In progress">{inProgress.map(option)}</optgroup>
               <optgroup label="Done">{done.map(option)}</optgroup>
             </>
           ) : (
@@ -326,12 +326,12 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
         />
       </Field>
       <FormAlert message={invalid} />
-      <AddFormActions tracker={tracker} label="New Interview" submitText="Add Interview" />
+      <AddFormActions tracker={tracker} label="New interview" submitText="Add interview" />
     </form>
   );
 }
 
-/** Whether Date TBD is offered: not for a Done Application, whose Interviews always have a date. */
+/** Whether Date TBD is offered: not for a Done application, whose interviews always have a date. */
 function offersDateTbd(applications: Application[], applicationId: string): boolean {
   return applications.find((app) => app.id === applicationId)?.status !== "done";
 }
@@ -355,7 +355,7 @@ function dateErrors(at: DateAndTime, problem: string | undefined): FieldErrors<"
 
 /**
  * The date and time, two controls under one label, so a fieldset; each names itself "Date" and
- * "Time". Under them, Date TBD (BIG-221) unless the Application is Done: a native checkbox whose label
+ * "Time". Under them, Date TBD (BIG-221) unless the application is Done: a native checkbox whose label
  * is its 44px touch target. Ticking it clears and disables the
  * date and time, as the picker mounts again empty.
  */

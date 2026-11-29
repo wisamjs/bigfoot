@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/features/shell/wordmark";
 
 /**
- * The frame of a Share link's pages before the Journey (BIG-197): the wordmark over one centred
- * card, and "Private, view-only link" at the foot. Not a link home: a Viewer has no account here.
+ * The frame of a share link's pages before the journey (BIG-197): the wordmark over one centred
+ * card, and "Private, view-only link" at the foot. Not a link home: a viewer has no account here.
  * `art` is the page's own Bigfoot (BIG-229), placed against the card: each page brings its own pose,
  * positioned absolutely so the card and its text never move.
  */

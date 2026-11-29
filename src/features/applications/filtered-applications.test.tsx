@@ -30,28 +30,28 @@ function setUp(apps = all) {
   return user;
 }
 
-describe("the Applications page's list (BIG-252)", () => {
-  it("shows In Progress Applications and Offers in a card named All Applications, and points to the Done filter", () => {
+describe("the applications page's list (BIG-252)", () => {
+  it("shows In progress applications and Offers in a card named All applications, and points to the Done filter", () => {
     setUp();
-    expect(screen.getByRole("region", { name: "All Applications" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "All applications" })).toBeInTheDocument();
     expect(companies()).toEqual(["Kestrel", "Zeta", "Alpha", "Cobalt"]);
-    expect(screen.getByText("1 Done Application isn’t shown. Pick Done to see it.")).toBeInTheDocument();
+    expect(screen.getByText("1 Done application isn’t shown. Pick Done to see it.")).toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
   });
 
-  it("offers All and each Progress value with Applications, with its count, leaving out those at zero", () => {
+  it("offers All and each progress value with applications, with its count, leaving out those at zero", () => {
     setUp();
     const items = within(toggleGroup()).getAllByRole("radio");
     expect(items.map((item) => item.textContent)).toEqual(["All 4", "Interview scheduled 1", "Waiting 2", "Offer 1", "Done 1"]);
     expect(within(toggleGroup()).getByRole("radio", { name: "All 4" })).toBeChecked();
   });
 
-  it("filters to a Progress value, in the URL, with how many show and Clear filter", async () => {
+  it("filters to a progress value, in the URL, with how many show and Clear filter", async () => {
     const user = setUp();
     await user.click(within(toggleGroup()).getByRole("radio", { name: "Waiting 2" }));
     expect(companies()).toEqual(["Zeta", "Alpha"]);
     expect(window.location.search).toBe("?progress=waiting");
-    expect(screen.getByRole("region", { name: "Waiting Applications" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Waiting applications" })).toBeInTheDocument();
     expect(status()).toHaveTextContent("Showing 2 of 4");
     expect(status()).toHaveAttribute("aria-live", "polite");
 
@@ -61,7 +61,7 @@ describe("the Applications page's list (BIG-252)", () => {
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 
-  it("says how many Done Applications show, without the line pointing to them", async () => {
+  it("says how many Done applications show, without the line pointing to them", async () => {
     const user = setUp();
     await user.click(within(toggleGroup()).getByRole("radio", { name: "Done 1" }));
     expect(companies()).toEqual(["Umbrella"]);
@@ -112,7 +112,7 @@ describe("the Applications page's list (BIG-252)", () => {
   it("filters from the menu button on a phone, which names the current value", async () => {
     const user = setUp();
     await user.click(screen.getByRole("button", { name: "Filter: All" }));
-    const menu = screen.getByRole("menu", { name: "Filter by Progress" });
+    const menu = screen.getByRole("menu", { name: "Filter by progress" });
     expect(
       within(menu)
         .getAllByRole("menuitemradio")
@@ -127,7 +127,7 @@ describe("the Applications page's list (BIG-252)", () => {
   it("has Bigfoot and Clear filter for a filter that matches nothing, as a stale link can pick", async () => {
     window.history.replaceState(null, "", "/applications?progress=unscheduled");
     const user = setUp();
-    expect(screen.getByRole("heading", { name: "No Next round · date TBD Applications right now" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No Next round · date TBD applications right now" })).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
 
     const clear = screen.getAllByRole("button", { name: "Clear filter" });
@@ -136,10 +136,10 @@ describe("the Applications page's list (BIG-252)", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
-  it("welcomes a job seeker with no Applications, with no filter, and offers the first one", () => {
+  it("welcomes a job seeker with no applications, with no filter, and offers the first one", () => {
     setUp([]);
     expect(screen.getByRole("heading", { name: "Your search starts here" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add your first Application" })).toHaveAttribute("href", "/applications/new");
+    expect(screen.getByRole("link", { name: "Add your first application" })).toHaveAttribute("href", "/applications/new");
     expect(screen.queryByRole("radiogroup", { name: "Progress" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Filter/ })).not.toBeInTheDocument();
   });

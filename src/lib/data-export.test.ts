@@ -69,7 +69,7 @@ describe("applicationsCsv", () => {
     expect(csv.endsWith("\r\n")).toBe(true);
   });
 
-  it("writes one row per Application with display labels and ISO dates", () => {
+  it("writes one row per application with display labels and ISO dates", () => {
     const rows = parseCsv(
       applicationsCsv([
         application({
@@ -144,29 +144,29 @@ describe("applicationsCsv", () => {
       Salary: "",
       "Applied date": "2026-11-01",
       Status: "Done",
-      Outcome: "Not the Right Fit",
+      Outcome: "Not the right fit",
       "Done date": "2026-11-16",
       "Outcome note": "They went with an internal candidate.",
       Interviews:
         "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z); Technical (Technical, 2026-11-02T15:00:00Z); " +
-        "Retrospective System Design (System Design, 2026-11-02T15:00:00Z)",
+        "Retrospective System Design (System design, 2026-11-02T15:00:00Z)",
       Participants:
         "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z): Dana Lee (Recruiter)\n" +
-        "Retrospective System Design (System Design, 2026-11-02T15:00:00Z): EM, Dana Lee (Recruiter)",
+        "Retrospective System Design (System design, 2026-11-02T15:00:00Z): EM, Dana Lee (Recruiter)",
       "What they asked": "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z): Why us?\nSalary range?",
       "How it went":
         "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z): Friendly, asked about salary.\n\n" +
-        "Retrospective System Design (System Design, 2026-11-02T15:00:00Z): Drew the cache late.\nStart with the diagram.",
-      "Takeaway for next time": "Retrospective System Design (System Design, 2026-11-02T15:00:00Z): Diagram first.",
+        "Retrospective System Design (System design, 2026-11-02T15:00:00Z): Drew the cache late.\nStart with the diagram.",
+      "Takeaway for next time": "Retrospective System Design (System design, 2026-11-02T15:00:00Z): Diagram first.",
       "Prep notes": "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z): Know the salary range.",
-      "Sample Application": "Yes",
+      "Sample application": "Yes",
       Created: "2026-11-02T15:00:00Z",
       Updated: "2026-11-02T15:00:00Z",
     });
     expect(rows[2][0]).toBe("Second");
   });
 
-  it("leaves an Unscheduled Interview's date empty", () => {
+  it("leaves an Unscheduled interview's date empty", () => {
     const unscheduled: Interview = {
       id: "i1",
       application_id: "a1",
@@ -183,7 +183,7 @@ describe("applicationsCsv", () => {
       updated_at: ts,
     };
     const rows = parseCsv(applicationsCsv([application({ interviews: [unscheduled] })]).slice(1));
-    expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People Management)");
+    expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People management)");
   });
 
   it("quotes cells holding quotes and newlines", () => {
@@ -231,7 +231,7 @@ describe("dataExportJson", () => {
     expired: false,
   };
 
-  it("holds the profile, every Application field (is_sample, the Done date, the Outcome note, Participants, Interview notes and Prep notes included) Access token names and dates, and Share link labels and dates", () => {
+  it("holds the profile, every application field (is_sample, the done date, the outcome note, participants, interview notes and prep notes included) Access token names and dates, and share link labels and dates", () => {
     const noted: Interview = {
       id: "i1",
       application_id: "a1",
@@ -303,14 +303,14 @@ describe("dataExportJson", () => {
     });
   });
 
-  it("never exports an Access token's secret or hash, even if the API sent one", () => {
+  it("never exports an access token's secret or hash, even if the API sent one", () => {
     const leaky = { ...accessToken, token: "bigfoot_secret", token_hash: "abc123" };
     const text = dataExportJson(user, null, [], [leaky], [], now);
     expect(text).not.toContain("bigfoot_secret");
     expect(text).not.toContain("abc123");
   });
 
-  it("never exports a Share link's Passcode, its hash or its id, even if the API sent them", () => {
+  it("never exports a share link's passcode, its hash or its id, even if the API sent them", () => {
     const leaky = { ...shareLink, passcode: "maple-river-42", passcode_hash: "$argon2id$abc", passcode_version: 3 };
     const text = dataExportJson(user, null, [], [], [leaky], now);
     expect(text).not.toContain("maple-river-42");

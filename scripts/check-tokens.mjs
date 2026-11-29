@@ -117,9 +117,9 @@ const DESIGN_SYSTEM = "src/components/ui/";
 
 /** Arbitrary values outside the design system that no named type style or width fits, and why. */
 export const ARBITRARY_ALLOWED = new Set([
-  // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, Progress filter).
+  // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, progress filter).
   "max-w-[calc(100vw-2rem)]",
-  // Home's Interviews card width (380px), so its story shows the calendar as Home does.
+  // Home's interviews card width (380px), so its story shows the calendar as Home does.
   "max-w-[23.75rem]",
 ]);
 

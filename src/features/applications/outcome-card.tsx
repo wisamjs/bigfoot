@@ -7,20 +7,20 @@ import { ShortDay } from "@/features/applications/application-when";
 import { shortDay } from "@/lib/format";
 import { DIDNT_HAPPEN, OUTCOME_OPTIONS, outcomeSummary, parseDay, takeaways, type Application, type Outcome } from "@/lib/applications";
 
-// The card leaves out the year, as the Application page's Interviews do.
+// The card leaves out the year, as the application page's interviews do.
 
-// Bigfoot in the card's top-right corner for an Offer or a Rejection (BIG-227); other Outcomes get none.
+// Bigfoot in the card's top-right corner for an Offer or a Rejection (BIG-227); other outcomes get none.
 const OUTCOME_ART: Partial<Record<Outcome, ComponentType<{ className?: string }>>> = {
   offer: CelebratingBigfoot,
   rejected: SadBigfoot,
 };
 
 /**
- * A Done Application's Outcome card (BIG-182), above its Interviews card: "Outcome · Nov 16" (its
- * Done date, when it has one), the Outcome as the heading, how it got there ("After 2 Interviews, 27
- * days from applying.") and the Outcome note in quotes. Under them, "What you're taking from it":
- * the Takeaway for next time of each of its Interviews that has one, newest first, each naming its
- * Interview ("From Hiring Manager · Nov 12", or "From Leadership · Didn't happen" for an Abandoned
+ * A Done application's outcome card (BIG-182), above its interviews card: "Outcome · Nov 16" (its
+ * done date, when it has one), the outcome as the heading, how it got there ("After 2 interviews, 27
+ * days from applying.") and the outcome note in quotes. Under them, "What you're taking from it":
+ * the takeaway for next time of each of its interviews that has one, newest first, each naming its
+ * interview ("From Hiring Manager · Nov 12", or "From Leadership · Didn't happen" for an Abandoned
  * one, BIG-222); left out when none has one. An Offer or a Rejection
  * puts Bigfoot in the top-right corner, celebrating or sad (BIG-227).
  */

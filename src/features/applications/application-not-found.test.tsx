@@ -18,7 +18,7 @@ describe("Application not found (BIG-174)", () => {
     expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/home");
   });
 
-  it("lists the Applications viewed last that still exist, newest first", () => {
+  it("lists the applications viewed last that still exist, newest first", () => {
     render(<RememberViewed id="quillon" />);
     render(<RememberViewed id="gone" />);
     render(<RememberViewed id="lumen" />);

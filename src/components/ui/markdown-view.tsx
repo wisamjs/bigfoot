@@ -11,7 +11,7 @@ const title = "m-0 font-bold leading-[1.3] text-heading";
 
 /**
  * Notes' titles are all one level under the card heading they sit under (an h2, or an h3 on a
- * Next up card), whatever their size, so the page's outline never skips a level. `level` is theirs.
+ * next up card), whatever their size, so the page's outline never skips a level. `level` is theirs.
  */
 function components(level: 3 | 4): Components {
   const Title = level === 3 ? "h3" : "h4";

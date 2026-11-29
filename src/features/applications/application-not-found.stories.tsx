@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { ApplicationNotFound } from "./application-not-found";
 
-// The Application not found page's body (BIG-174). Recently viewed reads this browser's storage,
+// The application not found page's body (BIG-174). Recently viewed reads this browser's storage,
 // so each story sets it first.
 const KEY = "bigfoot:recent-applications";
 const applications = [

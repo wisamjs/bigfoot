@@ -1,4 +1,4 @@
-"""A job seeker's Applications."""
+"""A job seeker's applications."""
 
 from datetime import UTC, date, datetime
 from typing import Any
@@ -26,13 +26,13 @@ router = APIRouter(prefix="/applications", tags=["Applications"], responses=UNAU
 
 
 def _done_today(applied_on: date | None) -> date | None:
-    """The Done date of an Application marked Done now: today, unless it was applied for after today (then none)."""
+    """The done date of an application marked Done now: today, unless it was applied for after today (then none)."""
     today = datetime.now(UTC).date()
     return today if applied_on is None or applied_on <= today else None
 
 
 def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
-    """Reopening clears the Outcome, Done date, and Outcome note; marking Done without a Done date dates it today.
+    """Reopening clears the outcome, done date, and outcome note; marking Done without a done date dates it today.
     Leaving Hybrid clears the office days. Only what the change doesn't send itself."""
     status = changes.get("status")
     if status == "in_progress":
@@ -45,10 +45,10 @@ def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
 
 
 def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
-    """Marking Done (GLOSSARY.md, Abandoned): each answer gives its Interview the date it took place, keeps the
-    date it has, or leaves it undated, and so Abandoned. An Interview still dated after now that no answer
-    covers loses its date: the job seeker didn't say it happened. 422 for an id that isn't this Application's,
-    and for a date in the future that isn't the one the Interview already has."""
+    """Marking Done (GLOSSARY.md, Abandoned): each answer gives its interview the date it took place, keeps the
+    date it has, or leaves it undated, and so Abandoned. An interview still dated after now that no answer
+    covers loses its date: the job seeker didn't say it happened. 422 for an id that isn't this application's,
+    and for a date in the future that isn't the one the interview already has."""
     saved = {
         row["id"]: row["at"]
         for row in conn.execute(
@@ -58,7 +58,7 @@ def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, A
     answered: dict[Any, datetime | None] = {}
     for answer in answers:
         if answer["id"] not in saved:
-            raise HTTPException(422, "interviews lists an Interview that isn't this Application's.")
+            raise HTTPException(422, "interviews lists an interview that isn't this application's.")
         at = answer["at"]
         if at is not None and at > now and at != saved[answer["id"]]:
             raise HTTPException(422, FUTURE_ON_DONE)
@@ -72,7 +72,7 @@ def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, A
 
 
 def _check(application: dict[str, Any]) -> None:
-    """The rules between fields, on the Application as the change would leave it: 422 when one is broken."""
+    """The rules between fields, on the application as the change would leave it: 422 when one is broken."""
     try:
         check_outcome(application["status"], application["outcome"])
         check_office_days(application["location"], application["office_days"])
@@ -83,9 +83,9 @@ def _check(application: dict[str, Any]) -> None:
         raise HTTPException(422, str(error)) from error
 
 
-@router.get("", summary="List the job seeker's Applications")
+@router.get("", summary="List the job seeker's applications")
 def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Application]:
-    """Every Application of the job seeker, oldest first, each with its Interviews and Waiting data."""
+    """Every application of the job seeker, oldest first, each with its interviews and Waiting data."""
     with pool(request).connection() as conn, conn.transaction():
         rows = conn.execute(
             sql.SQL("select {} from applications where job_seeker_id = %s order by created_at, id").format(COLUMNS),
@@ -97,7 +97,7 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    summary="Add an Application",
+    summary="Add an application",
     responses={
         409: {
             "model": ErrorMessage,
@@ -106,9 +106,9 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
     },
 )
 def create_application(request: Request, job_seeker: JobSeekerId, body: ApplicationCreate) -> Application:
-    """Add an Application for the job seeker. It starts In Progress with no Interviews unless the body
-    says otherwise; a Done Application needs an Outcome, and its Done date is today unless one is sent. The
-    number of Applications is capped (409)."""
+    """Add an application for the job seeker. It starts In progress with no interviews unless the body
+    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The
+    number of applications is capped (409)."""
     values = body.model_dump(exclude_none=True)
     if body.status == "done" and body.done_on is None and (done_on := _done_today(body.applied_on)):
         values["done_on"] = done_on
@@ -135,16 +135,16 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
 
 @router.patch(
     "/{application_id}",
-    summary="Edit an Application",
+    summary="Edit an application",
     responses={
         **APPLICATION_NOT_FOUND,
         422: {
             "description": (
                 "The body is invalid (a list of field errors), or the change would leave a Done "
-                "Application without an Outcome, an In Progress one with an Outcome, a Done date, or an "
-                "Outcome note, a Done date before the applied date, or office days on a Location that "
-                "isn't Hybrid; or `interviews` is sent without marking an In Progress Application Done, lists "
-                "an Interview of another Application, or gives one a date in the future (a message)."
+                "application without an outcome, an In progress one with an outcome, a done date, or an "
+                "outcome note, a done date before the applied date, or office days on a location that "
+                "isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists "
+                "an interview of another application, or gives one a date in the future (a message)."
             ),
             "content": {
                 "application/json": {
@@ -162,16 +162,16 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
 def update_application(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: ApplicationPatch
 ) -> Application:
-    """Change some of an Application's fields and return it with its Interviews.
+    """Change some of an application's fields and return it with its interviews.
 
-    Only the fields sent change. Setting the status to `in_progress` reopens the Application and clears
-    its Outcome, Done date, and Outcome note; setting it to `done` needs an Outcome, sent now or already
-    set, and from `in_progress` sets the Done date to today unless one is sent. Setting the location to
+    Only the fields sent change. Setting the status to `in_progress` reopens the application and clears
+    its outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already
+    set, and from `in_progress` sets the done date to today unless one is sent. Setting the location to
     anything but `hybrid` clears its office days.
 
-    Marking an In Progress Application Done can send `interviews`: whether each Unscheduled Interview, or each
+    Marking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each
     one still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An
-    Interview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.
+    interview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.
     """
     changes = body.model_dump(exclude_unset=True)
     answers = changes.pop("interviews", None)
@@ -185,7 +185,7 @@ def update_application(
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
         marking_done = changes.get("status") == "done" and current["status"] != "done"
         if answers is not None and not marking_done:
-            raise HTTPException(422, "interviews is only sent when marking an In Progress Application Done.")
+            raise HTTPException(422, "interviews is only sent when marking an In progress application Done.")
         _settle_status(changes, current)
         _check({**current, **changes})
         assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
@@ -204,11 +204,11 @@ def update_application(
 @router.delete(
     "/{application_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete an Application",
+    summary="Delete an application",
     responses=APPLICATION_NOT_FOUND,
 )
 def delete_application(request: Request, job_seeker: JobSeekerId, application_id: ApplicationId) -> None:
-    """Delete an Application and all of its Interviews. Sample Applications can be deleted like any other."""
+    """Delete an application and all of its interviews. Sample applications can be deleted like any other."""
     with pool(request).connection() as conn:
         deleted = conn.execute(
             "delete from applications where id = %s and job_seeker_id = %s", (application_id, job_seeker)
