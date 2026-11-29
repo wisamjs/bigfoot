@@ -5,18 +5,9 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { DaysFromToday } from "@/features/applications/application-when";
 import { interviewHref } from "@/features/applications/routes";
 import { interviewMark } from "@/features/applications/status-tone";
-import {
-  DATE_TBD,
-  DIDNT_HAPPEN,
-  isAbandoned,
-  nextInterview,
-  roundNumber,
-  type Application,
-  type Interview,
-  type Status,
-} from "@/lib/applications";
-
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Interview, type Status } from "@/lib/applications";
+import { DATE_TBD, shortDay } from "@/lib/format";
+import { TextSkeleton } from "@/components/ui/skeleton";
 
 /**
  * The Application's Interviews as a strip of segments, by date (BIG-174): one for each completed
@@ -145,8 +136,8 @@ function SegmentWhen({ interview, status, current }: { interview: Interview; sta
     const noDate = noDateText({ status }, interview);
     return <>{current ? `This interview · ${noDate}` : noDate}</>;
   }
-  if (!isClient) return <span className="inline-block h-4" />;
-  const day = dayFormat.format(new Date(interview.at));
+  if (!isClient) return <TextSkeleton className="w-28" />;
+  const day = shortDay(new Date(interview.at));
   if (current) return <>This interview · {day}</>;
   if (interview.completed) return <>{day} · Completed</>;
   return (

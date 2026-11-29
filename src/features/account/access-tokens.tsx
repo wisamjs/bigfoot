@@ -7,19 +7,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { useIsClient } from "@/hooks/use-is-client";
 import { ACCESS_TOKEN_NAME_MAX } from "@/lib/account";
 import type { AccessToken, NewAccessToken } from "@/lib/api";
+import { dayTimeWithYear, dayWithYear } from "@/lib/format";
 import { accessTokenNameError } from "@/lib/validation";
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 /** A date in the viewer's time zone, which the server doesn't know: rendered after hydration. */
 function When({ at, time = false }: { at: string; time?: boolean }) {
   const isClient = useIsClient();
-  if (!isClient) return <span className="inline-block h-4 w-20" />;
-  return <time dateTime={at}>{(time ? dateTimeFormat : dateFormat).format(new Date(at))}</time>;
+  if (!isClient) return <TextSkeleton className={time ? "w-40" : "w-24"} />;
+  return <time dateTime={at}>{(time ? dayTimeWithYear : dayWithYear)(new Date(at))}</time>;
 }
 
 /**

@@ -24,7 +24,6 @@ import {
   paragraphs,
   parseDay,
   questions,
-  relativeDays,
   roundNumber,
   roundTitle,
   getCalendarInterviews,
@@ -616,10 +615,6 @@ describe("calendar days", () => {
   it("reads a date-only value as that local day", () => {
     expect(parseDay("2026-11-23").getDate()).toBe(23);
     expect(parseDay("2026-11-23T10:00:00Z").toISOString()).toBe("2026-11-23T10:00:00.000Z");
-  });
-
-  it("says how far off a day is", () => {
-    expect([0, 1, -1, 2, -26].map(relativeDays)).toEqual(["today", "tomorrow", "yesterday", "in 2 days", "26 days ago"]);
   });
 });
 

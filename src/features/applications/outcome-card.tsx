@@ -3,7 +3,8 @@
 import type { ComponentType } from "react";
 import { Lightbulb } from "lucide-react";
 import { CelebratingBigfoot, SadBigfoot } from "@/features/shell/illustrations";
-import { useIsClient } from "@/hooks/use-is-client";
+import { ShortDay } from "@/features/applications/application-when";
+import { shortDay } from "@/lib/format";
 import {
   DIDNT_HAPPEN,
   OUTCOME_OPTIONS,
@@ -15,7 +16,6 @@ import {
 } from "@/lib/applications";
 
 // The card leaves out the year, as the Application page's Interviews do.
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
 // Bigfoot in the card's top-right corner for an Offer or a Rejection (BIG-227); other Outcomes get none.
 const OUTCOME_ART: Partial<Record<Outcome, ComponentType<{ className?: string }>>> = {
@@ -33,7 +33,6 @@ const OUTCOME_ART: Partial<Record<Outcome, ComponentType<{ className?: string }>
  * puts Bigfoot in the top-right corner, celebrating or sad (BIG-227).
  */
 export function OutcomeCard({ app }: { app: Application }) {
-  const isClient = useIsClient();
   const taken = takeaways(app);
   if (!app.outcome) return null;
   const Art = OUTCOME_ART[app.outcome];
@@ -50,7 +49,7 @@ export function OutcomeCard({ app }: { app: Application }) {
           {app.done_on && (
             <>
               {" · "}
-              <time dateTime={app.done_on}>{isClient ? dayFormat.format(parseDay(app.done_on)) : app.done_on}</time>
+              <time dateTime={app.done_on}>{shortDay(parseDay(app.done_on))}</time>
             </>
           )}
         </p>
@@ -82,7 +81,8 @@ export function OutcomeCard({ app }: { app: Application }) {
                   <p className="m-0 break-words text-base text-heading">{text}</p>
                   <p className="m-0 mt-1 text-sm text-body">
                     From {from.title}
-                    {from.at === null ? ` · ${DIDNT_HAPPEN}` : isClient && ` · ${dayFormat.format(new Date(from.at))}`}
+                    {" · "}
+                    {from.at === null ? DIDNT_HAPPEN : <ShortDay at={from.at} />}
                   </p>
                 </div>
               </li>

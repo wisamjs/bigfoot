@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWeeks, monthWindow, upcomingWindow, weekOf } from "./calendar";
 
-const monthName = (month: number) => new Intl.DateTimeFormat(undefined, { month: "long" }).format(new Date(2026, month, 1));
 
 describe("monthWindow", () => {
   it("spans the whole month", () => {
-    expect(monthWindow(new Date(2027, 1, 1))).toEqual({ span: monthName(1), from: "2027-02-01", to: "2027-02-28" });
+    expect(monthWindow(new Date(2027, 1, 1))).toEqual({ span: "February", from: "2027-02-01", to: "2027-02-28" });
   });
 });
 
@@ -22,7 +21,7 @@ describe("upcomingWindow", () => {
 
   it("keeps the whole month while it holds five or fewer, past ones included", () => {
     expect(upcomingWindow([], now)).toEqual(monthWindow(new Date(2026, 10, 1)));
-    expect(upcomingWindow([...nov(2, 3), ...nov(25, 2)], now).span).toBe(monthName(10));
+    expect(upcomingWindow([...nov(2, 3), ...nov(25, 2)], now).span).toBe("November");
   });
 
   it("narrows to the next 2 weeks at six in the month, and leaves out earlier days", () => {

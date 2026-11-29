@@ -139,6 +139,8 @@ const eslintConfig = defineConfig([
         { category: "test", pattern: "src/**/*.test.{ts,tsx}" },
         { category: "story", pattern: "src/**/*.stories.tsx" },
         { category: "action", pattern: "src/app/**/actions.ts" },
+        // How dates read and how months fall, with no domain in them: the design system's calendars use them (BIG-239).
+        { category: "dates", pattern: "src/lib/{format,calendar}.ts" },
       ],
     },
     rules: {
@@ -149,8 +151,11 @@ const eslintConfig = defineConfig([
           // An import of a local file outside every element is reported too, not skipped.
           checkUnknownLocals: true,
           policies: [
-            // The design system: anything that would make sense in a different app.
-            { from: { element: { type: "ui" } }, allow: { to: { element: { types: { anyOf: ["ui", "hooks"] } } } } },
+            // The design system: anything that would make sense in a different app, with lib's dates.
+            {
+              from: { element: { type: "ui" } },
+              allow: [{ to: { element: { types: { anyOf: ["ui", "hooks"] } } } }, { to: { file: { categories: "dates" } } }],
+            },
             { from: { element: { type: "hooks" } }, allow: { to: { element: { type: "hooks" } } } },
             // Domain and server code, used by routes and components alike; lib/dal.ts reads the
             // session from auth.ts.

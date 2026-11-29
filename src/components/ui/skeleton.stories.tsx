@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { LoadingRegion, Skeleton } from "./skeleton";
+import { LoadingRegion, Skeleton, TextSkeleton } from "./skeleton";
 
 const meta = {
   component: Skeleton,
@@ -10,6 +10,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** In a line of text, holding the place of a date until it loads, so nothing moves when it does. */
+export const InText: Story = {
+  render: () => (
+    <p className="m-0 text-base text-body">
+      Interview scheduled · <TextSkeleton className="w-16" />
+    </p>
+  ),
+};
 
 /** A card's loading state: the heading stays real, only the data is shapes. */
 export const InLoadingRegion: Story = {

@@ -13,7 +13,8 @@ import {
   type DayButton,
 } from "react-day-picker"
 
-const dayLabelFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "full" })
+import { dayKey } from "@/lib/calendar"
+import { fullDayWithYear, shortMonth } from "@/lib/format"
 
 /** The month arrows: ghost icon buttons, as in modals.md's close button. */
 const NAV_BUTTON =
@@ -49,14 +50,13 @@ function Calendar({
         // "Tuesday, November 24, 2026": the day's number as shown, where react-day-picker's
         // "24th" would leave the visible "24" out of the name (WCAG 2.5.3).
         labelDayButton: (date, modifiers) =>
-          [modifiers.today && "Today", dayLabelFormat.format(date), modifiers.selected && "selected"]
+          [modifiers.today && "Today", fullDayWithYear(date), modifiers.selected && "selected"]
             .filter(Boolean)
             .join(", "),
         ...labels,
       }}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString("en-CA", { month: "short" }),
+        formatMonthDropdown: (date) => shortMonth(date),
         ...formatters,
       }}
       classNames={{
@@ -209,7 +209,7 @@ function CalendarDayButton({
     <button
       ref={ref}
       type="button"
-      data-day={day.date.toLocaleDateString()}
+      data-day={dayKey(day.date)}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

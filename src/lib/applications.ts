@@ -294,9 +294,6 @@ export function isDone(app: Application) {
   return app.status === "done";
 }
 
-/** What an Unscheduled Interview shows where its date would be. */
-export const DATE_TBD = "Date TBD";
-
 /** Unscheduled (GLOSSARY.md, docs/adr/0009): an upcoming Interview with no date and time yet, shown as "Date TBD". */
 export function isUnscheduled(interview: Pick<Interview, "at">): boolean {
   return interview.at === null;
@@ -909,14 +906,6 @@ export function calendarDaysBetween(from: Date, to: Date): number {
 /** A date-only value (YYYY-MM-DD) as that calendar day at local midnight, not UTC midnight; a timestamp as itself. */
 export function parseDay(value: string): Date {
   return value.length === 10 ? new Date(`${value}T00:00`) : new Date(value);
-}
-
-/** "today", "yesterday", "in 2 days", "26 days ago". */
-export function relativeDays(days: number): string {
-  if (days === 0) return "today";
-  if (days === 1) return "tomorrow";
-  if (days === -1) return "yesterday";
-  return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
 
 export type Progress = { id: ApplicationGroup["id"]; label: string };

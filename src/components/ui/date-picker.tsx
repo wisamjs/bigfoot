@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { inputClasses } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-const displayFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" });
+import { dayWithYear } from "@/lib/format";
 
 /** A `yyyy-mm-dd` value as a local date, or undefined when blank or not a date. */
 function parseDay(value: string) {
@@ -54,7 +54,7 @@ export function DatePicker({
 }) {
   const [open, setOpen] = useState(false);
   const selected = parseDay(value);
-  const shown = selected ? displayFormat.format(selected) : null;
+  const shown = selected ? dayWithYear(selected) : null;
 
   function pick(next: string) {
     setOpen(false);

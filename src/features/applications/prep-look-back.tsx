@@ -3,13 +3,10 @@
 import { ArrowRight, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
-import { ShortDay } from "@/features/applications/application-when";
+import { DaysFromToday, ShortDay } from "@/features/applications/application-when";
 import { interviewHref } from "@/features/applications/routes";
-import { useToday } from "@/hooks/use-today";
 import {
-  calendarDaysBetween,
   categoryLabel,
-  relativeDays,
   roundTitle,
   type PrepLookBack as LookBack,
   type PrepTakeaway,
@@ -110,14 +107,10 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
  * tomorrow →" (the next of the same category elsewhere, BIG-202). Nothing when neither exists yet.
  */
 export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
-  const today = useToday();
   if (showsOn.length === 0) return null;
   return (
     <ul aria-label="Shows on" className="m-0 mt-3 flex list-none flex-col gap-1 p-0 type-meta">
       {showsOn.map(({ rule, application, interview, round }) => {
-        // An Unscheduled Interview says "date TBD" where a scheduled one says how far off it is.
-        const when =
-          interview.at === null ? "date TBD" : today ? relativeDays(calendarDaysBetween(today, new Date(interview.at))) : null;
         return (
           <li key={rule}>
             <Link
@@ -127,8 +120,10 @@ export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
             >
               <span className="break-words">
                 {rule === "same_application"
-                  ? `Shows on ${roundTitle(round, interview.title)}${when ? `, ${when}` : ""}`
-                  : `Shows on your next ${categoryLabel(interview.category)}: ${application.company}${when ? `, ${when}` : ""}`}
+                  ? `Shows on ${roundTitle(round, interview.title)}, `
+                  : `Shows on your next ${categoryLabel(interview.category)}: ${application.company}, `}
+                {/* An Unscheduled Interview says "date TBD" where a scheduled one says how far off it is. */}
+                {interview.at === null ? "date TBD" : <DaysFromToday date={interview.at} />}
                 <ArrowRight className="ml-1 inline size-4 align-[-0.2em]" aria-hidden />
               </span>
             </Link>

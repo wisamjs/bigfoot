@@ -123,7 +123,7 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | `src/components/ui/` | The design system: anything that would make sense in a different app. shadcn/ui primitives (`npx shadcn add` writes here) and components built on them, one per file, no barrel. |
 | `src/hooks/` | Hooks that know nothing about Bigfoot. |
 | `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the header, footer, wordmark, and illustrations. Presentational and stateful components share the folder. |
-| `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. |
+| `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. `format.ts` writes every date, time, and count the UI shows, in one locale; `calendar.ts` lays out months. Those two hold no domain, so `ui/` may use them too. |
 | `src/app/` | Routes: thin files that put features together. |
 | `src/test/` | Fixtures and stand-ins shared by tests and stories. Production code never imports them. |
 | `src/*.ts` | Next.js's root files, such as `auth.ts`, `proxy.ts`, and `instrumentation.ts`. |

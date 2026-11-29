@@ -4,6 +4,7 @@ import { buttonClasses } from "@/components/ui/button-classes";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";
+import { DotList } from "@/components/ui/dot-list";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { NO_LOOK_BACK } from "@/features/applications/interview-notes-form";
 import { PrepLookBack } from "@/features/applications/prep-look-back";
@@ -80,9 +81,12 @@ function WhenOff({ at }: { at: string | null }) {
  * An Unscheduled Interview has no day and time, so only the dashboard's part, or nothing.
  */
 function Where({ app, at, dashboard }: { app: Application; at: string | null; dashboard: boolean }) {
-  const parts = [dashboard && `${app.company} · ${app.title}`, at !== null && <InterviewDayTime key="when" at={at} weekday="long" />].filter(Boolean);
-  if (parts.length === 0) return null;
-  return <span className="min-w-0">{parts.flatMap((part, i) => (i > 0 ? [" · ", part] : [part]))}</span>;
+  return (
+    <DotList
+      className="min-w-0"
+      parts={{ company: dashboard && app.company, role: dashboard && app.title, when: at !== null && <InterviewDayTime at={at} /> }}
+    />
+  );
 }
 
 /**

@@ -1,3 +1,5 @@
+import { monthName } from "@/lib/format";
+
 // Month-grid arithmetic for the Interviews calendar. Every function works in the time zone of the
 // machine it runs on, so call them in the browser: an Interview belongs to the job seeker's day.
 
@@ -68,12 +70,10 @@ export function inWindow(at: string, window: AgendaWindow): boolean {
   return window.since === undefined || new Date(at) >= new Date(window.since);
 }
 
-const monthOnlyFormat = new Intl.DateTimeFormat(undefined, { month: "long" });
-
 /** The whole month that starts on `start`. */
 export function monthWindow(start: Date): AgendaWindow {
   return {
-    span: monthOnlyFormat.format(start),
+    span: monthName(start),
     from: dayKey(start),
     to: dayKey(new Date(start.getFullYear(), start.getMonth() + 1, 0)),
   };

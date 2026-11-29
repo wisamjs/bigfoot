@@ -1,6 +1,8 @@
 // Versioning for the Privacy Policy at /privacy. Kept outside the page so it can be tested and
 // reused (e.g. a dashboard notice when the policy changes).
 
+import { utcLongDate } from "@/lib/format";
+
 /** The date the current version of the policy takes effect (ISO yyyy-mm-dd). */
 export const PRIVACY_EFFECTIVE_DATE = "2026-11-28";
 
@@ -87,7 +89,5 @@ export const PRIVACY_CONTACT_EMAIL = "wisamzaghal@gmail.com";
 
 /** "November 11, 2026". Parsed as UTC so the date never shifts with the server's time zone. */
 export function formatPolicyDate(iso: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+  return utcLongDate(new Date(`${iso}T00:00:00Z`));
 }
