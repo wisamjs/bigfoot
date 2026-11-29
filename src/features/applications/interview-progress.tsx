@@ -7,7 +7,7 @@ import { interviewHref } from "@/features/applications/routes";
 import { interviewMark } from "@/features/applications/status-tone";
 import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Interview, type Status } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
-import { TextSkeleton } from "@/components/ui/skeleton";
+import { TextSkeleton } from "@/components/ui";
 
 /**
  * The application's interviews as a strip of segments, by date (BIG-174): one for each completed

@@ -1,11 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { DateTimePicker, type DateAndTime } from "@/components/ui/date-time-picker";
-import { FieldError } from "@/components/ui/field-error";
-import { Modal } from "@/components/ui/modal";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Button, DateTimePicker, type DateAndTime, FieldError, Modal, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { InterviewDayTime } from "@/features/applications/application-when";
 import { fromLocalInput } from "@/features/applications/local-datetime";

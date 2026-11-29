@@ -1,6 +1,6 @@
 "use client";
 
-import { TextSkeleton } from "@/components/ui/skeleton";
+import { TextSkeleton } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { capitalize as capitalizeText, readyByWeekday } from "@/features/applications/when-text";
 import { useToday } from "@/hooks/use-today";

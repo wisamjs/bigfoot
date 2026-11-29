@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
+import { Container } from "@/components/ui";
 
 // Legal links for signed-in pages, which are too busy for the landing Footer.
 const links = [

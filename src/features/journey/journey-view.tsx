@@ -3,8 +3,7 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Container } from "@/components/ui/container";
-import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { JourneyApplications } from "@/features/journey/journey-applications";
 import { JourneyCalendar } from "@/features/journey/journey-calendar";
 import { JourneyHeader } from "@/features/journey/journey-header";

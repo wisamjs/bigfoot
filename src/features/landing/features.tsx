@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
-import { Container } from "@/components/ui/container";
-import { SectionHeader } from "@/components/ui/section-header";
+import { Container, SectionHeader } from "@/components/ui";
 import { CalendarSurprisedBigfoot, ClipboardWritingBigfoot, FamilyBigfoot, FolderHugBigfoot } from "@/features/shell/illustrations";
 
 /** Each feature leads with Bigfoot doing it (BIG-231). */

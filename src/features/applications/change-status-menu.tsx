@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui";
 import { todayLocal } from "@/features/applications/local-datetime";
 import { statusChoices, type StatusChange } from "@/features/applications/status-choices";
 import type { Application } from "@/lib/applications";

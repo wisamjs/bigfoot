@@ -40,7 +40,7 @@ Home's Add application and Add interview are both secondary, with a +, on the ri
 card's heading row on wide screens; on a phone the header's floating + adds instead, brand and not
 counted. A group's least important action is a
 CTA link, such as the next up card's "Open interview →" on a phone, rather than another button.
-A card's edit is `EditButton` (`src/components/ui/edit-button.tsx`): the icon-only tertiary pencil,
+A card's edit is `EditButton` (`src/components/ui/edit-button/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary
 button. On a phone, a card's buttons share one row, splitting it equally, at most two to a row; a
 label too long for its half shortens to words from its full name, which stays its accessible name
@@ -64,7 +64,7 @@ outside the base block, a repeated base step, and an unused token. Review judges
 ## What a job seeker types stays text
 
 React escapes text, so typed values are shown as `{value}` and nothing else. A link built from
-typed input uses `ExternalLink` (`src/components/ui/external-link.tsx`), which drops anything
+typed input uses `ExternalLink` (`src/components/ui/external-link/external-link.tsx`), which drops anything
 but `http` and `https` and opens with `rel="noopener noreferrer"`. Typed values never go into
 `<script>`, JSON-LD, inline event handlers, or page metadata unescaped. Rich text, such as
 Markdown interview notes, renders through a sanitizer (DOMPurify, or a Markdown renderer with
@@ -121,7 +121,7 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 
 | Folder | Holds |
 | --- | --- |
-| `src/components/ui/` | The design system: anything that would make sense in a different app. shadcn/ui primitives (`npx shadcn add` writes here) and components built on them, one per file, no barrel. |
+| `src/components/ui/` | The design system: anything that would make sense in a different app. shadcn/ui primitives and components built on them, each in its own folder: `<name>/` holds `<name>.tsx`, its stories, its tests, and any helper only it uses. One `index.ts` names every public export, never `export *`, and code outside imports `@/components/ui`, nothing deeper. `"sideEffects": ["*.css"]` in `package.json` lets the bundler drop what a page doesn't use, so the editor ships only where it is used; a module of ours that must run on import goes on that list. Inside, a component imports another by alias to its file, `@/components/ui/<name>/<file>`. `npx shadcn add` writes a flat `<name>.tsx`, which moves into its folder and gets a line in `index.ts`. |
 | `src/hooks/` | Hooks that know nothing about Bigfoot. |
 | `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the header, footer, wordmark, and illustrations. Presentational and stateful components share the folder. |
 | `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. `format.ts` writes every date, time, and count the UI shows, in one locale; `calendar.ts` lays out months. Those two hold no domain, so `ui/` may use them too. |

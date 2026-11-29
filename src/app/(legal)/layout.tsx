@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Footer } from "@/features/landing/footer";
-import { Container } from "@/components/ui/container";
+import { Container } from "@/components/ui";
 import { ThemeToggle } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 

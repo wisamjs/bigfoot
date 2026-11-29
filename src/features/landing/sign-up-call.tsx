@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
+import { Button, Container } from "@/components/ui";
 import { DoubleThumbsUpBigfoot } from "@/features/shell/illustrations";
 
 /** The landing page's last word before the footer: Bigfoot cheers the job seeker on to sign up (BIG-231). */

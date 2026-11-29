@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`lint rules on for src/components/ui/modal.test.tsx > match the snapshot 1`] = `
+exports[`lint rules on for src/components/ui/modal/modal.test.tsx > match the snapshot 1`] = `
 [
   "@eslint-community/eslint-comments/disable-enable-pair",
   "@eslint-community/eslint-comments/no-aggregating-enable",
@@ -170,6 +170,7 @@ exports[`lint rules on for src/components/ui/modal.test.tsx > match the snapshot
   "no-await-in-loop",
   "no-eval",
   "no-new-func",
+  "no-restricted-imports",
   "no-restricted-syntax",
   "no-script-url",
   "no-var",
@@ -220,7 +221,7 @@ exports[`lint rules on for src/components/ui/modal.test.tsx > match the snapshot
 ]
 `;
 
-exports[`lint rules on for src/components/ui/modal.tsx > match the snapshot 1`] = `
+exports[`lint rules on for src/components/ui/modal/modal.tsx > match the snapshot 1`] = `
 [
   "@eslint-community/eslint-comments/disable-enable-pair",
   "@eslint-community/eslint-comments/no-aggregating-enable",
@@ -379,6 +380,7 @@ exports[`lint rules on for src/components/ui/modal.tsx > match the snapshot 1`] 
   "no-await-in-loop",
   "no-eval",
   "no-new-func",
+  "no-restricted-imports",
   "no-restricted-syntax",
   "no-script-url",
   "no-var",

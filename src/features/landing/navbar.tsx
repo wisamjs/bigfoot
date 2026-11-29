@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { SignInNote } from "@/features/auth/sign-in-note";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
+import { Button, Container } from "@/components/ui";
 import { ThemeToggle } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 

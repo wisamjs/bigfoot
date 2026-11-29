@@ -2,8 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { deleteApplicationAction } from "@/app/applications/actions";
-import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import { Button, Modal } from "@/components/ui";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { hasInterviewNotes, type Application, type Interview } from "@/lib/applications";
 import { shortDay } from "@/lib/format";

@@ -1,0 +1,90 @@
+// The design system's one entry point (CODING_STANDARDS.md, "Where code goes"): every public name,
+// named, never `export *`, so a page bundles only what it imports. Components inside import each
+// other by alias path to the file, never through here.
+
+export { Badge, toneClasses, type Tone } from "@/components/ui/badge/badge";
+export { Button, buttonVariants } from "@/components/ui/button/button";
+export { Calendar, CalendarDayButton } from "@/components/ui/calendar/calendar";
+export { Checkbox } from "@/components/ui/checkbox/checkbox";
+export { Container } from "@/components/ui/container/container";
+export { DatePicker } from "@/components/ui/date-picker/date-picker";
+export { DateTimePicker, splitDateTime, type DateAndTime } from "@/components/ui/date-time-picker/date-time-picker";
+export {
+  Dialog,
+  DialogClose,
+  DialogCloseButton,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+  InertOutside,
+  returnFocusToOpener,
+} from "@/components/ui/dialog/dialog";
+export { DotList } from "@/components/ui/dot-list/dot-list";
+export {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer/drawer";
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu/dropdown-menu";
+export { EditButton, EditMark } from "@/components/ui/edit-button/edit-button";
+export { ExternalLink, safeHref } from "@/components/ui/external-link/external-link";
+export { FieldError, invalidProps } from "@/components/ui/field/field-error";
+export { Field, GroupLabel, RequiredMark, RequiredNote } from "@/components/ui/field/field";
+export { Input, inputVariants } from "@/components/ui/input/input";
+export { Label } from "@/components/ui/label/label";
+export { MarkdownView } from "@/components/ui/markdown-view/markdown-view";
+export { notesMarkdown, readableMarkdown, remarkUnderlineOnly } from "@/components/ui/markdown-view/markdown";
+export { Modal } from "@/components/ui/modal/modal";
+export { DayGrid, MonthGrid, type DayMark, type DayPicking } from "@/components/ui/month-grid/month-grid";
+export {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover/popover";
+export { FORMATS, RichTextEditor } from "@/components/ui/rich-text-editor/rich-text-editor";
+export { SaveStatus } from "@/components/ui/save-status/save-status";
+export { SectionHeader } from "@/components/ui/section-header/section-header";
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select/select";
+export { LoadingRegion, Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
+export { Switch } from "@/components/ui/switch/switch";
+export { Textarea } from "@/components/ui/textarea/textarea";
+export { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group/toggle-group";

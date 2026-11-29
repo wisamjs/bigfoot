@@ -1,7 +1,6 @@
 import { Eye, Lock } from "lucide-react";
 import { lockAction } from "@/app/journey/[id]/actions";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
+import { Button, Container } from "@/components/ui";
 import { ThemeToggle } from "@/features/shell/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark";
 

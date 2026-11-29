@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { ADD_APPLICATION_HREF, addInterviewHref } from "@/features/applications/routes";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 /**
  * Where Add application sits, which sets its look (buttons.md, Action Hierarchy):

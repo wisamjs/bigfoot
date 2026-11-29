@@ -2,18 +2,21 @@
 
 import { Lightbulb, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { Button } from "@/components/ui/button";
-import { EditButton } from "@/components/ui/edit-button";
-import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { MarkdownView } from "@/components/ui/markdown-view";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import {
+  Button,
+  EditButton,
+  FieldError,
+  invalidProps,
+  Input,
+  Label,
+  MarkdownView,
+  RichTextEditor,
+  SaveStatus,
+  Textarea,
+} from "@/components/ui";
 import { GetReadyFor } from "@/features/applications/application-when";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import { PrepLookBack, TakeawayShowsOn } from "@/features/applications/prep-look-back";
-import { SaveStatus } from "@/components/ui/save-status";
-import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes";
 import { NotebookBigfoot, WritingBigfoot } from "@/features/shell/illustrations";
 import type { SaveResult, SaveTracker } from "@/hooks/use-save-status";

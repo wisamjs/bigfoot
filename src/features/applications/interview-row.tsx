@@ -3,9 +3,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { EditMark } from "@/components/ui/edit-button";
-import { MarkdownView } from "@/components/ui/markdown-view";
+import { Button, buttonVariants, EditMark, MarkdownView } from "@/components/ui";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge";
 import { DateTile } from "@/features/applications/date-tile";

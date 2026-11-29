@@ -212,6 +212,48 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // The design system's one entry point (CODING_STANDARDS.md, "Where code goes"): code outside
+  // imports @/components/ui and nothing deeper; code inside imports the file itself by alias, since
+  // going through its own barrel makes an import cycle.
+  {
+    files: typeScriptFiles,
+    ignores: ["src/components/ui/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ regex: "^@/components/ui/", message: 'Import the design system from "@/components/ui".' }] },
+      ],
+    },
+  },
+  {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { regex: "^@/components/ui$", message: 'Inside the design system, import the file itself: "@/components/ui/<name>/<file>".' },
+            { regex: String.raw`^\.`, message: 'Import by alias, not relative path: "@/components/ui/<name>/<file>".' },
+          ],
+        },
+      ],
+    },
+  },
+  // The barrel itself: named re-exports, one line per module, and nothing else.
+  {
+    files: ["src/components/ui/index.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        noBarrels,
+        {
+          selector: "Program > :not(ExportNamedDeclaration[source])",
+          message: 'The design system\'s index.ts holds only `export { … } from "./<name>/<file>";`.',
+        },
+      ],
+    },
+  },
+
   // Stories at a fixed now: no real clock in a story file.
   { files: ["**/*.stories.tsx"], rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock] } },
 

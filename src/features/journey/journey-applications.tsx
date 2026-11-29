@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui";
 import { ApplicationProgress } from "@/features/applications/application-progress";
 import { journeyNext, journeyStatus, progressLabel } from "@/features/journey/journey-text";
 import { parseDay } from "@/lib/applications";

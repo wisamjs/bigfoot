@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { signInWithGoogle } from "@/app/actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 type Props = {
   children: ReactNode;

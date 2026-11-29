@@ -2,10 +2,7 @@
 
 import { Eye, EyeOff, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { invalidProps } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
+import { Button, Field, invalidProps, Input } from "@/components/ui";
 import { PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH } from "@/lib/account";
 import { suggestPasscode } from "@/lib/share-links";
 

@@ -2,7 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 import { chooseTheme, currentTheme } from "./theme";
 
 /** Calls `onChange` whenever the mode on <html> changes: this toggle, another one, or the system. */

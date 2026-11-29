@@ -6,8 +6,7 @@ import { NextInterviewCard } from "@/features/applications/next-interview-card";
 import { HomeApplications, HomeApplicationsSkeleton } from "@/features/home/home-applications";
 import { HomeCard } from "@/features/home/home-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar";
-import { Container } from "@/components/ui/container";
-import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { getCalendarInterviews, getUnscheduled, getStats, nextUp, prepTakeaways, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 

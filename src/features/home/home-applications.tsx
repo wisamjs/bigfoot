@@ -1,9 +1,7 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Badge, Button, Skeleton } from "@/components/ui";
 import { AddApplicationLink, EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { EmptyApplications, NoApplications } from "@/features/applications/no-applications";
 import { applicationHref, applicationsHref } from "@/features/applications/routes";

@@ -3,9 +3,7 @@
 import { useActionState, useId, useState } from "react";
 import { deleteAccountAction } from "@/app/account/actions";
 import { DELETE_CONFIRMATION } from "@/lib/account";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button, Input, Label } from "@/components/ui";
 
 /** Type DELETE, then delete: the button stays disabled until the word matches. */
 export function DeleteAccountForm() {

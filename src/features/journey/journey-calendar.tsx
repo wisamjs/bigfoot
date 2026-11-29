@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MonthGrid, type DayMark } from "@/components/ui/month-grid";
+import { Button, MonthGrid, type DayMark } from "@/components/ui";
 import { capitalize } from "@/features/applications/when-text";
 import { dayDotClasses } from "@/features/journey/journey-text";
 import { calendarDaysBetween } from "@/lib/applications";

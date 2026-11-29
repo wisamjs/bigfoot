@@ -2,12 +2,18 @@
 
 import { Plus, X } from "lucide-react";
 import { useId, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { GroupLabel } from "@/components/ui/field";
-import { FieldError } from "@/components/ui/field-error";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Button,
+  GroupLabel,
+  FieldError,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui";
 import { PLACEHOLDERS } from "@/features/applications/placeholders";
 import {
   PARTICIPANT_MAX_LENGTHS,

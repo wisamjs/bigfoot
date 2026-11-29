@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
+import { Button, Container } from "@/components/ui";
 import { HeroPreview } from "@/features/landing/hero-preview";
 import { PeekOverBigfoot, WelcomeBigfoot } from "@/features/shell/illustrations";
 

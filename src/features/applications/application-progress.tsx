@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui";
 import { InterviewStrip, type StripInterview } from "@/features/applications/interview-strip";
 import { GROUP_TONE } from "@/features/applications/status-tone";
 import type { ApplicationGroup, Status } from "@/lib/applications";
