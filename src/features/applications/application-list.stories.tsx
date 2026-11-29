@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import type { Application, InterviewCategory, Location, Outcome } from "@/lib/applications";
 import { previewApplications } from "@/lib/mock-data";
 import { application, interview as testInterview } from "@/test/applications";
@@ -300,8 +300,8 @@ type Story = StoryObj<typeof meta>;
  * is a coloured label (Waiting with its days, Interview scheduled, Offer) and a mark per Interview:
  * completed in green, the next in the brand colour, later ones muted (BIG-195). It says nothing of
  * Interview notes, which the Application page shows (BIG-185). Next is the soonest Interview's
- * title over when it is, in the brand colour today or tomorrow, with "+N later"; while Waiting,
- * "Nothing booked" over Waiting since in the warning colour.
+ * title over when it is, in the brand colour today or tomorrow, with "+N later"; while Waiting, "—",
+ * as the Progress pill already says it (BIG-266).
  */
 export const Default: Story = {
   play: async ({ canvasElement, canvas }) => {
@@ -313,7 +313,7 @@ export const Default: Story = {
     await expect(okta.at(-1)).toContain("bg-line-medium");
     await expect(canvasElement.querySelector("svg.lucide-notebook-pen")).toBeNull();
     await expect(canvas.getAllByText(/^Waiting · \d+ days?$/)[0]).toHaveClass("text-fg-warning");
-    await expect(canvas.getAllByText("Nothing booked").length).toBeGreaterThan(0);
+    await expect(canvas.queryByText("Nothing booked")).not.toBeInTheDocument();
   },
 };
 
@@ -364,7 +364,8 @@ const northwindTbd = withDateTbd(
 
 /**
  * Unscheduled Interviews (BIG-221): Lumen Bio has only one ahead, so "Next round · date TBD" in a
- * neutral pill, sorted after Waiting, with Next its title over "Date TBD". Northwind has a Scheduled
+ * neutral pill, sorted after Waiting, with Next just its title, as the pill says the date is TBD
+ * (BIG-266). Northwind has a Scheduled
  * one too, so it stays "Interview scheduled" and the Unscheduled one counts in "+1 later". Both end
  * in a dashed mark in the brand colour.
  */
@@ -376,15 +377,26 @@ export const DateTbd: Story = {
     await expect(progressMarks(canvasElement, "lumen-bio").at(-1)?.className).toContain("repeating-linear-gradient");
     await expect(progressMarks(canvasElement, "Northwind").at(-1)?.className).toContain("repeating-linear-gradient");
     const lumen = canvasElement.querySelector('tr[data-application-id="lumen-bio"] td:nth-child(3)');
-    await expect(lumen).toHaveTextContent(/Hiring Manager\s*Date TBD/);
+    await expect(within(lumen as HTMLElement).getByText("Hiring Manager")).toBeVisible();
+    await expect(within(lumen as HTMLElement).queryByText("Date TBD")).not.toBeInTheDocument();
     const northwind = canvasElement.querySelector('tr[data-application-id="northwind"] td:nth-child(3)');
     await expect(northwind).toHaveTextContent("+1 later");
     await expect(northwind).toHaveTextContent(/Onsite Loop, Hiring Manager, Date TBD/);
   },
 };
 
-/** The same on a phone: Next on one line, "Hiring Manager · Date TBD". */
-export const DateTbdPhone: Story = { ...DateTbd, globals: { viewport: { value: "mobile1", isRotated: false } } };
+/** The same on a phone: Next on one line, just "Hiring Manager", under the pill that says the date is TBD. */
+export const DateTbdPhone: Story = {
+  args: DateTbd.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const lumen = canvasElement.querySelector<HTMLElement>('tr[data-application-id="lumen-bio"] td:first-child')!;
+    await expect(within(lumen).getByText("Next round · date TBD")).toBeVisible();
+    await expect(within(lumen).getByText("Hiring Manager")).toBeVisible();
+    await expect(within(lumen).queryByText("Date TBD")).not.toBeInTheDocument();
+    await expect(lumen).not.toHaveTextContent(/Hiring Manager\s*·/);
+  },
+};
 
 /**
  * An Offer with an Interview that never took place (Abandoned, BIG-222): its last mark a dashed grey

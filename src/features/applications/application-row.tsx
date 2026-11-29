@@ -12,7 +12,7 @@ import { nextWhen } from "@/features/applications/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
 import { calendarDaysBetween, categoryLabel, locationText, nextInterview, OUTCOME_OPTIONS, parseDay, upcomingInterviews, type Application, type ApplicationGroup, type Interview } from "@/lib/applications";
-import { DATE_TBD, dayTimeOrTbd, dotted, shortDay } from "@/lib/format";
+import { DATE_TBD, dayTimeOrTbd, dotted } from "@/lib/format";
 
 /** A cell of the Applications table, also drawn in skeleton shape while the list loads. */
 export const cellClasses = "px-2 py-3 align-middle sm:px-3";
@@ -31,7 +31,7 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
 /**
  * One Application in the Applications table, answering "what's next here?": company and role,
  * Progress (its group as a coloured label and a mark per Interview), Next (the soonest upcoming
- * Interview and when, "Nothing booked" while Waiting, or its Outcome once Done) and Location. On a
+ * Interview and when, nothing while Waiting, or its Outcome once Done) and Location. On a
  * phone the row stacks: company, "role · Location", Progress, then Next on one line (BIG-195). A
  * linked row opens its Application page and ends in a chevron saying so.
  */
@@ -153,11 +153,11 @@ function Marks({ job }: { job: Application }) {
 
 /**
  * What comes next, in two lines (BIG-195): the soonest upcoming Interview's title, then its day and
- * time (in the brand colour today or tomorrow), or "Date TBD" for an Unscheduled one when nothing is
- * Scheduled (BIG-221), and "+1 later" when more are ahead, Unscheduled ones included. While Waiting,
- * "Nothing booked" over the Waiting since date in the warning colour. A Done Application other than
- * an Offer shows its Outcome. Each upcoming Interview's category and date show on hover and are read
- * to screen readers.
+ * time (in the brand colour today or tomorrow) and "+1 later" when more are ahead, Unscheduled ones
+ * included. An Unscheduled one (BIG-221) and a Waiting row leave out what their Progress pill already
+ * says (BIG-266): no "Date TBD", and "—" while Waiting. A Done Application other than an Offer shows
+ * its Outcome. Each upcoming Interview's category and date show on hover and are read to screen
+ * readers.
  */
 function Next({ job }: { job: Application }) {
   const upcoming = upcomingInterviews(job);
@@ -170,28 +170,19 @@ function Next({ job }: { job: Application }) {
     return (
       <div title={hover} className="text-xs">
         <p className="m-0 text-sm font-semibold text-heading">{first.title}</p>
-        <p className="m-0 mt-0.5">
-          <NextWhen at={first.at} />
-          {later.length > 0 && <span className="text-body"> · +{later.length} later</span>}
-        </p>
+        {(first.at !== null || later.length > 0) && (
+          <p className="m-0 mt-0.5">
+            <WhenAndLater at={first.at} later={later.length} />
+          </p>
+        )}
         <UpcomingForScreenReaders interviews={upcoming} />
-      </div>
-    );
-  }
-  if (job.is_waiting) {
-    return (
-      <div className="text-xs">
-        <p className="m-0 text-sm font-semibold text-heading">Nothing booked</p>
-        <p className="m-0 mt-0.5 text-fg-warning">
-          <WaitingSince job={job} />
-        </p>
       </div>
     );
   }
   return <span className="text-sm text-body-subtle">—</span>;
 }
 
-/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", "Nothing booked · Waiting since Nov 10", or the Outcome. */
+/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", or the Outcome; nothing while Waiting, as the pill says it. */
 function NextLine({ job }: { job: Application }) {
   const upcoming = upcomingInterviews(job);
   const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
@@ -209,21 +200,8 @@ function NextLine({ job }: { job: Application }) {
     return (
       <p title={hover} className="m-0 text-xs">
         <span className="font-semibold text-heading">{first.title}</span>
-        <span className="text-body"> · </span>
-        <NextWhen at={first.at} short />
-        {later.length > 0 && <span className="text-body"> · +{later.length} later</span>}
+        <WhenAndLater at={first.at} later={later.length} short leadingDot />
         <UpcomingForScreenReaders interviews={upcoming} />
-      </p>
-    );
-  }
-  if (job.is_waiting) {
-    return (
-      <p className="m-0 text-xs">
-        <span className="font-semibold text-heading">Nothing booked</span>
-        <span className="text-body"> · </span>
-        <span className="text-fg-warning">
-          <WaitingSince job={job} />
-        </span>
       </p>
     );
   }
@@ -231,20 +209,38 @@ function NextLine({ job }: { job: Application }) {
 }
 
 /**
+ * The next Interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
+ * Unscheduled Interview has no when, as its Progress pill says the date is TBD. `leadingDot` starts
+ * with a dot, for a line that has the title before it.
+ */
+function WhenAndLater({ at, later, short = false, leadingDot = false }: { at: string | null; later: number; short?: boolean; leadingDot?: boolean }) {
+  const dot = <span className="text-body"> · </span>;
+  return (
+    <>
+      {at !== null && (
+        <>
+          {leadingDot && dot}
+          <NextWhen at={at} short={short} />
+        </>
+      )}
+      {later > 0 && (
+        <>
+          {(leadingDot || at !== null) && dot}
+          <span className="text-body">+{later} later</span>
+        </>
+      )}
+    </>
+  );
+}
+
+/**
  * When the next Interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
  * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line:
- * "tomorrow 2:00 PM", "in 2 days". "Date TBD" for an Unscheduled Interview. A skeleton holds its place
- * until hydration, which can't know the viewer's time zone.
+ * "tomorrow 2:00 PM", "in 2 days". A skeleton holds its place until hydration, which can't know the
+ * viewer's time zone.
  */
-function NextWhen({ at, short = false }: { at: string | null; short?: boolean }) {
+function NextWhen({ at, short = false }: { at: string; short?: boolean }) {
   const today = useToday();
-  if (at === null) {
-    return (
-      <span aria-hidden className="text-body">
-        {DATE_TBD}
-      </span>
-    );
-  }
   if (!today) return <TextSkeleton className={short ? "w-16" : "w-36"} />;
   const { text, soon } = nextWhen(new Date(at), today, short);
   return (
@@ -252,13 +248,6 @@ function NextWhen({ at, short = false }: { at: string | null; short?: boolean })
       {text}
     </time>
   );
-}
-
-/** "Waiting since Nov 10": the last completed Interview, or the applied date. */
-function WaitingSince({ job }: { job: Application }) {
-  const isClient = useIsClient();
-  if (!job.waiting_since) return null;
-  return <>Waiting since {isClient ? shortDay(parseDay(job.waiting_since)) : <TextSkeleton className="w-12" />}</>;
 }
 
 /** Each upcoming Interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
