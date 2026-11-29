@@ -486,7 +486,7 @@ export const SaveFails: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
-    await userEvent.click(canvas.getByRole("radio", { name: "In-Office" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "In-office" }));
     await expect(await canvas.findByRole("button", { name: "Retry, Location" })).toBeVisible();
   },
 };

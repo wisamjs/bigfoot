@@ -86,8 +86,8 @@ describe("sortApplications", () => {
 
   it("sorts by location A–Z, ties by company, with no location last", () => {
     expect(order("location")).toEqual([
-      "waiting-none", // Hybrid - 3x a Week
-      "waiting-new", // In-Office
+      "waiting-none", // Hybrid - 3x a week
+      "waiting-new", // In-office
       "waiting-two", // Remote
       "round3-sooner", // no location, by company
       "round1",

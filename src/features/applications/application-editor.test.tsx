@@ -371,9 +371,9 @@ describe("the details", () => {
     const { user } = await editBirch();
     const location = screen.getByRole("radiogroup", { name: "Location" });
     expect(within(location).getByRole("radio", { name: "Remote" })).toBeChecked();
-    await user.click(within(location).getByRole("radio", { name: "In-Office" }));
+    await user.click(within(location).getByRole("radio", { name: "In-office" }));
     expect(actions.updateApplicationAction).toHaveBeenLastCalledWith("birch", { location: "in_office" });
-    await user.click(within(location).getByRole("radio", { name: "In-Office" }));
+    await user.click(within(location).getByRole("radio", { name: "In-office" }));
     expect(actions.updateApplicationAction).toHaveBeenLastCalledWith("birch", { location: null });
   });
 
@@ -414,19 +414,19 @@ describe("the details", () => {
     await user.type(screen.getByLabelText("Job posting URL"), "https://birch.test");
     rerender(<Editor app={{ ...birch, posting_url: null, location: "in_office" }} />);
     expect(screen.getByLabelText("Job posting URL")).toHaveValue("https://birch.test");
-    expect(screen.getByRole("radio", { name: "In-Office" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "In-office" })).toBeChecked();
   });
 
   it("show why a save failed, with each detail's status beside it", async () => {
     vi.mocked(actions.updateApplicationAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server." });
     const { user } = await editBirch();
-    await user.click(screen.getByRole("radio", { name: "In-Office" }));
+    await user.click(screen.getByRole("radio", { name: "In-office" }));
     expect(await screen.findByRole("button", { name: "Retry, Location" })).toBeInTheDocument();
   });
 
   it("show Saved beside the detail that saved", async () => {
     const { user } = await editBirch();
-    await user.click(screen.getByRole("radio", { name: "In-Office" }));
+    await user.click(screen.getByRole("radio", { name: "In-office" }));
     await waitFor(() =>
       expect(
         within(details())

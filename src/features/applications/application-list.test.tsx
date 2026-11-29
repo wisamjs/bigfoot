@@ -172,7 +172,7 @@ describe("ApplicationList", () => {
     const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid]} />);
     const first = cell("Acme", 0);
-    expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a Week");
+    expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a week");
     expect(within(first).getByText("Waiting · 19 days")).toBeInTheDocument();
   });
 
@@ -202,7 +202,7 @@ describe("ApplicationList", () => {
   it("shows the location as text, or a dash", () => {
     const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid, offer]} />);
-    expect(within(row("Acme")).getByText("Hybrid - 3x a Week")).toBeInTheDocument();
+    expect(within(row("Acme")).getByText("Hybrid - 3x a week")).toBeInTheDocument();
     expect(within(row("Cedar")).getAllByRole("cell")[3]).toHaveTextContent("—");
   });
 

@@ -361,11 +361,11 @@ describe("titleForCategory", () => {
 });
 
 describe("locationText", () => {
-  it("reads as one line: In-Office, Remote, Hybrid, or Hybrid with its days", () => {
-    expect(locationText({ location: "in_office", office_days: null })).toBe("In-Office");
+  it("reads as one line: In-office, Remote, Hybrid, or Hybrid with its days", () => {
+    expect(locationText({ location: "in_office", office_days: null })).toBe("In-office");
     expect(locationText({ location: "remote", office_days: null })).toBe("Remote");
     expect(locationText({ location: "hybrid", office_days: null })).toBe("Hybrid");
-    expect(locationText({ location: "hybrid", office_days: 3 })).toBe("Hybrid - 3x a Week");
+    expect(locationText({ location: "hybrid", office_days: 3 })).toBe("Hybrid - 3x a week");
   });
 
   it("is null when no location is set", () => {

@@ -219,16 +219,16 @@ export const STATUS_OPTIONS: Record<Status, Option> = {
 };
 
 export const LOCATION_OPTIONS: Record<Location, Option> = {
-  in_office: { label: "In-Office" },
+  in_office: { label: "In-office" },
   remote: { label: "Remote" },
   hybrid: { label: "Hybrid" },
 };
 
-/** The location as one line of text: "In-Office", "Remote", "Hybrid - 3x a Week", or null when unset. */
+/** The location as one line of text: "In-office", "Remote", "Hybrid - 3x a week", or null when unset. */
 export function locationText({ location, office_days }: Pick<Application, "location" | "office_days">) {
   if (!location) return null;
   const label = LOCATION_OPTIONS[location].label;
-  return location === "hybrid" && office_days ? `${label} - ${office_days}x a Week` : label;
+  return location === "hybrid" && office_days ? `${label} - ${office_days}x a week` : label;
 }
 
 export const OUTCOME_OPTIONS: Record<Outcome, Option> = {

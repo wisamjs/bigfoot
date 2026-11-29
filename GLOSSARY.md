@@ -59,7 +59,7 @@ An application that Bigfoot creates for a new job seeker, to show how Bigfoot wo
 _Avoid_: demo, example, placeholder, seed data
 
 **Location**:
-How often an application's role is in the office: In-Office, Remote, or Hybrid, picked from a toggle group rather than typed; none is picked until the job seeker picks one, and picking the picked one again clears it. Picking Hybrid asks "Days in office": 1, 2, 3, or 4 a week, also optional. It reads as one line of text wherever it is shown: "In-Office", "Remote", "Hybrid", or "Hybrid - 3x a Week". It is not a city.
+How often an application's role is in the office: In-office, Remote, or Hybrid, picked from a toggle group rather than typed; none is picked until the job seeker picks one, and picking the picked one again clears it. Picking Hybrid asks "Days in office": 1, 2, 3, or 4 a week, also optional. It reads as one line of text wherever it is shown: "In-office", "Remote", "Hybrid", or "Hybrid - 3x a week". It is not a city.
 _Avoid_: work arrangement, work mode, office policy
 
 **Status**:

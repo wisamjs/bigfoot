@@ -279,7 +279,7 @@ export const Phone: Story = {
     await expect(canvas.queryByRole("columnheader", { name: "Next" })).not.toBeInTheDocument();
     // Shopify's role line takes its location on a phone.
     const role = canvas.getAllByText(/^Senior Developer/).find((line) => line.closest("tr")?.textContent?.includes("Shopify"))!;
-    await expect(role).toHaveTextContent("Senior Developer · Hybrid - 3x a Week");
+    await expect(role).toHaveTextContent("Senior Developer · Hybrid - 3x a week");
     await expect(role).toBeVisible();
   },
 };
