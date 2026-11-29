@@ -22,11 +22,13 @@ from app.models import (
     ViewerToken,
 )
 from app.queries import pool
-from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
+from app.responses import ACCOUNT_ONLY, TOO_MANY_REQUESTS, UNAUTHORIZED
 
 router = APIRouter(prefix="/share-links/{share_link_id}", tags=["Journey"])
 # The job seeker's own preview: an Account route like their share links, so web tokens only.
-preview_router = APIRouter(prefix="/me", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
+preview_router = APIRouter(
+    prefix="/me", tags=["Share links"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS}
+)
 
 # 5 wrong passcodes within 15 minutes lock the link until the oldest of them is 15 minutes old.
 WRONG_TRIES_MAX = 5

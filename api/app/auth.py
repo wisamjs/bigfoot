@@ -24,6 +24,7 @@ from argon2.low_level import Type
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app import rate_limits
 from app.monitoring import tag_job_seeker
 
 AUDIENCE = "bigfoot-api"
@@ -180,9 +181,9 @@ def _from_web_token(request: Request, token: str) -> str:
     return claims["sub"]
 
 
-def _from_access_token(request: Request, token: str) -> str:
+def _from_access_token(request: Request, token: str) -> tuple[str, str]:
     """One statement both checks the token and records its use, at most once per
-    LAST_USED_RESOLUTION. A revoked token has no row."""
+    LAST_USED_RESOLUTION. A revoked token has no row. Returns the job seeker's id and the token's."""
     if not ACCESS_TOKEN_PATTERN.fullmatch(token):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid token")
     with request.app.state.pool.connection() as conn:
@@ -197,14 +198,14 @@ def _from_access_token(request: Request, token: str) -> str:
                     and (found.last_used_at is null
                          or found.last_used_at < now() - interval '{LAST_USED_RESOLUTION}')
             )
-            select job_seeker_id from found
+            select id, job_seeker_id from found
             """,
             (access_token_hash(token),),
         ).fetchone()
     if row is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid token")
     tag_job_seeker(row["job_seeker_id"])
-    return row["job_seeker_id"]
+    return row["job_seeker_id"], str(row["id"])
 
 
 def job_seeker_id(
@@ -212,12 +213,17 @@ def job_seeker_id(
     access_token: Annotated[Credentials, Depends(access_token_bearer)],
     web_token: Annotated[Credentials, Depends(web_token_bearer)],
 ) -> str:
-    """The job seeker's id, from a verified access token or web token."""
+    """The job seeker's id, from a verified access token or web token. Counts the request against their
+    rate limits, and the access token's (app/rate_limits.py)."""
     # Both schemes read the same Authorization header; they are separate so OpenAPI lists each.
     token = _token(access_token or web_token)
     if token.startswith(ACCESS_TOKEN_PREFIX):
-        return _from_access_token(request, token)
-    return _from_web_token(request, token)
+        job_seeker, access_token_id = _from_access_token(request, token)
+        rate_limits.count_job_seeker(request, job_seeker, access_token_id)
+        return job_seeker
+    job_seeker = _from_web_token(request, token)
+    rate_limits.count_job_seeker(request, job_seeker)
+    return job_seeker
 
 
 def signed_in_job_seeker_id(request: Request, web_token: Annotated[Credentials, Depends(web_token_bearer)]) -> str:
@@ -231,7 +237,9 @@ def signed_in_job_seeker_id(request: Request, web_token: Annotated[Credentials, 
             status.HTTP_403_FORBIDDEN,
             "An access token can't use Account routes. Sign in to Bigfoot and use the Account page.",
         )
-    return _from_web_token(request, token)
+    job_seeker = _from_web_token(request, token)
+    rate_limits.count_job_seeker(request, job_seeker)
+    return job_seeker
 
 
 JobSeekerId = Annotated[str, Depends(job_seeker_id)]

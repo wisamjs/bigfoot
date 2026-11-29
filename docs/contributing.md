@@ -45,6 +45,7 @@ The test user gets sample applications on first visit. `node scripts/dev-applica
 ## Troubleshooting
 
 - **A Tailwind class has no effect in dev**, also after edits made outside the editor (say with `sed`): restart with `rm -rf .next/dev && npm run dev` before debugging. `npm run build` output is the authoritative CSS.
+- **The local API answers `429 Too Many Requests`**: a script or test loop went over a rate limit (`api/app/rate_limits.py`). Wait for the minute in `Retry-After` to end, or empty the counts with `delete from rate_limit_counts` in your local database.
 - **A push fails with `RPC failed; HTTP 400`**: a branch with screenshots outgrew git's push buffer. `npm run worktree:setup` raises it; `git config http.postBuffer 524288000` does it alone.
 
 ## Coding agents

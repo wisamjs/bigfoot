@@ -126,6 +126,10 @@ export default function PrivacyPage() {
           the time.
         </p>
         <p>
+          To stop any one person or script from overloading Bigfoot, we count how many requests you and each of your access tokens make in a
+          minute. We store each count under a one-way, keyed hash, never your account id or a token, and delete it within 10 minutes.
+        </p>
+        <p>
           When something breaks, the website or the API sends an error report to Sentry: what failed and where in our code, the page or API
           address, your browser type, and a one-way hash of your Google account id. Reports leave out your applications, your email address,
           your IP address, and your cookies.

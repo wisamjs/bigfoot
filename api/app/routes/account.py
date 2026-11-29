@@ -11,10 +11,10 @@ from psycopg import sql
 from app.auth import SignedInJobSeekerId
 from app.models import ErrorMessage, JobSeeker, Onboarding
 from app.queries import pool
-from app.responses import ACCOUNT_ONLY, UNAUTHORIZED
+from app.responses import ACCOUNT_ONLY, TOO_MANY_REQUESTS, UNAUTHORIZED
 from app.samples import sample_applications
 
-router = APIRouter(prefix="/me", tags=["Account"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY})
+router = APIRouter(prefix="/me", tags=["Account"], responses={**UNAUTHORIZED, **ACCOUNT_ONLY, **TOO_MANY_REQUESTS})
 
 
 def job_seeker_hash(job_seeker: str) -> str:

@@ -5,12 +5,14 @@ import os
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import monitoring
+from app import monitoring, rate_limits
 from app.routes import access_tokens, account, applications, health, interviews, journey, share_links
 from app.settings import Settings, get_settings
 
@@ -39,6 +41,7 @@ Terms such as application, interview, Waiting, sample application, and access to
 
 To try a request, click **Authorize** and paste an access token from the Account page, or a web
 token from `node scripts/dev-api-token.mjs`.
+
 """
 
 TAGS = [
@@ -98,7 +101,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs = settings.api_docs
     app = FastAPI(
         title="Bigfoot API",
-        description=DESCRIPTION,
+        description=DESCRIPTION + rate_limits.description(),
         version="0.1.0",
         openapi_tags=TAGS,
         lifespan=lifespan,
@@ -108,7 +111,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if docs else None,
     )
     app.state.settings = settings
+    app.add_exception_handler(RequestValidationError, validation_error)
     for module in (health, account, access_tokens, share_links, journey, applications, interviews):
         app.include_router(module.router)
     app.include_router(journey.preview_router)
     return app
+
+
+# What a validation error says about each field. Never `input` or `ctx`, which repeat what was sent:
+# a 422 must not echo a request's text back (BIG-88).
+VALIDATION_ERROR_KEYS = ("type", "loc", "msg")
+
+
+async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    """FastAPI's 422, with only where and why each field failed."""
+    detail = [{key: error[key] for key in VALIDATION_ERROR_KEYS if key in error} for error in exc.errors()]
+    return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": detail})
