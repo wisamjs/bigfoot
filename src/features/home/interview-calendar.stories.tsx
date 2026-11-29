@@ -185,9 +185,8 @@ const phone = { viewport: { value: "mobile1", isRotated: false } };
 
 /**
  * On a phone (BIG-195): this week's row of days, Monday first, with "Show month", underlined at rest
- * as phones don't hover (BIG-257). The agenda puts
- * how far off each Interview is over its time; the soonest one's date is filled in the brand
- * colour, and "Tomorrow" is in the brand colour too.
+ * as phones don't hover (BIG-257). The agenda puts each Interview's time under its tile, coloured
+ * as the desktop's: blue while ahead, grey once past (BIG-267).
  */
 export const Phone: Story = {
   globals: phone,
@@ -196,8 +195,7 @@ export const Phone: Story = {
     await expect(week).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: /\d{4}$/ })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Show month" })).toHaveClass("underline");
-    await expect(canvas.getByText("Tomorrow")).toHaveClass("text-fg-brand");
-    await expect(canvas.getAllByText(/^In \d+ days$/).length).toBeGreaterThan(0);
+    await expect(canvas.queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
   },
 };
 
