@@ -8,7 +8,9 @@
 // Last, runs axe on each page's `states` (dialogs, toggles), and uses each open dialog by keyboard
 // (focus stays inside, Escape closes it, focus returns to its opener), signed in as its own job
 // seeker holding the Applications from scripts/dev-applications.mjs, emptied again afterwards
-// (or, for states with `applications: "none"`, as one holding none).
+// (or, for states with `applications: "none"`, as one holding none). The shard that checks Home
+// also follows the header's links from page to page, on a phone, at 320px and on a laptop, and
+// fails a page that doesn't open at its top (BIG-268).
 // Uses this checkout's dev server (A11Y_URL, default http://localhost:3300) and API
 // (API_URL, default http://localhost:8000) like smoke does. CHROME_PATH picks Chrome.
 // A11Y_SHARD=1/2 checks only the first of two shards of the pages, with their states
@@ -16,7 +18,15 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseShard, shardPages } from "./a11y-shard.mjs";
-import { dialogKeyboardProblems, enterState, launchChrome, openPage, skipLinkProblems, stillPage } from "./chrome.mjs";
+import {
+  dialogKeyboardProblems,
+  enterState,
+  launchChrome,
+  navigationScrollProblems,
+  openPage,
+  skipLinkProblems,
+  stillPage,
+} from "./chrome.mjs";
 import { withNoApplications, withTestApplications } from "./dev-applications.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
 import { clippedTextProblems, fieldZoomProblems, touchTargetProblems, emulateDesktop, emulatePhone } from "./mobile-checks.mjs";
@@ -229,12 +239,35 @@ try {
     await setWidth(chrome, DESKTOP);
   }
 
+  /**
+   * Follows the header's links, Applications and back, Account and back, from pages scrolled to
+   * their foot, so the second visit to Home is to a page Next.js kept: on a phone and at 320px by
+   * the three-line menu, on a laptop by the pills and the avatar's menu (BIG-268).
+   */
+  async function checkNavigationScroll(jobSeekerId) {
+    const tour = ["Applications", "Home", "Account", "Home"];
+    const widths = [
+      ["on a phone", () => emulatePhone(chrome)],
+      [`at ${REFLOW_WIDTH}px`, () => emulatePhone(chrome, { width: REFLOW_WIDTH, height: 640 })],
+      ["on a laptop", () => setWidth(chrome, DESKTOP)],
+    ];
+    await setScheme(chrome, SCHEMES[0]);
+    await signIn(chrome, jobSeekerId);
+    for (const [where, emulate] of widths) {
+      await emulate();
+      await openPage(chrome, `${base}/home`, "Add Interview");
+      report(`header links open each page at its top ${where}`, await navigationScrollProblems(chrome, tour));
+    }
+    await setWidth(chrome, DESKTOP);
+  }
+
   const states = withStates.flatMap((page) => page.states);
   if (dataPages.length || states.some((s) => !empty(s))) {
     await withTestApplications(STATES_JOB_SEEKER_ID, async () => {
       await checkDataPages(STATES_JOB_SEEKER_ID);
       await checkStates(STATES_JOB_SEEKER_ID, (s) => !empty(s));
       await checkPhoneStates(STATES_JOB_SEEKER_ID, (s) => !empty(s));
+      if (rendered.some((page) => page.path === "/home" && page.signedIn)) await checkNavigationScroll(STATES_JOB_SEEKER_ID);
     });
   }
   if (states.some(empty)) {

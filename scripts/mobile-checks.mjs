@@ -14,11 +14,11 @@ const NAME_SOURCE = `(el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "
   (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).slice(0, 3).join(".") : "")`;
 
 /**
- * Switches Chrome to a phone: 375×812, mobile, touch (so `pointer: coarse` styles apply).
+ * Switches Chrome to a phone, 375×812 unless `size` says otherwise: mobile, touch (so `pointer: coarse` styles apply).
  * `setTouchEmulationEnabled` is what makes `(pointer: coarse)` match in Chrome.
  */
-export async function emulatePhone(chrome) {
-  await chrome.send("Emulation.setDeviceMetricsOverride", { ...PHONE, deviceScaleFactor: 2, mobile: true });
+export async function emulatePhone(chrome, size = PHONE) {
+  await chrome.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 2, mobile: true });
   await chrome.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
 }
 

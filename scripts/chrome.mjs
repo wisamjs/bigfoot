@@ -398,3 +398,79 @@ export async function launchChrome() {
     },
   };
 }
+
+/**
+ * Follows the header's link named `label` as a job seeker would at the current width: the pill, or
+ * in the menu that holds it (the three lines on a phone, the avatar on a wide screen, BIG-262).
+ * True once it was clicked; false while nothing matches yet (the page is still hydrating).
+ */
+function followHeaderLinkExpression(label) {
+  return `(async () => {
+    const hydrated = (el) => el && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
+    const named = (els) => [...els].find((el) => el.checkVisibility() && el.textContent.trim() === ${JSON.stringify(label)});
+    const wait = () => new Promise((r) => setTimeout(r, 400));
+    let link = named(document.querySelectorAll("header nav a"));
+    if (!link) {
+      const trigger = [...document.querySelectorAll("header button[aria-expanded]")].find((el) => el.checkVisibility());
+      if (!hydrated(trigger)) return false;
+      // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
+      trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
+      trigger.click();
+      await wait();
+      link = named(document.querySelectorAll("[role=dialog] a, [role=menu] a"));
+    }
+    if (!hydrated(link)) return false;
+    link.click();
+    return true;
+  })()`;
+}
+
+/**
+ * Following the header's links from a page scrolled to its foot (BIG-268): each page must open at
+ * its top. `tour` is the labels to follow in turn, from the page open now; a page Next.js kept from
+ * an earlier visit (<Activity>) is scrolled by its router, which `scroll-behavior: smooth` sent to
+ * the footer. Returns one line per page that didn't open at its top.
+ */
+export async function navigationScrollProblems(chrome, tour) {
+  const problems = [];
+  for (const label of tour) {
+    const before = await chrome.send("Runtime.evaluate", {
+      returnByValue: true,
+      // cspell:disable-next-line -- "behavior" is the DOM API's own name.
+      expression: `(() => { scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); return location.pathname; })()`,
+    });
+    const expression = followHeaderLinkExpression(label);
+    let clicked = false;
+    for (let waited = 0; !clicked && waited < PAGE_TEXT_TIMEOUT_MS; waited += 250) {
+      clicked = (await chrome.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+      if (!clicked) await sleep(250);
+    }
+    if (!clicked) {
+      problems.push(`no header link named "${label}" on ${before.result.value}`);
+      break;
+    }
+    let path = before.result.value;
+    for (let waited = 0; path === before.result.value && waited < PAGE_TEXT_TIMEOUT_MS; waited += 250) {
+      await sleep(250);
+      path = (await chrome.send("Runtime.evaluate", { expression: "location.pathname", returnByValue: true })).result.value;
+    }
+    await settled(chrome);
+    await stillPage(chrome);
+    // A smooth scroll isn't an animation stillPage waits for, so wait until scrollY holds still.
+    const { result } = await chrome.send("Runtime.evaluate", {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `(async () => {
+        let last = -1;
+        for (let i = 0; i < 20 && Math.round(scrollY) !== last; i++) {
+          last = Math.round(scrollY);
+          await new Promise((r) => setTimeout(r, 250));
+        }
+        return Math.round(scrollY);
+      })()`,
+    });
+    if (result.value !== 0)
+      problems.push(`following "${label}" from ${before.result.value} opened ${path} scrolled ${result.value}px down, not at its top`);
+  }
+  return problems;
+}
