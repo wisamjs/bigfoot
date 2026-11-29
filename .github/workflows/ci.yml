@@ -135,8 +135,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           uv: "true"
+      # A guard against a hung run, not a budget: a shard takes 2–3 minutes and grows with the pages.
       - run: npm run a11y
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           A11Y_SHARD: ${{ matrix.shard }}
           CHROME_PATH: /usr/bin/google-chrome
