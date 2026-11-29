@@ -3,22 +3,22 @@
 //   expect    text the page must show
 //   query     a search string to open the page with, without the "?" (`progress=waiting`)
 //   holdsApplications
-//             opens the page as the job seeker holding scripts/dev-applications.mjs's Applications,
+//             opens the page as the job seeker holding scripts/dev-applications.mjs's applications,
 //             as `application` does, for a page that lists them
 //   params, application, interview
 //             what fills a dynamic route's [id] and [interviewId] (scripts/page-path.mjs); a page
 //             with `application` is opened by a job seeker holding scripts/dev-applications.mjs's
-//             Applications, and `interview` names the title of one of that Application's Interviews
+//             applications, and `interview` names the title of one of that application's interviews
 //   redirect  the page must redirect instead (a11y skips it): a path means an HTTP redirect there
 //             (src/proxy.ts: signed-out visitors go to /sign-in with `next`); true allows the
 //             redirect a page streams while it renders
 //   states    what a click or typing opens or reveals (a dialog, a toggled column, an error); a11y
 //             checks each one, signed in as a user holding scripts/dev-applications.mjs's
-//             Applications and Access token, and `npm run capture -- --state <name>` captures one. Each step clicks
+//             applications and access token, and `npm run capture -- --state <name>` captures one. Each step clicks
 //             the first element matching `click` whose text includes `text` (with `pointer: true` it
 //             presses it first, as a Radix menu opens on pointerdown), or types `value` into
 //             the first element matching `fill`; `expect` is text the state must show.
-//             `applications: "none"` signs in as a job seeker with no Applications instead, for
+//             `applications: "none"` signs in as a job seeker with no applications instead, for
 //             empty states.
 export const PAGES = [
   { path: "/", signedIn: false, expect: "Find your Bigfoot" },
@@ -37,23 +37,23 @@ export const PAGES = [
   {
     path: "/home",
     signedIn: true,
-    // In the loaded page, with Applications or none, not the skeleton: the Interviews card's button.
-    expect: "Add Interview",
+    // In the loaded page, with applications or none, not the skeleton: the interviews card's button.
+    expect: "Add interview",
     states: [
       { name: "nothing-scheduled", applications: "none", steps: [], expect: "All quiet in the woods" },
       // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
       { name: "header-menu", steps: [{ click: "header button[aria-expanded]", pointer: true }], expect: "Sign out" },
     ],
   },
-  // The Applications list (BIG-252): filtered by Progress (`?progress=`) and sorted (`?sort=`).
+  // The applications list (BIG-252): filtered by progress (`?progress=`) and sorted (`?sort=`).
   { path: "/applications", signedIn: false, redirect: "/sign-in" },
   {
     path: "/applications",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, with Applications or none (applications-none), not the skeleton: Add
-    // Application, or Add your first Application with none. The skeleton has the heading and the
-    // filter's label, and a shape where Add Application goes.
+    // In the loaded page, with applications or none (applications-none), not the skeleton: Add
+    // application, or Add your first application with none. The skeleton has the heading and the
+    // filter's label, and a shape where Add application goes.
     expect: "Add ",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
@@ -65,13 +65,13 @@ export const PAGES = [
   },
   { path: "/applications", query: "progress=waiting", signedIn: true, holdsApplications: true, expect: "Showing" },
   // A dynamic route's entry fills its [id]: `application` is the company of one of the
-  // Applications from scripts/dev-applications.mjs, `params` the value itself (scripts/page-path.mjs).
+  // applications from scripts/dev-applications.mjs, `params` the value itself (scripts/page-path.mjs).
   { path: "/applications/[id]", signedIn: false, params: { id: "unknown" }, redirect: "/sign-in" },
   {
     path: "/applications/[id]",
     signedIn: true,
     application: "Datadog",
-    expect: "Open Interview",
+    expect: "Open interview",
     states: [
       {
         name: "details-editing",
@@ -86,9 +86,9 @@ export const PAGES = [
           { click: "button", text: "Mark done…", pointer: true },
           { click: '[role="menuitem"]', text: "Mark Rejected" },
         ],
-        expect: "Did these Interviews happen?",
+        expect: "Did these interviews happen?",
       },
-      // ⋯ holds Delete application, and on a phone the Change Status choices too. Mark done…, the
+      // ⋯ holds Delete application, and on a phone the Change status choices too. Mark done…, the
       // wide-screen menu, is checked by its story (application-editor.stories.tsx, MarkDone).
       {
         name: "more-menu",
@@ -105,8 +105,8 @@ export const PAGES = [
       },
     ],
   },
-  // A Done Application (BIG-182): its Outcome card with the Outcome note and a takeaway, and Ended in
-  // Details, whose fields add the Done date and Outcome note.
+  // A Done application (BIG-182): its outcome card with the outcome note and a takeaway, and Ended in
+  // Details, whose fields add the done date and outcome note.
   {
     path: "/applications/[id]",
     signedIn: true,
@@ -120,10 +120,10 @@ export const PAGES = [
       },
     ],
   },
-  // An Application with no Interviews yet: Bigfoot and a first Add Interview (BIG-174).
-  { path: "/applications/[id]", signedIn: true, application: "Stripe", expect: "No Interviews yet" },
+  // An application with no interviews yet: Bigfoot and a first Add interview (BIG-174).
+  { path: "/applications/[id]", signedIn: true, application: "Stripe", expect: "No interviews yet" },
   {
-    // A deleted Application, a malformed id and another job seeker's Application look the same.
+    // A deleted application, a malformed id and another job seeker's application look the same.
     // The page streams inside Suspense, so the response is 200 with the not-found page and a
     // noindex tag, not a 404 status.
     path: "/applications/[id]",
@@ -138,8 +138,8 @@ export const PAGES = [
     redirect: "/sign-in",
   },
   {
-    // A Done Application's Interview (BIG-119): it opens with its Status/Outcome badge, and its
-    // completed Interview has Interview notes.
+    // A Done application's interview (BIG-119): it opens with its status/Outcome badge, and its
+    // completed interview has interview notes.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Vercel",
@@ -160,19 +160,19 @@ export const PAGES = [
         name: "delete-interview-page-confirmation",
         steps: [
           { click: 'button[aria-label^="More actions"]', pointer: true },
-          { click: '[role="menuitem"]', text: "Delete Interview" },
+          { click: '[role="menuitem"]', text: "Delete interview" },
         ],
-        expect: "with its Interview notes and Prep notes",
+        expect: "with its interview notes and prep notes",
       },
       {
-        // A completed Interview's Prep notes are folded to their first lines (BIG-180).
+        // A completed interview's prep notes are folded to their first lines (BIG-180).
         name: "interview-prep-notes-open",
-        steps: [{ click: "button", text: "Show Prep notes" }],
-        expect: "Hide Prep notes",
+        steps: [{ click: "button", text: "Show prep notes" }],
+        expect: "Hide prep notes",
       },
       {
         name: "interview-prep-notes-editing",
-        steps: [{ click: "button", text: "Show Prep notes" }, { click: 'button[aria-label="Edit Prep notes"]' }],
+        steps: [{ click: "button", text: "Show prep notes" }, { click: 'button[aria-label="Edit prep notes"]' }],
         expect: "Done",
       },
       {
@@ -182,9 +182,9 @@ export const PAGES = [
         // a formatting editor, not a textarea, since BIG-214.)
         name: "interview-unsaved-changes-prompt",
         steps: [
-          { click: 'button[aria-label="Edit Interview notes"]' },
+          { click: 'button[aria-label="Edit interview notes"]' },
           { fill: 'textarea[id^="what_they_asked-"]', value: "x".repeat(20_001) },
-          // "← Vercel", back to the Interview's Application page (BIG-166).
+          // "← Vercel", back to the interview's application page (BIG-166).
           { click: "main a", text: "Vercel" },
         ],
         expect: "You have unsaved changes.",
@@ -192,7 +192,7 @@ export const PAGES = [
     ],
   },
   {
-    // A completed Interview whose takeaway shows on the prep for Figma's next Interview and for the
+    // A completed interview whose takeaway shows on the prep for Figma's next interview and for the
     // next Technical elsewhere (BIG-181).
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
@@ -201,7 +201,7 @@ export const PAGES = [
     expect: "Shows on your next Technical",
   },
   {
-    // An upcoming Interview (BIG-180): the Before card with its Prep notes, the takeaways that
+    // An upcoming interview (BIG-180): the Before card with its prep notes, the takeaways that
     // apply and They asked last time (BIG-181), and the After card waiting for how it went.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
@@ -211,13 +211,13 @@ export const PAGES = [
     states: [
       {
         name: "interview-add-interview-notes",
-        steps: [{ click: "button", text: "Add Interview notes" }],
+        steps: [{ click: "button", text: "Add interview notes" }],
         expect: "Done",
       },
     ],
   },
   {
-    // An upcoming Interview with no Prep notes: Bigfoot in both empty notes cards (BIG-228).
+    // An upcoming interview with no prep notes: Bigfoot in both empty notes cards (BIG-228).
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Airtable",
@@ -225,7 +225,7 @@ export const PAGES = [
     expect: "Write down how it went",
   },
   {
-    // A deleted Interview, a malformed id and another job seeker's Interview look the same.
+    // A deleted interview, a malformed id and another job seeker's interview look the same.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     params: { id: "not-an-application", interviewId: "not-an-interview" },
@@ -249,19 +249,19 @@ export const PAGES = [
         steps: [
           { fill: 'input[id$="-company"]', value: "   " },
           { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { click: 'button[type="submit"]', text: "Add Application" },
+          { click: 'button[type="submit"]', text: "Add application" },
         ],
         expect: "Enter the company.",
       },
       {
-        // Adding opens the new Application's page, which asks for its first Interview (BIG-130).
+        // Adding opens the new application's page, which asks for its first interview (BIG-130).
         name: "application-added",
         steps: [
           { fill: 'input[id$="-company"]', value: "Acme" },
           { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { click: 'button[type="submit"]', text: "Add Application" },
+          { click: 'button[type="submit"]', text: "Add application" },
         ],
-        expect: "Got an Interview lined up?",
+        expect: "Got an interview lined up?",
       },
       {
         // Leaving with a detail typed asks first, in the page: Keep editing / Discard (BIG-125).
@@ -279,7 +279,7 @@ export const PAGES = [
   {
     path: "/interviews/new",
     signedIn: true,
-    // In the form ("Application") and the empty state ("Add Application"), not the loading state.
+    // In the form ("Application") and the empty state ("Add application"), not the loading state.
     expect: "Application",
     states: [
       {
@@ -290,14 +290,14 @@ export const PAGES = [
       {
         // Nothing chosen or picked: each error beside its field, announced, nothing sent.
         name: "add-interview-error",
-        steps: [{ click: 'button[type="submit"]', text: "Add Interview" }],
-        expect: "Choose the Application this Interview belongs to.",
+        steps: [{ click: 'button[type="submit"]', text: "Add interview" }],
+        expect: "Choose the application this interview belongs to.",
       },
       {
         name: "add-interview-no-applications",
         applications: "none",
         steps: [],
-        expect: "An Interview belongs to an Application",
+        expect: "An interview belongs to an application",
       },
     ],
   },
@@ -313,9 +313,9 @@ export const PAGES = [
         name: "token-created",
         steps: [
           { fill: 'input[name="name"]', value: "Laptop script" },
-          { click: "button", text: "Create Access token" },
+          { click: "button", text: "Create access token" },
         ],
-        expect: "Copy your Access token now",
+        expect: "Copy your access token now",
       },
       {
         name: "revoke-confirmation",
@@ -345,16 +345,16 @@ export const PAGES = [
       },
     ],
   },
-  // The job seeker's own preview of their Journey (BIG-198), behind Google sign-in.
+  // The job seeker's own preview of their journey (BIG-198), behind Google sign-in.
   { path: "/account/journey-preview", signedIn: false, redirect: "/sign-in" },
-  { path: "/account/journey-preview", signedIn: true, expect: "This is what your Viewers see." },
-  // A Share link (BIG-197), not behind Google sign-in. An id that was never a link, or a stopped one,
+  { path: "/account/journey-preview", signedIn: true, expect: "This is what your viewers see." },
+  // A share link (BIG-197), not behind Google sign-in. An id that was never a link, or a stopped one,
   // shows the same page and names nobody.
   { path: "/journey/[id]", signedIn: false, params: { id: "abcdefghij" }, expect: "This link isn’t active" },
   {
-    // `shareLink` is the label of the test job seeker's Share link (scripts/dev-applications.mjs),
-    // made fresh each run. Signed in or not, a Viewer sees the same pages; its Viewer cookie is cleared
-    // before each state. A wrong Passcode is tried at most 3 times a run, under the lock's 5.
+    // `shareLink` is the label of the test job seeker's share link (scripts/dev-applications.mjs),
+    // made fresh each run. Signed in or not, a viewer sees the same pages; its viewer cookie is cleared
+    // before each state. A wrong passcode is tried at most 3 times a run, under the lock's 5.
     path: "/journey/[id]",
     signedIn: true,
     shareLink: "Mom & Dad",
@@ -366,7 +366,7 @@ export const PAGES = [
           { fill: 'input[name="passcode"]', value: "not-the-passcode" },
           { click: 'button[type="submit"]', text: "See Test" },
         ],
-        expect: "That Passcode didn’t match",
+        expect: "That passcode didn’t match",
       },
       {
         name: "share-link-journey",

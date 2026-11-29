@@ -3,9 +3,9 @@ import { EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/features/shell/illustrations";
 
 /**
- * No Applications yet, in the Applications page's card and Home's: what the list is for,
+ * No applications yet, in the applications page's card and Home's: what the list is for,
  * and a way to add the first one. `className` draws a rule above it, under a card's heading, and
- * `level` follows the headings above it: 2 on the Applications page, 3 under a Home card's h2.
+ * `level` follows the headings above it: 2 on the applications page, 3 under a Home card's h2.
  */
 export function NoApplications({ className, level = 2 }: { className?: string; level?: HeadingLevel }) {
   return (
@@ -14,16 +14,16 @@ export function NoApplications({ className, level = 2 }: { className?: string; l
       level={level}
       bigfoot={<ClipboardBigfoot className="h-auto w-[300px] max-w-full" />}
       heading="Your search starts here"
-      action={<EmptyAddApplicationLink>Add your first Application</EmptyAddApplicationLink>}
+      action={<EmptyAddApplicationLink>Add your first application</EmptyAddApplicationLink>}
     >
-      Add each role as you apply. Bigfoot keeps every Application and what’s next for it in one place, until you find yours.
+      Add each role as you apply. Bigfoot keeps every application and what’s next for it in one place, until you find yours.
     </EmptyApplications>
   );
 }
 
 /**
- * A Progress filter that matches nothing (BIG-252), which only a stale URL can pick, as the filter
- * leaves out values with no Applications: "No Waiting Applications right now", and `action`, Clear
+ * A progress filter that matches nothing (BIG-252), which only a stale URL can pick, as the filter
+ * leaves out values with no applications: "No Waiting applications right now", and `action`, Clear
  * filter.
  */
 export function NoMatchingApplications({ label, action, className }: { label: string; action: ReactNode; className?: string }) {
@@ -31,10 +31,10 @@ export function NoMatchingApplications({ label, action, className }: { label: st
     <EmptyApplications
       className={className}
       bigfoot={<MagnifierBigfoot className="h-auto w-[260px] max-w-full" />}
-      heading={`No ${label} Applications right now`}
+      heading={`No ${label} applications right now`}
       action={action}
     >
-      Nothing you’re tracking matches this filter. Clear it to see your Applications.
+      Nothing you’re tracking matches this filter. Clear it to see your applications.
     </EmptyApplications>
   );
 }
@@ -43,7 +43,7 @@ type HeadingLevel = 2 | 3;
 
 /**
  * An empty list in its card: Bigfoot, a heading, a line, and one call to action, centred where the
- * table would be; also Home's Applications card with every Application Done (BIG-253).
+ * table would be; also Home's applications card with every application Done (BIG-253).
  */
 export function EmptyApplications({
   bigfoot,

@@ -1,11 +1,11 @@
-"""Sample Applications (GLOSSARY.md): what a new job seeker finds in their Applications the first
+"""Sample applications (GLOSSARY.md): what a new job seeker finds in their applications the first
 time they load Home, to show how Bigfoot works before they add their own.
 
 Companies are made up. Dates are relative to when the job seeker is onboarded: applied in the
-past few weeks, with an Interview a few days ahead so the Interviews calendar isn't empty. Each
-sample shows a different state: one with a completed and an upcoming Interview, one new and
-Waiting, one Done with an Offer, one Done with Rejected. Each Interview is (category, title, at,
-Participants), each Participant (role, name); the same pair in two Interviews is one Participant.
+past few weeks, with an interview a few days ahead so the interviews calendar isn't empty. Each
+sample shows a different state: one with a completed and an upcoming interview, one new and
+Waiting, one Done with an Offer, one Done with Rejected. Each interview is (category, title, at,
+participants), each participant (role, name); the same pair in two interviews is one participant.
 """
 
 from datetime import datetime, time, timedelta

@@ -5,8 +5,8 @@ import { application, interview } from "@/test/applications";
 import { dayOf, on } from "@/test/pages";
 import { MarkDoneDialog } from "./mark-done-dialog";
 
-// The Mark done dialog (BIG-222), as Mark Rejected opens it on an Application page. Dates are
-// counted from today, so the Interview still ahead is always ahead.
+// The Mark done dialog (BIG-222), as Mark Rejected opens it on an application page. Dates are
+// counted from today, so the interview still ahead is always ahead.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
@@ -50,9 +50,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const dialog = () => screen.findByRole("dialog", { name: "Did these Interviews happen?" });
+const dialog = () => screen.findByRole("dialog", { name: "Did these interviews happen?" });
 
-/** One row per Interview, by Round, each starting on No / Didn't happen: one click confirms. */
+/** One row per interview, by Round, each starting on No / Didn't happen: one click confirms. */
 export const Default: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -71,7 +71,7 @@ export const Default: Story = {
   },
 };
 
-/** Keep the date leaves the Interview still ahead as it is. */
+/** Keep the date leaves the interview still ahead as it is. */
 export const KeepTheDate: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -88,7 +88,7 @@ export const KeepTheDate: Story = {
   },
 };
 
-/** Yes on an Unscheduled Interview asks when it happened, and saving without a date says so. */
+/** Yes on an Unscheduled interview asks when it happened, and saving without a date says so. */
 export const HappenedNeedsADate: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -100,7 +100,7 @@ export const HappenedNeedsADate: Story = {
   },
 };
 
-/** Only Unscheduled Interviews to ask about. */
+/** Only Unscheduled interviews to ask about. */
 export const OnlyUnscheduled: Story = {
   args: { asking: { change: { status: "done", outcome: "withdrawn", done_on: null }, interviews: [leadership] } },
   play: async () => {

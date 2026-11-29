@@ -24,7 +24,7 @@ export const SUBPROCESSORS: readonly Subprocessor[] = [
     name: "Vercel",
     purpose: "Hosting the website and the API",
     receives:
-      "Every request your browser makes to Bigfoot, including your IP address, browser details, and the pages you open, plus the Applications passing through our servers.",
+      "Every request your browser makes to Bigfoot, including your IP address, browser details, and the pages you open, plus the applications passing through our servers.",
     // Functions run in one US region (Vercel's default for new projects is iad1); requests
     // enter through Vercel's nearest network location, which can be in Canada (e.g. yul1).
     location: "United States, reached through Vercel's worldwide network",
@@ -33,7 +33,7 @@ export const SUBPROCESSORS: readonly Subprocessor[] = [
   {
     name: "Supabase",
     purpose: "Database",
-    receives: "Your Applications and Rounds, stored against your Google account id.",
+    receives: "Your applications and Rounds, stored against your Google account id.",
     location: "United States",
     privacyUrl: "https://supabase.com/privacy",
   },
@@ -41,7 +41,7 @@ export const SUBPROCESSORS: readonly Subprocessor[] = [
     name: "Sentry",
     purpose: "Error monitoring",
     receives:
-      "Reports of errors in the website and the API: what failed and where in our code, the page or API address, your browser type, and a one-way hash of your Google account id. Not your Applications, your email address, your IP address, or your cookies.",
+      "Reports of errors in the website and the API: what failed and where in our code, the page or API address, your browser type, and a one-way hash of your Google account id. Not your applications, your email address, your IP address, or your cookies.",
     location: "United States",
     privacyUrl: "https://sentry.io/privacy/",
   },

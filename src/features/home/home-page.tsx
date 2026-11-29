@@ -12,7 +12,7 @@ import { getCalendarInterviews, getUnscheduled, getStats, nextUp, prepTakeaways,
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * Home (/home) for a job seeker's Applications: the route loads them, and
+ * Home (/home) for a job seeker's applications: the route loads them, and
  * the Pages/Home stories pass fixed ones (BIG-203).
  */
 export function HomePage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
@@ -64,8 +64,8 @@ export function HomePageSkeleton() {
 
 /**
  * Home's layout (BIG-173), shared by the page and its skeleton so they can't drift apart:
- * a screen-reader heading, then the Applications card, with the Next up card above it (BIG-183),
- * beside the Interviews card on wide screens, one above the other on narrow ones.
+ * a screen-reader heading, then the applications card, with the next up card above it (BIG-183),
+ * beside the interviews card on wide screens, one above the other on narrow ones.
  */
 function HomeLayout({
   header,

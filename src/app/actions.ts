@@ -16,7 +16,7 @@ export async function signInWithGoogle(form?: FormData) {
 }
 
 export async function signOutAction() {
-  // The next sign-in, even as the same job seeker, reads their Applications and Account fresh.
+  // The next sign-in, even as the same job seeker, reads their applications and Account fresh.
   const user = await findCurrentUser();
   if (user) {
     updateTag(applicationsTag(user.id));

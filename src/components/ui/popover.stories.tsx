@@ -14,7 +14,7 @@ const meta = {
       <PopoverContent align="start" aria-label="What’s Waiting?">
         <PopoverHeader>
           <PopoverTitle>Waiting</PopoverTitle>
-          <PopoverDescription>An Application with no Interview booked yet.</PopoverDescription>
+          <PopoverDescription>An application with no interview booked yet.</PopoverDescription>
         </PopoverHeader>
       </PopoverContent>
     </Popover>
@@ -29,7 +29,7 @@ export const Closed: Story = {};
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "What’s Waiting?" }));
-    await expect(await screen.findByText("An Application with no Interview booked yet.")).toBeVisible();
+    await expect(await screen.findByText("An application with no interview booked yet.")).toBeVisible();
   },
 };
 
@@ -44,7 +44,7 @@ export const LongText: Story = {
         <PopoverHeader>
           <PopoverTitle>Waiting on a reply from the company after the final round</PopoverTitle>
           <PopoverDescription>
-            {"An Application with no Interview booked yet stays Waiting until you add one or mark it Done. ".repeat(3)}
+            {"An application with no interview booked yet stays Waiting until you add one or mark it Done. ".repeat(3)}
           </PopoverDescription>
         </PopoverHeader>
       </PopoverContent>

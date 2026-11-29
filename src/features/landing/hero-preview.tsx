@@ -12,7 +12,7 @@ import { previewApplications } from "@/lib/mock-data";
 const SERVER_DAY = new Date("2026-11-20T12:00:00Z");
 
 /**
- * The landing page's picture of the Applications list, its sample Interviews dated from the
+ * The landing page's picture of the applications list, its sample interviews dated from the
  * visitor's today, not from when the page was rendered.
  */
 export function HeroPreview() {

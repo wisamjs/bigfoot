@@ -45,7 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No links yet: what a Viewer sees and what stays private, then the first link's form. */
+/** No links yet: what a viewer sees and what stays private, then the first link's form. */
 export const NoLinks: Story = { args: { links: [] } };
 
 /** Two people can follow along: one has opened the link today, one hasn't yet. */
@@ -85,7 +85,7 @@ export const AtTheLimit: Story = {
   },
 };
 
-/** Creating the first link opens the Link ready dialog, the one time its Passcode is shown. */
+/** Creating the first link opens the Link ready dialog, the one time its passcode is shown. */
 export const Create: Story = {
   args: { links: [] },
   beforeEach: () => {
@@ -110,7 +110,7 @@ export const Create: Story = {
     const dialog = await screen.findByRole("dialog", { name: "Link ready for Mom & Dad" });
     await expect(within(dialog).getByRole("textbox", { name: "Passcode" })).toHaveValue("maple-river-otter-42");
     await expect(within(dialog).getByText("You’ll only see this passcode now.")).toBeVisible();
-    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s Journey" })).toHaveAttribute("href", "/account/journey-preview");
+    await expect(within(dialog).getByRole("link", { name: "Preview Wisam’s journey" })).toHaveAttribute("href", "/account/journey-preview");
   },
 };
 
@@ -124,7 +124,7 @@ export const ShareWithSomeoneElse: Story = {
   },
 };
 
-/** A blank label and a short Passcode show their errors beside the fields and send nothing. */
+/** A blank label and a short passcode show their errors beside the fields and send nothing. */
 export const FieldsNeeded: Story = {
   args: { links: [] },
   play: async ({ canvas, userEvent }) => {

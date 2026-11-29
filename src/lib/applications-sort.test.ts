@@ -5,7 +5,7 @@ import { parseApplicationSort, sortApplications, type Application, type Applicat
 const done = (n: number) => interview(`done-${n}`, { at: `2026-10-0${n}T15:00:00Z` });
 const upcoming = (n: number, at: string) => interview(`next-${n}`, { at, completed: false });
 
-/** Booked: its next Interview is Round 3, on Dec 10. */
+/** Booked: its next interview is Round 3, on Dec 10. */
 const round3 = application("round3", {
   company: "Round Three",
   is_waiting: false,
@@ -26,16 +26,16 @@ const round3Sooner = application("round3-sooner", {
   waiting_since: null,
   interviews: [done(1), done(2), upcoming(3, "2026-12-05T15:00:00Z")],
 });
-/** Waiting after two Interviews, since Oct 2. */
+/** Waiting after two interviews, since Oct 2. */
 const waitingTwo = application("waiting-two", {
   company: "Éclair",
   location: "remote",
   waiting_since: "2026-10-02T15:00:00Z",
   interviews: [done(1), done(2)],
 });
-/** Waiting with no Interviews, since applying on Sep 20: the longest wait. */
+/** Waiting with no interviews, since applying on Sep 20: the longest wait. */
 const waitingNone = application("waiting-none", { company: "acme", location: "hybrid", office_days: 3, waiting_since: "2026-09-20" });
-/** Waiting with no Interviews, since Nov 1. */
+/** Waiting with no interviews, since Nov 1. */
 const waitingNew = application("waiting-new", { company: "Birch", location: "in_office", waiting_since: "2026-11-01" });
 const offer = application("offer", { company: "Zeta", status: "done", outcome: "offer", is_waiting: false, waiting_since: null });
 const rejected = application("rejected", {
@@ -54,19 +54,19 @@ function order(sort: ApplicationSort, apps: Application[] = all, shown: Progress
 }
 
 describe("sortApplications", () => {
-  it("sorts by Progress by default: the highest Round booked first, then the most Interviews behind a Waiting one", () => {
+  it("sorts by progress by default: the highest Round booked first, then the most interviews behind a Waiting one", () => {
     expect(sortApplications(all).map((row) => row.application.id)).toEqual([
       "round3-sooner", // Round 3, sooner than round3
       "round3",
       "round1",
-      "waiting-two", // two Interviews completed
+      "waiting-two", // two interviews completed
       "waiting-none", // none, the longest wait
       "waiting-new",
       "offer",
     ]);
   });
 
-  it("sorts by Application: company A–Z, then role, ignoring case and accents", () => {
+  it("sorts by application: company A–Z, then role, ignoring case and accents", () => {
     const birchManager = application("birch-manager", { company: "birch", title: "Manager" });
     expect(order("application", [...all, birchManager])).toEqual([
       "waiting-none", // acme
@@ -80,23 +80,23 @@ describe("sortApplications", () => {
     ]);
   });
 
-  it("sorts by Next: the soonest Interview first, then the longest wait, then Offers", () => {
+  it("sorts by Next: the soonest interview first, then the longest wait, then Offers", () => {
     expect(order("next")).toEqual(["round1", "round3-sooner", "round3", "waiting-none", "waiting-two", "waiting-new", "offer"]);
   });
 
-  it("sorts by Location A–Z, ties by company, with no Location last", () => {
+  it("sorts by location A–Z, ties by company, with no location last", () => {
     expect(order("location")).toEqual([
-      "waiting-none", // Hybrid - 3x a Week
-      "waiting-new", // In-Office
+      "waiting-none", // Hybrid - 3x a week
+      "waiting-new", // In-office
       "waiting-two", // Remote
-      "round3-sooner", // no Location, by company
+      "round3-sooner", // no location, by company
       "round1",
       "round3",
       "offer", // Zeta
     ]);
   });
 
-  it("sorts the Done Applications in company order rather than arrival order", () => {
+  it("sorts the Done applications in company order rather than arrival order", () => {
     const withdrawn = application("withdrawn", {
       company: "Yew",
       status: "done",
@@ -117,14 +117,14 @@ describe("sortApplications", () => {
     }
   });
 
-  it("shows In Progress Applications and Offers by default, leaving out the other Done ones", () => {
+  it("shows In progress applications and Offers by default, leaving out the other Done ones", () => {
     for (const sort of ["progress", "application", "next", "location"] as const) {
       expect(order(sort, all, "all")).not.toContain("rejected");
       expect(order(sort, all, "all")).toContain("offer");
     }
   });
 
-  it("shows only the Progress value a filter picks, in the sort's order (BIG-252)", () => {
+  it("shows only the progress value a filter picks, in the sort's order (BIG-252)", () => {
     expect(order("progress", all, "waiting")).toEqual(["waiting-two", "waiting-none", "waiting-new"]);
     expect(order("application", all, "waiting")).toEqual(["waiting-none", "waiting-new", "waiting-two"]);
     expect(order("progress", all, "done")).toEqual(["rejected"]);
@@ -132,7 +132,7 @@ describe("sortApplications", () => {
     expect(order("progress", all, "unscheduled")).toEqual([]);
   });
 
-  it("puts Applications whose Interviews ahead are all Unscheduled after the booked ones and before Waiting", () => {
+  it("puts applications whose interviews ahead are all Unscheduled after the booked ones and before Waiting", () => {
     const tbd = (n: number) => interview(`tbd-${n}`, { at: null, completed: false });
     /** Next round · date TBD: Round 3 awaits a date. */
     const tbdRound3 = application("tbd-round3", {
@@ -156,7 +156,7 @@ describe("sortApplications", () => {
     expect(sortApplications([tbdRound1])[0].group).toEqual({ id: "unscheduled", label: "Next round · date TBD" });
   });
 
-  it("gives each row the group its Progress shows", () => {
+  it("gives each row the group its progress shows", () => {
     const groups = sortApplications(all).map((row) => row.group.label);
     expect(new Set(groups)).toEqual(new Set(["Interview scheduled", "Waiting", "Offer"]));
     expect(sortApplications(all, { shown: "done" })[0].group).toEqual({ id: "done", label: "Done" });
@@ -165,7 +165,7 @@ describe("sortApplications", () => {
 });
 
 describe("parseApplicationSort", () => {
-  it("reads a sort from the URL, and falls back to Progress", () => {
+  it("reads a sort from the URL, and falls back to progress", () => {
     expect(parseApplicationSort("location")).toBe("location");
     expect(parseApplicationSort(null)).toBe("progress");
     expect(parseApplicationSort("nonsense")).toBe("progress");

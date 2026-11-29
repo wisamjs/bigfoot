@@ -17,12 +17,12 @@ import { jobSeekerTag } from "@/lib/sentry";
 // Client for the FastAPI service (api/). Every request carries a short-lived token naming the
 // job seeker; FastAPI scopes all reads and writes to that job seeker (docs/adr/0001).
 
-/** Where the API is. Also the address a job seeker's scripts call with an Access token (docs/adr/0003). */
+/** Where the API is. Also the address a job seeker's scripts call with an access token (docs/adr/0003). */
 export const API_URL = process.env.API_URL ?? "http://localhost:8000";
 
 /**
  * Sent on every call to the API, so its firewall skips its per-IP limit for this server
- * (docs/runbooks/firewall.md): every job seeker's and Viewer's calls come from a few Vercel
+ * (docs/runbooks/firewall.md): every job seeker's and viewer's calls come from a few Vercel
  * addresses. The web app's own firewall rule and the API's per-job-seeker limits still count them.
  */
 export const API_FIREWALL_HEADER = "x-bigfoot-firewall-key";
@@ -138,7 +138,7 @@ async function apiError(res: Response): Promise<{ message: string; fieldErrors?:
     if (typeof detail === "string") return { message: detail };
     if (Array.isArray(detail)) {
       const problems = detail.map((d: { loc?: unknown[]; msg?: string }) => {
-        // A Participant's role or name ("body", "participants", 0, "role") belongs to the Participants field.
+        // A participant's role or name ("body", "participants", 0, "role") belongs to the participants field.
         const field = d.loc?.includes("participants") ? "participants" : String(d.loc?.at(-1) ?? "");
         const message = `${FIELD_LABELS[field] ?? "A field"} ${(d.msg ?? "is invalid").replace(/^Value error, /, "")}`;
         return [field, message] as const;
@@ -152,12 +152,12 @@ async function apiError(res: Response): Promise<{ message: string; fieldErrors?:
   return { message: `Request failed (${res.status})` };
 }
 
-/** Records the job seeker; the first time only, gives them Sample Applications. Idempotent. */
+/** Records the job seeker; the first time only, gives them sample applications. Idempotent. */
 export function onboard(jobSeekerId: string) {
   return request<{ samples_seeded: boolean }>(jobSeekerId, "/me/onboard", { method: "POST" });
 }
 
-/** What the database holds about the job seeker besides their Applications (GET /me). */
+/** What the database holds about the job seeker besides their applications (GET /me). */
 export type JobSeekerRecord = {
   /** The Google account id. */
   job_seeker_id: string;
@@ -177,12 +177,12 @@ export async function getJobSeeker(jobSeekerId: string) {
   }
 }
 
-/** Deletes the job seeker and all of their Applications. Idempotent. */
+/** Deletes the job seeker and all of their applications. Idempotent. */
 export function deleteAccount(jobSeekerId: string) {
   return request<void>(jobSeekerId, "/me", { method: "DELETE" });
 }
 
-/** An Access token (GLOSSARY.md) as the API lists it: never the secret, which Bigfoot doesn't store. */
+/** An access token (GLOSSARY.md) as the API lists it: never the secret, which Bigfoot doesn't store. */
 export type AccessToken = {
   id: string;
   name: string;
@@ -194,7 +194,7 @@ export type AccessToken = {
   expired: boolean;
 };
 
-/** An Access token as returned once, when created: `token` is the secret. */
+/** An access token as returned once, when created: `token` is the secret. */
 export type NewAccessToken = AccessToken & { token: string };
 
 export function listAccessTokens(jobSeekerId: string) {
@@ -202,7 +202,7 @@ export function listAccessTokens(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's Access tokens, kept like `getApplications` for the Account page (BIG-205). Their
+ * The job seeker's access tokens, kept like `getApplications` for the Account page (BIG-205). Their
  * changes through the Account Server Actions expire them at once; a token's last use by a script
  * shows once the lifetime runs out. `listAccessTokens` always asks the API.
  */
@@ -226,7 +226,7 @@ export function revokeAccessToken(jobSeekerId: string, id: string) {
   return request<void>(jobSeekerId, `/me/access-tokens/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-/** A Share link (GLOSSARY.md) as the API lists it: never the Passcode, which Bigfoot doesn't store. */
+/** A share link (GLOSSARY.md) as the API lists it: never the passcode, which Bigfoot doesn't store. */
 export type ShareLink = {
   /** 10 URL-safe characters: the link is `/journey/<id>`. */
   id: string;
@@ -240,7 +240,7 @@ export type ShareLink = {
   expired: boolean;
 };
 
-/** A Share link as returned when created or when its Passcode changes: the one time `passcode` is shown. */
+/** A share link as returned when created or when its passcode changes: the one time `passcode` is shown. */
 export type NewShareLink = ShareLink & { passcode: string };
 
 export function listShareLinks(jobSeekerId: string) {
@@ -248,8 +248,8 @@ export function listShareLinks(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's Share links, kept like `getApplications` for the Account page (BIG-205). Their
- * changes through the Account Server Actions expire them at once; a Viewer opening one shows once the
+ * The job seeker's share links, kept like `getApplications` for the Account page (BIG-205). Their
+ * changes through the Account Server Actions expire them at once; a viewer opening one shows once the
  * lifetime runs out. `listShareLinks` always asks the API.
  */
 export async function getShareLinks(jobSeekerId: string) {
@@ -264,7 +264,7 @@ async function cachedShareLinks(jobSeekerId: string) {
   return send<ShareLink[]>(jobSeekerId, "/me/share-links");
 }
 
-/** `sharedBy` is the job seeker's name as their Viewers see it: "Shared by Wisam Zaghal". */
+/** `sharedBy` is the job seeker's name as their viewers see it: "Shared by Wisam Zaghal". */
 export function createShareLink(jobSeekerId: string, label: string, passcode: string, sharedBy: string) {
   return request<NewShareLink>(jobSeekerId, "/me/share-links", {
     method: "POST",
@@ -288,15 +288,15 @@ export function stopSharing(jobSeekerId: string, id: string) {
 }
 
 /**
- * The Journey every Share link of the job seeker shows, for their own preview (BIG-198). The same
- * projection a Viewer reads, but it marks no link as opened, and `shared_by` is null.
+ * The journey every share link of the job seeker shows, for their own preview (BIG-198). The same
+ * projection a viewer reads, but it marks no link as opened, and `shared_by` is null.
  */
 export function previewJourney(jobSeekerId: string) {
   return request<Journey>(jobSeekerId, "/me/journey");
 }
 
-// A Viewer's side of a Share link (docs/adr/0008). No job seeker signs these requests: the status
-// and Passcode check need no token, and the Journey takes the Viewer token the check returned.
+// A viewer's side of a share link (docs/adr/0008). No job seeker signs these requests: the status
+// and passcode check need no token, and the journey takes the viewer token the check returned.
 
 async function viewerRequest<T>(path: string, init: { method?: string; body?: unknown; viewerToken?: string } = {}) {
   const res = await fetch(`${API_URL}${path}`, {
@@ -313,7 +313,7 @@ async function viewerRequest<T>(path: string, init: { method?: string; body?: un
   return (await res.json()) as T;
 }
 
-/** What a Share link's Passcode page shows; null when no link has this id (stopped, or never made). */
+/** What a share link's passcode page shows; null when no link has this id (stopped, or never made). */
 export async function getShareLinkStatus(id: string) {
   try {
     return await viewerRequest<ShareLinkStatus>(`/share-links/${encodeURIComponent(id)}`);
@@ -323,7 +323,7 @@ export async function getShareLinkStatus(id: string) {
   }
 }
 
-/** A Viewer token for the link when the Passcode is right. ApiError 401 wrong, 423 locked, 410 expired, 404 not active. */
+/** A viewer token for the link when the passcode is right. ApiError 401 wrong, 423 locked, 410 expired, 404 not active. */
 export function openShareLink(id: string, passcode: string) {
   return viewerRequest<{ token: string; expires_at: string }>(`/share-links/${encodeURIComponent(id)}/viewer-token`, {
     method: "POST",
@@ -331,7 +331,7 @@ export function openShareLink(id: string, passcode: string) {
   });
 }
 
-/** The link's Journey. ApiError 401 when the token is no good for it, 410 expired, 404 not active. */
+/** The link's journey. ApiError 401 when the token is no good for it, 410 expired, 404 not active. */
 export function getJourney(id: string, viewerToken: string) {
   return viewerRequest<Journey>(`/share-links/${encodeURIComponent(id)}/journey`, { viewerToken });
 }
@@ -341,9 +341,9 @@ export function listApplications(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's Applications, kept for a few minutes so going back to a page doesn't wait on the
+ * The job seeker's applications, kept for a few minutes so going back to a page doesn't wait on the
  * API again (docs/adr/0006). Their changes through the Server Actions expire it at once. Changes made
- * with an Access token (docs/adr/0003, such as the calendar cron) go straight to the API, so they show
+ * with an access token (docs/adr/0003, such as the calendar cron) go straight to the API, so they show
  * once the lifetime below runs out. Use this for pages; `listApplications` always asks the API.
  */
 export async function getApplications(jobSeekerId: string) {
@@ -352,7 +352,7 @@ export async function getApplications(jobSeekerId: string) {
   return cachedApplications(jobSeekerId);
 }
 
-// Not exported, so no caller can read another job seeker's Applications by passing their id; the
+// Not exported, so no caller can read another job seeker's applications by passing their id; the
 // id is part of the cache key and of the tag.
 async function cachedApplications(jobSeekerId: string) {
   "use cache";
@@ -381,8 +381,8 @@ export function listInterviews(jobSeekerId: string, applicationId: string) {
 }
 
 /**
- * The API's body for some Interview fields: `noDate` is the forms' choice of no date (Date TBD, or
- * Didn't happen on a Done Application), which the API reads as `at: null` (docs/adr/0009), so it
+ * The API's body for some interview fields: `noDate` is the forms' choice of no date (Date TBD, or
+ * Didn't happen on a Done application), which the API reads as `at: null` (docs/adr/0009), so it
  * becomes that and isn't sent itself.
  */
 export function interviewBody({ noDate, ...fields }: Partial<InterviewFields>): Partial<InterviewFields> {

@@ -1,4 +1,4 @@
-"""The Interviews of an Application."""
+"""The interviews of an application."""
 
 from datetime import UTC, datetime
 
@@ -30,11 +30,11 @@ router = APIRouter(
 
 @router.get(
     "",
-    summary="List an Application's Interviews",
+    summary="List an application's interviews",
     responses={404: {"model": ErrorMessage, "description": APPLICATION_NOT_FOUND[404]["description"]}},
 )
 def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: ApplicationId) -> list[Interview]:
-    """The Application's Interviews, ordered by date."""
+    """The application's interviews, ordered by date."""
     with pool(request).connection() as conn, conn.transaction():
         owned(conn, job_seeker, application_id)
         rows = conn.execute(
@@ -49,13 +49,13 @@ def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: A
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    summary="Add an Interview",
+    summary="Add an interview",
     responses={
         404: {"model": ErrorMessage, "description": APPLICATION_NOT_FOUND[404]["description"]},
         409: {
             "model": ErrorMessage,
             "description": (
-                f"The Application already has {INTERVIEWS_PER_APPLICATION_MAX} Interviews, the most it can have."
+                f"The application already has {INTERVIEWS_PER_APPLICATION_MAX} interviews, the most it can have."
             ),
         },
     },
@@ -63,11 +63,11 @@ def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: A
 def create_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: InterviewCreate
 ) -> Interview:
-    """Add an Interview to an Application. The category, title, `at`, and at least one Participant are
-    required; `at: null` adds an Unscheduled Interview (docs/adr/0009). A Done Application's new Interview needs a
+    """Add an interview to an application. The category, title, `at`, and at least one participant are
+    required; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a
     date in the past (422).
-    Categories and titles can repeat, and Interview notes and Prep notes are optional. A Participant sent by
-    `id` must be one of the Application's (422). The number of Interviews per Application is capped (409)."""
+    Categories and titles can repeat, and interview notes and prep notes are optional. A participant sent by
+    `id` must be one of the application's (422). The number of interviews per application is capped (409)."""
     with pool(request).connection() as conn, conn.transaction():
         application_status = owned(conn, job_seeker, application_id, lock=True)
         _check_at(application_status, body.at, creating=True)
@@ -77,7 +77,7 @@ def create_interview(
         if count >= INTERVIEWS_PER_APPLICATION_MAX:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                f"This Application has {INTERVIEWS_PER_APPLICATION_MAX} Interviews, the most it can have. "
+                f"This application has {INTERVIEWS_PER_APPLICATION_MAX} interviews, the most it can have. "
                 "Delete one to add another.",
             )
         row = conn.execute(
@@ -100,7 +100,7 @@ def create_interview(
         return interview_views(conn, [row], datetime.now(UTC))[0]
 
 
-@router.patch("/{interview_id}", summary="Edit an Interview")
+@router.patch("/{interview_id}", summary="Edit an interview")
 def update_interview(
     request: Request,
     job_seeker: JobSeekerId,
@@ -108,13 +108,13 @@ def update_interview(
     interview_id: InterviewId,
     body: InterviewPatch,
 ) -> Interview:
-    """Change an Interview's category, title, date, Interview notes, Prep notes, or Participants.
+    """Change an interview's category, title, date, interview notes, prep notes, or participants.
 
     Only the fields sent change; send null for `what_they_asked`, `how_it_went`, `takeaway` or `prep_notes` to
-    clear it. The category and title can't be cleared. `at: null` makes the Interview Unscheduled, or, on a Done
-    Application, Abandoned (GLOSSARY.md), where a date in the future is refused (422). `participants` replaces
-    the Interview's Participants: at least one, and a Participant left in no Interview is deleted. An `id` that
-    isn't one of the Application's Participants is refused (422).
+    clear it. The category and title can't be cleared. `at: null` makes the interview Unscheduled, or, on a Done
+    application, Abandoned (GLOSSARY.md), where a date in the future is refused (422). `participants` replaces
+    the interview's participants: at least one, and a participant left in no interview is deleted. An `id` that
+    isn't one of the application's participants is refused (422).
     """
     changes = body.model_dump(exclude_unset=True, exclude={"participants"})
     assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
@@ -136,12 +136,12 @@ def update_interview(
         return interview_views(conn, [row], datetime.now(UTC))[0]
 
 
-@router.delete("/{interview_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete an Interview")
+@router.delete("/{interview_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete an interview")
 def delete_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, interview_id: InterviewId
 ) -> None:
-    """Delete an Interview, for example a cancelled one, and its Interview notes and Prep notes with it, and
-    its Participants who are in no other Interview."""
+    """Delete an interview, for example a cancelled one, and its interview notes and prep notes with it, and
+    its participants who are in no other interview."""
     with pool(request).connection() as conn, conn.transaction():
         owned(conn, job_seeker, application_id)
         deleted = conn.execute(
@@ -153,7 +153,7 @@ def delete_interview(
 
 
 def _check_at(application_status: str, at: datetime | None, *, creating: bool = False) -> None:
-    """A new Interview is Unscheduled only on an In Progress Application; a Done one's dates are in the past."""
+    """A new interview is Unscheduled only on an In progress application; a Done one's dates are in the past."""
     try:
         if creating:
             check_unscheduled(application_status, at)

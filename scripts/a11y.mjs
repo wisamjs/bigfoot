@@ -7,7 +7,7 @@
 // (inline text links excepted) and no text cut off by an ellipsis (docs/guidelines/mobile.md).
 // Last, runs axe on each page's `states` (dialogs, toggles), and uses each open dialog by keyboard
 // (focus stays inside, Escape closes it, focus returns to its opener), signed in as its own job
-// seeker holding the Applications from scripts/dev-applications.mjs, emptied again afterwards
+// seeker holding the applications from scripts/dev-applications.mjs, emptied again afterwards
 // (or, for states with `applications: "none"`, as one holding none). The shard that checks Home
 // also follows the header's links from page to page, on a phone, at 320px and on a laptop, and
 // fails a page that doesn't open at its top (BIG-268).
@@ -46,7 +46,7 @@ const SCHEMES = ["light", "dark"];
 const SHARD = parseShard(process.env.A11Y_SHARD);
 
 // Every page that renders (not redirects), signed out and signed in. A page with an `application` needs
-// the Applications from scripts/dev-applications.mjs, so it is checked with the `states` below.
+// the applications from scripts/dev-applications.mjs, so it is checked with the `states` below.
 // A shard keeps its share of them, each with its states.
 const rendered = shardPages(
   PAGES.filter((page) => !page.redirect),
@@ -123,7 +123,7 @@ async function phoneProblems(chrome) {
 
 /**
  * Compiles every route before checking. Each CI shard starts its dev server cold, and a state can
- * open a page another shard checks (adding an Application opens its page): a first compile inside
+ * open a page another shard checks (adding an application opens its page): a first compile inside
  * a state's 15s wait made `application-added` time out. Requests run together; errors are left to
  * the checks below.
  */
@@ -213,7 +213,7 @@ try {
     await setWidth(chrome, DESKTOP);
   }
 
-  /** The pages that need Applications, as the pages above are checked: colours, reflow and the skip link. */
+  /** The pages that need applications, as the pages above are checked: colours, reflow and the skip link. */
   async function checkDataPages(jobSeekerId) {
     for (const scheme of SCHEMES) {
       await setScheme(chrome, scheme);
@@ -240,7 +240,7 @@ try {
   }
 
   /**
-   * Follows the header's links, Applications and back, Account and back, from pages scrolled to
+   * Follows the header's links, applications and back, Account and back, from pages scrolled to
    * their foot, so the second visit to Home is to a page Next.js kept: on a phone and at 320px by
    * the three-line menu, on a laptop by the pills and the avatar's menu (BIG-268).
    */
@@ -255,7 +255,7 @@ try {
     await signIn(chrome, jobSeekerId);
     for (const [where, emulate] of widths) {
       await emulate();
-      await openPage(chrome, `${base}/home`, "Add Interview");
+      await openPage(chrome, `${base}/home`, "Add interview");
       report(`header links open each page at its top ${where}`, await navigationScrollProblems(chrome, tour));
     }
     await setWidth(chrome, DESKTOP);

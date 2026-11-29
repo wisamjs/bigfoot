@@ -3,10 +3,10 @@
 // here rather than an Intl formatter in a component.
 //
 // Dates and times are written in the time zone of the machine that runs the code, so call these in
-// the browser, after hydration: an Interview belongs to the job seeker's own day. The one exception,
+// the browser, after hydration: an interview belongs to the job seeker's own day. The one exception,
 // utcLongDate, is for dates that are the same everywhere.
 
-/** US English writes "Nov 20" and "11:00 AM", as the Applications rows always have. */
+/** US English writes "Nov 20" and "11:00 AM", as the applications rows always have. */
 const LOCALE = "en-US";
 
 const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, options);
@@ -56,15 +56,15 @@ export function time(date: Date): string {
   return timeFormat.format(date);
 }
 
-/** "Fri, Nov 20 · 11:00 AM": an Interview's moment, wherever it is written out. */
+/** "Fri, Nov 20 · 11:00 AM": an interview's moment, wherever it is written out. */
 export function dayTime(date: Date): string {
   return `${weekdayDay(date)} · ${time(date)}`;
 }
 
-/** What an Unscheduled Interview shows where its date would be. */
+/** What an Unscheduled interview shows where its date would be. */
 export const DATE_TBD = "Date TBD";
 
-/** An Interview's moment as `dayTime` writes it, or "Date TBD" for an Unscheduled one (`at` null). */
+/** An interview's moment as `dayTime` writes it, or "Date TBD" for an Unscheduled one (`at` null). */
 export function dayTimeOrTbd(at: string | null): string {
   return at === null ? DATE_TBD : dayTime(new Date(at));
 }

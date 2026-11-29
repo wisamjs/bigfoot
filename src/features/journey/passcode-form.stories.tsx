@@ -4,9 +4,9 @@ import { expectBigfootClear } from "@/test/art";
 import { openJourneyAction } from "@/app/journey/[id]/actions";
 import { PasscodeForm } from "./passcode-form";
 
-// A Share link's Passcode page (BIG-197). The Server Action is mocked (src/app/journey/[id]/__mocks__/actions.ts):
-// it answers "wrong" unless a story says otherwise. The right Passcode reloads the page on the server,
-// which a story can't, so the Journey has its own stories.
+// A share link's passcode page (BIG-197). The Server Action is mocked (src/app/journey/[id]/__mocks__/actions.ts):
+// it answers "wrong" unless a story says otherwise. The right passcode reloads the page on the server,
+// which a story can't, so the journey has its own stories.
 
 const meta = {
   component: PasscodeForm,
@@ -17,12 +17,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Who shared it, by first name and initials, and the Passcode field. */
+/** Who shared it, by first name and initials, and the passcode field. */
 export const EnterPasscode: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Wisam shared a job search with you" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "See Wisam’s progress" })).toBeEnabled();
-    await expect(canvas.getByText("Don’t have it? Ask Wisam for the Passcode.")).toBeVisible();
+    await expect(canvas.getByText("Don’t have it? Ask Wisam for the passcode.")).toBeVisible();
     await expect(canvas.getByText("Private, view-only link")).toBeVisible();
   },
 };
@@ -56,13 +56,13 @@ export const ShowPasscode: Story = {
   },
 };
 
-/** A wrong Passcode says so under the field, and names the job seeker to check with. */
+/** A wrong passcode says so under the field, and names the job seeker to check with. */
 export const WrongPasscode: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByLabelText("Passcode"), "otter-lake-7");
     await userEvent.click(canvas.getByRole("button", { name: "See Wisam’s progress" }));
-    const error = await canvas.findByText("That Passcode didn’t match. Check the message from Wisam and try again.");
+    const error = await canvas.findByText("That passcode didn’t match. Check the message from Wisam and try again.");
     await expect(error).toBeVisible();
     await expect(canvas.getByLabelText("Passcode")).toHaveAttribute("aria-invalid", "true");
     await expect(openJourneyAction).toHaveBeenCalledWith("k7Qm2x9PaB", { status: "idle" }, expect.any(FormData));

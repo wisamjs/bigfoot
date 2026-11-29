@@ -10,15 +10,15 @@ import { RememberViewed } from "@/features/applications/recently-viewed";
 import { interviewSections, isDone, type Application, type PrepLookBack } from "@/lib/applications";
 
 /**
- * The Application page under its "← Home" link (BIG-174): the heading (company, role,
- * Progress, Mark done… and ⋯ with Delete application), the Interviews as a strip, then the next
- * Interview's card, a Done Application's Outcome card and the Interviews card beside the Details card on wide screens, Details last
- * on narrow ones. Each Interview opens its Interview page, where it is edited.
- * `justAdded` is set when the page opens straight after adding the Application: the Interviews
- * card then prompts for its first Interview.
+ * The application page under its "← Home" link (BIG-174): the heading (company, role,
+ * progress, Mark done… and ⋯ with Delete application), the interviews as a strip, then the next
+ * interview's card, a Done application's outcome card and the interviews card beside the Details card on wide screens, Details last
+ * on narrow ones. Each interview opens its interview page, where it is edited.
+ * `justAdded` is set when the page opens straight after adding the application: the interviews
+ * card then prompts for its first interview.
  * Leaving with a detail typed but not saved asks first: the page puts this inside UnsavedChanges.
- * `lookBack` is what the next Interview's prep looks back at, worked out by the page from every
- * Application (BIG-181).
+ * `lookBack` is what the next interview's prep looks back at, worked out by the page from every
+ * application (BIG-181).
  */
 export function ApplicationEditor({
   app,

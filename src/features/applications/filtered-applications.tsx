@@ -9,11 +9,11 @@ import { SortMenu } from "@/features/applications/sort-menu";
 import { progressCounts, type Application } from "@/lib/applications";
 
 /**
- * The Applications page's list (BIG-252), below its heading: the Progress filter (a toggle group
+ * The applications page's list (BIG-252), below its heading: the progress filter (a toggle group
  * over the card on wide screens), then the card with the table. Below `lg` the card opens with a
  * toolbar: Sort by (on a phone, where the column headers are hidden) and the filter's menu button;
- * Add Application is in the page's heading row at every width (BIG-258). Filter and sort are in the URL (useApplicationsView). A line under the table says
- * how many Done Applications the Done filter would show.
+ * Add application is in the page's heading row at every width (BIG-258). Filter and sort are in the URL (useApplicationsView). A line under the table says
+ * how many Done applications the Done filter would show.
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {
   const { progress, sort, setProgress, setSort } = useApplicationsView();
@@ -38,7 +38,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
         <FilterStatus {...filter} shown={shown} />
       </div>
 
-      <ApplicationsCard label={`${label} Applications`}>
+      <ApplicationsCard label={`${label} applications`}>
         <div className="flex flex-col p-4 lg:hidden">
           <div className="flex flex-wrap items-center gap-3">
             {applications.length > 1 && <SortMenu sort={sort} onSort={setSort} />}
@@ -66,7 +66,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
 }
 
 /**
- * The card the table sits in, edge to edge, named for what it shows ("Waiting Applications"). On
+ * The card the table sits in, edge to edge, named for what it shows ("Waiting applications"). On
  * wide screens the table's head row opens it, so the card clips its corners and drops the row's top
  * rule; below `lg` the toolbar opens it, and its menus mustn't be clipped.
  */
@@ -81,12 +81,12 @@ export function ApplicationsCard({ label, children }: { label: string; children:
   );
 }
 
-/** "4 Done Applications aren't shown. Pick Done to see them." */
+/** "4 Done applications aren't shown. Pick Done to see them." */
 function DoneNotShown({ count }: { count: number }) {
   const one = count === 1;
   return (
     <p className="m-0 px-4 pt-3.5 pb-2 type-meta text-body sm:px-6">
-      {count} Done {one ? "Application isn’t" : "Applications aren’t"} shown. Pick Done to see {one ? "it" : "them"}.
+      {count} Done {one ? "application isn’t" : "applications aren’t"} shown. Pick Done to see {one ? "it" : "them"}.
     </p>
   );
 }

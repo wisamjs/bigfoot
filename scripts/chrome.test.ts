@@ -79,8 +79,8 @@ describe("skipLinkProblems", () => {
     ]);
   });
 
-  // BIG-215: the Journey sends a skeleton with nothing to focus and swaps in its controls once the
-  // browser knows the Viewer's time zone. The check judged whatever <main> held at that moment, so a
+  // BIG-215: the journey sends a skeleton with nothing to focus and swaps in its controls once the
+  // browser knows the viewer's time zone. The check judged whatever <main> held at that moment, so a
   // slow machine could judge the skeleton and a fast one the controls. Judged before the content
   // arrives, this page would pass.
   it("fails a skip link whose target isn't the <main>, once late content arrives", async () => {

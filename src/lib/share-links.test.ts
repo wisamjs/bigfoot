@@ -34,7 +34,7 @@ describe("expiry", () => {
 });
 
 describe("lastOpened", () => {
-  it("says when a Viewer last opened the link", () => {
+  it("says when a viewer last opened the link", () => {
     const today = local(25, 8, 12);
     const yesterday = local(24, 21, 5);
     const earlier = local(20, 9, 30);
@@ -67,6 +67,6 @@ describe("suggestPasscode", () => {
   });
 });
 
-it("builds the path a Viewer opens", () => {
+it("builds the path a viewer opens", () => {
   expect(shareLinkPath("k7Qm2x9PaB")).toBe("/journey/k7Qm2x9PaB");
 });

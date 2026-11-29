@@ -147,7 +147,7 @@ export function UnsavedChanges({ children }: { children: ReactNode }) {
     // Closing or reloading the tab: the browser asks, in its own words.
     const beforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
 
-    // Links, any of them (the header, "← Home", Add Interview): caught before Next.js's own
+    // Links, any of them (the header, "← Home", Add interview): caught before Next.js's own
     // Link handler sees the click. New tabs, downloads and other sites are left alone.
     const click = (e: MouseEvent) => {
       const href = leavingHref(e);

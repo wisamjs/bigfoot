@@ -17,8 +17,8 @@ import { viewerCopy } from "@/lib/journey";
 const IDLE: PasscodeState = { status: "idle" };
 
 /**
- * A Share link's Passcode page (BIG-197): who shared it, the Passcode field with Show, and the
- * button that opens their Journey. A wrong Passcode says so under the field; 5 wrong ones in 15
+ * A share link's passcode page (BIG-197): who shared it, the passcode field with Show, and the
+ * button that opens their journey. A wrong passcode says so under the field; 5 wrong ones in 15
  * minutes lock the link (`locked` on load, or the 5th try), and the button stays disabled. A try
  * the firewall turns away says to wait, rather than opening the error page. Bigfoot
  * leans out from behind the card's right edge, one paw on it (BIG-229), where there is room beside
@@ -31,7 +31,7 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
     try {
       return await openJourneyAction(id, previous, form);
     } catch (error) {
-      // The action's redirect, after the right Passcode, arrives as an error to pass on.
+      // The action's redirect, after the right passcode, arrives as an error to pass on.
       unstable_rethrow(error);
       // Turned away before the action ran: the firewall's rate limit answers 429 (BIG-19).
       return { status: "busy" };

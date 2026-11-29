@@ -25,11 +25,11 @@ import {
 } from "@/lib/applications";
 import { DATE_TBD, dayTimeOrTbd, dotted } from "@/lib/format";
 
-/** A cell of the Applications table, also drawn in skeleton shape while the list loads. */
+/** A cell of the applications table, also drawn in skeleton shape while the list loads. */
 export const cellClasses = "px-2 py-3 align-middle sm:px-3";
 /**
- * On a phone, each row stacks everything in its first cell (BIG-195), so Progress and Next have no
- * column; Location gives way on a narrow screen until md.
+ * On a phone, each row stacks everything in its first cell (BIG-195), so progress and Next have no
+ * column; location gives way on a narrow screen until md.
  */
 export const locationCellClasses = "hidden md:table-cell";
 export const progressCellClasses = "hidden sm:table-cell";
@@ -40,11 +40,11 @@ export const rowBorderClasses = "[&>td]:border-t [&>td]:border-line";
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
 /**
- * One Application in the Applications table, answering "what's next here?": company and role,
- * Progress (its group as a coloured label and a mark per Interview), Next (the soonest upcoming
- * Interview and when, nothing while Waiting, or its Outcome once Done) and Location. On a
- * phone the row stacks: company, "role · Location", Progress, then Next on one line (BIG-195). A
- * linked row opens its Application page and ends in a chevron saying so.
+ * One application in the applications table, answering "what's next here?": company and role,
+ * progress (its group as a coloured label and a mark per interview), Next (the soonest upcoming
+ * interview and when, nothing while Waiting, or its outcome once Done) and location. On a
+ * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). A
+ * linked row opens its application page and ends in a chevron saying so.
  */
 export function ApplicationRow({ job, group, linked = false }: { job: Application; group: Group; linked?: boolean }) {
   const location = locationText(job);
@@ -89,12 +89,12 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
   );
 }
 
-/** Stretched link: its ::after covers the row, so the whole row opens the Application. */
+/** Stretched link: its ::after covers the row, so the whole row opens the application. */
 function RowLink({ job }: { job: Application }) {
   return (
     <Link
       href={applicationHref(job.id)}
-      // The Application page depends on the URL, so only a link that asks is prefetched (BIG-161).
+      // The application page depends on the URL, so only a link that asks is prefetched (BIG-161).
       prefetch
       className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
     >
@@ -107,9 +107,9 @@ function RowLink({ job }: { job: Application }) {
 
 /**
  * The row's group as a coloured label ("Waiting · 13 days", "Interview scheduled", "Offer"), with a
- * mark per Interview by date: green when completed (grey once the Application is Done, BIG-177),
- * the brand colour for the next, muted for later ones, as on the Application page's strip. Beside
- * the label on a phone (`inline`), under it in the Progress column.
+ * mark per interview by date: green when completed (grey once the application is Done, BIG-177),
+ * the brand colour for the next, muted for later ones, as on the application page's strip. Beside
+ * the label on a phone (`inline`), under it in the progress column.
  */
 function Progress({ job, group, inline = false }: { job: Application; group: Group; inline?: boolean }) {
   return (
@@ -156,18 +156,18 @@ function Marks({ job }: { job: Application }) {
         />
       ))}
       <span className="sr-only">
-        {completed} of {job.interviews.length} {job.interviews.length === 1 ? "Interview" : "Interviews"} completed
+        {completed} of {job.interviews.length} {job.interviews.length === 1 ? "interview" : "interviews"} completed
       </span>
     </p>
   );
 }
 
 /**
- * What comes next, in two lines (BIG-195): the soonest upcoming Interview's title, then its day and
+ * What comes next, in two lines (BIG-195): the soonest upcoming interview's title, then its day and
  * time (in the brand colour today or tomorrow) and "+1 later" when more are ahead, Unscheduled ones
- * included. An Unscheduled one (BIG-221) and a Waiting row leave out what their Progress pill already
- * says (BIG-266): no "Date TBD", and "—" while Waiting. A Done Application other than an Offer shows
- * its Outcome. Each upcoming Interview's category and date show on hover and are read to screen
+ * included. An Unscheduled one (BIG-221) and a Waiting row leave out what their progress pill already
+ * says (BIG-266): no "Date TBD", and "—" while Waiting. A Done application other than an Offer shows
+ * its outcome. Each upcoming interview's category and date show on hover and are read to screen
  * readers.
  */
 function Next({ job }: { job: Application }) {
@@ -193,7 +193,7 @@ function Next({ job }: { job: Application }) {
   return <span className="text-sm text-body-subtle">—</span>;
 }
 
-/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", or the Outcome; nothing while Waiting, as the pill says it. */
+/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", or the outcome; nothing while Waiting, as the pill says it. */
 function NextLine({ job }: { job: Application }) {
   const upcoming = upcomingInterviews(job);
   const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
@@ -220,8 +220,8 @@ function NextLine({ job }: { job: Application }) {
 }
 
 /**
- * The next Interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
- * Unscheduled Interview has no when, as its Progress pill says the date is TBD. `leadingDot` starts
+ * The next interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
+ * Unscheduled interview has no when, as its progress pill says the date is TBD. `leadingDot` starts
  * with a dot, for a line that has the title before it.
  */
 function WhenAndLater({
@@ -255,7 +255,7 @@ function WhenAndLater({
 }
 
 /**
- * When the next Interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
+ * When the next interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
  * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line:
  * "tomorrow 2:00 PM", "in 2 days". A skeleton holds its place until hydration, which can't know the
  * viewer's time zone.
@@ -271,7 +271,7 @@ function NextWhen({ at, short = false }: { at: string; short?: boolean }) {
   );
 }
 
-/** Each upcoming Interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
+/** Each upcoming interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
 function useHoverText(interviews: Interview[]): string | undefined {
   // The server can't know the viewer's time zone, so the dates are added after hydration.
   const isClient = useIsClient();
@@ -283,11 +283,11 @@ function useHoverText(interviews: Interview[]): string | undefined {
     .join("\n");
 }
 
-/** The upcoming Interviews as screen readers hear them, soonest first: title, category and date. */
+/** The upcoming interviews as screen readers hear them, soonest first: title, category and date. */
 function UpcomingForScreenReaders({ interviews }: { interviews: Interview[] }) {
   return (
     <span className="sr-only">
-      <span>{interviews.length === 1 ? "Upcoming Interview: " : "Upcoming Interviews: "}</span>
+      <span>{interviews.length === 1 ? "Upcoming interview: " : "Upcoming interviews: "}</span>
       {interviews.map((interview, i) => (
         <span key={interview.id}>
           {i > 0 && "; "}

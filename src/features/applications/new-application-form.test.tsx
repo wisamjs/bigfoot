@@ -22,23 +22,23 @@ beforeEach(() => {
 function openAdd() {
   const user = userEvent.setup();
   render(<NewApplicationForm />);
-  return { user, form: screen.getByRole("form", { name: "New Application" }) };
+  return { user, form: screen.getByRole("form", { name: "New application" }) };
 }
 
-describe("Add Application", () => {
+describe("Add application", () => {
   it("is a link from Home to its own page", () => {
     render(<AddApplicationLink place="card" />);
-    expect(screen.getByRole("link", { name: "Add Application" })).toHaveAttribute("href", "/applications/new");
+    expect(screen.getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
   });
 
-  it("starts empty with Applied at today, and no Status, Interviews, Delete or Cancel", () => {
+  it("starts empty with Applied at today, and no status, interviews, Delete or Cancel", () => {
     const { form } = openAdd();
     expect(within(form).getByLabelText("Company")).toHaveValue("");
     expect(within(form).queryByLabelText("Salary")).not.toBeInTheDocument();
     const today = dayWithYear(new Date());
     expect(within(form).getByRole("button", { name: `Applied, ${today}` })).toBeInTheDocument();
     expect(within(form).queryByLabelText("Status")).not.toBeInTheDocument();
-    expect(within(form).queryByRole("button", { name: "Add Interview" })).not.toBeInTheDocument();
+    expect(within(form).queryByRole("button", { name: "Add interview" })).not.toBeInTheDocument();
     expect(within(form).queryByRole("button", { name: "Delete application" })).not.toBeInTheDocument();
     expect(within(form).queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
   });
@@ -61,23 +61,23 @@ describe("Add Application", () => {
     }
   });
 
-  it("picks a Location, and for Hybrid its days in office, and sends both", async () => {
+  it("picks a location, and for Hybrid its days in office, and sends both", async () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), "Birch");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     expect(within(form).queryByRole("radiogroup", { name: "Days in office" })).not.toBeInTheDocument();
     await user.click(within(form).getByRole("radio", { name: "Hybrid" }));
     await user.click(within(form).getByRole("radio", { name: "4 days a week" }));
-    await user.click(within(form).getByRole("button", { name: "Add Application" }));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
 
     expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ location: "hybrid", office_days: 4 }));
   });
 
-  it("creates the Application from the details, trimmed, and opens its page", async () => {
+  it("creates the application from the details, trimmed, and opens its page", async () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), " Birch ");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
-    await user.click(within(form).getByRole("button", { name: "Add Application" }));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
 
     expect(actions.createApplicationAction).toHaveBeenCalledWith({
       company: "Birch",
@@ -102,7 +102,7 @@ describe("Add Application", () => {
         name: new RegExp(firstDay),
       }),
     );
-    await user.click(within(form).getByRole("button", { name: "Add Application" }));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
 
     const first = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
     expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ applied_on: first }));
@@ -116,7 +116,7 @@ describe("Add Application", () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), "Birch");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
-    await user.click(within(form).getByRole("button", { name: "Add Application" }));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Company is required");
     expect(push).not.toHaveBeenCalled();
   });

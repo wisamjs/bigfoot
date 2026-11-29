@@ -17,11 +17,11 @@ import { DATE_TBD, fullDay, shortMonth, shortWeekday, time } from "@/lib/format"
 import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWindow, upcomingWindow, weekOf } from "@/lib/calendar";
 
 function interviewCount(n: number) {
-  return `${n} ${n === 1 ? "Interview" : "Interviews"}`;
+  return `${n} ${n === 1 ? "interview" : "interviews"}`;
 }
 
 /**
- * The calendar's month and picked day, kept in Home's URL so Back from an Interview page
+ * The calendar's month and picked day, kept in Home's URL so Back from an interview page
  * and a shared link show the same view. Changes replace the history entry rather than add one.
  */
 function useCalendarView() {
@@ -52,7 +52,7 @@ function parseDayKey(key: string | null): Date | null {
   return dayKey(date) === key ? date : null;
 }
 
-/** No Unscheduled Interviews: a constant, so the default never changes between renders. */
+/** No Unscheduled interviews: a constant, so the default never changes between renders. */
 const NO_UNSCHEDULED: DatedInterview<Interview>[] = [];
 
 /** "the next 2 weeks" as a heading: "Next 2 weeks"; "November" stays as it is. */
@@ -61,18 +61,18 @@ function agendaTitle(span: string) {
 }
 
 /**
- * The Interviews card's body (BIG-36, BIG-173): a month grid, Monday first, then the picked day's
- * Interviews, then the agenda: every Interview of an In Progress Application and every completed one of a
- * Done Application (BIG-206), past ones muted.
+ * The interviews card's body (BIG-36, BIG-173): a month grid, Monday first, then the picked day's
+ * interviews, then the agenda: every interview of an In progress application and every completed one of a
+ * Done application (BIG-206), past ones muted.
  * Any day of the month can be picked; today is picked until another day is. The agenda lists
- * another month's Interviews, or for this month the widest upcoming window that holds five (BIG-72).
- * With nothing to list this month, Bigfoot says why: no Interviews yet, or `waiting` Applications
- * waiting to hear back. `unscheduled` (BIG-221), the In Progress Applications' Unscheduled
- * Interviews, follow in a "Date TBD" group at the end, always shown and outside the window's five,
+ * another month's interviews, or for this month the widest upcoming window that holds five (BIG-72).
+ * With nothing to list this month, Bigfoot says why: no interviews yet, or `waiting` Applications
+ * waiting to hear back. `unscheduled` (BIG-221), the In progress applications' Unscheduled
+ * interviews, follow in a "Date TBD" group at the end, always shown and outside the window's five,
  * never on the grid or week row; Bigfoot's empty state shows only when that group is empty too.
  * On a phone (BIG-195) the grid gives way to this week's row of days, with "Show month" for the
  * grid; another month, or a picked day outside this week, shows the grid too. The phone's agenda
- * puts each Interview's time under its tile, coloured as the desktop's (BIG-267).
+ * puts each interview's time under its tile, coloured as the desktop's (BIG-267).
  * Days and times are the job seeker's own, so the calendar renders only in the browser; the server
  * sends InterviewCalendarSkeleton, the same layout in skeleton shapes.
  */
@@ -194,7 +194,7 @@ function ViewToggle({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-/** The days' dots: blue while any of a day's Interviews is ahead, grey once all are past. */
+/** The days' dots: blue while any of a day's interviews is ahead, grey once all are past. */
 function dayMarks(byDay: DayInterviews, now: Date): Map<string, DayMark> {
   return new Map(
     [...byDay].map(([key, items]) => [
@@ -209,7 +209,7 @@ function dayMarks(byDay: DayInterviews, now: Date): Map<string, DayMark> {
 
 type DayInterviews = Map<string, DatedInterview[]>;
 
-/** The picked day under the grid: its date, then a line per Interview, each opening its Interview page. */
+/** The picked day under the grid: its date, then a line per interview, each opening its interview page. */
 function PickedDay({ date, items, now }: { date: Date; items: DatedInterview[]; now: Date }) {
   return (
     // A live region, so picking a day reads out what it holds.
@@ -222,7 +222,7 @@ function PickedDay({ date, items, now }: { date: Date; items: DatedInterview[]; 
         {fullDay(date)}
       </p>
       {items.length === 0 ? (
-        <p className="m-0 text-body">No Interviews this day.</p>
+        <p className="m-0 text-body">No interviews this day.</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {items.map((item) => (
@@ -243,7 +243,7 @@ function PickedInterview({ item: { application, interview }, past }: { item: Dat
         className="group -mx-1.5 flex items-center gap-2 rounded-control px-1.5 py-0.5 text-body transition-colors hover:bg-card hover:text-heading focus-visible:outline-2 focus-visible:outline-brand pointer-coarse:min-h-11"
       >
         <span className={`min-w-0 flex-1 break-words ${past ? "" : "text-heading"}`}>
-          <span className="sr-only">Open Interview: </span>
+          <span className="sr-only">Open interview: </span>
           {time(at)} · {interview.title} · {application.company}
         </span>
         <ChevronRight className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
@@ -252,7 +252,7 @@ function PickedInterview({ item: { application, interview }, past }: { item: Dat
   );
 }
 
-/** Under the picked day: the agenda's window and its Interviews, or why there are none. */
+/** Under the picked day: the agenda's window and its interviews, or why there are none. */
 function Agenda({
   span,
   items,
@@ -281,7 +281,7 @@ function Agenda({
   if (items.length === 0) {
     return (
       <p className="m-0 border-t border-line px-4 py-5 text-sm text-body sm:px-6">
-        {hasInterviews ? `Nothing in ${span} yet.` : "Add a dated Interview to an Application and it shows up here."}
+        {hasInterviews ? `Nothing in ${span} yet.` : "Add a dated interview to an application and it shows up here."}
       </p>
     );
   }
@@ -307,8 +307,8 @@ function Agenda({
 }
 
 /**
- * The agenda's "Date TBD" group (BIG-221): each Unscheduled Interview of an In Progress Application,
- * with a dashed "TBD" tile, its title, and its company and Round number, linking to its Interview
+ * The agenda's "Date TBD" group (BIG-221): each Unscheduled interview of an In progress application,
+ * with a dashed "TBD" tile, its title, and its company and round number, linking to its interview
  * page. Nothing when there are none.
  */
 function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
@@ -330,7 +330,7 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
                 href={interviewHref(application.id, interview.id)}
                 className={`${agendaItemClasses} group transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
               >
-                <span className="sr-only">{`Open Interview: ${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}</span>
+                <span className="sr-only">{`Open interview: ${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}</span>
                 <span
                   aria-hidden
                   className={`${dateTileClasses} justify-center self-stretch border-2 border-dashed border-line-brand text-sm font-bold tracking-wide text-fg-brand`}
@@ -357,7 +357,7 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
 }
 
 /**
- * One Interview in the agenda, past or upcoming: a link to its Interview page, in this tab (a
+ * One interview in the agenda, past or upcoming: a link to its interview page, in this tab (a
  * page of Bigfoot's, so no external-link icon). The chevron says it opens another page.
  */
 function AgendaItem({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
@@ -370,7 +370,7 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
       >
         {/* The link's name, in full; the row below is the same, laid out for the eye (WCAG 2.5.3:
             a name from the content, not an aria-label that leaves the visible text out). */}
-        <span className="sr-only">{`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
+        <span className="sr-only">{`Open interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
         <time aria-hidden dateTime={interview.at} className={dateTile(past)}>
           <span className="type-eyebrow">{shortWeekday(at)}</span>
           <span className="text-xl leading-none font-bold">{at.getDate()}</span>
@@ -391,7 +391,7 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
 }
 
 /**
- * One Interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, then its
+ * One interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, then its
  * title and company. The tile is coloured as the desktop's (BIG-267).
  */
 function PhoneAgendaItem({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
@@ -402,7 +402,7 @@ function PhoneAgendaItem({ item: { application, interview }, past }: { item: Dat
         href={interviewHref(application.id, interview.id)}
         className={`${agendaItemClasses} transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
       >
-        <span className="sr-only">{`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
+        <span className="sr-only">{`Open interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
         <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
           <time dateTime={interview.at} className={dateTile(past)}>
             <span className="type-eyebrow">{shortMonth(at)}</span>
@@ -420,7 +420,7 @@ function PhoneAgendaItem({ item: { application, interview }, past }: { item: Dat
 }
 
 /**
- * This month's agenda with nothing to list (BIG-97, BIG-173): with Applications waiting to hear
+ * This month's agenda with nothing to list (BIG-97, BIG-173): with applications waiting to hear
  * back, Bigfoot checks the time; otherwise all is quiet.
  */
 function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; monthHasInterviews: boolean }) {
@@ -429,9 +429,9 @@ function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; mo
     return (
       <EmptyAgenda
         illustration={<ClockBigfoot className="h-auto w-[200px] max-w-full" />}
-        title={monthHasInterviews ? "No upcoming Interviews" : "No Interviews this month"}
+        title={monthHasInterviews ? "No upcoming interviews" : "No interviews this month"}
       >
-        {waiting} {one ? "Application is" : "Applications are"} waiting to hear back. When an Interview is booked, add it here.
+        {waiting} {one ? "application is" : "applications are"} waiting to hear back. When an interview is booked, add it here.
       </EmptyAgenda>
     );
   }
@@ -509,7 +509,7 @@ export function InterviewCalendarSkeleton() {
 const agendaItemClasses = "flex items-center gap-3.5 rounded-control px-3 py-2.5";
 const dateTileClasses = "flex w-12 flex-none flex-col items-center rounded-control py-1.5";
 
-/** A dated Interview's tile in the agenda, on desktop and phone alike: blue while ahead, grey once past. */
+/** A dated interview's tile in the agenda, on desktop and phone alike: blue while ahead, grey once past. */
 function dateTile(past: boolean) {
   return `${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`;
 }

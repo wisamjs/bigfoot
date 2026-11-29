@@ -14,7 +14,7 @@ import {
 import { APPLICATION_SORT_LABELS, APPLICATION_SORTS, parseApplicationSort, type ApplicationSort } from "@/lib/applications";
 
 /**
- * The Applications list's "Sort by" menu (BIG-209), on a phone, where the table's column headers
+ * The applications list's "Sort by" menu (BIG-209), on a phone, where the table's column headers
  * are hidden: a menu like Mark done….
  */
 export function SortMenu({ sort, onSort }: { sort: ApplicationSort; onSort: (sort: ApplicationSort) => void }) {

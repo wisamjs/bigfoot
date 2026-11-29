@@ -15,13 +15,13 @@ import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Applicat
 const NAMES_SHOWN = 3;
 
 /**
- * Home's Applications card (BIG-253): "where do things stand?" at a glance. One row per
- * Progress group with Applications, in Progress order and never Done, each its badge and count, up
- * to three company names, and a link to the Applications behind it. "View all" opens the
- * Applications list: in the heading on wide screens, at the card's foot on a phone. With no
- * Applications, Bigfoot and a first Add button; with every one Done and none an Offer, Bigfoot,
- * "Every Application is wrapped up", and Add Application, the empty view's one brand button. With
- * Applications, Add Application is secondary, matching the Interviews card's Add Interview (BIG-258).
+ * Home's applications card (BIG-253): "where do things stand?" at a glance. One row per
+ * progress group with applications, in progress order and never Done, each its badge and count, up
+ * to three company names, and a link to the applications behind it. "View all" opens the
+ * applications list: in the heading on wide screens, at the card's foot on a phone. With no
+ * applications, Bigfoot and a first Add button; with every one Done and none an Offer, Bigfoot,
+ * "Every application is wrapped up", and Add application, the empty view's one brand button. With
+ * applications, Add application is secondary, matching the interviews card's Add interview (BIG-258).
  */
 export function HomeApplications({ applications }: { applications: Application[] }) {
   if (applications.length === 0) {
@@ -79,9 +79,9 @@ function ApplicationsCard({ actions = null, children }: { actions?: ReactNode; c
 const rowGrid = "sm:grid sm:grid-cols-[184px_minmax(0,1fr)_16px] sm:gap-4";
 
 /**
- * One Progress group as a link: to the Application itself when it's the only one, else to the
- * Applications list filtered to the group. On a phone the names sit under the badge. Its name says
- * where it goes ("Show the 7 Waiting Applications"), then what it shows, as a name must hold the
+ * One progress group as a link: to the application itself when it's the only one, else to the
+ * applications list filtered to the group. On a phone the names sit under the badge. Its name says
+ * where it goes ("Show the 7 Waiting applications"), then what it shows, as a name must hold the
  * text on screen (WCAG 2.5.3), so it isn't an aria-label.
  */
 function GroupRow({ group }: { group: ApplicationGroup }) {
@@ -114,9 +114,9 @@ function GroupRow({ group }: { group: ApplicationGroup }) {
   );
 }
 
-/** "Waiting Applications", or "Applications with an Interview scheduled": what a group's link shows. */
+/** "Waiting applications", or "applications with an interview scheduled": what a group's link shows. */
 function groupNoun(group: ApplicationGroup): string {
-  return group.id === "scheduled" ? "Applications with an Interview scheduled" : `${group.label} Applications`;
+  return group.id === "scheduled" ? "applications with an interview scheduled" : `${group.label} applications`;
 }
 
 /** "Lumen Bio, Kestrel AI, Northwind Labs +1 more": up to three company names, wrapping on a phone. */
@@ -133,12 +133,12 @@ function Names({ applications }: { applications: Application[] }) {
   );
 }
 
-/** "View all 13 →" in the heading, or "View all 13 Applications →" at a phone's card foot (`noun`). */
+/** "View all 13 →" in the heading, or "View all 13 applications →" at a phone's card foot (`noun`). */
 function ViewAll({ count, noun = false }: { count: number; noun?: boolean }) {
   return (
     <ViewAllLink href={applicationsHref()}>
       View all {count}
-      {noun ? " Applications" : <span className="sr-only"> Applications</span>}
+      {noun ? " applications" : <span className="sr-only"> applications</span>}
     </ViewAllLink>
   );
 }
@@ -156,8 +156,8 @@ function ViewAllLink({ href, children }: { href: string; children: ReactNode }) 
 }
 
 /**
- * Every Application Done, none an Offer: no group has anything to show. Bigfoot hugging a folder,
- * Add Application, and a link to the Done ones on the Applications list.
+ * Every application Done, none an Offer: no group has anything to show. Bigfoot hugging a folder,
+ * Add application, and a link to the Done ones on the applications list.
  */
 function AllWrappedUp({ done }: { done: number }) {
   return (
@@ -165,13 +165,13 @@ function AllWrappedUp({ done }: { done: number }) {
       className="border-t border-line"
       level={3}
       bigfoot={<FolderHugBigfoot className="h-auto w-[220px] max-w-full" />}
-      heading="Every Application is wrapped up"
+      heading="Every application is wrapped up"
       action={
         <div className="flex flex-col items-center gap-2">
           <EmptyAddApplicationLink />
           <ViewAllLink href={applicationsHref("done")}>
             View all {done}
-            <span className="sr-only"> Done Applications</span>
+            <span className="sr-only"> Done applications</span>
           </ViewAllLink>
         </div>
       }
@@ -181,7 +181,7 @@ function AllWrappedUp({ done }: { done: number }) {
   );
 }
 
-/** The card while the Applications load: its real heading, then four group rows in skeleton shapes. */
+/** The card while the applications load: its real heading, then four group rows in skeleton shapes. */
 export function HomeApplicationsSkeleton() {
   return (
     <ApplicationsCard actions={<Skeleton className="size-11 sm:w-44" />}>

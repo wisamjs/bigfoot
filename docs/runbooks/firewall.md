@@ -1,6 +1,6 @@
 # Vercel Firewall
 
-Every per-IP limit lives in the Vercel Firewall (BIG-19), at the edge, where the caller's real address is known. The API's own limits (BIG-88) count per job seeker and per Access token. A request with a missing or bad token reaches the API without a job seeker to count, and a Share link's API calls come from the Next.js server, so neither can be limited there.
+Every per-IP limit lives in the Vercel Firewall (BIG-19), at the edge, where the caller's real address is known. The API's own limits (BIG-88) count per job seeker and per access token. A request with a missing or bad token reaches the API without a job seeker to count, and a share link's API calls come from the Next.js server, so neither can be limited there.
 
 Firewall rules are project settings, not code. They live in Vercel, not in this repo. This page is the record of what is set and why. Change a rule here and in Vercel together.
 
@@ -14,10 +14,10 @@ Each project gets 3 custom rules, and 1 of them can be a rate limit. A rate limi
 
 | Rule | Matches | Action |
 | --- | --- | --- |
-| Rate limit per IP | `POST` (Server Actions, including the Passcode form and the Google button), or a path starting `/api` (Auth.js and the Sentry tunnel), or a path starting `/journey` (a Share link's pages) | Over 60 requests a minute from one IP address: `429` |
+| Rate limit per IP | `POST` (Server Actions, including the passcode form and the Google button), or a path starting `/api` (Auth.js and the Sentry tunnel), or a path starting `/journey` (a share link's pages) | Over 60 requests a minute from one IP address: `429` |
 | Challenge sign-in | Path `/sign-in` or `/sign-up` | Challenge: a browser passes an invisible check; a script is turned away |
 
-Over the limit, the Passcode form says "Too many tries from this network. Wait a minute and try again." instead of opening the error page (`src/features/journey/passcode-form.tsx`).
+Over the limit, the passcode form says "Too many tries from this network. Wait a minute and try again." instead of opening the error page (`src/features/journey/passcode-form.tsx`).
 
 ### `bigfoot-api` (FastAPI)
 
@@ -27,7 +27,7 @@ Over the limit, the Passcode form says "Too many tries from this network. Wait a
 
 This counts requests with a missing or bad token too. `/health` is left out for the uptime monitor.
 
-The web app's server calls the API from a few Vercel addresses, for every job seeker and Viewer at once, so a limit per IP address would count them all together. Those calls carry `API_FIREWALL_KEY` in an `x-bigfoot-firewall-key` header (`src/lib/api.ts`), and the rule skips them. The web app's own rule and the API's limits per job seeker still count them. The key is only a secret here and in the `bigfoot` project's environment variables.
+The web app's server calls the API from a few Vercel addresses, for every job seeker and viewer at once, so a limit per IP address would count them all together. Those calls carry `API_FIREWALL_KEY` in an `x-bigfoot-firewall-key` header (`src/lib/api.ts`), and the rule skips them. The web app's own rule and the API's limits per job seeker still count them. The key is only a secret here and in the `bigfoot` project's environment variables.
 
 ## Set them up
 

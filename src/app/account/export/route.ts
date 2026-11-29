@@ -14,8 +14,8 @@ export async function GET(request: Request) {
   if (!isExportFormat(format)) return new Response("format must be csv or json", { status: 400 });
 
   const now = new Date();
-  // JSON also needs the job seeker's record, Access tokens and Share links: fetch them alongside
-  // the Applications, not after.
+  // JSON also needs the job seeker's record, access tokens and share links: fetch them alongside
+  // the applications, not after.
   const json = format === "json";
   const [applications, record, accessTokens, shareLinks] = await Promise.all([
     listApplications(user.id),

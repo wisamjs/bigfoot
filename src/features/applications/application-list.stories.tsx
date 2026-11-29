@@ -6,13 +6,13 @@ import { application, interview as testInterview } from "@/test/applications";
 import { dayOf, NOW, on } from "@/test/pages";
 import { ApplicationList } from "./application-list";
 
-// Home's Applications for a job search a few weeks in, counted from the stories' fixed today
+// Home's applications for a job search a few weeks in, counted from the stories' fixed today
 // (NOW).
 
 /** An ISO timestamp `days` from today (negative is past), at 10:00 or 14:30 local time. */
 const daysFromNow = (days: number, afternoon = false) => (afternoon ? on(days, 14, 30) : on(days, 10));
 
-/** The Interview titles these stories use, each with its category. */
+/** The interview titles these stories use, each with its category. */
 const CATEGORY_OF = {
   "AI Assisted Coding Challenge": "technical",
   "BE System Design": "system_design",
@@ -34,18 +34,18 @@ type Title = keyof typeof CATEGORY_OF;
 
 type Plan = {
   location?: Location | null;
-  /** Days in office, for a Hybrid Location. */
+  /** Days in office, for a Hybrid location. */
   officeDays?: number;
   appliedDaysAgo?: number;
-  /** Completed Interviews, oldest first: their title, and whether they have Interview notes. */
+  /** Completed interviews, oldest first: their title, and whether they have interview notes. */
   done?: (Title | [Title, "notes"])[];
-  /** Upcoming Interviews: their title and how many days away. */
+  /** Upcoming interviews: their title and how many days away. */
   next?: [Title, number][];
   outcome?: Outcome | null;
   sample?: boolean;
 };
 
-/** One Interview of the Application `id`. */
+/** One interview of the application `id`. */
 function interview(id: string, i: number, title: Title, at: string, completed: boolean, notes = false) {
   return testInterview(`${id}-${i}`, {
     application_id: id,
@@ -57,7 +57,7 @@ function interview(id: string, i: number, title: Title, at: string, completed: b
   });
 }
 
-/** Completed Interviews, spread evenly between the applied date and a few days ago. */
+/** Completed interviews, spread evenly between the applied date and a few days ago. */
 function completedInterviews(id: string, applied: number, done: NonNullable<Plan["done"]>) {
   return done.map((entry, i) => {
     const [title, notes] = Array.isArray(entry) ? entry : [entry];
@@ -74,7 +74,7 @@ const DEFAULT_PLAN = {
   sample: false,
 } satisfies Plan;
 
-/** One Application as the API returns it, with its derived fields worked out from the plan. */
+/** One application as the API returns it, with its derived fields worked out from the plan. */
 function app(company: string, title: string, plan: Plan = {}): Application {
   const { location, officeDays, done, next, outcome, sample, appliedDaysAgo } = { ...DEFAULT_PLAN, ...plan };
   const id = company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -101,9 +101,9 @@ function app(company: string, title: string, plan: Plan = {}): Application {
 const HYBRID_2 = { location: "hybrid", officeDays: 2 } as const;
 const HYBRID_3 = { location: "hybrid", officeDays: 3 } as const;
 
-/** About thirty Applications: many waiting, most of the rest with Interviews booked, two Offers, and Done ones. */
+/** About thirty applications: many waiting, most of the rest with interviews booked, two Offers, and Done ones. */
 const jobSearch: Application[] = [
-  // Waiting: just applied, or heard nothing since the last Interview.
+  // Waiting: just applied, or heard nothing since the last interview.
   app("Stripe", "Software Engineer II", {
     ...HYBRID_2,
     appliedDaysAgo: 14,
@@ -247,12 +247,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A job search a few weeks in: one table, ordered by what each Application is waiting on. Progress
- * is a coloured label (Waiting with its days, Interview scheduled, Offer) and a mark per Interview:
+ * A job search a few weeks in: one table, ordered by what each application is waiting on. Progress
+ * is a coloured label (Waiting with its days, Interview scheduled, Offer) and a mark per interview:
  * completed in green, the next in the brand colour, later ones muted (BIG-195). It says nothing of
- * Interview notes, which the Application page shows (BIG-185). Next is the soonest Interview's
+ * interview notes, which the application page shows (BIG-185). Next is the soonest interview's
  * title over when it is, in the brand colour today or tomorrow, with "+N later"; while Waiting, "—",
- * as the Progress pill already says it (BIG-266).
+ * as the progress pill already says it (BIG-266).
  */
 export const Default: Story = {
   play: async ({ canvasElement, canvas }) => {
@@ -269,7 +269,7 @@ export const Default: Story = {
 };
 
 /**
- * On a phone, each row stacks (BIG-195): the company, "role · Location", the Progress label with
+ * On a phone, each row stacks (BIG-195): the company, "role · Location", the progress label with
  * its marks beside it, then Next on one line, with the chevron on the right.
  */
 export const Phone: Story = {
@@ -277,15 +277,15 @@ export const Phone: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("columnheader", { name: "Application" })).toBeVisible();
     await expect(canvas.queryByRole("columnheader", { name: "Next" })).not.toBeInTheDocument();
-    // Shopify's role line takes its Location on a phone.
+    // Shopify's role line takes its location on a phone.
     const role = canvas.getAllByText(/^Senior Developer/).find((line) => line.closest("tr")?.textContent?.includes("Shopify"))!;
-    await expect(role).toHaveTextContent("Senior Developer · Hybrid - 3x a Week");
+    await expect(role).toHaveTextContent("Senior Developer · Hybrid - 3x a week");
     await expect(role).toBeVisible();
   },
 };
 
 /**
- * Filtered to Done: each Done Application shows its Outcome, its completed Interviews marked in
+ * Filtered to Done: each Done application shows its outcome, its completed interviews marked in
  * grey, as the hiring process is over.
  */
 export const Done: Story = {
@@ -296,7 +296,7 @@ export const Done: Story = {
   },
 };
 
-/** An Application with `tbd` Unscheduled Interviews after its others (BIG-221): through to a round with no date yet. */
+/** An application with `tbd` Unscheduled interviews after its others (BIG-221): through to a round with no date yet. */
 function withDateTbd(application: Application, ...titles: Title[]): Application {
   const unscheduled = titles.map((title, i) => interview(application.id, 20 + i, title, "", false));
   return {
@@ -314,7 +314,7 @@ const northwindTbd = withDateTbd(
 );
 
 /**
- * Unscheduled Interviews (BIG-221): Lumen Bio has only one ahead, so "Next round · date TBD" in a
+ * Unscheduled interviews (BIG-221): Lumen Bio has only one ahead, so "Next round · date TBD" in a
  * neutral pill, sorted after Waiting, with Next just its title, as the pill says the date is TBD
  * (BIG-266). Northwind has a Scheduled
  * one too, so it stays "Interview scheduled" and the Unscheduled one counts in "+1 later". Both end
@@ -332,7 +332,7 @@ export const DateTbd: Story = {
     await expect(within(lumen as HTMLElement).queryByText("Date TBD")).not.toBeInTheDocument();
     const northwind = canvasElement.querySelector('tr[data-application-id="northwind"] td:nth-child(3)');
     await expect(northwind).toHaveTextContent("+1 later");
-    await expect(northwind).toHaveTextContent(/Onsite Loop, Hiring Manager, Date TBD/);
+    await expect(northwind).toHaveTextContent(/Onsite Loop, Hiring manager, Date TBD/);
   },
 };
 
@@ -350,7 +350,7 @@ export const DateTbdPhone: Story = {
 };
 
 /**
- * An Offer with an Interview that never took place (Abandoned, BIG-222): its last mark a dashed grey
+ * An Offer with an interview that never took place (Abandoned, BIG-222): its last mark a dashed grey
  * outline, after the grey completed ones.
  */
 export const DoneWithAnAbandonedInterview: Story = {
@@ -362,13 +362,13 @@ export const DoneWithAnAbandonedInterview: Story = {
   },
 };
 
-/** A row's Interview marks in its Progress column. */
+/** A row's interview marks in its progress column. */
 function progressMarks(canvasElement: HTMLElement, company: string) {
   const row = canvasElement.querySelector(`tr[data-application-id="${company.toLowerCase()}"]`);
   return [...(row?.querySelectorAll("td:nth-child(2) [data-mark]") ?? [])];
 }
 
-/** A new job seeker's first few Applications. */
+/** A new job seeker's first few applications. */
 export const Few: Story = {
   args: {
     applications: jobSearch.filter((a) => ["stripe", "notion", "ramp"].includes(a.id)),
@@ -377,14 +377,14 @@ export const Few: Story = {
 
 export const Empty: Story = { args: { applications: [] } };
 
-/** Sample Applications, which a new job seeker starts with, carry a Sample badge. */
+/** Sample applications, which a new job seeker starts with, carry a Sample badge. */
 export const Sample: Story = {
   args: {
     applications: previewApplications(NOW).map((a) => ({ ...a, is_sample: true })),
   },
 };
 
-/** Each linked row ends in a quiet chevron, and the whole row opens the Application. */
+/** Each linked row ends in a quiet chevron, and the whole row opens the application. */
 export const RowsOpenTheApplication: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
@@ -400,8 +400,8 @@ function rowCompanies(canvasElement: HTMLElement) {
 }
 
 /**
- * Sorted by Progress, Home's default (BIG-209): Interviews booked first, the highest Round
- * first (Asana and Okta both have Round 7 booked; Asana's is sooner), then Waiting with the most Interviews behind it first, then Offers.
+ * Sorted by progress, Home's default (BIG-209): interviews booked first, the highest Round
+ * first (Asana and Okta both have Round 7 booked; Asana's is sooner), then Waiting with the most interviews behind it first, then Offers.
  * Each column header sorts by its column; the sorted one shows an arrow.
  */
 export const SortedByProgress: Story = {
@@ -414,7 +414,7 @@ export const SortedByProgress: Story = {
   },
 };
 
-/** Sorted by Application: company A–Z, then role. */
+/** Sorted by application: company A–Z, then role. */
 export const SortedByApplication: Story = {
   args: { sort: "application", onSort: fn() },
   play: async ({ canvasElement }) => {
@@ -423,10 +423,10 @@ export const SortedByApplication: Story = {
   },
 };
 
-/** Sorted by Next: the soonest Interview first, then the longest wait, then Offers. */
+/** Sorted by Next: the soonest interview first, then the longest wait, then Offers. */
 export const SortedByNext: Story = { args: { sort: "next", onSort: fn() } };
 
-/** Sorted by Location A–Z, Applications without one last. */
+/** Sorted by location A–Z, applications without one last. */
 export const SortedByLocation: Story = { args: { sort: "location", onSort: fn() } };
 
 /** The landing page's decorative copy: hidden from screen readers, not interactive. */

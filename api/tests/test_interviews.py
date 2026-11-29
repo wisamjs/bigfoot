@@ -1,4 +1,4 @@
-"""Interviews (GLOSSARY.md): the list on an Application, Unscheduled and Abandoned Interviews, and the derived
+"""Interviews (GLOSSARY.md): the list on an application, Unscheduled and Abandoned interviews, and the derived
 Waiting data."""
 
 from datetime import UTC, datetime, timedelta
@@ -12,7 +12,7 @@ from tests.conftest import TEST_SCHEMA
 PAST = (datetime.now(UTC) - timedelta(days=3)).replace(microsecond=0)
 LONG_PAST = PAST - timedelta(days=4)
 FUTURE = (datetime.now(UTC) + timedelta(days=2)).replace(microsecond=0)
-# Adding an Interview needs at least one Participant.
+# Adding an interview needs at least one participant.
 RECRUITER = [{"role": "Recruiter"}]
 
 
@@ -50,7 +50,7 @@ def test_an_interview_has_a_required_category_title_and_date_and_time(client, to
     assert (dated["category"], dated["title"]) == ("system_design", "Retrospective System Design")
 
 
-# A key left out, unlike `at: null`, is refused, so an old script never adds an Unscheduled Interview by mistake.
+# A key left out, unlike `at: null`, is refused, so an old script never adds an Unscheduled interview by mistake.
 @pytest.mark.parametrize("at", [None, "2026-11-20", "", "not a date"])
 def test_create_needs_a_date_and_time_or_null(client, token, at):
     app = create_application(client, token())
@@ -241,7 +241,7 @@ def test_prep_notes_are_separate_from_notes_and_can_be_added_changed_and_cleared
     assert added.json()["how_it_went"] is None
     assert reread(client, token(), app)["interviews"][0]["prep_notes"] == added.json()["prep_notes"]
 
-    # Changing the notes, or another field, leaves the Prep notes alone, and the other way round.
+    # Changing the notes, or another field, leaves the prep notes alone, and the other way round.
     notes_added = client.patch(url, json={"how_it_went": "Went well."}, headers=token())
     assert notes_added.json()["prep_notes"] == added.json()["prep_notes"]
     assert client.patch(url, json={"prep_notes": "Just this."}, headers=token()).json()["how_it_went"] == "Went well."
@@ -446,7 +446,7 @@ def test_reopening_makes_abandoned_interviews_unscheduled_again(client, token):
     "answer, message",
     [
         ("future", "past"),
-        ("another", "isn't this Application's"),
+        ("another", "isn't this application's"),
     ],
 )
 def test_marking_done_refuses_bad_answers_and_saves_nothing(client, token, answer, message):
@@ -564,6 +564,6 @@ def test_an_application_can_have_at_most_50_interviews(settings, client, token):
     res = client.post(f"/applications/{application['id']}/interviews", json=body, headers=token())
 
     assert res.status_code == 409
-    assert "50 Interviews" in res.json()["detail"]
+    assert "50 interviews" in res.json()["detail"]
     other = create_application(client, token())
     add(client, token(), other)

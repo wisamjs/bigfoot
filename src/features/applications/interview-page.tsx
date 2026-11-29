@@ -8,16 +8,16 @@ import { QuestionSignBigfoot } from "@/features/shell/illustrations";
 import type { Application, Interview, PrepLookBack, PrepTakeaway } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
-// An Interview's page (/applications/[id]/interviews/[interviewId]), its loading state and its
+// An interview's page (/applications/[id]/interviews/[interviewId]), its loading state and its
 // not-found page. The routes load the data and work out the look back and where its takeaway
 // shows; the Pages/Interview stories pass fixed ones (BIG-203).
 
 export const INTERVIEW_NOT_FOUND_TITLE = "Interview not found";
 
 /**
- * The Interview page, under "Home / <company>", which leads to its Application page (BIG-202).
- * `lookBack` (an upcoming Interview's takeaways and They asked last time) and `showsOn` (the
- * Interviews its Takeaway for next time shows before) are worked out from every Application, so
+ * The interview page, under "Home / <company>", which leads to its application page (BIG-202).
+ * `lookBack` (an upcoming interview's takeaways and They asked last time) and `showsOn` (the
+ * interviews its takeaway for next time shows before) are worked out from every application, so
  * only what shows reaches the browser. `editDetails` opens Edit details at once (Add the date).
  */
 export function InterviewPage({
@@ -53,7 +53,7 @@ export function InterviewPageSkeleton() {
 }
 
 /**
- * Shown for a deleted Interview, a malformed id and another job seeker's Interview alike; without a `user` it is the loading state.
+ * Shown for a deleted interview, a malformed id and another job seeker's interview alike; without a `user` it is the loading state.
  * Bigfoot stands right of the title, his feet behind the card's top edge (BIG-228): out of the flow, so
  * nothing moves, and clipped at that edge, so the card draws over his feet. Smaller on a phone, where
  * the title keeps room for him at its right.
@@ -70,7 +70,7 @@ export function InterviewNotFoundPage({ user }: { user?: CurrentUser }) {
           {/* The card's border and padding are 25px: the box ends 8px below the card's top edge, and those 8px are clipped. */}
           <QuestionSignBigfoot className="pointer-events-none absolute -right-1 bottom-[calc(100%+17px)] h-auto w-20 [clip-path:inset(0_0_8px_0)] sm:w-[136px]" />
           <p className="m-0 type-body text-body">
-            This Interview doesn’t exist or has been deleted. Go back to Home to find your Interviews.
+            This interview doesn’t exist or has been deleted. Go back to Home to find your interviews.
           </p>
         </div>
       )}

@@ -15,19 +15,19 @@ const open = { shared_by: "Wisam Zaghal", expired: false, locked: false };
 beforeEach(() => vi.resetAllMocks());
 
 describe("sharedPage", () => {
-  it("shows the Journey while the Viewer's token opens it", async () => {
+  it("shows the journey while the viewer's token opens it", async () => {
     vi.mocked(api.getJourney).mockResolvedValue(journey);
     expect(await sharedPage(ID, "token")).toEqual({ kind: "journey", journey });
     expect(api.getJourney).toHaveBeenCalledWith(ID, "token");
     expect(api.getShareLinkStatus).not.toHaveBeenCalled();
   });
 
-  it("asks for the Passcode without a token, or once a new Passcode turns the token down", async () => {
+  it("asks for the passcode without a token, or once a new passcode turns the token down", async () => {
     vi.mocked(api.getShareLinkStatus).mockResolvedValue(open);
     expect(await sharedPage(ID, undefined)).toEqual({ kind: "passcode", sharedBy: "Wisam Zaghal", locked: false });
     expect(api.getJourney).not.toHaveBeenCalled();
 
-    vi.mocked(api.getJourney).mockRejectedValue(new api.ApiError(401, "The Passcode has changed"));
+    vi.mocked(api.getJourney).mockRejectedValue(new api.ApiError(401, "The passcode has changed"));
     expect(await sharedPage(ID, "token")).toEqual({ kind: "passcode", sharedBy: "Wisam Zaghal", locked: false });
   });
 

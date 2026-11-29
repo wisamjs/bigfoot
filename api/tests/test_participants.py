@@ -1,5 +1,5 @@
-"""Participants (GLOSSARY.md): the people a job seeker meets in each Interview, stored per Application and
-deleted once no Interview has them."""
+"""Participants (GLOSSARY.md): the people a job seeker meets in each interview, stored per application and
+deleted once no interview has them."""
 
 import psycopg
 from psycopg import sql
@@ -59,7 +59,7 @@ def test_a_participant_can_be_in_several_interviews_of_an_application(client, to
         client, token(), app, at=FUTURE, participants=[{"id": dana["id"], "role": "Recruiter"}, {"role": "EM"}]
     )
     assert second["participants"][0]["id"] == dana["id"]
-    # Sending her role without her name clears the name, on every Interview she is in.
+    # Sending her role without her name clears the name, on every interview she is in.
     assert [i["participants"][0] for i in reread(client, token(), app)["interviews"]] == [
         {"id": dana["id"], "role": "Recruiter", "name": None}
     ] * 2
@@ -109,8 +109,8 @@ def test_a_participant_must_be_the_applications_own(client, token):
         assert client.post(url(app), json=body, headers=token()).status_code == 422
         res = client.patch(url(app, interview), json={"participants": [participant]}, headers=token())
         assert res.status_code == 422
-        assert "isn't on this Application" in res.json()["detail"]
-    # Nothing changed: not the Interview, nor the Participants elsewhere.
+        assert "isn't on this application" in res.json()["detail"]
+    # Nothing changed: not the interview, nor the participants elsewhere.
     assert people(reread(client, token(), app)["interviews"][0]) == [("Recruiter", None)]
     assert len(reread(client, token(), app)["interviews"]) == 1
     assert people(reread(client, token("bob"), bobs_app)["interviews"][0]) == [("CEO", None)]
@@ -126,7 +126,7 @@ def test_an_interview_from_before_participants_has_none(settings, client, token)
     assert res.status_code == 200 and res.json()["participants"] == []
 
 
-# Deleting: a Participant left in no Interview is removed
+# Deleting: a participant left in no interview is removed
 
 
 def test_removing_someone_from_an_interview_deletes_them_when_no_interview_has_them(settings, client, token):
@@ -139,7 +139,7 @@ def test_removing_someone_from_an_interview_deletes_them_when_no_interview_has_t
         url(app, first), json={"participants": [{"id": recruiter["id"], "role": "Recruiter"}]}, headers=token()
     )
     assert res.status_code == 200, res.text
-    # The EM is still in the second Interview, so they stay.
+    # The EM is still in the second interview, so they stay.
     assert stored(settings) == ["EM", "Recruiter"]
 
     res = client.patch(url(app, first), json={"participants": [{"role": "CTO"}]}, headers=token())
