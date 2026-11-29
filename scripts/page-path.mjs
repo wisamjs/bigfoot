@@ -38,16 +38,16 @@ async function routePath(page, jobSeekerId) {
   if (page.shareLink) {
     const links = await call(jobSeekerId, "GET", "/me/share-links");
     const link = links.find((l) => l.label === page.shareLink);
-    if (!link) throw new Error(`${page.path}: no ${page.shareLink} Share link for ${jobSeekerId}`);
+    if (!link) throw new Error(`${page.path}: no ${page.shareLink} share link for ${jobSeekerId}`);
     return fillParams(page.path, { id: link.id });
   }
   if (!page.application) return fillParams(page.path, page.params);
   const applications = await call(jobSeekerId, "GET", "/applications");
   const found = applications.find((a) => a.company === page.application);
-  if (!found) throw new Error(`${page.path}: no ${page.application} Application for ${jobSeekerId}`);
+  if (!found) throw new Error(`${page.path}: no ${page.application} application for ${jobSeekerId}`);
   if (!page.interview) return fillParams(page.path, { id: found.id });
   const interview = found.interviews.find((i) => i.title === page.interview);
-  if (!interview) throw new Error(`${page.path}: no ${page.interview} Interview on ${page.application}`);
+  if (!interview) throw new Error(`${page.path}: no ${page.interview} interview on ${page.application}`);
   return fillParams(page.path, { id: found.id, interviewId: interview.id });
 }
 

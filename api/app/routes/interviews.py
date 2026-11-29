@@ -55,7 +55,7 @@ def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: A
         409: {
             "model": ErrorMessage,
             "description": (
-                f"The application already has {INTERVIEWS_PER_APPLICATION_MAX} Interviews, the most it can have."
+                f"The application already has {INTERVIEWS_PER_APPLICATION_MAX} interviews, the most it can have."
             ),
         },
     },
@@ -77,7 +77,7 @@ def create_interview(
         if count >= INTERVIEWS_PER_APPLICATION_MAX:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                f"This application has {INTERVIEWS_PER_APPLICATION_MAX} Interviews, the most it can have. "
+                f"This application has {INTERVIEWS_PER_APPLICATION_MAX} interviews, the most it can have. "
                 "Delete one to add another.",
             )
         row = conn.execute(

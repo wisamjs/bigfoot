@@ -101,7 +101,7 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
     responses={
         409: {
             "model": ErrorMessage,
-            "description": f"The job seeker already has {APPLICATIONS_MAX:,} Applications, the most Bigfoot keeps.",
+            "description": f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps.",
         }
     },
 )
@@ -127,7 +127,7 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
         if count >= APPLICATIONS_MAX:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                f"You have {APPLICATIONS_MAX:,} Applications, the most Bigfoot keeps. Delete one to add another.",
+                f"You have {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps. Delete one to add another.",
             )
         row = conn.execute(query, list(values.values())).fetchone()
         return application_views(conn, [row])[0]

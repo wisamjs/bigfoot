@@ -134,7 +134,7 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
   const existing = await call(jobSeekerId, "GET", "/applications");
   if (existing.length) {
     throw new Error(
-      `The test user already has ${existing.length} Applications. ` +
+      `The test user already has ${existing.length} applications. ` +
         "Run `node scripts/dev-applications.mjs remove` first if they can go.",
     );
   }
@@ -222,9 +222,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const command = process.argv[2];
   if (command === "add") {
     await addTestApplications();
-    console.log(`Added ${applications().length} Applications for the test user.`);
+    console.log(`Added ${applications().length} applications for the test user.`);
   } else if (command === "remove") {
-    console.log(`Removed ${await removeTestApplications()} Applications for the test user.`);
+    console.log(`Removed ${await removeTestApplications()} applications for the test user.`);
   } else {
     console.error("Usage: node scripts/dev-applications.mjs add|remove");
     process.exit(1);

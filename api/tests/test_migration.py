@@ -254,7 +254,7 @@ KIND_TO_CATEGORY_AND_TITLE = {
     "people_management": ("people_management", "People Management"),
     "leadership": ("people_management", "Leadership"),
     "behavioural": ("culture", "Behavioural"),
-    "cross_functional_interview": ("collaboration", "Cross-Functional interview"),
+    "cross_functional_interview": ("collaboration", "Cross-Functional Interview"),
     "strategy_and_values_alignment": ("decision_maker", "Strategy & Values Alignment"),
     "onsite_loop": ("hiring_manager", "Onsite Loop"),
 }

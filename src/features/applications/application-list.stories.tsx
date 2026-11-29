@@ -18,7 +18,7 @@ const CATEGORY_OF = {
   "BE System Design": "system_design",
   Behavioural: "culture",
   "Coding Challenge": "technical",
-  "Cross-Functional interview": "collaboration",
+  "Cross-Functional Interview": "collaboration",
   "FE System Design": "system_design",
   "Hiring Manager": "hiring_manager",
   "Informal Chat": "recruiter",
@@ -169,7 +169,7 @@ const jobSearch: Application[] = [
   app("Okta", "Engineering Manager", {
     done: [["Recruiter Screen", "notes"], "Hiring Manager", "People Management", ["BE System Design", "notes"], "Leadership"],
     next: [
-      ["Cross-Functional interview", 8],
+      ["Cross-Functional Interview", 8],
       ["BE System Design", 10],
     ],
   }),
