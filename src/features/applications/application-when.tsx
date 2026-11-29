@@ -26,6 +26,13 @@ export function InterviewDayTime({ at }: { at: string }) {
   );
 }
 
+/** An Interview's time alone, "1:30 PM", under the date tile that gives its day (BIG-263). */
+export function InterviewTime({ at }: { at: string }) {
+  const isClient = useIsClient();
+  if (!isClient) return <TextSkeleton className="w-14" />;
+  return <time dateTime={at}>{time(new Date(at))}</time>;
+}
+
 /**
  * How far a date is from today, in the viewer's time zone: "in 2 days", "today", "26 days ago".
  * A date-only value (YYYY-MM-DD) counts from that calendar day. `capitalize` starts it with a capital,

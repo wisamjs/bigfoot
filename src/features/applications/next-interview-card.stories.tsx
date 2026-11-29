@@ -74,7 +74,8 @@ export const WithTakeawaysAndPrepNotes: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
     await expect(within(card).getByText(/^Next up · tomorrow$/i)).toBeVisible();
-    await expect(within(card).getByText(/^Lumen Bio · Engineering Manager, ML Platform ·/)).toBeVisible();
+    await expect(within(card).getByText(/^Lumen Bio · Engineering Manager, ML Platform$/)).toBeVisible();
+    await expect(within(card).getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /)).toBeVisible();
     await expect(within(card).getAllByRole("listitem")).toHaveLength(2);
     await expect(within(card).getByRole("heading", { name: "Prep notes" })).toBeVisible();
     await expect(within(card).getByText(/Review the feature store migration/)).toBeVisible();
@@ -191,6 +192,23 @@ export const ButtonsOnAPhone: Story = {
     await expectLabelsFit([add]);
     await expectCtaLinkBelowButtons(card, "Open Interview");
     await expect(visibleLink(card, "Open Interview").innerText).toBe("Open Interview");
+  },
+};
+
+/**
+ * When, on a 375 px phone: the date tile with the time under it, and the day and time beside the
+ * category left to screen readers, as the tile already says it.
+ */
+export const WhenOnAPhone: Story = {
+  ...onAPhone("phone"),
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
+    const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(deepDive.at!));
+    const tileTime = within(card).getAllByText(time).find((t) => t.closest("[aria-hidden]"))!;
+    await expect(tileTime).toBeVisible();
+    // Read out but not shown: sr-only clips it to a 1 px box.
+    const dayAndTime = within(card).getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /).closest("time")!.parentElement!;
+    await expect(dayAndTime.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   },
 };
 
