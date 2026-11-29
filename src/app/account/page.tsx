@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AccountPage, AccountPageSkeleton } from "@/features/account/account-page";
+import { AccountPage, AccountPageSkeleton } from "@/features/account";
 import { API_URL, getAccessTokens, getApplications, getShareLinks } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { INTERVIEW_NOT_FOUND_TITLE, InterviewNotFoundPage } from "@/features/applications/interview-page";
+import { INTERVIEW_NOT_FOUND_TITLE, InterviewNotFoundPage } from "@/features/applications";
 import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {

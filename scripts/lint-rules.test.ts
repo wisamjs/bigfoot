@@ -111,7 +111,7 @@ describe("story files (BIG-261)", () => {
 describe("the design system's one index.ts (BIG-280)", () => {
   const index = "src/components/ui/index.ts";
   const component = "src/components/ui/modal/modal.tsx";
-  const feature = "src/features/auth/auth-card.tsx";
+  const feature = "src/features/auth/auth-card/auth-card.tsx";
 
   beforeAll(async () => {
     await eslint.lintText("", { filePath: index });
@@ -131,7 +131,7 @@ describe("the design system's one index.ts (BIG-280)", () => {
     [
       "anything besides re-exports",
       'export { Modal } from "@/components/ui/modal/modal";\nexport const x = 1;\n',
-      "The design system's index.ts",
+      "An index.ts holds only",
     ],
   ])("refuse %s", async (_, code, message) => {
     expect(await errors(code)).toContainEqual(expect.stringContaining(message));
@@ -155,5 +155,51 @@ describe("the design system's one index.ts (BIG-280)", () => {
 
   it("let a component import another's file by alias", async () => {
     expect(await errors('import { Button } from "@/components/ui/button/button";\nexport { Button };\n', component)).toEqual([]);
+  });
+});
+
+describe("each feature's one index.ts (BIG-281)", () => {
+  const index = "src/features/shell/index.ts";
+  const inShell = "src/features/shell/app-header/app-header.tsx";
+  const inApplications = "src/features/applications/date-tile/date-tile.tsx";
+  const route = "src/app/page.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: index });
+  }, 60_000);
+
+  async function errors(code: string, filePath: string) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.severity === 2).map((m) => m.message);
+  }
+  const importing = (source: string) => `import { Wordmark } from "${source}";\nexport { Wordmark };\n`;
+
+  it("allow named re-exports, and refuse anything else", async () => {
+    expect(await errors('export { Wordmark } from "@/features/shell/wordmark/wordmark";\n', index)).toEqual([]);
+    expect(await errors('export * from "@/features/shell/wordmark/wordmark";\n', index)).toContainEqual(
+      expect.stringContaining("No barrel files"),
+    );
+    expect(await errors("export const x = 1;\n", index)).toContainEqual(expect.stringContaining("An index.ts holds only"));
+  });
+
+  it.each([route, inApplications])("let %s import a feature's index.ts, and nothing deeper", async (from) => {
+    expect(await errors(importing("@/features/shell"), from)).toEqual([]);
+    expect(await errors(importing("@/features/shell/wordmark/wordmark"), from)).toContainEqual(
+      expect.stringContaining('Import another feature from its index.ts: "@/features/<feature>"'),
+    );
+  });
+
+  it.each([
+    ["its own index.ts", "@/features/shell", "import the file itself"],
+    ["a file by relative path", "../wordmark/wordmark", "not relative path"],
+  ])("stop a feature's file importing %s", async (_, source, message) => {
+    expect(await errors(importing(source), inShell)).toContainEqual(expect.stringContaining(message));
+  });
+
+  it("let a feature's file import another of its files by alias, and still hold it to the design system's index.ts", async () => {
+    expect(await errors(importing("@/features/shell/wordmark/wordmark"), inShell)).toEqual([]);
+    expect(await errors('import { Button } from "@/components/ui/button/button";\nexport { Button };\n', inShell)).toContainEqual(
+      expect.stringContaining('Import the design system from "@/components/ui"'),
+    );
   });
 });

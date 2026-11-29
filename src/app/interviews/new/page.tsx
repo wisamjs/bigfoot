@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NewInterviewForm } from "@/features/applications/new-interview-form";
-import { APPLICATION_PARAM } from "@/features/applications/routes";
-import { AppHeader } from "@/features/shell/app-header";
-import { FormPage } from "@/features/shell/form-page";
+import { NewInterviewForm } from "@/features/applications";
+import { APPLICATION_PARAM } from "@/lib/routes";
+import { AppHeader, FormPage } from "@/features/shell";
 import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

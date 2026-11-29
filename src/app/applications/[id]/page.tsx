@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ApplicationPage, ApplicationPageSkeleton } from "@/features/applications/application-page";
-import { ADDED_PARAM, prefetchHrefs } from "@/features/applications/routes";
-import { PrefetchRoutes } from "@/features/shell/prefetch-routes";
+import { ApplicationPage, ApplicationPageSkeleton } from "@/features/applications";
+import { ADDED_PARAM, prefetchHrefs } from "@/lib/routes";
+import { PrefetchRoutes } from "@/features/shell";
 import { getApplications } from "@/lib/api";
 import { nextInterview, prepLookBack } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";

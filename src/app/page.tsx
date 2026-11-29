@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { AccountDeletedNotice } from "@/features/landing/account-deleted-notice";
-import { LandingPage } from "@/features/landing/landing-page";
+import { AccountDeletedNotice, LandingPage } from "@/features/landing";
 
 export default function Page({ searchParams }: PageProps<"/">) {
   return (

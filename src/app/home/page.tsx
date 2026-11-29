@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { HomePage, HomePageSkeleton } from "@/features/home/home-page";
+import { HomePage, HomePageSkeleton } from "@/features/home";
 import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 

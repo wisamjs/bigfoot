@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ChangeLog, LegalContents, LegalHeader, LegalLink as A, LegalSection, legalList as list } from "@/features/legal/legal";
+import { ChangeLog, LegalContents, LegalHeader, LegalLink as A, LegalSection, legalList as list } from "@/features/legal";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/legal/privacy";
 import { GOVERNING_LAW, TERMS_CHANGES, TERMS_EFFECTIVE_DATE } from "@/lib/legal/terms";
 

@@ -1,9 +1,9 @@
 """What a job seeker or a script sends can't carry a script into anything that shows it (BIG-88).
 
-Text is stored as written, and escaped wherever it is shown (src/features/home/xss.test.tsx checks
-the pages). The Markdown notes, How it went and Prep notes, lose every piece of HTML but `<u>` to an
-allowlist, control characters are stripped, a job posting is http(s) only, and an error never sends
-the input or a stack trace back."""
+Text is stored as written, and escaped wherever it is shown (each page's component tests check it,
+with the payloads in src/test/xss.ts). The Markdown notes, How it went and Prep notes, lose every
+piece of HTML but `<u>` to an allowlist, control characters are stripped, a job posting is http(s)
+only, and an error never sends the input or a stack trace back."""
 
 import re
 import time

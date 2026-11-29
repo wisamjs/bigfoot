@@ -9,6 +9,7 @@ import unicorn from "eslint-plugin-unicorn";
 import boundaries from "eslint-plugin-boundaries";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import prettier from "eslint-config-prettier/flat";
+import { readdirSync } from "node:fs";
 
 // Rule groups and what each guards are listed in CODING_STANDARDS.md ("Lint rule groups").
 
@@ -45,6 +46,24 @@ const noRealClock = [
     message: `Date.now() reads the real clock. ${realClockFix}`,
   },
 ];
+
+// Entry points. A later no-restricted-imports setting replaces an earlier one rather than adding
+// to it, so each files block lists every pattern it needs.
+/** One folder per feature, each with its own index.ts. */
+const FEATURES = readdirSync(new URL("src/features", import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const intoDesignSystem = { regex: "^@/components/ui/", message: 'Import the design system from "@/components/ui".' };
+/** A path into a feature other than `own`, past its index.ts. */
+function intoFeature(own) {
+  return {
+    regex: own ? `^@/features/(?!${own}/)[^/]+/` : "^@/features/[^/]+/",
+    message: 'Import another feature from its index.ts: "@/features/<feature>".',
+  };
+}
+function byAlias(path) {
+  return { regex: String.raw`^\.`, message: `Import by alias, not relative path: "${path}".` };
+}
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -212,18 +231,13 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // The design system's one entry point (CODING_STANDARDS.md, "Where code goes"): code outside
-  // imports @/components/ui and nothing deeper; code inside imports the file itself by alias, since
-  // going through its own barrel makes an import cycle.
+  // One entry point each for the design system and every feature (CODING_STANDARDS.md, "Where code
+  // goes"): code outside imports its index.ts and nothing deeper; code inside imports the file itself
+  // by alias, since going through its own index.ts makes an import cycle.
   {
     files: typeScriptFiles,
-    ignores: ["src/components/ui/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [{ regex: "^@/components/ui/", message: 'Import the design system from "@/components/ui".' }] },
-      ],
-    },
+    ignores: ["src/components/ui/**", "src/features/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [intoDesignSystem, intoFeature()] }] },
   },
   {
     files: ["src/components/ui/**/*.{ts,tsx}"],
@@ -233,22 +247,41 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             { regex: "^@/components/ui$", message: 'Inside the design system, import the file itself: "@/components/ui/<name>/<file>".' },
-            { regex: String.raw`^\.`, message: 'Import by alias, not relative path: "@/components/ui/<name>/<file>".' },
+            byAlias("@/components/ui/<name>/<file>"),
           ],
         },
       ],
     },
   },
-  // The barrel itself: named re-exports, one line per module, and nothing else.
+  ...FEATURES.map((feature) => ({
+    files: [`src/features/${feature}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            intoDesignSystem,
+            intoFeature(feature),
+            {
+              regex: `^@/features/${feature}$`,
+              message: `Inside a feature, import the file itself: "@/features/${feature}/<name>/<file>".`,
+            },
+            byAlias(`@/features/${feature}/<name>/<file>`),
+          ],
+        },
+      ],
+    },
+  })),
+  // The index.ts files themselves: named re-exports, one line per module, and nothing else.
   {
-    files: ["src/components/ui/index.ts"],
+    files: ["src/components/ui/index.ts", "src/features/*/index.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",
         noBarrels,
         {
           selector: "Program > :not(ExportNamedDeclaration[source])",
-          message: 'The design system\'s index.ts holds only `export { … } from "./<name>/<file>";`.',
+          message: 'An index.ts holds only `export { … } from "@/<folder>/<name>/<file>";`.',
         },
       ],
     },

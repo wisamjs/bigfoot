@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AuthCard } from "@/features/auth/auth-card";
+import { AuthCard } from "@/features/auth";
 import { NEXT_PARAM, safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every component has stories (CODING_STANDARDS.md, "Storybook shows the app as it is"): each
-// .tsx in src/components/ui/*/ and src/features/*/ has <name>.stories.tsx beside it, or an entry
+// .tsx in src/components/ui/*/ and src/features/*/*/ has <name>.stories.tsx beside it, or an entry
 // below saying where else it is shown. Whether the stories cover a change's states is review's call.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -9,47 +9,66 @@ import { PAGES } from "./pages.mjs";
 /** Pieces drawn inside a larger component, shown through that component's stories. */
 export const SHOWN_IN = {
   "src/components/ui/field/field-error.tsx": "src/components/ui/field/field.stories.tsx",
-  "src/features/applications/add-form-actions.tsx": "src/features/applications/new-application-form.stories.tsx",
-  "src/features/applications/application-dialogs.tsx": "src/features/applications/interview-heading.stories.tsx",
-  "src/features/applications/application-progress.tsx": "src/features/applications/application-list.stories.tsx",
-  "src/features/applications/application-row.tsx": "src/features/applications/application-list.stories.tsx",
-  "src/features/applications/application-when.tsx": "src/features/applications/application-list.stories.tsx",
-  "src/features/applications/details-fields.tsx": "src/features/applications/new-application-form.stories.tsx",
-  "src/features/applications/details-form.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/category-badge.tsx": "src/features/applications/interview-heading.stories.tsx",
-  "src/features/applications/change-status-menu.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/filtered-applications.tsx": "src/features/applications/applications-page.stories.tsx",
-  "src/features/applications/no-applications.tsx": "src/features/applications/applications-page.stories.tsx",
-  "src/features/applications/progress-filter.tsx": "src/features/applications/applications-page.stories.tsx",
-  "src/features/applications/sort-menu.tsx": "src/features/home/home-applications.stories.tsx",
-  "src/features/applications/editable-heading.tsx": "src/features/applications/interview-heading.stories.tsx",
-  "src/features/applications/application-header.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/interview-list.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/interview-notes-form.tsx": "src/features/applications/interview-editor.stories.tsx",
-  "src/features/applications/interview-row.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/sample-badge.tsx": "src/features/applications/application-list.stories.tsx",
-  "src/features/applications/interview-progress.tsx": "src/features/applications/application-editor.stories.tsx",
-  "src/features/applications/prep-look-back.tsx": "src/features/applications/interview-editor.stories.tsx",
-  "src/features/applications/round-nav.tsx": "src/features/applications/interview-editor.stories.tsx",
-  "src/features/applications/recently-viewed.tsx": "src/features/applications/application-not-found.stories.tsx",
-  "src/features/applications/unsaved-changes.tsx": "src/features/applications/interview-editor.stories.tsx",
-  "src/features/home/home-card.tsx": "src/features/home/home-applications.stories.tsx",
-  "src/features/journey/journey-applications.tsx": "src/features/journey/journey-view.stories.tsx",
-  "src/features/journey/journey-calendar.tsx": "src/features/journey/journey-view.stories.tsx",
-  "src/features/journey/journey-header.tsx": "src/features/journey/journey-view.stories.tsx",
-  "src/features/journey/journey-next-interview.tsx": "src/features/journey/journey-view.stories.tsx",
-  "src/features/landing/features.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/landing/footer.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/landing/hero.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/landing/hero-preview.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/landing/navbar.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/landing/sign-up-call.tsx": "src/features/landing/landing-page.stories.tsx",
-  "src/features/journey/share-link-frame.tsx": "src/features/journey/link-gone.stories.tsx",
-  "src/features/shell/account-menu.tsx": "src/features/shell/app-header.stories.tsx",
-  "src/features/shell/floating-add.tsx": "src/features/shell/app-header.stories.tsx",
-  "src/features/shell/phone-menu.tsx": "src/features/shell/app-header.stories.tsx",
-  "src/features/shell/avatar.tsx": "src/features/shell/app-header.stories.tsx",
-  "src/features/shell/wordmark.tsx": "src/features/shell/app-header.stories.tsx",
+  "src/features/applications/add-form-actions/add-form-actions.tsx":
+    "src/features/applications/new-application-form/new-application-form.stories.tsx",
+  "src/features/applications/application-dialogs/application-dialogs.tsx":
+    "src/features/applications/interview-heading/interview-heading.stories.tsx",
+  "src/features/applications/application-progress/application-progress.tsx":
+    "src/features/applications/application-list/application-list.stories.tsx",
+  "src/features/applications/application-row/application-row.tsx":
+    "src/features/applications/application-list/application-list.stories.tsx",
+  "src/features/applications/application-when/application-when.tsx":
+    "src/features/applications/application-list/application-list.stories.tsx",
+  "src/features/applications/details-fields/details-fields.tsx":
+    "src/features/applications/new-application-form/new-application-form.stories.tsx",
+  "src/features/applications/details-form/details-form.tsx": "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/category-badge/category-badge.tsx":
+    "src/features/applications/interview-heading/interview-heading.stories.tsx",
+  "src/features/applications/change-status-menu/change-status-menu.tsx":
+    "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/filtered-applications/filtered-applications.tsx":
+    "src/features/applications/applications-page/applications-page.stories.tsx",
+  "src/features/applications/no-applications/no-applications.tsx":
+    "src/features/applications/applications-page/applications-page.stories.tsx",
+  "src/features/applications/progress-filter/progress-filter.tsx":
+    "src/features/applications/applications-page/applications-page.stories.tsx",
+  "src/features/applications/sort-menu/sort-menu.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
+  "src/features/applications/editable-heading/editable-heading.tsx":
+    "src/features/applications/interview-heading/interview-heading.stories.tsx",
+  "src/features/applications/application-header/application-header.tsx":
+    "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/interview-list/interview-list.tsx":
+    "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/interview-notes-form/interview-notes-form.tsx":
+    "src/features/applications/interview-editor/interview-editor.stories.tsx",
+  "src/features/applications/interview-row/interview-row.tsx":
+    "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/sample-badge/sample-badge.tsx": "src/features/applications/application-list/application-list.stories.tsx",
+  "src/features/applications/interview-progress/interview-progress.tsx":
+    "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/prep-look-back/prep-look-back.tsx": "src/features/applications/interview-editor/interview-editor.stories.tsx",
+  "src/features/applications/round-nav/round-nav.tsx": "src/features/applications/interview-editor/interview-editor.stories.tsx",
+  "src/features/applications/recently-viewed/recently-viewed.tsx":
+    "src/features/applications/application-not-found/application-not-found.stories.tsx",
+  "src/features/applications/unsaved-changes/unsaved-changes.tsx":
+    "src/features/applications/interview-editor/interview-editor.stories.tsx",
+  "src/features/home/home-card/home-card.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
+  "src/features/journey/journey-applications/journey-applications.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
+  "src/features/journey/journey-calendar/journey-calendar.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
+  "src/features/journey/journey-header/journey-header.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
+  "src/features/journey/journey-next-interview/journey-next-interview.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
+  "src/features/landing/features/features.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/landing/footer/footer.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/landing/hero/hero.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/landing/hero-preview/hero-preview.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/landing/navbar/navbar.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/landing/sign-up-call/sign-up-call.tsx": "src/features/landing/landing-page/landing-page.stories.tsx",
+  "src/features/journey/share-link-frame/share-link-frame.tsx": "src/features/journey/link-gone/link-gone.stories.tsx",
+  "src/features/shell/account-menu/account-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/floating-add/floating-add.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/phone-menu/phone-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/avatar/avatar.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/wordmark/wordmark.tsx": "src/features/shell/app-header/app-header.stories.tsx",
 };
 
 /**
@@ -57,25 +76,28 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/add-links.tsx": "/home",
-  "src/features/applications/deleted-notice.tsx": "/applications/[id]",
-  "src/features/auth/auth-button.tsx": "/sign-in",
-  "src/features/auth/auth-card.tsx": "/sign-in",
-  "src/features/auth/sign-in-note.tsx": "/sign-in",
-  "src/features/landing/account-deleted-notice.tsx": "/",
-  "src/features/legal/legal.tsx": "/privacy",
-  "src/features/shell/app-footer.tsx": "/home",
-  "src/features/shell/prefetch-routes.tsx": "/applications/[id]",
-  "src/features/shell/form-page.tsx": "/applications/new",
-  "src/features/shell/theme-script.tsx": "/",
+  "src/features/applications/add-links/add-links.tsx": "/home",
+  "src/features/applications/deleted-notice/deleted-notice.tsx": "/applications/[id]",
+  "src/features/auth/auth-button/auth-button.tsx": "/sign-in",
+  "src/features/auth/auth-card/auth-card.tsx": "/sign-in",
+  "src/features/auth/sign-in-note/sign-in-note.tsx": "/sign-in",
+  "src/features/landing/account-deleted-notice/account-deleted-notice.tsx": "/",
+  "src/features/legal/legal/legal.tsx": "/privacy",
+  "src/features/shell/app-footer/app-footer.tsx": "/home",
+  "src/features/shell/prefetch-routes/prefetch-routes.tsx": "/applications/[id]",
+  "src/features/shell/form-page/form-page.tsx": "/applications/new",
+  "src/features/shell/theme-script/theme-script.tsx": "/",
 };
 
-/** One folder per design-system component, one per feature. */
-const ROOTS = ["src/components/ui", "src/features"].flatMap((parent) =>
-  readdirSync(parent, { withFileTypes: true })
+/** The folders directly inside `parent`. */
+function folders(parent) {
+  return readdirSync(parent, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => join(parent, entry.name)),
-);
+    .map((entry) => join(parent, entry.name));
+}
+
+/** One folder per component: in the design system, and in each feature. */
+const ROOTS = [...folders("src/components/ui"), ...folders("src/features").flatMap(folders)];
 
 /** The component files under the roots: .tsx files that are neither a test nor a story. */
 function components(roots) {

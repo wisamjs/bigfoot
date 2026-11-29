@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Footer } from "@/features/landing/footer";
+import { Footer } from "@/features/landing";
 import { Container } from "@/components/ui";
-import { ThemeToggle } from "@/features/shell/theme-toggle";
-import { Wordmark } from "@/features/shell/wordmark";
+import { ThemeToggle, Wordmark } from "@/features/shell";
 
 /** Legal pages (Privacy Policy, Terms): a plain header, a reading column and the site footer. */
 export default function LegalLayout({ children }: LayoutProps<"/">) {

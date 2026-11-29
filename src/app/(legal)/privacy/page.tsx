@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import {
-  ChangeLog,
-  LegalContents,
-  LegalHeader,
-  LegalLink as A,
-  LegalSection,
-  legalH3 as h3,
-  legalList as list,
-} from "@/features/legal/legal";
+import { ChangeLog, LegalContents, LegalHeader, LegalLink as A, LegalSection, legalH3 as h3, legalList as list } from "@/features/legal";
 import {
   BACKUP_DAYS,
   ERROR_REPORT_RETENTION_DAYS,

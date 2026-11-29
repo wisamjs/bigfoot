@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { storyProblems } from "./check-stories.mjs";
 
 const UI = "src/components/ui/badge/badge.tsx";
-const ROW = "src/features/applications/application-row.tsx";
-const HERO = "src/features/landing/hero.tsx";
-const LIST_STORIES = "src/features/applications/application-list.stories.tsx";
+const ROW = "src/features/applications/application-row/application-row.tsx";
+const HERO = "src/features/landing/hero/hero.tsx";
+const LIST_STORIES = "src/features/applications/application-list/application-list.stories.tsx";
 
 /** A tree holding `files` and the stories files in `stories`, with the pages "/" and "/home". */
 function check(files: string[], stories: string[], entries: { shownIn?: Record<string, string>; onPage?: Record<string, string> } = {}) {
@@ -47,7 +47,9 @@ describe("storyProblems", () => {
 
   it("fails an entry for a component that has its own stories now", () => {
     expect(
-      check([ROW], ["src/features/applications/application-row.stories.tsx", LIST_STORIES], { shownIn: { [ROW]: LIST_STORIES } }),
+      check([ROW], ["src/features/applications/application-row/application-row.stories.tsx", LIST_STORIES], {
+        shownIn: { [ROW]: LIST_STORIES },
+      }),
     ).toEqual([expect.stringContaining(`${ROW}: has stories now`)]);
   });
 
