@@ -42,7 +42,7 @@ export const Arrows: Story = {
   },
 };
 
-/** Days to pick, as the dashboard shows them: each day of the month is a button, the picked one filled with the brand colour. */
+/** Days to pick, as Home shows them: each day of the month is a button, the picked one filled with the brand colour. */
 export const Picking: Story = {
   args: { picking: { picked: "2026-11-24", onPick: fn() } },
   play: async ({ args, canvas, userEvent }) => {
@@ -65,7 +65,7 @@ export const Focused: Story = {
 /** No marks: every day plain, today still outlined. */
 export const Empty: Story = { args: { marks: new Map() } };
 
-/** One week on its own, the dashboard's phone row of this week. */
+/** One week on its own, Home's phone row of this week. */
 export const OneWeek: Story = {
   render: (args) => <DayGrid label="This week" weeks={[weekOf(today)]} marks={args.marks} today={args.today} picking={{ picked: "2026-11-18", onPick: fn() }} />,
 };

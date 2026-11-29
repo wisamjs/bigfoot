@@ -15,7 +15,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Opened from the dashboard: no Application chosen, In Progress ones first, then Done. */
+/** Opened from Home: no Application chosen, In Progress ones first, then Done. */
 export const Default: Story = {};
 
 /** Opened from an Application page's Add Interview: that Application is already chosen. */

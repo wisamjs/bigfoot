@@ -56,12 +56,12 @@ export async function updateApplicationAction(id: string, changes: ApplicationCh
 }
 
 /**
- * Deletes the Application and goes to the dashboard. The page it was deleted from would be a
+ * Deletes the Application and goes to Home. The page it was deleted from would be a
  * not-found page once refreshed, so this redirects instead of refreshing.
  */
 export async function deleteApplicationAction(id: string) {
   const result = await run((jobSeekerId) => api.deleteApplication(jobSeekerId, id), {}, { refreshes: false });
-  if (result.ok) redirect("/dashboard");
+  if (result.ok) redirect("/home");
   return result;
 }
 

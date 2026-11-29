@@ -3,9 +3,9 @@ import { EmptyAddApplicationLink } from "@/features/applications/add-links";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/features/shell/illustrations";
 
 /**
- * No Applications yet, in the Applications page's card and the dashboard's: what the list is for,
+ * No Applications yet, in the Applications page's card and Home's: what the list is for,
  * and a way to add the first one. `className` draws a rule above it, under a card's heading, and
- * `level` follows the headings above it: 2 on the Applications page, 3 under the dashboard card's h2.
+ * `level` follows the headings above it: 2 on the Applications page, 3 under a Home card's h2.
  */
 export function NoApplications({ className, level = 2 }: { className?: string; level?: HeadingLevel }) {
   return (
@@ -44,7 +44,7 @@ type HeadingLevel = 2 | 3;
 
 /**
  * An empty list in its card: Bigfoot, a heading, a line, and one call to action, centred where the
- * table would be; also the dashboard's Applications card with every Application Done (BIG-253).
+ * table would be; also Home's Applications card with every Application Done (BIG-253).
  */
 export function EmptyApplications({
   bigfoot,

@@ -27,7 +27,7 @@ export const Default: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Application not found" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Back to dashboard" })).toHaveAttribute("href", "/dashboard");
+    await expect(canvas.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/home");
     const links = await canvas.findAllByRole("link", { name: /Lumen Bio|Quillon Learning/ });
     await expect(links.map((link) => link.getAttribute("href"))).toEqual(["/applications/lumen", "/applications/quillon"]);
   },

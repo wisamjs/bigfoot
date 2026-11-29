@@ -3,7 +3,7 @@ import { buttonClasses } from "@/components/ui/button-classes";
 import { Container } from "@/components/ui/container";
 import { DoubleThumbsUpBigfoot } from "@/features/shell/illustrations";
 
-/** The home page's last word before the footer: Bigfoot cheers the job seeker on to sign up (BIG-231). */
+/** The landing page's last word before the footer: Bigfoot cheers the job seeker on to sign up (BIG-231). */
 export function SignUpCall() {
   return (
     <section aria-labelledby="sign-up-call-title" className="py-16 md:py-24">

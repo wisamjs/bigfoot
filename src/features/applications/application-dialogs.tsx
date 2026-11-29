@@ -12,7 +12,7 @@ import { shortDay } from "@/lib/format";
  * The body of every Delete dialog: says what will be deleted, and deletes only once confirmed.
  * Cancel has focus when it opens. A failure stays in the dialog, beside Delete.
  * `onConfirm` does the delete; `onDeleted` runs after it worked (Delete application needs no
- * `onDeleted`, because its action takes the job seeker to the dashboard).
+ * `onDeleted`, because its action takes the job seeker to Home).
  */
 export function DeleteConfirmation({
   children,

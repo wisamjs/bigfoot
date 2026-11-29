@@ -111,7 +111,7 @@ export function groupByDay<T>(items: T[], at: (item: T) => string): Map<string, 
   return days;
 }
 
-/** A month as the dashboard's `month` search param, YYYY-MM. */
+/** A month as Home's `month` search param, YYYY-MM. */
 export function monthParam(start: Date): string {
   return dayKey(start).slice(0, 7);
 }

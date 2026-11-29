@@ -121,7 +121,7 @@ The primary/brand button uses a layered two-gradient fill — a solid-feeling ca
 
 Weight follows importance, and the same job looks the same everywhere. `hierarchy.md` covers what makes any control read as one.
 
-1. **At most one brand button per view, and a view may have none.** It is for the view's main job. A view for reading what's next, like the dashboard, needs none. *Source: eBay Playbook and Workday Canvas, Button.*
+1. **At most one brand button per view, and a view may have none.** It is for the view's main job. A view for reading what's next, like Home, needs none. *Source: eBay Playbook and Workday Canvas, Button.*
 2. **Siblings match.** Actions that do the same job on sibling cards, such as Add Application and Add Interview, use the same variant, icon, and placement. *Source: NN/g heuristic 4, consistency and standards.*
 3. **A card's add sits in its heading row, on the right:** a secondary button with a + icon and its full label. Where the label doesn't fit, the + alone, with the label as its accessible name. Never on a line of its own under the heading.
 4. **The least important action in a group is a CTA link** (`typography.md`: fg-brand, medium, underlined, with → when it goes somewhere), not another bordered button. Tertiary is a bordered button for page-level actions, not the lightest weight. Prefer making an action a CTA link over shortening button labels. *Source: SAP Fiori, Buttons: the lowest priority gets the lightest treatment.*

@@ -44,6 +44,15 @@ const checks = [
     signedIn: false,
     expect: (r) => r.status === 308 && new URL(r.location ?? "", base).pathname === "/journey/abcdefghij",
   },
+  // Home's old address (BIG-262) redirects for good, with its query string. cspell:ignore dashboard
+  {
+    path: "/dashboard?month=2026-12&day=2026-12-04",
+    signedIn: true,
+    expect: (r) => {
+      const to = new URL(r.location ?? "", base);
+      return r.status === 308 && to.pathname + to.search === "/home?month=2026-12&day=2026-12-04";
+    },
+  },
   { path: "/api/auth/providers", signedIn: false, expect: (r) => r.status === 200 && r.body.includes('"google"') },
   // The API rejects requests without a token from the Next.js server.
   { url: () => `${apiBase}/applications`, signedIn: false, expect: (r) => r.status === 401 },

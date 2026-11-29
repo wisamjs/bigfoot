@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useDashboardView } from "@/features/dashboard/dashboard-view";
+import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useHomeView } from "@/features/home/home-view";
 import { setViewParams } from "@/features/shell/view-params";
 import { CalendarBigfoot, ClockBigfoot } from "@/features/shell/illustrations";
 import { interviewHref } from "@/features/applications/routes";
@@ -31,11 +31,11 @@ function interviewCount(n: number) {
 }
 
 /**
- * The calendar's month and picked day, kept in the dashboard's URL so Back from an Interview page
+ * The calendar's month and picked day, kept in Home's URL so Back from an Interview page
  * and a shared link show the same view. Changes replace the history entry rather than add one.
  */
 function useCalendarView() {
-  const params = useDashboardView();
+  const params = useHomeView();
 
   /** `showMonth` left out keeps the phone's choice of week row or month grid as it is. */
   function setView(start: Date | null, day: string | null, showMonth?: boolean) {

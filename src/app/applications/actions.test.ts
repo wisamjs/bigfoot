@@ -37,12 +37,12 @@ beforeEach(() => {
   vi.mocked(findCurrentUser).mockResolvedValue(user);
 });
 
-describe("dashboard Server Actions", () => {
+describe("Applications Server Actions", () => {
   it("make the change as the signed-in job seeker, then refresh the page", async () => {
     expect(await updateApplicationAction("app-1", { company: "Birch" })).toEqual({ ok: true });
     expect(api.updateApplication).toHaveBeenCalledWith("seeker-1", "app-1", { company: "Birch" });
     expect(refresh).toHaveBeenCalledOnce();
-    // The cached read the Dashboard and Application page share is expired, for this job seeker only.
+    // The cached read that Home and the Application page share is expired, for this job seeker only.
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
   });
 
@@ -110,12 +110,12 @@ describe("adding and deleting an Application", () => {
     expect(await createApplicationAction(fields)).toEqual({ ok: false, error: "Title is required" });
   });
 
-  it("delete the Application and go to the dashboard, without refreshing the page it was on", async () => {
+  it("delete the Application and go to Home, without refreshing the page it was on", async () => {
     await deleteApplicationAction("app-1");
     expect(api.deleteApplication).toHaveBeenCalledWith("seeker-1", "app-1");
-    expect(redirect).toHaveBeenCalledWith("/dashboard");
+    expect(redirect).toHaveBeenCalledWith("/home");
     expect(refresh).not.toHaveBeenCalled();
-    // The Dashboard it goes to must not list the deleted Application from the cache.
+    // Home, where it goes, must not list the deleted Application from the cache.
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
   });
 

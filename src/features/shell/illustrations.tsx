@@ -10,17 +10,17 @@ import Image from "next/image";
 
 type Props = { className?: string };
 
-/** Bigfoot with a pencil and an empty checklist: no Applications yet (Dashboard). */
+/** Bigfoot with a pencil and an empty checklist: no Applications yet (Home). */
 export function ClipboardBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-clipboard.webp" alt="" loading="eager" width={329} height={333} className={className} />;
 }
 
-/** Bigfoot waiting by an alarm clock: Applications waiting, no Interviews booked (Dashboard). */
+/** Bigfoot waiting by an alarm clock: Applications waiting, no Interviews booked (Home). */
 export function ClockBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-alarm-clock.webp" alt="" loading="eager" width={346} height={323} className={className} />;
 }
 
-/** Bigfoot shrugging beside a blank calendar: no Interviews at all, "All quiet in the woods" (Dashboard). */
+/** Bigfoot shrugging beside a blank calendar: no Interviews at all, "All quiet in the woods" (Home). */
 export function CalendarBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-shrug-calendar.webp" alt="" loading="eager" width={326} height={346} className={className} />;
 }
@@ -75,27 +75,27 @@ export function PeekRightBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-peek-right.webp" alt="" loading="eager" width={339} height={480} className={className} />;
 }
 
-/** Bigfoot with both arms open in welcome: the home page hero, beside the heading (BIG-231). */
+/** Bigfoot with both arms open in welcome: the landing page hero, beside the heading (BIG-231). */
 export function WelcomeBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-welcome.webp" alt="" loading="eager" width={456} height={480} className={className} />;
 }
 
-/** Bigfoot hugging a folder: the home page's Applications feature (BIG-231). */
+/** Bigfoot hugging a folder: the landing page's Applications feature (BIG-231). */
 export function FolderHugBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-folder-hug.webp" alt="" loading="eager" width={303} height={345} className={className} />;
 }
 
-/** Bigfoot writing on a clipboard: the home page's Interviews feature (BIG-231). */
+/** Bigfoot writing on a clipboard: the landing page's Interviews feature (BIG-231). */
 export function ClipboardWritingBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-clipboard-writing.webp" alt="" loading="eager" width={290} height={346} className={className} />;
 }
 
-/** Bigfoot surprised by a desk calendar: the home page's Interview calendar feature (BIG-231). */
+/** Bigfoot surprised by a desk calendar: the landing page's Interview calendar feature (BIG-231). */
 export function CalendarSurprisedBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-calendar-surprised.webp" alt="" loading="eager" width={356} height={333} className={className} />;
 }
 
-/** Bigfoot with two thumbs up: the home page's closing call to sign up (BIG-231). */
+/** Bigfoot with two thumbs up: the landing page's closing call to sign up (BIG-231). */
 export function DoubleThumbsUpBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-double-thumbs-up.webp" alt="" loading="eager" width={343} height={480} className={className} />;
 }

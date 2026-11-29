@@ -15,7 +15,7 @@ import type { CurrentUser } from "@/lib/current-user";
 export const INTERVIEW_NOT_FOUND_TITLE = "Interview not found";
 
 /**
- * The Interview page, under "Dashboard / <company>", which leads to its Application page (BIG-202).
+ * The Interview page, under "Home / <company>", which leads to its Application page (BIG-202).
  * `lookBack` (an upcoming Interview's takeaways and They asked last time) and `showsOn` (the
  * Interviews its Takeaway for next time shows before) are worked out from every Application, so
  * only what shows reaches the browser. `editDetails` opens Edit details at once (Add the date).
@@ -70,7 +70,7 @@ export function InterviewNotFoundPage({ user }: { user?: CurrentUser }) {
           {/* The card's border and padding are 25px: the box ends 8px below the card's top edge, and those 8px are clipped. */}
           <QuestionSignBigfoot className="pointer-events-none absolute -right-1 bottom-[calc(100%+17px)] h-auto w-20 [clip-path:inset(0_0_8px_0)] sm:w-[136px]" />
           <p className="m-0 type-body text-body">
-            This Interview doesn’t exist or has been deleted. Go back to the Dashboard to find your Interviews.
+            This Interview doesn’t exist or has been deleted. Go back to Home to find your Interviews.
           </p>
         </div>
       )}
