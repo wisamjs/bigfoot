@@ -261,13 +261,17 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     expect(screen.getByRole("button", { name: /November 25, 1 Interview$/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("lists each Interview with how far off it is over its time, the soonest in the brand colour", () => {
+  it("lists each Interview with its time under a blue tile, as on desktop, and not how far off it is", () => {
     render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
     const [soonest, later] = agendaItems();
-    expect(within(soonest).getByText("Tomorrow")).toHaveClass("text-fg-brand");
     expect(within(soonest).getByText("Company 0")).toBeInTheDocument();
     expect(within(soonest).getByText(/^10:00/)).toBeInTheDocument();
-    expect(within(later).getByText("In 5 days")).not.toHaveClass("text-fg-brand");
+    for (const item of [soonest, later]) {
+      // The tile is aria-hidden, with no role, so this finds it by its day.
+      // eslint-disable-next-line testing-library/no-node-access -- see above
+      expect(within(item).getByText(/^2[15]$/).closest("time")).toHaveClass("bg-tone-blue");
+      expect(within(item).queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
+    }
     expect(within(soonest).getByRole("link")).toHaveAccessibleName(/^Open Interview: Company 0, Technical, Saturday, November 21 at 10:00/);
   });
 });

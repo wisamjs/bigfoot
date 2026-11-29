@@ -12,8 +12,8 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { DayGrid, MonthGrid, type DayMark } from "@/components/ui/month-grid";
 import { Skeleton } from "@/components/ui/skeleton";
-import { calendarDaysBetween, roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
-import { DATE_TBD, fullDay, relativeDays, shortMonth, shortWeekday, time } from "@/lib/format";
+import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
+import { DATE_TBD, fullDay, shortMonth, shortWeekday, time } from "@/lib/format";
 import {
   dayKey,
   groupByDay,
@@ -82,8 +82,7 @@ function agendaTitle(span: string) {
  * never on the grid or week row; Bigfoot's empty state shows only when that group is empty too.
  * On a phone (BIG-195) the grid gives way to this week's row of days, with "Show month" for the
  * grid; another month, or a picked day outside this week, shows the grid too. The phone's agenda
- * puts each Interview's time under its tile and how far off it is on the right, and fills the
- * soonest one's date in the brand colour.
+ * puts each Interview's time under its tile, coloured as the desktop's (BIG-267).
  * Days and times are the job seeker's own, so the calendar renders only in the browser; the server
  * sends InterviewCalendarSkeleton, the same layout in skeleton shapes.
  */
@@ -280,7 +279,6 @@ function Agenda({
   /** Whether a Date TBD group follows: Bigfoot's empty state then gives way to it. */
   hasUnscheduled: boolean;
 }) {
-  const soonest = items.find((d) => new Date(d.interview.at) >= now);
   if (items.length === 0 && isThisMonth) {
     return hasUnscheduled ? null : <NothingScheduled waiting={waiting} monthHasInterviews={monthHasInterviews} />;
   }
@@ -302,13 +300,7 @@ function Agenda({
       <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
         {items.map((d) =>
           phone ? (
-            <PhoneAgendaItem
-              key={d.interview.id}
-              item={d}
-              past={new Date(d.interview.at) < now}
-              soonest={d.interview.id === soonest?.interview.id}
-              now={now}
-            />
+            <PhoneAgendaItem key={d.interview.id} item={d} past={new Date(d.interview.at) < now} />
           ) : (
             <AgendaItem key={d.interview.id} item={d} past={new Date(d.interview.at) < now} />
           ),
@@ -388,7 +380,7 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
         <time
           aria-hidden
           dateTime={interview.at}
-          className={`${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`}
+          className={dateTile(past)}
         >
           <span className="type-eyebrow">{shortWeekday(at)}</span>
           <span className="text-xl font-bold leading-none">{at.getDate()}</span>
@@ -412,25 +404,11 @@ function AgendaItem({ item: { application, interview }, past }: { item: DatedInt
 }
 
 /**
- * One Interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, title
- * and company, and on the right how far off it is. The soonest upcoming one's tile is filled in the
- * brand colour, with "Today" or "Tomorrow" in the brand colour too.
+ * One Interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, then its
+ * title and company. The tile is coloured as the desktop's (BIG-267).
  */
-function PhoneAgendaItem({
-  item: { application, interview },
-  past,
-  soonest,
-  now,
-}: {
-  item: DatedInterview;
-  past: boolean;
-  soonest: boolean;
-  now: Date;
-}) {
+function PhoneAgendaItem({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
   const at = new Date(interview.at);
-  const days = calendarDaysBetween(now, at);
-  const relative = relativeDays(days);
-  const tile = soonest ? "bg-brand text-on-brand" : past ? "bg-card-strong text-body" : "border border-line-brand-subtle text-heading";
   return (
     <li>
       <Link
@@ -441,7 +419,7 @@ function PhoneAgendaItem({
           {`Open Interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
         </span>
         <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
-          <time dateTime={interview.at} className={`${dateTileClasses} ${tile}`}>
+          <time dateTime={interview.at} className={dateTile(past)}>
             <span className="type-eyebrow">{shortMonth(at)}</span>
             <span className="text-xl font-bold leading-none">{at.getDate()}</span>
           </time>
@@ -450,12 +428,6 @@ function PhoneAgendaItem({
         <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
           <span className={`break-words font-semibold ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
           <span className="break-words text-sm text-body">{application.company}</span>
-        </span>
-        <span
-          aria-hidden
-          className={`shrink-0 whitespace-nowrap text-sm ${soonest && days >= 0 && days <= 1 ? "font-semibold text-fg-brand" : "text-heading"}`}
-        >
-          {capitalize(relative)}
         </span>
       </Link>
     </li>
@@ -552,3 +524,8 @@ export function InterviewCalendarSkeleton() {
 // Shared by the agenda and its skeleton, so the two can't drift apart.
 const agendaItemClasses = "flex items-center gap-3.5 rounded-control px-3 py-2.5";
 const dateTileClasses = "flex w-12 flex-none flex-col items-center rounded-control py-1.5";
+
+/** A dated Interview's tile in the agenda, on desktop and phone alike: blue while ahead, grey once past. */
+function dateTile(past: boolean) {
+  return `${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`;
+}
