@@ -112,7 +112,10 @@ export function ShortlistedHeader({ app }: { app: ShortlistedApplication }) {
       <HeadingText app={app} />
       <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
         <StatusPill tone={UNSCHEDULED_PILL}>
-          Shortlisted · <ShortDay at={app.created_at} />
+          {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
+          <span>
+            Shortlisted · <ShortDay at={app.created_at} />
+          </span>
         </StatusPill>
         <div className="flex items-center gap-3">
           <MarkApplied app={app} />

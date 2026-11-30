@@ -611,7 +611,12 @@ export const Shortlisted: Story = {
   render: () => <ShortlistedEditor app={alder} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Alder & Finch" })).toBeVisible();
-    await expect(canvas.getByText((_, el) => el?.tagName === "SPAN" && /^Shortlisted · Nov 17$/.test(el.textContent ?? ""))).toBeVisible();
+    await expect(
+      canvas.getByText(
+        (_, el) =>
+          el?.tagName === "SPAN" && el.firstElementChild?.tagName === "TIME" && /^Shortlisted · Nov 17$/.test(el.textContent ?? ""),
+      ),
+    ).toBeVisible();
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Mark done/ })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
