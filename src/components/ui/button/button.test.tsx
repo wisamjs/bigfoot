@@ -40,6 +40,27 @@ describe("Button", () => {
     expect(button.className).not.toMatch(/\bp[xy]-/);
   });
 
+  it("is a link in a sentence with variant inline, and a footer's link with variant muted, neither sized nor a touch target", () => {
+    render(
+      <>
+        <Button asChild variant="inline">
+          <a href="/terms">Terms</a>
+        </Button>
+        <Button asChild variant="muted">
+          <a href="/privacy">Privacy Policy</a>
+        </Button>
+      </>,
+    );
+    const inline = screen.getByRole("link", { name: "Terms" });
+    expect(inline).toHaveClass("text-fg-brand", "underline", "hover:no-underline", "focus-visible:outline-brand");
+    const muted = screen.getByRole("link", { name: "Privacy Policy" });
+    expect(muted).toHaveClass("underline", "hover:text-heading", "focus-visible:outline-brand");
+    expect(muted).not.toHaveClass("text-fg-brand");
+    for (const link of [inline, muted]) {
+      expect(link.className).not.toMatch(/\b(?:btn|touch-target|font-medium|p[xy]-\S+|text-(?:sm|base))(?:\s|$)/);
+    }
+  });
+
   it("lets a caller's class win over a default", () => {
     render(<Button className="px-2.5">Remove</Button>);
     const button = screen.getByRole("button", { name: "Remove" });

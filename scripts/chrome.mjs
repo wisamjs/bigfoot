@@ -122,8 +122,8 @@ export async function enterState(chrome, state) {
   const filled = [];
   for (const step of state.steps) {
     // Before a click (say a submit), the values typed so far must still be React's: one typed while
-    // the page hydrates can be lost to the controlled input's state (application-added on a cold
-    // dev server).
+    // the page hydrates can be lost to the controlled input's state (Add application's states on a
+    // cold dev server).
     if (!step.fill) await refillLost(chrome, state, filled);
     await runStep(chrome, state, step);
     if (step.fill) filled.push(step);

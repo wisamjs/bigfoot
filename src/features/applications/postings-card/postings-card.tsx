@@ -4,6 +4,7 @@ import { useId } from "react";
 import Link from "next/link";
 import {
   Badge,
+  Button,
   Card,
   ExternalLink,
   Item,
@@ -88,14 +89,13 @@ function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolea
             {app.posting_url && host && (
               <>
                 <span aria-hidden>·</span>
-                <ExternalLink
-                  href={app.posting_url}
-                  className="relative z-10 font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
-                >
-                  {host}
-                  <span aria-hidden> ↗</span>
-                  <span className="sr-only"> (posting link, opens in a new tab)</span>
-                </ExternalLink>
+                <Button asChild variant="link" className="relative z-10 wrap-anywhere">
+                  <ExternalLink href={app.posting_url}>
+                    {host}
+                    <span aria-hidden>↗</span>
+                    <span className="sr-only"> (posting link, opens in a new tab)</span>
+                  </ExternalLink>
+                </Button>
               </>
             )}
           </p>
