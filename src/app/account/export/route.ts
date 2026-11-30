@@ -1,4 +1,4 @@
-import { getJobSeeker, listAccessTokens, listApplications, listShareLinks } from "@/lib/api";
+import { getJobSeeker, listAccessTokens, listApplications, listPostings, listShareLinks } from "@/lib/api";
 import { findCurrentUser } from "@/lib/dal";
 import { applicationsCsv, dataExportJson, EXPORT_CONTENT_TYPES, exportFileName, isExportFormat } from "@/lib/data-export";
 
@@ -14,16 +14,17 @@ export async function GET(request: Request) {
   if (!isExportFormat(format)) return new Response("format must be csv or json", { status: 400 });
 
   const now = new Date();
-  // JSON also needs the job seeker's record, access tokens and share links: fetch them alongside
-  // the applications, not after.
+  // JSON also needs the job seeker's record, postings, access tokens and share links: fetch them
+  // alongside the applications, not after.
   const json = format === "json";
-  const [applications, record, accessTokens, shareLinks] = await Promise.all([
+  const [applications, record, postings, accessTokens, shareLinks] = await Promise.all([
     listApplications(user.id),
     json ? getJobSeeker(user.id) : null,
+    json ? listPostings(user.id) : [],
     json ? listAccessTokens(user.id) : [],
     json ? listShareLinks(user.id) : [],
   ]);
-  const body = json ? dataExportJson(user, record, applications, accessTokens, shareLinks, now) : applicationsCsv(applications);
+  const body = json ? dataExportJson(user, record, postings, applications, accessTokens, shareLinks, now) : applicationsCsv(applications);
 
   return new Response(body, {
     headers: {

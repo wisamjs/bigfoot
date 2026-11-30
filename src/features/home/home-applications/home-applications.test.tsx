@@ -118,7 +118,7 @@ describe.each(XSS_PAIRS)("typed script (BIG-89): %j with Posting link %j", (payl
   it("shows as text in the applications list, with no Posting link", () => {
     render(<HomeApplications applications={[poisoned(payload, url)]} />);
     expect(screen.getAllByText(payload, { exact: false }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: /job posting/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /posting link/ })).not.toBeInTheDocument();
     expectNothingInjected();
   });
 });

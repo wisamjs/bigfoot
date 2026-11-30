@@ -108,7 +108,7 @@ export default function PrivacyPage() {
         <p>
           Someone who opens your share link and types its passcode sees only what the Account page’s “They’ll see” box lists: your name,
           your In progress applications and Offers (the company, role, and applied date), and each one’s interviews (title, category, and
-          time). They never see salaries, job postings, locations, who you interview with, prep notes, interview notes, outcome notes, or
+          time). They never see salaries, posting links, locations, who you interview with, prep notes, interview notes, outcome notes, or
           applications that ended without an Offer, and they can’t change anything.
         </p>
         <p>

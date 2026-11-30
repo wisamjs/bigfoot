@@ -8,7 +8,7 @@ from fastapi import HTTPException, Request, status
 from psycopg import sql
 from psycopg_pool import ConnectionPool
 
-from app.domain import is_completed, waiting_since
+from app.domain import APPLICATIONS_MAX, is_completed, waiting_since
 from app.models import Application, Interview
 
 
@@ -96,3 +96,17 @@ def owned(conn: Any, job_seeker: str, application_id: UUID, *, lock: bool = Fals
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
     return found["status"]
+
+
+def make_room(conn: Any, job_seeker: str) -> None:
+    """Holds the job seeker's lock on adding applications until the transaction ends, so concurrent requests
+    can't pass the count together; 409 when they already have the most Bigfoot keeps."""
+    conn.execute("select pg_advisory_xact_lock(hashtext(%s))", (job_seeker,))
+    count = conn.execute("select count(*) from applications where job_seeker_id = %s", (job_seeker,)).fetchone()[
+        "count"
+    ]
+    if count >= APPLICATIONS_MAX:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"You have {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps. Delete one to add another.",
+        )

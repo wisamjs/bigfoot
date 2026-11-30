@@ -1,17 +1,18 @@
-"""Adding an application from its job posting link (BIG-284). Postings are read from saved fixtures, never the
-network: the route's reader is swapped for one that fetches from them."""
+"""Adding an application (BIG-284) or saving a posting (BIG-304) from its posting link. Postings on the boards are
+read from saved fixtures, never the network: the routes' reader is swapped for one that fetches from them."""
 
 import json
 from collections.abc import Iterator
 
 import pytest
 
-from app import postings
-from app.postings import PostingError
-from app.routes.applications import posting_reader
-from tests.test_postings import ASHBY_LINK, DOTTED_ASHBY_LINK, GREENHOUSE_API, GREENHOUSE_LINK, Fetches, fixture
+from app import job_boards
+from app.from_link import posting_reader
+from app.job_boards import PostingError
+from tests.test_job_boards import ASHBY_LINK, DOTTED_ASHBY_LINK, GREENHOUSE_API, GREENHOUSE_LINK, Fetches, fixture
 
-PATH = "/applications/from-posting"
+PATH = "/applications/from-link"
+POSTING_PATH = "/postings/from-link"
 PAGES = {
     ASHBY_LINK: fixture("ashby-posting.html"),
     DOTTED_ASHBY_LINK: fixture("ashby-dotted-board.html"),
@@ -24,7 +25,7 @@ def boards(client) -> Iterator[dict[str, bytes | PostingError]]:
     """The pages the boards answer with, by URL; a test changes them to make a board fail."""
     pages: dict[str, bytes | PostingError] = dict(PAGES)
     fetches = Fetches(pages)
-    client.app.dependency_overrides[posting_reader] = lambda: lambda link: postings.read(link, fetches)
+    client.app.dependency_overrides[posting_reader] = lambda: lambda link: job_boards.read(link, fetches)
     yield pages
     client.app.dependency_overrides.pop(posting_reader)
 
@@ -113,24 +114,48 @@ def test_a_failed_link_with_the_company_and_title_typed_still_adds_it(client, to
     assert (application["location"], application["salary"]) == (None, None)
 
 
-def test_shortlists_a_posting_with_no_applied_date(client, token, boards):
-    res = add(client, token, posting_url=ASHBY_LINK, status="shortlisted")
+def save(client, token, **body):
+    return client.post(POSTING_PATH, json=body, headers=token())
+
+
+def test_saves_a_posting_with_its_details(client, token, boards):
+    res = save(client, token, posting_url=f"{ASHBY_LINK}/application?utm_source=x")
     assert res.status_code == 201, res.text
-    application = res.json()
-    assert (application["status"], application["applied_on"]) == ("shortlisted", None)
-    assert (application["company"], application["location"]) == ("Dunder Mifflin", "hybrid")
+    posting = res.json()
+    assert {key: posting[key] for key in ("company", "title", "location", "salary", "posting_url")} == {
+        "company": "Dunder Mifflin",
+        "title": "Engineering Manager, Enterprise",
+        "location": "hybrid",
+        "salary": "$160K – $210K",
+        "posting_url": ASHBY_LINK,
+    }
+    assert "applied_on" not in posting and "status" not in posting
+    assert [p["id"] for p in client.get("/postings", headers=token()).json()] == [posting["id"]]
+    # Saving a posting adds no application.
+    assert client.get("/applications", headers=token()).json() == []
 
 
-def test_a_failed_link_with_the_company_and_title_typed_still_shortlists_it(client, token, boards):
+def test_a_failed_link_with_the_company_and_title_typed_still_saves_the_posting(client, token, boards):
     boards[ASHBY_LINK] = PostingError("not_found", "ashby")
-    res = add(client, token, posting_url=ASHBY_LINK, company="Dunder Mifflin", title="Clerk", status="shortlisted")
+    res = save(client, token, posting_url=ASHBY_LINK, company="Dunder Mifflin", title="Clerk")
     assert res.status_code == 201, res.text
-    application = res.json()
-    assert (application["status"], application["applied_on"], application["company"]) == (
-        "shortlisted",
-        None,
-        "Dunder Mifflin",
-    )
+    posting = res.json()
+    assert (posting["company"], posting["title"], posting["posting_url"]) == ("Dunder Mifflin", "Clerk", ASHBY_LINK)
+
+
+def test_a_link_that_gives_no_posting_saves_nothing(client, token, boards):
+    boards[ASHBY_LINK] = PostingError("unreachable", "ashby")
+    res = save(client, token, posting_url=ASHBY_LINK, title="Clerk")
+    assert (res.status_code, res.json()["reason"]) == (502, "unreachable")
+    assert client.get("/postings", headers=token()).json() == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{}, {"posting_url": ASHBY_LINK, "applied_on": "2026-11-29"}, {"posting_url": ASHBY_LINK, "status": "in_progress"}],
+)
+def test_a_posting_has_no_applied_date_or_status(client, token, boards, body):
+    assert save(client, token, **body).status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -181,18 +206,18 @@ def test_a_posting_bigfoot_cant_store_is_one_it_could_not_read(client, token, bo
         {},
         {"posting_url": "   "},
         {"posting_url": "x" * 2_049},
-        {"posting_url": ASHBY_LINK, "status": "done"},
-        # A Shortlisted application has no applied date (BIG-286).
-        {"posting_url": ASHBY_LINK, "status": "shortlisted", "applied_on": "2026-11-29"},
+        # Add application adds it In progress; a posting is saved from its own route (BIG-304).
+        {"posting_url": ASHBY_LINK, "status": "in_progress"},
     ],
 )
 def test_the_body_is_checked(client, token, boards, body):
     assert add(client, token, **body).status_code == 422
 
 
-def test_needs_a_token(client):
-    assert client.post(PATH, json={"posting_url": ASHBY_LINK}).status_code == 401
+@pytest.mark.parametrize("path", [PATH, POSTING_PATH])
+def test_needs_a_token(client, path):
+    assert client.post(path, json={"posting_url": ASHBY_LINK}).status_code == 401
 
 
 def test_the_reader_is_the_real_one_unless_swapped():
-    assert posting_reader() is postings.read
+    assert posting_reader() is job_boards.read

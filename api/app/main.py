@@ -13,7 +13,16 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app import monitoring, rate_limits
-from app.routes import access_tokens, account, applications, health, interviews, journey, share_links
+from app.routes import (
+    access_tokens,
+    account,
+    applications,
+    health,
+    interviews,
+    journey,
+    postings,
+    share_links,
+)
 from app.settings import Settings, get_settings
 
 DESCRIPTION = """\
@@ -36,7 +45,7 @@ A third kind, the **viewer token** (`ViewerToken`), names a share link instead: 
 typing the link's passcode, and it reads only that link's journey
 ([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).
 
-Terms such as application, interview, Waiting, sample application, and access token are defined in
+Terms such as posting, application, interview, Waiting, sample application, and access token are defined in
 [GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).
 
 To try a request, click **Authorize** and paste an access token from the Account page, or a web
@@ -62,6 +71,11 @@ TAGS = [
         "name": "Journey",
         "description": "A viewer's side of a share link: its status and passcode check need no token; the journey"
         " needs the viewer token the passcode check returns.",
+    },
+    {
+        "name": "Postings",
+        "description": "Roles companies advertise that the job seeker has saved to apply to. Mark applied turns one "
+        "into an application.",
     },
     {"name": "Applications", "description": "Roles the job seeker has applied to, each with its interviews."},
     {"name": "Interviews", "description": "Conversations in a company's hiring process, one application each."},
@@ -112,7 +126,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.add_exception_handler(RequestValidationError, validation_error)
-    for module in (health, account, access_tokens, share_links, journey, applications, interviews):
+    for module in (health, account, access_tokens, share_links, journey, postings, applications, interviews):
         app.include_router(module.router)
     app.include_router(journey.preview_router)
     return app

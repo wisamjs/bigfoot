@@ -5,7 +5,7 @@ import { HeaderBigfoot } from "@/components/shared";
 type Mark = "footprint" | "tile" | "bigfoot";
 
 /**
- * Text mark: job hunting is chasing Bigfoot. The footprint matches src/app/icon.svg.
+ * Text mark: job hunting is chasing Bigfoot. The footprint is Lucide's; the browser-tab icon is Bigfoot's face (scripts/app-icons.sh).
  * `compact` keeps only the mark on phones, where a busy header has no room for the name;
  * the link around it must then carry an aria-label.
  */

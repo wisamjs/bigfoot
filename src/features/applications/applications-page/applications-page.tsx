@@ -2,25 +2,25 @@ import type { ReactElement, ReactNode } from "react";
 import { AddApplicationLink } from "@/features/applications/add-links/add-links";
 import { ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { ApplicationsCard, FilteredApplications } from "@/features/applications/filtered-applications/filtered-applications";
-import { ShortlistCard } from "@/features/applications/shortlist-card/shortlist-card";
+import { PostingsCard } from "@/features/applications/postings-card/postings-card";
 import { AppFooter, AppHeader, SummaryLine } from "@/features/shell";
 import { Container, LoadingRegion, Skeleton } from "@/components/ui";
-import { applicationsSummary, type Application, type ShortlistedApplication } from "@/lib/applications";
+import { applicationsSummary, type Application, type Posting } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The applications page (/applications, BIG-252): the Shortlist (BIG-285), then every application
+ * The applications page (/applications, BIG-252): the Postings card (BIG-304), then every application
  * the job seeker has applied to, filtered by progress and sorted, in one table. The route loads them;
  * the Pages/Applications stories pass fixed ones.
  */
 export function ApplicationsPage({
   user,
   applications,
-  shortlist,
+  postings,
 }: {
   user: CurrentUser;
   applications: Application[];
-  shortlist: ShortlistedApplication[];
+  postings: Posting[];
 }) {
   return (
     <ApplicationsLayout
@@ -29,7 +29,7 @@ export function ApplicationsPage({
       // With no applications, the empty card's own "Add your first application" is the one brand button.
       add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
     >
-      <ShortlistCard shortlist={shortlist} />
+      <PostingsCard postings={postings} />
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>
   );

@@ -214,7 +214,7 @@ const DOWNLOADS: { format: ExportFormat; label: string; type: string; descriptio
     label: "JSON",
     type: EXPORT_CONTENT_TYPES.json,
     description:
-      "Everything, for moving to another tool: your profile, every field of every application, your share links’ labels and dates (never their passcodes), and your access tokens’ names and dates (never their secrets).",
+      "Everything, for moving to another tool: your profile, every field of every posting and application, your share links’ labels and dates (never their passcodes), and your access tokens’ names and dates (never their secrets).",
   },
 ];
 

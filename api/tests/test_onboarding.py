@@ -1,4 +1,4 @@
-"""POST /me/onboard: a new job seeker receives sample applications once (GLOSSARY.md)."""
+"""POST /me/onboard: a new job seeker receives sample applications and a sample posting once (GLOSSARY.md)."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
@@ -30,14 +30,18 @@ def test_first_time_seeds_sample_applications(client, token):
     assert onboard(client, token()) == {"samples_seeded": True}
 
     apps = applications(client, token())
-    assert 4 <= len(apps) <= 5
+    assert len(apps) == 4
     assert all(a["is_sample"] for a in apps)
     assert {(a["status"], a["outcome"]) for a in apps} >= {
         ("in_progress", None),
         ("done", "offer"),
         ("done", "rejected"),
-        ("shortlisted", None),
     }
+    # And one sample posting, not applied to yet (BIG-304).
+    postings = client.get("/postings", headers=token()).json()
+    assert [(p["company"], p["is_sample"], p["posting_url"], p["salary"]) for p in postings] == [
+        ("Alder & Finch", True, None, None)
+    ]
     # One with a completed and an upcoming interview, one new and Waiting.
     assert any([i["completed"] for i in a["interviews"]] == [True, False] for a in apps)
     assert any(a["is_waiting"] and not a["interviews"] for a in apps)
@@ -45,10 +49,7 @@ def test_first_time_seeds_sample_applications(client, token):
     assert all(a["posting_url"] is None and a["salary"] is None and a["location"] is None for a in apps)
 
     today = datetime.now(UTC).date()
-    applied = [a for a in apps if a["status"] != "shortlisted"]
-    assert all(date.fromisoformat(a["applied_on"]) < today for a in applied)
-    # The Shortlisted one has no applied date and no interviews (BIG-285).
-    assert all(a["applied_on"] is None and not a["interviews"] for a in apps if a["status"] == "shortlisted")
+    assert all(date.fromisoformat(a["applied_on"]) < today for a in apps)
     # Every sample interview is Scheduled: the samples show none Unscheduled (docs/adr/0009).
     assert all(i["at"] is not None for a in apps for i in a["interviews"])
     upcoming = [i for a in apps for i in a["interviews"] if not i["completed"]]

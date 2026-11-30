@@ -4,7 +4,15 @@ import { ExternalLink as ExternalLinkIcon, Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button, DatePicker, ExternalLink, Field, invalidProps, Input, Textarea, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders";
-import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type AnyApplication } from "@/lib/applications";
+import {
+  APPLICATION_MAX_LENGTHS,
+  isPosting,
+  LOCATION_OPTIONS,
+  LOCATIONS,
+  OFFICE_DAYS,
+  type Application,
+  type Posting,
+} from "@/lib/applications";
 import { applicationErrors, isValid, summarize, type FieldErrors } from "@/lib/validation";
 
 export const DETAIL_FIELDS = [
@@ -98,11 +106,11 @@ export function useDetails(initial: DetailValues) {
 export type Details = ReturnType<typeof useDetails>;
 
 /**
- * An application's details as fields: company, title, applied date (none for a Shortlisted `app`), for a Done `app` its done date
- * and outcome note, location (and days in office, when Hybrid), salary (with `salary`) and job posting.
+ * An application's details as fields: company, title, applied date (none for a posting), for a Done `app` its done date
+ * and outcome note, location (and days in office, when Hybrid), salary (with `salary`) and posting link.
  * Company, Title and Applied are required. Without `identity`, Company and Title are left out.
  * With `salary`, the salary is a field too, masked until Show is pressed (SalaryInput); Add
- * application leaves it out. With `app`, the job posting has a link out.
+ * application leaves it out. With `app`, the posting link has a link out.
  * With `onCommit`, each detail reports when it's left (the date and location, when picked), for a form that
  * saves them one by one; `status` then gives each its SaveStatus, shown beside its label.
  */
@@ -115,7 +123,7 @@ export function DetailsFields({
   status,
 }: {
   details: Details;
-  app?: AnyApplication;
+  app?: Application | Posting;
   onCommit?: (name: DetailField, value: string) => void;
   status?: (name: DetailField) => ReactNode;
   /** Whether Company and Title are fields here. */
@@ -178,13 +186,13 @@ export function DetailsFields({
           <SalaryInput {...input("salary")} hintId={`${id}-salary-hint`} />
         </Field>
       )}
-      <Field label="Job posting URL" {...field("posting_url")}>
+      <Field label="Posting link" {...field("posting_url")}>
         <div className="flex items-center gap-1">
           <Input type="url" {...input("posting_url")} />
           {app && (
             <ExternalLink
               href={app.posting_url}
-              aria-label={`Open the ${app.company} job posting in a new tab`}
+              aria-label={`Open the ${app.company} posting in a new tab`}
               className="shrink-0 rounded-control p-2.5 text-body transition-colors hover:bg-card hover:text-heading"
             >
               <ExternalLinkIcon className="size-4" aria-hidden />
@@ -224,7 +232,7 @@ function fieldProps(details: Details, name: DetailField, status?: (name: DetailF
 
 /**
  * Company and Title: the details that name an application, and the first two of `DetailsFields`,
- * where both are required. Add application asks for them or a job posting link (BIG-284), so there
+ * where both are required. Add application asks for them or a posting link (BIG-284), so there
  * they aren't (`required={false}`).
  */
 export function IdentityFields({
@@ -293,7 +301,7 @@ export function FormAlert({ message }: { message: string | null }) {
 }
 
 /**
- * When it was applied for (not while Shortlisted, BIG-285) and, once Done, when it ended and the
+ * When it was applied for (none for a posting, BIG-304) and, once Done, when it ended and the
  * outcome note.
  */
 function WhenFields({
@@ -303,14 +311,14 @@ function WhenFields({
   field,
 }: {
   details: Details;
-  app?: AnyApplication;
+  app?: Application | Posting;
   onCommit?: (name: DetailField, value: string) => void;
   field: (name: DetailField) => { id: string; error: string | undefined; status: ReactNode };
 }) {
   const { id, values, set, fieldErrors } = details;
   return (
     <>
-      {app?.status !== "shortlisted" && (
+      {!(app && isPosting(app)) && (
         <Field label="Applied" required {...field("applied_on")}>
           <DatePicker
             id={`${id}-applied_on`}
@@ -324,7 +332,7 @@ function WhenFields({
           />
         </Field>
       )}
-      {app?.status === "done" && (
+      {app && !isPosting(app) && app.status === "done" && (
         <>
           <Field label="Done date" {...field("done_on")}>
             <DatePicker

@@ -13,6 +13,7 @@ import {
   participantsError,
   isValid,
   passcodeError,
+  postingErrors,
   shareLinkLabelError,
   summarize,
 } from "./validation";
@@ -128,16 +129,23 @@ describe("applicationErrors", () => {
     expect(applicationErrors({ status: "done", outcome: "ghosted" }, { creating: false })).toHaveProperty("outcome");
   });
 
-  it("adds a Shortlisted application with no applied date, and never makes one Shortlisted again (BIG-285)", () => {
+  it("has no status for a role not applied to: that is a posting (BIG-304)", () => {
     const role = { company: "Alder & Finch", title: "Platform Engineer" };
-    expect(applicationErrors({ ...role, status: "shortlisted" }, { creating: true })).toEqual({});
-    expect(applicationErrors({ ...role, status: "shortlisted", applied_on: "2026-11-02" }, { creating: true })).toHaveProperty(
-      "applied_on",
-    );
-    expect(applicationErrors({ ...role, status: "shortlisted", outcome: "offer" }, { creating: true })).toHaveProperty("outcome");
-    expect(applicationErrors({ status: "shortlisted" }, { creating: false })).toHaveProperty("status");
-    // Mark applied: In progress, with the applied date.
-    expect(applicationErrors({ status: "in_progress", applied_on: "2026-11-29" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ ...role, status: "posting" }, { creating: true })).toHaveProperty("status");
+    expect(applicationErrors({ status: "posting" }, { creating: false })).toHaveProperty("status");
+  });
+
+  it("checks a posting's fields as an application's, with no applied date, status, or outcome (BIG-304)", () => {
+    const role = { company: "Alder & Finch", title: "Platform Engineer" };
+    expect(postingErrors(role, { creating: true })).toEqual({});
+    expect(postingErrors({ title: "Staff" }, { creating: false })).toEqual({});
+    expect(postingErrors({ title: "Staff" }, { creating: true })).toHaveProperty("company");
+    expect(postingErrors({ location: "remote", office_days: 2 }, { creating: false })).toHaveProperty("office_days");
+    expect(postingErrors({ posting_url: "jobs.example.com" }, { creating: false })).toHaveProperty("posting_url");
+    for (const field of ["applied_on", "status", "outcome", "done_on", "outcome_note"]) {
+      expect(postingErrors({ ...role, [field]: null }, { creating: true })).toEqual({ [field]: "This isn’t a field Bigfoot stores." });
+    }
+    expect(postingErrors(null, { creating: true })).toEqual({ form: "Nothing to save." });
   });
 
   it("refuses values that aren't text and fields Bigfoot doesn't store, as a script might send", () => {

@@ -1,37 +1,33 @@
 """A job seeker's applications."""
 
-from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi.responses import JSONResponse
 from psycopg import sql
-from pydantic import ValidationError
 
-from app import postings
+from app import from_link
 from app.auth import JobSeekerId
-from app.domain import APPLICATIONS_MAX, COMPANY_MAX_LENGTH, SALARY_MAX_LENGTH, TITLE_MAX_LENGTH
+from app.domain import APPLICATIONS_MAX
 from app.models import (
     FUTURE_ON_DONE,
-    SHORTLISTED_APPLIED_ON,
-    URL_PATTERN,
     Application,
     ApplicationCreate,
-    ApplicationFromPosting,
+    ApplicationFromLink,
     ApplicationId,
     ApplicationPatch,
     ErrorMessage,
-    PostingProblem,
     check_done,
     check_office_days,
     check_outcome,
-    mark_applied_on,
 )
-from app.queries import COLUMNS, application_views, pool
+from app.queries import COLUMNS, application_views, make_room, pool
 from app.responses import APPLICATION_NOT_FOUND, TOO_MANY_REQUESTS, UNAUTHORIZED
 
 router = APIRouter(prefix="/applications", tags=["Applications"], responses={**UNAUTHORIZED, **TOO_MANY_REQUESTS})
+
+
+TOO_MANY = f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps."
 
 
 def _done_today(applied_on: date | None) -> date | None:
@@ -51,23 +47,6 @@ def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
         changes["done_on"] = _done_today(changes.get("applied_on", current["applied_on"]))
     if "location" in changes and changes["location"] != "hybrid":
         changes.setdefault("office_days", None)
-
-
-def _settle_shortlisted(changes: dict[str, Any], current: dict[str, Any]) -> None:
-    """A Shortlisted application changes status only by Mark applied, which gives it its applied date (the one
-    sent, or today): 422 for Done, and for an applied date sent without it."""
-    if current["status"] != "shortlisted":
-        return
-    status = changes.get("status")
-    if status == "done":
-        raise HTTPException(422, "A Shortlisted application is marked applied before it can be Done.")
-    if status == "in_progress":
-        try:
-            changes["applied_on"] = mark_applied_on(changes.get("applied_on"))
-        except ValueError as error:
-            raise HTTPException(422, str(error)) from error
-    elif "applied_on" in changes:
-        raise HTTPException(422, SHORTLISTED_APPLIED_ON)
 
 
 def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
@@ -124,26 +103,18 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
     "",
     status_code=status.HTTP_201_CREATED,
     summary="Add an application",
-    responses={
-        409: {
-            "model": ErrorMessage,
-            "description": f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps.",
-        }
-    },
+    responses={409: {"model": ErrorMessage, "description": TOO_MANY}},
 )
 def create_application(request: Request, job_seeker: JobSeekerId, body: ApplicationCreate) -> Application:
     """Add an application for the job seeker. It starts In progress with no interviews unless the body
-    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. A
-    Shortlisted one (`status: shortlisted`) has no applied date. The number of applications is capped (409)."""
+    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The
+    number of applications is capped (409)."""
     return _insert(request, job_seeker, body)
 
 
 def _insert(request: Request, job_seeker: str, body: ApplicationCreate) -> Application:
     """Adds the application, unless the job seeker already has the most Bigfoot keeps (409)."""
     values = body.model_dump(exclude_none=True)
-    if body.status == "shortlisted":
-        # Sent as null, not left to the column's default of today: a Shortlisted application has no applied date.
-        values["applied_on"] = None
     if body.status == "done" and body.done_on is None and (done_on := _done_today(body.applied_on)):
         values["done_on"] = done_on
     values["job_seeker_id"] = job_seeker
@@ -153,120 +124,33 @@ def _insert(request: Request, job_seeker: str, body: ApplicationCreate) -> Appli
         COLUMNS,
     )
     with pool(request).connection() as conn, conn.transaction():
-        # Serializes this job seeker's inserts, so concurrent requests can't pass the count together.
-        conn.execute("select pg_advisory_xact_lock(hashtext(%s))", (job_seeker,))
-        count = conn.execute("select count(*) from applications where job_seeker_id = %s", (job_seeker,)).fetchone()[
-            "count"
-        ]
-        if count >= APPLICATIONS_MAX:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT,
-                f"You have {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps. Delete one to add another.",
-            )
+        make_room(conn, job_seeker)
         row = conn.execute(query, list(values.values())).fetchone()
         return application_views(conn, [row])[0]
 
 
-PostingReader = Callable[[str], postings.Posting]
-
-
-def posting_reader() -> PostingReader:
-    """Reads a job posting from its link. A dependency, so tests read saved fixtures instead of the network."""
-    return postings.read
-
-
-POSTING_PROBLEMS = {
-    "unsupported": "Bigfoot can only read Ashby and Greenhouse job postings.",
-    "not_found": "No job posting at that link on {board}.",
-    "unreachable": "{board} didn't answer with the job posting.",
-}
-BOARD_NAMES = {"ashby": "Ashby", "greenhouse": "Greenhouse"}
-
-
 @router.post(
-    "/from-posting",
+    "/from-link",
     status_code=status.HTTP_201_CREATED,
     response_model=Application,
-    summary="Add an application from its job posting link",
-    responses={
-        409: {
-            "model": ErrorMessage,
-            "description": f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps.",
-        },
-        422: {
-            "description": (
-                "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse job "
-                "posting link, or the board has no such posting (`reason`)."
-            ),
-            "content": {
-                "application/json": {
-                    "schema": {
-                        "anyOf": [
-                            {"$ref": "#/components/schemas/HTTPValidationError"},
-                            {"$ref": "#/components/schemas/PostingProblem"},
-                        ]
-                    }
-                }
-            },
-        },
-        502: {"model": PostingProblem, "description": "The board didn't answer with the posting (`unreachable`)."},
-    },
+    summary="Add an application from its posting link",
+    description=(
+        "Read a posting on Ashby or Greenhouse and add it as an In progress application in one step: the "
+        "posting's company, title, location (when its workplace type gives one), and pay range, and its link in "
+        "plain form as the posting link." + from_link.DESCRIPTION
+    ),
+    responses=from_link.responses(TOO_MANY),
 )
-def create_application_from_posting(
+def create_application_from_link(
     request: Request,
     job_seeker: JobSeekerId,
-    body: ApplicationFromPosting,
-    read_posting: Annotated[PostingReader, Depends(posting_reader)],
+    body: ApplicationFromLink,
+    read_posting: Annotated[from_link.PostingReader, Depends(from_link.posting_reader)],
 ) -> Any:
-    """Read a job posting on Ashby or Greenhouse and add it as an application, In progress or, with `status:
-    shortlisted`, Shortlisted with no applied date, in one step: the
-    posting's company, title, location (when its workplace type gives one), and pay range, and its link in
-    plain form as the job posting.
-
-    A `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't
-    be read, the application is still added with them, keeping the link as its job posting when it is an
-    http(s) URL. Otherwise a link that gives no posting is answered with its `reason`.
-
-    The link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and
-    `job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,
-    no redirect is followed, and a board has 10 seconds and 2 MB to answer."""
-    try:
-        new = _from_posting(body, read_posting(body.posting_url))
-    except postings.PostingError as error:
-        if body.company is None or body.title is None:
-            return _posting_problem(error)
-        link = body.posting_url if URL_PATTERN.match(body.posting_url) else None
-        new = ApplicationCreate(
-            company=body.company, title=body.title, posting_url=link, applied_on=body.applied_on, status=body.status
-        )
-    return _insert(request, job_seeker, new)
-
-
-def _from_posting(body: ApplicationFromPosting, posting: postings.Posting) -> ApplicationCreate:
-    """The application to add: the posting's details, cut to what Bigfoot keeps, under any typed company and
-    title. A posting whose details Bigfoot can't store is one it couldn't read."""
-    salary = posting.salary if posting.salary and len(posting.salary) <= SALARY_MAX_LENGTH else None
-    try:
-        return ApplicationCreate(
-            company=body.company or posting.company[:COMPANY_MAX_LENGTH],
-            title=body.title or posting.title[:TITLE_MAX_LENGTH],
-            posting_url=posting.url,
-            location=posting.location,
-            salary=salary,
-            applied_on=body.applied_on,
-            status=body.status,
-        )
-    except ValidationError:
-        raise postings.PostingError("unreachable", posting.board) from None
-
-
-def _posting_problem(error: postings.PostingError) -> JSONResponse:
-    board = BOARD_NAMES[error.board] if error.board else ""
-    problem = PostingProblem(
-        detail=POSTING_PROBLEMS[error.reason].format(board=board), reason=error.reason, board=error.board
-    )
-    code = status.HTTP_502_BAD_GATEWAY if error.reason == "unreachable" else 422
-    return JSONResponse(status_code=code, content=problem.model_dump())
+    details = from_link.details(body, read_posting)
+    if not isinstance(details, dict):
+        return details
+    return _insert(request, job_seeker, ApplicationCreate(**details, applied_on=body.applied_on))
 
 
 @router.patch(
@@ -276,8 +160,7 @@ def _posting_problem(error: postings.PostingError) -> JSONResponse:
         **APPLICATION_NOT_FOUND,
         422: {
             "description": (
-                "The body is invalid (a list of field errors), or the change would mark a Shortlisted application "
-                "Done, give it an applied date without Mark applied, or give it one in the future, or leave a Done "
+                "The body is invalid (a list of field errors), or the change would leave a Done "
                 "application without an outcome, an In progress one with an outcome, a done date, or an "
                 "outcome note, a done date before the applied date, or office days on a location that "
                 "isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists "
@@ -301,11 +184,9 @@ def update_application(
 ) -> Application:
     """Change some of an application's fields and return it with its interviews.
 
-    Only the fields sent change. On a Shortlisted application, setting the status to `in_progress` is Mark
-    applied: it sets the applied date to `applied_on` when sent, or today. It can't be marked Done first, and
-    never goes back to Shortlisted. On an applied one, setting the status to `in_progress` reopens it and clears
-    its outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already
-    set, and from `in_progress` sets the done date to today unless one is sent. Setting the location to
+    Only the fields sent change. Setting the status to `in_progress` reopens it and clears its outcome, done
+    date, and outcome note; setting it to `done` needs an outcome, sent now or already set, and from
+    `in_progress` sets the done date to today unless one is sent. Setting the location to
     anything but `hybrid` clears its office days.
 
     Marking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each
@@ -325,7 +206,6 @@ def update_application(
         marking_done = changes.get("status") == "done" and current["status"] != "done"
         if answers is not None and not marking_done:
             raise HTTPException(422, "interviews is only sent when marking an In progress application Done.")
-        _settle_shortlisted(changes, current)
         _settle_status(changes, current)
         _check({**current, **changes})
         assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]

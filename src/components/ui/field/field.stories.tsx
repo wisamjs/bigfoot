@@ -64,14 +64,14 @@ export const Error: Story = {
 
 /** A hint under the field says what to put in it, and is read with its label. */
 export const WithHint: Story = {
-  args: { id: "link", label: "Job posting link", hint: "From Ashby or Greenhouse. Bigfoot fills in the company, title, and location." },
+  args: { id: "link", label: "Posting link", hint: "From Ashby or Greenhouse. Bigfoot fills in the company, title, and location." },
   render: (args) => (
     <Field {...args}>
       <Input id={args.id} type="url" {...hintedProps(args.id, args.error)} />
     </Field>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText("Job posting link")).toHaveAccessibleDescription(/^From Ashby or Greenhouse/);
+    await expect(canvas.getByLabelText("Posting link")).toHaveAccessibleDescription(/^From Ashby or Greenhouse/);
   },
 };
 
@@ -80,10 +80,10 @@ export const WithHintError: Story = {
   ...WithHint,
   args: {
     ...WithHint.args,
-    error: "Bigfoot can only read Ashby and Greenhouse job postings. Check the link, or enter the company and title below.",
+    error: "Bigfoot can only read Ashby and Greenhouse postings. Check the link, or enter the company and title below.",
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText("Job posting link")).toHaveAccessibleDescription(/^Bigfoot can only read/);
+    await expect(canvas.getByLabelText("Posting link")).toHaveAccessibleDescription(/^Bigfoot can only read/);
     await expect(canvas.queryByText(/^From Ashby or Greenhouse/)).not.toBeInTheDocument();
   },
 };

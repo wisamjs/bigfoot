@@ -15,7 +15,7 @@ const FOOT_CLASSES: Record<AddFormPlace, string> = {
   dialog: "mt-2 flex items-center justify-end gap-3 border-t border-line pt-4 max-sm:flex-col-reverse max-sm:items-stretch",
 };
 
-/** A second way to add, beside the submit button, such as Add to shortlist (BIG-286). */
+/** A second way to add, beside the submit button, such as Save posting (BIG-304). */
 type OtherAdd = { text: string; onClick: () => void };
 
 /**
@@ -39,7 +39,7 @@ export function AddFormActions({
   submitText: string;
   otherAdd?: OtherAdd;
   place?: AddFormPlace;
-  /** What the save status says while adding, such as "Reading the job posting…" (BIG-284). */
+  /** What the save status says while adding, such as "Reading the posting…" (BIG-284). */
   savingText?: string;
   /** Whether the form shows why adding failed beside a field, so the save status needn't repeat it. */
   failureShown?: boolean;

@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
-import { application, interview, shortlisted } from "@/test/applications";
+import { application, interview, posting } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { dayOf, on } from "@/test/pages";
-import { ApplicationEditor, ShortlistedEditor } from "@/features/applications/application-editor/application-editor";
+import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
 
 // The application page under its "← Home" link (BIG-174). Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
@@ -415,16 +415,16 @@ export const RevealSalary: Story = {
 };
 
 /**
- * No salary or job posting: each is an add link, lighter than a value, underlined at rest. Add job
- * posting opens Edit details at the job posting's field.
+ * No salary or posting link: each is an add link, lighter than a value, underlined at rest. Add
+ * posting link opens Edit details at the posting link field.
  */
 export const NothingAdded: Story = {
   args: { app: { ...quillon, salary: null, posting_url: null } },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("button", { name: "Add salary" })).toHaveClass("underline", "text-sm");
-    await userEvent.click(canvas.getByRole("button", { name: "Add job posting" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add posting link" }));
     await expect(canvas.getByRole("heading", { name: "Edit details" })).toBeVisible();
-    await waitFor(() => expect(canvas.getByRole("textbox", { name: /^Job posting/ })).toHaveFocus());
+    await waitFor(() => expect(canvas.getByRole("textbox", { name: /^Posting link/ })).toHaveFocus());
   },
 };
 
@@ -460,7 +460,7 @@ export const PickHybrid: Story = {
 export const DetailError: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
-    const posting = canvas.getByRole("textbox", { name: /^Job posting URL/ });
+    const posting = canvas.getByRole("textbox", { name: /^Posting link/ });
     await userEvent.clear(posting);
     await userEvent.type(posting, "not a link");
     await userEvent.tab();
@@ -586,8 +586,8 @@ export const LongText: Story = {
   },
 };
 
-// A Shortlisted application's page (BIG-285): no applied date, no interviews, Mark applied.
-const alder = shortlisted("alder", {
+// A posting's page (BIG-304): no applied date, no interviews, Mark applied.
+const alder = posting("alder", {
   company: "Alder & Finch",
   title: "Platform Engineer",
   location: "remote",
@@ -597,52 +597,60 @@ const alder = shortlisted("alder", {
 });
 
 /**
- * "Shortlisted · Nov 17" where progress would be, Mark applied where Mark done… is, and the Details
- * card without an applied date; no strip, next up card, or interviews card.
+ * "Saved · Nov 17" where progress would be, Mark applied where Mark done… is, and the Details card
+ * without an applied date; no strip, next up card, or interviews card.
  */
-export const Shortlisted: Story = {
-  render: () => <ShortlistedEditor app={alder} />,
+export const Posting: Story = {
+  render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Alder & Finch" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Shortlisted · Nov 17");
+    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Saved · Nov 17");
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Mark done/ })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("heading", { name: "Interviews" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("heading", { name: "Details" })).toBeVisible();
+    await expect(canvas.getByText("Posting link")).toBeVisible();
   },
 };
 
-/** Mark applied from the page: In progress, applied today in the viewer's time zone. */
-export const ShortlistedMarkApplied: Story = {
-  render: () => <ShortlistedEditor app={alder} />,
+/** Mark applied from the page: an In progress application, applied today in the viewer's time zone. */
+export const PostingMarkApplied: Story = {
+  render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^Mark applied/ }));
-    await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("alder", { status: "in_progress", applied_on: todayLocal() }),
-    );
+    await waitFor(() => expect(actions.markAppliedAction).toHaveBeenCalledWith("alder", todayLocal()));
   },
 };
 
-/** Editing a Shortlisted application's details offers no applied date. */
-export const ShortlistedEditDetails: Story = {
-  render: () => <ShortlistedEditor app={alder} />,
+/** Editing a posting's details offers no applied date, and saves to the posting. */
+export const PostingEditDetails: Story = {
+  render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
     await expect(canvas.getByLabelText(/^Company/)).toBeVisible();
     await expect(canvas.queryByText("Applied", { selector: "label" })).not.toBeInTheDocument();
+    const title = canvas.getByLabelText(/^Title/);
+    await userEvent.clear(title);
+    await userEvent.type(title, "Staff Platform Engineer");
+    await userEvent.tab();
+    await waitFor(() => expect(actions.updatePostingAction).toHaveBeenCalledWith("alder", { title: "Staff Platform Engineer" }));
+    await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };
 
-/** ⋯ holds only Delete application, at every width. */
-export const ShortlistedDelete: Story = {
-  render: () => <ShortlistedEditor app={alder} />,
+/** ⋯ holds only Delete posting, at every width, which asks first. */
+export const PostingDelete: Story = {
+  render: () => <PostingEditor posting={alder} />,
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
     await userEvent.click(canvas.getByRole("button", { name: "More actions, Alder & Finch" }));
     const items = await canvas.findAllByRole("menuitem");
-    await expect(items.map((item) => item.textContent)).toEqual(["Delete application"]);
+    await expect(items.map((item) => item.textContent)).toEqual(["Delete posting"]);
+    await userEvent.click(items[0]);
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Delete posting?" });
+    await expect(dialog).toHaveTextContent("Alder & Finch, Platform Engineer will be deleted.");
   },
 };

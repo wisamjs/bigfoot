@@ -22,7 +22,8 @@ const allo = localFont({
 const title = "Bigfoot: job application tracker";
 const description = "Job hunting can feel like chasing Bigfoot. Track your applications, organize your interviews, and find yours.";
 
-// The home-screen icons (apple-icon.png, and manifest.ts from src/lib/web-app-manifest.ts) and the
+// The browser-tab icons (favicon.ico, icon.png), the home-screen icons (apple-icon.png, and
+// manifest.ts from src/lib/web-app-manifest.ts), and the
 // shared-link preview (opengraph-image.png, twitter-image.png) are files beside this one;
 // scripts/app-icons.sh makes the images from docs/brand/mascot.png. A share link's journey names
 // its Home Screen icon for the job seeker (BIG-298). Every page, a share link's journey included,

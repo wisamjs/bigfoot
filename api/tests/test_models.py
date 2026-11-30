@@ -33,6 +33,8 @@ from app.models import (
     InterviewPatch,
     PasscodeAttempt,
     PasscodeChange,
+    PostingCreate,
+    PostingPatch,
     ShareLinkCreate,
     check_done,
     check_done_interview_at,
@@ -40,6 +42,7 @@ from app.models import (
     check_outcome,
     check_unscheduled,
     latest_day,
+    mark_applied_on,
 )
 
 APPLICATION = {"company": "Northwind", "title": "Engineer"}
@@ -504,3 +507,34 @@ def test_a_share_link_label_refuses_control_characters():
     assert errors(ShareLinkCreate, SHARE_LINK | {"label": "Mom\u202e"}) == [
         "label: Value error, must not contain control characters"
     ]
+
+
+# Postings (BIG-304)
+
+
+def test_a_posting_has_company_title_and_details_but_no_applied_date_or_status():
+    posting = PostingCreate(company=" Ramp ", title="Engineer", location="hybrid", office_days=2, salary=" ")
+    assert (posting.company, posting.office_days, posting.salary) == ("Ramp", 2, None)
+    for extra in ({"applied_on": "2026-11-02"}, {"status": "in_progress"}):
+        with pytest.raises(ValidationError):
+            PostingCreate(company="Ramp", title="Engineer", **extra)
+
+
+def test_a_postings_office_days_are_only_for_a_hybrid_role():
+    with pytest.raises(ValidationError, match="office_days is only for a hybrid location"):
+        PostingCreate(company="Ramp", title="Engineer", location="remote", office_days=2)
+
+
+@pytest.mark.parametrize("field", ["company", "title"])
+def test_a_posting_patch_cannot_clear_a_required_field(field):
+    with pytest.raises(ValidationError, match=f"{field} cannot be cleared"):
+        PostingPatch(**{field: None})
+    assert PostingPatch(salary=None).model_dump(exclude_unset=True) == {"salary": None}
+
+
+def test_mark_applied_dates_it_today_unless_a_date_is_sent_and_never_in_the_future():
+    today = datetime.now(UTC).date()
+    assert mark_applied_on(None) == today
+    assert mark_applied_on(date(2026, 11, 2)) == date(2026, 11, 2)
+    with pytest.raises(ValueError, match="applied_on cannot be in the future"):
+        mark_applied_on(today + timedelta(days=2))
