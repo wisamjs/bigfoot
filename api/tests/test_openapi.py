@@ -91,6 +91,8 @@ def test_bodies_document_every_field(schema):
     models = schema["components"]["schemas"]
     documented = (
         "ApplicationCreate",
+        "ApplicationFromPosting",
+        "PostingProblem",
         "ApplicationPatch",
         "Application",
         "InterviewCreate",

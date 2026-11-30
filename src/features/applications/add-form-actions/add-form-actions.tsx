@@ -24,19 +24,26 @@ export function AddFormActions({
   label,
   submitText,
   place = "page",
+  savingText = "Adding…",
+  failureShown = false,
 }: {
   tracker: SaveTracker;
   /** What is being added, for the save status, such as "New interview". */
   label: string;
   submitText: string;
   place?: AddFormPlace;
+  /** What the save status says while adding, such as "Reading the job posting…" (BIG-284). */
+  savingText?: string;
+  /** Whether the form shows why adding failed beside a field, so the save status needn't repeat it. */
+  failureShown?: boolean;
 }) {
+  const quiet = tracker.status.phase === "saved" || (failureShown && tracker.status.phase === "failed");
   return (
     <div className={FOOT_CLASSES[place]}>
       <SaveStatus
-        status={tracker.status.phase === "saved" ? { phase: "idle" } : tracker.status}
+        status={quiet ? { phase: "idle" } : tracker.status}
         label={label}
-        savingText="Adding…"
+        savingText={savingText}
         onRetry={tracker.retry}
         className={place === "dialog" ? "max-sm:justify-center" : undefined}
       />

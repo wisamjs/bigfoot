@@ -223,25 +223,28 @@ function fieldProps(details: Details, name: DetailField, status?: (name: DetailF
 }
 
 /**
- * Company and Title, both required: the details that name an application. All Add application
- * asks for (BIG-283), and the first two of `DetailsFields`.
+ * Company and Title: the details that name an application, and the first two of `DetailsFields`,
+ * where both are required. Add application asks for them or a job posting link (BIG-284), so there
+ * they aren't (`required={false}`).
  */
 export function IdentityFields({
   details,
   onCommit,
   status,
+  required = true,
 }: {
   details: Details;
   onCommit?: (name: DetailField, value: string) => void;
   status?: (name: DetailField) => ReactNode;
+  required?: boolean;
 }) {
   return (
     <>
-      <Field label="Company" required {...fieldProps(details, "company", status)}>
-        <Input type="text" required {...typedInputProps(details, "company", onCommit)} />
+      <Field label="Company" required={required} {...fieldProps(details, "company", status)}>
+        <Input type="text" required={required} {...typedInputProps(details, "company", onCommit)} />
       </Field>
-      <Field label="Title" required {...fieldProps(details, "title", status)}>
-        <Input type="text" required {...typedInputProps(details, "title", onCommit)} />
+      <Field label="Title" required={required} {...fieldProps(details, "title", status)}>
+        <Input type="text" required={required} {...typedInputProps(details, "title", onCommit)} />
       </Field>
     </>
   );

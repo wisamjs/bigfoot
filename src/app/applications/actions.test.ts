@@ -2,10 +2,12 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/lib/api";
+import type { Application } from "@/lib/applications";
 import { findCurrentUser } from "@/lib/dal";
 import { XSS_URLS } from "@/test/xss";
 import {
   createApplicationAction,
+  createApplicationFromPostingAction,
   deleteApplicationAction,
   deleteInterviewAndLeaveAction,
   updateApplicationAction,
@@ -18,6 +20,7 @@ vi.mock("@/lib/api", async () => {
   return {
     ApiError,
     createApplication: vi.fn(),
+    createApplicationFromPosting: vi.fn(),
     updateApplication: vi.fn(),
     deleteApplication: vi.fn(),
     updateInterview: vi.fn(),
@@ -140,5 +143,66 @@ describe("deleting an interview from its own page", () => {
     vi.mocked(api.deleteInterview).mockRejectedValue(new api.ApiError(404, "Interview not found"));
     expect(await deleteInterviewAndLeaveAction("app-1", "int-1")).toEqual({ ok: false, error: "Interview not found" });
     expect(redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("createApplicationFromPostingAction (BIG-284)", () => {
+  const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
+
+  it("adds the posting as the signed-in job seeker and gives back the company and title it was added with", async () => {
+    vi.mocked(api.createApplicationFromPosting).mockResolvedValue({
+      id: "new-1",
+      company: "Dunder Mifflin",
+      title: "Engineering Manager, Enterprise",
+    } as Application);
+    const fields = { posting_url: LINK, applied_on: "2026-11-30" };
+    expect(await createApplicationFromPostingAction(fields)).toEqual({
+      ok: true,
+      id: "new-1",
+      company: "Dunder Mifflin",
+      title: "Engineering Manager, Enterprise",
+    });
+    expect(api.createApplicationFromPosting).toHaveBeenCalledWith("seeker-1", fields);
+    expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
+  });
+
+  it.each([
+    [
+      { reason: "unsupported", board: null },
+      "Bigfoot can only read Ashby and Greenhouse job postings. Check the link, or enter the company and title below.",
+    ],
+    [
+      { reason: "not_found", board: "ashby" },
+      "Couldn’t find that job posting on Ashby. It may have closed. Check the link, or enter the company and title below.",
+    ],
+    [
+      { reason: "unreachable", board: "greenhouse" },
+      "Couldn’t reach Greenhouse right now. Try again, or enter the company and title below.",
+    ],
+  ] as const)("words a link that gave no posting (%j) as the link's field error", async (problem, message) => {
+    vi.mocked(api.createApplicationFromPosting).mockRejectedValue(new api.ApiError(422, "No posting", undefined, problem));
+    expect(await createApplicationFromPostingAction({ posting_url: LINK })).toEqual({
+      ok: false,
+      error: message,
+      fieldErrors: { posting_url: message },
+    });
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("checks what it's sent, without calling the API", async () => {
+    expect(await createApplicationFromPostingAction({ posting_url: "  " })).toMatchObject({
+      ok: false,
+      fieldErrors: { posting_url: "Paste a job posting link, or enter the company and title." },
+    });
+    expect(await createApplicationFromPostingAction({ posting_url: "x".repeat(2_049), company: "" })).toMatchObject({
+      ok: false,
+      fieldErrors: { posting_url: "Job posting link can be at most 2,048 characters.", company: "Enter the company." },
+    });
+    expect(await createApplicationFromPostingAction({ posting_url: LINK, status: "done" } as never)).toMatchObject({
+      ok: false,
+      fieldErrors: { status: "This isn’t a field Bigfoot stores." },
+    });
+    expect(await createApplicationFromPostingAction(null as never)).toMatchObject({ ok: false });
+    expect(api.createApplicationFromPosting).not.toHaveBeenCalled();
   });
 });

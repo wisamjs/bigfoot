@@ -58,7 +58,7 @@ export {
 } from "@/components/ui/dropdown-menu/dropdown-menu";
 export { EditButton, EditMark } from "@/components/ui/edit-button/edit-button";
 export { ExternalLink, safeHref } from "@/components/ui/external-link/external-link";
-export { FieldError, invalidProps } from "@/components/ui/field/field-error";
+export { FieldError, hintedProps, invalidProps } from "@/components/ui/field/field-error";
 export { Field, GroupLabel, RequiredMark, RequiredNote } from "@/components/ui/field/field";
 export { Input, inputVariants } from "@/components/ui/input/input";
 export { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle } from "@/components/ui/item/item";
@@ -91,6 +91,7 @@ export {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select/select";
+export { Separator } from "@/components/ui/separator/separator";
 export { LoadingRegion, Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
 export { Switch } from "@/components/ui/switch/switch";
 export { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui/table/table";

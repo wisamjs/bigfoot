@@ -1,21 +1,28 @@
 """A job seeker's applications."""
 
+from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import JSONResponse
 from psycopg import sql
+from pydantic import ValidationError
 
+from app import postings
 from app.auth import JobSeekerId
-from app.domain import APPLICATIONS_MAX
+from app.domain import APPLICATIONS_MAX, COMPANY_MAX_LENGTH, SALARY_MAX_LENGTH, TITLE_MAX_LENGTH
 from app.models import (
     FUTURE_ON_DONE,
     SHORTLISTED_APPLIED_ON,
+    URL_PATTERN,
     Application,
     ApplicationCreate,
+    ApplicationFromPosting,
     ApplicationId,
     ApplicationPatch,
     ErrorMessage,
+    PostingProblem,
     check_done,
     check_office_days,
     check_outcome,
@@ -128,6 +135,11 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
     """Add an application for the job seeker. It starts In progress with no interviews unless the body
     says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. A
     Shortlisted one (`status: shortlisted`) has no applied date. The number of applications is capped (409)."""
+    return _insert(request, job_seeker, body)
+
+
+def _insert(request: Request, job_seeker: str, body: ApplicationCreate) -> Application:
+    """Adds the application, unless the job seeker already has the most Bigfoot keeps (409)."""
     values = body.model_dump(exclude_none=True)
     if body.status == "shortlisted":
         # Sent as null, not left to the column's default of today: a Shortlisted application has no applied date.
@@ -153,6 +165,104 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
             )
         row = conn.execute(query, list(values.values())).fetchone()
         return application_views(conn, [row])[0]
+
+
+PostingReader = Callable[[str], postings.Posting]
+
+
+def posting_reader() -> PostingReader:
+    """Reads a job posting from its link. A dependency, so tests read saved fixtures instead of the network."""
+    return postings.read
+
+
+POSTING_PROBLEMS = {
+    "unsupported": "Bigfoot can only read Ashby and Greenhouse job postings.",
+    "not_found": "No job posting at that link on {board}.",
+    "unreachable": "{board} didn't answer with the job posting.",
+}
+BOARD_NAMES = {"ashby": "Ashby", "greenhouse": "Greenhouse"}
+
+
+@router.post(
+    "/from-posting",
+    status_code=status.HTTP_201_CREATED,
+    response_model=Application,
+    summary="Add an application from its job posting link",
+    responses={
+        409: {
+            "model": ErrorMessage,
+            "description": f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps.",
+        },
+        422: {
+            "description": (
+                "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse job "
+                "posting link, or the board has no such posting (`reason`)."
+            ),
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "anyOf": [
+                            {"$ref": "#/components/schemas/HTTPValidationError"},
+                            {"$ref": "#/components/schemas/PostingProblem"},
+                        ]
+                    }
+                }
+            },
+        },
+        502: {"model": PostingProblem, "description": "The board didn't answer with the posting (`unreachable`)."},
+    },
+)
+def create_application_from_posting(
+    request: Request,
+    job_seeker: JobSeekerId,
+    body: ApplicationFromPosting,
+    read_posting: Annotated[PostingReader, Depends(posting_reader)],
+) -> Any:
+    """Read a job posting on Ashby or Greenhouse and add it as an In progress application, in one step: the
+    posting's company, title, location (when its workplace type gives one), and pay range, and its link in
+    plain form as the job posting.
+
+    A `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't
+    be read, the application is still added with them, keeping the link as its job posting when it is an
+    http(s) URL. Otherwise a link that gives no posting is answered with its `reason`.
+
+    The link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and
+    `job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,
+    no redirect is followed, and a board has 10 seconds and 2 MB to answer."""
+    try:
+        new = _from_posting(body, read_posting(body.posting_url))
+    except postings.PostingError as error:
+        if body.company is None or body.title is None:
+            return _posting_problem(error)
+        link = body.posting_url if URL_PATTERN.match(body.posting_url) else None
+        new = ApplicationCreate(company=body.company, title=body.title, posting_url=link, applied_on=body.applied_on)
+    return _insert(request, job_seeker, new)
+
+
+def _from_posting(body: ApplicationFromPosting, posting: postings.Posting) -> ApplicationCreate:
+    """The application to add: the posting's details, cut to what Bigfoot keeps, under any typed company and
+    title. A posting whose details Bigfoot can't store is one it couldn't read."""
+    salary = posting.salary if posting.salary and len(posting.salary) <= SALARY_MAX_LENGTH else None
+    try:
+        return ApplicationCreate(
+            company=body.company or posting.company[:COMPANY_MAX_LENGTH],
+            title=body.title or posting.title[:TITLE_MAX_LENGTH],
+            posting_url=posting.url,
+            location=posting.location,
+            salary=salary,
+            applied_on=body.applied_on,
+        )
+    except ValidationError:
+        raise postings.PostingError("unreachable", posting.board) from None
+
+
+def _posting_problem(error: postings.PostingError) -> JSONResponse:
+    board = BOARD_NAMES[error.board] if error.board else ""
+    problem = PostingProblem(
+        detail=POSTING_PROBLEMS[error.reason].format(board=board), reason=error.reason, board=error.board
+    )
+    code = status.HTTP_502_BAD_GATEWAY if error.reason == "unreachable" else 422
+    return JSONResponse(status_code=code, content=problem.model_dump())
 
 
 @router.patch(

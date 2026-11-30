@@ -76,10 +76,21 @@ export const PAGES = [
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
       // Add application opens over the list (BIG-283): a dialog at a laptop's width; the phone's
       // sheet is checked by its stories (add-application-dialog.stories.tsx).
-      { name: "add-application", steps: [{ click: "main a", text: "Add application" }], expect: "Required" },
+      { name: "add-application", steps: [{ click: "main a", text: "Add application" }], expect: "From Ashby or Greenhouse" },
       {
-        // A company of only spaces passes the browser's `required` but is blank once trimmed: the
-        // form names the error beside the field and announces it, before anything is sent (BIG-89).
+        // A careers page that only carries `?gh_jid=` isn't a link Bigfoot reads: the API says so
+        // without fetching anything, and the error takes the link's hint's place (BIG-284).
+        name: "add-application-link-error",
+        steps: [
+          { click: "main a", text: "Add application" },
+          { fill: 'input[id$="-posting_url"]', value: "https://www.dundermifflin.com/careers/?gh_jid=4012345678" },
+          { click: 'button[type="submit"]', text: "Add application" },
+        ],
+        expect: "Bigfoot can only read Ashby and Greenhouse job postings.",
+      },
+      {
+        // A company of only spaces is blank once trimmed: the form names the error beside the field
+        // and announces it, before anything is sent (BIG-89).
         name: "add-application-error",
         steps: [
           { click: "main a", text: "Add application" },

@@ -33,12 +33,15 @@ export function RequiredNote({ className }: { className?: string }) {
  * with the label. A `required` field shows a RequiredMark; the control still needs `required`.
  * A field that saves itself passes its SaveStatus as `status`, shown at the end of the label's line.
  * The label's id is `${id}-label`, for a control a label can't name, such as a ToggleGroup.
+ * A `hint` shows under the control, as `${id}-hint`, until there's an error, which takes its place
+ * with an alert icon; the control takes `hintedProps(id, error)` instead of `invalidProps`.
  */
 export function Field({
   id,
   label,
   required = false,
   error,
+  hint,
   status,
   className,
   children,
@@ -48,6 +51,8 @@ export function Field({
   label: ReactNode;
   required?: boolean;
   error?: string;
+  /** Under the control, while it has no error: what to put in it. */
+  hint?: ReactNode;
   /** Beside the label, for a field that saves itself. */
   status?: ReactNode;
   className?: string;
@@ -75,7 +80,12 @@ export function Field({
         </div>
       )}
       {children}
-      <FieldError id={`${id}-error`} error={error} />
+      {hint !== undefined && !error && (
+        <p id={`${id}-hint`} className="m-0 mt-1.5 type-meta text-body">
+          {hint}
+        </p>
+      )}
+      <FieldError id={`${id}-error`} error={error} icon={hint !== undefined} />
     </div>
   );
 }

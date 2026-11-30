@@ -43,12 +43,23 @@ function firewallHeaders(): Record<string, string> {
  */
 const PAGE_CACHE_LIFE = { stale: 300, revalidate: 60, expire: 3600 };
 
+/** Why a job posting link gave no posting to add (BIG-284); `board` is null for an unsupported link. */
+export type PostingProblem = {
+  reason: "unsupported" | "not_found" | "unreachable";
+  board: "ashby" | "greenhouse" | null;
+};
+
+const POSTING_REASONS: ReadonlySet<unknown> = new Set(["unsupported", "not_found", "unreachable"]);
+const POSTING_BOARDS: ReadonlySet<unknown> = new Set(["ashby", "greenhouse", null]);
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
     /** For a validation error (422): each field's message, keyed by field name. */
     readonly fieldErrors?: Record<string, string>,
+    /** For a job posting link that gave no posting (422 or 502): why. */
+    readonly postingProblem?: PostingProblem,
   ) {
     super(message);
   }
@@ -102,8 +113,8 @@ async function send<T>(jobSeekerId: string, path: string, init: { method?: strin
     cache: "no-store",
   });
   if (!res.ok) {
-    const { message, fieldErrors } = await apiError(res);
-    throw new ApiError(res.status, message, fieldErrors);
+    const { message, fieldErrors, postingProblem } = await apiError(res);
+    throw new ApiError(res.status, message, fieldErrors, postingProblem);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
@@ -134,11 +145,17 @@ const FIELD_LABELS: Record<string, string> = {
 
 /**
  * FastAPI errors: {detail: string} or, for validation, {detail: [{loc, msg}]}. A validation error
- * also gives each field's message, worded to stand alone beside that field.
+ * also gives each field's message, worded to stand alone beside that field. A job posting link that
+ * gave no posting adds its `reason` and `board` to the detail.
  */
-async function apiError(res: Response): Promise<{ message: string; fieldErrors?: Record<string, string> }> {
+async function apiError(
+  res: Response,
+): Promise<{ message: string; fieldErrors?: Record<string, string>; postingProblem?: PostingProblem }> {
   try {
-    const { detail } = await res.json();
+    const { detail, reason, board } = await res.json();
+    if (typeof detail === "string" && POSTING_REASONS.has(reason) && POSTING_BOARDS.has(board)) {
+      return { message: detail, postingProblem: { reason, board } as PostingProblem };
+    }
     if (typeof detail === "string") return { message: detail };
     if (Array.isArray(detail)) {
       const problems = detail.map((d: { loc?: unknown[]; msg?: string }) => {
@@ -381,6 +398,17 @@ async function cachedApplications(jobSeekerId: string) {
 
 export function createApplication(jobSeekerId: string, fields: Partial<ApplicationFields>) {
   return request<Application>(jobSeekerId, "/applications", { method: "POST", body: fields });
+}
+
+/** What adding from a job posting link sends (BIG-284): any company and title typed win over the posting's. */
+export type PostingFields = { posting_url: string; company?: string; title?: string; applied_on?: string };
+
+/**
+ * Reads the job posting at an Ashby or Greenhouse link and adds it as an application. A link that gives
+ * no posting throws an ApiError with its `postingProblem`, unless the company and title were both sent.
+ */
+export function createApplicationFromPosting(jobSeekerId: string, fields: PostingFields) {
+  return request<Application>(jobSeekerId, "/applications/from-posting", { method: "POST", body: fields });
 }
 
 export function updateApplication(jobSeekerId: string, id: string, changes: ApplicationChanges) {
