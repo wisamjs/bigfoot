@@ -3,7 +3,8 @@
 // - Components use token utilities, never raw colours or ad-hoc radii, and outside
 //   src/components/ui, the named type styles and content widths, never text-[…], leading-[…],
 //   tracking-[…] or max-w-[…] (BIG-238, BIG-261), and the spacing scale, never any other
-//   arbitrary value such as p-[13px] or w-[240px] (BIG-82).
+//   arbitrary value such as p-[13px] or w-[240px] (BIG-82), and Button's link looks, never a copy of
+//   their underline classes (BIG-311).
 // - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
 //   repeated, and no token that nothing uses.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -175,12 +176,27 @@ const otherRule = {
   fix: "use the spacing scale (w-60 is 240px, h-18 is 72px) or a token; a value none fits goes in ARBITRARY_ALLOWED in scripts/check-tokens.mjs, with why",
 };
 
+// A text link's classes outside the design system: underline, underline-offset-4, hover:no-underline
+// (BIG-311). Feature code draws a link with Button's link looks instead, so every link has the same
+// hover and focus ring. A story or test may assert the classes a variant draws, so they are let through.
+const LINK_CLASS = /(?<![\w-])(?:no-)?underline(?:-offset-[\w.[\]]+)?(?![\w-])/g;
+const ASSERTS_CLASSES = /\.(?:stories|test)\.tsx?$/;
+const linkRule = {
+  pattern: LINK_CLASS,
+  fix: 'use <Button asChild> with variant "link" (a CTA link), "inline" (a link in a sentence) or "muted" (a footer\'s or banner\'s link)',
+};
+
+/** Link classes on one line of a file outside the design system, unless it is a story or test. */
+function linkClasses(path, line) {
+  return ASSERTS_CLASSES.test(path) ? [] : [...line.matchAll(linkRule.pattern)].map((m) => m[0]);
+}
+
 /** Arbitrary values matching `pattern` on one line, less the allowed ones. */
 function arbitraryValues(line, pattern) {
   return [...line.matchAll(pattern)].map((m) => m[0]).filter((value) => !ARBITRARY_ALLOWED.has(value));
 }
 
-/** Raw colours, ad-hoc radii, grey shadows, and outside the design system any arbitrary value, in component code. */
+/** Raw colours, ad-hoc radii, grey shadows, and outside the design system any arbitrary value or link class, in component code. */
 export function componentProblems(css, files) {
   const rules = componentRules(css);
   const type = typeRule(css);
@@ -197,6 +213,7 @@ export function componentProblems(css, files) {
         ...found,
         ...arbitraryValues(line, type.pattern).map((value) => `${where}  "${value}"  ${type.fix}`),
         ...other.map((value) => `${where}  "${value}"  ${otherRule.fix}`),
+        ...linkClasses(path, line).map((value) => `${where}  "${value}"  ${linkRule.fix}`),
       ];
     }),
   );

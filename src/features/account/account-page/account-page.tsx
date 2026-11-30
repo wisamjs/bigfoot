@@ -162,12 +162,9 @@ function AccountLayout({
                     <Subheading>Your Google account</Subheading>
                     <p className="m-0">
                       Deleting your Bigfoot account doesn’t change your Google account. To also remove Bigfoot’s access, go to{" "}
-                      <a
-                        href={GOOGLE_PERMISSIONS_URL}
-                        className="rounded-control text-fg-brand underline underline-offset-4 transition-colors hover:no-underline"
-                      >
-                        your Google account’s third-party connections
-                      </a>{" "}
+                      <Button asChild variant="inline">
+                        <a href={GOOGLE_PERMISSIONS_URL}>your Google account’s third-party connections</a>
+                      </Button>{" "}
                       and remove Bigfoot.
                     </p>
                   </div>

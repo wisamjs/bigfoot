@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui";
 import { formatPolicyDate } from "@/lib/legal/privacy";
 
 // Shared pieces of the legal pages (Privacy Policy, Terms) in src/app/(legal).
@@ -7,21 +8,13 @@ import { formatPolicyDate } from "@/lib/legal/privacy";
 export const legalH3 = "m-0 mt-6 mb-2 type-card-title text-heading";
 export const legalList = "my-4 flex list-disc flex-col gap-2 pl-6";
 
-/** typography.md inline link: fg-brand, underlined, underline removed on hover. */
+/** A legal page's link: `Button`'s `inline` look, as most sit in a sentence. */
 export function LegalLink({ href, children, alone = false }: { href: string; children: ReactNode; alone?: boolean }) {
-  // `alone`: the link is the whole list item, not a link in a sentence, so it needs a 44px hit area on touch screens.
-  const className = `${alone ? "touch-target justify-start " : ""}rounded-control text-fg-brand underline underline-offset-4 transition-colors hover:no-underline`;
-  if (href.startsWith("/")) {
-    return (
-      <Link href={href} className={className}>
-        {children}
-      </Link>
-    );
-  }
   return (
-    <a href={href} className={className}>
-      {children}
-    </a>
+    // `alone`: the link is the whole list item, not a link in a sentence, so it needs a 44px hit area on touch screens.
+    <Button asChild variant="inline" className={alone ? "touch-target justify-start" : undefined}>
+      {href.startsWith("/") ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>}
+    </Button>
   );
 }
 
