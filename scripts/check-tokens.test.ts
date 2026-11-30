@@ -196,3 +196,35 @@ describe("extensionProblems", () => {
     ]);
   });
 });
+
+describe("componentProblems: text links use Button's link looks (BIG-311)", () => {
+  const real = readFileSync("src/app/globals.css", "utf8");
+  const values = (problems: string[]) => problems.map((problem: string) => /"([^"]+)"/.exec(problem)?.[1]);
+
+  it("fails underline classes in feature code, shared components and routes", () => {
+    const problems = componentProblems(real, [
+      { path: "src/features/a.tsx", text: '<a className="text-fg-brand underline underline-offset-4 hover:no-underline" />' },
+      { path: "src/components/shared/b/b.tsx", text: '<a className="sm:hover:underline" />' },
+      { path: "src/app/c/page.tsx", text: '<a className="underline-offset-2" />' },
+    ]);
+    expect(values(problems)).toEqual(["underline", "underline-offset-4", "no-underline", "underline", "underline-offset-2"]);
+  });
+
+  it("names Button's link, inline and muted variants as the fix", () => {
+    const [problem] = componentProblems(real, [{ path: "src/features/d.tsx", text: '<a className="underline" />' }]);
+    expect(problem).toContain('variant "link"');
+    expect(problem).toContain('"inline"');
+    expect(problem).toContain('"muted"');
+  });
+
+  it("passes the design system, stories and tests that assert a variant's classes, and words that only contain it", () => {
+    expect(
+      componentProblems(real, [
+        { path: "src/components/ui/button/button.tsx", text: 'link: "underline underline-offset-4 hover:no-underline"' },
+        { path: "src/features/e/e.stories.tsx", text: 'await expect(link).toHaveClass("underline");' },
+        { path: "src/features/e/e.test.tsx", text: 'expect(link).toHaveClass("underline");' },
+        { path: "src/features/f.tsx", text: "/** Show month, underlined at rest. */" },
+      ]),
+    ).toEqual([]);
+  });
+});

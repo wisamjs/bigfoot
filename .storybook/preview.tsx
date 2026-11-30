@@ -19,6 +19,8 @@ sb.mock(import("../src/app/actions.ts"));
 sb.mock(import("../src/app/applications/actions.ts"));
 sb.mock(import("../src/app/account/actions.ts"));
 sb.mock(import("../src/app/journey/[id]/actions.ts"));
+// Links built from the page's address (a share link) start with production's, not the test server's port.
+sb.mock(import("../src/lib/site-origin.ts"));
 
 // Pages with no stories (tokens.mdx) run no decorator: start dark, and follow the toolbar from the
 // preview channel.

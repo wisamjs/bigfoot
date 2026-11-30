@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, screen, spyOn, waitFor, within } from "storybook/test";
 import { changePasscodeAction, createShareLinkAction, renewShareLinkAction, stopSharingAction } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
+import { SITE_URL } from "@/lib/site-url";
 import { NOW, on } from "@/test/pages";
 import { ShareLinks } from "@/features/account/share-links/share-links";
 
@@ -161,7 +162,7 @@ export const CopyLink: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy link: Link for Mom & Dad" }));
-    await expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/journey/k7Qm2x9PaB`);
+    await expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${SITE_URL}/journey/k7Qm2x9PaB`);
     await expect(await canvas.findByRole("button", { name: "Copied: Link for Mom & Dad" })).toBeVisible();
   },
 };

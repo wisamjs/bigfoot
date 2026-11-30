@@ -7,7 +7,7 @@ import { interviewHref } from "@/lib/routes";
 import { interviewMark } from "@/components/shared";
 import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Status, type Interview } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
-import { TextSkeleton } from "@/components/ui";
+import { Button, TextSkeleton } from "@/components/ui";
 
 /**
  * The application's interviews as a strip of segments, by date (BIG-174): one for each completed
@@ -55,12 +55,11 @@ export function InterviewProgress({ app, current }: { app: Application; current?
               {app.interviews[position].at === null && <> · {noDateText(app, app.interviews[position])}</>}
             </span>
             {following && (
-              <Link
-                href={interviewHref(app.id, following.id)}
-                className="touch-target inline-flex items-center rounded-control font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-fine:min-h-6"
-              >
-                <span className="sr-only">Next: </span>R{roundNumber(app, following)} · {following.title} →
-              </Link>
+              <Button asChild variant="link" className="pointer-fine:min-h-6">
+                <Link href={interviewHref(app.id, following.id)}>
+                  <span className="sr-only">Next: </span>R{roundNumber(app, following)} · {following.title} →
+                </Link>
+              </Button>
             )}
           </>
         ) : (

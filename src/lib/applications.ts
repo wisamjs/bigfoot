@@ -548,17 +548,6 @@ export function getApplicationGroups(apps: Application[], { shown = "all" }: { s
 }
 
 /**
- * Home's applications card (BIG-253): the applications list's groups for All (In progress
- * ones and Offers, never Done), each group's applications in the list's progress order.
- */
-export function applicationsCardGroups(apps: Application[]): ApplicationGroup[] {
-  return getApplicationGroups(apps).map((group) => ({
-    ...group,
-    applications: sortApplications(group.applications, { shown: group.id }).map((row) => row.application),
-  }));
-}
-
-/**
  * What the applications list shows (BIG-252): All (In progress applications and Offers, the
  * default) or one progress value, Done included. In the URL as `?progress=waiting`.
  */

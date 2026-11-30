@@ -3,7 +3,7 @@
 // way job seekers do: narrow columns, wrapping labels, dark-mode contrast. Signed in, it uses its
 // own job seeker holding the applications from scripts/dev-applications.mjs, emptied afterwards
 // (none, for a state with `applications: "none"`).
-//   npm run capture -- /home --width 1000 --selector 'section[aria-labelledby="applications-title"]'
+//   npm run capture -- /home --width 1000 --selector 'section[aria-labelledby="interviews-title"]'
 //   npm run capture -- /home --state header-menu --width 375 --theme dark
 //   npm run capture -- '/applications/[id]' --state delete-confirmation
 // Options:

@@ -27,6 +27,7 @@ import { useToday } from "@/hooks/use-today";
 import { SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
 import type { NewShareLink, ShareLink } from "@/lib/api";
 import { expiry, followingText, JOURNEY_PREVIEW_PATH, lastOpened, shareLinkPath, shortDate } from "@/lib/share-links";
+import { siteOrigin } from "@/lib/site-origin";
 import { passcodeError, shareLinkLabelError } from "@/lib/validation";
 import { PasscodeField } from "@/features/account/passcode-field/passcode-field";
 
@@ -41,7 +42,7 @@ const STAYS_PRIVATE = ["Your prep notes and interview notes", "Salary and job li
 /** The link a viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
   const isClient = useIsClient();
-  return (id: string) => (isClient ? `${window.location.origin}${shareLinkPath(id)}` : shareLinkPath(id));
+  return (id: string) => (isClient ? `${siteOrigin()}${shareLinkPath(id)}` : shareLinkPath(id));
 }
 
 /**
@@ -50,13 +51,12 @@ function useShareUrl() {
  */
 export function PreviewJourneyLink({ firstName }: { firstName: string }) {
   return (
-    <Link
-      href={JOURNEY_PREVIEW_PATH}
-      className="touch-target inline-flex items-center gap-1.5 rounded-control text-sm font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
-    >
-      <Eye className="size-4 shrink-0" aria-hidden />
-      Preview {firstName}’s journey
-    </Link>
+    <Button asChild variant="link" className="text-sm">
+      <Link href={JOURNEY_PREVIEW_PATH}>
+        <Eye className="size-4 shrink-0" aria-hidden />
+        Preview {firstName}’s journey
+      </Link>
+    </Button>
   );
 }
 

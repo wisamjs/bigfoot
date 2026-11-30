@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
+import { useIsClient } from "@/hooks/use-is-client";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { CalendarBigfoot, ClockBigfoot, DateTileSkeleton, InterviewItem } from "@/components/shared";
 import { Item, ItemGroup, Skeleton } from "@/components/ui";
 import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
@@ -8,7 +10,7 @@ import { DATE_TBD, fullDay, time } from "@/lib/format";
 import { interviewHref } from "@/lib/routes";
 
 // The agenda's parts: its groups of interviews under a heading and count, its rows, and its empty
-// states. Home's interviews card (interview-calendar) and the interviews page (BIG-308) both list
+// states. Home's interviews card (upcoming-interviews) and the interviews page (BIG-308) both list
 // interviews with them.
 
 export function interviewCount(n: number) {
@@ -22,8 +24,8 @@ type HeadingLevel = 2 | 3;
 const listClasses = "gap-0.5 px-1 pb-3 sm:px-3";
 
 /**
- * A group of interviews: its heading ("Next 2 weeks", "Date TBD") and count over its rows.
- * `ruled` sets it off from what is above it with a line, as Home's groups are from the calendar.
+ * A group of interviews: its heading ("Coming up", "Date TBD") and count over its rows. `ruled`
+ * sets it off from the group above it with a line.
  */
 export function AgendaGroup({
   id,
@@ -49,33 +51,35 @@ export function AgendaGroup({
         </Heading>
         <span className="type-meta text-body">{interviewCount(count)}</span>
       </div>
-      <ItemGroup className={listClasses}>{children}</ItemGroup>
+      <AgendaRows>{children}</AgendaRows>
     </section>
   );
 }
 
+/** The rows of interviews, without a heading: a group's, or Home's interviews card's (BIG-269). */
+export function AgendaRows({ children }: { children: ReactNode }) {
+  return <ItemGroup className={listClasses}>{children}</ItemGroup>;
+}
+
+/**
+ * Today, and whether the screen is a phone's, for AgendaItem. Dates and times are the job seeker's
+ * own, so rows render only in the browser: null on the server, which sends skeleton rows instead.
+ */
+export function useAgendaClock(): { now: Date; phone: boolean } | null {
+  const isClient = useIsClient();
+  const phone = !useMediaQuery("(min-width: 640px)");
+  // eslint-disable-next-line @eslint-react/purity -- today is read on each render on purpose: the rows render only in the browser (isClient), and a stored date would go stale past midnight.
+  return isClient ? { now: new Date(), phone } : null;
+}
+
 /**
  * One interview in the agenda, past or upcoming: a link to its interview page, in this tab (a page
- * of Bigfoot's, so no external-link icon). Its DateTile is muted once past and blue today. On a wide
- * screen the tile gives `wideLabel`, the company and role follow the title, and the time and a
- * chevron end the row; on a phone (BIG-195) the tile gives the month, the time sits under it
+ * of Bigfoot's, so no external-link icon). Its DateTile gives the month, as the lists run over
+ * months, and is muted once past and blue today. On a wide screen the company and role follow the
+ * title, and the time and a chevron end the row; on a phone (BIG-195) the time sits under the tile
  * (BIG-267), and the company alone follows the title.
  */
-export function AgendaItem({
-  item: { application, interview },
-  now,
-  phone,
-  wideLabel = "weekday",
-}: {
-  item: DatedInterview;
-  now: Date;
-  phone: boolean;
-  /**
-   * The wide tile's label: the weekday where a heading names the span (Home's "Next 2 weeks"), or the
-   * month where nothing does (the interviews page's lists, which run over months).
-   */
-  wideLabel?: "weekday" | "month";
-}) {
+export function AgendaItem({ item: { application, interview }, now, phone }: { item: DatedInterview; now: Date; phone: boolean }) {
   const at = new Date(interview.at);
   const past = at < now;
   const tone = past ? "muted" : dayKey(at) === dayKey(now) ? "today" : "outline";
@@ -87,7 +91,7 @@ export function AgendaItem({
       tile={
         phone
           ? { at: interview.at, tone, under: <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span> }
-          : { at: interview.at, tone, label: wideLabel }
+          : { at: interview.at, tone, label: "month" }
       }
       title={interview.title}
       past={past}
@@ -181,21 +185,28 @@ export function AgendaGroupSkeleton({ rows, ruled = true }: { rows: number; rule
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-4 w-20" />
       </div>
-      <ItemGroup className={listClasses}>
-        {Array.from({ length: rows }, (_, i) => (
-          <Item key={i} asChild>
-            <li>
-              <DateTileSkeleton />
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3.5 w-44 max-w-full" />
-              </span>
-              <Skeleton className="h-4 w-14 shrink-0" />
-              <span className="size-4 shrink-0" />
-            </li>
-          </Item>
-        ))}
-      </ItemGroup>
+      <AgendaRowsSkeleton rows={rows} />
     </div>
+  );
+}
+
+/** `rows` rows while they wait for the browser, sized like the real ones, without a heading. */
+export function AgendaRowsSkeleton({ rows }: { rows: number }) {
+  return (
+    <ItemGroup aria-hidden className={listClasses}>
+      {Array.from({ length: rows }, (_, i) => (
+        <Item key={i} asChild>
+          <li>
+            <DateTileSkeleton />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3.5 w-44 max-w-full" />
+            </span>
+            <Skeleton className="h-4 w-14 shrink-0" />
+            <span className="size-4 shrink-0" />
+          </li>
+        </Item>
+      ))}
+    </ItemGroup>
   );
 }

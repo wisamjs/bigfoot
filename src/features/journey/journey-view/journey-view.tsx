@@ -3,7 +3,7 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Container, LoadingRegion, Skeleton, Card } from "@/components/ui";
+import { Button, Container, LoadingRegion, Skeleton, Card } from "@/components/ui";
 import { JourneyApplications } from "@/features/journey/journey-applications/journey-applications";
 import { JourneyCalendar } from "@/features/journey/journey-calendar/journey-calendar";
 import { JourneyHeader } from "@/features/journey/journey-header/journey-header";
@@ -56,12 +56,9 @@ export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: strin
             <Lock className="size-4 shrink-0" aria-hidden />
             {copy.footer}
           </p>
-          <Link
-            href="/privacy"
-            className="touch-target rounded-control text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
-          >
-            Privacy Policy
-          </Link>
+          <Button asChild variant="inline" className="touch-target">
+            <Link href="/privacy">Privacy Policy</Link>
+          </Button>
         </Container>
       </footer>
     </div>
