@@ -9,10 +9,14 @@ import pytest
 from app import postings
 from app.postings import PostingError
 from app.routes.applications import posting_reader
-from tests.test_postings import ASHBY_LINK, GREENHOUSE_API, GREENHOUSE_LINK, Fetches, fixture
+from tests.test_postings import ASHBY_LINK, DOTTED_ASHBY_LINK, GREENHOUSE_API, GREENHOUSE_LINK, Fetches, fixture
 
 PATH = "/applications/from-posting"
-PAGES = {ASHBY_LINK: fixture("ashby-posting.html"), GREENHOUSE_API: fixture("greenhouse-job.json")}
+PAGES = {
+    ASHBY_LINK: fixture("ashby-posting.html"),
+    DOTTED_ASHBY_LINK: fixture("ashby-dotted-board.html"),
+    GREENHOUSE_API: fixture("greenhouse-job.json"),
+}
 
 
 @pytest.fixture
@@ -44,6 +48,20 @@ def test_adds_an_ashby_posting_with_its_details(client, token, boards):
     # It is the job seeker's, like any other.
     assert [a["id"] for a in client.get("/applications", headers=token()).json()] == [application["id"]]
     assert client.get("/applications", headers=token("bob")).json() == []
+
+
+def test_adds_an_ashby_posting_whose_board_has_a_dot(client, token, boards):
+    """BIG-296: a board named for a company's domain, such as `dundermifflin.com`, is read like any other."""
+    res = add(client, token, posting_url=DOTTED_ASHBY_LINK)
+    assert res.status_code == 201, res.text
+    application = res.json()
+    assert {key: application[key] for key in ("company", "title", "location", "salary", "posting_url")} == {
+        "company": "Dunder Mifflin",
+        "title": "Regional Manager, Remote",
+        "location": "remote",
+        "salary": None,
+        "posting_url": DOTTED_ASHBY_LINK,
+    }
 
 
 def test_adds_a_greenhouse_posting_with_its_details(client, token, boards):
