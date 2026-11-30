@@ -7,7 +7,6 @@ import {
   eslintErrors,
   failureBlock,
   located,
-  onlyMarkdown,
   openapiErrors,
   prettierErrors,
   pytestErrors,
@@ -23,13 +22,15 @@ const lineOf = (file: string, needle: string) =>
     .findIndex((line) => line.includes(needle)) + 1;
 
 describe("which files a check looks at", () => {
-  const config = { files: ["**/*.md", "src/**/*.{ts,tsx}"], ignorePaths: [".claude/**"] };
+  const config = JSON.parse(readFileSync(join(ROOT, "cspell.json"), "utf8"));
   const pick = (name: string, staged: string[]) => CHECKS.find((check) => check.name === name)?.files?.(staged);
 
   it("spells the staged files cspell.json takes in, less its ignored paths", () => {
     expect(spelled("README.md", config)).toBe(true);
     expect(spelled("src/lib/dates.ts", config)).toBe(true);
-    expect(spelled(".claude/skills/x/SKILL.md", config)).toBe(false);
+    expect(spelled(".claude/skills/pick-up-ticket/SKILL.md", config)).toBe(true);
+    expect(spelled(".claude/worktrees/big-1/README.md", config)).toBe(false);
+    expect(spelled(".claude/skills/typeui-design-system/buttons.md", config)).toBe(false);
     expect(spelled("docs/snapshots/home/empty-dark.png", config)).toBe(false);
   });
 
@@ -43,12 +44,6 @@ describe("which files a check looks at", () => {
   it("runs types, tests, and stories on the whole project, whatever is staged", () => {
     for (const name of ["tokens", "stories", "pytest", "openapi", "tsc", "test", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
-  });
-
-  it("runs only spelling for a commit of only .md files", () => {
-    expect(onlyMarkdown(["README.md", "docs/contributing.md"])).toBe(true);
-    expect(onlyMarkdown(["README.md", "src/a.tsx"])).toBe(false);
-    expect(onlyMarkdown([])).toBe(false);
   });
 });
 

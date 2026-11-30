@@ -22,7 +22,7 @@ Coverage floors live in [`vitest.config.mts`](../vitest.config.mts) and the `tes
 
 ## CI
 
-[`ci.yml`](../.github/workflows/ci.yml) runs the same checks as parallel jobs behind one required check, `ci-passed`. Its database is a Postgres 17 container, so it needs no secret. When it fails, `npm run ci-failures` prints each failed job's failed tests, each with its first error line, then its log tail with DOM dumps cut short. CI starts its servers cold, so when smoke or a11y is slow or flaky locally, read the CI run (`gh run list`) too. Every PR that changes more than `.md` files also waits for the owner's approval (the `review-gate` job).
+[`ci.yml`](../.github/workflows/ci.yml) runs the same checks as parallel jobs behind one required check, `ci-passed`. Its database is a Postgres 17 container, so it needs no secret. When it fails, `npm run ci-failures` prints each failed job's failed tests, each with its first error line, then its log tail with DOM dumps cut short. CI starts its servers cold, so when smoke or a11y is slow or flaky locally, read the CI run (`gh run list`) too. A PR that changes only `.md` files runs spelling and formatting and skips the rest, since nothing else reads Markdown. Every other PR runs every job and waits for the owner's approval (the `review-gate` job); [`scripts/code-changed.mjs`](../scripts/code-changed.mjs) decides which is which, and the pre-commit hook uses it too.
 
 ## The API
 
