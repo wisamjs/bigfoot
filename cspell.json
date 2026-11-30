@@ -49,10 +49,12 @@
     "/\\b(?:center|colors?|gray)-[\\w:\\-\\[\\]./]*/g"
   ],
   "words": [
+    "ACMR",
     "Agritech",
     "Airtable",
     "Allo",
     "AODA",
+    "apos",
     "authjs",
     "autodocs",
     "autouse",
@@ -90,6 +92,7 @@
     "Instacart",
     "Inés",
     "isready",
+    "junitxml",
     "labelledby",
     "Lightspeed",
     "lineterm",
@@ -148,6 +151,7 @@
     "Wordmark",
     "worktrees",
     "xact",
+    "xunit",
     "Zaghal"
   ],
   "files": [
