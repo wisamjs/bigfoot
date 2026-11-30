@@ -9,13 +9,14 @@ from app.samples import sample_applications
 NOW = datetime(2026, 11, 20, 9, 15, tzinfo=UTC)
 
 
-def test_samples_are_four_made_up_applications_in_different_states():
+def test_samples_are_five_made_up_applications_in_different_states():
     samples = sample_applications(NOW)
     assert [(s["company"], s.get("status", "in_progress"), s.get("outcome")) for s in samples] == [
         ("Northwind Robotics", "in_progress", None),
         ("Juniper Labs", "in_progress", None),
         ("Blue Heron Health", "done", "offer"),
         ("Cedarline", "done", "rejected"),
+        ("Alder & Finch", "shortlisted", None),
     ]
 
 
@@ -25,6 +26,7 @@ def test_samples_applied_in_the_past_few_weeks():
         date(2026, 11, 15),
         date(2026, 10, 25),
         date(2026, 11, 1),
+        None,
     ]
 
 
@@ -46,6 +48,12 @@ def test_every_sample_passes_the_rules_a_job_seeker_s_own_application_does():
             people = [{"role": role, "name": name} for role, name in participants]
             InterviewCreate.model_validate({"category": category, "title": title, "at": at, "participants": people})
         assert all(at.date() >= sample["applied_on"] for _, _, at, _ in sample["interviews"])
+
+
+def test_the_shortlisted_sample_has_no_applied_date_and_no_interviews():
+    shortlisted = next(s for s in sample_applications(NOW) if s.get("status") == "shortlisted")
+    assert shortlisted["applied_on"] is None
+    assert shortlisted["interviews"] == []
 
 
 def test_samples_move_with_the_day_they_are_made():

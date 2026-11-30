@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Ellipsis, Trash2 } from "lucide-react";
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
 import {
   Button,
@@ -17,9 +17,11 @@ import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";
 import { DeleteApplicationDialog } from "@/features/applications/application-dialogs/application-dialogs";
 import { StatusMenuItems, type StatusChange } from "@/features/applications/change-status-menu/change-status-menu";
+import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
 import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
 import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
 import { UNSCHEDULED_PILL } from "@/components/shared";
+import { ShortDay } from "@/features/applications/application-when/application-when";
 import {
   applicationProgress,
   calendarDaysBetween,
@@ -28,10 +30,13 @@ import {
   parseDay,
   type Application,
   type Progress,
+  type ShortlistedApplication,
 } from "@/lib/applications";
 
+type Pill = { pill: string; dot: string };
+
 /** The progress badge's colours: its dot and its pill. */
-const PROGRESS_TONE: Record<Progress["id"], { pill: string; dot: string }> = {
+const PROGRESS_TONE: Record<Progress["id"], Pill> = {
   waiting: { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" },
   // Next round · date TBD (BIG-221): neutral, neither warning nor blue.
   unscheduled: UNSCHEDULED_PILL,
@@ -51,7 +56,6 @@ export function ApplicationHeader({ app }: { app: Application }) {
   const tracker = useSaveStatus();
   const [deleting, setDeleting] = useState(false);
   const [asking, setAsking] = useState<MarkDoneAsking | null>(null);
-  const location = locationText(app);
 
   function change(picked: StatusChange) {
     // "Dated after now" is worked out as the outcome is picked; the server checks it again.
@@ -62,24 +66,25 @@ export function ApplicationHeader({ app }: { app: Application }) {
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <h1 className="m-0 type-page-title break-words text-heading">{app.company}</h1>
-        <p className="m-0 mt-2 type-lead break-words text-body">
-          {app.title}
-          {location && ` · ${location}`}
-        </p>
-        {app.is_sample && (
-          <div className="mt-2">
-            <SampleBadge />
-          </div>
-        )}
-      </div>
+      <HeadingText app={app} />
       <div className="flex flex-col items-start gap-2 sm:items-end">
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
           <ProgressBadge app={app} />
           <div className="flex items-center gap-3">
             <MarkDoneMenu app={app} onPick={change} />
-            <MoreMenu app={app} onPick={change} onDelete={() => setDeleting(true)} />
+            <MoreMenu
+              company={app.company}
+              phoneItems={(focusMenu) => (
+                <StatusMenuItems
+                  app={app}
+                  onPick={(picked) => {
+                    focusMenu();
+                    change(picked);
+                  }}
+                />
+              )}
+              onDelete={() => setDeleting(true)}
+            />
           </div>
         </div>
         <SaveStatus status={tracker.status} label="Status" onRetry={tracker.retry} />
@@ -95,15 +100,65 @@ export function ApplicationHeader({ app }: { app: Application }) {
   );
 }
 
+/**
+ * A Shortlisted application's heading (BIG-285): the company, its role and location, and on the
+ * right "Shortlisted · Nov 29" where progress would be, Mark applied where Mark done… is, and ⋯
+ * with Delete application. It has no status choices: Mark applied is the one way on.
+ */
+export function ShortlistedHeader({ app }: { app: ShortlistedApplication }) {
+  const [deleting, setDeleting] = useState(false);
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <HeadingText app={app} />
+      <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
+        <StatusPill tone={UNSCHEDULED_PILL}>
+          Shortlisted · <ShortDay at={app.created_at} />
+        </StatusPill>
+        <div className="flex items-center gap-3">
+          <MarkApplied app={app} />
+          <MoreMenu company={app.company} onDelete={() => setDeleting(true)} />
+        </div>
+      </div>
+      <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
+    </div>
+  );
+}
+
+/** The company, then its role and location, and a sample's badge. */
+function HeadingText({ app }: { app: Pick<Application, "company" | "title" | "location" | "office_days" | "is_sample"> }) {
+  const location = locationText(app);
+  return (
+    <div className="min-w-0">
+      <h1 className="m-0 type-page-title break-words text-heading">{app.company}</h1>
+      <p className="m-0 mt-2 type-lead break-words text-body">
+        {app.title}
+        {location && ` · ${location}`}
+      </p>
+      {app.is_sample && (
+        <div className="mt-2">
+          <SampleBadge />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Where the application stands, as a pill: "Waiting · 5 days", "Interview scheduled", "Offer", "Done · Rejected". */
 export function ProgressBadge({ app }: { app: Application }) {
   const progress = applicationProgress(app);
-  const tone = PROGRESS_TONE[progress.id];
+  return (
+    <StatusPill tone={PROGRESS_TONE[progress.id]}>
+      {progress.label}
+      {progress.id === "waiting" && <WaitingDays since={app.waiting_since} />}
+    </StatusPill>
+  );
+}
+
+function StatusPill({ tone, children }: { tone: Pill; children: ReactNode }) {
   return (
     <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${tone.pill}`}>
       <span aria-hidden className={`size-2 rounded-full ${tone.dot}`} />
-      {progress.label}
-      {progress.id === "waiting" && <WaitingDays since={app.waiting_since} />}
+      {children}
     </span>
   );
 }
@@ -147,8 +202,19 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
   onPick(change);
 }
 
-/** ⋯: Delete application, and on a phone the Change status choices above it. */
-function MoreMenu({ app, onPick, onDelete }: { app: Application; onPick: (change: StatusChange) => void; onDelete: () => void }) {
+/**
+ * ⋯: Delete application, and on a phone `phoneItems` (the Change status choices) above it, which
+ * call `focusMenu` before a pick so focus has somewhere to return when the menu closes.
+ */
+function MoreMenu({
+  company,
+  phoneItems,
+  onDelete,
+}: {
+  company: string;
+  phoneItems?: (focusMenu: () => void) => ReactNode;
+  onDelete: () => void;
+}) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Only read while the menu is open, so the server's guess never shows.
@@ -157,14 +223,14 @@ function MoreMenu({ app, onPick, onDelete }: { app: Application; onPick: (change
     <div ref={setContainer} className="relative">
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button ref={triggerRef} variant="secondary" className="px-3" aria-label={`More actions, ${app.company}`}>
+          <Button ref={triggerRef} variant="secondary" className="px-3" aria-label={`More actions, ${company}`}>
             <Ellipsis className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" container={container}>
-          {!wide && (
+          {!wide && phoneItems && (
             <>
-              <StatusMenuItems app={app} onPick={(change) => pickFrom(triggerRef, change, onPick)} />
+              {phoneItems(() => triggerRef.current?.focus())}
               <DropdownMenuSeparator />
             </>
           )}

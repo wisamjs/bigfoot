@@ -5,11 +5,15 @@ import { cacheLife, cacheTag } from "next/cache";
 import { accountTag } from "@/lib/account";
 import {
   applicationsTag,
+  appliedOf,
+  shortlistOf,
+  type AnyApplication,
   type Application,
   type ApplicationChanges,
   type ApplicationFields,
   type Interview,
   type InterviewFields,
+  type ShortlistedApplication,
 } from "@/lib/applications";
 import type { Journey, ShareLinkStatus } from "@/lib/journey";
 import { jobSeekerTag } from "@/lib/sentry";
@@ -336,8 +340,9 @@ export function getJourney(id: string, viewerToken: string) {
   return viewerRequest<Journey>(`/share-links/${encodeURIComponent(id)}/journey`, { viewerToken });
 }
 
+/** Every application, Shortlisted ones included, straight from the API (the data download). */
 export function listApplications(jobSeekerId: string) {
-  return request<Application[]>(jobSeekerId, "/applications");
+  return request<AnyApplication[]>(jobSeekerId, "/applications");
 }
 
 /**
@@ -346,7 +351,20 @@ export function listApplications(jobSeekerId: string) {
  * with an access token (docs/adr/0003, such as the calendar cron) go straight to the API, so they show
  * once the lifetime below runs out. Use this for pages; `listApplications` always asks the API.
  */
-export async function getApplications(jobSeekerId: string) {
+export async function getApplications(jobSeekerId: string): Promise<Application[]> {
+  return appliedOf(await readApplications(jobSeekerId));
+}
+
+/**
+ * The job seeker's Shortlist (GLOSSARY.md, BIG-285): their Shortlisted applications, newest first,
+ * from the same cached read as `getApplications`, which leaves them out so no progress, Home, or
+ * interview code ever sees one.
+ */
+export async function getShortlist(jobSeekerId: string): Promise<ShortlistedApplication[]> {
+  return shortlistOf(await readApplications(jobSeekerId));
+}
+
+async function readApplications(jobSeekerId: string) {
   // Outside the cached function: inside it, the call would run only on a miss.
   await identify(jobSeekerId);
   return cachedApplications(jobSeekerId);
@@ -358,7 +376,7 @@ async function cachedApplications(jobSeekerId: string) {
   "use cache";
   cacheTag(applicationsTag(jobSeekerId));
   cacheLife(PAGE_CACHE_LIFE);
-  return send<Application[]>(jobSeekerId, "/applications");
+  return send<AnyApplication[]>(jobSeekerId, "/applications");
 }
 
 export function createApplication(jobSeekerId: string, fields: Partial<ApplicationFields>) {

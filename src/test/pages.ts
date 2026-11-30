@@ -4,7 +4,7 @@ import { isDone, type Application, type Interview } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 import type { Journey } from "@/lib/journey";
 import { previewApplications } from "@/lib/mock-data";
-import { application, interview } from "@/test/applications";
+import { application, interview, shortlisted } from "@/test/applications";
 
 // The Pages stories' data (BIG-203): one job seeker's search, seen on every page at one fixed
 // "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. Every story runs at that
@@ -258,6 +258,18 @@ export const plinth = done("plinth", "withdrawn", 8, {
 
 /** Everything at once: Waiting, Interviewing, an Offer, and Done ones. */
 export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, brightwater, plinth];
+
+/** The Shortlist (BIG-285), newest first: one with its job posting and location, one without either. */
+export const shortlist = [
+  shortlisted("alder", {
+    company: "Alder & Finch",
+    title: "Platform Engineer",
+    location: "remote",
+    posting_url: "https://jobs.example.com/alder-finch/platform-engineer",
+    created_at: `${dayOf(-1)}T17:00:00Z`,
+  }),
+  shortlisted("kestrel", { company: "Kestrel Analytics", title: "Senior Frontend Engineer", created_at: `${dayOf(-6)}T17:00:00Z` }),
+];
 
 /** A new job seeker's sample applications, as onboarding adds them. */
 export const samples = previewApplications(NOW).map((sample) => ({ ...sample, is_sample: true }));

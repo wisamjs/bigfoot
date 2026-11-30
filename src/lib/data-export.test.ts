@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Application, Interview } from "./applications";
 import { applicationsCsv, dataExportJson, exportFileName, neutralizeFormula } from "./data-export";
+import { shortlisted } from "@/test/applications";
 
 const ts = "2026-11-02T15:00:00.000Z";
 
@@ -184,6 +185,13 @@ describe("applicationsCsv", () => {
     };
     const rows = parseCsv(applicationsCsv([application({ interviews: [unscheduled] })]).slice(1));
     expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People management)");
+  });
+
+  it("writes a Shortlisted application with its status and an empty applied date (BIG-285)", () => {
+    const rows = parseCsv(applicationsCsv([shortlisted("s1", { company: "Alder & Finch" })]).slice(1));
+    expect(rows[1][rows[0].indexOf("Status")]).toBe("Shortlisted");
+    expect(rows[1][rows[0].indexOf("Applied date")]).toBe("");
+    expect(rows[1][rows[0].indexOf("Company")]).toBe("Alder & Finch");
   });
 
   it("quotes cells holding quotes and newlines", () => {

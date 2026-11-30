@@ -19,6 +19,7 @@ import {
   getJourney,
   getShareLinkStatus,
   getShareLinks,
+  getShortlist,
   listAccessTokens,
   listApplications,
   listInterviews,
@@ -69,6 +70,31 @@ describe("getApplications", () => {
     vi.mocked(Sentry.setUser).mockClear();
     await listApplications("seeker-1");
     expect(Sentry.setUser).toHaveBeenCalledOnce();
+  });
+});
+
+describe("getShortlist and getApplications (BIG-285)", () => {
+  const shortlisted = (id: string, created_at: string) => ({ id, status: "shortlisted", applied_on: null, created_at });
+  beforeEach(() => {
+    fetchMock.mockImplementation(async () =>
+      Response.json([
+        shortlisted("older", "2026-11-20T17:00:00Z"),
+        { id: "applied", status: "in_progress", applied_on: "2026-11-02", created_at: "2026-11-21T17:00:00Z" },
+        shortlisted("newer", "2026-11-28T17:00:00Z"),
+      ]),
+    );
+  });
+
+  it("splits one read: getApplications leaves Shortlisted ones out, so Home, interviews, and progress never see one", async () => {
+    expect((await getApplications("seeker-1")).map((app) => app.id)).toEqual(["applied"]);
+  });
+
+  it("gives the Shortlist newest first", async () => {
+    expect((await getShortlist("seeker-1")).map((app) => app.id)).toEqual(["newer", "older"]);
+  });
+
+  it("keeps every one in the data download's read", async () => {
+    expect((await listApplications("seeker-1")).map((app) => app.id)).toEqual(["older", "applied", "newer"]);
   });
 });
 

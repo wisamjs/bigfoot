@@ -27,6 +27,7 @@ from app.domain import (
     TAKEAWAY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     WHAT_THEY_ASKED_MAX_LENGTH,
+    AppliedStatus,
     InterviewCategory,
     Location,
     Outcome,
@@ -223,7 +224,17 @@ OFFICE_DAYS = Field(
     examples=[3],
 )
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
-STATUS = "Whether the application is still going (GLOSSARY.md, status)."
+STATUS = (
+    "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to "
+    "apply to, with no applied date), `in_progress`, or `done`."
+)
+APPLIED_ON = "When the job seeker applied. Null exactly while the application is Shortlisted, which Mark applied ends."
+MARK_APPLIED = (
+    "Mark applied (GLOSSARY.md, status): setting a Shortlisted application's status to `in_progress` sets its "
+    "applied date to `applied_on` when sent (never in the future), or today. It never goes back to `shortlisted`."
+)
+SHORTLISTED_APPLIED_ON = "A Shortlisted application has no applied date: Mark applied gives it one."
+SHORTLISTED_INTERVIEW = "A Shortlisted application can't have interviews. Mark it applied first."
 OUTCOME = "How a Done application ended. Required when the status is `done`, and only then."
 DONE_ON = (
     "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before "
@@ -347,7 +358,9 @@ class ApplicationCreate(BaseModel):
     office_days: OfficeDays | None = OFFICE_DAYS
     salary: Salary = SALARY
     applied_on: date | None = Field(
-        default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
+        default=None,
+        description=f"When the job seeker applied. Defaults to today. {SHORTLISTED_APPLIED_ON}",
+        examples=["2026-11-02"],
     )
     status: Status = Field(default="in_progress", description=STATUS)
     outcome: Outcome | None = Field(default=None, description=OUTCOME)
@@ -358,6 +371,8 @@ class ApplicationCreate(BaseModel):
 
     @model_validator(mode="after")
     def _outcome_matches_status(self) -> "ApplicationCreate":
+        if self.status == "shortlisted" and self.applied_on is not None:
+            raise ValueError(SHORTLISTED_APPLIED_ON)
         check_outcome(self.status, self.outcome)
         check_office_days(self.location, self.office_days)
         check_done(self.status, self.done_on, self.outcome_note, self.applied_on)
@@ -403,9 +418,13 @@ class ApplicationPatch(BaseModel):
     office_days: OfficeDays | None = OFFICE_DAYS
     salary: Salary = SALARY
     applied_on: date | None = Field(
-        default=None, description="When the job seeker applied. Cannot be cleared.", examples=["2026-11-02"]
+        default=None,
+        description="When the job seeker applied. Cannot be cleared. Sent with Mark applied, never in the future.",
+        examples=["2026-11-02"],
     )
-    status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["done"])
+    status: AppliedStatus | None = Field(
+        default=None, description=f"{STATUS} Cannot be cleared. {MARK_APPLIED}", examples=["done"]
+    )
     outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["offer"])
     done_on: date | None = Field(default=None, description=DONE_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
@@ -428,13 +447,23 @@ class ApplicationPatch(BaseModel):
 def check_outcome(status: str, outcome: str | None) -> None:
     if status == "done" and outcome is None:
         raise ValueError("outcome is required when the status is done")
-    if status == "in_progress" and outcome is not None:
+    if status != "done" and outcome is not None:
         raise ValueError("outcome is only for a done application")
 
 
-def latest_done_on() -> date:
-    """The latest done date allowed: tomorrow in UTC, which is already today in the time zones ahead of it."""
+def latest_day() -> date:
+    """The latest done date or applied date allowed: tomorrow in UTC, which is already today in the time zones
+    ahead of it."""
     return datetime.now(UTC).date() + timedelta(days=1)
+
+
+def mark_applied_on(applied_on: date | None) -> date:
+    """Mark applied's applied date: the one sent, never in the future, or today in UTC."""
+    if applied_on is None:
+        return datetime.now(UTC).date()
+    if applied_on > latest_day():
+        raise ValueError("applied_on cannot be in the future")
+    return applied_on
 
 
 def check_done(status: str, done_on: date | None, outcome_note: str | None, applied_on: date | None) -> None:
@@ -449,7 +478,7 @@ def check_done(status: str, done_on: date | None, outcome_note: str | None, appl
         return
     if applied_on is not None and done_on < applied_on:
         raise ValueError("done_on cannot be before applied_on")
-    if done_on > latest_done_on():
+    if done_on > latest_day():
         raise ValueError("done_on cannot be in the future")
 
 
@@ -586,7 +615,8 @@ class Interview(BaseModel):
 
 
 class Application(BaseModel):
-    """One role at one company that the job seeker has applied to, with its interviews."""
+    """One role at one company that the job seeker is pursuing, from shortlisting it to its outcome, with its
+    interviews."""
 
     id: UUID
     company: str = COMPANY
@@ -595,7 +625,7 @@ class Application(BaseModel):
     location: Location | None = Field(description=LOCATION.description, examples=LOCATION.examples)
     office_days: int | None = Field(description=OFFICE_DAYS.description, examples=OFFICE_DAYS.examples)
     salary: str | None = Field(description=SALARY.description, examples=SALARY.examples)
-    applied_on: date = Field(description="When the job seeker applied.", examples=["2026-11-02"])
+    applied_on: date | None = Field(description=APPLIED_ON, examples=["2026-11-02"])
     status: Status = Field(description=STATUS)
     outcome: Outcome | None = Field(description=OUTCOME)
     done_on: date | None = Field(description=DONE_ON, examples=["2026-11-16"])

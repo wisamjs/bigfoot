@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";
 import { InterviewStrip, type StripInterview } from "@/components/shared/interview-strip/interview-strip";
 import { GROUP_TONE } from "@/components/shared/status-tone/status-tone";
-import type { ApplicationGroup, Status } from "@/lib/applications";
+import type { ApplicationGroup, AppliedStatus } from "@/lib/applications";
 
 /**
  * An application's progress, in the applications list and the journey's Where things stand: its
@@ -21,7 +21,7 @@ export function ApplicationProgress({
   group: ApplicationGroup["id"];
   label: ReactNode;
   interviews: readonly StripInterview[];
-  status: Status;
+  status: AppliedStatus;
   inline?: boolean;
   noInterviews?: ReactNode;
 }) {

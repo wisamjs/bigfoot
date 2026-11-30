@@ -33,6 +33,7 @@ export const SHOWN_IN = {
   "src/features/applications/sort-menu/sort-menu.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
   "src/features/applications/editable-heading/editable-heading.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
+  "src/features/applications/mark-applied/mark-applied.tsx": "src/features/applications/shortlist-card/shortlist-card.stories.tsx",
   "src/features/applications/application-header/application-header.tsx":
     "src/features/applications/application-editor/application-editor.stories.tsx",
   "src/features/applications/interview-list/interview-list.tsx":
