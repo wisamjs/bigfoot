@@ -3,7 +3,8 @@
 # then every Vitest test with the coverage floor, then the story tests in Chrome) before every commit; a failing test blocks it.
 # Committing is the verify run: AGENTS.md, docs/contributing.md, and the pick-up-ticket skill rely on it.
 # Verify runs under scripts/snapshots.mjs, so its story tests also retake the picture of every Pages story, dark and light,
-# in docs/snapshots/ (only the ones whose pixels changed). That folder is git-ignored: the pictures stay on this machine.
+# in docs/snapshots/ (only the ones whose pixels changed), then stages that folder, so every commit, and so every PR,
+# carries the pictures of the pages it changes.
 # A commit of only .md files runs just the spelling check, and takes no pictures, as CI's review gate skips them too
 # (scripts/review-needed.mjs).
 # A worktree without its own node_modules is stopped first: see scripts/check-worktree-packages.mjs.
@@ -13,4 +14,6 @@ staged=$(git diff --cached --name-only)
 if [ -n "$staged" ] && ! printf '%s\n' "$staged" | grep -qv '\.md$'; then
   exec npm run --silent spell
 fi
-exec node scripts/snapshots.mjs npm run --silent verify
+node scripts/snapshots.mjs npm run --silent verify || exit 1
+# -A: a picture whose story is gone was removed, and its removal is staged too.
+exec git add -A docs/snapshots

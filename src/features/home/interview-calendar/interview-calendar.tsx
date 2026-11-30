@@ -1,18 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useHomeView } from "@/features/home/interview-calendar/home-view";
-import { CalendarBigfoot, ClockBigfoot } from "@/components/shared";
+import { CalendarBigfoot, ClockBigfoot, DateTileSkeleton, InterviewItem } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { interviewHref } from "@/lib/routes";
 import { capitalize } from "@/lib/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { Button, DayGrid, MonthGrid, type DayMark, Skeleton } from "@/components/ui";
+import { Button, DayGrid, Item, ItemGroup, MonthGrid, type DayMark, Skeleton } from "@/components/ui";
 import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
-import { DATE_TBD, fullDay, shortMonth, shortWeekday, time } from "@/lib/format";
+import { DATE_TBD, fullDay, time } from "@/lib/format";
 import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWindow, upcomingWindow, weekOf } from "@/lib/calendar";
 
 function interviewCount(n: number) {
@@ -219,31 +217,25 @@ function PickedDay({ date, items, now }: { date: Date; items: DatedInterview[]; 
       {items.length === 0 ? (
         <p className="m-0 text-body">No interviews this day.</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
+        <ItemGroup>
           {items.map((item) => (
             <PickedInterview key={item.interview.id} item={item} past={new Date(item.interview.at) < now} />
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </section>
   );
 }
 
+/** One interview of the picked day, on one line: its time, title, and company. */
 function PickedInterview({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
-  const at = new Date(interview.at);
   return (
-    <li>
-      <Link
-        href={interviewHref(application.id, interview.id)}
-        className="group -mx-1.5 flex items-center gap-2 rounded-control px-1.5 py-0.5 text-body transition-colors hover:bg-card hover:text-heading focus-visible:outline-2 focus-visible:outline-brand pointer-coarse:min-h-11"
-      >
-        <span className={`min-w-0 flex-1 break-words ${past ? "" : "text-heading"}`}>
-          <span className="sr-only">Open interview: </span>
-          {time(at)} · {interview.title} · {application.company}
-        </span>
-        <ChevronRight className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-      </Link>
-    </li>
+    <InterviewItem
+      variant="compact"
+      href={interviewHref(application.id, interview.id)}
+      title={`${time(new Date(interview.at))} · ${interview.title} · ${application.company}`}
+      past={past}
+    />
   );
 }
 
@@ -288,15 +280,11 @@ function Agenda({
         </h3>
         <span className="type-meta text-body">{interviewCount(items.length)}</span>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
-        {items.map((d) =>
-          phone ? (
-            <PhoneAgendaItem key={d.interview.id} item={d} past={new Date(d.interview.at) < now} />
-          ) : (
-            <AgendaItem key={d.interview.id} item={d} past={new Date(d.interview.at) < now} />
-          ),
-        )}
-      </ul>
+      <ItemGroup className={agendaListClasses}>
+        {items.map((d) => (
+          <AgendaItem key={d.interview.id} item={d} now={now} phone={phone} />
+        ))}
+      </ItemGroup>
     </section>
   );
 }
@@ -316,101 +304,52 @@ function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
         </h3>
         <span className="type-meta text-body">{interviewCount(items.length)}</span>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
+      <ItemGroup className={agendaListClasses}>
         {items.map(({ application, interview }) => {
           const round = roundNumber(application, interview);
           return (
-            <li key={interview.id}>
-              <Link
-                href={interviewHref(application.id, interview.id)}
-                className={`${agendaItemClasses} group transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
-              >
-                <span className="sr-only">{`Open interview: ${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}</span>
-                <span
-                  aria-hidden
-                  className={`${dateTileClasses} justify-center self-stretch border-2 border-dashed border-line-brand text-sm font-bold tracking-wide text-fg-brand`}
-                >
-                  TBD
-                </span>
-                <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-                  <span className="font-semibold break-words text-heading">{interview.title}</span>
-                  <span className="text-sm break-words text-body">
-                    {application.company} · Round {round}
-                  </span>
-                </span>
-                <ChevronRight
-                  className="size-4 shrink-0 text-body transition-transform duration-200 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </Link>
-            </li>
+            <InterviewItem
+              key={interview.id}
+              href={interviewHref(application.id, interview.id)}
+              name={`${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}
+              tile={{ at: null }}
+              title={interview.title}
+              subtitle={`${application.company} · Round ${round}`}
+            />
           );
         })}
-      </ul>
+      </ItemGroup>
     </section>
   );
 }
 
 /**
- * One interview in the agenda, past or upcoming: a link to its interview page, in this tab (a
- * page of Bigfoot's, so no external-link icon). The chevron says it opens another page.
+ * One interview in the agenda, past or upcoming: a link to its interview page, in this tab (a page
+ * of Bigfoot's, so no external-link icon). Its DateTile is muted once past and blue today. On a wide
+ * screen the tile gives the weekday (the heading names the span), the company and role follow the
+ * title, and the time and a chevron end the row; on a phone (BIG-195) the tile gives the month, the
+ * time sits under it (BIG-267), and the company alone follows the title.
  */
-function AgendaItem({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
+function AgendaItem({ item: { application, interview }, now, phone }: { item: DatedInterview; now: Date; phone: boolean }) {
   const at = new Date(interview.at);
+  const past = at < now;
+  const tone = past ? "muted" : dayKey(at) === dayKey(now) ? "today" : "outline";
   return (
-    <li>
-      <Link
-        href={interviewHref(application.id, interview.id)}
-        className={`${agendaItemClasses} group transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
-      >
-        {/* The link's name, in full; the row below is the same, laid out for the eye (WCAG 2.5.3:
-            a name from the content, not an aria-label that leaves the visible text out). */}
-        <span className="sr-only">{`Open interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
-        <time aria-hidden dateTime={interview.at} className={dateTile(past)}>
-          <span className="type-eyebrow">{shortWeekday(at)}</span>
-          <span className="text-xl leading-none font-bold">{at.getDate()}</span>
-        </time>
-        <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`font-semibold break-words ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
-          <span className="text-sm break-words text-body">
-            {application.company} · {application.title}
-          </span>
-        </span>
-        <span aria-hidden className="shrink-0 text-sm whitespace-nowrap text-body">
-          {time(at)}
-        </span>
-        <ChevronRight className="size-4 shrink-0 text-body transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-      </Link>
-    </li>
-  );
-}
-
-/**
- * One interview in a phone's agenda (BIG-195): its date tile (month and day) over its time, then its
- * title and company. The tile is coloured as the desktop's (BIG-267).
- */
-function PhoneAgendaItem({ item: { application, interview }, past }: { item: DatedInterview; past: boolean }) {
-  const at = new Date(interview.at);
-  return (
-    <li>
-      <Link
-        href={interviewHref(application.id, interview.id)}
-        className={`${agendaItemClasses} transition-colors duration-200 hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
-      >
-        <span className="sr-only">{`Open interview: ${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}</span>
-        <span aria-hidden className="flex w-16 flex-none flex-col items-center gap-1">
-          <time dateTime={interview.at} className={dateTile(past)}>
-            <span className="type-eyebrow">{shortMonth(at)}</span>
-            <span className="text-xl leading-none font-bold">{at.getDate()}</span>
-          </time>
-          <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span>
-        </span>
-        <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className={`font-semibold break-words ${past ? "text-body" : "text-heading"}`}>{interview.title}</span>
-          <span className="text-sm break-words text-body">{application.company}</span>
-        </span>
-      </Link>
-    </li>
+    <InterviewItem
+      href={interviewHref(application.id, interview.id)}
+      // The link's name, in full (WCAG 2.5.3: a name from the content, not an aria-label that leaves the visible text out).
+      name={`${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
+      tile={
+        phone
+          ? { at: interview.at, tone, under: <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span> }
+          : { at: interview.at, tone, label: "weekday" }
+      }
+      title={interview.title}
+      past={past}
+      subtitle={phone ? application.company : `${application.company} · ${application.title}`}
+      end={phone ? undefined : <span className="whitespace-nowrap">{time(at)}</span>}
+      mark={phone ? null : undefined}
+    />
   );
 }
 
@@ -482,29 +421,25 @@ export function InterviewCalendarSkeleton() {
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 w-20" />
         </div>
-        <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
+        <ItemGroup className={agendaListClasses}>
           {Array.from({ length: 4 }, (_, i) => (
-            <li key={i} className={agendaItemClasses}>
-              <Skeleton className="h-13 w-12 shrink-0" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3.5 w-44 max-w-full" />
-              </span>
-              <Skeleton className="h-4 w-14 shrink-0" />
-              <span className="size-4 shrink-0" />
-            </li>
+            <Item key={i} asChild>
+              <li>
+                <DateTileSkeleton />
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3.5 w-44 max-w-full" />
+                </span>
+                <Skeleton className="h-4 w-14 shrink-0" />
+                <span className="size-4 shrink-0" />
+              </li>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       </div>
     </div>
   );
 }
 
-// Shared by the agenda and its skeleton, so the two can't drift apart.
-const agendaItemClasses = "flex items-center gap-3.5 rounded-control px-3 py-2.5";
-const dateTileClasses = "flex w-12 flex-none flex-col items-center rounded-control py-1.5";
-
-/** A dated interview's tile in the agenda, on desktop and phone alike: blue while ahead, grey once past. */
-function dateTile(past: boolean) {
-  return `${dateTileClasses} ${past ? "bg-card-strong text-body" : "bg-tone-blue text-tone-blue-fg"}`;
-}
+/** The agenda's lists and their skeleton, so the two can't drift apart. */
+const agendaListClasses = "gap-0.5 px-1 pb-3 sm:px-3";

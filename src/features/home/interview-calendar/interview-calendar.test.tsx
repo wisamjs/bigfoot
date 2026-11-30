@@ -260,16 +260,19 @@ describe("InterviewCalendar on a phone (BIG-195)", () => {
     expect(screen.getByRole("button", { name: /November 25, 1 interview$/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("lists each interview with its time under a blue tile, as on desktop, and not how far off it is", () => {
-    render(<InterviewCalendar interviews={interviewsOn(21, 25)} />);
-    const [soonest, later] = agendaItems();
+  it("lists each interview with its time under its DateTile, toned as on desktop, and not how far off it is", () => {
+    render(<InterviewCalendar interviews={[...interviewsToday(18), ...interviewsOn(21, 25)]} />);
+    const [today, soonest, later] = agendaItems();
     expect(within(soonest).getByText("Company 0")).toBeInTheDocument();
     expect(within(soonest).getByText(/^10:00/)).toBeInTheDocument();
+    // The tile is aria-hidden, with no role, so this finds it by its day; its month is beside the day.
+    // eslint-disable-next-line testing-library/no-node-access -- see above
+    expect(within(today).getByText("20").parentElement).toHaveClass("bg-tone-blue");
     for (const item of [soonest, later]) {
-      // The tile is aria-hidden, with no role, so this finds it by its day.
       const day = within(item).getByText(/^2[15]$/);
       // eslint-disable-next-line testing-library/no-node-access -- see above
-      expect(day.closest("time")).toHaveClass("bg-tone-blue");
+      expect(day.parentElement).toHaveClass("border-line-medium");
+      expect(within(item).getByText("Nov")).toBeInTheDocument();
       expect(within(item).queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
     }
     expect(within(soonest).getByRole("link")).toHaveAccessibleName(/^Open interview: Company 0, Technical, Saturday, November 21 at 10:00/);

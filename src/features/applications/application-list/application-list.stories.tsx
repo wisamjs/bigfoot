@@ -278,7 +278,8 @@ export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("columnheader")).not.toBeInTheDocument();
-    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    // No header to tap: the only buttons are Next's tooltips.
+    await expect(canvas.queryAllByRole("button").every((button) => button.dataset.slot === "tooltip-trigger")).toBe(true);
     // The company is the row's heaviest text; the next interview's title is lighter.
     const okta = canvasElement.querySelector<HTMLElement>('tr[data-application-id="okta"] td:first-child')!;
     await expect(okta.querySelector("p")).toHaveClass("font-semibold");
@@ -391,10 +392,10 @@ export const Sample: Story = {
   },
 };
 
-/** Each linked row ends in a quiet chevron, and the whole row opens the application. */
+/** Each linked row ends in a quiet chevron, and the whole row opens the application; Next's tooltip is its only other control. */
 export const RowsOpenTheApplication: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    await expect(canvas.queryAllByRole("button").every((button) => button.dataset.slot === "tooltip-trigger")).toBe(true);
     await expect(canvas.getAllByRole("link", { name: /^Open Stripe/ })).toHaveLength(1);
   },
 };

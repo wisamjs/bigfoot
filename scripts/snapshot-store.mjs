@@ -4,7 +4,7 @@
 // A picture is rewritten only when a pixel changed, so a commit that doesn't touch a page leaves its
 // snapshots as they were: the story tests' Chrome draws the same pixels every run (its flags in
 // vitest.config.mts), so an unchanged page gives the same file, byte for byte. Pictures are stored as
-// Chrome writes them: the folder is git-ignored, so size matters less than speed.
+// Chrome writes them. The folder is committed: the pre-commit hook stages it, so each PR shows its pages.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { PNG } from "pngjs";

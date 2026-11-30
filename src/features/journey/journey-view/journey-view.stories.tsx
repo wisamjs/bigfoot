@@ -172,8 +172,8 @@ export const NothingBooked: Story = {
 
 /**
  * Only an Unscheduled interview ahead (BIG-221): "Next round · date TBD" in a neutral pill, a dashed
- * mark, and Next the title over "Date TBD". There's no Next interview, nothing on the calendar, and
- * no interview in the next 2 weeks.
+ * mark, and Next its title alone, as the pill says the date is TBD (BIG-266, as the applications
+ * list). There's no Next interview, nothing on the calendar, and no interview in the next 2 weeks.
  */
 export const DateTbd: Story = {
   args: {
@@ -196,7 +196,8 @@ export const DateTbd: Story = {
   },
   play: async ({ canvas }) => {
     await expect(showing(canvas.getAllByText("Next round · date TBD"))).toHaveLength(1);
-    await expect(showing(canvas.getAllByText("Date TBD"))).toHaveLength(1);
+    await expect(showing(canvas.getAllByText("Leadership"))).toHaveLength(1);
+    await expect(canvas.queryByText("Date TBD")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/Next interview/)).not.toBeInTheDocument();
   },
 };

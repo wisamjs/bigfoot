@@ -104,15 +104,15 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Unscheduled interviews (BIG-221): Harbour shows "Next round · date TBD", its Next is the title over
- * "Date TBD", and no Unscheduled interview is on the calendar or in the counts.
+ * Unscheduled interviews (BIG-221): Harbour shows "Next round · date TBD", its Next is the title
+ * alone (the pill says the date is TBD), and no Unscheduled interview is on the calendar or in the counts.
  */
 const dateTbd: Story = {
   args: { page: { kind: "journey", journey: unscheduledJourney } },
   play: async ({ canvas }) => {
     // Rows draw progress and Next twice, stacked for a phone and in columns wider: one of each shows.
     await expect(canvas.getAllByText("Next round · date TBD").some((label) => label.checkVisibility())).toBe(true);
-    await expect(canvas.getAllByText("Date TBD").some((label) => label.checkVisibility())).toBe(true);
+    await expect(canvas.queryByText("Date TBD")).not.toBeInTheDocument();
   },
 };
 export const DateTbdDesktop: Story = { ...withBigfoot(dateTbd, "bigfoot-family"), ...DESKTOP };

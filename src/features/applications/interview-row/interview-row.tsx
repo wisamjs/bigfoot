@@ -1,12 +1,10 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { useId, useState } from "react";
-import { Button, buttonVariants, EditMark, MarkdownView } from "@/components/ui";
+import { Button, buttonVariants, Collapsible, CollapsibleContent, CollapsibleTrigger, EditMark, MarkdownView } from "@/components/ui";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
-import { DateTile } from "@/components/shared";
+import { InterviewItem } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
@@ -40,17 +38,13 @@ export function InterviewRow({
   // Over either way: it took place, or never will.
   const over = completed || abandoned;
   return (
-    <li className="group relative flex gap-4 border-t border-line py-5 first:border-t-0 first:pt-2">
-      <DateTile at={interview.at} tone={completed ? "muted" : "outline"} abandoned={abandoned} />
-      <div className="min-w-0 flex-1">
-        <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <Link
-            href={interviewHref(applicationId, interview.id)}
-            className="type-card-title text-heading group-hover:text-fg-brand-strong after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
-          >
-            <span className="sr-only">Open interview: </span>
-            {interview.title}
-          </Link>
+    <InterviewItem
+      variant="divided"
+      href={interviewHref(applicationId, interview.id)}
+      tile={{ at: interview.at, tone: completed ? "muted" : "outline", abandoned }}
+      title={interview.title}
+      titleAside={
+        <>
           <CategoryBadge category={interview.category} />
           {completed && (
             <span className="inline-flex items-center gap-1 text-sm font-medium text-fg-success-strong">
@@ -58,28 +52,30 @@ export function InterviewRow({
               Completed
             </span>
           )}
-        </p>
-        <p className="m-0 mt-1 text-sm text-body">
-          {abandoned ? (
-            <span className="font-medium">{DIDNT_HAPPEN}</span>
-          ) : interview.at === null ? (
-            <span className="font-medium text-fg-brand">{DATE_TBD}</span>
-          ) : (
-            <>
-              <InterviewDayTime at={interview.at} />
-              {!completed && (
-                <>
-                  {" · "}
-                  <DaysFromToday date={interview.at} />
-                </>
-              )}
-            </>
-          )}
-        </p>
-        {over && hasInterviewNotes(interview) && <Notes interview={interview} />}
-      </div>
-      <RowEnd over={over} hasNotes={hasInterviewNotes(interview)} />
-    </li>
+        </>
+      }
+      subtitle={<When interview={interview} abandoned={abandoned} />}
+      mark={<RowEnd over={over} hasNotes={hasInterviewNotes(interview)} />}
+    >
+      {over && hasInterviewNotes(interview) ? <Notes interview={interview} /> : null}
+    </InterviewItem>
+  );
+}
+
+/** "Didn't happen", "Date TBD", or its day and time, with how far off it is while still ahead. */
+function When({ interview, abandoned }: { interview: Interview; abandoned: boolean }) {
+  if (abandoned) return <span className="font-medium">{DIDNT_HAPPEN}</span>;
+  if (interview.at === null) return <span className="font-medium text-fg-brand">{DATE_TBD}</span>;
+  return (
+    <>
+      <InterviewDayTime at={interview.at} />
+      {!interview.completed && (
+        <>
+          {" · "}
+          <DaysFromToday date={interview.at} />
+        </>
+      )}
+    </>
   );
 }
 
@@ -103,12 +99,10 @@ const ADD_NOTES_LOOK = cn(buttonVariants({ variant: "secondary" }), "group-hover
 
 /**
  * A completed interview's notes: how it went paragraph by paragraph, They asked as a list, then the
- * takeaway. On a phone, long ones show only the first of these, cut to three lines, and Show all
- * notes; wider screens always show them all.
+ * takeaway. On a phone, long ones fold (a Collapsible): the first of these shows, cut to three
+ * lines, with Show all notes; wider screens always show them all.
  */
 function Notes({ interview }: { interview: Interview }) {
-  const id = useId();
-  const [expanded, setExpanded] = useState(false);
   const notes = interview.how_it_went ?? "";
   // Keyed by their text, numbered when one repeats.
   const seen = new Map<string, number>();
@@ -119,36 +113,37 @@ function Notes({ interview }: { interview: Interview }) {
   });
   const asked = questions(interview.what_they_asked);
   const takeaway = interview.takeaway;
-  const pieces = parts.length + (asked.length ? 1 : 0) + (takeaway ? 1 : 0);
-  const folds = pieces > 1 || notes.length > FOLD_LENGTH;
-  const folded = folds && !expanded;
-  // On a phone, folded: only the first piece shows, cut to three lines.
-  const fold = (index: number) => (folded ? (index === 0 ? "max-sm:line-clamp-3" : "max-sm:hidden") : "");
-  return (
-    <div className="relative z-10 mt-3 flex flex-col items-start gap-3">
-      <div id={id} className="flex min-w-0 flex-col gap-3 type-body text-heading">
-        {parts.map((part, index) => (
-          <MarkdownView key={part.key} markdown={part.text} headingLevel={4} className={fold(index)} />
-        ))}
-        {asked.length > 0 && <TheyAsked questions={asked} className={`break-words ${fold(parts.length)}`} />}
-        {takeaway && (
-          <p className={`m-0 break-words ${fold(pieces - 1)}`}>
+  const pieces = [
+    ...parts.map((part) => <MarkdownView key={part.key} markdown={part.text} headingLevel={4} />),
+    ...(asked.length > 0 ? [<TheyAsked key="asked" questions={asked} className="break-words" />] : []),
+    ...(takeaway
+      ? [
+          <p key="takeaway" className="m-0 break-words">
             <span className="font-bold">{INTERVIEW_NOTES_LABELS.takeaway}: </span>
             {takeaway}
-          </p>
-        )}
+          </p>,
+        ]
+      : []),
+  ];
+  const folds = pieces.length > 1 || notes.length > FOLD_LENGTH;
+  const [first, ...rest] = pieces;
+  if (!folds) return <div className="type-body text-heading">{first}</div>;
+  return (
+    <Collapsible className="group/notes flex flex-col items-start gap-3">
+      <div className="flex min-w-0 flex-col gap-3 type-body text-heading">
+        {/* Folded on a phone: the first piece, cut to three lines. */}
+        <div className="group-data-[state=closed]/notes:max-sm:line-clamp-3">{first}</div>
+        {/* In the page while folded, as wider screens show it. */}
+        <CollapsibleContent forceMount className="flex flex-col gap-3 data-[state=closed]:max-sm:hidden">
+          {rest}
+        </CollapsibleContent>
       </div>
-      {folds && (
-        <Button
-          variant="link"
-          aria-expanded={expanded}
-          aria-controls={id}
-          onClick={() => setExpanded(!expanded)}
-          className="text-sm sm:hidden"
-        >
-          {expanded ? "Show less" : "Show all notes"}
+      <CollapsibleTrigger asChild>
+        <Button variant="link" className="text-sm sm:hidden">
+          <span className="group-data-[state=open]/notes:hidden">Show all notes</span>
+          <span className="group-data-[state=closed]/notes:hidden">Show less</span>
         </Button>
-      )}
-    </div>
+      </CollapsibleTrigger>
+    </Collapsible>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, CardHeader, CardTitle, MonthGrid, type DayMark } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle, ItemGroup, MonthGrid, type DayMark } from "@/components/ui";
+import { InterviewItem } from "@/components/shared";
 import { capitalize } from "@/lib/when-text";
 import { dayDotClasses } from "@/features/journey/journey-text/journey-text";
 import { calendarDaysBetween } from "@/lib/applications";
 import { groupByDay, monthStart } from "@/lib/calendar";
-import { relativeDays, shortMonth, time } from "@/lib/format";
+import { relativeDays, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
@@ -107,36 +108,31 @@ function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; no
       {upcoming.length === 0 ? (
         <p className="m-0 px-4 pb-5 text-sm text-body sm:px-6">Nothing else booked yet.</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-1 px-1 pb-3 sm:px-3">
+        <ItemGroup className="gap-1 px-1 pb-3 sm:px-3">
           {upcoming.map((d) => (
             <UpcomingItem key={`${d.interview.at}-${d.application.company}-${d.interview.title}`} item={d} now={now} />
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </section>
   );
 }
 
+/** One interview after the next, read-only: its DateTile, title, and company, then how far off it is over its time. */
 function UpcomingItem({ item: { application, interview }, now }: { item: DatedJourneyInterview; now: Date }) {
   const at = new Date(interview.at);
   const relative = relativeDays(calendarDaysBetween(now, at));
   return (
-    <li className="flex items-center gap-3.5 rounded-control px-3 py-2.5">
-      <time
-        dateTime={interview.at}
-        className="flex w-12 flex-none flex-col items-center rounded-control border border-line-brand-subtle py-1.5 text-heading"
-      >
-        <span className="type-eyebrow">{shortMonth(at)}</span>
-        <span className="text-xl leading-none font-bold">{at.getDate()}</span>
-      </time>
-      <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="font-semibold break-words text-heading">{interview.title}</span>
-        <span className="text-sm break-words text-body">{application.company}</span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-px text-sm whitespace-nowrap text-body">
-        <span className="text-heading">{capitalize(relative)}</span>
-        <span>{time(at)}</span>
-      </span>
-    </li>
+    <InterviewItem
+      tile={{ at: interview.at }}
+      title={interview.title}
+      subtitle={application.company}
+      end={
+        <span className="flex flex-col items-end gap-px whitespace-nowrap">
+          <span className="text-heading">{capitalize(relative)}</span>
+          <time dateTime={interview.at}>{time(at)}</time>
+        </span>
+      }
+    />
   );
 }

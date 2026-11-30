@@ -45,36 +45,18 @@ describe("journeyStatus", () => {
 });
 
 describe("journeyNext", () => {
-  it("is Thinking it over for an Offer, and Nothing booked yet with no interview ahead", () => {
-    expect(journeyNext(app({ offer: true, interviews: [interview(on(27))] }), NOW)).toEqual({ kind: "offer" });
-    expect(journeyNext(app({ interviews: [interview(on(20))] }), NOW)).toEqual({ kind: "nothing" });
+  it("is Thinking it over for an Offer, with nothing ahead listed", () => {
+    expect(journeyNext(app({ offer: true, interviews: [interview(on(27))] }))).toEqual({ upcoming: [], empty: "Thinking it over" });
   });
 
-  it("names the first Unscheduled interview when nothing ahead is Scheduled, and prefers a Scheduled one", () => {
+  it("is Nothing booked yet with no interview ahead", () => {
+    expect(journeyNext(app({ interviews: [interview(on(20))] }))).toEqual({ upcoming: [], empty: "Nothing booked yet" });
+  });
+
+  it("lists the interviews ahead, Scheduled ones first, then Unscheduled ones", () => {
     const tbd = { category: "people_management" as const, title: "Leadership", at: null, completed: false };
-    expect(journeyNext(app({ interviews: [interview(on(20)), tbd] }), NOW)).toEqual({ kind: "unscheduled", title: "Leadership" });
-    expect(journeyNext(app({ interviews: [interview(on(27), "Panel"), tbd] }), NOW)).toMatchObject({ kind: "interview", title: "Panel" });
-  });
-
-  it("writes today and tomorrow with the time, in the brand colour", () => {
-    expect(journeyNext(app({ interviews: [interview(on(26), "Onsite")] }), NOW)).toEqual({
-      kind: "interview",
-      title: "Onsite",
-      at: on(26),
-      when: "Tomorrow · 2:00 PM",
-      soon: true,
-    });
-  });
-
-  it("writes the weekday and time within the week, and the date after it", () => {
-    expect(journeyNext(app({ interviews: [interview(on(27, 11))] }), NOW)).toMatchObject({
-      when: "Fri 11:00 AM",
-      soon: false,
-    });
-    expect(journeyNext(app({ interviews: [interview(on(32))] }), NOW)).toMatchObject({
-      when: "Wed, Dec 2",
-      soon: false,
-    });
+    const panel = interview(on(27), "Panel");
+    expect(journeyNext(app({ interviews: [interview(on(20)), panel, tbd] })).upcoming).toEqual([panel, tbd]);
   });
 });
 

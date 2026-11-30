@@ -1,15 +1,13 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
-import { capitalize, nearness } from "@/lib/when-text";
-import { calendarDaysBetween, UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
-import { relativeDays, time, weekdayDay, weekdayTime } from "@/lib/format";
+import { UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
 import {
-  isScheduledJourneyInterview,
   LOCKED_MESSAGE,
   viewerCopy,
   waitingDays,
   type DatedJourneyInterview,
   type JourneyApplication,
   type JourneyGroup,
+  type JourneyInterview,
 } from "@/lib/journey";
 
 // What the journey's components choose to show, as plain functions so each choice has a unit test
@@ -32,29 +30,21 @@ export function journeyStatus(app: Pick<JourneyApplication, "offer">): Status {
   return app.offer ? "done" : "in_progress";
 }
 
-/** What comes next for an application in Where things stand. */
-export type JourneyNext =
-  | { kind: "offer" }
-  | { kind: "nothing" }
-  | { kind: "unscheduled"; title: string }
-  | { kind: "interview"; title: string; at: string; when: string; soon: boolean };
+/** What an Offer shows under Next in Where things stand, and what one with nothing ahead shows. */
+export const THINKING_IT_OVER = "Thinking it over";
+export const NOTHING_BOOKED = "Nothing booked yet";
 
 /**
- * An Offer is "Thinking it over"; otherwise its next Scheduled interview's title and when:
- * "Tomorrow · 2:00 PM" (`soon`, in a brand badge), "Wed 11:00 AM" within the week, or "Fri, Dec
- * 4" later; with only Unscheduled ones ahead, the first one's title over "Date TBD" (BIG-221);
- * "Nothing booked yet" without any.
+ * What Next shows for an application in Where things stand: its interviews still ahead (Scheduled
+ * ones by date, then Unscheduled ones), or with none, "Thinking it over" for an Offer and "Nothing
+ * booked yet" otherwise. An Offer lists nothing ahead.
  */
-export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews">, now: Date): JourneyNext {
-  if (app.offer) return { kind: "offer" };
-  const ahead = app.interviews.filter((i) => !i.completed);
-  const next = ahead.find(isScheduledJourneyInterview);
-  if (!next) return ahead[0] ? { kind: "unscheduled", title: ahead[0].title } : { kind: "nothing" };
-  const at = new Date(next.at);
-  const days = calendarDaysBetween(now, at);
-  const near = nearness(days);
-  const when = near === "soon" ? `${capitalize(relativeDays(days))} · ${time(at)}` : (near === "week" ? weekdayTime : weekdayDay)(at);
-  return { kind: "interview", title: next.title, at: next.at, when, soon: near === "soon" };
+export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews">): {
+  upcoming: JourneyInterview[];
+  empty: typeof THINKING_IT_OVER | typeof NOTHING_BOOKED;
+} {
+  if (app.offer) return { upcoming: [], empty: THINKING_IT_OVER };
+  return { upcoming: app.interviews.filter((i) => !i.completed), empty: NOTHING_BOOKED };
 }
 
 /** A calendar day's dot: the brand colour while any of its interviews is ahead, grey once all are done, none without any. */
