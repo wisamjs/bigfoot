@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EmptyAddApplicationLink } from "@/features/applications/add-links/add-links";
+import { EmptyAddApplicationLink } from "@/features/applications/empty-add-application-link/empty-add-application-link";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/components/shared";
 
 /**

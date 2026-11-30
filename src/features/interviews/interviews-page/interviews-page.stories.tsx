@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
 import { getCompleted, getUnscheduled, getUpcoming, interviewsSummary } from "@/lib/applications";
+import { expectHeaderAddOnly } from "@/test/adds";
 import { InterviewsPage, InterviewsPageSkeleton } from "@/features/interviews/interviews-page/interviews-page";
 
 // The interviews page, whole, as /interviews renders it (BIG-308): Coming up and Completed, at a
@@ -33,8 +34,7 @@ function rows(canvasElement: HTMLElement, label: string) {
 
 /**
  * The page's frame: its heading, the summary line, the Show switch with `shown` picked, the calendar,
- * and no sideways scrolling. On wide screens Add interview is the page's one brand button, on the
- * heading's right; on a phone the header's floating + adds instead (BIG-271).
+ * and no sideways scrolling. No Add interview in the heading: the header's + adds (BIG-272).
  */
 async function expectFrame(canvasElement: HTMLElement, shown: "Coming up" | "Completed") {
   const canvas = within(canvasElement);
@@ -44,9 +44,7 @@ async function expectFrame(canvasElement: HTMLElement, shown: "Coming up" | "Com
   await expect(canvas.getByRole("region", { name: "Calendar" })).toBeVisible();
   const doc = canvasElement.ownerDocument.documentElement;
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-  const add = within(canvasElement.querySelector("main")!).queryByRole("link", { name: "Add interview" });
-  if (doc.clientWidth < 640) await expect(add).not.toBeInTheDocument();
-  else await expect(add).toHaveClass("btn-brand");
+  await expectHeaderAddOnly(canvasElement);
 }
 
 /** From `lg` up the list sits left of the calendar; narrower, the calendar comes first, above it. */

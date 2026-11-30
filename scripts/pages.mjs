@@ -29,6 +29,15 @@ export function loadedText(page, state) {
   return state?.applications === "none" && state.steps.length === 0 ? state.expect : page.expect;
 }
 
+/**
+ * Opens Add application as a job seeker does at a laptop's width: the header's "+ Add" menu, then
+ * its Add application (BIG-272). Cards and page headings have no adds of their own.
+ */
+const OPEN_ADD_APPLICATION = [
+  { click: 'header button[aria-label="Add"]', pointer: true },
+  { click: '[role="menuitem"]', text: "Add application" },
+];
+
 export const PAGES = [
   { path: "/", signedIn: false, expect: "Find your Bigfoot" },
   { path: "/", signedIn: true, redirect: "/home" },
@@ -90,15 +99,16 @@ export const PAGES = [
       // checked by its stories instead (applications-page.stories.tsx, FilterMenuMobile).
       { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Done" }], expect: "Showing 2 Done" },
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
-      // Add application opens over the list (BIG-283): a dialog at a laptop's width; the phone's
-      // sheet is checked by its stories (add-application-dialog.stories.tsx).
-      { name: "add-application", steps: [{ click: "main a", text: "Add application" }], expect: "From Ashby or Greenhouse" },
+      // Add application opens over the list (BIG-283), from the header's + Add menu (BIG-272): a
+      // dialog at a laptop's width; the phone's sheet is checked by its stories
+      // (add-application-dialog.stories.tsx).
+      { name: "add-application", steps: [...OPEN_ADD_APPLICATION], expect: "From Ashby or Greenhouse" },
       {
         // A careers page that only carries `?gh_jid=` isn't a link Bigfoot reads: the API says so
         // without fetching anything, and the error takes the link's hint's place (BIG-284).
         name: "add-application-link-error",
         steps: [
-          { click: "main a", text: "Add application" },
+          ...OPEN_ADD_APPLICATION,
           { fill: 'input[id$="-posting_url"]', value: "https://www.dundermifflin.com/careers/?gh_jid=4012345678" },
           { click: 'button[type="submit"]', text: "Add application" },
         ],
@@ -109,7 +119,7 @@ export const PAGES = [
         // and announces it, before anything is sent (BIG-89).
         name: "add-application-error",
         steps: [
-          { click: "main a", text: "Add application" },
+          ...OPEN_ADD_APPLICATION,
           { fill: 'input[id$="-company"]', value: "   " },
           { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
           { click: 'button[type="submit"]', text: "Add application" },
@@ -123,7 +133,7 @@ export const PAGES = [
         // backdrop closes both the dialog and a phone's sheet, which has no Close button.
         name: "add-application-unsaved",
         steps: [
-          { click: "main a", text: "Add application" },
+          ...OPEN_ADD_APPLICATION,
           { fill: 'input[id$="-company"]', value: "Acme" },
           { click: '[data-slot$="-overlay"]', pointer: true },
         ],
