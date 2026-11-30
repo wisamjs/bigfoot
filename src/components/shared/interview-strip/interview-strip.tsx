@@ -1,5 +1,6 @@
 import { interviewMark } from "@/components/shared/status-tone/status-tone";
 import type { Status, Interview } from "@/lib/applications";
+import { interviewCount } from "@/lib/format";
 
 /** What the strip needs of an interview: the applications list's interviews and the journey's both have it. */
 export type StripInterview = Pick<Interview, "completed" | "at">;
@@ -28,7 +29,7 @@ export function InterviewStrip({ interviews, status }: { interviews: readonly St
         {completed} of {total}
       </span>
       <span className="sr-only">
-        {completed} of {total} {total === 1 ? "interview" : "interviews"} completed
+        {completed} of {interviewCount(total)} completed
       </span>
     </p>
   );

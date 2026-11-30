@@ -9,6 +9,7 @@ import {
   dotted,
   fullDay,
   fullDayWithYear,
+  interviewCount,
   longWeekday,
   monthName,
   monthYear,
@@ -98,5 +99,15 @@ describe("dotted", () => {
     expect(dotted(["Notion", null, "", false, undefined])).toBe("Notion");
     expect(dotted([false, "Fri, Nov 20"])).toBe("Fri, Nov 20");
     expect(dotted([null, false])).toBe("");
+  });
+});
+
+describe("interviewCount", () => {
+  it("writes one interview, or many, with more when asked", () => {
+    expect(interviewCount(1)).toBe("1 interview");
+    expect(interviewCount(0)).toBe("0 interviews");
+    expect(interviewCount(3)).toBe("3 interviews");
+    expect(interviewCount(1, { more: true })).toBe("1 more interview");
+    expect(interviewCount(2, { more: true })).toBe("2 more interviews");
   });
 });

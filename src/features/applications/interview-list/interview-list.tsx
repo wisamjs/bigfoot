@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { InterviewRow } from "@/features/applications/interview-row/interview-row";
 import { addInterviewHref } from "@/lib/routes";
-import { PonderingCalendarBigfoot } from "@/components/shared";
+import { InterviewGroup, PonderingCalendarBigfoot } from "@/components/shared";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
 import { Button, Card } from "@/components/ui";
 
@@ -77,16 +77,13 @@ function Group({
 }) {
   if (interviews.length === 0) return null;
   return (
-    <div className="mt-5 border-t border-line pt-5 first:mt-0 first:border-t-0 first:pt-0">
-      <h3 id={id} className="m-0 type-eyebrow text-body">
-        {title}
-      </h3>
-      <ul aria-labelledby={id} className="m-0 mt-2 list-none p-0">
+    <InterviewGroup id={id} title={title} padded>
+      <ul aria-labelledby={id} className="m-0 list-none p-0">
         {interviews.map((interview) => (
           <InterviewRow key={interview.id} applicationId={applicationId} interview={interview} abandoned={abandoned} />
         ))}
       </ul>
-    </div>
+    </InterviewGroup>
   );
 }
 

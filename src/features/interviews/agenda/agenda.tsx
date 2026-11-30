@@ -1,22 +1,23 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { CalendarBigfoot, ClockBigfoot, DateTileSkeleton, InterviewItem } from "@/components/shared";
+import {
+  CalendarBigfoot,
+  ClockBigfoot,
+  DateTileSkeleton,
+  InterviewGroup,
+  InterviewGroupSkeleton,
+  InterviewItem,
+  type InterviewGroupLevel,
+} from "@/components/shared";
 import { Item, ItemGroup, Skeleton } from "@/components/ui";
 import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
 import { dayKey } from "@/lib/calendar";
-import { DATE_TBD, fullDay, time } from "@/lib/format";
+import { DATE_TBD, fullDay, interviewCount, time } from "@/lib/format";
 import { interviewHref } from "@/lib/routes";
 
 // The agenda's parts: its groups of interviews under a heading and count, its rows, and its empty
 // states. Home's interviews card (interview-calendar) and the interviews page (BIG-308) both list
 // interviews with them.
-
-export function interviewCount(n: number) {
-  return `${n} ${n === 1 ? "interview" : "interviews"}`;
-}
-
-/** A heading's level: 3 under Home's card title, 2 under the interviews page's h1. */
-type HeadingLevel = 2 | 3;
 
 /** A group's list and its skeleton, so the two can't drift apart. */
 const listClasses = "gap-0.5 px-1 pb-3 sm:px-3";
@@ -37,20 +38,13 @@ export function AgendaGroup({
   title: string;
   count: number;
   ruled?: boolean;
-  level?: HeadingLevel;
+  level?: InterviewGroupLevel;
   children: ReactNode;
 }) {
-  const Heading = level === 2 ? "h2" : "h3";
   return (
-    <section aria-labelledby={id} className={cn(ruled && "border-t border-line")}>
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
-        <Heading id={id} className="m-0 type-eyebrow text-body">
-          {title}
-        </Heading>
-        <span className="type-meta text-body">{interviewCount(count)}</span>
-      </div>
+    <InterviewGroup id={id} title={title} count={interviewCount(count)} ruled={ruled} level={level}>
       <ItemGroup className={listClasses}>{children}</ItemGroup>
-    </section>
+    </InterviewGroup>
   );
 }
 
@@ -128,7 +122,7 @@ export function NothingScheduled({
   waiting: number;
   waitingTitle: string;
   ruled?: boolean;
-  level?: HeadingLevel;
+  level?: InterviewGroupLevel;
 }) {
   if (waiting > 0) {
     const one = waiting === 1;
@@ -160,7 +154,7 @@ function EmptyAgenda({
   illustration: ReactNode;
   title: string;
   ruled: boolean;
-  level: HeadingLevel;
+  level: InterviewGroupLevel;
   children: ReactNode;
 }) {
   const Heading = level === 2 ? "h2" : "h3";
@@ -176,11 +170,7 @@ function EmptyAgenda({
 /** A group while it waits for the browser: its heading and count, and `rows` rows, sized like the real ones. */
 export function AgendaGroupSkeleton({ rows, ruled = true }: { rows: number; ruled?: boolean }) {
   return (
-    <div aria-hidden className={cn(ruled && "border-t border-line")}>
-      <div className="flex justify-between px-4 pt-4 pb-2 sm:px-6">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-4 w-20" />
-      </div>
+    <InterviewGroupSkeleton ruled={ruled}>
       <ItemGroup className={listClasses}>
         {Array.from({ length: rows }, (_, i) => (
           <Item key={i} asChild>
@@ -196,6 +186,6 @@ export function AgendaGroupSkeleton({ rows, ruled = true }: { rows: number; rule
           </Item>
         ))}
       </ItemGroup>
-    </div>
+    </InterviewGroupSkeleton>
   );
 }

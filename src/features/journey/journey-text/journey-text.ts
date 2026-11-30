@@ -1,14 +1,6 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
 import { UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
-import {
-  LOCKED_MESSAGE,
-  viewerCopy,
-  waitingDays,
-  type DatedJourneyInterview,
-  type JourneyApplication,
-  type JourneyGroup,
-  type JourneyInterview,
-} from "@/lib/journey";
+import { LOCKED_MESSAGE, viewerCopy, waitingDays, type JourneyApplication, type JourneyGroup, type JourneyInterview } from "@/lib/journey";
 
 // What the journey's components choose to show, as plain functions so each choice has a unit test
 // (journey-text.test.ts). `now` is the viewer's: the journey renders in their browser.
@@ -45,12 +37,6 @@ export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews"
 } {
   if (app.offer) return { upcoming: [], empty: THINKING_IT_OVER };
   return { upcoming: app.interviews.filter((i) => !i.completed), empty: NOTHING_BOOKED };
-}
-
-/** A calendar day's dot: the brand colour while any of its interviews is ahead, grey once all are done, none without any. */
-export function dayDotClasses(items: DatedJourneyInterview[], now: Date): string {
-  if (items.length === 0) return "";
-  return items.some((d) => new Date(d.interview.at) > now) ? "bg-brand" : "bg-body-subtle";
 }
 
 /**

@@ -10,6 +10,7 @@ export {
 } from "@/components/shared/application-next/application-next";
 export { ApplicationProgress } from "@/components/shared/application-progress/application-progress";
 export { Avatar, initials } from "@/components/shared/avatar/avatar";
+export { interviewDayMarks, type AheadDot } from "@/components/shared/day-marks/day-marks";
 export { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
 export {
   CalendarBigfoot,
@@ -32,6 +33,7 @@ export {
   WelcomeBigfoot,
   WritingBigfoot,
 } from "@/components/shared/illustrations/illustrations";
+export { InterviewGroup, InterviewGroupSkeleton, type InterviewGroupLevel } from "@/components/shared/interview-group/interview-group";
 export { InterviewItem } from "@/components/shared/interview-item/interview-item";
 export {
   ABANDONED_PILL,
