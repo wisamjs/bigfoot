@@ -232,23 +232,20 @@ async function focus(chrome) {
  * Keyboard use of the topmost open modal dialog, which unit tests can't check (their DOM has no focus
  * model): focus starts inside it, Tab never reaches the page behind it, Escape closes it (or, holding
  * unsaved changes, asks first, with focus on the choices: Add application, BIG-283), and focus returns
- * to the control that opened it. Returns one line per problem; none when no dialog is open.
+ * to the control that opened it. Where the Tabs stop depends on how many controls the dialog has: on
+ * the prompt's choices, Escape is Keep editing (src/features/applications/unsaved-changes), which must
+ * leave the dialog open with focus inside it, and the next Escape is checked as above. Returns one line
+ * per problem; none when no dialog is open.
  */
 export async function dialogKeyboardProblems(chrome) {
   const start = await focus(chrome);
   if (!start.dialogOpen) return [];
   const problems = [];
   if (!start.inDialog) problems.push(`focus starts outside the dialog, on ${start.name}`);
-  // Enough presses to cycle through the largest dialog more than once.
-  for (let i = 1; i <= 40; i++) {
-    await press(chrome, "Tab", 9);
-    const now = await focus(chrome);
-    // Tab may leave for the browser's own UI (focus shows as <body>), but never for the page.
-    if (!now.inDialog && now.name !== "<body>") {
-      problems.push(`Tab ${i} leaves the dialog for ${now.name}`);
-      break;
-    }
-  }
+  const leak = await tabLeak(chrome);
+  if (leak) problems.push(leak);
+  const kept = await keepEditingProblem(chrome, start);
+  if (kept) return [...problems, kept];
   await press(chrome, "Escape", 27);
   await sleep(400);
   const after = await focus(chrome);
@@ -256,6 +253,28 @@ export async function dialogKeyboardProblems(chrome) {
   if (after.dialogs >= start.dialogs) problems.push("Escape leaves the dialog open");
   else if (!after.onOpener) problems.push(`after Escape, focus is on ${after.name}, not the control that opened the dialog`);
   return problems;
+}
+
+/** Tabs through the dialog more than once; the first Tab that leaves it for the page, else null. */
+async function tabLeak(chrome) {
+  // Enough presses to cycle through the largest dialog more than once.
+  for (let i = 1; i <= 40; i++) {
+    await press(chrome, "Tab", 9);
+    const now = await focus(chrome);
+    // Tab may leave for the browser's own UI (focus shows as <body>), but never for the page.
+    if (!now.inDialog && now.name !== "<body>") return `Tab ${i} leaves the dialog for ${now.name}`;
+  }
+  return null;
+}
+
+/** With focus on the unsaved changes prompt's choices, Escape is Keep editing: the dialog stays, focus in it. */
+async function keepEditingProblem(chrome, start) {
+  if (!(await focus(chrome)).asking) return null;
+  await press(chrome, "Escape", 27);
+  await sleep(400);
+  const kept = await focus(chrome);
+  if (kept.dialogs >= start.dialogs && kept.inDialog && !kept.asking) return null;
+  return `Escape in the unsaved changes prompt doesn't keep editing: focus is on ${kept.name}`;
 }
 
 // How long the page must go without changing for settled() to call it ready, and how long to wait for that.
