@@ -20,5 +20,5 @@ export {
   InterviewPageSkeleton,
 } from "@/features/applications/interview-page/interview-page";
 export { NewInterviewForm } from "@/features/applications/new-interview-form/new-interview-form";
-export { NextInterviewCard } from "@/features/applications/next-interview-card/next-interview-card";
-export { EmptyApplications, NoApplications } from "@/features/applications/no-applications/no-applications";
+export { NextInterviewCard, NextInterviewCardSkeleton } from "@/features/applications/next-interview-card/next-interview-card";
+export { NoApplications } from "@/features/applications/no-applications/no-applications";

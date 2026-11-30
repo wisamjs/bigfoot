@@ -32,7 +32,7 @@ export const SHOWN_IN = {
     "src/features/applications/applications-page/applications-page.stories.tsx",
   "src/features/applications/progress-filter/progress-filter.tsx":
     "src/features/applications/applications-page/applications-page.stories.tsx",
-  "src/features/applications/sort-menu/sort-menu.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
+  "src/features/applications/sort-menu/sort-menu.tsx": "src/features/applications/applications-page/applications-page.stories.tsx",
   "src/features/applications/editable-heading/editable-heading.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
   "src/features/applications/mark-applied/mark-applied.tsx": "src/features/applications/postings-card/postings-card.stories.tsx",

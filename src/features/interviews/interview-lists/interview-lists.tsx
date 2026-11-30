@@ -1,10 +1,15 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { useIsClient } from "@/hooks/use-is-client";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { Card, Skeleton, ToggleGroup, ToggleGroupItem } from "@/components/ui";
-import { AgendaGroup, AgendaGroupSkeleton, AgendaItem, NothingScheduled, UnscheduledItem } from "@/features/interviews/agenda/agenda";
+import {
+  AgendaGroup,
+  AgendaGroupSkeleton,
+  AgendaItem,
+  NothingScheduled,
+  UnscheduledItem,
+  useAgendaClock,
+} from "@/features/interviews/agenda/agenda";
 import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
 import {
   INTERVIEWS_SHOWN,
@@ -137,20 +142,12 @@ function ShowSwitch({
   );
 }
 
-/** Dates and times are the job seeker's own, so the rows render only in the browser; the server sends skeleton rows. */
-function useListClock() {
-  const isClient = useIsClient();
-  const phone = !useMediaQuery("(min-width: 640px)");
-  // eslint-disable-next-line @eslint-react/purity -- today is read on each render on purpose: the rows render only in the browser (isClient), and a stored date would go stale past midnight.
-  return isClient ? { now: new Date(), phone } : null;
-}
-
 /**
  * Coming up: every Scheduled upcoming interview of an In progress application, soonest first, then
  * their Unscheduled ones under Date TBD. With neither, Bigfoot says why, as on Home.
  */
 function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
-  const clock = useListClock();
+  const clock = useAgendaClock();
   if (!clock) return <AgendaGroupSkeleton rows={4} ruled={false} />;
   if (upcoming.length === 0 && unscheduled.length === 0) {
     return <NothingScheduled waiting={waiting} waitingTitle="No upcoming interviews" ruled={false} level={2} />;
@@ -160,7 +157,7 @@ function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
       {upcoming.length > 0 && (
         <AgendaGroup id="interviews-coming-up" title="Coming up" count={upcoming.length} ruled={false} level={2}>
           {upcoming.map((item) => (
-            <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} wideLabel="month" />
+            <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} />
           ))}
         </AgendaGroup>
       )}
@@ -177,7 +174,7 @@ function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
 
 /** Completed: every Completed interview, newest first, muted; or a line saying where they will show. */
 function CompletedList({ items }: { items: DatedInterview[] }) {
-  const clock = useListClock();
+  const clock = useAgendaClock();
   if (!clock) return <AgendaGroupSkeleton rows={4} ruled={false} />;
   if (items.length === 0) {
     return <p className="m-0 px-4 py-5 text-sm text-body sm:px-6">Interviews show up here once they’re over.</p>;
@@ -185,7 +182,7 @@ function CompletedList({ items }: { items: DatedInterview[] }) {
   return (
     <AgendaGroup id="interviews-completed" title="Completed" count={items.length} ruled={false} level={2}>
       {items.map((item) => (
-        <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} wideLabel="month" />
+        <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} />
       ))}
     </AgendaGroup>
   );
