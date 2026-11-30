@@ -101,12 +101,13 @@ export const PAGES = [
         expect: "Added Acme",
       },
       {
-        // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125).
+        // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125). The
+        // backdrop closes both the dialog and a phone's sheet, which has no Close button.
         name: "add-application-unsaved",
         steps: [
           { click: "main a", text: "Add application" },
           { fill: 'input[id$="-company"]', value: "Acme" },
-          { click: 'button[aria-label="Close"]' },
+          { click: '[data-slot$="-overlay"]', pointer: true },
         ],
         expect: "You have unsaved changes.",
       },

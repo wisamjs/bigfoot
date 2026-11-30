@@ -304,7 +304,9 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     expect(clickGoesThrough("Home")).toBe(true);
@@ -317,7 +319,9 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     await user.type(screen.getByLabelText("Title"), "Engineer");
@@ -330,7 +334,9 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     await user.type(screen.getByLabelText("Company"), "Acme");

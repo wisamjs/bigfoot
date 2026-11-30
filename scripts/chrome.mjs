@@ -206,8 +206,10 @@ async function focus(chrome) {
     returnByValue: true,
     expression: `(() => {
       const el = document.activeElement;
-      // The topmost one: a popover such as the date picker's calendar can open over a dialog.
-      const dialogs = document.querySelectorAll("[role=dialog][data-state=open]");
+      // The topmost one: a popover such as the date picker's calendar can open over a dialog. Only
+      // those shown: a dialog route Back has left (Add application, BIG-283) stays in the page,
+      // hidden, as Next.js keeps a page it may return to.
+      const dialogs = [...document.querySelectorAll("[role=dialog][data-state=open]")].filter((d) => d.checkVisibility());
       const dialog = dialogs[dialogs.length - 1];
       const opener = (window.__clicked ?? []).findLast((c) => c.isConnected);
       const label = (el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 40);
@@ -216,6 +218,9 @@ async function focus(chrome) {
         dialogOpen: Boolean(dialog),
         dialogs: dialogs.length,
         inDialog: Boolean(dialog?.contains(el)),
+        // The dialog asks before closing, as one holding unsaved changes does: an alert with its
+        // choices, focus on one of them.
+        asking: el.tagName === "BUTTON" && Boolean(dialog?.querySelector("[role=alert]")?.contains(el)),
         onOpener: el === opener,
       };
     })()`,
@@ -225,8 +230,9 @@ async function focus(chrome) {
 
 /**
  * Keyboard use of the topmost open modal dialog, which unit tests can't check (their DOM has no focus
- * model): focus starts inside it, Tab never reaches the page behind it, Escape closes it, and focus
- * returns to the control that opened it. Returns one line per problem; none when no dialog is open.
+ * model): focus starts inside it, Tab never reaches the page behind it, Escape closes it (or, holding
+ * unsaved changes, asks first, with focus on the choices: Add application, BIG-283), and focus returns
+ * to the control that opened it. Returns one line per problem; none when no dialog is open.
  */
 export async function dialogKeyboardProblems(chrome) {
   const start = await focus(chrome);
@@ -246,6 +252,7 @@ export async function dialogKeyboardProblems(chrome) {
   await press(chrome, "Escape", 27);
   await sleep(400);
   const after = await focus(chrome);
+  if (after.dialogs >= start.dialogs && after.asking) return problems;
   if (after.dialogs >= start.dialogs) problems.push("Escape leaves the dialog open");
   else if (!after.onOpener) problems.push(`after Escape, focus is on ${after.name}, not the control that opened the dialog`);
   return problems;
@@ -379,6 +386,13 @@ export async function launchChrome() {
   const listeners = [];
   ws.addEventListener("message", (event) => {
     const message = JSON.parse(event.data);
+    // "Leave site?": a page holding unsaved changes asks before going (UnsavedChanges), once a real key
+    // press (dialogKeyboardProblems) has given it user activation. Leaving is what the check wants, and
+    // an unanswered prompt would stop every later navigation.
+    if (message.method === "Page.javascriptDialogOpening" && message.params.type === "beforeunload") {
+      ws.send(JSON.stringify({ id: ++nextId, method: "Page.handleJavaScriptDialog", params: { accept: true } }));
+      return;
+    }
     if (message.id) replies.get(message.id)?.(message);
     else listeners.filter((l) => l.method === message.method).forEach((l) => l.resolve());
   });

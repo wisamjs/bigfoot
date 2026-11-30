@@ -10,7 +10,7 @@ import { AddFormActions } from "@/features/applications/add-form-actions/add-for
 import { FormAlert, IdentityFields, useDetails } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { applicationAddedHref, applicationHref } from "@/lib/routes";
-import { UnsavedChanges, useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
+import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
 /** What Add application asks for: the details that name an application (BIG-283). */
 const ASKED = ["company", "title"] as const;
@@ -19,17 +19,10 @@ const ASKED = ["company", "title"] as const;
  * Add application's form (BIG-283): the company and title, nothing else. The applied date is the
  * job seeker's today, sent and never shown; location, job posting, and salary are added later on the
  * application page. Adding it goes to the applications list with the new row marked, and says so in
- * a toast whose Open opens its page. Leaving with anything typed asks first.
+ * a toast whose Open opens its page. Leaving with anything typed asks first, through the nearest
+ * `UnsavedChanges` (AddApplicationDialog's).
  */
 export function NewApplicationForm() {
-  return (
-    <UnsavedChanges>
-      <NewApplicationFields />
-    </UnsavedChanges>
-  );
-}
-
-function NewApplicationFields() {
   const router = useRouter();
   const tracker = useSaveStatus();
   const details = useDetails({
