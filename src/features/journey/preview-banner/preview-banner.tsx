@@ -1,6 +1,6 @@
 import { ArrowLeft, Eye } from "lucide-react";
 import Link from "next/link";
-import { Alert, Container } from "@/components/ui";
+import { Alert, Button, Container } from "@/components/ui";
 
 /**
  * Above the job seeker's own preview of their journey (BIG-198): what this page is, and the way
@@ -15,13 +15,12 @@ export function PreviewBanner() {
             <Eye className="size-4 shrink-0" aria-hidden />
             This is what your viewers see.
           </p>
-          <Link
-            href="/account"
-            className="touch-target inline-flex items-center gap-1.5 rounded-control font-medium underline underline-offset-4 hover:no-underline"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Account
-          </Link>
+          <Button asChild variant="muted" className="touch-target inline-flex items-center gap-1.5 font-medium">
+            <Link href="/account">
+              <ArrowLeft className="size-4" aria-hidden />
+              Account
+            </Link>
+          </Button>
         </Container>
       </aside>
     </Alert>
