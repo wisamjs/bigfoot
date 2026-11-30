@@ -1,6 +1,6 @@
 // Pictures each Pages story, dark and light, once its test passes, for docs/snapshots/
-// (scripts/snapshot-store.mjs). Only when scripts/snapshots.mjs runs the story tests: it sets
-// SNAPSHOTS_LOG, which vitest.config.mts passes on as `snapshots`. The page is pictured whole, at
+// (scripts/snapshot-store.mjs). Only when scripts/snapshots.mjs or the pre-commit hook
+// (scripts/pre-commit.mjs) runs the story tests: each sets SNAPSHOTS_LOG, which vitest.config.mts passes on as `snapshots`. The page is pictured whole, at
 // the width its story sets (DESKTOP or MOBILE in src/test/pages.ts), after its play function.
 import { afterEach, inject } from "vitest";
 import { commands, page } from "vitest/browser";
