@@ -17,6 +17,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "postings"
 ASHBY_JOB = "2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"
 ASHBY_LINK = f"https://jobs.ashbyhq.com/dundermifflin/{ASHBY_JOB}"
 GREENHOUSE_LINK = "https://job-boards.greenhouse.io/dundermifflin/jobs/4012345678"
+# An Ashby board named for a company's domain (BIG-296).
+DOTTED_ASHBY_LINK = "https://jobs.ashbyhq.com/dundermifflin.com/7c1e4b2a-9d3f-4e6a-8b5c-2f0a1d9e3b47"
 
 
 def fixture(name: str) -> bytes:
@@ -65,6 +67,12 @@ def ashby_page(app_data: object) -> bytes:
         (f"{ASHBY_LINK}/application", PostingLink("ashby", "dundermifflin", ASHBY_JOB)),
         (f"  {ASHBY_LINK}/?departmentId=abc#apply  ", PostingLink("ashby", "dundermifflin", ASHBY_JOB)),
         (f"http://JOBS.ashbyhq.com/dundermifflin/{ASHBY_JOB}", PostingLink("ashby", "dundermifflin", ASHBY_JOB)),
+        (DOTTED_ASHBY_LINK, PostingLink("ashby", "dundermifflin.com", "7c1e4b2a-9d3f-4e6a-8b5c-2f0a1d9e3b47")),
+        (f"https://jobs.ashbyhq.com/dunder.mifflin/{ASHBY_JOB}", PostingLink("ashby", "dunder.mifflin", ASHBY_JOB)),
+        (
+            f"https://jobs.ashbyhq.com/dunder-mifflin.co.uk/{ASHBY_JOB}",
+            PostingLink("ashby", "dunder-mifflin.co.uk", ASHBY_JOB),
+        ),
         (GREENHOUSE_LINK, PostingLink("greenhouse", "dundermifflin", "4012345678")),
         (
             "https://boards.greenhouse.io/dunder_mifflin-2/jobs/4012345678/?gh_src=x",
@@ -95,11 +103,18 @@ def test_parses_ashby_and_greenhouse_links(link, parsed):
         "http://localhost:8000/applications",
         "http://[::1]/dundermifflin/jobs/1",
         "http://[::1/broken",
-        # The board and job id must be plain tokens, and a Greenhouse job id digits.
+        # The board and job id must be plain tokens (an Ashby board may have single dots inside it), and a
+        # Greenhouse job id digits.
         "https://jobs.ashbyhq.com/dundermifflin",
         "https://jobs.ashbyhq.com/dunder%2F..%2Fmifflin/123",
         "https://jobs.ashbyhq.com/dundermifflin/123/apply",
-        "https://jobs.ashbyhq.com/dunder.mifflin/123",
+        "https://jobs.ashbyhq.com/./123",
+        "https://jobs.ashbyhq.com/../123",
+        "https://jobs.ashbyhq.com/.acme/123",
+        "https://jobs.ashbyhq.com/acme./123",
+        "https://jobs.ashbyhq.com/acme..io/123",
+        "https://jobs.ashbyhq.com/acme.io/123.4",
+        "https://job-boards.greenhouse.io/dunder.mifflin/jobs/4012345678",
         "https://job-boards.greenhouse.io/dundermifflin/jobs/abc",
         "https://job-boards.greenhouse.io/dundermifflin/4012345678",
         "https://job-boards.greenhouse.io/dundermifflin/jobs/4012345678/extra",
@@ -122,6 +137,7 @@ def test_an_unsupported_link_is_never_fetched():
 
 def test_the_plain_form_of_each_link():
     assert PostingLink("ashby", "dundermifflin", ASHBY_JOB).url == ASHBY_LINK
+    assert PostingLink("ashby", "dundermifflin.com", "7c1e4b2a-9d3f-4e6a-8b5c-2f0a1d9e3b47").url == DOTTED_ASHBY_LINK
     assert PostingLink("greenhouse", "dundermifflin", "4012345678").url == GREENHOUSE_LINK
 
 

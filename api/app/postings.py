@@ -6,8 +6,9 @@ The readers are adapted from job-prep's `ashby.py` and `greenhouse.py`
 imported: Bigfoot needs nothing outside this repo.
 
 Safety: the pasted link is never fetched as given. `parse` accepts only the hosts below and a board and
-job id of `[A-Za-z0-9_-]+` (a Greenhouse job id, digits only), and every request URL is built from those
-parts. `fetch` follows no redirects, gives up after `TIMEOUT` seconds, and reads at most `MAX_BYTES`.
+job id of `[A-Za-z0-9_-]+` (an Ashby board may also have single dots inside it, as in `acme.io`,
+BIG-296; a Greenhouse job id, digits only), and every request URL is built from those parts. `fetch`
+follows no redirects, gives up after `TIMEOUT` seconds, and reads at most `MAX_BYTES`.
 """
 
 import json
@@ -34,6 +35,8 @@ USER_AGENT = "Bigfoot (+https://github.com/wisamjs/bigfoot)"
 ASHBY_HOST = "jobs.ashbyhq.com"
 GREENHOUSE_HOSTS = frozenset({"boards.greenhouse.io", "job-boards.greenhouse.io"})
 TOKEN = re.compile(r"[A-Za-z0-9_-]+")
+# An Ashby board is often a company's domain (BIG-296): tokens joined by single dots, so never `.` or `..`.
+ASHBY_BOARD = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*")
 DIGITS = re.compile(r"[0-9]+")
 
 GREENHOUSE_JOB_API = "https://boards-api.greenhouse.io/v1/boards/{board}/jobs/{job_id}?pay_transparency=true"
@@ -95,7 +98,12 @@ def parse(link: str) -> PostingLink:
         raise PostingError("unsupported")
     segments = [segment for segment in parts.path.split("/") if segment]
     if host == ASHBY_HOST:
-        if segments[2:] in ([], ["application"]) and len(segments) >= 2 and _all_tokens(segments[:2]):
+        if (
+            len(segments) >= 2
+            and segments[2:] in ([], ["application"])
+            and ASHBY_BOARD.fullmatch(segments[0])
+            and TOKEN.fullmatch(segments[1])
+        ):
             return PostingLink("ashby", segments[0], segments[1])
     elif host in GREENHOUSE_HOSTS:
         if (
@@ -106,10 +114,6 @@ def parse(link: str) -> PostingLink:
         ):
             return PostingLink("greenhouse", segments[0], segments[2])
     raise PostingError("unsupported")
-
-
-def _all_tokens(segments: list[str]) -> bool:
-    return all(TOKEN.fullmatch(segment) for segment in segments)
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
