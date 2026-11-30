@@ -47,7 +47,7 @@ The page a signed-in job seeker lands on, at `/home`, reached from Bigfoot and t
 _Avoid_: home page (the signed-out page at `/` is the landing page), overview
 
 **Application**:
-One role at one company that the job seeker is pursuing, from shortlisting it to its outcome. It is added from **Add application** (Home's applications card, the applications page, an empty state, or on a phone the header's +), which opens over the current page: a dialog on wide screens, a sheet that slides up on a phone. It asks for the link to its job posting on Ashby or Greenhouse, from which Bigfoot reads the company, title, location, and salary, or for the company and title. The applied date is today, and the location, job posting, and salary are added on the application page. The applied date is required once it is applied: a **Shortlisted** application has none. Adding it closes the dialog, shows the applications list with the new application marked, and says "Added <company>" in a toast whose Open opens its application page.
+One role at one company that the job seeker is pursuing, from shortlisting it to its outcome. It is added from **Add application** (Home's applications card, the applications page, an empty state, or on a phone the header's +), which opens over the current page: a dialog on wide screens, a sheet that slides up on a phone. It asks for the link to its job posting on Ashby or Greenhouse, from which Bigfoot reads the company, title, location, and salary, or for the company and title. **Add to shortlist**, beside Add application, takes the same and adds it Shortlisted, with no applied date. The applied date is today, and the location, job posting, and salary are added on the application page. The applied date is required once it is applied: a **Shortlisted** application has none. Adding it closes the dialog, shows the applications list with the new application marked, and says "Added <company>" in a toast whose Open opens its application page.
 _Avoid_: job, opportunity, lead
 
 **Application page**:
@@ -67,7 +67,7 @@ Where an application is in the job seeker's search: Shortlisted, In progress, or
 _Avoid_: stage, phase, column; draft, to apply, unsubmitted, saved, wishlist, active, inactive
 
 **Shortlist**:
-The card above the table on the applications page that lists the job seeker's Shortlisted applications, newest first, each with its company and role, location, job posting, when it was shortlisted, and Mark applied. It is hidden when there are none. A Shortlisted application's own page shows "Shortlisted · Nov 29" where progress would be, Mark applied where Mark done… is, and its Details card without an applied date, with no interviews strip, next up card, or interviews card.
+The card above the table on the applications page that lists the job seeker's Shortlisted applications, newest first, each with its company and role, location, job posting, when it was shortlisted, and Mark applied. It is hidden when there are none. A Shortlisted application's own page shows "Shortlisted · Nov 29" where progress would be, Mark applied where Mark done… is, and its Details card without an applied date, with no interviews strip, next up card, or interviews card. A role is shortlisted from Add application's Add to shortlist.
 _Avoid_: wishlist, saved jobs, drafts, bookmarks
 
 **Outcome**:

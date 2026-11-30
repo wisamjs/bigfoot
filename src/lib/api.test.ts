@@ -204,6 +204,7 @@ describe("a job seeker's requests", () => {
   });
 
   const changes = { company: "Maple" };
+  const newApplication = { company: "Maple", title: "Engineer", status: "in_progress", applied_on: "2026-11-30" } as const;
   it.each<[string, () => Promise<unknown>, string, string, unknown]>([
     ["onboard", () => onboard("s"), "POST", "/me/onboard", undefined],
     ["deleteAccount", () => deleteAccount("s"), "DELETE", "/me", undefined],
@@ -227,7 +228,7 @@ describe("a job seeker's requests", () => {
       { passcode: "otter-lake-77" },
     ],
     ["stopSharing", () => stopSharing("s", "k7Qm2x9PaB"), "DELETE", "/me/share-links/k7Qm2x9PaB", undefined],
-    ["createApplication", () => createApplication("s", changes), "POST", "/applications", changes],
+    ["createApplication", () => createApplication("s", newApplication), "POST", "/applications", newApplication],
     ["updateApplication", () => updateApplication("s", "a 1", changes), "PATCH", "/applications/a%201", changes],
     ["deleteApplication", () => deleteApplication("s", "a1"), "DELETE", "/applications/a1", undefined],
     ["listInterviews", () => listInterviews("s", "a1"), "GET", "/applications/a1/interviews", undefined],
@@ -287,7 +288,7 @@ describe("the API's errors", () => {
   async function refusal(body: BodyInit | null, status = 422) {
     fetchMock.mockImplementation(async () => new Response(body, { status }));
     try {
-      await createApplication("seeker-1", {});
+      await createApplication("seeker-1", { company: "Birch", title: "Engineer", status: "shortlisted" });
     } catch (error) {
       return error as ApiError;
     }
@@ -340,7 +341,11 @@ describe("the API's errors", () => {
 
   it("posts a job posting link to its own route", async () => {
     fetchMock.mockImplementation(async () => Response.json({ id: "new-1" }, { status: 201 }));
-    const fields = { posting_url: "https://jobs.ashbyhq.com/dundermifflin/123", company: "Dunder Mifflin" };
+    const fields = {
+      posting_url: "https://jobs.ashbyhq.com/dundermifflin/123",
+      company: "Dunder Mifflin",
+      status: "shortlisted",
+    } as const;
     await expect(createApplicationFromPosting("seeker-1", fields)).resolves.toEqual({ id: "new-1" });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/applications\/from-posting$/);

@@ -113,6 +113,26 @@ def test_a_failed_link_with_the_company_and_title_typed_still_adds_it(client, to
     assert (application["location"], application["salary"]) == (None, None)
 
 
+def test_shortlists_a_posting_with_no_applied_date(client, token, boards):
+    res = add(client, token, posting_url=ASHBY_LINK, status="shortlisted")
+    assert res.status_code == 201, res.text
+    application = res.json()
+    assert (application["status"], application["applied_on"]) == ("shortlisted", None)
+    assert (application["company"], application["location"]) == ("Dunder Mifflin", "hybrid")
+
+
+def test_a_failed_link_with_the_company_and_title_typed_still_shortlists_it(client, token, boards):
+    boards[ASHBY_LINK] = PostingError("not_found", "ashby")
+    res = add(client, token, posting_url=ASHBY_LINK, company="Dunder Mifflin", title="Clerk", status="shortlisted")
+    assert res.status_code == 201, res.text
+    application = res.json()
+    assert (application["status"], application["applied_on"], application["company"]) == (
+        "shortlisted",
+        None,
+        "Dunder Mifflin",
+    )
+
+
 @pytest.mark.parametrize(
     ("link", "failure", "code", "problem"),
     [
@@ -157,7 +177,14 @@ def test_a_posting_bigfoot_cant_store_is_one_it_could_not_read(client, token, bo
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"posting_url": "   "}, {"posting_url": "x" * 2_049}, {"posting_url": ASHBY_LINK, "status": "done"}],
+    [
+        {},
+        {"posting_url": "   "},
+        {"posting_url": "x" * 2_049},
+        {"posting_url": ASHBY_LINK, "status": "done"},
+        # A Shortlisted application has no applied date (BIG-286).
+        {"posting_url": ASHBY_LINK, "status": "shortlisted", "applied_on": "2026-11-29"},
+    ],
 )
 def test_the_body_is_checked(client, token, boards, body):
     assert add(client, token, **body).status_code == 422

@@ -14,7 +14,7 @@ import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions/add-form-actions";
 import { FormAlert, IdentityFields, useDetails, type Details } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { APPLICATION_MAX_LENGTHS } from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, type AddedAs } from "@/lib/applications";
 import { LINK_OR_DETAILS } from "@/lib/postings";
 import type { FieldErrors } from "@/lib/validation";
 import { applicationAddedHref, applicationHref } from "@/lib/routes";
@@ -24,14 +24,16 @@ import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsav
 const ASKED = ["posting_url", "company", "title"] as const;
 
 /** The new application, for the toast: its company and title may be the job posting's. */
-type Added = { id: string; company: string; title: string };
+type Added = { id: string; company: string; title: string; status: AddedAs["status"] };
 
 /**
  * Add application's form: a job posting link on Ashby or Greenhouse, from which Bigfoot reads the
  * company, title, location, and salary (BIG-284), or the company and title (BIG-283). With a link,
  * a typed company and title win over the posting's, and still add the application if the link gives
- * no posting. The applied date is the job seeker's today, sent and never shown. Adding it goes to the
- * applications list with the new row marked, and says so in a toast whose Open opens its page.
+ * no posting. The applied date is the job seeker's today, sent and never shown. Add to shortlist
+ * (BIG-286) takes the same and adds it Shortlisted, with no applied date. Either goes to the
+ * applications page with the new row marked, in the table or the Shortlist card, and says so in a
+ * toast whose Open opens its page.
  * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
  */
 export function NewApplicationForm() {
@@ -48,8 +50,11 @@ export function NewApplicationForm() {
     salary: "",
     posting_url: "",
   });
-  // Whether the add in flight reads a job posting, for the save status.
-  const [reading, setReading] = useState(false);
+  // What the add in flight does, for the save status: reads a job posting, or shortlists.
+  const [adding, setAdding] = useState<{ reading: boolean; status: AddedAs["status"] }>({
+    reading: false,
+    status: "in_progress",
+  });
   // Once it's added, the form is on its way out: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
   const filledIn = ASKED.find((name) => details.values[name] !== "");
@@ -75,23 +80,28 @@ export function NewApplicationForm() {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // The submit button is only aria-disabled while saving, so it keeps focus; refuse a second submit here.
+    add("in_progress");
+  }
+
+  /** Adds it applied today (Add application), or Shortlisted with no applied date (Add to shortlist). */
+  function add(status: AddedAs["status"]) {
+    // Both buttons are only aria-disabled while saving, so they keep focus; refuse a second add here.
     if (tracker.saving) return;
     // Trimmed; the checks below name a blank one before anything is sent.
     const link = details.values.posting_url.trim();
     const company = details.values.company.trim();
     const title = details.values.title.trim();
-    // The job seeker's today, which the server doesn't know.
-    const applied_on = todayLocal();
+    // Applied on the job seeker's today, which the server doesn't know.
+    const as: AddedAs = status === "shortlisted" ? { status } : { status, applied_on: todayLocal() };
 
     if (link) {
-      setReading(true);
-      const fields = { posting_url: link, applied_on, ...(company && { company }), ...(title && { title }) };
+      setAdding({ reading: true, status });
+      const fields = { posting_url: link, ...as, ...(company && { company }), ...(title && { title }) };
       void tracker
         .run(() => createApplicationFromPostingAction(fields))
         .then((result: AddedFromPostingResult) => {
           if (!result.ok) showLinkErrors(result.fieldErrors ?? {});
-          else if ("id" in result) done(result);
+          else if ("id" in result) done({ ...result, status });
         });
       return;
     }
@@ -99,14 +109,14 @@ export function NewApplicationForm() {
       showLinkErrors({ posting_url: LINK_OR_DETAILS });
       return;
     }
-    const fields = { company, title, applied_on };
+    const fields = { company, title, ...as };
     if (!details.check(fields, { creating: true })) return;
-    setReading(false);
+    setAdding({ reading: false, status });
     void tracker
       .run(() => createApplicationAction(fields))
       .then((result: CreateApplicationResult) => {
         if (!result.ok) details.setFieldErrors(result.fieldErrors ?? {});
-        else if ("id" in result) done({ id: result.id, company, title });
+        else if ("id" in result) done({ id: result.id, company, title, status });
       });
   }
 
@@ -122,8 +132,9 @@ export function NewApplicationForm() {
         tracker={tracker}
         label="New application"
         submitText="Add application"
+        otherAdd={{ text: "Add to shortlist", onClick: () => add("shortlisted") }}
         place="dialog"
-        savingText={reading ? "Reading the job posting…" : "Adding…"}
+        savingText={savingText(adding)}
         failureShown={Boolean(details.fieldErrors.posting_url)}
       />
     </form>
@@ -159,10 +170,19 @@ function PostingLinkField({ details }: { details: Details }) {
   );
 }
 
-/** "Added Northwind Labs", the title under it, and Open, which opens the new application's page. */
-function announceAdded({ id, company, title }: Added) {
+/** What the save status says while adding: reading a job posting takes longest, so it says so first. */
+function savingText({ reading, status }: { reading: boolean; status: AddedAs["status"] }) {
+  if (reading) return "Reading the job posting…";
+  return status === "shortlisted" ? "Shortlisting…" : "Adding…";
+}
+
+/**
+ * "Added Northwind Labs", or "Shortlisted Northwind Labs" (BIG-286), the title under it, and Open,
+ * which opens the new application's page.
+ */
+function announceAdded({ id, company, title, status }: Added) {
   showToast({
-    title: `Added ${company}`,
+    title: `${status === "shortlisted" ? "Shortlisted" : "Added"} ${company}`,
     description: title,
     action: (
       <Button asChild variant="secondary" size="sm">
