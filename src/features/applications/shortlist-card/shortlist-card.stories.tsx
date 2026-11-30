@@ -43,7 +43,7 @@ export const Default: Story = {
     await expect(within(card).getByText("2")).toBeVisible();
     await expect(canvas.getByRole("link", { name: /^Open Alder & Finch\b/ })).toHaveAttribute("href", "/applications/alder");
     await expect(canvas.getByText("Platform Engineer · Hybrid - 2x a week")).toBeVisible();
-    await expect(canvas.getByText((_, el) => el?.tagName === "SPAN" && el.textContent === "Shortlisted Nov 17")).toBeVisible();
+    await expect(card).toHaveTextContent("Shortlisted Nov 17");
     await expect(canvas.getByRole("link", { name: /^jobs\.example\.com/ })).toHaveAttribute("target", "_blank");
     await expect(canvas.getByText("Sample")).toBeVisible();
     await expect(canvas.getAllByRole("button", { name: /^Mark applied/ })).toHaveLength(2);

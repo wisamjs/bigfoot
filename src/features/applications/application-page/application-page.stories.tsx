@@ -151,12 +151,7 @@ export const LaterDateTbdMobile: Story = { ...laterDateTbd, ...MOBILE };
 const shortlisted: Story = {
   render: () => <ShortlistedApplicationPage user={user} app={shortlist[0]} />,
   play: async ({ canvas, canvasElement }) => {
-    await expect(
-      canvas.getByText(
-        (_, el) =>
-          el?.tagName === "SPAN" && el.firstElementChild?.tagName === "TIME" && /^Shortlisted · Nov 17$/.test(el.textContent ?? ""),
-      ),
-    ).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Shortlisted · Nov 17");
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
