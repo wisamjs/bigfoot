@@ -59,6 +59,9 @@ export default defineConfig({
         resolve,
         test: { name: "unit", environment: "node", include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] },
       },
+      // The Chrome extension's plain JavaScript, in Node; a test that needs a DOM asks for
+      // happy-dom in its first line. No alias: Chrome loads the files without a bundler.
+      { test: { name: "extension", environment: "node", include: ["extension/src/**/*.test.js"] } },
       {
         plugins: [react()],
         resolve,

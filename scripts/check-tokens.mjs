@@ -6,10 +6,13 @@
 //   arbitrary value such as p-[13px] or w-[240px] (BIG-82).
 // - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
 //   repeated, and no token that nothing uses.
+// - The Chrome extension's stylesheet (extension/src/styles.css) copies globals.css's tokens, which
+//   Chrome can't import without a build: each one it declares has the app's value, light and dark.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const CSS_PATH = "src/app/globals.css";
+const EXTENSION_CSS_PATH = "extension/src/styles.css";
 const ROOTS = ["src/components", "src/features", "src/hooks", "src/app"];
 const EXTENSIONS = /\.(tsx|ts|jsx|js)$/;
 const RAW_COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(/g;
@@ -95,6 +98,33 @@ function unusedTokens(css, sources) {
  */
 export function paletteProblems({ css, sources }) {
   return [...rawColoursOutsideBase(css), ...repeatedBaseSteps(css), ...unusedTokens(css, sources)];
+}
+
+/** name → value, whitespace collapsed, for a token block's declarations. */
+function tokenValues(css, ...blocks) {
+  return new Map(
+    blocks.flatMap((name) => declarations(tokenBlock(css, name))).map(({ name, value }) => [name, value.replace(/\s+/g, " ")]),
+  );
+}
+
+/**
+ * The extension's tokens that differ from the app's, one line each: its base and roles blocks against
+ * globals.css's, and its dark block against globals.css's dark block.
+ * @param {{ css: string, extensionCss: string }} input globals.css and the extension's stylesheet.
+ */
+export function extensionProblems({ css, extensionCss }) {
+  const pairs = [
+    { blocks: ["base", "roles"], app: tokenValues(css, "base", "roles") },
+    { blocks: ["dark"], app: tokenValues(css, "dark") },
+  ];
+  return pairs.flatMap(({ blocks, app }) =>
+    [...tokenValues(extensionCss, ...blocks)].flatMap(([name, value]) => {
+      const expected = app.get(name);
+      if (expected === value) return [];
+      const where = `${EXTENSION_CSS_PATH}: --${name} in its ${blocks.join(" or ")} block`;
+      return [expected === undefined ? `${where} isn't one of ${CSS_PATH}'s` : `${where} is ${value}; ${CSS_PATH} says ${expected}`];
+    }),
+  );
 }
 
 // Shadow utilities Bigfoot defines (`--shadow-<name>` in globals.css's @theme). Tailwind's other
@@ -220,7 +250,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const users = read(
     ["src", ".storybook"].flatMap((root) => [...walk(root, /\.(tsx|ts|mdx|css)$/)]).filter((path) => !path.endsWith("globals.css")),
   );
-  const problems = [...componentProblems(css, components), ...paletteProblems({ css, sources: users.map((file) => file.text) })];
+  const extensionCss = readFileSync(EXTENSION_CSS_PATH, "utf8");
+  const problems = [
+    ...componentProblems(css, components),
+    ...paletteProblems({ css, sources: users.map((file) => file.text) }),
+    ...extensionProblems({ css, extensionCss }),
+  ];
   if (problems.length) {
     console.error(problems.join("\n"));
     console.error(`\n${problems.length} design-token problem(s). Spec: the colour tokens in .claude/skills/typeui-design-system/`);

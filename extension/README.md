@@ -57,16 +57,32 @@ If you type or change the company or title, it looks again. This tells Greenhous
 
 ## Develop
 
-In `extension/`:
+The extension is part of the Bigfoot repo and uses its tooling: from the repo root,
 
 ```bash
-npm ci
-npm test        # every module, the API contract, and the popup in jsdom
-npm run zip     # bigfoot-chrome.zip for the Chrome Web Store
+npm run test:extension   # its tests, beside the code in src/: every module, the API contract, and the popup in happy-dom
+npm run zip:extension    # bigfoot-chrome.zip for the Chrome Web Store, without the tests
 ```
 
-From the repo root, `npm run test:extension` runs the same tests; the pre-commit hook and CI's `extension` job run them when `extension/` changes.
+`npm test`, ESLint, Prettier, cspell, and `npm run tokens` cover it too, and the pre-commit hook and CI's `extension` job run them when `extension/` changes.
 
-No build step: `manifest.json` points at the files in `src/`. After a change, press the reload button on the extension's card in `chrome://extensions`.
+It differs from the app in one way: Chrome loads `manifest.json` and the files in `src/` as they are, with no build step. So the code is plain JavaScript modules with relative imports, not TypeScript, React, or `@/` paths, and `src/styles.css` writes out the Candy design tokens and the look of the app's Button, Input, ToggleGroup, and Alert instead of importing them; `npm run tokens` fails when its tokens drift from `src/app/globals.css`. After a change, press the reload button on the extension's card in `chrome://extensions`. `bash scripts/app-icons.sh` makes the icons from the mascot art, with the app's.
 
-`src/extract.js` runs inside the page through `chrome.scripting.executeScript({ func })`, which sends the function's source, so it can't use anything defined outside it. The tests rebuild it from its source to catch that.
+### Rules the code depends on
+
+- `src/extract.js`'s `extractJob` runs inside the page through `chrome.scripting.executeScript({ func })`, which sends only the function's source: it can't use anything defined outside itself. The tests rebuild it from its source to catch that.
+- Never run code in a LinkedIn page ("Why LinkedIn gets less", above): `src/linkedin.js` reads only the tab's address and title.
+- No host permission for the job boards. A new board that needs one changes "Permissions", above.
+- `src/contract.test.js` checks what the extension sends and reads against `api/openapi.json`, its token check against `api/app/auth.py`, and its default API against the manifest's host permission, so an API change that would break the extension fails in the same PR.
+
+### Kept in step with `api/app/job_boards.py`
+
+The board lookups are written twice, here and in the API's Python. A fix to one needs the other:
+
+| Here | In `api/app/job_boards.py` | Differs how |
+| --- | --- | --- |
+| `extract.js`: a page on `*greenhouse.io` or `*ashbyhq.com`, its board name from the address's first part | `parse`: the same hosts, the board from the first part | Python accepts only `boards.`/`job-boards.greenhouse.io` and `jobs.ashbyhq.com`, and an Ashby board with dots (BIG-296). The extension title-cases the board name as the company; Python asks the board for its name. |
+| `posting-url.js`'s `canonicalPostingUrl`: a Greenhouse or Ashby link rebuilt from board and job id | `PostingLink.url`: the same | The same links, by design: the duplicate check (`findExisting`) matches a posting added from either. Change both together. |
+| `boards.js`: Greenhouse's Job Board API | `_read_greenhouse`: the same API, one job, with its salary | The extension lists a board; Python reads one job. |
+| `boards.js`: Ashby's posting API | `_read_ashby`: the posting page's `window.__appData` | Python needs the company name and salary, which the posting API lacks. |
+| `boards.js`: finding a company's board from its name, and a posting by its title | None | The extension's alone, as are Gem, Lever, and Workday. |

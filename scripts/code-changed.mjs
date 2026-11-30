@@ -4,10 +4,10 @@
 //   the owner's review gate, and a docs-only commit runs only the spelling check. Nothing but spelling
 //   reads a `.md` file, so nothing else can fail on one.
 // - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
-//   check of `npm run verify` but the extension's tests.
+//   check of `npm run verify`, the extension's tests among them (`npm test`).
 // - `extension`: code under `extension/`, the Chrome extension (BIG-306), the CI workflow that tests
-//   it, or the API files its contract tests read (extension/test/contract.test.js). Runs the
-//   extension's tests. A change only under `extension/` skips the app's checks, and Vercel's builds
+//   it, or the API files its contract tests read (extension/src/contract.test.js). Runs the
+//   extension's lint, token, and test checks. A change only under `extension/` skips the app's checks, and Vercel's builds
 //   (docs/runbooks/vercel.md).
 // Run by the `classify` job in .github/workflows/ci.yml: changed paths on stdin, one per line;
 // prints `code=…`, `app=…`, and `extension=…`, each `true` or `false`, ready to append to $GITHUB_OUTPUT.
