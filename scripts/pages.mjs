@@ -65,9 +65,9 @@ export const PAGES = [
     path: "/interviews",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: the calendar's weekday headings, on the month grid and on
-    // a phone's week row. The skeleton has the heading and the switch's label.
-    expect: "Mon",
+    // In the loaded page, not the skeleton: the Show switch's first choice, sent by the server. The
+    // skeleton has the heading and the switch's label.
+    expect: "Coming up",
     states: [
       { name: "interviews-completed", steps: [{ click: 'button[role="radio"]', text: "Completed" }], expect: "Completed" },
       { name: "interviews-none", applications: "none", steps: [], expect: "All quiet in the woods" },
