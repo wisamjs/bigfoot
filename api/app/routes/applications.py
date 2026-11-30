@@ -10,6 +10,7 @@ from app.auth import JobSeekerId
 from app.domain import APPLICATIONS_MAX
 from app.models import (
     FUTURE_ON_DONE,
+    SHORTLISTED_APPLIED_ON,
     Application,
     ApplicationCreate,
     ApplicationId,
@@ -18,6 +19,7 @@ from app.models import (
     check_done,
     check_office_days,
     check_outcome,
+    mark_applied_on,
 )
 from app.queries import COLUMNS, application_views, pool
 from app.responses import APPLICATION_NOT_FOUND, TOO_MANY_REQUESTS, UNAUTHORIZED
@@ -42,6 +44,23 @@ def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
         changes["done_on"] = _done_today(changes.get("applied_on", current["applied_on"]))
     if "location" in changes and changes["location"] != "hybrid":
         changes.setdefault("office_days", None)
+
+
+def _settle_shortlisted(changes: dict[str, Any], current: dict[str, Any]) -> None:
+    """A Shortlisted application changes status only by Mark applied, which gives it its applied date (the one
+    sent, or today): 422 for Done, and for an applied date sent without it."""
+    if current["status"] != "shortlisted":
+        return
+    status = changes.get("status")
+    if status == "done":
+        raise HTTPException(422, "A Shortlisted application is marked applied before it can be Done.")
+    if status == "in_progress":
+        try:
+            changes["applied_on"] = mark_applied_on(changes.get("applied_on"))
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+    elif "applied_on" in changes:
+        raise HTTPException(422, SHORTLISTED_APPLIED_ON)
 
 
 def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
@@ -107,9 +126,12 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
 )
 def create_application(request: Request, job_seeker: JobSeekerId, body: ApplicationCreate) -> Application:
     """Add an application for the job seeker. It starts In progress with no interviews unless the body
-    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The
-    number of applications is capped (409)."""
+    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. A
+    Shortlisted one (`status: shortlisted`) has no applied date. The number of applications is capped (409)."""
     values = body.model_dump(exclude_none=True)
+    if body.status == "shortlisted":
+        # Sent as null, not left to the column's default of today: a Shortlisted application has no applied date.
+        values["applied_on"] = None
     if body.status == "done" and body.done_on is None and (done_on := _done_today(body.applied_on)):
         values["done_on"] = done_on
     values["job_seeker_id"] = job_seeker
@@ -140,7 +162,8 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
         **APPLICATION_NOT_FOUND,
         422: {
             "description": (
-                "The body is invalid (a list of field errors), or the change would leave a Done "
+                "The body is invalid (a list of field errors), or the change would mark a Shortlisted application "
+                "Done, give it an applied date without Mark applied, or give it one in the future, or leave a Done "
                 "application without an outcome, an In progress one with an outcome, a done date, or an "
                 "outcome note, a done date before the applied date, or office days on a location that "
                 "isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists "
@@ -164,7 +187,9 @@ def update_application(
 ) -> Application:
     """Change some of an application's fields and return it with its interviews.
 
-    Only the fields sent change. Setting the status to `in_progress` reopens the application and clears
+    Only the fields sent change. On a Shortlisted application, setting the status to `in_progress` is Mark
+    applied: it sets the applied date to `applied_on` when sent, or today. It can't be marked Done first, and
+    never goes back to Shortlisted. On an applied one, setting the status to `in_progress` reopens it and clears
     its outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already
     set, and from `in_progress` sets the done date to today unless one is sent. Setting the location to
     anything but `hybrid` clears its office days.
@@ -186,6 +211,7 @@ def update_application(
         marking_done = changes.get("status") == "done" and current["status"] != "done"
         if answers is not None and not marking_done:
             raise HTTPException(422, "interviews is only sent when marking an In progress application Done.")
+        _settle_shortlisted(changes, current)
         _settle_status(changes, current)
         _check({**current, **changes})
         assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]

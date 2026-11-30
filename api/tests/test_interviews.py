@@ -567,3 +567,15 @@ def test_an_application_can_have_at_most_50_interviews(settings, client, token):
     assert "50 interviews" in res.json()["detail"]
     other = create_application(client, token())
     add(client, token(), other)
+
+
+@pytest.mark.parametrize("at", [PAST, None])
+def test_a_shortlisted_application_cannot_have_interviews(client, token, at):
+    # BIG-285: Mark applied comes first.
+    shortlisted = create_application(client, token(), status="shortlisted")
+    body = {"category": "recruiter", "title": "Recruiter Screen", "at": None if at is None else at.isoformat()}
+    res = client.post(
+        f"/applications/{shortlisted['id']}/interviews", json={**body, "participants": RECRUITER}, headers=token()
+    )
+    assert res.status_code == 422, res.text
+    assert res.json()["detail"] == "A Shortlisted application can't have interviews. Mark it applied first."

@@ -198,7 +198,7 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
     ).fetchall()
     other_completed = conn.execute(
         "select i.at from interviews i join applications a on a.id = i.application_id"
-        " where a.job_seeker_id = %s and a.status <> 'in_progress' and a.outcome is distinct from 'offer'"
+        " where a.job_seeker_id = %s and a.status = 'done' and a.outcome is distinct from 'offer'"
         " and i.at <= now() order by i.at",
         (job_seeker_id,),
     ).fetchall()

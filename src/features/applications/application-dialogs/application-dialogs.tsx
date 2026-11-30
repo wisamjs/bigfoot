@@ -61,7 +61,15 @@ export function DeleteConfirmation({
 }
 
 /** The Delete application? dialog. On success the action redirects, so only a failure shows. */
-export function DeleteApplicationDialog({ app, open, onClose }: { app: Application; open: boolean; onClose: () => void }) {
+export function DeleteApplicationDialog({
+  app,
+  open,
+  onClose,
+}: {
+  app: Pick<Application, "id" | "company" | "title">;
+  open: boolean;
+  onClose: () => void;
+}) {
   return (
     <Modal open={open} onClose={onClose} title="Delete application?">
       <DeleteConfirmation onConfirm={() => deleteApplicationAction(app.id)} onCancel={onClose}>

@@ -299,3 +299,44 @@ def test_every_interview_kind_becomes_a_category_and_keeps_its_label_as_the_titl
         (category, title, f"Notes on {kind}") for kind, (category, title) in KIND_TO_CATEGORY_AND_TITLE.items()
     )
     assert kind_left == 0
+
+
+SHORTLISTED = "20261203000000_add_shortlisted_status.sql"
+
+
+@pytest.mark.rebuilds_schema
+def test_the_shortlisted_migration_keeps_existing_applications_and_ties_the_applied_date_to_the_status(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < SHORTLISTED]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on, status, outcome)"
+            " values ('alice', 'Ended', 't', '2026-11-01', 'done', 'rejected'),"
+            " ('alice', 'Going', 't', '2026-11-02', 'in_progress', null)"
+        )
+
+        conn.execute((MIGRATIONS / SHORTLISTED).read_text())
+
+        rows = conn.execute("select company, status, applied_on::text from applications order by company").fetchall()
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on, status)"
+            " values ('alice', 'Later', 't', null, 'shortlisted')"
+        )
+        # Shortlisted has no applied date, and an applied application always has one.
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "insert into applications (job_seeker_id, company, title, applied_on, status)"
+                " values ('alice', 'Dated', 't', '2026-11-03', 'shortlisted')"
+            )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set applied_on = null where company = 'Going'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set status = 'shortlisted', outcome = null where company = 'Ended'")
+
+    assert rows == [("Ended", "done", "2026-11-01"), ("Going", "in_progress", "2026-11-02")]

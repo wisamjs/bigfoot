@@ -17,7 +17,7 @@ import {
   useDetails,
 } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { OUTCOME_OPTIONS, parseDay, type Application } from "@/lib/applications";
+import { isShortlisted, OUTCOME_OPTIONS, parseDay, postingHost, type AnyApplication, type Application } from "@/lib/applications";
 import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
 
@@ -35,11 +35,11 @@ const LABELS: Record<DetailField, string> = {
 };
 
 /** The details as the application has them saved: what each field is compared with when it's left. */
-function savedDetails(app: Application): DetailValues {
+function savedDetails(app: AnyApplication): DetailValues {
   return {
     company: app.company,
     title: app.title,
-    applied_on: app.applied_on,
+    applied_on: app.applied_on ?? "",
     done_on: app.done_on ?? "",
     outcome_note: app.outcome_note ?? "",
     location: app.location ?? "",
@@ -62,7 +62,7 @@ function savedDetails(app: Application): DetailValues {
  * save re-rendering the page and Done. A field only takes the saved value in when it changes
  * elsewhere and nothing was typed over the old one, so a save never resets a field being typed in.
  */
-export function DetailsCard({ app }: { app: Application }) {
+export function DetailsCard({ app }: { app: AnyApplication }) {
   const saved = savedDetails(app);
   const [seen, setSeen] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -114,7 +114,11 @@ export function DetailsCard({ app }: { app: Application }) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
     // The done date stays between the applied date and today, in the viewer's time zone.
-    const order = name === "applied_on" || name === "done_on" ? dateOrderError({ [name]: next as string | null }, app, todayLocal()) : null;
+    // A Shortlisted application has neither date to edit (BIG-285).
+    const order =
+      !isShortlisted(app) && (name === "applied_on" || name === "done_on")
+        ? dateOrderError({ [name]: next as string | null }, app, todayLocal())
+        : null;
     if (!details.checkField(name, next, order)) return;
     // Days in office are picked under Hybrid: sending it too keeps them valid however saves interleave.
     const changes = name === "office_days" ? { location: "hybrid" as const, office_days: next as number | null } : { [name]: next };
@@ -164,16 +168,18 @@ export function DetailsCard({ app }: { app: Application }) {
 }
 
 /**
- * The details as text: the applied date and how long ago, when a Done application ended, the salary
+ * The details as text: the applied date and how long ago (none while Shortlisted), when a Done application ended, the salary
  * behind Reveal, and the job posting. A detail not added yet is an add link (hierarchy.md,
  * Hierarchy 5), which `onAdd` opens the fields at.
  */
-function DetailsText({ app, onAdd }: { app: Application; onAdd: (name: DetailField) => void }) {
+function DetailsText({ app, onAdd }: { app: AnyApplication; onAdd: (name: DetailField) => void }) {
   return (
     <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-1">
-      <Detail term="Applied">
-        <AppliedOn date={app.applied_on} />
-      </Detail>
+      {app.applied_on !== null && (
+        <Detail term="Applied">
+          <AppliedOn date={app.applied_on} />
+        </Detail>
+      )}
       {app.status === "done" && (
         <Detail term="Ended">
           <Ended app={app} onAdd={() => onAdd("done_on")} />
@@ -250,7 +256,7 @@ function Salary({ salary, onAdd }: { salary: string | null; onAdd: () => void })
 
 /** The posting's host name ("careers.example.com"), opening the posting in a new tab. */
 function Posting({ url, onAdd }: { url: string | null; onAdd: () => void }) {
-  const host = hostName(url);
+  const host = postingHost(url);
   if (!url || !host) return <AddDetail label="job posting" onClick={onAdd} />;
   return (
     <ExternalLink href={url} className="font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong">
@@ -259,14 +265,6 @@ function Posting({ url, onAdd }: { url: string | null; onAdd: () => void }) {
       <span className="sr-only"> (opens in a new tab)</span>
     </ExternalLink>
   );
-}
-
-function hostName(url: string | null): string | null {
-  try {
-    return url ? new URL(url).hostname.replace(/^www\./, "") : null;
-  } catch {
-    return null;
-  }
 }
 
 /** "+ Add salary": a detail not added yet, lighter than a value, as a link that opens its field. */

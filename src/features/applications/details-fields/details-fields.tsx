@@ -4,7 +4,7 @@ import { ExternalLink as ExternalLinkIcon, Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button, DatePicker, ExternalLink, Field, invalidProps, Input, Textarea, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders";
-import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type Application } from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, LOCATION_OPTIONS, LOCATIONS, OFFICE_DAYS, type AnyApplication } from "@/lib/applications";
 import { applicationErrors, isValid, summarize, type FieldErrors } from "@/lib/validation";
 
 export const DETAIL_FIELDS = [
@@ -98,7 +98,7 @@ export function useDetails(initial: DetailValues) {
 export type Details = ReturnType<typeof useDetails>;
 
 /**
- * An application's details as fields: company, title, applied date, for a Done `app` its done date
+ * An application's details as fields: company, title, applied date (none for a Shortlisted `app`), for a Done `app` its done date
  * and outcome note, location (and days in office, when Hybrid), salary (with `salary`) and job posting.
  * Company, Title and Applied are required. Without `identity`, Company and Title are left out.
  * With `salary`, the salary is a field too, masked until Show is pressed (SalaryInput); Add
@@ -115,7 +115,7 @@ export function DetailsFields({
   status,
 }: {
   details: Details;
-  app?: Application;
+  app?: AnyApplication;
   onCommit?: (name: DetailField, value: string) => void;
   status?: (name: DetailField) => ReactNode;
   /** Whether Company and Title are fields here. */
@@ -130,49 +130,7 @@ export function DetailsFields({
   return (
     <div className="flex flex-col gap-4">
       {identity && <IdentityFields details={details} onCommit={onCommit} status={status} />}
-      <Field label="Applied" required {...field("applied_on")}>
-        <DatePicker
-          id={`${id}-applied_on`}
-          label="Applied"
-          value={values.applied_on}
-          onChange={(value) => {
-            set("applied_on", value);
-            onCommit?.("applied_on", value);
-          }}
-          {...invalidProps(`${id}-applied_on-error`, fieldErrors.applied_on)}
-        />
-      </Field>
-      {app?.status === "done" && (
-        <>
-          <Field label="Done date" {...field("done_on")}>
-            <DatePicker
-              id={`${id}-done_on`}
-              label="Done date"
-              value={values.done_on}
-              clearable
-              placeholder="Not added"
-              onChange={(value) => {
-                set("done_on", value);
-                onCommit?.("done_on", value);
-              }}
-              {...invalidProps(`${id}-done_on-error`, fieldErrors.done_on)}
-            />
-          </Field>
-          <Field label="Outcome note" {...field("outcome_note")}>
-            <Textarea
-              id={`${id}-outcome_note`}
-              value={values.outcome_note}
-              rows={2}
-              maxLength={APPLICATION_MAX_LENGTHS.outcome_note}
-              placeholder={PLACEHOLDERS.outcome_note}
-              onChange={(e) => set("outcome_note", e.target.value)}
-              onBlur={onCommit && ((e) => onCommit("outcome_note", e.target.value))}
-              {...invalidProps(`${id}-outcome_note-error`, fieldErrors.outcome_note)}
-              className="max-h-60"
-            />
-          </Field>
-        </>
-      )}
+      <WhenFields details={details} app={app} onCommit={onCommit} field={field} />
       <Field label="Location" {...field("location")}>
         <ToggleGroup
           type="single"
@@ -328,5 +286,72 @@ export function FormAlert({ message }: { message: string | null }) {
     <p role="alert" className="m-0 text-sm text-fg-danger">
       {message}
     </p>
+  );
+}
+
+/**
+ * When it was applied for (not while Shortlisted, BIG-285) and, once Done, when it ended and the
+ * outcome note.
+ */
+function WhenFields({
+  details,
+  app,
+  onCommit,
+  field,
+}: {
+  details: Details;
+  app?: AnyApplication;
+  onCommit?: (name: DetailField, value: string) => void;
+  field: (name: DetailField) => { id: string; error: string | undefined; status: ReactNode };
+}) {
+  const { id, values, set, fieldErrors } = details;
+  return (
+    <>
+      {app?.status !== "shortlisted" && (
+        <Field label="Applied" required {...field("applied_on")}>
+          <DatePicker
+            id={`${id}-applied_on`}
+            label="Applied"
+            value={values.applied_on}
+            onChange={(value) => {
+              set("applied_on", value);
+              onCommit?.("applied_on", value);
+            }}
+            {...invalidProps(`${id}-applied_on-error`, fieldErrors.applied_on)}
+          />
+        </Field>
+      )}
+      {app?.status === "done" && (
+        <>
+          <Field label="Done date" {...field("done_on")}>
+            <DatePicker
+              id={`${id}-done_on`}
+              label="Done date"
+              value={values.done_on}
+              clearable
+              placeholder="Not added"
+              onChange={(value) => {
+                set("done_on", value);
+                onCommit?.("done_on", value);
+              }}
+              {...invalidProps(`${id}-done_on-error`, fieldErrors.done_on)}
+            />
+          </Field>
+          <Field label="Outcome note" {...field("outcome_note")}>
+            <Textarea
+              id={`${id}-outcome_note`}
+              value={values.outcome_note}
+              rows={2}
+              maxLength={APPLICATION_MAX_LENGTHS.outcome_note}
+              placeholder={PLACEHOLDERS.outcome_note}
+              onChange={(e) => set("outcome_note", e.target.value)}
+              onBlur={onCommit && ((e) => onCommit("outcome_note", e.target.value))}
+              {...invalidProps(`${id}-outcome_note-error`, fieldErrors.outcome_note)}
+              className="max-h-60"
+            />
+          </Field>
+        </>
+      )}
+    </>
   );
 }

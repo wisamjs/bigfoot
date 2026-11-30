@@ -2,8 +2,10 @@
 // derived views (stats, board, upcoming) Home and the landing preview share.
 // Allowed values mirror api/app/domain.py and the supabase/migrations check constraints.
 
-export const STATUSES = ["in_progress", "done"] as const;
+export const STATUSES = ["shortlisted", "in_progress", "done"] as const;
 export type Status = (typeof STATUSES)[number];
+/** The statuses of an application the job seeker has applied to: Shortlisted is before applying (BIG-285). */
+export type AppliedStatus = Exclude<Status, "shortlisted">;
 
 /** Required when an application is Done, and only then. */
 export const OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"] as const;
@@ -149,7 +151,7 @@ export type Application = {
   salary: string | null;
   /** ISO date, YYYY-MM-DD */
   applied_on: string;
-  status: Status;
+  status: AppliedStatus;
   /** Set exactly when the status is done. */
   outcome: Outcome | null;
   /**
@@ -170,6 +172,42 @@ export type Application = {
   created_at: string;
   updated_at: string;
 };
+
+/**
+ * A Shortlisted application (GLOSSARY.md, status; BIG-285): a role the job seeker means to apply to.
+ * It has no applied date, outcome, or interviews, and no progress, so the progress helpers here
+ * never take one: `getApplications` leaves it out and `getShortlist` reads it (src/lib/api.ts).
+ */
+export type ShortlistedApplication = Omit<
+  Application,
+  "applied_on" | "status" | "outcome" | "done_on" | "outcome_note" | "interviews" | "is_waiting" | "waiting_since"
+> & {
+  applied_on: null;
+  status: "shortlisted";
+  outcome: null;
+  done_on: null;
+  outcome_note: null;
+  interviews: [];
+  is_waiting: false;
+  waiting_since: null;
+};
+
+/** An application as the API sends it: applied to, or Shortlisted. */
+export type AnyApplication = Application | ShortlistedApplication;
+
+export function isShortlisted(app: AnyApplication): app is ShortlistedApplication {
+  return app.status === "shortlisted";
+}
+
+/** The Shortlist (GLOSSARY.md): the Shortlisted ones, newest first. */
+export function shortlistOf(apps: AnyApplication[]): ShortlistedApplication[] {
+  return apps.filter(isShortlisted).toSorted((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+}
+
+/** The applications the job seeker has applied to: everything but the Shortlist. */
+export function appliedOf(apps: AnyApplication[]): Application[] {
+  return apps.filter((app): app is Application => !isShortlisted(app));
+}
 
 /** Fields the job seeker can edit on the application itself; interviews have their own API. */
 export type ApplicationFields = Omit<
@@ -214,6 +252,7 @@ export function questions(whatTheyAsked: string | null): string[] {
 type Option = { label: string };
 
 export const STATUS_OPTIONS: Record<Status, Option> = {
+  shortlisted: { label: "Shortlisted" },
   in_progress: { label: "In progress" },
   done: { label: "Done" },
 };
@@ -225,6 +264,15 @@ export const LOCATION_OPTIONS: Record<Location, Option> = {
 };
 
 /** The location as one line of text: "In-office", "Remote", "Hybrid - 3x a week", or null when unset. */
+/** The job posting's host name ("careers.example.com"), or null when there is no posting or it isn't a URL. */
+export function postingHost(url: string | null): string | null {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, "") : null;
+  } catch {
+    return null;
+  }
+}
+
 export function locationText({ location, office_days }: Pick<Application, "location" | "office_days">) {
   if (!location) return null;
   const label = LOCATION_OPTIONS[location].label;

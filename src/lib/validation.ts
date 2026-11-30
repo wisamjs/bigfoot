@@ -140,18 +140,27 @@ function locationErrors(fields: ApplicationInput): FieldErrors {
 function outcomeError(status: unknown, outcome: unknown) {
   if (outcome !== null && !OUTCOME_SET.has(outcome)) return "Choose an outcome.";
   if (status === "done" && outcome === null) return "Choose an outcome for a Done application.";
-  if (status === "in_progress" && outcome !== null) return "Only a Done application has an outcome.";
+  if ((status === "in_progress" || status === "shortlisted") && outcome !== null) return "Only a Done application has an outcome.";
   return null;
 }
 
-/** Status, and the outcome that goes with it. */
+/**
+ * Status, and the outcome that goes with it. A new application can be Shortlisted, with no applied
+ * date; Mark applied is one-way, so a change never makes one Shortlisted again (BIG-285).
+ */
 function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   const status = "status" in fields ? fields.status : creating ? "in_progress" : undefined;
   if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a status.";
   const outcome = outcomeError(status, fields.outcome ?? null);
   if (outcome) errors.outcome = outcome;
-  return errors;
+  return status === "shortlisted" ? Object.assign(errors, shortlistedErrors(fields, creating)) : errors;
+}
+
+/** A Shortlisted application is only ever new, and has no applied date. */
+function shortlistedErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
+  if (!creating) return { status: "An application can’t go back to Shortlisted." };
+  return "applied_on" in fields ? { applied_on: "A Shortlisted application has no applied date." } : {};
 }
 
 /**

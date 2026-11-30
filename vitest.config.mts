@@ -12,7 +12,7 @@ import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mj
 // Async Server Components aren't supported by Vitest: smoke and a11y cover those pages.
 // The storybook project renders every story in Chrome and fails on its play function or an axe
 // violation (.storybook/preview.tsx). `npm run test-storybook` runs it; `npm test` runs the others.
-// Under scripts/snapshots.mjs (SNAPSHOTS_LOG set) it also pictures each Pages story for
+// Under scripts/snapshots.mjs or the pre-commit hook (SNAPSHOTS_LOG set) it also pictures each Pages story for
 // docs/snapshots/: .storybook/snapshots.ts takes the picture, saveSnapshot stores it. Those runs draw
 // at SNAPSHOT_SCALE pixels per CSS pixel, a retina screen's sharpness; other runs (CI's) at 1.
 

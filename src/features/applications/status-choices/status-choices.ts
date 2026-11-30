@@ -1,11 +1,11 @@
-import { OUTCOME_OPTIONS, OUTCOMES, type Application, type Outcome, type Status } from "@/lib/applications";
+import { OUTCOME_OPTIONS, OUTCOMES, type Application, type AppliedStatus, type Outcome } from "@/lib/applications";
 
 /**
  * What a pick saves: the status and outcome the application ends up with, and the done date and
  * outcome note that go with them. Marking an In progress application done dates it today (the
  * viewer's today); Reopen clears both.
  */
-export type StatusChange = { status: Status; outcome: Outcome | null; done_on?: string | null; outcome_note?: null };
+export type StatusChange = { status: AppliedStatus; outcome: Outcome | null; done_on?: string | null; outcome_note?: null };
 
 export type StatusChoice = { label: string; change: StatusChange; separated?: boolean };
 

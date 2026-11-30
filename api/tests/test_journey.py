@@ -164,6 +164,7 @@ def test_the_journey_has_only_in_progress_applications_and_offers_with_exactly_t
     application(client, me, "Fernway Health", applied_on="2026-11-18")
     application(client, me, "Rejected Co", status="done", outcome="rejected", outcome_note="Private note")
     application(client, me, "Withdrawn Co", status="done", outcome="withdrawn")
+    application(client, me, "Shortlisted Co", status="shortlisted", applied_on=None)
     link = create(client, me)
 
     res = journey(client, link["id"], viewer_headers(client, link["id"]))
@@ -178,7 +179,7 @@ def test_the_journey_has_only_in_progress_applications_and_offers_with_exactly_t
         assert set(app) == APPLICATION_KEYS
         for i in app["interviews"]:
             assert set(i) == INTERVIEW_KEYS
-    for private in ("$180k", "jobs.example.com", "hybrid", "Private", "Rejected Co", "Withdrawn Co"):
+    for private in ("$180k", "jobs.example.com", "hybrid", "Private", "Rejected Co", "Withdrawn Co", "Shortlisted Co"):
         assert private not in res.text
 
     tilth, cobalt, fernway = body["applications"]

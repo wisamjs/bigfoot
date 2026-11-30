@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
-import { ApplicationEditor } from "@/features/applications/application-editor/application-editor";
+import { ApplicationEditor, ShortlistedEditor } from "@/features/applications/application-editor/application-editor";
 import { ApplicationNotFound } from "@/features/applications/application-not-found/application-not-found";
 import { DeletedNotice } from "@/features/applications/deleted-notice/deleted-notice";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import { AppFooter, AppHeader, ApplicationsBackLink, FormPage } from "@/features/shell";
-import type { Application, PrepLookBack } from "@/lib/applications";
+import type { Application, PrepLookBack, ShortlistedApplication } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 // An application's page (/applications/[id]), its loading state and its not-found page. The routes
@@ -28,6 +28,21 @@ export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; ap
       wide
     >
       <ApplicationEditor app={app} lookBack={lookBack} />
+    </FormPage>
+  );
+}
+
+/** A Shortlisted application's page (BIG-285), at the same address it keeps once applied. */
+export function ShortlistedApplicationPage({ user, app }: { user: CurrentUser; app: ShortlistedApplication }) {
+  return (
+    <FormPage
+      header={<AppHeader user={user} current="/applications" />}
+      title={app.company}
+      back={<ApplicationsBackLink />}
+      guard={UnsavedChanges}
+      wide
+    >
+      <ShortlistedEditor app={app} />
     </FormPage>
   );
 }

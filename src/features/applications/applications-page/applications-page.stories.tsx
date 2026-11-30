@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
-import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
+import { applications, DESKTOP, MOBILE, NARROW, PAGE, shortlist, unscheduledApplications, user } from "@/test/pages";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
 // The applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
@@ -10,7 +10,7 @@ import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applicati
 const meta = {
   title: "Pages/Applications",
   component: ApplicationsPage,
-  args: { user, applications },
+  args: { user, applications, shortlist: [] },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/applications" } } },
 } satisfies Meta<typeof ApplicationsPage>;
@@ -228,3 +228,24 @@ export const LoadingDesktop: Story = {
   },
 };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
+
+/**
+ * The Shortlist (BIG-285) above the table, outside the filter and its counts: the summary line counts
+ * only the applications applied to.
+ */
+const withShortlist: Story = {
+  args: { shortlist },
+  play: async ({ canvas, canvasElement }) => {
+    const card = canvas.getByRole("region", { name: /^Shortlist/ });
+    const table = canvas.getByRole("region", { name: "All applications" });
+    await expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(table.getBoundingClientRect().top);
+    await expect(within(table).queryByText("Alder & Finch")).not.toBeInTheDocument();
+    await expect(within(card).getAllByRole("button", { name: /^Mark applied/ })).toHaveLength(2);
+    await expect(canvas.queryByText(/Shortlisted\b.*·.*In progress/)).not.toBeInTheDocument();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const ShortlistDesktop: Story = { ...withShortlist, ...DESKTOP };
+export const ShortlistMobile: Story = { ...withShortlist, ...MOBILE };
+export const ShortlistNarrow: Story = { ...withShortlist, ...NARROW };

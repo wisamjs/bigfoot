@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
-import { application, interview } from "@/test/applications";
+import { application, interview, shortlisted } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { dayOf, on } from "@/test/pages";
-import { ApplicationEditor } from "@/features/applications/application-editor/application-editor";
+import { ApplicationEditor, ShortlistedEditor } from "@/features/applications/application-editor/application-editor";
 
 // The application page under its "← Home" link (BIG-174). Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
@@ -583,5 +583,66 @@ export const LongText: Story = {
       title: "Senior Staff Software Engineer, Developer Experience and Internal Platform Tooling",
       posting_url: "https://careers.northern-lights-software-engineering-cooperative.example/platform/senior-staff",
     },
+  },
+};
+
+// A Shortlisted application's page (BIG-285): no applied date, no interviews, Mark applied.
+const alder = shortlisted("alder", {
+  company: "Alder & Finch",
+  title: "Platform Engineer",
+  location: "remote",
+  posting_url: "https://jobs.example.com/alder-finch/platform-engineer",
+  // Noon local time, so it is Nov 17 in every time zone the stories run in.
+  created_at: daysFromNow(-1, 12),
+});
+
+/**
+ * "Shortlisted · Nov 17" where progress would be, Mark applied where Mark done… is, and the Details
+ * card without an applied date; no strip, next up card, or interviews card.
+ */
+export const Shortlisted: Story = {
+  render: () => <ShortlistedEditor app={alder} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1, name: "Alder & Finch" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Shortlisted · Nov 17");
+    await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /Mark done/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("heading", { name: "Interviews" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { name: "Details" })).toBeVisible();
+  },
+};
+
+/** Mark applied from the page: In progress, applied today in the viewer's time zone. */
+export const ShortlistedMarkApplied: Story = {
+  render: () => <ShortlistedEditor app={alder} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /^Mark applied/ }));
+    await waitFor(() =>
+      expect(actions.updateApplicationAction).toHaveBeenCalledWith("alder", { status: "in_progress", applied_on: todayLocal() }),
+    );
+  },
+};
+
+/** Editing a Shortlisted application's details offers no applied date. */
+export const ShortlistedEditDetails: Story = {
+  render: () => <ShortlistedEditor app={alder} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
+    await expect(canvas.getByLabelText(/^Company/)).toBeVisible();
+    await expect(canvas.queryByText("Applied", { selector: "label" })).not.toBeInTheDocument();
+  },
+};
+
+/** ⋯ holds only Delete application, at every width. */
+export const ShortlistedDelete: Story = {
+  render: () => <ShortlistedEditor app={alder} />,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+    await userEvent.click(canvas.getByRole("button", { name: "More actions, Alder & Finch" }));
+    const items = await canvas.findAllByRole("menuitem");
+    await expect(items.map((item) => item.textContent)).toEqual(["Delete application"]);
   },
 };

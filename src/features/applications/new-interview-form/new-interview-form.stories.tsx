@@ -83,6 +83,9 @@ export const Add: Story = {
     await userEvent.type(canvas.getByLabelText("Time"), "14:30");
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Staff Engineer");
     await chooseOption(userEvent, canvas.getByRole("combobox", { name: "Add someone you’ve met" }), /Priya Shah/);
+    // Picking someone moves focus to their row a frame later: wait for it, or typing below can start
+    // in How it went and finish in their name.
+    await waitFor(() => expect(canvas.getByDisplayValue("Priya Shah")).toHaveFocus());
     await userEvent.type(canvas.getByRole("textbox", { name: "How it went" }), "Bring the system design notes");
     await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await waitFor(() =>

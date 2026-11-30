@@ -1,13 +1,13 @@
 "use client";
 
-import { ApplicationHeader } from "@/features/applications/application-header/application-header";
+import { ApplicationHeader, ShortlistedHeader } from "@/features/applications/application-header/application-header";
 import { DetailsCard } from "@/features/applications/details-form/details-form";
 import { InterviewList } from "@/features/applications/interview-list/interview-list";
 import { InterviewProgress } from "@/features/applications/interview-progress/interview-progress";
 import { NextInterviewCard } from "@/features/applications/next-interview-card/next-interview-card";
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 import { RememberViewed } from "@/features/applications/recently-viewed/recently-viewed";
-import { interviewSections, isDone, type Application, type PrepLookBack } from "@/lib/applications";
+import { interviewSections, isDone, type Application, type PrepLookBack, type ShortlistedApplication } from "@/lib/applications";
 
 /**
  * The application page under its "← Home" link (BIG-174): the heading (company, role,
@@ -31,6 +31,23 @@ export function ApplicationEditor({ app, lookBack }: { app: Application; lookBac
           {isDone(app) && <OutcomeCard app={app} />}
           <InterviewList app={app} later={later} completed={completed} abandoned={abandoned} />
         </div>
+        <DetailsCard app={app} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A Shortlisted application's page (BIG-285): its heading ("Shortlisted · Nov 29", Mark applied, and
+ * ⋯ with Delete application) over its Details card, which has no applied date. It has no interviews,
+ * so no strip, next up card, or interviews card; Mark applied turns it into the page above.
+ */
+export function ShortlistedEditor({ app }: { app: ShortlistedApplication }) {
+  return (
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <RememberViewed id={app.id} />
+      <ShortlistedHeader app={app} />
+      <div className="max-w-2xl">
         <DetailsCard app={app} />
       </div>
     </div>

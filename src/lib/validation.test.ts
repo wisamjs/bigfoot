@@ -128,6 +128,18 @@ describe("applicationErrors", () => {
     expect(applicationErrors({ status: "done", outcome: "ghosted" }, { creating: false })).toHaveProperty("outcome");
   });
 
+  it("adds a Shortlisted application with no applied date, and never makes one Shortlisted again (BIG-285)", () => {
+    const role = { company: "Alder & Finch", title: "Platform Engineer" };
+    expect(applicationErrors({ ...role, status: "shortlisted" }, { creating: true })).toEqual({});
+    expect(applicationErrors({ ...role, status: "shortlisted", applied_on: "2026-11-02" }, { creating: true })).toHaveProperty(
+      "applied_on",
+    );
+    expect(applicationErrors({ ...role, status: "shortlisted", outcome: "offer" }, { creating: true })).toHaveProperty("outcome");
+    expect(applicationErrors({ status: "shortlisted" }, { creating: false })).toHaveProperty("status");
+    // Mark applied: In progress, with the applied date.
+    expect(applicationErrors({ status: "in_progress", applied_on: "2026-11-29" }, { creating: false })).toEqual({});
+  });
+
   it("refuses values that aren't text and fields Bigfoot doesn't store, as a script might send", () => {
     expect(applicationErrors({ salary: 150_000, is_sample: true }, { creating: false })).toEqual({
       salary: "Salary must be text.",

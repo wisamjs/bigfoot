@@ -6,7 +6,11 @@ Mirrors the check constraints in supabase/migrations and the labels in src/lib/a
 from datetime import date, datetime
 from typing import Literal
 
-Status = Literal["in_progress", "done"]
+# Shortlisted (BIG-285): a role the job seeker means to apply to, with no applied date until Mark applied
+# makes it In progress. It never goes back.
+Status = Literal["shortlisted", "in_progress", "done"]
+# The statuses an application can be edited to: Mark applied is one-way, so never back to Shortlisted.
+AppliedStatus = Literal["in_progress", "done"]
 
 # Location: how often the role is in the office. Hybrid can say how many days a week.
 Location = Literal["in_office", "remote", "hybrid"]

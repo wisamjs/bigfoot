@@ -1229,7 +1229,7 @@
           "Applications"
         ],
         "summary": "Add an application",
-        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The\nnumber of applications is capped (409).",
+        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. A\nShortlisted one (`status: shortlisted`) has no applied date. The number of applications is capped (409).",
         "operationId": "create_application_applications_post",
         "requestBody": {
           "content": {
@@ -1317,7 +1317,7 @@
           "Applications"
         ],
         "summary": "Edit an application",
-        "description": "Change some of an application's fields and return it with its interviews.\n\nOnly the fields sent change. Setting the status to `in_progress` reopens the application and clears\nits outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already\nset, and from `in_progress` sets the done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\ninterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
+        "description": "Change some of an application's fields and return it with its interviews.\n\nOnly the fields sent change. On a Shortlisted application, setting the status to `in_progress` is Mark\napplied: it sets the applied date to `applied_on` when sent, or today. It can't be marked Done first, and\nnever goes back to Shortlisted. On an applied one, setting the status to `in_progress` reopens it and clears\nits outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already\nset, and from `in_progress` sets the done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\ninterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
         "operationId": "update_application_applications__application_id__patch",
         "security": [
           {
@@ -1401,7 +1401,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the change would leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
+            "description": "The body is invalid (a list of field errors), or the change would mark a Shortlisted application Done, give it an applied date without Mark applied, or give it one in the future, or leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1603,7 +1603,7 @@
           "Interviews"
         ],
         "summary": "Add an interview",
-        "description": "Add an interview to an application. The category, title, `at`, and at least one participant are\nrequired; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a\ndate in the past (422).\nCategories and titles can repeat, and interview notes and prep notes are optional. A participant sent by\n`id` must be one of the application's (422). The number of interviews per application is capped (409).",
+        "description": "Add an interview to an application. The category, title, `at`, and at least one participant are\nrequired; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a\ndate in the past, and a Shortlisted application can't have one (422).\nCategories and titles can repeat, and interview notes and prep notes are optional. A participant sent by\n`id` must be one of the application's (422). The number of interviews per application is capped (409).",
         "operationId": "create_interview_applications__application_id__interviews_post",
         "security": [
           {
@@ -2161,10 +2161,17 @@
             ]
           },
           "applied_on": {
-            "type": "string",
-            "format": "date",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Applied On",
-            "description": "When the job seeker applied.",
+            "description": "When the job seeker applied. Null exactly while the application is Shortlisted, which Mark applied ends.",
             "examples": [
               "2026-11-02"
             ]
@@ -2172,11 +2179,12 @@
           "status": {
             "type": "string",
             "enum": [
+              "shortlisted",
               "in_progress",
               "done"
             ],
             "title": "Status",
-            "description": "Whether the application is still going (GLOSSARY.md, status)."
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`."
           },
           "outcome": {
             "anyOf": [
@@ -2300,7 +2308,7 @@
           "updated_at"
         ],
         "title": "Application",
-        "description": "One role at one company that the job seeker has applied to, with its interviews."
+        "description": "One role at one company that the job seeker is pursuing, from shortlisting it to its outcome, with its\ninterviews."
       },
       "ApplicationCreate": {
         "properties": {
@@ -2402,7 +2410,7 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Defaults to today.",
+            "description": "When the job seeker applied. Defaults to today. A Shortlisted application has no applied date: Mark applied gives it one.",
             "examples": [
               "2026-11-02"
             ]
@@ -2410,11 +2418,12 @@
           "status": {
             "type": "string",
             "enum": [
+              "shortlisted",
               "in_progress",
               "done"
             ],
             "title": "Status",
-            "description": "Whether the application is still going (GLOSSARY.md, status).",
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`.",
             "default": "in_progress"
           },
           "outcome": {
@@ -2593,7 +2602,7 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Cannot be cleared.",
+            "description": "When the job seeker applied. Cannot be cleared. Sent with Mark applied, never in the future.",
             "examples": [
               "2026-11-02"
             ]
@@ -2612,7 +2621,7 @@
               }
             ],
             "title": "Status",
-            "description": "Whether the application is still going (GLOSSARY.md, status). Cannot be cleared.",
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`. Cannot be cleared. Mark applied (GLOSSARY.md, status): setting a Shortlisted application's status to `in_progress` sets its applied date to `applied_on` when sent (never in the future), or today. It never goes back to `shortlisted`.",
             "examples": [
               "done"
             ]
