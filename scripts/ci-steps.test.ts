@@ -55,20 +55,20 @@ const APP_GATE = "needs.classify.outputs.app != 'false'";
 const EXTENSION_GATE = "needs.classify.outputs.extension != 'false'";
 /** Jobs that decide or gather, so run whatever `classify` says. */
 const UNGATED = ["classify", "ci-passed", "review-gate"];
-/** The extension's jobs; every other gated job is the app's. */
-const EXTENSION_JOBS = ["extension"];
 /** The steps a PR that doesn't change the app still runs. */
 const DOCS_STEPS = ["npm run spell", "npm run format:check"];
 
 const needs = (job: Job) => [job.needs ?? []].flat();
 const onPullRequests = (job: Job) => !/github\.event_name == 'push'/.test(job.if ?? "");
 const gatedJobs = Object.entries(jobs).filter(([name, job]) => !UNGATED.includes(name) && onPullRequests(job));
-const appJobs = gatedJobs.filter(([name]) => !EXTENSION_JOBS.includes(name));
+/** The extension's jobs are the ones gated on `extension`; every other gated job is the app's. */
+const extensionJobs = gatedJobs.filter(([, job]) => job.if?.includes(EXTENSION_GATE));
+const appJobs = gatedJobs.filter(([, job]) => !job.if?.includes(EXTENSION_GATE));
 
 describe("a PR runs only the checks for what it changes", () => {
   it("finds the jobs to gate", () => {
     expect(appJobs.map(([name]) => name)).toContain("unit-tests");
-    expect(gatedJobs.map(([name]) => name)).toEqual(expect.arrayContaining(EXTENSION_JOBS));
+    expect(extensionJobs.map(([name]) => name)).toEqual(["extension"]);
     expect(gatedJobs.map(([name]) => name)).not.toContain("migrations-applied");
   });
 
@@ -77,8 +77,8 @@ describe("a PR runs only the checks for what it changes", () => {
     expect(job.if).toContain("!cancelled()");
   });
 
-  it.each(EXTENSION_JOBS)("`%s` runs only when classify says extension", (name) => {
-    expect(jobs[name].if).toBe(`\${{ !cancelled() && ${EXTENSION_GATE} }}`);
+  it.each(extensionJobs)("`%s` runs only when classify says extension", (_, job) => {
+    expect(job.if).toBe(`\${{ !cancelled() && ${EXTENSION_GATE} }}`);
   });
 
   it.each(appJobs)("`%s` runs only when classify says app, but for the docs steps", (_, job) => {

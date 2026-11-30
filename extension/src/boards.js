@@ -8,9 +8,36 @@
  * grafana-labs, grafana); an unknown name is a 404. Nothing here reads LinkedIn's page.
  */
 
-const GREENHOUSE = (slug) => `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
-const ASHBY = (slug) => `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`;
-const GEM = (slug) => `https://api.gem.com/job_board/v0/${encodeURIComponent(slug)}/job_posts/`;
+import { isHttpUrl } from './posting-url.js';
+
+/** Greenhouse's job fields, which Gem's copy. */
+const greenhousePosting = (job) => ({ title: job.title, url: job.absolute_url, location: job.location?.name || '' });
+
+/**
+ * The job boards, in the order they are asked: where a board's jobs are, how to find them in its
+ * answer, and how to read one as a posting. Adding a board is one entry here.
+ */
+const BOARDS = [
+  {
+    ats: 'Greenhouse',
+    url: (slug) => `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`,
+    jobs: (data) => data?.jobs || [],
+    posting: greenhousePosting,
+  },
+  {
+    ats: 'Ashby',
+    url: (slug) => `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`,
+    jobs: (data) => (data?.jobs || []).filter((job) => job.isListed !== false),
+    posting: (job) => ({ title: job.title, url: job.jobUrl, location: [job.location, job.workplaceType].filter(Boolean).join(' · ') }),
+  },
+  {
+    // Gem's board is a bare array.
+    ats: 'Gem',
+    url: (slug) => `https://api.gem.com/job_board/v0/${encodeURIComponent(slug)}/job_posts/`,
+    jobs: (data) => (Array.isArray(data) ? data : []),
+    posting: greenhousePosting,
+  },
+];
 const TIMEOUT_MS = 8000;
 const MAX_CHOICES = 5;
 /** How alike two titles' words must be to offer one as a choice: "Data Analyst - Intern" and "Data Analyst, Intern" are 1. */
@@ -87,35 +114,9 @@ async function getJson(url, fetchImpl) {
 }
 
 /** Every listed job on one board, or [] when the company has no board by that name. */
-async function boardJobs(ats, slug, fetchImpl) {
-  if (ats === 'greenhouse') {
-    const data = await getJson(GREENHOUSE(slug), fetchImpl);
-    return (data?.jobs || []).map((job) => ({
-      title: job.title,
-      url: job.absolute_url,
-      location: job.location?.name || '',
-      ats: 'Greenhouse',
-    }));
-  }
-  if (ats === 'gem') {
-    // Gem's fields copy Greenhouse's, but the board is a bare array.
-    const data = await getJson(GEM(slug), fetchImpl);
-    return (Array.isArray(data) ? data : []).map((job) => ({
-      title: job.title,
-      url: job.absolute_url,
-      location: job.location?.name || '',
-      ats: 'Gem',
-    }));
-  }
-  const data = await getJson(ASHBY(slug), fetchImpl);
-  return (data?.jobs || [])
-    .filter((job) => job.isListed !== false)
-    .map((job) => ({
-      title: job.title,
-      url: job.jobUrl,
-      location: [job.location, job.workplaceType].filter(Boolean).join(' · '),
-      ats: 'Ashby',
-    }));
+async function boardJobs(board, slug, fetchImpl) {
+  const data = await getJson(board.url(slug), fetchImpl);
+  return board.jobs(data).map((job) => ({ ...board.posting(job), ats: board.ats }));
 }
 
 /**
@@ -133,12 +134,12 @@ export async function findPostings(company, title, { fetch: fetchImpl = fetch } 
   if (!company || !title) return none;
 
   const boards = await Promise.all(
-    boardNames(company).flatMap((slug) => ['greenhouse', 'ashby', 'gem'].map((ats) => boardJobs(ats, slug, fetchImpl))),
+    boardNames(company).flatMap((slug) => BOARDS.map((board) => boardJobs(board, slug, fetchImpl))),
   );
   const seen = new Set();
   const ranked = boards
     .flat()
-    .filter((job) => job.url && /^https?:\/\//i.test(job.url) && !seen.has(job.url) && seen.add(job.url))
+    .filter((job) => isHttpUrl(job.url) && !seen.has(job.url) && seen.add(job.url))
     .map((job) => ({ ...job, score: titleScore(title, job.title) }))
     .filter((job) => job.score >= NEAR)
     .sort((a, b) => b.score - a.score);

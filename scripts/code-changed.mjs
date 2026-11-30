@@ -5,8 +5,10 @@
 //   reads a `.md` file, so nothing else can fail on one.
 // - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
 //   check of `npm run verify` but the extension's tests.
-// - `extension`: code under `extension/`, the Chrome extension (BIG-306), or the CI workflow that
-//   tests it. Runs the extension's tests. A change only there skips the app's checks.
+// - `extension`: code under `extension/`, the Chrome extension (BIG-306), the CI workflow that tests
+//   it, or the API files its contract tests read (extension/test/contract.test.js). Runs the
+//   extension's tests. A change only under `extension/` skips the app's checks, and Vercel's builds
+//   (docs/runbooks/vercel.md).
 // Run by the `classify` job in .github/workflows/ci.yml: changed paths on stdin, one per line;
 // prints `code=…`, `app=…`, and `extension=…`, each `true` or `false`, ready to append to $GITHUB_OUTPUT.
 // scripts/pre-commit.mjs imports `changes`.
@@ -30,9 +32,13 @@ export function isExtension(path) {
   return inRepo(path)?.startsWith("extension/") ?? false;
 }
 
-/** True when the path is CI's, which runs the extension's tests as well as the app's. */
-function isCI(path) {
-  return inRepo(path)?.startsWith(".github/") ?? false;
+/** The API files the extension's contract tests read: a change to them runs those tests too. */
+const EXTENSION_CONTRACT = new Set(["api/openapi.json", "api/app/auth.py"]);
+
+/** True when a change to the path could break the extension's tests: CI's own files, or the contract's. */
+function testsExtension(path) {
+  const clean = inRepo(path);
+  return clean !== null && (clean.startsWith(".github/") || EXTENSION_CONTRACT.has(clean));
 }
 
 /**
@@ -48,7 +54,7 @@ export function changes(paths) {
   return {
     code: code.length > 0,
     app: code.some((path) => !isExtension(path)),
-    extension: code.some((path) => isExtension(path) || isCI(path)),
+    extension: code.some((path) => isExtension(path) || testsExtension(path)),
   };
 }
 

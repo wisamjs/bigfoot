@@ -50,6 +50,12 @@ describe("changes: app and extension", () => {
     expect(changes(["extension/src/api.js", "api/app/main.py"])).toEqual({ code: true, app: true, extension: true });
   });
 
+  it("is both for an API change the extension's contract tests read", () => {
+    expect(changes(["api/openapi.json"])).toEqual({ code: true, app: true, extension: true });
+    expect(changes(["api/app/auth.py"])).toEqual({ code: true, app: true, extension: true });
+    expect(changes(["api/app/main.py"])).toMatchObject({ extension: false });
+  });
+
   it("is both for a CI change, which runs both", () => {
     expect(changes([".github/workflows/ci.yml"])).toEqual({ code: true, app: true, extension: true });
   });

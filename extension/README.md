@@ -58,7 +58,7 @@ In `extension/`:
 
 ```bash
 npm ci
-npm test        # the extractor, the board lookups, and the duplicate check, against jsdom
+npm test        # every module, the API contract, and the popup in jsdom
 npm run zip     # bigfoot-chrome.zip for the Chrome Web Store
 ```
 

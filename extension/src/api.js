@@ -57,29 +57,3 @@ export function createClient({ apiUrl, token }) {
     updateApplication: (id, changes) => request('PATCH', `/applications/${encodeURIComponent(id)}`, changes),
   };
 }
-
-const normalize = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
-function sameUrl(a, b) {
-  if (!a || !b) return false;
-  try {
-    const x = new URL(a);
-    const y = new URL(b);
-    return x.hostname.replace(/^www\./, '') === y.hostname.replace(/^www\./, '') &&
-      x.pathname.replace(/\/+$/, '') === y.pathname.replace(/\/+$/, '') &&
-      (x.hostname.endsWith('linkedin.com') || x.search === y.search);
-  } catch {
-    return false;
-  }
-}
-
-/** An application already in Bigfoot for this posting: the same job posting, or the same company and title. */
-export function findExisting(applications, { posting_url, company, title }) {
-  return (
-    applications.find((a) => sameUrl(a.posting_url, posting_url)) ||
-    applications.find(
-      (a) => company && title && normalize(a.company) === normalize(company) && normalize(a.title) === normalize(title),
-    ) ||
-    null
-  );
-}

@@ -50,7 +50,7 @@ describe("which files a check looks at", () => {
 
 describe("which checks a commit runs", () => {
   const run = (touched: { app: boolean; extension: boolean }) =>
-    CHECKS.map((check) => check.name).filter((name) => checkRuns(name, touched));
+    CHECKS.filter((check) => checkRuns(check, touched)).map((check) => check.name);
 
   it("runs only spelling for docs", () => {
     expect(run({ app: false, extension: false })).toEqual(["spell"]);

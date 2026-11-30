@@ -14,10 +14,8 @@
 // - All passing prints `pre-commit: ok (<seconds>s)`, then stages docs/snapshots/, which the story
 //   tests retake (scripts/snapshot-store.mjs). A failure prints, per failing check, its error count, its
 //   first two errors, and its log.
-// A commit of only .md files runs just the spelling check, as CI skips its code checks and review gate for a
-// PR of only .md files. A commit whose code is only the Chrome extension's (extension/) runs spelling and the
-// extension's tests, and the app's checks only when it touches the app too (BIG-306). scripts/code-changed.mjs
-// is the one definition of both, which CI uses as well.
+// Which checks a commit runs depends on what it touches, as CI's jobs do: each check's `scope` below, and
+// scripts/code-changed.mjs for what counts as docs, the app, and the extension.
 // The package.json scripts stay as they are for CI's jobs: the checks run them, with extra flags for a
 // machine-readable report, or the tool itself when they check only the staged files.
 import { execFileSync, spawn } from "node:child_process";
@@ -55,14 +53,16 @@ export function spelled(path, { files, ignorePaths }) {
 }
 
 /**
- * The checks, in `npm run verify`'s order. `files` picks the staged files a check looks at (one
- * without it looks at the whole project, and one whose pick is empty is skipped); `commands` builds
- * what it runs from those and a scratch folder; `parse` turns a failing run into one
- * `file:line: message` per error.
+ * The checks, in `npm run verify`'s order. `scope` says which commits run it: "always", "extension"
+ * for one that touches the Chrome extension, or, left out, "app" for one that touches the app
+ * (scripts/code-changed.mjs). `files` picks the staged files a check looks at (one without it looks at
+ * the whole project, and one whose pick is empty is skipped); `commands` builds what it runs from
+ * those and a scratch folder; `parse` turns a failing run into one `file:line: message` per error.
  */
 export const CHECKS = [
   {
     name: "spell",
+    scope: "always",
     files: (staged) => staged.filter((path) => spelled(path, CSPELL)),
     commands: (files) => [[bin("cspell"), "--no-progress", "--no-summary", "--no-must-find-files", ...files]],
     parse: located,
@@ -105,6 +105,7 @@ export const CHECKS = [
   { name: "test", report: "test.json", commands: (_, tmp) => [npmRun("test", ...vitestReport(tmp, "test.json"))], parse: vitestErrors },
   {
     name: "extension",
+    scope: "extension",
     report: "extension.json",
     commands: (_, tmp) => [npmRun("test:extension", ...vitestReport(tmp, "extension.json"))],
     parse: vitestErrors,
@@ -302,14 +303,12 @@ export function errorsOf({ code, output }, parsed) {
 // Running.
 
 /**
- * Whether a check runs for a commit that touches `touched` (scripts/code-changed.mjs): spelling always,
- * the extension's tests when it touches the extension, and the rest when it touches the app.
- * @param {string} name
- * @param {{ app: boolean, extension: boolean }} touched
+ * Whether a check runs for a commit that touches `touched` (scripts/code-changed.mjs), by its scope.
+ * @param {{ scope?: string }} check "always", "app" (the default), or "extension"
+ * @param {Record<string, boolean>} touched
  */
-export function checkRuns(name, { app, extension }) {
-  if (name === "spell") return true;
-  return name === "extension" ? extension : app;
+export function checkRuns({ scope = "app" }, touched) {
+  return scope === "always" || touched[scope];
 }
 
 const ENV = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
@@ -426,7 +425,7 @@ async function main() {
   const tmp = mkdtempSync(join(tmpdir(), "pre-commit-"));
   try {
     if (touched.app) writeLog("fix", await fix(staged.filter((path) => !partial.has(path))));
-    const checks = CHECKS.filter((check) => checkRuns(check.name, touched));
+    const checks = CHECKS.filter((check) => checkRuns(check, touched));
     const failed = (await pool(checks, JOBS, (check) => runCheck(check, { staged, partial, tmp }))).filter((result) => result.failed);
     if (failed.length > 0) {
       console.error(failed.map(failureBlock).join("\n"));

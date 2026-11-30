@@ -1,14 +1,13 @@
 import { createClient } from './api.js';
+import { showNotice } from './dom.js';
+import { isHttpUrl } from './posting-url.js';
 import { DEFAULTS, TOKEN_PATTERN, loadSettings, originPattern, saveSettings, trimSlash } from './settings.js';
 
 const form = document.getElementById('form');
+const fields = form.elements;
 const message = document.getElementById('message');
 
-function show(kind, text) {
-  message.className = `notice ${kind}`;
-  message.textContent = text;
-  message.hidden = false;
-}
+const show = (kind, text) => showNotice(message, { kind, text });
 
 function setAccountLink(appUrl) {
   document.getElementById('account-link').href = `${trimSlash(appUrl || DEFAULTS.appUrl)}/account`;
@@ -16,27 +15,27 @@ function setAccountLink(appUrl) {
 
 async function init() {
   const settings = await loadSettings();
-  form.token.value = settings.token;
-  form.apiUrl.value = settings.apiUrl;
-  form.appUrl.value = settings.appUrl;
+  fields.token.value = settings.token;
+  fields.apiUrl.value = settings.apiUrl;
+  fields.appUrl.value = settings.appUrl;
   setAccountLink(settings.appUrl);
 }
 
-form.appUrl.addEventListener('input', () => setAccountLink(form.appUrl.value));
+fields.appUrl.addEventListener('input', () => setAccountLink(fields.appUrl.value));
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const token = form.token.value.trim();
-  const apiUrl = trimSlash(form.apiUrl.value) || DEFAULTS.apiUrl;
-  const appUrl = trimSlash(form.appUrl.value) || DEFAULTS.appUrl;
+  const token = fields.token.value.trim();
+  const apiUrl = trimSlash(fields.apiUrl.value) || DEFAULTS.apiUrl;
+  const appUrl = trimSlash(fields.appUrl.value) || DEFAULTS.appUrl;
 
   if (!TOKEN_PATTERN.test(token)) {
     show('error', 'That isn’t an access token. It starts with bigfoot_ and is 51 characters long.');
-    form.token.focus();
+    fields.token.focus();
     return;
   }
   for (const url of [apiUrl, appUrl]) {
-    if (!/^https?:\/\/[^/\s]+/i.test(url)) {
+    if (!isHttpUrl(url)) {
       show('error', `${url} isn’t an http(s) address.`);
       return;
     }
@@ -64,7 +63,7 @@ form.addEventListener('submit', async (event) => {
 
 document.getElementById('forget').addEventListener('click', async () => {
   await chrome.storage.local.remove('token');
-  form.token.value = '';
+  fields.token.value = '';
   show('', 'Token forgotten. Revoke it on the Account page too if you won’t use it again.');
 });
 

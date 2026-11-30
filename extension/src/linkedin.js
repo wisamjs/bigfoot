@@ -15,9 +15,16 @@ export function isLinkedIn(href) {
   }
 }
 
-/** The job's id: ?currentJobId= in search and collections, or /jobs/view/<slug->?<id> on its own page. */
-function jobId(url) {
-  return url.searchParams.get('currentJobId') || (url.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d+)/) || [])[1] || '';
+/**
+ * A LinkedIn job's own link, https://www.linkedin.com/jobs/view/<id>/, from any LinkedIn address that
+ * names one: ?currentJobId= in search and collections, or /jobs/view/<slug->?<id> on its own page.
+ * '' for anything else.
+ */
+export function linkedInJobLink(href) {
+  if (!isLinkedIn(href)) return '';
+  const url = new URL(href);
+  const id = url.searchParams.get('currentJobId') || (url.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d+)/) || [])[1];
+  return id ? `https://www.linkedin.com/jobs/view/${id}/` : '';
 }
 
 /**
@@ -27,11 +34,10 @@ function jobId(url) {
  */
 export function fromLinkedInTab(href, tabTitle = '') {
   const url = new URL(href);
-  const id = jobId(url);
   const result = {
     company: '',
     title: '',
-    posting_url: id ? `https://www.linkedin.com/jobs/view/${id}/` : '',
+    posting_url: linkedInJobLink(href),
     source: 'linkedin',
     hint: '',
   };
@@ -49,8 +55,6 @@ export function fromLinkedInTab(href, tabTitle = '') {
     result.company = parts.at(-2);
     result.title = parts.slice(0, -2).join(' | ');
   }
-  result.company = result.company.slice(0, 200);
-  result.title = result.title.slice(0, 200);
 
   if (!result.posting_url) {
     result.hint = 'Open a LinkedIn job to add it, or fill in the details yourself.';

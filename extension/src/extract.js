@@ -48,21 +48,12 @@ export function extractJob(doc = document, href = location.href) {
     url = null;
   }
 
-  /** The posting's address without tracking parameters. */
-  const postingUrl = () => {
-    if (!url) return '';
-    const canonical = doc.querySelector('link[rel="canonical"]');
-    const base = canonical && /^https?:/i.test(canonical.href || '') ? new URL(canonical.href) : new URL(url.href);
-    for (const key of [...base.searchParams.keys()]) {
-      if (/^(utm_|gh_src$|ref$|refId$|trackingId$|source$|src$|lever-source|lever-origin)/i.test(key)) {
-        base.searchParams.delete(key);
-      }
-    }
-    base.hash = '';
-    return base.href;
-  };
+  // The page's own address for the posting: its canonical link, or the tab's. The popup puts it in the
+  // form Bigfoot saves (posting-url.js), which this function can't import.
+  const canonical = doc.querySelector('link[rel="canonical"]');
+  const pageUrl = canonical && /^https?:/i.test(canonical.href || '') ? canonical.href : (url?.href ?? '');
 
-  const result = { company: '', title: '', posting_url: postingUrl(), source: 'page' };
+  const result = { company: '', title: '', posting_url: pageUrl, source: 'page' };
   const fill = (fields, source) => {
     let used = false;
     for (const key of ['company', 'title']) {
@@ -143,8 +134,5 @@ export function extractJob(doc = document, href = location.href) {
     'page',
   );
   if (!result.title) result.title = pageTitle;
-
-  result.company = result.company.slice(0, 200);
-  result.title = result.title.slice(0, 200);
   return result;
 }

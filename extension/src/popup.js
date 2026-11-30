@@ -1,41 +1,49 @@
-import { createClient, findExisting } from './api.js';
+/**
+ * The popup: reads the job on the tab into a form, says when it is already in Bigfoot, and adds or
+ * updates it. What it sends is application.js's; this file only draws the form and keeps its state.
+ */
+import { createClient } from './api.js';
+import { FIELD_LENGTH, applicationUpdate, cleanJob, findExisting, missingFields, newApplication, today } from './application.js';
 import { findPostings } from './boards.js';
+import { el, externalLink, showNotice } from './dom.js';
 import { extractJob } from './extract.js';
 import { fromLinkedInTab, isLinkedIn } from './linkedin.js';
+import { isHttpUrl } from './posting-url.js';
 import { loadSettings } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
-const message = $('message');
+const fields = form.elements;
+const submit = $('submit');
+const showMessage = (notice) => showNotice($('message'), notice);
+for (const input of [fields.company, fields.title]) input.maxLength = FIELD_LENGTH;
 
-function showMessage(kind, title, body = '', link = null) {
-  message.className = `notice ${kind}`;
-  message.replaceChildren();
-  const strong = document.createElement('strong');
-  strong.textContent = title;
-  message.append(strong);
-  if (body) message.append(body);
-  if (link) {
-    message.append(' ');
-    const a = document.createElement('a');
-    a.href = link.href;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = link.text;
-    message.append(a);
-  }
-  message.hidden = false;
-}
+/**
+ * Already applied? Yes adds it In progress, applied today; No adds it Shortlisted. When the job is
+ * already in Bigfoot, Yes splits in two: a new application, or updating the one there. The last Yes
+ * or No is remembered.
+ */
+const CHOICES = {
+  new: { option: 'Yes', withExisting: 'Yes (new application)', button: 'Add to applications' },
+  update: { option: 'Yes (update existing application)', button: 'Update application' },
+  shortlist: { option: 'No', button: 'Add to shortlist' },
+};
 
-function hideMessage() {
-  message.hidden = true;
-}
-
-/** Today in the job seeker's time zone, as YYYY-MM-DD. */
-function today() {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
+const state = {
+  /** The job as read from the tab, cleaned (application.js). */
+  job: null,
+  /** 'new', 'update', or 'shortlist'. */
+  choice: 'new',
+  /** The application already in Bigfoot for this job, when there is one. */
+  existing: null,
+  /**
+   * The company's own posting for a LinkedIn job (boards.js), when one is found or picked: saved as
+   * the job posting in place of LinkedIn's link, which stops working when the post closes.
+   */
+  companyPosting: null,
+  /** Counts posting lookups, so a later one wins over an earlier one still running. */
+  lookups: 0,
+};
 
 function openSettings() {
   chrome.runtime.openOptionsPage();
@@ -44,10 +52,11 @@ function openSettings() {
 $('open-settings').addEventListener('click', openSettings);
 $('setup-settings').addEventListener('click', openSettings);
 
+/** The job on the active tab, as extract.js or linkedin.js reads it. */
 async function readTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const blank = { company: '', title: '', posting_url: '', source: 'none' };
-  if (!tab || !/^https?:/.test(tab.url || '')) return blank;
+  if (!tab || !isHttpUrl(tab.url)) return blank;
   // Never script a LinkedIn page (linkedin.js says why): its address and title are enough.
   if (isLinkedIn(tab.url)) return fromLinkedInTab(tab.url, tab.title);
   try {
@@ -59,136 +68,117 @@ async function readTab() {
   }
 }
 
-function fillForm(job) {
-  form.company.value = job.company;
-  form.title.value = job.title;
-  $('hint').textContent = job.hint || '';
-  $('hint').hidden = !job.hint;
+function fillForm() {
+  fields.company.value = state.job.company;
+  fields.title.value = state.job.title;
+  $('hint').textContent = state.job.hint || '';
+  $('hint').hidden = !state.job.hint;
 }
 
-/**
- * The company's own posting for a LinkedIn job (boards.js), when one is found or picked. It is
- * saved as the job posting in place of LinkedIn's link, which stops working when the post closes.
- */
-let companyPosting = null;
-let lookups = 0;
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
+/** What the job seeker typed, trimmed. */
+function answer() {
+  return {
+    company: fields.company.value.trim(),
+    title: fields.title.value.trim(),
+    postingUrl: state.companyPosting?.url ?? state.job.posting_url,
+    on: today(),
+  };
 }
+
+// The company's own posting.
 
 function showPosting(...children) {
-  const box = $('posting');
-  box.replaceChildren(...children);
-  box.hidden = !children.length;
+  $('posting').replaceChildren(...children);
+  $('posting').hidden = !children.length;
 }
 
-function viewLink(posting) {
-  return el('a', { href: posting.url, target: '_blank', rel: 'noopener', textContent: 'View' });
-}
+const postingHint = (text) => el('p', { className: 'hint', textContent: text });
 
 function renderFound(posting) {
-  companyPosting = posting;
+  state.companyPosting = posting;
   const notThis = el('button', { type: 'button', className: 'link-button', textContent: 'Not this one' });
   notThis.addEventListener('click', () => {
-    companyPosting = null;
-    showPosting(el('p', { className: 'hint', textContent: 'Keeping the LinkedIn link.' }));
+    state.companyPosting = null;
+    showPosting(postingHint('Keeping the LinkedIn link.'));
   });
+  const where = posting.location ? ` · ${posting.location}` : '';
+  const found = el('span', { textContent: `✓ Found on ${posting.ats}${where}` });
+  showPosting(el('p', { className: 'posting-found' }, found, ' ', externalLink(posting.url, 'View'), ' · ', notThis));
+}
+
+function renderPostingChoices(choices) {
+  state.companyPosting = null;
+  const option = (label, posting, checked = false) => {
+    const input = el('input', { type: 'radio', name: 'company-posting', checked });
+    input.addEventListener('change', () => (state.companyPosting = posting));
+    const view = posting ? [' ', externalLink(posting.url, 'View')] : [];
+    return el('label', { className: 'choice' }, input, el('span', { textContent: label }), ...view);
+  };
+  const sameTitle = choices.every((c) => c.title === choices[0].title);
+  const label = (posting) => {
+    const where = posting.location || posting.ats;
+    return sameTitle ? where : `${posting.title}${where ? ` · ${where}` : ''}`;
+  };
   showPosting(
     el(
-      'p',
-      { className: 'posting-found' },
-      el('span', { textContent: `✓ Found on ${posting.ats}${posting.location ? ` · ${posting.location}` : ''}` }),
-      ' ',
-      viewLink(posting),
-      ' · ',
-      notThis,
+      'fieldset',
+      { className: 'choices' },
+      el('legend', { textContent: 'Which posting is it?' }),
+      ...choices.map((posting) => option(label(posting), posting)),
+      option('None of these: keep the LinkedIn link', null, true),
     ),
   );
 }
 
-function renderPostingChoices(choices) {
-  companyPosting = null;
-  const fieldset = el('fieldset', { className: 'choices' }, el('legend', { textContent: 'Which posting is it?' }));
-  const option = (label, posting, checked = false) => {
-    const input = el('input', { type: 'radio', name: 'company-posting', checked });
-    input.addEventListener('change', () => (companyPosting = posting));
-    const text = el('span', { textContent: label });
-    return el('label', { className: 'choice' }, input, text, ...(posting ? [' ', viewLink(posting)] : []));
-  };
-  const sameTitle = choices.every((c) => c.title === choices[0].title);
-  for (const posting of choices) {
-    const where = posting.location || posting.ats;
-    fieldset.append(option(sameTitle ? where : `${posting.title}${where ? ` · ${where}` : ''}`, posting));
-  }
-  fieldset.append(option('None of these: keep the LinkedIn link', null, true));
-  showPosting(fieldset);
-}
-
-/** Looks for a LinkedIn job on the company's own board. A later lookup wins over an earlier one still running. */
-async function lookUpPosting(job, onDone = () => {}) {
-  const lookup = ++lookups;
-  companyPosting = null;
-  const company = form.company.value.trim();
-  const title = form.title.value.trim();
-  if (job.source !== 'linkedin' || !company || !title) return showPosting();
-  showPosting(el('p', { className: 'hint', textContent: 'Looking for the company’s own posting…' }));
+/** Looks for a LinkedIn job on the company's own board, then calls `onFound` with the links it found. */
+async function lookUpPosting(onFound = () => {}) {
+  const lookup = ++state.lookups;
+  state.companyPosting = null;
+  const { company, title } = answer();
+  if (state.job.source !== 'linkedin' || !company || !title) return showPosting();
+  showPosting(postingHint('Looking for the company’s own posting…'));
   const { found, choices } = await findPostings(company, title);
-  if (lookup !== lookups) return;
+  if (lookup !== state.lookups) return;
   if (found) renderFound(found);
   else if (choices.length) renderPostingChoices(choices);
   else showPosting();
-  onDone([found, ...choices].filter(Boolean).map((p) => p.url));
+  onFound([found, ...choices].filter(Boolean).map((p) => p.url));
 }
 
-/**
- * Already applied? Yes adds it In progress, applied today; No adds it Shortlisted, with no applied
- * date (Bigfoot's GLOSSARY.md, status). When the job is already in Bigfoot, Yes splits in two: a new
- * application, or updating the one there with this posting. The last Yes or No is remembered.
- */
-const CHOICES = {
-  new: { option: 'Yes', withExisting: 'Yes (new application)', button: 'Add to applications' },
-  update: { option: 'Yes (update existing application)', button: 'Update application' },
-  shortlist: { option: 'No', withExisting: 'No', button: 'Add to shortlist' },
-};
-let choice = 'new';
-/** The application already in Bigfoot for this job, when there is one. */
-let existing = null;
+// Already applied?
 
-function choices() {
-  return existing ? ['new', 'update', 'shortlist'] : ['new', 'shortlist'];
+function choiceKeys() {
+  return state.existing ? ['new', 'update', 'shortlist'] : ['new', 'shortlist'];
 }
 
 function renderChoices() {
   const group = $('applied');
-  group.classList.toggle('stacked', Boolean(existing));
+  group.classList.toggle('stacked', Boolean(state.existing));
   group.replaceChildren(
-    ...choices().map((key) => {
-      const label = existing ? CHOICES[key].withExisting || CHOICES[key].option : CHOICES[key].option;
-      const button = el('button', { type: 'button', textContent: label });
+    ...choiceKeys().map((key) => {
+      const { option, withExisting } = CHOICES[key];
+      const button = el('button', { type: 'button', textContent: (state.existing && withExisting) || option });
       button.setAttribute('role', 'radio');
       button.dataset.value = key;
       return button;
     }),
   );
-  setChoice(choice);
+  setChoice(state.choice);
 }
 
 function setChoice(value) {
-  choice = choices().includes(value) ? value : 'new';
-  for (const b of $('applied').querySelectorAll('button')) {
-    const on = b.dataset.value === choice;
-    b.setAttribute('aria-checked', String(on));
-    b.tabIndex = on ? 0 : -1;
+  state.choice = choiceKeys().includes(value) ? value : 'new';
+  for (const button of $('applied').querySelectorAll('button')) {
+    const on = button.dataset.value === state.choice;
+    button.setAttribute('aria-checked', String(on));
+    button.tabIndex = on ? 0 : -1;
   }
-  $('submit').textContent = CHOICES[choice].button;
+  submit.textContent = CHOICES[state.choice].button;
 }
 
 function pick(value) {
   setChoice(value);
-  if (choice !== 'update') chrome.storage.local.set({ applied: choice === 'new' }).catch(() => {});
+  if (state.choice !== 'update') chrome.storage.local.set({ applied: state.choice === 'new' }).catch(() => {});
 }
 
 $('applied').addEventListener('click', (event) => {
@@ -200,46 +190,24 @@ $('applied').addEventListener('keydown', (event) => {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
   if (!step) return;
   event.preventDefault();
-  const list = choices();
-  pick(list[(list.indexOf(choice) + step + list.length) % list.length]);
-  $('applied').querySelector(`[data-value="${choice}"]`).focus();
+  const keys = choiceKeys();
+  pick(keys[(keys.indexOf(state.choice) + step + keys.length) % keys.length]);
+  $('applied').querySelector(`[data-value="${state.choice}"]`).focus();
 });
 
-/** The job posting this application gets: the company's own when found or picked, or the page's. */
-function postingUrl(job) {
-  const url = companyPosting ? companyPosting.url : job.posting_url;
-  return /^https?:\/\/\S+$/i.test(url || '') ? url.slice(0, 2048) : '';
-}
+// Saving.
 
-/** A new application. The job posting goes with it unseen: it is how the next visit knows it is already in Bigfoot. */
-function body(job) {
-  const value = (name) => form[name].value.trim();
-  const application = { company: value('company'), title: value('title') };
-  if (choice === 'shortlist') application.status = 'shortlisted';
-  else application.applied_on = today();
-  if (postingUrl(job)) application.posting_url = postingUrl(job);
-  return application;
-}
-
-/**
- * The changes that update the existing application with this posting: its company, title, and job
- * posting are overwritten. A Shortlisted one is also marked applied today, since the answer was
- * Yes; an applied one keeps its status, so a Done one isn't reopened.
- */
-function changes(job) {
-  const update = body(job);
-  delete update.applied_on;
-  if (existing.status === 'shortlisted') Object.assign(update, { status: 'in_progress', applied_on: today() });
-  return update;
-}
-
-function validate(application) {
-  const missing = ['company', 'title'].filter((name) => !application[name]);
-  if (missing.length) {
-    form[missing[0]].focus();
-    return `Add the ${missing.join(' and ')}.`;
+/** Adds or updates the application; resolves the saved one and the notice's title. */
+async function save(client) {
+  const typed = answer();
+  if (state.choice === 'update') {
+    const { existing } = state;
+    const saved = await client.updateApplication(existing.id, applicationUpdate(existing, typed));
+    return { saved, title: existing.status === 'shortlisted' ? 'Marked applied and updated' : 'Application updated' };
   }
-  return '';
+  const shortlist = state.choice === 'shortlist';
+  const saved = await client.createApplication(newApplication({ ...typed, shortlist }));
+  return { saved, title: shortlist ? 'Added to your shortlist' : 'Added to your applications' };
 }
 
 async function main() {
@@ -251,83 +219,80 @@ async function main() {
   const client = createClient(settings);
   const applicationUrl = (id) => `${settings.appUrl}/applications/${id}`;
 
-  const job = await readTab();
+  state.job = cleanJob(await readTab());
   const { applied: remembered } = await chrome.storage.local.get('applied').catch(() => ({}));
-  choice = remembered === false ? 'shortlist' : 'new';
+  state.choice = remembered === false ? 'shortlist' : 'new';
   renderChoices();
-  fillForm(job);
+  fillForm();
   form.hidden = false;
-  (job.company ? form.title : form.company).focus();
-  if (job.company && job.title) form.querySelector('#submit').focus();
+  // The first field to fill in, or Add when the page filled both.
+  ([fields.company, fields.title].find((input) => !input.value) ?? submit).focus();
 
   // Look for this posting among the job seeker's applications while they check the form: by the
   // page's link, the company and title, or a company posting found for it.
   const applications = client.listApplications().catch((error) => {
-    if (error.status === 401) showMessage('error', 'Can’t connect to Bigfoot', error.message);
+    if (error.status === 401) showMessage({ kind: 'error', title: 'Can’t connect to Bigfoot', text: error.message });
     return [];
   });
   const checkExisting = async (postingUrls = []) => {
-    if (existing) return;
+    if (state.existing) return;
     const list = await applications;
-    const match = [job.posting_url, ...postingUrls]
-      .map((posting_url) => findExisting(list, { ...job, posting_url }))
+    const match = [state.job.posting_url, ...postingUrls]
+      .map((posting_url) => findExisting(list, { ...state.job, posting_url }))
       .find(Boolean);
-    if (!match || existing) return;
-    existing = match;
+    if (!match || state.existing) return;
+    state.existing = match;
     // Already there: updating it is the likeliest answer, and saves a duplicate.
-    choice = 'update';
+    state.choice = 'update';
     renderChoices();
-    const where = existing.status === 'shortlisted' ? 'on your shortlist' : `applied ${existing.applied_on}`;
-    showMessage('', 'Already in Bigfoot', `${existing.company} · ${existing.title}, ${where}.`, {
-      href: applicationUrl(existing.id),
-      text: 'Open it',
+    const where = match.status === 'shortlisted' ? 'on your shortlist' : `applied ${match.applied_on}`;
+    showMessage({
+      title: 'Already in Bigfoot',
+      text: `${match.company} · ${match.title}, ${where}.`,
+      link: { href: applicationUrl(match.id), text: 'Open it' },
     });
   };
   checkExisting();
-  lookUpPosting(job, checkExisting);
+  lookUpPosting(checkExisting);
   // On LinkedIn's search pane the title is typed in, so look again once it is.
-  for (const field of [form.company, form.title]) field.addEventListener('change', () => lookUpPosting(job, checkExisting));
+  for (const input of [fields.company, fields.title]) input.addEventListener('change', () => lookUpPosting(checkExisting));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const application = body(job);
-    const problem = validate(application);
-    if (problem) {
-      showMessage('error', problem);
+    const missing = missingFields(answer());
+    if (missing.length) {
+      fields[missing[0]].focus();
+      showMessage({ kind: 'error', title: `Add the ${missing.join(' and ')}.` });
       return;
     }
-    const submit = $('submit');
-    const updating = choice === 'update';
+    const updating = state.choice === 'update';
     submit.disabled = true;
     submit.textContent = updating ? 'Updating…' : 'Adding…';
     try {
-      const saved = updating
-        ? await client.updateApplication(existing.id, changes(job))
-        : await client.createApplication(application);
+      const { saved, title } = await save(client);
       form.hidden = true;
-      let title = saved.status === 'shortlisted' ? 'Added to your shortlist' : 'Added to your applications';
-      if (updating) title = existing.status === 'shortlisted' ? 'Marked applied and updated' : 'Application updated';
-      showMessage('success', title, `${saved.company} · ${saved.title}`);
+      showMessage({ kind: 'success', title, text: `${saved.company} · ${saved.title}` });
       $('open-application').href = applicationUrl(saved.id);
       $('done').hidden = false;
       $('open-application').focus();
     } catch (error) {
-      showMessage('error', updating ? 'Couldn’t update the application' : 'Couldn’t add the application', error.message);
-      submit.textContent = CHOICES[choice].button;
+      const title = updating ? 'Couldn’t update the application' : 'Couldn’t add the application';
+      showMessage({ kind: 'error', title, text: error.message });
+      submit.textContent = CHOICES[state.choice].button;
     } finally {
       submit.disabled = false;
     }
   });
 
   $('add-another').addEventListener('click', () => {
-    hideMessage();
+    $('message').hidden = true;
     $('done').hidden = true;
-    fillForm(job);
-    lookUpPosting(job);
-    setChoice(choice);
+    fillForm();
+    lookUpPosting();
+    setChoice(state.choice);
     form.hidden = false;
-    form.company.focus();
+    fields.company.focus();
   });
 }
 
-main().catch((error) => showMessage('error', 'Something went wrong', String(error && error.message)));
+main().catch((error) => showMessage({ kind: 'error', title: 'Something went wrong', text: String(error?.message) }));

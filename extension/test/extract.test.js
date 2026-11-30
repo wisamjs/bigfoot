@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { findExisting } from '../src/api.js';
 import { extractJob as imported } from '../src/extract.js';
 import { fromLinkedInTab, isLinkedIn } from '../src/linkedin.js';
 
@@ -36,7 +35,7 @@ describe('extractJob', () => {
     expect(job).toMatchObject({
       company: 'Maple Health',
       title: 'Product Designer',
-      posting_url: 'https://careers.maple.example/jobs/42?team=design',
+      posting_url: 'https://careers.maple.example/jobs/42?utm_source=linkedin&team=design',
       source: 'json-ld',
     });
   });
@@ -50,8 +49,16 @@ describe('extractJob', () => {
     expect(job).toMatchObject({
       company: 'Lumen Labs',
       title: 'Backend Engineer',
-      posting_url: 'https://boards.greenhouse.io/lumenlabs/jobs/123',
+      posting_url: 'https://boards.greenhouse.io/lumenlabs/jobs/123?gh_src=abc',
     });
+  });
+
+  it('takes the posting from the canonical link when the page has one', () => {
+    const job = page(
+      `<link rel="canonical" href="https://quill.example/careers/em"><title>Engineering Manager - Quill</title>`,
+      'https://quill.example/careers/em?ref=feed#apply',
+    );
+    expect(job.posting_url).toBe('https://quill.example/careers/em');
   });
 
   it('reads a Gem posting, taking the company from the path', () => {
@@ -142,28 +149,5 @@ describe('fromLinkedInTab', () => {
     expect(isLinkedIn('https://ca.linkedin.com/jobs/view/1')).toBe(true);
     expect(isLinkedIn('https://notlinkedin.com/')).toBe(false);
     expect(isLinkedIn('https://example.com/?r=linkedin.com')).toBe(false);
-  });
-});
-
-describe('findExisting', () => {
-  const applications = [
-    { id: 'a', company: 'Northwind Robotics', title: 'Senior Frontend Engineer', posting_url: null },
-    { id: 'b', company: 'Acme', title: 'Staff Engineer', posting_url: 'https://www.linkedin.com/jobs/view/4099999999/' },
-  ];
-
-  it('matches the same LinkedIn job, whatever its tracking parameters', () => {
-    expect(
-      findExisting(applications, { posting_url: 'https://linkedin.com/jobs/view/4099999999?trk=x', company: '', title: '' }),
-    ).toBe(applications[1]);
-  });
-
-  it('matches the same company and title, ignoring case and punctuation', () => {
-    expect(findExisting(applications, { company: 'northwind robotics', title: 'Senior Frontend Engineer!' })).toBe(
-      applications[0],
-    );
-  });
-
-  it('finds nothing for a new role', () => {
-    expect(findExisting(applications, { company: 'Northwind Robotics', title: 'Designer' })).toBeNull();
   });
 });
