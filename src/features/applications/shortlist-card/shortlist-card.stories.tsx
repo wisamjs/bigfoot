@@ -3,7 +3,7 @@ import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { shortlisted } from "@/test/applications";
-import { MOBILE, NARROW } from "@/test/pages";
+import { MOBILE, NARROW, on } from "@/test/pages";
 import { ShortlistCard } from "@/features/applications/shortlist-card/shortlist-card";
 
 // The Shortlist (BIG-285), above the applications table: Shortlisted applications, newest first,
@@ -17,13 +17,13 @@ const shortlist = [
     location: "hybrid",
     office_days: 2,
     posting_url: "https://www.jobs.example.com/alder-finch/platform-engineer",
-    created_at: "2026-11-17T17:00:00Z",
+    created_at: on(-1, 12),
   }),
   shortlisted("kestrel", {
     company: "Kestrel Analytics",
     title: "Senior Frontend Engineer",
     is_sample: true,
-    created_at: "2026-11-12T17:00:00Z",
+    created_at: on(-6, 12),
   }),
 ];
 

@@ -266,9 +266,9 @@ export const shortlist = [
     title: "Platform Engineer",
     location: "remote",
     posting_url: "https://jobs.example.com/alder-finch/platform-engineer",
-    created_at: `${dayOf(-1)}T17:00:00Z`,
+    created_at: on(-1, 12),
   }),
-  shortlisted("kestrel", { company: "Kestrel Analytics", title: "Senior Frontend Engineer", created_at: `${dayOf(-6)}T17:00:00Z` }),
+  shortlisted("kestrel", { company: "Kestrel Analytics", title: "Senior Frontend Engineer", created_at: on(-6, 12) }),
 ];
 
 /** A new job seeker's sample applications, as onboarding adds them. */

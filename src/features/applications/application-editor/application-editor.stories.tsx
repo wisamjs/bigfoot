@@ -600,7 +600,8 @@ const alder = shortlisted("alder", {
   title: "Platform Engineer",
   location: "remote",
   posting_url: "https://jobs.example.com/alder-finch/platform-engineer",
-  created_at: "2026-11-17T17:00:00Z",
+  // Noon local time, so it is Nov 17 in every time zone the stories run in.
+  created_at: daysFromNow(-1, 12),
 });
 
 /**
