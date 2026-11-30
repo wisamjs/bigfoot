@@ -30,12 +30,14 @@ export function loadedText(page, state) {
 }
 
 /**
- * Opens Add application as a job seeker does at a laptop's width: the header's "+ Add" menu, then
- * its Add application (BIG-272). Cards and page headings have no adds of their own.
+ * Opens Add application as a job seeker does, from the header's + (BIG-272): "+ Add", then its menu's
+ * Add application on a wide screen; on a phone, the floating +, then its drawer's (BIG-271). Cards
+ * and page headings have no adds of their own.
  */
 const OPEN_ADD_APPLICATION = [
+  // A Radix menu opens on pointerdown; the phone's drawer opens on the click.
   { click: 'header button[aria-label="Add"]', pointer: true },
-  { click: '[role="menuitem"]', text: "Add application" },
+  { click: '[role="menuitem"], [role="dialog"] a', text: "Add application" },
 ];
 
 export const PAGES = [
