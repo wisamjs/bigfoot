@@ -1,0 +1,134 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { cn } from "cn";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from "@/components/ui";
+import { DateTile, type DateTileTone } from "@/components/shared/date-tile/date-tile";
+
+type Tile = {
+  /** The interview's moment; null when Unscheduled ("TBD"). */
+  at: string | null;
+  tone?: DateTileTone;
+  label?: "month" | "weekday";
+  abandoned?: boolean;
+  /** Under the tile, such as the phone agenda's time. */
+  under?: ReactNode;
+};
+
+type Common = {
+  /** default: a row on its own (an agenda); divided: rows ruled apart in a card; compact: one short line, no tile. */
+  variant?: "default" | "divided" | "compact";
+  tile?: Tile;
+  title: ReactNode;
+  /** Beside the title, such as its category and Completed. */
+  titleAside?: ReactNode;
+  subtitle?: ReactNode;
+  /** Over: the title steps down to body text. */
+  past?: boolean;
+  /** Before the mark at the row's end, such as the time or how far off it is. */
+  end?: ReactNode;
+  /** Under the title, above the row's link, so its text can be selected: a completed interview's notes. */
+  children?: ReactNode;
+};
+
+/** A row that opens the interview page from anywhere on it. */
+type Linked = Common & {
+  href: string;
+  /**
+   * The link's name after "Open interview: ", in full: the row's visible text is then hidden from
+   * screen readers, as the name already says it. Without it, the name is the title, and the rest of
+   * the row is read after it.
+   */
+  name?: string;
+  /** The row's end: a chevron unless given (null for none). */
+  mark?: ReactNode;
+};
+
+/** A row a viewer can only read (the journey): no link, so no name and no mark. */
+type ReadOnly = Common & { href?: never; name?: never; mark?: never };
+
+/**
+ * One interview in a list, wherever Bigfoot lists them: its DateTile, its title (with anything
+ * beside it), a line under it, and its end. A linked row (`href`) opens the interview page from
+ * anywhere on it through ItemLink, and ends in a chevron; a read-only one has neither.
+ */
+export function InterviewItem(props: Linked | ReadOnly) {
+  const { variant = "default", tile, subtitle, end, children } = props;
+  const linked = props.href !== undefined;
+  // With a full name, the row's text is for the eye only.
+  const forEye = linked && props.name !== undefined ? true : undefined;
+  const mark = rowMark(props);
+  return (
+    // group as well as group/item: a mark such as EditMark follows the row's hover through `group`.
+    <Item variant={variant} asChild className="group">
+      <li>
+        {tile !== undefined && <RowTile tile={tile} hidden={forEye} />}
+        <ItemContent>
+          <RowTitle {...props} />
+          {subtitle != null && (
+            <ItemDescription aria-hidden={forEye} className={variant === "divided" ? "mt-1" : undefined}>
+              {subtitle}
+            </ItemDescription>
+          )}
+          {children != null && <div className="relative z-10 mt-3">{children}</div>}
+        </ItemContent>
+        {(end != null || mark != null) && (
+          <ItemActions aria-hidden={forEye}>
+            {end}
+            {mark}
+          </ItemActions>
+        )}
+      </li>
+    </Item>
+  );
+}
+
+/** A linked row's end: its own mark, or a chevron; a read-only row has none. */
+function rowMark(props: Linked | ReadOnly): ReactNode {
+  if (props.href === undefined) return null;
+  return props.mark === undefined ? <Chevron /> : props.mark;
+}
+
+function RowTile({ tile, hidden }: { tile: Tile; hidden: true | undefined }) {
+  return (
+    <ItemMedia aria-hidden={hidden} className={tile.under == null ? undefined : "w-16"}>
+      <DateTile at={tile.at} tone={tile.tone} label={tile.label} abandoned={tile.abandoned} />
+      {tile.under}
+    </ItemMedia>
+  );
+}
+
+/** The title, as the row's link when it has one, with anything beside it. */
+function RowTitle(props: Linked | ReadOnly) {
+  const { variant = "default", title, titleAside, past = false } = props;
+  const className = cn(
+    variant === "compact" && "font-normal",
+    past && "text-body",
+    variant === "divided" && props.href !== undefined && "type-card-title group-hover/item:text-fg-brand-strong",
+  );
+  const text =
+    props.href === undefined ? (
+      title
+    ) : (
+      <ItemLink asChild>
+        <Link href={props.href}>
+          <span className="sr-only">Open interview: {props.name}</span>
+          {props.name === undefined ? title : <span aria-hidden>{title}</span>}
+        </Link>
+      </ItemLink>
+    );
+  if (titleAside == null) return <ItemTitle className={className}>{text}</ItemTitle>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <ItemTitle className={className}>{text}</ItemTitle>
+      {titleAside}
+    </div>
+  );
+}
+
+/** The linked row's end, for the eye: it opens another page. */
+function Chevron() {
+  return (
+    <ChevronRight aria-hidden className="size-4 shrink-0 text-body transition-transform duration-200 group-hover/item:translate-x-0.5" />
+  );
+}

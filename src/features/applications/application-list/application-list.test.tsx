@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { application, interview } from "@/test/applications";
 import { ApplicationList, ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
@@ -145,22 +146,35 @@ describe("ApplicationList", () => {
         interview("pm", { at: "2027-01-05T19:00:00Z", completed: false, category: "technical", title: "Technical" }),
       ],
     });
-    render(<ApplicationList applications={[app]} />);
+    render(<ApplicationList applications={[app]} linked />);
     const next = cell("Birch", 2);
     expect(within(next).getByText("Final Round")).toHaveClass("font-medium", "text-heading");
     expect(within(next).getByText("+1 later")).toBeInTheDocument();
     expect(next).toHaveTextContent(
       /Upcoming interviews: Final Round, Hiring manager, Tue, Jan 5 · .*; Technical, Technical, Tue, Jan 5 · /,
     );
-    // eslint-disable-next-line testing-library/no-node-access -- the hover text is on Next's wrapper.
-    expect(next.firstElementChild).toHaveAttribute("title", expect.stringMatching(/^Final Round · Hiring manager · Tue, Jan 5 · /));
     expect(screen.queryByText("Recruiter Screen")).not.toBeInTheDocument();
+  });
+
+  it("opens Next's tooltip, each upcoming interview on a line, on a tap as well as hover and focus", async () => {
+    const app = application("Birch", {
+      is_waiting: false,
+      interviews: [
+        interview("am", { at: "2027-01-05T15:00:00Z", completed: false, category: "hiring_manager", title: "Final Round" }),
+        interview("pm", { at: null, completed: false, category: "technical", title: "Technical" }),
+      ],
+    });
+    render(<ApplicationList applications={[app]} linked />);
+    await userEvent.pointer({ keys: "[TouchA]", target: within(cell("Birch", 2)).getByRole("button") });
+    // For the eye, a line each; screen readers hear the tooltip as the trigger reads.
+    expect(await screen.findByText(/^Final Round · Hiring manager · Tue, Jan 5 · \S+ AM\sTechnical · Technical · Date TBD$/)).toBeVisible();
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Final Round, Hiring manager, Tue, Jan 5 · .*; Technical, Technical, Date TBD$/);
   });
 
   it("puts the next interview's day and time in the brand colour when it is today or tomorrow", () => {
     const soon = application("Birch", { is_waiting: false, interviews: [interview("t", { at: nov(21), completed: false })] });
     const later = application("Cedar", { is_waiting: false, interviews: [interview("l", { at: nov(25), completed: false })] });
-    render(<ApplicationList applications={[soon, later]} />);
+    render(<ApplicationList applications={[soon, later]} linked />);
     expect(within(cell("Birch", 2)).getByText(/^Tomorrow · /)).toHaveClass("text-fg-brand");
     expect(within(cell("Cedar", 2)).getByText(/^In 5 days · /)).toHaveClass("text-body");
     // On a phone, Next on one line.
@@ -226,9 +240,9 @@ describe("ApplicationList", () => {
     expect(screen.getByRole("link", { name: /^Open Birch\b/ })).toHaveAttribute("href", "/applications/Birch");
   });
 
-  it("has no controls on a row besides its link, and ends a linked row in a decorative chevron", () => {
+  it("has no controls on a row besides its link and Next's tooltip, and ends a linked row in a decorative chevron", () => {
     render(<ApplicationList applications={all} linked />);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    for (const button of screen.queryAllByRole("button")) expect(button).toHaveAttribute("data-slot", "tooltip-trigger");
     expect(screen.getAllByRole("link", { name: /^Open/ }).map((link) => link.textContent)).toEqual([
       expect.stringMatching(/^Open Birch/),
       expect.stringMatching(/^Open Acme/),

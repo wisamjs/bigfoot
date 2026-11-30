@@ -2,27 +2,20 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { Badge, TableCell, TableRow, TextSkeleton } from "@/components/ui";
-import { ApplicationProgress, OUTCOME_TONE } from "@/components/shared";
-import { InterviewDayTime } from "@/features/applications/application-when/application-when";
+import { TableCell, TableRow, TextSkeleton } from "@/components/ui";
+import { ApplicationNext, ApplicationNextLine, ApplicationProgress, type NextRow } from "@/components/shared";
 import { applicationHref } from "@/lib/routes";
 import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
-import { nextWhen } from "@/lib/when-text";
-import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
 import {
   byInterviewOrder,
   calendarDaysBetween,
-  categoryLabel,
   locationText,
-  OUTCOME_OPTIONS,
   parseDay,
   upcomingInterviews,
   type Application,
   type ApplicationGroup,
-  type Interview,
 } from "@/lib/applications";
-import { DATE_TBD, dayTimeOrTbd, dotted } from "@/lib/format";
 
 /**
  * On a phone, each row stacks everything in its first cell (BIG-195), so progress and Next have no
@@ -39,11 +32,13 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
  * progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next (the soonest upcoming
  * interview and when, nothing while Waiting, or its outcome once Done) and location. On a
  * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). The
- * company is the row's heaviest text, and the next interview's title is lighter (BIG-259). A linked
- * row opens its application page and ends in a chevron saying so.
+ * company is the row's heaviest text, and the next interview's title is lighter (BIG-259). A `link`
+ * row opens its application page and ends in a chevron saying so; a `picture` (the landing page's
+ * decorative list) holds no control.
  */
-export function ApplicationRow({ job, group, linked = false }: { job: Application; group: Group; linked?: boolean }) {
+export function ApplicationRow({ job, group, row = "plain" }: { job: Application; group: Group; row?: NextRow }) {
   const location = locationText(job);
+  const linked = row === "link";
   return (
     <TableRow
       data-application-id={job.id}
@@ -61,14 +56,14 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
         </div>
         <div className="mt-2 flex flex-col gap-1.5 sm:hidden">
           <Progress job={job} group={group} inline />
-          <NextLine job={job} />
+          <ApplicationNextLine {...nextProps(job, row)} />
         </div>
       </TableCell>
       <TableCell className={progressCellClasses}>
         <Progress job={job} group={group} />
       </TableCell>
       <TableCell className={nextCellClasses}>
-        <Next job={job} />
+        <ApplicationNext {...nextProps(job, row)} />
       </TableCell>
       <TableCell className={`${locationCellClasses} text-sm text-heading`}>
         {location ?? <span className="text-body-subtle">—</span>}
@@ -137,139 +132,7 @@ function WaitingFor({ job }: { job: Application }) {
   );
 }
 
-/**
- * What comes next, in two lines (BIG-195): the soonest upcoming interview's title, then its day and
- * time (in the brand colour today or tomorrow) and "+1 later" when more are ahead, Unscheduled ones
- * included. An Unscheduled one (BIG-221) and a Waiting row leave out what their progress pill already
- * says (BIG-266): no "Date TBD", and "—" while Waiting. A Done application other than an Offer shows
- * its outcome. Each upcoming interview's category and date show on hover and are read to screen
- * readers.
- */
-function Next({ job }: { job: Application }) {
-  const upcoming = upcomingInterviews(job);
-  const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
-  const hover = useHoverText(upcoming);
-
-  if (outcome) return <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>;
-  if (upcoming.length > 0) {
-    const [first, ...later] = upcoming;
-    return (
-      <div title={hover} className="text-xs">
-        <p className="m-0 text-sm font-medium text-heading">{first.title}</p>
-        {(first.at !== null || later.length > 0) && (
-          <p className="m-0 mt-0.5">
-            <WhenAndLater at={first.at} later={later.length} />
-          </p>
-        )}
-        <UpcomingForScreenReaders interviews={upcoming} />
-      </div>
-    );
-  }
-  return <span className="text-sm text-body-subtle">—</span>;
-}
-
-/** Next on a phone, on one line: "Hiring Manager · tomorrow 2:00 PM", or the outcome; nothing while Waiting, as the pill says it. */
-function NextLine({ job }: { job: Application }) {
-  const upcoming = upcomingInterviews(job);
-  const outcome = job.outcome && job.outcome !== "offer" ? job.outcome : null;
-  const hover = useHoverText(upcoming);
-
-  if (outcome) {
-    return (
-      <span className="flex">
-        <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>
-      </span>
-    );
-  }
-  if (upcoming.length > 0) {
-    const [first, ...later] = upcoming;
-    return (
-      <p title={hover} className="m-0 text-xs">
-        <span className="font-medium text-heading">{first.title}</span>
-        <WhenAndLater at={first.at} later={later.length} short leadingDot />
-        <UpcomingForScreenReaders interviews={upcoming} />
-      </p>
-    );
-  }
-  return null;
-}
-
-/**
- * The next interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
- * Unscheduled interview has no when, as its progress pill says the date is TBD. `leadingDot` starts
- * with a dot, for a line that has the title before it.
- */
-function WhenAndLater({
-  at,
-  later,
-  short = false,
-  leadingDot = false,
-}: {
-  at: string | null;
-  later: number;
-  short?: boolean;
-  leadingDot?: boolean;
-}) {
-  const dot = <span className="text-body"> · </span>;
-  return (
-    <>
-      {at !== null && (
-        <>
-          {leadingDot && dot}
-          <NextWhen at={at} short={short} />
-        </>
-      )}
-      {later > 0 && (
-        <>
-          {(leadingDot || at !== null) && dot}
-          <span className="text-body">+{later} later</span>
-        </>
-      )}
-    </>
-  );
-}
-
-/**
- * When the next interview is, in the brand colour today or tomorrow: "Tomorrow · 2:00 PM", "In 2
- * days · Wed 11:00 AM", "In 11 days · Fri, Dec 4 · 9:30 AM". `short`, for a phone's one line:
- * "tomorrow 2:00 PM", "in 2 days". A skeleton holds its place until hydration, which can't know the
- * viewer's time zone.
- */
-function NextWhen({ at, short = false }: { at: string; short?: boolean }) {
-  const today = useToday();
-  if (!today) return <TextSkeleton className={short ? "w-16" : "w-36"} />;
-  const { text, soon } = nextWhen(new Date(at), today, short);
-  return (
-    <time aria-hidden dateTime={at} className={soon ? "font-medium text-fg-brand" : "text-body"}>
-      {text}
-    </time>
-  );
-}
-
-/** Each upcoming interview's title, category and date ("Date TBD" when Unscheduled), one per line, for the hover tooltip. */
-function useHoverText(interviews: Interview[]): string | undefined {
-  // The server can't know the viewer's time zone, so the dates are added after hydration.
-  const isClient = useIsClient();
-  if (interviews.length === 0) return undefined;
-  return interviews
-    .map((interview) =>
-      dotted([interview.title, categoryLabel(interview.category), (isClient || interview.at === null) && dayTimeOrTbd(interview.at)]),
-    )
-    .join("\n");
-}
-
-/** The upcoming interviews as screen readers hear them, soonest first: title, category and date. */
-function UpcomingForScreenReaders({ interviews }: { interviews: Interview[] }) {
-  return (
-    <span className="sr-only">
-      <span>{interviews.length === 1 ? "Upcoming interview: " : "Upcoming interviews: "}</span>
-      {interviews.map((interview, i) => (
-        <span key={interview.id}>
-          {i > 0 && "; "}
-          {interview.title}, {categoryLabel(interview.category)},{" "}
-          {interview.at === null ? DATE_TBD : <InterviewDayTime at={interview.at} />}
-        </span>
-      ))}
-    </span>
-  );
+/** Next for this row: the outcome of a Done application other than an Offer, or the interviews ahead. */
+function nextProps(job: Application, row: NextRow) {
+  return { upcoming: upcomingInterviews(job), outcome: job.outcome === "offer" ? null : job.outcome, row };
 }

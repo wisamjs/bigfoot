@@ -1,7 +1,5 @@
-import Image from "next/image";
+import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "@/components/ui";
 import type { CurrentUser } from "@/lib/dal";
-
-const SIZES = { sm: { px: 32, className: "size-8 text-xs" }, md: { px: 40, className: "size-10 text-sm" } } as const;
 
 /** The first letters of the first and last words of a name: "Wisam Zaghal" is "WZ", "Cher" is "C". */
 export function initials(name: string): string {
@@ -12,27 +10,16 @@ export function initials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
-/** avatars.md: circular, cover fit; the job seeker's initials when Google has no photo. Decorative. */
-export function Avatar({ user, size = "sm" }: { user: CurrentUser; size?: keyof typeof SIZES }) {
-  const { px, className } = SIZES[size];
-  if (user.image) {
-    return (
-      <Image
-        src={user.image}
-        alt=""
-        width={px}
-        height={px}
-        className={`${className} rounded-full object-cover`}
-        referrerPolicy="no-referrer"
-      />
-    );
-  }
+/**
+ * The job seeker's avatar, on the design system's Avatar (avatars.md): Google's photo, cover-fit in a
+ * circle, or their initials on the brand's soft fill while it loads or when there is none.
+ * Decorative: the name is written beside it.
+ */
+export function Avatar({ user, size = "sm" }: { user: CurrentUser; size?: "sm" | "md" }) {
   return (
-    <span
-      aria-hidden
-      className={`${className} grid shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-fg-brand-strong`}
-    >
-      {initials(user.name || user.firstName)}
-    </span>
+    <AvatarRoot size={size} aria-hidden>
+      {user.image && <AvatarImage src={user.image} alt="" referrerPolicy="no-referrer" />}
+      <AvatarFallback>{initials(user.name || user.firstName)}</AvatarFallback>
+    </AvatarRoot>
   );
 }

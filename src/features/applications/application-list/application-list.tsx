@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui";
+import type { NextRow } from "@/components/shared";
 import {
   ApplicationRow,
   locationCellClasses,
@@ -46,6 +47,7 @@ type Props = {
 export function ApplicationList({ applications, shown = "all", linked = false, decorative = false, flush = false, sort, onSort }: Props) {
   const rows = listRows(applications, shown, sort);
   const a11y = decorative ? decorativeProps(rows) : {};
+  const row = rowKind(decorative, linked);
 
   if (rows.length === 0) {
     return (
@@ -61,7 +63,7 @@ export function ApplicationList({ applications, shown = "all", linked = false, d
         <ColumnHeads sort={sort} onSort={onSort} />
         <TableBody>
           {rows.map(({ application, group }) => (
-            <ApplicationRow key={application.id} job={application} group={group} linked={linked} />
+            <ApplicationRow key={application.id} job={application} group={group} row={row} />
           ))}
         </TableBody>
       </Table>
@@ -122,6 +124,12 @@ function ColumnHead({ column, className, sort, onSort }: { column: ApplicationSo
 }
 
 /** Makes the landing page's list one labelled picture instead of readable content. */
+/** What each row is: a picture (decorative), a link, or plain. */
+function rowKind(decorative: boolean, linked: boolean): NextRow {
+  if (decorative) return "picture";
+  return linked ? "link" : "plain";
+}
+
 function decorativeProps(rows: ApplicationListRow[]) {
   const labels = [...new Set(rows.map((row) => row.group.label))];
   return { role: "img" as const, "aria-label": `Applications ordered as ${labels.join(", ")}` };

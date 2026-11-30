@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { on } from "@/test/pages";
-import { DateTile } from "@/components/shared/date-tile/date-tile";
+import { DateTile, DateTileSkeleton } from "@/components/shared/date-tile/date-tile";
 
 // An interview's month and day, as the interviews list and the Next interview card show it beside
 // the written-out date. Midday local time on the 25th, so the tile reads the 25th in every time
@@ -12,7 +12,7 @@ const month = "Nov";
 const meta = {
   component: DateTile,
   args: { at, tone: "outline" },
-  argTypes: { tone: { control: "inline-radio", options: ["brand", "outline", "muted"] } },
+  argTypes: { tone: { control: "inline-radio", options: ["brand", "outline", "muted", "today"] } },
   // On a card, as in the app: the muted tile is filled with the page's surface colour.
   decorators: [(Story) => <div className="inline-flex rounded-card bg-card p-5">{Story()}</div>],
 } satisfies Meta<typeof DateTile>;
@@ -34,17 +34,38 @@ export const Brand: Story = { args: { tone: "brand" } };
 /** A completed interview: filled with the surface colour, no outline. */
 export const Muted: Story = { args: { tone: "muted" } };
 
-/** The three tones side by side, as a list of interviews mixes them. */
+/** Today's interview in Home's agenda: blue, as the calendar's dots for the days ahead. */
+export const Today: Story = { args: { tone: "today" } };
+
+/** The tones side by side, as a list of interviews mixes them. */
 export const Tones: Story = {
   render: (args) => (
     <div className="flex gap-3">
       <DateTile {...args} tone="brand" />
       <DateTile {...args} tone="outline" />
       <DateTile {...args} tone="muted" />
+      <DateTile {...args} tone="today" />
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("25")).toHaveLength(3);
+    await expect(canvas.getAllByText("25")).toHaveLength(4);
+  },
+};
+
+/** The weekday in place of the month, as Home's agenda shows it under a heading that names the month. */
+export const Weekday: Story = {
+  args: { label: "weekday" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Wed")).toBeVisible();
+    await expect(canvas.getByText("25")).toBeVisible();
+  },
+};
+
+/** While a list loads: the tile's shape in skeleton. */
+export const Loading: Story = {
+  render: () => <DateTileSkeleton />,
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".skeleton")).toHaveClass("size-14");
   },
 };
 

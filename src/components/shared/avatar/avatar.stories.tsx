@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { Avatar } from "@/components/shared/avatar/avatar";
 import { user } from "@/test/pages";
 
-// The job seeker's avatar, as the header's account menu and the Account page draw it: Google's
-// photo, or their initials on the brand's soft fill when there is none. Decorative either way.
+// The job seeker's avatar, as the header's account menu and the Account page draw it, on the design
+// system's Avatar: Google's photo, or their initials on the brand's soft fill while it loads or when
+// there is none. Decorative either way.
 const meta = {
   component: Avatar,
   args: { user, size: "sm" },
@@ -18,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 /** No photo: the first letters of the first and last names, hidden from screen readers. */
 export const Initials: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("AM")).toHaveAttribute("aria-hidden", "true");
+    await expect(canvas.getByText("AM").closest("[data-slot=avatar]")).toHaveAttribute("aria-hidden", "true");
   },
 };
 
@@ -26,7 +27,7 @@ export const Initials: Story = {
 export const Medium: Story = {
   args: { size: "md" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("AM")).toHaveClass("size-10");
+    await expect(canvas.getByText("AM").closest("[data-slot=avatar]")).toHaveClass("size-10");
   },
 };
 
@@ -38,12 +39,17 @@ export const OneName: Story = {
   },
 };
 
-/** A photo: a circle with an empty alt, as the name is written beside it. */
+/** A photo: cover-fit in a circle, with an empty alt, as the name is written beside it. The initials show until it loads. */
 export const Photo: Story = {
   args: { user: { ...user, image: "/icon-192.png" } },
   play: async ({ canvasElement }) => {
-    const image = canvasElement.querySelector("img");
+    const image = await waitFor(() => {
+      const found = canvasElement.querySelector("img");
+      if (!found) throw new Error("The photo hasn't loaded yet");
+      return found;
+    });
     await expect(image).toHaveAttribute("alt", "");
-    await expect(image).toHaveClass("rounded-full");
+    await expect(image).toHaveClass("object-cover");
+    await expect(image.closest("[data-slot=avatar]")).toHaveClass("rounded-full");
   },
 };

@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui";
 import { DELETED_PARAM } from "@/lib/routes";
 
 /**
@@ -28,15 +29,12 @@ export function DeletedNotice() {
   }, [deleted]);
 
   return (
-    <output
-      className={
-        message
-          ? "flex items-center gap-2 rounded-card border border-line-success-subtle bg-success-soft p-4 text-sm font-medium text-fg-success-strong"
-          : "sr-only"
-      }
-    >
-      {message && <CircleCheck className="size-4 shrink-0" aria-hidden />}
-      {message}
-    </output>
+    // The same <output> before and after the text arrives, so it stays one live region.
+    <Alert variant="success" asChild className={message ? "items-center gap-2 font-medium [&>svg]:mt-0" : "sr-only"}>
+      <output>
+        {message && <CircleCheck aria-hidden />}
+        {message}
+      </output>
+    </Alert>
   );
 }

@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Alert, AlertDescription, Card } from "@/components/ui";
 import { DateTile } from "@/components/shared";
 import { calendarDaysBetween, INTERVIEW_CATEGORY_EXPLAINED } from "@/lib/applications";
 import { dayTime, relativeDays } from "@/lib/format";
@@ -29,12 +29,14 @@ export function JourneyNextInterview({ next, now }: { next: DatedJourneyIntervie
             </p>
           </div>
         </div>
-        <p className="m-0 flex items-start gap-3 rounded-control bg-surface px-4 py-3 type-meta text-body">
-          <Info className="mt-0.5 size-4 shrink-0 text-fg-brand" aria-hidden />
-          <span>
-            <strong className="font-semibold text-heading">What this is:</strong> {INTERVIEW_CATEGORY_EXPLAINED[interview.category]}
-          </span>
-        </p>
+        <Alert variant="neutral" layout="inset">
+          <Info aria-hidden />
+          <AlertDescription>
+            <p>
+              <strong className="font-semibold text-heading">What this is:</strong> {INTERVIEW_CATEGORY_EXPLAINED[interview.category]}
+            </p>
+          </AlertDescription>
+        </Alert>
       </section>
     </Card>
   );
