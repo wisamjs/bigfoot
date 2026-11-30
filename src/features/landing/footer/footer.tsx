@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import { Button, Container } from "@/components/ui";
 import { Wordmark } from "@/features/shell";
 
 const columns = [
@@ -47,12 +47,9 @@ export function Footer() {
         <div className="flex flex-col gap-2 border-t border-line py-6 type-meta text-body sm:flex-row sm:justify-between">
           <p className="m-0">
             © 2026 Wisam Zaghal ·{" "}
-            <a
-              href="https://github.com/wisamjs/bigfoot/blob/main/LICENSE"
-              className="rounded-control underline underline-offset-4 transition-colors hover:text-heading"
-            >
-              MIT License
-            </a>
+            <Button asChild variant="muted">
+              <a href="https://github.com/wisamjs/bigfoot/blob/main/LICENSE">MIT License</a>
+            </Button>
           </p>
           <p className="m-0">Made for job seekers, by job seekers.</p>
         </div>
