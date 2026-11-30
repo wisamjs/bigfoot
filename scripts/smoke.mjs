@@ -45,6 +45,36 @@ const checks = [
     signedIn: false,
     expect: (r) => r.status === 308 && new URL(r.location ?? "", base).pathname === "/journey/abcdefghij",
   },
+  // Home Screen manifests (BIG-298): the job seeker's opens the landing page; a share link's opens its
+  // journey, named for nobody when no link has that id.
+  {
+    path: "/manifest.webmanifest",
+    signedIn: false,
+    expect: (r) => r.status === 200 && JSON.parse(r.body).start_url === "/",
+  },
+  {
+    path: "/journey/abcdefghij/manifest.webmanifest",
+    signedIn: false,
+    expect: (r) => {
+      const manifest = r.status === 200 ? JSON.parse(r.body) : {};
+      return manifest.name === "Bigfoot" && manifest.start_url === "/journey/abcdefghij" && manifest.scope === "/journey/abcdefghij";
+    },
+  },
+  // A real link's journey names its Home Screen icon for the job seeker, in <head>, where Chrome and
+  // Safari read it: next.config.ts's htmlLimitedBots keeps the metadata from streaming into <body>.
+  {
+    path: "/journey/[id]",
+    signedIn: true,
+    shareLink: "Mom & Dad",
+    expect: (r) => {
+      const head = r.body.slice(0, r.body.indexOf("</head>"));
+      return (
+        r.status === 200 &&
+        head.includes('<meta name="apple-mobile-web-app-title" content="Test’s Bigfoot"/>') &&
+        /<link rel="manifest" href="\/journey\/[\w-]{10}\/manifest\.webmanifest"\/>/.test(head)
+      );
+    },
+  },
   // Home's old address (BIG-262) redirects for good, with its query string. cspell:ignore dashboard
   {
     path: "/dashboard?month=2026-12&day=2026-12-04",

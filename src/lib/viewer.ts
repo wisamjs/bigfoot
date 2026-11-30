@@ -1,6 +1,6 @@
 import "server-only";
 import * as api from "@/lib/api";
-import { SHARE_LINK_ID_PATTERN, type Journey } from "@/lib/journey";
+import { SHARE_LINK_ID_PATTERN, viewerCopy, type Journey } from "@/lib/journey";
 import { shareLinkPath } from "@/lib/share-links";
 
 // A viewer of a share link (GLOSSARY.md, docs/adr/0008): their cookie, and which page `/journey/[id]`
@@ -47,4 +47,14 @@ export async function sharedPage(id: string, viewerToken: string | undefined): P
   if (!status) return { kind: "not_active" };
   if (status.expired) return { kind: "expired", sharedBy: status.shared_by };
   return { kind: "passcode", sharedBy: status.shared_by, locked: status.locked };
+}
+
+/**
+ * What a viewer's Home Screen names the link (BIG-298): "Wisam’s Bigfoot", the first name the passcode
+ * page already shows. "Bigfoot" for a link made before Bigfoot stored names, and for a stopped or
+ * unknown id, which names nobody.
+ */
+export async function shareLinkAppName(id: string) {
+  const status = SHARE_LINK_ID_PATTERN.test(id) ? await api.getShareLinkStatus(id) : null;
+  return viewerCopy(status?.shared_by ?? null).appName;
 }

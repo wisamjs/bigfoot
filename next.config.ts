@@ -8,6 +8,10 @@ import { sentryEnvironment } from "./src/lib/sentry";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Metadata goes in <head> for every browser, never streamed into <body>. A share link's journey is
+  // the one page whose metadata waits on the API (BIG-298), and Chrome reads a web app manifest link
+  // only from <head>; every other page's metadata is static, so nothing else waits.
+  htmlLimitedBots: /.*/,
   experimental: {
     // The browser keeps a visited page for 5 minutes (the length of getApplications's cacheLife
     // `stale`), so going back to it shows it at once instead of waiting on the server. Changes the job
@@ -35,11 +39,11 @@ const nextConfig: NextConfig = {
           sentryEnvironment: sentryEnvironment(process.env),
         }),
       },
-      // A share link's pages (BIG-197): its id is half of what opens a journey, so no Referer carries
+      // A share link's pages (BIG-197) and its manifest (BIG-298): its id is half of what opens a journey, so no Referer carries
       // it to another site, and search engines don't index it. Listed last, so its Referrer-Policy
       // replaces the one above.
       {
-        source: "/journey/:id",
+        source: "/journey/:id/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

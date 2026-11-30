@@ -38,12 +38,14 @@ describe("viewerCopy", () => {
     expect(copy.wrongPasscode).toBe("That passcode didn’t match. Check the message from Wisam and try again.");
     expect(copy.expired).toBe("Ask Wisam to renew it.");
     expect(copy.heading).toBe("Wisam’s journey");
+    expect(copy.appName).toBe("Wisam’s Bigfoot");
     for (const text of Object.values(copy)) expect(text).not.toMatch(/\b(he|his|him|she|her|they|their|them)\b/i);
   });
 
   it("words everything without a name for a link made before names were stored", () => {
     const copy = viewerCopy(null);
     expect(copy.invitation).toBe("A job search was shared with you");
+    expect(copy.appName).toBe("Bigfoot");
     expect(copy.footer).toBe("The job seeker shared this view-only page with you. Notes and prep stay private.");
     for (const text of Object.values(copy)) expect(text).not.toMatch(/\bnull\b/);
   });
