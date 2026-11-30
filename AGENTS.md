@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Bigfoot
 
-- **Tickets**: pick up a Linear `BIG-n` ticket, named or next, with the `pick-up-ticket` skill. It covers the work through the open PR, so start without asking. A ticket's work, docs included, ships in its one PR.
+- **Tickets**: write a Linear `BIG-n` ticket with the `write-ticket` skill, and pick one up, named or next, with the `pick-up-ticket` skill. It covers the work through the open PR, so start without asking. A ticket's work, docs included, ships in its one PR.
 - **Review**: `CODING_STANDARDS.md`. Every PR but one changing only `.md` files waits for the owner's click in CI's `review-gate`, so an agent never merges.
 - **Domain language**: `GLOSSARY.md`. Use its terms in code, UI copy, and tickets.
 - **Spelling**: Canadian English with the Oxford comma everywhere, tickets included. cspell checks the repo; new words go in `cspell.json`.
