@@ -56,3 +56,6 @@ __pycache__/
 # Storybook (npm run build-storybook)
 /storybook-static/
 debug-storybook.log
+
+# The pre-commit hook's logs, one per check (scripts/pre-commit.mjs)
+/.precommit-logs/

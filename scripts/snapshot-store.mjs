@@ -1,6 +1,7 @@
 // Where the Pages snapshots live and how they are written: docs/snapshots/<page>/<state>-<theme>.png.
 // The story tests (.storybook/snapshots.ts) send each picture here through a Vitest browser command
-// (vitest.config.mts); scripts/snapshots.mjs removes the ones whose story is gone.
+// (vitest.config.mts); settleSnapshots, called by scripts/snapshots.mjs and the pre-commit hook's
+// runner (scripts/pre-commit.mjs), removes the ones whose story is gone.
 // A picture is rewritten only when a pixel changed, so a commit that doesn't touch a page leaves its
 // snapshots as they were: the story tests' Chrome draws the same pixels every run (its flags in
 // vitest.config.mts), so an unchanged page gives the same file, byte for byte. Pictures are stored as
@@ -118,4 +119,24 @@ export function prune(keep, dir = SNAPSHOT_DIR) {
     if (entry.isDirectory() && readdirSync(folder).length === 0) rmdirSync(folder);
   }
   return removed.sort();
+}
+
+/**
+ * After a passing run of the story tests that pictured the stories `log` lists (`<path> <result>` per
+ * line), removes the pictures of stories that are gone and sums up the run.
+ * @param {string} log
+ * @param {{ dir?: string, seconds?: number }} options
+ * @returns {{ problem: string } | { summary: string }}
+ */
+export function settleSnapshots(log, { dir = SNAPSHOT_DIR, seconds = 0 } = {}) {
+  const lines = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
+  if (lines.length === 0) return { problem: "No Pages story was pictured: is there a Pages/ story, and did the story tests run?" };
+  const removed = prune(new Set(lines.map((line) => line.split(" ")[0])), dir);
+  const count = (result) => lines.filter((line) => line.endsWith(` ${result}`)).length;
+  const where = relative(process.cwd(), dir) || dir;
+  const summary = [
+    `Snapshots: ${lines.length} pictures in ${where}: ${count("added")} added, ${count("changed")} changed, ${removed.length} removed (${seconds}s)`,
+    ...removed.map((path) => `  removed ${path}`),
+  ];
+  return { summary: summary.join("\n") };
 }
