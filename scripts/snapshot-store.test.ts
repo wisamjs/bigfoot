@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PNG } from "pngjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { changedPixels, pagesStoryFiles, pngWidth, prune, saveSnapshot, snapshotPath } from "./snapshot-store.mjs";
+import { changedPixels, pagesStoryFiles, pngWidth, prune, saveSnapshot, settleSnapshots, snapshotPath } from "./snapshot-store.mjs";
 
 /** A `width`×`height` PNG of one colour, with the pixel at (0, 0) in `dot` if given. */
 function png(width: number, height: number, colour = [200, 100, 150], dot?: number[]) {
@@ -93,6 +93,30 @@ describe("prune", () => {
 
   it("does nothing when there is no folder yet", () => {
     expect(prune(new Set(), join(dir, "missing"))).toEqual([]);
+  });
+});
+
+describe("settleSnapshots", () => {
+  it("removes the pictures of stories that are gone and counts what the run did", () => {
+    const pictures = join(dir, "pictures");
+    for (const path of ["home/a.png", "home/b.png", "gone/c.png"]) {
+      mkdirSync(join(pictures, path, ".."), { recursive: true });
+      writeFileSync(join(pictures, path), png(1, 1));
+    }
+    const log = join(dir, "written.txt");
+    writeFileSync(log, "home/a.png unchanged\nhome/b.png changed\n");
+    const settled = settleSnapshots(log, { dir: pictures, seconds: 7 });
+    expect("summary" in settled && settled.summary).toMatch(
+      /: 2 pictures in .+: 0 added, 1 changed, 1 removed \(7s\)\n {2}removed gone\/c\.png$/,
+    );
+    expect(existsSync(join(pictures, "gone"))).toBe(false);
+  });
+
+  it("fails a run that pictured nothing, and removes nothing", () => {
+    mkdirSync(join(dir, "home"));
+    writeFileSync(join(dir, "home/a.png"), png(1, 1));
+    expect(settleSnapshots(join(dir, "missing.txt"), { dir })).toEqual({ problem: expect.stringContaining("No Pages story was pictured") });
+    expect(existsSync(join(dir, "home/a.png"))).toBe(true);
   });
 });
 
