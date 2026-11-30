@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { Container, SectionHeader } from "@/components/ui";
-import { CalendarSurprisedBigfoot, ClipboardWritingBigfoot, FamilyBigfoot, FolderHugBigfoot } from "@/features/shell";
+import { CalendarSurprisedBigfoot, ClipboardWritingBigfoot, FamilyBigfoot, FolderHugBigfoot } from "@/components/shared";
 
 /** Each feature leads with Bigfoot doing it (BIG-231). */
 const features: { Art: ComponentType<{ className?: string }>; title: string; body: string }[] = [

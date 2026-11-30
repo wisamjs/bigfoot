@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { InterviewRow } from "@/features/applications/interview-row/interview-row";
 import { addInterviewHref } from "@/lib/routes";
-import { PonderingCalendarBigfoot } from "@/features/shell";
+import { PonderingCalendarBigfoot } from "@/components/shared";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
 import { Button } from "@/components/ui";
 

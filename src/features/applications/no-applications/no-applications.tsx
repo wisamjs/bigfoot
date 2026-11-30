@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EmptyAddApplicationLink } from "@/features/applications/add-links/add-links";
-import { ClipboardBigfoot, MagnifierBigfoot } from "@/features/shell";
+import { ClipboardBigfoot, MagnifierBigfoot } from "@/components/shared";
 
 /**
  * No applications yet, in the applications page's card and Home's: what the list is for,

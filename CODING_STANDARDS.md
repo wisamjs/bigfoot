@@ -123,8 +123,9 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | Folder | Holds |
 | --- | --- |
 | `src/components/ui/` | The design system: anything that would make sense in a different app. shadcn/ui primitives and components built on them, each in its own folder: `<name>/` holds `<name>.tsx`, its stories, its tests, and any helper only it uses. One `index.ts` names every public export, never `export *`, and code outside imports `@/components/ui`, nothing deeper. `"sideEffects": ["*.css"]` in `package.json` lets the bundler drop what a page doesn't use, so the editor ships only where it is used; a module of ours that must run on import goes on that list. Inside, a component imports another by alias to its file, `@/components/ui/<name>/<file>`. `npx shadcn add` writes a flat `<name>.tsx`, which moves into its folder and gets a line in `index.ts`. |
+| `src/components/shared/` | Bigfoot's own components that more than one feature uses: the date tile, the progress pill and strip, the Bigfoot illustrations, the avatar. They may know the domain (`lib`), and build on the design system and `hooks`, but never import a feature, a route, or a Server Action. Laid out as the design system is: a folder per component holding its file, stories, tests, and own helpers; one `index.ts` naming every public export, never `export *`, which code outside imports as `@/components/shared`, nothing deeper; inside, a component imports another by alias to its file, `@/components/shared/<name>/<file>`. |
 | `src/hooks/` | Hooks that know nothing about Bigfoot. |
-| `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the header, footer, wordmark, and illustrations. Presentational and stateful components share the feature. Inside, every module has its own folder, as in the design system: `<name>/` holds `<name>.tsx` or `<name>.ts`, its stories, its tests, and any helper only it uses, so nothing but `index.ts` sits at the feature's root. That `index.ts` names, never with `export *`, only what routes and other features use; code outside the feature imports `@/features/<feature>`, nothing deeper. Inside, a module imports another by alias to its file, `@/features/<feature>/<name>/<file>`, never through its own `index.ts` and never by relative path. |
+| `src/features/<feature>/` | Everything else in the UI, one folder per feature, with `shell` holding the frame pages sit in: the header, footer, wordmark, and theme toggle. Presentational and stateful components share the feature. Inside, every module has its own folder, as in the design system: `<name>/` holds `<name>.tsx` or `<name>.ts`, its stories, its tests, and any helper only it uses, so nothing but `index.ts` sits at the feature's root. That `index.ts` names, never with `export *`, only what routes and other features use; code outside the feature imports `@/features/<feature>`, nothing deeper. Inside, a module imports another by alias to its file, `@/features/<feature>/<name>/<file>`, never through its own `index.ts` and never by relative path. |
 | `src/lib/` | Domain and server code: types, allowed values and their labels, data access. No colours or components. `format.ts` writes every date, time, and count the UI shows, in one locale; `calendar.ts` lays out months. Those two hold no domain, so `ui/` may use them too. `when-text.ts` says when an interview is, for every feature that lists them, and `routes.ts` builds every signed-in page's address, for Server Actions and components alike: a feature's `index.ts` loads every module it names, so plain code that a Server Action or more than one feature needs lives here, never behind one. |
 | `src/app/` | Routes: thin files that put features together. |
 | `src/test/` | Fixtures and stand-ins shared by tests and stories. Production code never imports them. |
@@ -136,9 +137,26 @@ Stories (`<name>.stories.tsx`) sit beside the component they show, under the sam
 
 A "dumb" component is one in `ui/`: it can't reach the domain, a server action, or a feature, so
 it can be reused anywhere. Who may import whom, including the few links between features, lives
-in `eslint.config.mjs` ("Architecture"); `scripts/boundaries.test.ts` checks it still bites. A
-new link between features is a design decision for review: the alternative is moving the shared
-piece down into `ui/`.
+in `eslint.config.mjs` ("Architecture"); `scripts/boundaries.test.ts` checks it still bites.
+
+### Reuse first
+
+Where a component goes:
+
+1. **`ui/`** if it would make sense in a different app: a button, a date picker, a password field.
+2. **`shared/`** if it is Bigfoot's own and a second feature needs it: the date tile, the progress pill.
+3. **Its feature** otherwise.
+
+When a second feature needs a feature's component, the component moves down to `shared/` (or
+`ui/`). It doesn't get a new link between features: each link left in `eslint.config.mjs` says
+why its piece hasn't moved yet.
+
+Before building a component, look in `ui/` and `shared/` for one that does the job, or nearly
+does. A second copy of markup, such as a date tile, a card's header, a link's classes, or a form's
+error line, means extending the component that already exists with a prop or a variant, not
+pasting it. Two similar components need a specific reason, such as one that would need so many
+options it stops being useful, and the newer one's doc comment gives it. Review treats a copy as a
+defect, not a nit.
 
 ## Where docs go
 

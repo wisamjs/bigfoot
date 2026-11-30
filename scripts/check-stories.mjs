@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every component has stories (CODING_STANDARDS.md, "Storybook shows the app as it is"): each
-// .tsx in src/components/ui/*/ and src/features/*/*/ has <name>.stories.tsx beside it, or an entry
+// .tsx in src/components/ui/*/, src/components/shared/*/, and src/features/*/*/ has <name>.stories.tsx beside it, or an entry
 // below saying where else it is shown. Whether the stories cover a change's states is review's call.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -13,8 +13,6 @@ export const SHOWN_IN = {
     "src/features/applications/new-application-form/new-application-form.stories.tsx",
   "src/features/applications/application-dialogs/application-dialogs.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
-  "src/features/applications/application-progress/application-progress.tsx":
-    "src/features/applications/application-list/application-list.stories.tsx",
   "src/features/applications/application-row/application-row.tsx":
     "src/features/applications/application-list/application-list.stories.tsx",
   "src/features/applications/application-when/application-when.tsx":
@@ -67,7 +65,6 @@ export const SHOWN_IN = {
   "src/features/shell/account-menu/account-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/floating-add/floating-add.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/phone-menu/phone-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
-  "src/features/shell/avatar/avatar.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/wordmark/wordmark.tsx": "src/features/shell/app-header/app-header.stories.tsx",
 };
 
@@ -96,8 +93,8 @@ function folders(parent) {
     .map((entry) => join(parent, entry.name));
 }
 
-/** One folder per component: in the design system, and in each feature. */
-const ROOTS = [...folders("src/components/ui"), ...folders("src/features").flatMap(folders)];
+/** One folder per component: in the design system, the shared components, and each feature. */
+const ROOTS = [...folders("src/components/ui"), ...folders("src/components/shared"), ...folders("src/features").flatMap(folders)];
 
 /** The component files under the roots: .tsx files that are neither a test nor a story. */
 function components(roots) {

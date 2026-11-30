@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { on } from "@/test/pages";
-import { DateTile } from "@/features/applications/date-tile/date-tile";
+import { DateTile } from "@/components/shared/date-tile/date-tile";
 
 // An interview's month and day, as the interviews list and the Next interview card show it beside
 // the written-out date. Midday local time on the 25th, so the tile reads the 25th in every time

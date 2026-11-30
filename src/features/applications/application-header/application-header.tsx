@@ -19,7 +19,7 @@ import { DeleteApplicationDialog } from "@/features/applications/application-dia
 import { StatusMenuItems, type StatusChange } from "@/features/applications/change-status-menu/change-status-menu";
 import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
 import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
-import { UNSCHEDULED_PILL } from "@/features/applications/status-tone/status-tone";
+import { UNSCHEDULED_PILL } from "@/components/shared";
 import {
   applicationProgress,
   calendarDaysBetween,

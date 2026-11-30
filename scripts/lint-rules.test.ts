@@ -158,10 +158,54 @@ describe("the design system's one index.ts (BIG-280)", () => {
   });
 });
 
+describe("the shared components' one index.ts (BIG-282)", () => {
+  const index = "src/components/shared/index.ts";
+  const component = "src/components/shared/application-progress/application-progress.tsx";
+  const feature = "src/features/journey/link-gone/link-gone.tsx";
+  const route = "src/app/page.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: index });
+  }, 60_000);
+
+  async function errors(code: string, filePath = index) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.severity === 2).map((m) => m.message);
+  }
+  const importing = (source: string) => `import { DateTile } from "${source}";\nexport { DateTile };\n`;
+
+  it("allow named re-exports, and refuse anything else", async () => {
+    expect(await errors('export { DateTile } from "@/components/shared/date-tile/date-tile";\n')).toEqual([]);
+    expect(await errors('export * from "@/components/shared/date-tile/date-tile";\n')).toContainEqual(
+      expect.stringContaining("No barrel files"),
+    );
+    expect(await errors("export const x = 1;\n")).toContainEqual(expect.stringContaining("An index.ts holds only"));
+  });
+
+  it.each([feature, route])("let %s import the index.ts, and nothing deeper", async (from) => {
+    expect(await errors(importing("@/components/shared"), from)).toEqual([]);
+    expect(await errors(importing("@/components/shared/date-tile/date-tile"), from)).toContainEqual(
+      expect.stringContaining('Import shared components from "@/components/shared"'),
+    );
+  });
+
+  it.each([
+    ["the index.ts", "@/components/shared", "import the file itself"],
+    ["another component by relative path", "../date-tile/date-tile", "not relative path"],
+    ["the design system past its index.ts", "@/components/ui/badge/badge", 'Import the design system from "@/components/ui"'],
+  ])("stop a shared component importing %s", async (_, source, message) => {
+    expect(await errors(importing(source), component)).toContainEqual(expect.stringContaining(message));
+  });
+
+  it("let a shared component import another's file by alias", async () => {
+    expect(await errors(importing("@/components/shared/date-tile/date-tile"), component)).toEqual([]);
+  });
+});
+
 describe("each feature's one index.ts (BIG-281)", () => {
   const index = "src/features/shell/index.ts";
   const inShell = "src/features/shell/app-header/app-header.tsx";
-  const inApplications = "src/features/applications/date-tile/date-tile.tsx";
+  const inApplications = "src/features/applications/category-badge/category-badge.tsx";
   const route = "src/app/page.tsx";
 
   beforeAll(async () => {

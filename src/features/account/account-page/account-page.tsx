@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronDown, Download } from "lucide-react";
-import { AppFooter, AppHeader, Avatar } from "@/features/shell";
+import { Avatar } from "@/components/shared";
+import { AppFooter, AppHeader } from "@/features/shell";
 import { AccessTokens } from "@/features/account/access-tokens/access-tokens";
 import { deletedApplicationsText } from "@/features/account/account-page/account-text";
 import { DeleteAccountForm } from "@/features/account/delete-account-form/delete-account-form";

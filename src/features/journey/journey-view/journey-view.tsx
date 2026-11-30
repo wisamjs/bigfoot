@@ -8,7 +8,7 @@ import { JourneyApplications } from "@/features/journey/journey-applications/jou
 import { JourneyCalendar } from "@/features/journey/journey-calendar/journey-calendar";
 import { JourneyHeader } from "@/features/journey/journey-header/journey-header";
 import { JourneyNextInterview } from "@/features/journey/journey-next-interview/journey-next-interview";
-import { FamilyBigfoot } from "@/features/shell";
+import { FamilyBigfoot } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
 import { timeZoneName } from "@/lib/format";
 import { journeyCounts, journeyInterviews, upcomingJourneyInterviews, viewerCopy, type Journey, type JourneyCount } from "@/lib/journey";

@@ -2,10 +2,10 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, Button, Skeleton } from "@/components/ui";
-import { AddApplicationLink, EmptyAddApplicationLink, EmptyApplications, NoApplications, GROUP_TONE } from "@/features/applications";
+import { GROUP_TONE, FolderHugBigfoot } from "@/components/shared";
+import { AddApplicationLink, EmptyAddApplicationLink, EmptyApplications, NoApplications } from "@/features/applications";
 import { applicationHref, applicationsHref } from "@/lib/routes";
 import { HomeCard } from "@/features/home/home-card/home-card";
-import { FolderHugBigfoot } from "@/features/shell";
 import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Application, type ApplicationGroup } from "@/lib/applications";
 
 /** The most company names a group's row shows before "+N more". */

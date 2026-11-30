@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui";
-import { ApplicationProgress } from "@/features/applications";
+import { ApplicationProgress } from "@/components/shared";
 import { journeyNext, journeyStatus, progressLabel } from "@/features/journey/journey-text/journey-text";
 import { parseDay } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";

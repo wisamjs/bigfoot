@@ -6,7 +6,7 @@ import { useActionState, useState } from "react";
 import { openJourneyAction, type PasscodeState } from "@/app/journey/[id]/actions";
 import { Button, invalidProps, Input, Label } from "@/components/ui";
 import { ShareLinkFrame } from "@/features/journey/share-link-frame/share-link-frame";
-import { initials, PeekRightBigfoot } from "@/features/shell";
+import { initials, PeekRightBigfoot } from "@/components/shared";
 import { passcodeError } from "@/features/journey/journey-text/journey-text";
 import { viewerCopy } from "@/lib/journey";
 

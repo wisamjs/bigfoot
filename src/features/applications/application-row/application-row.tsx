@@ -3,11 +3,10 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Badge, TextSkeleton } from "@/components/ui";
-import { ApplicationProgress } from "@/features/applications/application-progress/application-progress";
+import { ApplicationProgress, OUTCOME_TONE } from "@/components/shared";
 import { InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { applicationHref } from "@/lib/routes";
 import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
-import { OUTCOME_TONE } from "@/features/applications/status-tone/status-tone";
 import { nextWhen } from "@/lib/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
