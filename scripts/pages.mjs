@@ -112,6 +112,17 @@ export const PAGES = [
         expect: "Added Acme",
       },
       {
+        // Add to shortlist (BIG-286): the same details, Shortlisted, its row marked in the Shortlist card.
+        name: "application-shortlisted",
+        steps: [
+          { click: "main a", text: "Add application" },
+          { fill: 'input[id$="-company"]', value: "Acme" },
+          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
+          { click: 'button[type="button"]', text: "Add to shortlist" },
+        ],
+        expect: "Shortlisted Acme",
+      },
+      {
         // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125). The
         // backdrop closes both the dialog and a phone's sheet, which has no Close button.
         name: "add-application-unsaved",

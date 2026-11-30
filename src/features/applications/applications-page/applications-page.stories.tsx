@@ -249,3 +249,18 @@ const withShortlist: Story = {
 export const ShortlistDesktop: Story = { ...withShortlist, ...DESKTOP };
 export const ShortlistMobile: Story = { ...withShortlist, ...MOBILE };
 export const ShortlistNarrow: Story = { ...withShortlist, ...NARROW };
+
+/** Just after Add to shortlist (BIG-286): the new row marked in the Shortlist card, as the table marks a row just added. */
+const justShortlisted: Story = {
+  ...at({ added: "alder" }),
+  args: { shortlist },
+  play: async ({ canvasElement, canvas }) => {
+    const card = canvas.getByRole("region", { name: /^Shortlist/ });
+    await expect(card.querySelector('li[data-application-id="alder"]')).toHaveClass("bg-brand-softer");
+    await expect(card.querySelector('li[data-application-id="kestrel"]')).not.toHaveClass("bg-brand-softer");
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const JustShortlistedDesktop: Story = { ...justShortlisted, ...DESKTOP };
+export const JustShortlistedMobile: Story = { ...justShortlisted, ...MOBILE };

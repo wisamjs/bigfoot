@@ -28,7 +28,8 @@ export const nextCellClasses = "hidden sm:table-cell";
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
 /** The just-added application's row: a soft brand fill inside a brand-tinted ring. */
-const MARKED_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
+/** The look of the row just added (BIG-283), here and in the Shortlist card (BIG-286). */
+export const MARKED_ROW_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
 
 /**
  * One application in the applications table, answering "what's next here?": company and role,
@@ -57,7 +58,7 @@ export function ApplicationRow({
     <TableRow
       data-application-id={job.id}
       // relative: the company link's ::after covers the whole row.
-      className={`group relative ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""} ${marked ? MARKED_CLASSES : ""}`}
+      className={`group relative ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""} ${marked ? MARKED_ROW_CLASSES : ""}`}
     >
       <TableCell>
         <p className="m-0 text-sm leading-5 font-semibold text-heading">{linked ? <RowLink job={job} /> : job.company}</p>

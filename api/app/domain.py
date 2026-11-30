@@ -11,6 +11,8 @@ from typing import Literal
 Status = Literal["shortlisted", "in_progress", "done"]
 # The statuses an application can be edited to: Mark applied is one-way, so never back to Shortlisted.
 AppliedStatus = Literal["in_progress", "done"]
+# The statuses Add application adds an application with (BIG-286): applied, or shortlisted from Add to shortlist.
+AddedStatus = Literal["in_progress", "shortlisted"]
 
 # Location: how often the role is in the office. Hybrid can say how many days a week.
 Location = Literal["in_office", "remote", "hybrid"]

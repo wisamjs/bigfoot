@@ -1317,7 +1317,7 @@
           "Applications"
         ],
         "summary": "Add an application from its job posting link",
-        "description": "Read a job posting on Ashby or Greenhouse and add it as an In progress application, in one step: the\nposting's company, title, location (when its workplace type gives one), and pay range, and its link in\nplain form as the job posting.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, the application is still added with them, keeping the link as its job posting when it is an\nhttp(s) URL. Otherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
+        "description": "Read a job posting on Ashby or Greenhouse and add it as an application, In progress or, with `status:\nshortlisted`, Shortlisted with no applied date, in one step: the\nposting's company, title, location (when its workplace type gives one), and pay range, and its link in\nplain form as the job posting.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, the application is still added with them, keeping the link as its job posting when it is an\nhttp(s) URL. Otherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
         "operationId": "create_application_from_posting_applications_from_posting_post",
         "requestBody": {
           "content": {
@@ -2647,10 +2647,20 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Defaults to today.",
+            "description": "When the job seeker applied. Defaults to today. A Shortlisted application has no applied date: Mark applied gives it one.",
             "examples": [
               "2026-11-02"
             ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "shortlisted"
+            ],
+            "title": "Status",
+            "description": "`in_progress`: applied. `shortlisted`: a role the job seeker means to apply to (BIG-286).",
+            "default": "in_progress"
           }
         },
         "additionalProperties": false,
