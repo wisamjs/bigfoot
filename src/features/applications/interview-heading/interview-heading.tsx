@@ -270,12 +270,9 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
       <div className="col-start-1 min-w-0">
         <p className="m-0 type-body break-words text-body">
           {/* Brand pink, so a link (hierarchy.md, Signifiers 1). */}
-          <Link
-            href={applicationHref(app.id)}
-            className="rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            {app.company}
-          </Link>{" "}
+          <Button asChild variant="link">
+            <Link href={applicationHref(app.id)}>{app.company}</Link>
+          </Button>{" "}
           · {app.title}
         </p>
         <p className="m-0 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">

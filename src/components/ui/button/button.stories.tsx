@@ -7,7 +7,7 @@ const meta = {
   component: Button,
   args: { children: "Add application", onClick: fn() },
   argTypes: {
-    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger", "link", "row"] },
+    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger", "link", "inline", "muted", "row"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
   },
 } satisfies Meta<typeof Button>;
@@ -161,6 +161,65 @@ export const LinkFocused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Show month" })).toHaveFocus();
+  },
+};
+
+/**
+ * A link inside a sentence (typography.md), such as the sign-in note's Terms: brand and underlined,
+ * in the weight and size of the text around it, with the underline gone under the pointer.
+ */
+export const Inline: Story = {
+  render: () => (
+    <p className="m-0 max-w-prose type-meta text-body">
+      By continuing, you agree to our{" "}
+      <Button asChild variant="inline">
+        <a href="#terms">Terms</a>
+      </Button>{" "}
+      and acknowledge our{" "}
+      <Button asChild variant="inline">
+        <a href="#privacy">Privacy Policy</a>
+      </Button>
+      .
+    </p>
+  ),
+};
+
+/** The underline gone under the pointer. */
+export const InlineHovered: Story = { ...Inline, parameters: { pseudo: { hover: true } } };
+
+/** Focused from the keyboard: the 2px brand outline. */
+export const InlineFocused: Story = {
+  ...Inline,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Terms" })).toHaveFocus();
+  },
+};
+
+/**
+ * A footer's or banner's link, such as the app footer's: the colour of the text around it,
+ * underlined, and the heading colour under the pointer. On its own line it adds `touch-target`.
+ */
+export const Muted: Story = {
+  render: () => (
+    <p className="m-0 type-meta text-body">
+      © 2026 Wisam Zaghal ·{" "}
+      <Button asChild variant="muted">
+        <a href="#license">MIT License</a>
+      </Button>
+    </p>
+  ),
+};
+
+/** The heading colour under the pointer. */
+export const MutedHovered: Story = { ...Muted, parameters: { pseudo: { hover: true } } };
+
+/** Focused from the keyboard: the 2px brand outline. */
+export const MutedFocused: Story = {
+  ...Muted,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "MIT License" })).toHaveFocus();
   },
 };
 

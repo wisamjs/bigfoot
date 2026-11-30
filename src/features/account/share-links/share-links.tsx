@@ -50,13 +50,12 @@ function useShareUrl() {
  */
 export function PreviewJourneyLink({ firstName }: { firstName: string }) {
   return (
-    <Link
-      href={JOURNEY_PREVIEW_PATH}
-      className="touch-target inline-flex items-center gap-1.5 rounded-control text-sm font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong"
-    >
-      <Eye className="size-4 shrink-0" aria-hidden />
-      Preview {firstName}’s journey
-    </Link>
+    <Button asChild variant="link" className="text-sm">
+      <Link href={JOURNEY_PREVIEW_PATH}>
+        <Eye className="size-4 shrink-0" aria-hidden />
+        Preview {firstName}’s journey
+      </Link>
+    </Button>
   );
 }
 
