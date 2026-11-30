@@ -46,7 +46,8 @@
   ],
   "ignoreRegExpList": [
     "/[\\w:\\[\\]./]*-(?:center|colors?|gray|behavior)\\b[\\w:\\-\\[\\]./]*/g",
-    "/\\b(?:center|colors?|gray)-[\\w:\\-\\[\\]./]*/g"
+    "/\\b(?:center|colors?|gray)-[\\w:\\-\\[\\]./]*/g",
+    "/\\b(?:background|theme)_color\\b/g"
   ],
   "words": [
     "ACMR",

@@ -22,10 +22,11 @@ const allo = localFont({
 const title = "Bigfoot: job application tracker";
 const description = "Job hunting can feel like chasing Bigfoot. Track your applications, organize your interviews, and find yours.";
 
-// The home-screen icons (apple-icon.png, manifest.webmanifest) and the shared-link preview
-// (opengraph-image.png, twitter-image.png) are files beside this one; scripts/app-icons.sh makes
-// them from docs/brand/mascot.png. Every page, a share link's journey included, shares this
-// preview, so it never shows anything about a job seeker.
+// The home-screen icons (apple-icon.png, and manifest.ts from src/lib/web-app-manifest.ts) and the
+// shared-link preview (opengraph-image.png, twitter-image.png) are files beside this one;
+// scripts/app-icons.sh makes the images from docs/brand/mascot.png. A share link's journey names
+// its Home Screen icon for the job seeker (BIG-298). Every page, a share link's journey included,
+// shares this preview, so it never shows anything about a job seeker.
 export const metadata: Metadata = {
   // Only main deploys (docs/runbooks/vercel.md), so preview images always point at Production.
   metadataBase: new URL(SITE_URL),

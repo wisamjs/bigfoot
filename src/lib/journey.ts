@@ -77,6 +77,8 @@ export function viewerCopy(sharedBy: string | null) {
       : "That passcode didn’t match. Check the message with the link and try again.",
     expired: first ? `Ask ${first} to renew it.` : "Ask the person who sent it to renew it.",
     heading: first ? `${first}’s journey` : "A shared journey",
+    /** What the viewer's Home Screen names the journey (BIG-298). */
+    appName: first ? `${first}’s Bigfoot` : "Bigfoot",
     footer: `${first ?? "The job seeker"} shared this view-only page with you. Notes and prep stay private.`,
   };
 }

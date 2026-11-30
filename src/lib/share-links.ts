@@ -11,6 +11,11 @@ export function shareLinkPath(id: string) {
   return `/journey/${id}`;
 }
 
+/** A share link's own web app manifest, so its Home Screen icon opens its journey (BIG-298). */
+export function shareLinkManifestPath(id: string) {
+  return `${shareLinkPath(id)}/manifest.webmanifest`;
+}
+
 /** Where the job seeker previews their own journey as their viewers see it (BIG-198). */
 export const JOURNEY_PREVIEW_PATH = "/account/journey-preview";
 
