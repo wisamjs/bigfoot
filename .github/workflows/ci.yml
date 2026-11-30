@@ -18,12 +18,14 @@ concurrency:
 # fails when one of them has no job here.
 #
 # A PR of only .md files runs spelling and formatting, and nothing else: no check but spelling reads a
-# .md file. `classify` decides (scripts/code-changed.mjs); each job below `needs` it and runs unless its
-# answer is `code=false`. On a push to main `classify` is skipped, its answer is empty, and everything
-# runs. scripts/ci-steps.test.ts fails when a job forgets the gate.
+# .md file. A PR whose code is only the Chrome extension's (extension/) runs those and the `extension`
+# job; one that changes only the app skips the `extension` job (BIG-306). `classify` decides
+# (scripts/code-changed.mjs); each job below `needs` it and runs unless its answer is `app=false` (the
+# app's jobs) or `extension=false` (the extension's). On a push to main `classify` is skipped, its answers
+# are empty, and everything runs. scripts/ci-steps.test.ts fails when a job forgets the gate.
 jobs:
   # Everything without a database, cheapest first. Each step runs even when an earlier one failed,
-  # so one red run names every problem. A docs-only PR stops after formatting.
+  # so one red run names every problem. A PR that doesn't change the app stops after formatting.
   fast-checks:
     name: "fast-checks: spelling, formatting, tokens, Python lint, API unit tests, OpenAPI, types, ESLint, build"
     needs: classify
@@ -31,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CODE: ${{ needs.classify.outputs.code != 'false' }}
+      APP: ${{ needs.classify.outputs.app != 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -41,31 +43,31 @@ jobs:
         if: success() || failure()
       - run: npm run format:check
         if: success() || failure()
-      # The code checks: skipped on a docs-only PR.
+      # The app's checks: skipped on a PR that doesn't change the app.
       - run: npm run tokens
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       - run: npm run stories
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       - run: npm run lint:api
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       # No database here (no service container, no DATABASE_URL), so a unit test that needs one fails.
       - run: npm run test:api:unit
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       - run: npm run openapi -- --check
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       # next typegen, then tsc. ESLint's type-checked rules see the route types typegen writes.
       - run: npm run typecheck
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       - run: npm run lint
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
       # Needs no secrets: only a Vercel Production build checks the environment (next.config.ts).
       - run: npm run build
-        if: ${{ !cancelled() && env.CODE == 'true' }}
+        if: ${{ !cancelled() && env.APP == 'true' }}
 
   unit-tests:
     name: "unit-tests: Vitest unit and component tests, coverage floor"
     needs: classify
-    if: ${{ !cancelled() && needs.classify.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.classify.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,7 +80,7 @@ jobs:
   storybook:
     name: "storybook: build, story tests with axe, in two time zones"
     needs: classify
-    if: ${{ !cancelled() && needs.classify.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.classify.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -100,7 +102,7 @@ jobs:
   runtime:
     name: "runtime: API tests and smoke test on Postgres"
     needs: classify
-    if: ${{ !cancelled() && needs.classify.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.classify.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -138,7 +140,7 @@ jobs:
   accessibility:
     name: "accessibility: WCAG 2.2 AA, shard ${{ matrix.shard }}"
     needs: classify
-    if: ${{ !cancelled() && needs.classify.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.classify.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -160,12 +162,30 @@ jobs:
           A11Y_SHARD: ${{ matrix.shard }}
           CHROME_PATH: /usr/bin/google-chrome
 
+  # The Chrome extension's tests (extension/, BIG-306): its own package and lockfile, so this job
+  # installs only those, not the app's.
+  extension:
+    name: "extension: Chrome extension tests"
+    needs: classify
+    if: ${{ !cancelled() && needs.classify.outputs.extension != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci --prefix extension
+      - run: npm run test:extension
+
   # The one check `main` requires. Fails when any job above failed or was cancelled; passes when
   # they succeeded or were skipped. `classify` is among them, so a classifier that fails can't
   # skip the code checks and the review gate and still pass.
   ci-passed:
     if: always()
-    needs: [classify, fast-checks, unit-tests, storybook, runtime, accessibility]
+    needs: [classify, fast-checks, unit-tests, storybook, runtime, accessibility, extension]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -178,8 +198,9 @@ jobs:
           exit 1
       - run: echo "Every CI job passed"
 
-  # Decides whether the PR changes more than .md files (scripts/code-changed.mjs is the one
-  # definition): `code=true` runs the code checks and asks for the owner's approval. Read-only
+  # Decides what the PR changes (scripts/code-changed.mjs is the one definition): `code=true` (more
+  # than .md files) asks for the owner's approval, `app=true` runs the app's checks, and
+  # `extension=true` the extension's tests. Read-only
   # token, and the PR's own code is never run: only its list of file names is read.
   classify:
     if: github.event_name == 'pull_request'
@@ -202,6 +223,7 @@ jobs:
         # `--name-only` lists a renamed file by its new path only, so the old paths are added from
         # the diff's `rename from` lines: moving code to a .md name must still need review.
         # If the base has no classifier yet (the PR that adds or renames it), the PR counts as code.
+        # A base classifier that doesn't answer `app` or `extension` leaves it empty, so both run.
         run: |
           if [ ! -f scripts/code-changed.mjs ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"

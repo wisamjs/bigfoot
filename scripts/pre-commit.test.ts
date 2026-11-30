@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CHECKS,
+  checkRuns,
   errorsOf,
   eslintErrors,
   failureBlock,
@@ -42,8 +43,26 @@ describe("which files a check looks at", () => {
   });
 
   it("runs types, tests, and stories on the whole project, whatever is staged", () => {
-    for (const name of ["tokens", "stories", "pytest", "openapi", "tsc", "test", "test-storybook"])
+    for (const name of ["tokens", "stories", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
+  });
+});
+
+describe("which checks a commit runs", () => {
+  const run = (touched: { app: boolean; extension: boolean }) =>
+    CHECKS.map((check) => check.name).filter((name) => checkRuns(name, touched));
+
+  it("runs only spelling for docs", () => {
+    expect(run({ app: false, extension: false })).toEqual(["spell"]);
+  });
+
+  it("runs spelling and the extension's tests for the extension alone, never the app's checks", () => {
+    expect(run({ app: false, extension: true })).toEqual(["spell", "extension"]);
+  });
+
+  it("runs the app's checks for the app, and the extension's tests only when it is touched too", () => {
+    expect(run({ app: true, extension: false })).not.toContain("extension");
+    expect(run({ app: true, extension: true })).toEqual(CHECKS.map((check) => check.name));
   });
 });
 

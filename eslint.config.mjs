@@ -424,6 +424,9 @@ const eslintConfig = defineConfig([
     "storybook-static/**",
     // Claude Code worktrees: other branches' checkouts, linted in their own sessions.
     ".claude/worktrees/**",
+    // The Chrome extension: plain JavaScript Chrome loads without a build, with its own package and
+    // tests (extension/AGENTS.md). These rules assume TypeScript and React.
+    "extension/**",
   ]),
 ]);
 

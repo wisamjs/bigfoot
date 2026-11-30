@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bigfoot settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        max-width: 520px;
+        padding: 16px;
+      }
+      details {
+        margin-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="../icons/icon-48.png" alt="" />
+      <h1>Bigfoot settings</h1>
+    </div>
+
+    <div id="message" class="notice" role="status" hidden></div>
+
+    <form id="form" novalidate>
+      <label for="token">Access token</label>
+      <input id="token" name="token" type="password" placeholder="bigfoot_…" autocomplete="off" spellcheck="false" />
+      <p class="hint">
+        Create one on Bigfoot’s <a id="account-link" target="_blank" rel="noopener">Account page</a> and copy it straight
+        away: Bigfoot shows it once. It stays in this browser and is sent only to Bigfoot’s API.
+      </p>
+
+      <details>
+        <summary>Advanced</summary>
+        <label for="apiUrl">API address</label>
+        <input id="apiUrl" name="apiUrl" type="url" spellcheck="false" />
+        <label for="appUrl">Bigfoot address</label>
+        <input id="appUrl" name="appUrl" type="url" spellcheck="false" />
+        <p class="hint">For a local Bigfoot: http://localhost:8000 and http://localhost:3300.</p>
+      </details>
+
+      <div class="actions">
+        <button type="submit" class="button">Save and test</button>
+        <button type="button" class="button secondary" id="forget">Forget token</button>
+      </div>
+    </form>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

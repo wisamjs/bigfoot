@@ -1,0 +1,268 @@
+/* Bigfoot's Candy tokens (src/app/globals.css in the Bigfoot repo), the few the extension needs. */
+:root {
+  --brand: #4f1135;
+  --brand-soft: #f2d2e2;
+  --brand-softer: #fbeaf2;
+  --on-brand: #ffffff;
+  --fg: #2a0a1d;
+  --fg-muted: #6e4258;
+  --bg: #ffffff;
+  --card: #faebf1;
+  --line: #e3aec9;
+  --focus: #d9659f;
+  --success-bg: #e1f3dc;
+  --success-fg: #2f6b23;
+  --danger-bg: #fdecec;
+  --danger-fg: #9b1c1c;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #d9659f;
+    --brand-soft: #4f1135;
+    --brand-softer: #2a0a1d;
+    --on-brand: #2a0a1d;
+    --fg: #fbeaf2;
+    --fg-muted: #e3aec9;
+    --bg: #1f0714;
+    --card: #2a0a1d;
+    --line: #6e2a55;
+    --focus: #e59cc4;
+    --success-bg: #15301a;
+    --success-fg: #bfe3b4;
+    --danger-bg: #3b0d0d;
+    --danger-fg: #fca5a5;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1 {
+  font-size: 16px;
+  margin: 0;
+}
+
+a {
+  color: var(--brand);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.header img {
+  width: 28px;
+  height: 28px;
+}
+
+.header .spacer {
+  flex: 1;
+}
+
+.icon-button {
+  background: none;
+  border: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background: var(--brand-softer);
+}
+
+label,
+.label {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  margin: 10px 0 4px;
+}
+
+input[type='text'],
+input[type='url'],
+input[type='date'],
+input[type='password'] {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--brand);
+}
+
+.notice {
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 10px;
+  background: var(--card);
+  white-space: pre-line;
+}
+
+.notice.success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+.notice.error {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.notice strong {
+  display: block;
+}
+
+.hint {
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.posting {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.posting p {
+  margin: 0;
+}
+
+.posting-found {
+  color: var(--success-fg);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--brand);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.choices {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.choices legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.choice span {
+  flex: 1;
+}
+
+.toggle-group {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.toggle-group button {
+  flex: 1;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toggle-group button:first-child {
+  border-left: none;
+}
+
+.toggle-group button[aria-checked='true'] {
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+
+/* Three choices don't fit side by side in the popup: stack them. */
+.toggle-group.stacked {
+  flex-direction: column;
+}
+
+.toggle-group.stacked button {
+  border-left: none;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  padding: 7px 10px;
+}
+
+.toggle-group.stacked button:first-child {
+  border-top: none;
+}

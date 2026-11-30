@@ -38,6 +38,10 @@ A script can read and change your applications and interviews without a browser,
 
 Every route and field is in [`api/openapi.json`](api/openapi.json). Treat a token like a password: it can do anything to your applications and interviews, though not to your account or tokens. It expires after a year, and you can revoke it on the Account page.
 
+## Add jobs from Chrome
+
+[`extension/`](extension) is a Chrome extension that adds the job you're looking at, on LinkedIn or a company's careers page, to your applications or your shortlist. To load it, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked**, and pick the `extension/` folder. Its [README](extension/README.md) has the rest of the setup.
+
 ## Tech stack
 
 - [Next.js 16](https://nextjs.org) and React 19, with [Auth.js](https://authjs.dev) Google sign-in and [Tailwind CSS 4](https://tailwindcss.com)
@@ -70,7 +74,7 @@ You need Node.js 24, [uv](https://docs.astral.sh/uv/getting-started/installation
 
 ## More
 
-- [Contributing](docs/contributing.md): checks, CI, test data, the local API docs
+- [Contributing](docs/contributing.md): checks, CI, test data, the local API docs, the Chrome extension
 - Runbooks: [database](docs/runbooks/database.md) (the two Supabase projects, migrations, backups), [Vercel](docs/runbooks/vercel.md) (only `main` deploys), and [firewall](docs/runbooks/firewall.md) (rate limits per IP address, and Attack Mode)
 - [`GLOSSARY.md`](GLOSSARY.md): the product's terms
 - [`docs/adr/`](docs/adr): design decisions

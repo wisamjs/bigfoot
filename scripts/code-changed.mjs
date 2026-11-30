@@ -1,30 +1,60 @@
 #!/usr/bin/env node
-// Says whether a change touches more than `.md` files: no when every changed file is a `.md` file,
-// yes for anything else (and for an empty list). This is the one definition of a docs-only change.
-// A docs-only PR skips CI's code checks and the owner's review gate, and a docs-only commit runs only
-// the spelling check (scripts/pre-commit.mjs). Nothing but spelling reads a `.md` file, so nothing
-// else can fail on one.
+// Says what a change touches, the one definition CI and the pre-commit hook share:
+// - `code`: anything but `.md` files (and an empty list). A docs-only change skips CI's code checks and
+//   the owner's review gate, and a docs-only commit runs only the spelling check. Nothing but spelling
+//   reads a `.md` file, so nothing else can fail on one.
+// - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
+//   check of `npm run verify` but the extension's tests.
+// - `extension`: code under `extension/`, the Chrome extension (BIG-306), or the CI workflow that
+//   tests it. Runs the extension's tests. A change only there skips the app's checks.
 // Run by the `classify` job in .github/workflows/ci.yml: changed paths on stdin, one per line;
-// prints `code=true` or `code=false`, ready to append to $GITHUB_OUTPUT.
+// prints `code=…`, `app=…`, and `extension=…`, each `true` or `false`, ready to append to $GITHUB_OUTPUT.
+// scripts/pre-commit.mjs imports `changes`.
 
 import { posix } from "node:path";
 
-/** True when the path, once `.` and `..` are resolved, stays in the repo and ends in `.md`. */
-export function isDoc(path) {
+/** The path with `.` and `..` resolved, or null when it leaves the repo. */
+function inRepo(path) {
   const clean = posix.normalize(path.trim());
-  if (clean === ".." || clean.startsWith("../") || clean.startsWith("/")) return false;
-  return clean.endsWith(".md") && !clean.endsWith("/");
+  return clean === ".." || clean.startsWith("../") || clean.startsWith("/") ? null : clean;
 }
 
-/** True unless the list is non-empty and every path is a `.md` file. A renamed file must be
- * listed under both its old and new path, so moving code into a `.md` name still counts as code. */
-export function codeChanged(paths) {
-  return paths.length === 0 || !paths.every(isDoc);
+/** True when the path, once `.` and `..` are resolved, stays in the repo and ends in `.md`. */
+export function isDoc(path) {
+  const clean = inRepo(path);
+  return clean !== null && clean.endsWith(".md") && !clean.endsWith("/");
+}
+
+/** True when the path, once resolved, is under `extension/`. */
+export function isExtension(path) {
+  return inRepo(path)?.startsWith("extension/") ?? false;
+}
+
+/** True when the path is CI's, which runs the extension's tests as well as the app's. */
+function isCI(path) {
+  return inRepo(path)?.startsWith(".github/") ?? false;
+}
+
+/**
+ * What a list of changed paths touches. A renamed file must be listed under both its old and new path,
+ * so moving code into a `.md` name, or out of `extension/`, still counts. An empty list counts as
+ * everything, so a classifier that sees nothing never skips a check.
+ * @param {string[]} paths
+ * @returns {{ code: boolean, app: boolean, extension: boolean }}
+ */
+export function changes(paths) {
+  if (paths.length === 0) return { code: true, app: true, extension: true };
+  const code = paths.filter((path) => !isDoc(path));
+  return {
+    code: code.length > 0,
+    app: code.some((path) => !isExtension(path)),
+    extension: code.some((path) => isExtension(path) || isCI(path)),
+  };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
   const paths = input.split("\n").filter((line) => line.trim() !== "");
-  console.log(`code=${codeChanged(paths)}`);
+  for (const [name, value] of Object.entries(changes(paths))) console.log(`${name}=${value}`);
 }

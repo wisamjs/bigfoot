@@ -45,25 +45,30 @@ describe("runCommands", () => {
   });
 });
 
-// A PR of only .md files runs spelling and formatting only (ci.yml, `classify`). Every other job
-// that runs on a PR must wait for `classify` and run only when it says `code`, or a new job would
-// run on every docs-only PR again.
+// A PR of only .md files runs spelling and formatting only, and one that changes only the app or only the
+// extension runs only its own checks (ci.yml, `classify`). Every other job that runs on a PR must wait for
+// `classify` and run only when it says so, or a new job would run on every docs-only PR again.
 type Step = { run?: string; if?: string };
 type Job = { needs?: string | string[]; if?: string; env?: Record<string, string>; steps?: Step[] };
 const jobs: Record<string, Job> = parse(workflow).jobs;
-const CODE_GATE = "needs.classify.outputs.code != 'false'";
+const APP_GATE = "needs.classify.outputs.app != 'false'";
+const EXTENSION_GATE = "needs.classify.outputs.extension != 'false'";
 /** Jobs that decide or gather, so run whatever `classify` says. */
 const UNGATED = ["classify", "ci-passed", "review-gate"];
-/** The steps a docs-only PR still runs. */
+/** The extension's jobs; every other gated job is the app's. */
+const EXTENSION_JOBS = ["extension"];
+/** The steps a PR that doesn't change the app still runs. */
 const DOCS_STEPS = ["npm run spell", "npm run format:check"];
 
 const needs = (job: Job) => [job.needs ?? []].flat();
 const onPullRequests = (job: Job) => !/github\.event_name == 'push'/.test(job.if ?? "");
 const gatedJobs = Object.entries(jobs).filter(([name, job]) => !UNGATED.includes(name) && onPullRequests(job));
+const appJobs = gatedJobs.filter(([name]) => !EXTENSION_JOBS.includes(name));
 
-describe("a docs-only PR runs no code checks", () => {
+describe("a PR runs only the checks for what it changes", () => {
   it("finds the jobs to gate", () => {
-    expect(gatedJobs.map(([name]) => name)).toContain("unit-tests");
+    expect(appJobs.map(([name]) => name)).toContain("unit-tests");
+    expect(gatedJobs.map(([name]) => name)).toEqual(expect.arrayContaining(EXTENSION_JOBS));
     expect(gatedJobs.map(([name]) => name)).not.toContain("migrations-applied");
   });
 
@@ -72,18 +77,22 @@ describe("a docs-only PR runs no code checks", () => {
     expect(job.if).toContain("!cancelled()");
   });
 
-  it.each(gatedJobs)("`%s` runs only when classify says code, but for the docs steps", (_, job) => {
-    if (job.if?.includes(CODE_GATE)) return;
-    expect(job.env?.CODE).toBe(`\${{ ${CODE_GATE} }}`);
+  it.each(EXTENSION_JOBS)("`%s` runs only when classify says extension", (name) => {
+    expect(jobs[name].if).toBe(`\${{ !cancelled() && ${EXTENSION_GATE} }}`);
+  });
+
+  it.each(appJobs)("`%s` runs only when classify says app, but for the docs steps", (_, job) => {
+    if (job.if?.includes(APP_GATE)) return;
+    expect(job.env?.APP).toBe(`\${{ ${APP_GATE} }}`);
     for (const step of job.steps ?? []) {
       if (!step.run) continue;
-      if (DOCS_STEPS.includes(step.run)) expect(step.if ?? "").not.toContain("CODE");
-      else expect(step.if, step.run).toBe("${{ !cancelled() && env.CODE == 'true' }}");
+      if (DOCS_STEPS.includes(step.run)) expect(step.if ?? "").not.toContain("APP");
+      else expect(step.if, step.run).toBe("${{ !cancelled() && env.APP == 'true' }}");
     }
   });
 
-  it("fails ci-passed when classify fails", () => {
-    expect(needs(jobs["ci-passed"])).toContain("classify");
+  it("fails ci-passed when classify or any gated job fails", () => {
+    expect(needs(jobs["ci-passed"])).toEqual(expect.arrayContaining(["classify", ...gatedJobs.map(([name]) => name)]));
   });
 
   it("asks for review only when classify says code", () => {

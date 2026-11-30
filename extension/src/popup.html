@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Add to Bigfoot</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        width: 340px;
+        padding: 14px 16px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="../icons/icon-48.png" alt="" />
+      <h1>Add application</h1>
+      <span class="spacer"></span>
+      <button type="button" class="icon-button" id="open-settings" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+
+    <section id="setup" hidden>
+      <p class="notice">
+        <strong>Connect Bigfoot first</strong>
+        Create an access token on Bigfoot’s Account page, then paste it into the extension’s settings.
+      </p>
+      <button type="button" class="button" id="setup-settings">Open settings</button>
+    </section>
+
+    <div id="message" class="notice" role="status" hidden></div>
+
+    <form id="form" hidden novalidate>
+      <p class="hint" id="hint" hidden></p>
+      <label for="company">Company</label>
+      <input id="company" name="company" type="text" maxlength="200" required autocomplete="off" />
+
+      <label for="title">Title</label>
+      <input id="title" name="title" type="text" maxlength="200" required autocomplete="off" />
+
+      <div id="posting" class="posting" aria-live="polite" hidden></div>
+
+      <span class="label" id="applied-label">Already applied?</span>
+      <div class="toggle-group" role="radiogroup" aria-labelledby="applied-label" id="applied"></div>
+
+      <button type="submit" class="button" id="submit">Add to applications</button>
+    </form>
+
+    <section id="done" hidden>
+      <a class="button" id="open-application" target="_blank" rel="noopener">Open application</a>
+      <button type="button" class="button secondary" id="add-another">Add another</button>
+    </section>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
