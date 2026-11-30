@@ -48,6 +48,15 @@ export const Applications: Story = {
   },
 };
 
+/** On the interviews page (BIG-308): its pill is current, after Applications. */
+export const Interviews: Story = {
+  args: { current: "/interviews" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Interviews" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
+  },
+};
+
 /** The header's controls, left to right, each ending before the next begins and inside the bar. */
 async function expectOneLine(canvasElement: HTMLElement, controls: [role: "link" | "button", name: string][]) {
   const header = canvasElement.querySelector("header")!;
@@ -91,10 +100,10 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
 /**
  * The phone's menu, open (BIG-262): it takes over the whole screen, its top bar where the header's
  * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, applications,
- * and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
+ * interviews (BIG-308), and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
  * 44 px tall.
  */
-async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | null) {
+async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | "Interviews" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
   const menu = await screen.findByRole("dialog", { name: "Menu" });
   const doc = canvasElement.ownerDocument.documentElement;
@@ -110,6 +119,7 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
     ["Home", "/home"],
     ["Applications", "/applications"],
+    ["Interviews", "/interviews"],
     ["Account", "/account"],
   ]);
   await expect(links.filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.textContent)).toEqual(

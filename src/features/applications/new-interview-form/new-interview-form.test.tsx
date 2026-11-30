@@ -47,7 +47,7 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 
 describe("Add interview", () => {
   it("is a link from Home to its own page", () => {
-    render(<AddInterviewLink />);
+    render(<AddInterviewLink place="card" />);
     expect(screen.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new");
   });
 

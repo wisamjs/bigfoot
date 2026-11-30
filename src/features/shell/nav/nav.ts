@@ -5,6 +5,7 @@
 export const NAV_LINKS = [
   { href: "/home", label: "Home" },
   { href: "/applications", label: "Applications" },
+  { href: "/interviews", label: "Interviews" },
 ] as const;
 
 /** The signed-in pages the header can mark current: each top-level page's. */

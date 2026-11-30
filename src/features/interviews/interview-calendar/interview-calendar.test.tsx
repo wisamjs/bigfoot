@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DatedInterview } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar/interview-calendar";
+import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/interviews/interview-calendar/interview-calendar";
 import { getUpcoming } from "@/lib/applications";
 import { expectNothingInjected, forgetXss, poisoned, XSS_NOW, XSS_PAIRS } from "@/test/xss";
 

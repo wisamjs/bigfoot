@@ -6,7 +6,7 @@ import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applica
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
-import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar/interview-calendar";
+import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/interviews/interview-calendar/interview-calendar";
 
 // Home's interviews card, for the landing page's sample applications. Dates are set from the
 // Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
@@ -71,7 +71,7 @@ const meta = {
             <CardHeader>
               <CardTitle id="interviews-title">Interviews</CardTitle>
               <CardAction>
-                <AddInterviewLink />
+                <AddInterviewLink place="card" />
               </CardAction>
             </CardHeader>
             <Story />

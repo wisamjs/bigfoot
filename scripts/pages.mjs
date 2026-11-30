@@ -59,6 +59,20 @@ export const PAGES = [
       },
     ],
   },
+  // The interviews page (BIG-308): Coming up, or Completed (`?show=completed`), beside the calendar.
+  { path: "/interviews", signedIn: false, redirect: "/sign-in" },
+  {
+    path: "/interviews",
+    signedIn: true,
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: the calendar's weekday headings, on the month grid and on
+    // a phone's week row. The skeleton has the heading and the switch's label.
+    expect: "Mon",
+    states: [
+      { name: "interviews-completed", steps: [{ click: 'button[role="radio"]', text: "Completed" }], expect: "Completed" },
+      { name: "interviews-none", applications: "none", steps: [], expect: "All quiet in the woods" },
+    ],
+  },
   // The applications list (BIG-252): filtered by progress (`?progress=`) and sorted (`?sort=`).
   { path: "/applications", signedIn: false, redirect: "/sign-in" },
   {

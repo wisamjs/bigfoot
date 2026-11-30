@@ -240,8 +240,11 @@ const eslintConfig = defineConfig([
               applications: ["shell"],
               // Home's Next up card, its Add links, and its empty state are the application page's
               // own, built from most of the applications feature; they move to shared with BIG-277
-              // and BIG-241.
-              home: ["applications", "shell"],
+              // and BIG-241. Home's interviews calendar is the interviews page's, until BIG-309
+              // takes it off Home.
+              home: ["applications", "interviews", "shell"],
+              // The interviews page's Add interview is the applications feature's, as Home's is.
+              interviews: ["applications", "shell"],
               journey: ["shell"],
               // The landing page draws the applications list as a picture; it moves to shared with
               // BIG-277. Sign in is the auth feature's.

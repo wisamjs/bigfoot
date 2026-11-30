@@ -8,12 +8,12 @@ To see a page the way a phone does: `npm run capture -- <page> --width 375`.
 
 ## Navigation
 
-1. **Every signed-in page but Home opens with one way back, above its heading, in one
-   style that looks like a link.** Testers lost their way on the application and interview pages,
+1. **Every signed-in page but the top-level ones (rule 2) opens with one way back, above its
+   heading, in one style that looks like a link.** Testers lost their way on the application and interview pages,
    where the way back was small grey text. Source: NN/g heuristic 3, user control and freedom; the
    NHS design system's "Back to [parent]" link on mobile. *Checked by human review with
    `npm run capture`.*
-2. **Each top-level page (Home, applications) is named in the header on wide screens and in
+2. **Each top-level page (Home, applications, and interviews) is named in the header on wide screens and in
    the header's menu on phones, with the current one marked.** The wordmark also opens Home, but
    isn't the only way: testers didn't think to tap it. Source: NN/g heuristic 6, recognition rather
    than recall. *Checked by human review.*

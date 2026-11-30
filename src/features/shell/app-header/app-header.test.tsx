@@ -34,7 +34,7 @@ describe("AppHeader", () => {
     expect(signOutAction).toHaveBeenCalled();
   });
 
-  it("opens the phone's menu over the page: who is signed in, Home, applications, Account, and Sign out, the current page marked (BIG-262)", async () => {
+  it("opens the phone's menu over the page: who is signed in, Home, applications, interviews, Account, and Sign out, the current page marked (BIG-262, BIG-308)", async () => {
     const pointer = userEvent.setup();
     // A phone's width: wider than that, the menu closes itself.
     vi.spyOn(window, "matchMedia").mockReturnValue({
@@ -50,6 +50,7 @@ describe("AppHeader", () => {
     expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
       ["Home", "/home", null],
       ["Applications", "/applications", "page"],
+      ["Interviews", "/interviews", null],
       ["Account", "/account", null],
     ]);
     await pointer.click(within(menu).getByRole("button", { name: "Sign out" }));
@@ -98,7 +99,7 @@ describe("AppHeader without a user", () => {
 });
 
 describe("AppHeader's nav (BIG-256)", () => {
-  it("names Home and applications, in that order", () => {
+  it("names Home, applications, and interviews, in that order (BIG-308)", () => {
     render(<AppHeader user={user} current="/home" />);
     const nav = screen.getByRole("navigation", { name: "Signed in" });
     expect(
@@ -108,6 +109,7 @@ describe("AppHeader's nav (BIG-256)", () => {
     ).toEqual([
       ["Home", "/home"],
       ["Applications", "/applications"],
+      ["Interviews", "/interviews"],
     ]);
   });
 
