@@ -7,12 +7,13 @@ import {
   applicationsTag,
   appliedOf,
   shortlistOf,
+  type AddedAs,
   type AnyApplication,
   type Application,
   type ApplicationChanges,
-  type ApplicationFields,
   type Interview,
   type InterviewFields,
+  type NewApplication,
   type ShortlistedApplication,
 } from "@/lib/applications";
 import type { Journey, ShareLinkStatus } from "@/lib/journey";
@@ -396,19 +397,22 @@ async function cachedApplications(jobSeekerId: string) {
   return send<AnyApplication[]>(jobSeekerId, "/applications");
 }
 
-export function createApplication(jobSeekerId: string, fields: Partial<ApplicationFields>) {
-  return request<Application>(jobSeekerId, "/applications", { method: "POST", body: fields });
+export function createApplication(jobSeekerId: string, fields: NewApplication) {
+  return request<AnyApplication>(jobSeekerId, "/applications", { method: "POST", body: fields });
 }
 
-/** What adding from a job posting link sends (BIG-284): any company and title typed win over the posting's. */
-export type PostingFields = { posting_url: string; company?: string; title?: string; applied_on?: string };
+/**
+ * What adding from a job posting link sends (BIG-284): any company and title typed win over the
+ * posting's. It is added applied or Shortlisted (BIG-286), as `AddedAs` says.
+ */
+export type PostingFields = { posting_url: string; company?: string; title?: string } & AddedAs;
 
 /**
  * Reads the job posting at an Ashby or Greenhouse link and adds it as an application. A link that gives
  * no posting throws an ApiError with its `postingProblem`, unless the company and title were both sent.
  */
 export function createApplicationFromPosting(jobSeekerId: string, fields: PostingFields) {
-  return request<Application>(jobSeekerId, "/applications/from-posting", { method: "POST", body: fields });
+  return request<AnyApplication>(jobSeekerId, "/applications/from-posting", { method: "POST", body: fields });
 }
 
 export function updateApplication(jobSeekerId: string, id: string, changes: ApplicationChanges) {

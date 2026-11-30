@@ -27,6 +27,7 @@ from app.domain import (
     TAKEAWAY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     WHAT_THEY_ASKED_MAX_LENGTH,
+    AddedStatus,
     AppliedStatus,
     InterviewCategory,
     Location,
@@ -405,8 +406,20 @@ class ApplicationFromPosting(BaseModel):
         default=None, description="Saved instead of the posting's title, when sent.", examples=[EXAMPLE_TITLE]
     )
     applied_on: date | None = Field(
-        default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
+        default=None,
+        description=f"When the job seeker applied. Defaults to today. {SHORTLISTED_APPLIED_ON}",
+        examples=["2026-11-02"],
     )
+    status: AddedStatus = Field(
+        default="in_progress",
+        description="`in_progress`: applied. `shortlisted`: a role the job seeker means to apply to (BIG-286).",
+    )
+
+    @model_validator(mode="after")
+    def _shortlisted_has_no_applied_on(self) -> "ApplicationFromPosting":
+        if self.status == "shortlisted" and self.applied_on is not None:
+            raise ValueError(SHORTLISTED_APPLIED_ON)
+        return self
 
 
 class PostingProblem(BaseModel):

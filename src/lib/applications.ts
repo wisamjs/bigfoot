@@ -216,6 +216,15 @@ export type ApplicationFields = Omit<
 >;
 
 /**
+ * How Add application adds it (BIG-286): applied on the job seeker's today, which the server doesn't
+ * know, or from Add to shortlist, Shortlisted with no applied date.
+ */
+export type AddedAs = { status: "in_progress"; applied_on: string } | { status: "shortlisted"; applied_on?: never };
+
+/** A new application from Add application's company and title, added as `AddedAs` says. */
+export type NewApplication = Pick<ApplicationFields, "company" | "title"> & AddedAs;
+
+/**
  * Whether one interview happened, as the Mark done dialog answers it (GLOSSARY.md, Abandoned): the
  * date it took place, the date it already has (kept), or null when it didn't happen.
  */

@@ -34,8 +34,20 @@ export function useApplicationsView(): ApplicationsView {
   return {
     progress: parseProgressFilter(params.get(PROGRESS_PARAM)),
     sort: parseApplicationSort(params.get(SORT_PARAM)),
-    added: params.get(ADDED_PARAM),
+    added: addedOf(params),
     setProgress: (progress) => setViewParams({ [PROGRESS_PARAM]: progress === "all" ? null : progress }, { push: true }),
     setSort: (sort) => setViewParams({ [SORT_PARAM]: sort === "progress" ? null : sort }),
   };
+}
+
+/**
+ * The application just added (BIG-283), or just shortlisted (BIG-286), whose row is marked in the
+ * applications table or the Shortlist card: `added=<id>`.
+ */
+export function useAddedApplication(): string | null {
+  return addedOf(useSearchParams());
+}
+
+function addedOf(params: Pick<URLSearchParams, "get">): string | null {
+  return params.get(ADDED_PARAM);
 }

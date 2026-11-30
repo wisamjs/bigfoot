@@ -158,10 +158,12 @@ function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors 
   return status === "shortlisted" ? Object.assign(errors, shortlistedErrors(fields, creating)) : errors;
 }
 
+const SHORTLISTED_APPLIED_ON = "A Shortlisted application has no applied date.";
+
 /** A Shortlisted application is only ever new, and has no applied date. */
 function shortlistedErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   if (!creating) return { status: "An application can’t go back to Shortlisted." };
-  return "applied_on" in fields ? { applied_on: "A Shortlisted application has no applied date." } : {};
+  return "applied_on" in fields ? { applied_on: SHORTLISTED_APPLIED_ON } : {};
 }
 
 /**
@@ -215,17 +217,26 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
 /**
  * What's wrong with adding from a job posting link (BIG-284), as the API checks it: the link, any one
  * line up to the job posting's length (what isn't a posting link is the API's to say), and, when
- * sent, a company and title as Add application checks them, and the applied date.
+ * sent, a company and title as Add application checks them, the applied date, and the status it's
+ * added with, In progress or Shortlisted with no applied date (BIG-286).
  */
 export function postingFieldsErrors(input: unknown): FieldErrors {
   if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
-  const { posting_url: link, ...details } = input as Record<string, unknown>;
-  const errors = unknownFields(input, ["posting_url", "company", "title", "applied_on"]);
+  const { posting_url: link, status, ...details } = input as Record<string, unknown>;
+  const errors = unknownFields(input, ["posting_url", "company", "title", "applied_on", "status"]);
   if (typeof link !== "string" || link.trim() === "") errors.posting_url = LINK_OR_DETAILS;
   else if (link.length > APPLICATION_MAX_LENGTHS.posting_url)
     errors.posting_url = tooLong("Job posting link", APPLICATION_MAX_LENGTHS.posting_url);
   const { company, title, applied_on } = applicationErrors(details, { creating: false });
-  return Object.fromEntries(Object.entries({ ...errors, company, title, applied_on }).filter(([, problem]) => problem));
+  const added = addedStatusErrors(status, "applied_on" in details);
+  return Object.fromEntries(Object.entries({ ...errors, company, title, applied_on, ...added }).filter(([, problem]) => problem));
+}
+
+/** What's wrong with the status Add application adds with (BIG-286): In progress, or Shortlisted with no applied date. */
+function addedStatusErrors(status: unknown, hasAppliedOn: boolean): FieldErrors {
+  if (status === undefined || status === "in_progress") return {};
+  if (status !== "shortlisted") return { status: "Choose a status." };
+  return hasAppliedOn ? { applied_on: SHORTLISTED_APPLIED_ON } : {};
 }
 
 /**

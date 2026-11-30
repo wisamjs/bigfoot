@@ -70,7 +70,12 @@ describe("Add application", () => {
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    expect(actions.createApplicationAction).toHaveBeenCalledWith({ company: "Birch", title: "Engineer", applied_on: todayLocal() });
+    expect(actions.createApplicationAction).toHaveBeenCalledWith({
+      company: "Birch",
+      title: "Engineer",
+      status: "in_progress",
+      applied_on: todayLocal(),
+    });
     expect(push).toHaveBeenCalledWith("/applications?added=new-id");
   });
 
@@ -125,7 +130,11 @@ describe("Add application from a job posting link (BIG-284)", () => {
     await user.type(within(form).getByLabelText("Job posting link"), ` ${LINK} `);
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledWith({ posting_url: LINK, applied_on: todayLocal() });
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledWith({
+      posting_url: LINK,
+      status: "in_progress",
+      applied_on: todayLocal(),
+    });
     expect(actions.createApplicationAction).not.toHaveBeenCalled();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
     expect(showToast).toHaveBeenCalledWith(
@@ -144,6 +153,7 @@ describe("Add application from a job posting link (BIG-284)", () => {
       posting_url: LINK,
       company: "Dunder Mifflin Paper",
       title: "EM",
+      status: "in_progress",
       applied_on: todayLocal(),
     });
   });
@@ -202,6 +212,97 @@ describe("Add application from a job posting link (BIG-284)", () => {
     // Editing the link clears it, and the hint comes back.
     await user.type(link, "x");
     expect(link).toHaveAccessibleDescription(/^From Ashby or Greenhouse/);
+  });
+});
+
+describe("Add to shortlist (BIG-286)", () => {
+  const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
+  const NOT_FOUND = "Couldn’t find that job posting on Ashby. It may have closed. Check the link, or enter the company and title below.";
+
+  it("sits after Add application, a secondary button, while Enter in a field still adds the application", async () => {
+    const { user, form } = openAdd();
+    const buttons = within(form).getAllByRole("button");
+    expect(buttons.map((button) => button.textContent)).toEqual(["Add application", "Add to shortlist"]);
+    await user.type(within(form).getByLabelText("Company"), "Birch");
+    await user.type(within(form).getByLabelText("Title"), "Engineer{Enter}");
+    expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ status: "in_progress" }));
+  });
+
+  it("shortlists the typed company and title with no applied date, goes to the list with it marked, and says so", async () => {
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Company"), " Birch ");
+    await user.type(within(form).getByLabelText("Title"), "Engineer");
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+
+    expect(actions.createApplicationAction).toHaveBeenCalledExactlyOnceWith({ company: "Birch", title: "Engineer", status: "shortlisted" });
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Shortlisted Birch", description: "Engineer" }));
+    render(vi.mocked(showToast).mock.calls[0][0].action);
+    expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/applications/new-id");
+  });
+
+  it("shortlists from a link alone, named as the posting does, and says “Reading the job posting…” meanwhile", async () => {
+    let finish: (result: Awaited<ReturnType<typeof actions.createApplicationFromPostingAction>>) => void = () => {};
+    vi.mocked(actions.createApplicationFromPostingAction).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), LINK);
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledExactlyOnceWith({ posting_url: LINK, status: "shortlisted" });
+    expect(within(form).getByText("Reading the job posting…")).toBeInTheDocument();
+    for (const name of ["Add application", "Add to shortlist"]) {
+      expect(within(form).getByRole("button", { name })).toHaveAttribute("aria-disabled", "true");
+    }
+    // A second press while it reads sends nothing more.
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledOnce();
+
+    finish({ ok: true, id: "new-id", company: "Dunder Mifflin", title: "Engineering Manager, Enterprise" });
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Shortlisted Dunder Mifflin", description: "Engineering Manager, Enterprise" }),
+    );
+  });
+
+  it("says “Shortlisting…” while it shortlists typed details", async () => {
+    vi.mocked(actions.createApplicationAction).mockReturnValue(new Promise(() => {}));
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Company"), "Birch");
+    await user.type(within(form).getByLabelText("Title"), "Engineer");
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+    expect(within(form).getByText("Shortlisting…")).toBeInTheDocument();
+  });
+
+  it("shows why a link gave no posting under it, as Add application does, and shortlists nothing", async () => {
+    vi.mocked(actions.createApplicationFromPostingAction).mockResolvedValue({
+      ok: false,
+      error: NOT_FOUND,
+      fieldErrors: { posting_url: NOT_FOUND },
+    });
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), LINK);
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+
+    const link = within(form).getByLabelText("Job posting link");
+    await waitFor(() => expect(link).toHaveFocus());
+    expect(link).toHaveAccessibleDescription(NOT_FOUND);
+    expect(push).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("has the same rules: a link, or the company and title", async () => {
+    const { user, form } = openAdd();
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+    expect(within(form).getByLabelText("Job posting link")).toHaveAccessibleDescription(
+      "Paste a job posting link, or enter the company and title.",
+    );
+
+    await user.type(within(form).getByLabelText("Company"), "Birch");
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+    expect(within(form).getByLabelText("Title")).toHaveFocus();
+    expect(within(form).getByLabelText("Title")).toHaveAccessibleDescription("Enter the title.");
+    expect(actions.createApplicationAction).not.toHaveBeenCalled();
+    expect(actions.createApplicationFromPostingAction).not.toHaveBeenCalled();
   });
 });
 

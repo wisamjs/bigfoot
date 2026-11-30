@@ -4,7 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { interviewDeletedHref } from "@/lib/routes";
 import * as api from "@/lib/api";
-import { applicationsTag, type ApplicationChanges, type ApplicationFields, type InterviewFields } from "@/lib/applications";
+import { applicationsTag, type ApplicationChanges, type InterviewFields, type NewApplication } from "@/lib/applications";
 import { findCurrentUser } from "@/lib/dal";
 import { postingProblemMessage } from "@/lib/postings";
 import { applicationErrors, interviewErrors, isValid, postingFieldsErrors, summarize, type FieldErrors } from "@/lib/validation";
@@ -50,8 +50,8 @@ function failure(error: unknown): ActionResult {
 
 export type CreateApplicationResult = ActionResult | { ok: true; id: string };
 
-/** Adds the application and gives back its id, so the form can open its page. */
-export async function createApplicationAction(fields: Partial<ApplicationFields>): Promise<CreateApplicationResult> {
+/** Adds the application, applied or Shortlisted (BIG-286), and gives back its id, so the form can open its page. */
+export async function createApplicationAction(fields: NewApplication): Promise<CreateApplicationResult> {
   let id = "";
   const result = await run(
     async (jobSeekerId) => {
@@ -65,9 +65,10 @@ export async function createApplicationAction(fields: Partial<ApplicationFields>
 export type AddedFromPostingResult = ActionResult | { ok: true; id: string; company: string; title: string };
 
 /**
- * Reads the job posting at an Ashby or Greenhouse link and adds it (BIG-284), giving back the new
- * application's id, company, and title, which may be the posting's, for the toast. A link that gives
- * no posting fails with why, as the link's field error, unless the company and title were both typed.
+ * Reads the job posting at an Ashby or Greenhouse link and adds it (BIG-284), applied or Shortlisted
+ * (BIG-286), giving back the new application's id, company, and title, which may be the posting's,
+ * for the toast. A link that gives no posting fails with why, as the link's field error, unless the
+ * company and title were both typed.
  */
 export async function createApplicationFromPostingAction(fields: api.PostingFields): Promise<AddedFromPostingResult> {
   let added: { id: string; company: string; title: string } | undefined;

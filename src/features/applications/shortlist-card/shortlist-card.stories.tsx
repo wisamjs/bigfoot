@@ -31,6 +31,8 @@ const meta = {
   title: "Applications/Shortlist card",
   component: ShortlistCard,
   args: { shortlist },
+  // It reads the row just shortlisted from the URL (BIG-286).
+  parameters: { nextjs: { appDirectory: true } },
 } satisfies Meta<typeof ShortlistCard>;
 
 export default meta;
@@ -92,3 +94,12 @@ async function expectStackedRows(canvasElement: HTMLElement) {
 }
 export const Mobile: Story = { ...MOBILE, play: async ({ canvasElement }) => expectStackedRows(canvasElement) };
 export const Narrow: Story = { ...NARROW, play: async ({ canvasElement }) => expectStackedRows(canvasElement) };
+
+/** Just shortlisted from Add to shortlist (BIG-286): `?added=<id>` marks its row. */
+export const JustShortlisted: Story = {
+  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications", query: { added: "kestrel" } } } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('li[data-application-id="kestrel"]')).toHaveClass("bg-brand-softer");
+    await expect(canvasElement.querySelector('li[data-application-id="alder"]')).not.toHaveClass("bg-brand-softer");
+  },
+};

@@ -218,7 +218,8 @@ def create_application_from_posting(
     body: ApplicationFromPosting,
     read_posting: Annotated[PostingReader, Depends(posting_reader)],
 ) -> Any:
-    """Read a job posting on Ashby or Greenhouse and add it as an In progress application, in one step: the
+    """Read a job posting on Ashby or Greenhouse and add it as an application, In progress or, with `status:
+    shortlisted`, Shortlisted with no applied date, in one step: the
     posting's company, title, location (when its workplace type gives one), and pay range, and its link in
     plain form as the job posting.
 
@@ -235,7 +236,9 @@ def create_application_from_posting(
         if body.company is None or body.title is None:
             return _posting_problem(error)
         link = body.posting_url if URL_PATTERN.match(body.posting_url) else None
-        new = ApplicationCreate(company=body.company, title=body.title, posting_url=link, applied_on=body.applied_on)
+        new = ApplicationCreate(
+            company=body.company, title=body.title, posting_url=link, applied_on=body.applied_on, status=body.status
+        )
     return _insert(request, job_seeker, new)
 
 
@@ -251,6 +254,7 @@ def _from_posting(body: ApplicationFromPosting, posting: postings.Posting) -> Ap
             location=posting.location,
             salary=salary,
             applied_on=body.applied_on,
+            status=body.status,
         )
     except ValidationError:
         raise postings.PostingError("unreachable", posting.board) from None
