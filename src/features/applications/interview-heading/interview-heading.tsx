@@ -80,12 +80,16 @@ type Values = Pick<Interview, "category" | "title"> & DateAndTime & { noDate: bo
 /** What the save status and Retry name: the fields Edit details changes. */
 const STATUS_LABEL = "Details";
 
-function valuesOf(saved: Saved): Values {
+/**
+ * The fields as Edit details opens them. `addingDate` (Add the date, BIG-320) opens an Unscheduled
+ * interview with Date TBD off and the date ready to pick, still empty: nothing is assumed.
+ */
+function valuesOf(saved: Saved, addingDate = false): Values {
   return {
     category: saved.category,
     title: saved.title,
     ...splitDateTime(toLocalInput(saved.at)),
-    noDate: saved.at === null,
+    noDate: !addingDate && saved.at === null,
     // An interview from before participants starts with a blank row to fill in.
     participants: saved.participants.length > 0 ? draftsOf(saved.participants) : [blankDraft()],
   };
@@ -144,7 +148,8 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
  * both. An Unscheduled interview's line reads "Date TBD" and "Upcoming · date TBD". On a Done
  * application the switch is Didn't happen (BIG-222): on, the interview is Abandoned ("Didn't
  * happen"); off, it needs a date in the past, which makes it Completed. `editOnOpen`
- * opens Edit details at once, as the application page's Add the date asks. The title follows
+ * opens Edit details at once, as the application page's Add the date asks, with Date TBD off and
+ * the date ready to pick (BIG-320). The title follows
  * a new category while it is still the old category's name. A problem shows beside
  * its field and sends nothing. Escape and Cancel put back what was saved. Leaving the page with a
  * change not yet saved asks first (UnsavedChanges).
@@ -161,7 +166,10 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   const [seen, setSeen] = useState(saved);
   // Add the date on the application page opens this page with Edit details already open.
   const [editing, setEditing] = useState(editOnOpen);
-  const [values, setValues] = useState(() => valuesOf(saved));
+  // Add the date is only for an In progress application's Unscheduled interview; a Done one's opens as saved.
+  const [values, setValues] = useState(() => valuesOf(saved, editOnOpen && !isDone(app)));
+  // What Edit details opened with, so Add the date's Date TBD off isn't a change to ask about on leaving.
+  const [opened, setOpened] = useState(values);
   const [errors, setErrors] = useState<FieldErrors>({});
   // The participants row a problem is about, to mark it.
   const [participantsKey, setParticipantsKey] = useState<string | undefined>();
@@ -189,7 +197,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
     setShown(saved);
   }
 
-  const changed = editing && Object.keys(changesOf(values, shown)).length > 0;
+  const changed = editing && values !== opened && Object.keys(changesOf(values, shown)).length > 0;
   const focusDate = () => document.getElementById(dateId)?.focus();
   const participantsId = `${id}-participants`;
   const focusParticipants = (key?: string) =>
@@ -210,6 +218,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   function startEditing(toParticipants = false) {
     const next = valuesOf(shown);
     setValues(next);
+    setOpened(next);
     setErrors({});
     setParticipantsKey(undefined);
     setEditing(true);

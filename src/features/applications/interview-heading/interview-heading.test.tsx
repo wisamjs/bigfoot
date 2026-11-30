@@ -48,12 +48,12 @@ const technical = interview("i1", {
 const birch = application("birch", { company: "Birch", title: "Senior Engineer", interviews: [technical] });
 
 /** The interview page's guarded column: the heading, the strip and the notes under one UnsavedChanges. */
-function openPage(current = technical, app = birch) {
+function openPage(current = technical, app = birch, editDetails = false) {
   const user = userEvent.setup();
   render(
     <UnsavedChanges>
       <Link href="/home">Home</Link>
-      <InterviewEditor app={app} interview={current} />
+      <InterviewEditor app={app} interview={current} editDetails={editDetails} />
     </UnsavedChanges>,
   );
   return { user };
@@ -247,7 +247,7 @@ describe("the interview page heading", () => {
     await chooseOption(user, screen.getByLabelText(/^Category/), "People management");
     // A completed interview with no notes opens with its notes fields.
     await user.click(screen.getByLabelText("How it went"));
-    expect(actions.updateInterviewAction).toHaveBeenCalledWith("birch", "i1", {
+    expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", {
       category: "people_management",
       title: "People management",
     });
@@ -299,6 +299,75 @@ describe("the interview page heading", () => {
     await user.type(within(form()).getByLabelText("Time"), "10:00");
     await user.click(within(form()).getByRole("button", { name: "Save" }));
     expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { at: expect.stringMatching(/T/) });
+  });
+
+  describe("Add the date on an Unscheduled interview (BIG-320)", () => {
+    const tbd = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
+    const app = application("birch", { company: "Birch", interviews: [tbd] });
+    const addTheDate = () => openPage(tbd, app, true);
+
+    it("opens Edit details with Date TBD off and the date ready to pick, still empty", () => {
+      addTheDate();
+      expect(within(form()).getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
+      expect(within(form()).getByRole("button", { name: "Date, Pick a date" })).toBeEnabled();
+      // The time waits for a date, as the date and time picker always has it.
+      expect(within(form()).getByLabelText("Time")).toHaveValue("");
+    });
+
+    it("saves a picked date and time, staying open while they're picked", async () => {
+      const { user } = addTheDate();
+      await user.click(within(form()).getByRole("button", { name: /^Date, / }));
+      await user.click(within(screen.getByRole("grid")).getByText("15"));
+      await user.type(within(form()).getByLabelText("Time"), "10:00");
+      expect(actions.updateInterviewAction).not.toHaveBeenCalled();
+      await user.click(within(form()).getByRole("button", { name: "Save" }));
+      expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", {
+        at: new Date(2026, 10, 15, 10).toISOString(),
+      });
+    });
+
+    it("asks for a date and time, or Date TBD, on Save with no date, and sends nothing", async () => {
+      const { user } = addTheDate();
+      await user.click(within(form()).getByRole("button", { name: "Save" }));
+      expect(screen.getByRole("alert")).toHaveTextContent("Enter the date and time, or turn on Date TBD.");
+      expect(actions.updateInterviewAction).not.toHaveBeenCalled();
+    });
+
+    it("leaves it Unscheduled on Cancel or Escape, and opens it with Date TBD on from Edit details", async () => {
+      const { user } = addTheDate();
+      await user.click(within(form()).getByRole("button", { name: "Cancel" }));
+      expect(screen.getByText("Upcoming · date TBD")).toBeInTheDocument();
+      await user.click(editButton());
+      expect(within(form()).getByRole("switch", { name: "Date TBD" })).toBeChecked();
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("form")).not.toBeInTheDocument();
+      expect(actions.updateInterviewAction).not.toHaveBeenCalled();
+    });
+
+    it("doesn't ask before leaving the page when nothing was picked", async () => {
+      const { user } = addTheDate();
+      const here = window.location.href;
+      try {
+        await user.click(screen.getByRole("link", { name: "Home" }));
+        expect(screen.queryByRole("button", { name: "Keep editing" })).not.toBeInTheDocument();
+      } finally {
+        // Following the link moved the test page's address; the tests after this one start from here.
+        window.history.replaceState(null, "", here);
+      }
+    });
+  });
+
+  it("stays open on a tap on the disabled date, a label, or the Date TBD label, which flips the switch (BIG-320)", async () => {
+    const tbd = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
+    const { user } = openPage(tbd, application("birch", { company: "Birch", interviews: [tbd] }));
+    await user.click(editButton());
+    await user.click(within(form()).getByRole("button", { name: /^Date, / }));
+    await user.click(within(form()).getByText("Title", { selector: "label" }));
+    expect(form()).toBeInTheDocument();
+    await user.click(within(form()).getByText("Date TBD", { selector: "label" }));
+    expect(within(form()).getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
+    expect(within(form()).getByRole("button", { name: /^Date, / })).toBeEnabled();
+    expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
   it("offers Didn't happen instead of Date TBD on a Done application, which takes the date away (BIG-222)", async () => {
