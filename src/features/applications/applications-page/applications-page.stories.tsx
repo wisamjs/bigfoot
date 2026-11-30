@@ -130,6 +130,17 @@ export const WaitingMobile: Story = {
   },
 };
 
+/** Just after adding Quillon Learning (BIG-283): All, with its row marked. */
+const justAdded: Story = {
+  ...at({ added: "quillon" }),
+  play: async ({ canvasElement, canvas }) => {
+    await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
+    await expect(canvasElement.querySelector('tr[data-application-id="quillon"]')).toHaveClass("bg-brand-softer");
+  },
+};
+export const JustAddedDesktop: Story = { ...justAdded, ...DESKTOP };
+export const JustAddedMobile: Story = { ...justAdded, ...MOBILE };
+
 /** Filtered to Done: the Done applications, "Showing 2 Done", and no line pointing to them. */
 const done: Story = {
   ...at({ progress: "done" }),

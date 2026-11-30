@@ -143,4 +143,17 @@ describe("the applications page's list (BIG-252)", () => {
     expect(screen.queryByRole("radiogroup", { name: "Progress" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Filter/ })).not.toBeInTheDocument();
   });
+
+  it("marks the application just added, from ?added=<id>, and only that one (BIG-283)", () => {
+    window.history.replaceState(null, "", "/applications?added=alpha");
+    setUp();
+    const rows = screen.getAllByRole("row").filter((row) => row.dataset.applicationId);
+    const marked = rows.filter((row) => row.classList.contains("bg-brand-softer"));
+    expect(marked.map((row) => row.dataset.applicationId)).toEqual(["alpha"]);
+  });
+
+  it("marks nothing without ?added", () => {
+    setUp();
+    expect(screen.getAllByRole("row").some((row) => row.classList.contains("bg-brand-softer"))).toBe(false);
+  });
 });

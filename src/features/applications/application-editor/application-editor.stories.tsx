@@ -188,14 +188,6 @@ export const NoInterviews: Story = {
   },
 };
 
-/** Opened straight after adding the application: focus lands on Add interview, which asks for the first one. */
-export const JustAdded: Story = {
-  args: { app: quillon, justAdded: true },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByRole("link", { name: "Add interview" })).toHaveFocus());
-  },
-};
-
 /**
  * Done with an Offer, marked before Bigfoot recorded when: its interviews all completed and grey on
  * the strip (the hiring process is over), and the outcome card and Ended with no done date.

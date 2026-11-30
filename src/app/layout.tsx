@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { ThemeScript } from "@/features/shell";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
-import { Button } from "@/components/ui";
+import { Button, Toaster } from "@/components/ui";
 
 // Allo (allo-font, SIL OFL 1.1), self-hosted from the npm package so dev, smoke and build
 // never reach a font CDN. The full variable font, so globals.css can set its roundness axis;
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     // The theme script sets data-theme on <html> before React hydrates (BIG-251).
     // data-scroll-behavior="smooth" has Next.js scroll instantly when the page changes, since
@@ -52,6 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a href="#main">Skip to main content</a>
         </Button>
         {children}
+        {/* A dialog route opened over the page, such as Add application (BIG-283); nothing otherwise. */}
+        {modal}
+        {/* Where toasts appear, such as Add application's "Added Northwind Labs". */}
+        <Toaster />
       </body>
     </html>
   );

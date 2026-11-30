@@ -74,6 +74,42 @@ export const PAGES = [
       // checked by its stories instead (applications-page.stories.tsx, FilterMenuMobile).
       { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Done" }], expect: "Showing 2 Done" },
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
+      // Add application opens over the list (BIG-283): a dialog at a laptop's width; the phone's
+      // sheet is checked by its stories (add-application-dialog.stories.tsx).
+      { name: "add-application", steps: [{ click: "main a", text: "Add application" }], expect: "Required" },
+      {
+        // A company of only spaces passes the browser's `required` but is blank once trimmed: the
+        // form names the error beside the field and announces it, before anything is sent (BIG-89).
+        name: "add-application-error",
+        steps: [
+          { click: "main a", text: "Add application" },
+          { fill: 'input[id$="-company"]', value: "   " },
+          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
+          { click: 'button[type="submit"]', text: "Add application" },
+        ],
+        expect: "Enter the company.",
+      },
+      {
+        // Adding closes the dialog, marks the new row, and says so in a toast with Open.
+        name: "application-added",
+        steps: [
+          { click: "main a", text: "Add application" },
+          { fill: 'input[id$="-company"]', value: "Acme" },
+          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
+          { click: 'button[type="submit"]', text: "Add application" },
+        ],
+        expect: "Added Acme",
+      },
+      {
+        // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125).
+        name: "add-application-unsaved",
+        steps: [
+          { click: "main a", text: "Add application" },
+          { fill: 'input[id$="-company"]', value: "Acme" },
+          { click: 'button[aria-label="Close"]' },
+        ],
+        expect: "You have unsaved changes.",
+      },
     ],
   },
   { path: "/applications", query: "progress=waiting", signedIn: true, holdsApplications: true, expect: "Showing" },
@@ -245,49 +281,9 @@ export const PAGES = [
     expect: "Interview not found",
   },
   { path: "/applications/new", signedIn: false, redirect: "/sign-in" },
-  {
-    path: "/applications/new",
-    signedIn: true,
-    expect: "Job posting URL",
-    states: [
-      {
-        name: "applied-calendar",
-        steps: [{ click: 'button[id$="-applied_on"]' }],
-        expect: "Mo",
-      },
-      {
-        // A company of only spaces passes the browser's `required` but is blank once trimmed: the
-        // form names the error beside the field and announces it, before anything is sent (BIG-89).
-        name: "add-error",
-        steps: [
-          { fill: 'input[id$="-company"]', value: "   " },
-          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { click: 'button[type="submit"]', text: "Add application" },
-        ],
-        expect: "Enter the company.",
-      },
-      {
-        // Adding opens the new application's page, which asks for its first interview (BIG-130).
-        name: "application-added",
-        steps: [
-          { fill: 'input[id$="-company"]', value: "Acme" },
-          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { click: 'button[type="submit"]', text: "Add application" },
-        ],
-        expect: "Got an interview lined up?",
-      },
-      {
-        // Leaving with a detail typed asks first, in the page: Keep editing / Discard (BIG-125).
-        name: "unsaved-changes-prompt",
-        steps: [
-          { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { fill: 'input[id$="-company"]', value: "Acme" },
-          { click: "main a", text: "Home" },
-        ],
-        expect: "You have unsaved changes.",
-      },
-    ],
-  },
+  // Add application has no page of its own (BIG-283): opened directly, it goes to the applications list,
+  // where Add application opens it as a dialog (the /applications states below).
+  { path: "/applications/new", signedIn: true, redirect: "/applications" },
   { path: "/interviews/new", signedIn: false, redirect: "/sign-in" },
   {
     path: "/interviews/new",

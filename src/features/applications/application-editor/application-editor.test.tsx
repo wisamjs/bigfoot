@@ -43,19 +43,19 @@ const DAY = 86_400_000;
 const daysFromNow = (days: number) => new Date(Date.now() + days * DAY).toISOString();
 
 /** What the application page puts around the editor. */
-function Editor({ app, justAdded = false, lookBack }: { app: Application; justAdded?: boolean; lookBack?: PrepLookBack }) {
+function Editor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
   return (
     <main>
       <UnsavedChanges>
-        <ApplicationEditor app={app} justAdded={justAdded} lookBack={lookBack} />
+        <ApplicationEditor app={app} lookBack={lookBack} />
       </UnsavedChanges>
     </main>
   );
 }
 
-function open(app: Application, { justAdded = false, lookBack }: { justAdded?: boolean; lookBack?: PrepLookBack } = {}) {
+function open(app: Application, { lookBack }: { lookBack?: PrepLookBack } = {}) {
   const user = userEvent.setup();
-  const utils = render(<Editor app={app} justAdded={justAdded} lookBack={lookBack} />);
+  const utils = render(<Editor app={app} lookBack={lookBack} />);
   return { user, ...utils };
 }
 
@@ -435,23 +435,6 @@ describe("the details", () => {
           .map((s) => s.textContent),
       ).toContain("Location: Saved"),
     );
-  });
-});
-
-describe("just after adding the application", () => {
-  const fresh = application("fresh", { company: "Fresh", interviews: [] });
-
-  it("focuses Add interview, prompts for the first interview and announces the add", async () => {
-    open(fresh, { justAdded: true });
-    await waitFor(() => expect(screen.getByRole("link", { name: "Add interview" })).toHaveFocus());
-    expect(screen.getByText("Added. Got an interview lined up? Add it here.")).toBeInTheDocument();
-    expect(screen.getByText("Fresh added")).toBeInTheDocument();
-  });
-
-  it("shows no prompt when the page is opened any other way", () => {
-    open(fresh);
-    expect(screen.queryByText(/Got an interview lined up/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add interview" })).not.toHaveFocus();
   });
 });
 

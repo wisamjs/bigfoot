@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { application, interview } from "@/test/applications";
-import { prefetchHrefs } from "@/lib/routes";
+import { applicationAddedHref, applicationHref, prefetchHrefs } from "@/lib/routes";
 
 describe("prefetchHrefs (BIG-205)", () => {
   const app = application("a1", {
@@ -25,5 +25,16 @@ describe("prefetchHrefs (BIG-205)", () => {
 
   it("from an application with no interviews, lists nothing", () => {
     expect(prefetchHrefs(application("a2", { interviews: [] }))).toEqual([]);
+  });
+});
+
+describe("applicationAddedHref (BIG-283)", () => {
+  it("opens the applications list at All with the new application marked", () => {
+    expect(applicationAddedHref("a1")).toBe("/applications?added=a1");
+  });
+
+  it("escapes an id, as applicationHref does", () => {
+    expect(applicationAddedHref("a b&c")).toBe("/applications?added=a+b%26c");
+    expect(applicationHref("a b")).toBe("/applications/a%20b");
   });
 });

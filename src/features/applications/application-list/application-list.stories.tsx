@@ -400,6 +400,19 @@ export const RowsOpenTheApplication: Story = {
   },
 };
 
+/** Just after adding Stripe (BIG-283): its row has a soft brand fill and ring. */
+export const JustAdded: Story = {
+  args: { marked: "stripe" },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('tr[data-application-id="stripe"]');
+    await expect(row).toHaveClass("bg-brand-softer");
+    await expect(canvasElement.querySelectorAll("tr.bg-brand-softer")).toHaveLength(1);
+  },
+};
+
+/** The same on a phone, where each row stacks. */
+export const JustAddedPhone: Story = { ...JustAdded, globals: { viewport: { value: "mobile1", isRotated: false } } };
+
 /** The companies in the table's rows, top to bottom. */
 function rowCompanies(canvasElement: HTMLElement) {
   return [...canvasElement.querySelectorAll("tbody tr td:first-child > p:first-child")].map(

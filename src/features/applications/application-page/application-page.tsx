@@ -13,21 +13,11 @@ import type { CurrentUser } from "@/lib/current-user";
 // fixed ones (BIG-203).
 
 /**
- * The application page. `justAdded` is the Add application form's `?added=1`; `lookBack` is the
+ * The application page. `lookBack` is the
  * next interview's takeaways and They asked last time, worked out from every application so only
  * what shows reaches the browser.
  */
-export function ApplicationPage({
-  user,
-  app,
-  justAdded,
-  lookBack,
-}: {
-  user: CurrentUser;
-  app: Application;
-  justAdded: boolean;
-  lookBack: PrepLookBack | undefined;
-}) {
+export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; app: Application; lookBack: PrepLookBack | undefined }) {
   return (
     <FormPage
       header={<AppHeader user={user} current="/applications" />}
@@ -37,7 +27,7 @@ export function ApplicationPage({
       guard={UnsavedChanges}
       wide
     >
-      <ApplicationEditor app={app} justAdded={justAdded} lookBack={lookBack} />
+      <ApplicationEditor app={app} lookBack={lookBack} />
     </FormPage>
   );
 }

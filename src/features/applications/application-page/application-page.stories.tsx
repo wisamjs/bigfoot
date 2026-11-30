@@ -27,9 +27,9 @@ import {
 // (src/test/pages.ts). The look back is worked out from every application, as the route does.
 
 /** The page's props for `app`, as the route works them out. */
-function page(app: Application, justAdded = false, all = applications) {
+function page(app: Application, all = applications) {
   const next = nextInterview(app);
-  return { app, justAdded, lookBack: next ? prepLookBack(all, app, next) : undefined };
+  return { app, lookBack: next ? prepLookBack(all, app, next) : undefined };
 }
 
 const meta = {
@@ -42,15 +42,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Just added, from Add application: no interviews yet. */
-const justAdded: Story = {
-  args: page(quillon, true),
+/** No interviews yet, as a just-added application opens from its toast's Open: Bigfoot and a first Add interview. */
+const noInterviews: Story = {
+  args: page(quillon),
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Added. Got an interview lined up? Add it here.")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "No interviews yet" })).toBeVisible();
   },
 };
-export const JustAddedDesktop: Story = { ...justAdded, ...DESKTOP };
-export const JustAddedMobile: Story = { ...justAdded, ...MOBILE };
+export const NoInterviewsDesktop: Story = { ...noInterviews, ...DESKTOP };
+export const NoInterviewsMobile: Story = { ...noInterviews, ...MOBILE };
 
 /** Waiting to hear back after its one interview: nothing scheduled. */
 const waiting: Story = {
@@ -122,7 +122,7 @@ export const LoadingMobile: Story = { ...loading, ...MOBILE };
  * in a dashed Date TBD segment, and Next up with a TBD tile and Add the date.
  */
 const dateTbd: Story = {
-  args: page(harbour, false, unscheduledApplications),
+  args: page(harbour, unscheduledApplications),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Next round · date TBD")).toBeVisible();
     const next = canvas.getByRole("region", { name: "Round 3 · Leadership" });
@@ -135,7 +135,7 @@ export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
 
 /** A Scheduled interview ahead, then one with no date (BIG-221): still Interview scheduled, Later lists it as Date TBD. */
 const laterDateTbd: Story = {
-  args: page(northwindWithPanel, false, unscheduledApplications),
+  args: page(northwindWithPanel, unscheduledApplications),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Interview scheduled")).toBeVisible();
     await expect(within(canvas.getByRole("list", { name: "Later" })).getByText("Date TBD")).toBeVisible();
