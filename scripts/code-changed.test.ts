@@ -35,7 +35,7 @@ describe("changes: app and extension", () => {
   });
 
   it("is the app alone for code outside extension/", () => {
-    expect(changes(["src/app/page.tsx", "api/app/postings.py"])).toEqual({ code: true, app: true, extension: false });
+    expect(changes(["src/app/page.tsx", "api/app/job_boards.py"])).toEqual({ code: true, app: true, extension: false });
   });
 
   it("is the extension alone for code under extension/, its README aside", () => {

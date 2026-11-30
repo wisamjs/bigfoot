@@ -1,6 +1,6 @@
 ## The Chrome extension
 
-`extension/` is Bigfoot's Chrome extension (BIG-306): it adds the job on the open tab to the job seeker's applications or shortlist through Bigfoot's API. It is a package of its own inside the Bigfoot repo. What [the root `AGENTS.md`](../AGENTS.md) says about tickets, branches, PRs, `GLOSSARY.md`, Canadian spelling, and cspell holds here too. These override the rest of it for files under `extension/`:
+`extension/` is Bigfoot's Chrome extension (BIG-306): it adds the job on the open tab to the job seeker's applications or postings through Bigfoot's API. It is a package of its own inside the Bigfoot repo. What [the root `AGENTS.md`](../AGENTS.md) says about tickets, branches, PRs, `GLOSSARY.md`, Canadian spelling, and cspell holds here too. These override the rest of it for files under `extension/`:
 
 - **No Next.js, React, TypeScript, shadcn, Candy, TypeUI, or Storybook.** It is plain JavaScript (ES modules) that Chrome loads as it is: `manifest.json` points at the files in `src/`, with no build step. Skip the Next.js docs and the UI skills, and `CODING_STANDARDS.md`'s React and design-system rules. A change here needs no story, snapshot, smoke, or a11y run.
 - **Its own package.** `package.json` and `package-lock.json` here, not npm workspaces: add a dependency with `npm install --prefix extension`, never in the root. Vitest and jsdom only; anything the extension ships must work without a bundler.
@@ -16,11 +16,11 @@
 
 ## Kept in step with the API
 
-The extension calls `GET /applications`, `POST /applications`, and `PATCH /applications/{id}` with an access token (`src/api.js`). `test/contract.test.js` checks what it sends and reads against `api/openapi.json`, its token check against `api/app/auth.py`, and its default API against the manifest's host permission, so an API change that would break the extension fails in the same PR.
+The extension calls `GET`, `POST`, and `PATCH` on `/applications` and `/postings`, and `POST /postings/{id}/apply`, with an access token (`src/api.js`). `test/contract.test.js` checks what it sends and reads against `api/openapi.json`, its token check against `api/app/auth.py`, and its default API against the manifest's host permission, so an API change that would break the extension fails in the same PR.
 
-The board lookups are written twice, in JavaScript here and in Python in `api/app/postings.py` (the audit for BIG-306). A fix to one needs the other:
+The board lookups are written twice, in JavaScript here and in Python in `api/app/job_boards.py` (the audit for BIG-306). A fix to one needs the other:
 
-| Here | In `api/app/postings.py` | Differs how |
+| Here | In `api/app/job_boards.py` | Differs how |
 | --- | --- | --- |
 | `extract.js`: a page on `*greenhouse.io` or `*ashbyhq.com`, its board name from the address's first part | `parse`: the same hosts, the board from the first part | Python accepts only `boards.`/`job-boards.greenhouse.io` and `jobs.ashbyhq.com`, and an Ashby board with dots (BIG-296). The extension title-cases the board name as the company ("acme.io" is "Acme.io"); Python asks the board for its name. |
 | `posting-url.js`'s `canonicalPostingUrl`: a Greenhouse or Ashby link rebuilt from board and job id | `PostingLink.url`: the same | The same links, by design: the duplicate check (`findExisting`) matches a posting added from either. Change both together. |

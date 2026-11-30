@@ -55,5 +55,10 @@ export function createClient({ apiUrl, token }) {
     listApplications: () => request('GET', '/applications'),
     createApplication: (application) => request('POST', '/applications', application),
     updateApplication: (id, changes) => request('PATCH', `/applications/${encodeURIComponent(id)}`, changes),
+    listPostings: () => request('GET', '/postings'),
+    createPosting: (posting) => request('POST', '/postings', posting),
+    updatePosting: (id, changes) => request('PATCH', `/postings/${encodeURIComponent(id)}`, changes),
+    /** Mark applied (GLOSSARY.md, posting): the posting becomes an In progress application with the same id. */
+    markApplied: (id, applied_on) => request('POST', `/postings/${encodeURIComponent(id)}/apply`, { applied_on }),
   };
 }

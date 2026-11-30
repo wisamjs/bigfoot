@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { FIELD_LENGTH, applicationUpdate, cleanJob, findExisting, missingFields, newApplication, today } from '../src/application.js';
+import { FIELD_LENGTH, cleanJob, findExisting, jobDetails, missingFields, newApplication, today } from '../src/application.js';
 
 const answer = { company: 'Acme', title: 'Staff Engineer', on: '2026-11-30' };
 
 describe('newApplication', () => {
   it('adds an applied one In progress, applied today, with its job posting', () => {
-    expect(newApplication({ ...answer, postingUrl: 'https://boards.greenhouse.io/acme/jobs/1', shortlist: false })).toEqual({
+    expect(newApplication({ ...answer, postingUrl: 'https://boards.greenhouse.io/acme/jobs/1' })).toEqual({
       company: 'Acme',
       title: 'Staff Engineer',
       applied_on: '2026-11-30',
@@ -14,32 +14,19 @@ describe('newApplication', () => {
     });
   });
 
-  it('shortlists one with no applied date, and leaves out a job posting it lacks', () => {
-    expect(newApplication({ ...answer, postingUrl: '', shortlist: true })).toEqual({
-      company: 'Acme',
-      title: 'Staff Engineer',
-      status: 'shortlisted',
-    });
-  });
 });
 
-describe('applicationUpdate', () => {
-  const update = (status) => applicationUpdate({ status }, { ...answer, postingUrl: 'https://quill.example/em' });
-
-  it('marks a Shortlisted one applied today', () => {
-    expect(update('shortlisted')).toEqual({
+describe('jobDetails', () => {
+  it('is the company, title, and cleaned posting link, with no status or applied date', () => {
+    expect(jobDetails({ ...answer, postingUrl: 'https://quill.example/em?utm_source=x' })).toEqual({
       company: 'Acme',
       title: 'Staff Engineer',
-      status: 'in_progress',
-      applied_on: '2026-11-30',
       posting_url: 'https://quill.example/em',
     });
   });
 
-  it('keeps the status and applied date of one already applied to, or Done', () => {
-    for (const status of ['in_progress', 'done']) {
-      expect(update(status)).toEqual({ company: 'Acme', title: 'Staff Engineer', posting_url: 'https://quill.example/em' });
-    }
+  it('leaves out a posting link it lacks', () => {
+    expect(jobDetails({ ...answer, postingUrl: '' })).toEqual({ company: 'Acme', title: 'Staff Engineer' });
   });
 });
 

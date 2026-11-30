@@ -5,7 +5,7 @@
 // changes (scripts/code-changed.mjs).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FIELD_LENGTH, applicationUpdate, newApplication } from '../src/application.js';
+import { FIELD_LENGTH, jobDetails, newApplication } from '../src/application.js';
 import { POSTING_URL_LENGTH } from '../src/posting-url.js';
 import { DEFAULTS, TOKEN_PATTERN, originPattern } from '../src/settings.js';
 
@@ -35,26 +35,34 @@ describe('the API takes what the extension sends', () => {
   it('calls the routes the API has', () => {
     expect(Object.keys(openapi.paths['/applications'])).toEqual(expect.arrayContaining(['get', 'post']));
     expect(Object.keys(openapi.paths['/applications/{application_id}'])).toContain('patch');
+    expect(Object.keys(openapi.paths['/postings'])).toEqual(expect.arrayContaining(['get', 'post']));
+    expect(Object.keys(openapi.paths['/postings/{posting_id}'])).toContain('patch');
+    expect(Object.keys(openapi.paths['/postings/{posting_id}/apply'])).toContain('post');
   });
 
-  it('adds an application, applied or shortlisted', () => {
-    expectAccepted('ApplicationCreate', newApplication({ ...answer, shortlist: false }));
-    expectAccepted('ApplicationCreate', newApplication({ ...answer, shortlist: true }));
+  it('adds an application, applied today, or saves a posting', () => {
+    expectAccepted('ApplicationCreate', newApplication(answer));
+    expectAccepted('PostingCreate', jobDetails(answer));
   });
 
-  it('updates one, Shortlisted or not', () => {
-    for (const status of ['shortlisted', 'in_progress']) expectAccepted('ApplicationPatch', applicationUpdate({ status }, answer));
+  it('updates an application, or a posting it then marks applied', () => {
+    expectAccepted('ApplicationPatch', jobDetails(answer));
+    expectAccepted('PostingPatch', jobDetails(answer));
+    expectAccepted('MarkApplied', { applied_on: answer.on });
   });
 
-  it('clips company, title, and job posting to the API’s limits', () => {
-    for (const name of ['company', 'title']) expect(field('ApplicationCreate', name).maxLength).toBe(FIELD_LENGTH);
-    expect(field('ApplicationCreate', 'posting_url').maxLength).toBe(POSTING_URL_LENGTH);
+  it('clips company, title, and posting link to the API’s limits', () => {
+    for (const schema of ['ApplicationCreate', 'PostingCreate']) {
+      for (const name of ['company', 'title']) expect(field(schema, name).maxLength, `${schema}.${name}`).toBe(FIELD_LENGTH);
+      expect(field(schema, 'posting_url').maxLength, `${schema}.posting_url`).toBe(POSTING_URL_LENGTH);
+    }
   });
 
-  it('reads fields every application has', () => {
+  it('reads fields every application and posting has', () => {
     expect(schemas.Application.required).toEqual(
       expect.arrayContaining(['id', 'company', 'title', 'posting_url', 'status', 'applied_on']),
     );
+    expect(schemas.Posting.required).toEqual(expect.arrayContaining(['id', 'company', 'title', 'posting_url']));
   });
 });
 

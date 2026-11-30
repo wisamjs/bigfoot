@@ -2,13 +2,16 @@
 
 A Chrome extension that adds the job you're looking at to your [Bigfoot](https://bigfoot.wisamzaghal.com) applications: a LinkedIn job, or a posting on a company's careers page.
 
-Click the Bigfoot button in the toolbar. The extension reads the posting's company and title into a short form and tells you if the application is already in Bigfoot. Answer **Already applied?**: Yes adds it to your applications, applied today (**Add to applications**); No adds it to your shortlist, with no applied date (**Add to shortlist**). The extension remembers your last answer.
+Click the Bigfoot button in the toolbar. The extension reads the posting's company and title into a short form and tells you if the application is already in Bigfoot. Answer **Already applied?**: Yes adds it to your applications, applied today (**Add to applications**); No saves it as a posting, a role you mean to apply to (**Save posting**). The extension remembers your last answer.
 
-When the job is already in Bigfoot (the same job posting, or the same company and title), the popup says so, and **Already applied?** offers three answers, starting on the second:
+When the job is already in Bigfoot as an application or a posting (the same posting link, or the same company and title), the popup says so, and **Already applied?** offers three answers, starting on the second:
 
 - **Yes (new application)** adds another application, as above.
-- **Yes (update existing application)** overwrites the one there with this page's company, title, and job posting (the company's own, when found). A Shortlisted one is also marked applied today; an applied or Done one keeps its status. The button says **Update application**.
-- **No** adds it to your shortlist, as above. The page's address is saved as the application's job posting, which is how the extension knows next time that it's already in Bigfoot. Add the location and salary on the application page.
+- **Yes (update existing application)** overwrites the application there with this page's company, title, and posting link (the company's own, when found). It keeps its status, so a Done one stays Done. The button says **Update application**.
+- **Yes (mark the posting applied)**, in its place when the job is a posting, does the same to the posting, then marks it applied today, which makes it an application. The button says **Mark applied**.
+- **No** saves another posting, as above.
+
+The page's address is saved as the posting link, which is how the extension knows next time that the job is already in Bigfoot. Add the location and salary on its page in Bigfoot.
 
 ## Set up
 
@@ -16,7 +19,7 @@ When the job is already in Bigfoot (the same job posting, or the same company an
 2. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked**, and pick the `extension/` folder of the Bigfoot repo.
 3. Click the extension's ⚙, paste the token, and press **Save and test**.
 
-The token stays in this browser (`chrome.storage.local`) and is sent only to Bigfoot's API. It can read and change your applications and interviews, though not your account or tokens; revoke it on the Account page when you're done with it.
+The token stays in this browser (`chrome.storage.local`) and is sent only to Bigfoot's API. It can read and change your applications, postings, and interviews, though not your account or tokens; revoke it on the Account page when you're done with it.
 
 For a local Bigfoot, set the API address to `http://localhost:8000` and the Bigfoot address to `http://localhost:3300` under **Advanced**.
 

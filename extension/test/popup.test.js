@@ -9,21 +9,22 @@ const html = readFileSync(resolve(import.meta.dirname, '../src/popup.html'), 'ut
 const API = 'https://bigfoot-api.vercel.app';
 const TOKEN = `bigfoot_${'a'.repeat(43)}`;
 
-/** Bigfoot's API: its applications, and every request the popup sent. Job boards answer from `boards`, by URL. */
-function fakeApi(applications, boards = {}) {
+/** Bigfoot's API: its applications and postings, and every request the popup sent. Job boards answer from `boards`, by URL. */
+function fakeApi(applications, postings, boards = {}) {
   const requests = [];
   const fetch = vi.fn(async (url, { method = 'GET', body } = {}) => {
     if (!url.startsWith(API)) return boards[url] ? { ok: true, json: async () => boards[url] } : { ok: false, status: 404 };
-    requests.push({ method, path: url.replace(API, ''), body: body && JSON.parse(body) });
-    const json = method === 'GET' ? applications : { id: 'new-id', ...applications[0], ...JSON.parse(body) };
+    const path = url.replace(API, '');
+    requests.push({ method, path, body: body && JSON.parse(body) });
+    const json = method === 'GET' ? (path === '/postings' ? postings : applications) : { id: 'new-id', ...JSON.parse(body) };
     return { ok: true, status: 200, json: async () => json };
   });
   return { fetch, requests };
 }
 
 /** Opens the popup on a tab whose page extract.js reads as `job`. */
-async function openPopup({ job, applications = [], boards, token = TOKEN, url = 'https://careers.quill.example/em?utm_source=x', tabTitle = 'Careers' }) {
-  const api = fakeApi(applications, boards);
+async function openPopup({ job, applications = [], postings = [], boards, token = TOKEN, url = 'https://careers.quill.example/em?utm_source=x', tabTitle = 'Careers' }) {
+  const api = fakeApi(applications, postings, boards);
   vi.stubGlobal('fetch', api.fetch);
   vi.stubGlobal('chrome', {
     storage: { local: { get: async () => ({ token }), set: vi.fn(async () => {}) } },
@@ -72,43 +73,65 @@ describe('the popup', () => {
     expect($('message').textContent).toContain('Added to your applications');
   });
 
-  it('shortlists it when the answer is No', async () => {
+  it('saves a posting when the answer is No', async () => {
     const api = await openPopup({ job: { company: 'Quill', title: 'Engineering Manager' } });
     await vi.waitFor(() => expect($('form').hidden).toBe(false));
-    $('applied').querySelector('[data-value="shortlist"]').click();
-    expect($('submit').textContent).toBe('Add to shortlist');
+    $('applied').querySelector('[data-value="posting"]').click();
+    expect($('submit').textContent).toBe('Save posting');
 
     $('form').requestSubmit();
     await vi.waitFor(() => expect($('done').hidden).toBe(false));
-    expect(api.requests.at(-1).body).toMatchObject({ status: 'shortlisted' });
-    expect(api.requests.at(-1).body).not.toHaveProperty('applied_on');
+    expect(api.requests.at(-1)).toEqual({
+      method: 'POST',
+      path: '/postings',
+      body: { company: 'Quill', title: 'Engineering Manager', posting_url: 'https://careers.quill.example/em' },
+    });
+    expect($('message').textContent).toContain('Posting saved');
+    expect($('open-application').textContent).toBe('Open posting');
   });
 
-  it('says a Greenhouse job is already in Bigfoot, and updates it, marking a Shortlisted one applied', async () => {
-    const shortlisted = {
-      id: 'app-1',
+  it('says a Greenhouse job is already a posting, and marks it applied with this page’s details', async () => {
+    const posting = {
+      id: 'posting-1',
       company: 'Lumen Labs',
       title: 'Backend Engineer',
-      status: 'shortlisted',
-      applied_on: null,
       posting_url: 'https://job-boards.greenhouse.io/lumenlabs/jobs/123',
     };
     const api = await openPopup({
       job: { company: 'Lumen', title: 'Backend' },
-      applications: [shortlisted],
+      postings: [posting],
       url: 'https://boards.greenhouse.io/lumenlabs/jobs/123?gh_src=x',
     });
-    await vi.waitFor(() => expect($('message').textContent).toContain('Already in Bigfoot'));
+    await vi.waitFor(() => expect($('message').textContent).toContain('a posting you saved'));
+    expect($('submit').textContent).toBe('Mark applied');
+
+    $('form').requestSubmit();
+    await vi.waitFor(() => expect($('done').hidden).toBe(false));
+    expect(api.requests.slice(-2)).toEqual([
+      {
+        method: 'PATCH',
+        path: '/postings/posting-1',
+        body: { company: 'Lumen', title: 'Backend', posting_url: 'https://job-boards.greenhouse.io/lumenlabs/jobs/123' },
+      },
+      { method: 'POST', path: '/postings/posting-1/apply', body: { applied_on: '2026-11-30' } },
+    ]);
+    expect($('message').textContent).toContain('Marked applied and updated');
+  });
+
+  it('updates an application already in Bigfoot, keeping its status', async () => {
+    const done = { id: 'app-1', company: 'Quill', title: 'Engineering Manager', status: 'done', applied_on: '2026-10-01', posting_url: null };
+    const api = await openPopup({ job: { company: 'Quill', title: 'Engineering Manager' }, applications: [done] });
+    await vi.waitFor(() => expect($('message').textContent).toContain('applied 2026-10-01'));
     expect($('submit').textContent).toBe('Update application');
 
     $('form').requestSubmit();
     await vi.waitFor(() => expect($('done').hidden).toBe(false));
-    expect(api.requests.at(-1)).toMatchObject({
+    expect(api.requests.at(-1)).toEqual({
       method: 'PATCH',
       path: '/applications/app-1',
-      body: { company: 'Lumen', title: 'Backend', status: 'in_progress', applied_on: '2026-11-30' },
+      body: { company: 'Quill', title: 'Engineering Manager', posting_url: 'https://careers.quill.example/em' },
     });
-    expect($('message').textContent).toContain('Marked applied and updated');
+    expect($('message').textContent).toContain('Application updated');
   });
 
   it('saves a LinkedIn job with the company’s own posting, found on its Greenhouse board', async () => {

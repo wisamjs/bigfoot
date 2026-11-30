@@ -1,11 +1,11 @@
 /**
  * What the popup sends Bigfoot, as plain functions of what the job seeker answered: no DOM, no
- * Chrome, so the tests cover every rule. Statuses and fields are the API's (api/openapi.json,
- * test/contract.test.js); Shortlisted and In progress are Bigfoot's GLOSSARY.md "status".
+ * Chrome, so the tests cover every rule. Fields are the API's (api/openapi.json,
+ * test/contract.test.js); application and posting are Bigfoot's GLOSSARY.md terms.
  */
 import { canonicalPostingUrl, samePosting } from './posting-url.js';
 
-/** The longest company and title the API takes (ApplicationCreate in api/openapi.json). */
+/** The longest company and title the API takes (ApplicationCreate and PostingCreate in api/openapi.json). */
 export const FIELD_LENGTH = 200;
 
 /** Today in the job seeker's time zone, as YYYY-MM-DD. */
@@ -30,35 +30,29 @@ export function missingFields({ company, title }) {
     .map(([name]) => name);
 }
 
-/** The job posting, when there is one, as the API takes it. */
-function withPosting(fields, postingUrl) {
+/**
+ * The job's company, title, and posting link, when there is one, as the API takes them. This is a
+ * new posting, and the changes that update an application or posting already in Bigfoot: an
+ * application keeps its status and applied date, so a Done one isn't reopened. The posting link
+ * goes with it unseen: it is how the next visit knows the job is already in Bigfoot.
+ */
+export function jobDetails({ company, title, postingUrl }) {
   const posting_url = canonicalPostingUrl(postingUrl);
-  return posting_url ? { ...fields, posting_url } : fields;
+  return posting_url ? { company, title, posting_url } : { company, title };
 }
 
-/**
- * A new application: Shortlisted with no applied date, or In progress, applied today. The job
- * posting goes with it unseen: it is how the next visit knows the job is already in Bigfoot.
- */
-export function newApplication({ company, title, postingUrl, shortlist, on }) {
-  const status = shortlist ? { status: 'shortlisted' } : { applied_on: on };
-  return withPosting({ company, title, ...status }, postingUrl);
-}
-
-/**
- * The changes that update an application already in Bigfoot with this posting: its company, title,
- * and job posting are overwritten. A Shortlisted one is also marked applied, since the answer was
- * Yes; an applied one keeps its status, so a Done one isn't reopened.
- */
-export function applicationUpdate(existing, { company, title, postingUrl, on }) {
-  const applied = existing.status === 'shortlisted' ? { status: 'in_progress', applied_on: on } : {};
-  return withPosting({ company, title, ...applied }, postingUrl);
+/** A new application: In progress, applied today. */
+export function newApplication(answer) {
+  return { ...jobDetails(answer), applied_on: answer.on };
 }
 
 const words = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** An application already in Bigfoot for this posting: the same job posting, or the same company and title. */
-export function findExisting(applications, { posting_url, company, title }) {
+/**
+ * An application or posting already in Bigfoot for this job: the same posting link, or the same
+ * company and title.
+ */
+export function findExisting(saved, { posting_url, company, title }) {
   const sameRole = (a) => company && title && words(a.company) === words(company) && words(a.title) === words(title);
-  return applications.find((a) => samePosting(a.posting_url, posting_url)) || applications.find(sameRole) || null;
+  return saved.find((a) => samePosting(a.posting_url, posting_url)) || saved.find(sameRole) || null;
 }
