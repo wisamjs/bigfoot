@@ -145,6 +145,14 @@ export async function enterState(chrome, state) {
                 if (s.display === "none" || s.visibility !== "visible" || el.hidden || el.inert || el.hasAttribute("inert"))
                   hidden.push(el.tagName + "." + (el.id || el.className || "").toString().slice(0, 40) + ":" + s.display + "/" + s.visibility + "/inert=" + el.inert);
               }
+              log.push(["sections", at(), [...document.querySelectorAll("section[aria-live]")].map((sec) => ({
+                style: sec.getAttribute("style"),
+                display: getComputedStyle(sec).display,
+                toasts: sec.querySelectorAll("[data-sonner-toast]").length,
+                parent: sec.parentElement?.tagName,
+                mains: document.querySelectorAll("main").length,
+                bodyKids: [...document.body.children].map((c) => c.tagName + ":" + (c.getAttribute("style") || "")).join(","),
+              }))]);
               log.push(["toast-look", at(), {
                 inner: li.innerText.slice(0, 60),
                 text: li.textContent.slice(0, 60),
