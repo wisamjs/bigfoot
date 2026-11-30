@@ -45,7 +45,7 @@ import {
   type ParticipantDraft,
   type ParticipantsProblem,
 } from "@/features/applications/participants-field/participants-field";
-import { ABANDONED_PILL, OUTCOME_TONE, UNSCHEDULED_PILL } from "@/features/applications/status-tone/status-tone";
+import { ABANDONED_PILL, OUTCOME_TONE, UNSCHEDULED_PILL } from "@/components/shared";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import {
   applicationParticipants,

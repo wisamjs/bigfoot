@@ -1,4 +1,4 @@
-import { interviewMark } from "@/features/applications/status-tone/status-tone";
+import { interviewMark } from "@/components/shared/status-tone/status-tone";
 import type { Interview, Status } from "@/lib/applications";
 
 /** What the strip needs of an interview: the applications list's interviews and the journey's both have it. */

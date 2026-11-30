@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui";
-import { Avatar } from "@/features/shell/avatar/avatar";
+import { Avatar } from "@/components/shared";
 import type { CurrentPage } from "@/features/shell/nav/nav";
 import { PhoneMenu } from "@/features/shell/phone-menu/phone-menu";
 import { PrefetchRoutes } from "@/features/shell/prefetch-routes/prefetch-routes";

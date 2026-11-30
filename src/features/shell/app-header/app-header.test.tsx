@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 import { signOutAction } from "@/app/actions";
 import { AppHeader } from "@/features/shell/app-header/app-header";
-import { initials } from "@/features/shell/avatar/avatar";
+import { initials } from "@/components/shared";
 
 vi.mock("@/app/actions", () => ({ signInWithGoogle: vi.fn(), signOutAction: vi.fn() }));
 vi.mock("next/navigation", () => import("@/test/navigation"));

@@ -54,6 +54,7 @@ const FEATURES = readdirSync(new URL("src/features", import.meta.url), { withFil
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 const intoDesignSystem = { regex: "^@/components/ui/", message: 'Import the design system from "@/components/ui".' };
+const intoShared = { regex: "^@/components/shared/", message: 'Import shared components from "@/components/shared".' };
 /** A path into a feature other than `own`, past its index.ts. */
 function intoFeature(own) {
   return {
@@ -146,6 +147,7 @@ const eslintConfig = defineConfig([
     settings: {
       "boundaries/elements": [
         { type: "ui", pattern: "src/components/ui", partialMatch: false },
+        { type: "shared", pattern: "src/components/shared", partialMatch: false },
         { type: "hooks", pattern: "src/hooks", partialMatch: false },
         { type: "feature", pattern: "src/features/*", capture: ["feature"], partialMatch: false },
         { type: "lib", pattern: "src/lib", partialMatch: false },
@@ -175,6 +177,11 @@ const eslintConfig = defineConfig([
               from: { element: { type: "ui" } },
               allow: [{ to: { element: { types: { anyOf: ["ui", "hooks"] } } } }, { to: { file: { categories: "dates" } } }],
             },
+            // Bigfoot's components more than one feature uses: the design system and the domain, never a feature.
+            {
+              from: { element: { type: "shared" } },
+              allow: [{ to: { element: { types: { anyOf: ["ui", "shared", "hooks", "lib"] } } } }],
+            },
             { from: { element: { type: "hooks" } }, allow: { to: { element: { type: "hooks" } } } },
             // Domain and server code, used by routes and components alike; lib/dal.ts reads the
             // session from auth.ts.
@@ -186,22 +193,31 @@ const eslintConfig = defineConfig([
               from: { file: { categories: "server" } },
               allow: [{ to: { element: { type: "lib" } } }, { to: { file: { categories: "server" } } }],
             },
-            // A feature builds on the design system, the domain, and the server actions it calls.
+            // A feature builds on the design system, the shared components, the domain, and the
+            // server actions it calls.
             {
               from: { element: { type: "feature" } },
-              allow: [{ to: { element: { types: { anyOf: ["ui", "hooks", "lib"] } } } }, { to: { file: { categories: "action" } } }],
+              allow: [
+                { to: { element: { types: { anyOf: ["ui", "shared", "hooks", "lib"] } } } },
+                { to: { file: { categories: "action" } } },
+              ],
             },
-            // The only links between features.
+            // The only links between features. A component a second feature needs moves to
+            // src/components/shared instead of adding a link (BIG-282); each link left says why it
+            // hasn't.
             ...Object.entries({
-              // The Account page sits in the signed-in header and footer (BIG-203).
+              // shell is the frame pages sit in: the header, footer, wordmark, theme toggle, and the
+              // views that Back returns to (BIG-203).
               account: ["shell"],
-              // The application page's empty states use shell's illustrations (BIG-174).
               applications: ["shell"],
+              // Home's Next up card, its Add links, and its empty state are the application page's
+              // own, built from most of the applications feature; they move to shared with BIG-277
+              // and BIG-241.
               home: ["applications", "shell"],
-              // The journey shows interviews as the job seeker's pages do: date tiles, progress marks (BIG-197).
-              journey: ["applications", "shell"],
+              journey: ["shell"],
+              // The landing page draws the applications list as a picture; it moves to shared with
+              // BIG-277. Sign in is the auth feature's.
               landing: ["applications", "auth", "shell"],
-              shell: ["auth"],
             }).map(([from, to]) => ({
               from: { element: { type: "feature", captured: { feature: from } } },
               allow: { to: { element: { type: "feature", captured: { feature: to } } } },
@@ -210,7 +226,7 @@ const eslintConfig = defineConfig([
             {
               from: { element: { type: "app" } },
               allow: [
-                { to: { element: { types: { anyOf: ["ui", "hooks", "feature", "lib", "app"] } } } },
+                { to: { element: { types: { anyOf: ["ui", "shared", "hooks", "feature", "lib", "app"] } } } },
                 { to: { file: { categories: "server" } } },
               ],
             },
@@ -220,7 +236,7 @@ const eslintConfig = defineConfig([
             ...[{ file: { categories: "test" } }, { element: { type: "test" } }].map((from) => ({
               from,
               allow: [
-                { to: { element: { types: { anyOf: ["ui", "hooks", "feature", "lib", "app", "test"] } } } },
+                { to: { element: { types: { anyOf: ["ui", "shared", "hooks", "feature", "lib", "app", "test"] } } } },
                 { to: { file: { categories: "server" } } },
               ],
             })),
@@ -231,13 +247,13 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // One entry point each for the design system and every feature (CODING_STANDARDS.md, "Where code
+  // One entry point each for the design system, the shared components, and every feature (CODING_STANDARDS.md, "Where code
   // goes"): code outside imports its index.ts and nothing deeper; code inside imports the file itself
   // by alias, since going through its own index.ts makes an import cycle.
   {
     files: typeScriptFiles,
-    ignores: ["src/components/ui/**", "src/features/**"],
-    rules: { "no-restricted-imports": ["error", { patterns: [intoDesignSystem, intoFeature()] }] },
+    ignores: ["src/components/ui/**", "src/components/shared/**", "src/features/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [intoDesignSystem, intoShared, intoFeature()] }] },
   },
   {
     files: ["src/components/ui/**/*.{ts,tsx}"],
@@ -253,6 +269,24 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["src/components/shared/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            intoDesignSystem,
+            {
+              regex: "^@/components/shared$",
+              message: 'Inside the shared components, import the file itself: "@/components/shared/<name>/<file>".',
+            },
+            byAlias("@/components/shared/<name>/<file>"),
+          ],
+        },
+      ],
+    },
+  },
   ...FEATURES.map((feature) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],
     rules: {
@@ -261,6 +295,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             intoDesignSystem,
+            intoShared,
             intoFeature(feature),
             {
               regex: `^@/features/${feature}$`,
@@ -274,7 +309,7 @@ const eslintConfig = defineConfig([
   })),
   // The index.ts files themselves: named re-exports, one line per module, and nothing else.
   {
-    files: ["src/components/ui/index.ts", "src/features/*/index.ts"],
+    files: ["src/components/ui/index.ts", "src/components/shared/index.ts", "src/features/*/index.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

@@ -4,29 +4,8 @@
 
 export { AppFooter } from "@/features/shell/app-footer/app-footer";
 export { AppHeader } from "@/features/shell/app-header/app-header";
-export { Avatar, initials } from "@/features/shell/avatar/avatar";
 export { ApplicationsBackLink, ApplicationsBreadcrumb, rememberView } from "@/features/shell/back-links/back-links";
 export { FormPage, TitleBlock } from "@/features/shell/form-page/form-page";
-export {
-  CalendarBigfoot,
-  CalendarSurprisedBigfoot,
-  CelebratingBigfoot,
-  ClipboardBigfoot,
-  ClipboardWritingBigfoot,
-  ClockBigfoot,
-  DoubleThumbsUpBigfoot,
-  FamilyBigfoot,
-  FolderHugBigfoot,
-  MagnifierBigfoot,
-  NotebookBigfoot,
-  PeekOverBigfoot,
-  PeekRightBigfoot,
-  PonderingCalendarBigfoot,
-  QuestionSignBigfoot,
-  SadBigfoot,
-  WelcomeBigfoot,
-  WritingBigfoot,
-} from "@/features/shell/illustrations/illustrations";
 export { PrefetchRoutes } from "@/features/shell/prefetch-routes/prefetch-routes";
 export { SummaryLine } from "@/features/shell/summary-line/summary-line";
 export { ThemeScript } from "@/features/shell/theme-script/theme-script";

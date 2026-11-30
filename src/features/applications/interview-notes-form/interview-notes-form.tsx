@@ -18,7 +18,7 @@ import { GetReadyFor } from "@/features/applications/application-when/applicatio
 import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders";
 import { PrepLookBack, TakeawayShowsOn } from "@/features/applications/prep-look-back/prep-look-back";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
-import { NotebookBigfoot, WritingBigfoot } from "@/features/shell";
+import { NotebookBigfoot, WritingBigfoot } from "@/components/shared";
 import type { SaveResult, SaveTracker } from "@/hooks/use-save-status";
 import { count } from "@/lib/format";
 import {

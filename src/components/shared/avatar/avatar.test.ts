@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials } from "@/features/shell/avatar/avatar";
+import { initials } from "@/components/shared/avatar/avatar";
 
 describe("initials", () => {
   it.each([

@@ -10,11 +10,13 @@ const eslint = new ESLint();
 // Real files, so the TypeScript project service can parse them; only their text is replaced.
 const IN = {
   ui: "src/components/ui/badge/badge.tsx",
+  shared: "src/components/shared/date-tile/date-tile.tsx",
   lib: "src/lib/calendar.ts",
   app: "src/app/page.tsx",
-  applications: "src/features/applications/status-tone/status-tone.ts",
+  applications: "src/features/applications/category-badge/category-badge.tsx",
   auth: "src/features/auth/auth-card/auth-card.tsx",
   home: "src/features/home/home-card/home-card.tsx",
+  journey: "src/features/journey/link-gone/link-gone.tsx",
   landing: "src/features/landing/hero/hero.tsx",
   shell: "src/features/shell/app-footer/app-footer.tsx",
   authTest: "src/features/auth/auth-card/auth-card.test.tsx",
@@ -47,6 +49,15 @@ describe("import boundaries", () => {
     [IN.applicationsStory, "@/features/home"],
     [IN.ui, "@/auth"],
     [IN.auth, "@/auth"],
+    // Shared components sit under every feature, so they can't reach one, or a route or an action (BIG-282).
+    [IN.ui, "@/components/shared"],
+    [IN.shared, "@/features/applications"],
+    [IN.shared, "@/features/shell"],
+    [IN.shared, "@/app/actions"],
+    [IN.shared, "@/auth"],
+    // What a second feature needs moves to shared rather than adding a link.
+    [IN.journey, "@/features/applications"],
+    [IN.shell, "@/features/auth"],
   ])("stop %s importing %s", async (from, source) => {
     expect(await blocked(from, source)).toBe(true);
   });
@@ -60,7 +71,12 @@ describe("import boundaries", () => {
     [IN.auth, "@/app/actions"],
     [IN.home, "@/features/applications"],
     [IN.landing, "@/features/auth"],
-    [IN.shell, "@/features/auth"],
+    [IN.shared, "@/components/ui"],
+    [IN.shared, "@/components/shared/status-tone/status-tone"],
+    [IN.shared, "@/hooks/use-is-client"],
+    [IN.shared, "@/lib/applications"],
+    [IN.journey, "@/components/shared"],
+    [IN.app, "@/components/shared"],
     [IN.app, "@/features/home"],
     [IN.authTest, "@/test/applications"],
     [IN.applicationsStory, "@/test/applications"],

@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { Button, buttonVariants, EditMark, MarkdownView } from "@/components/ui";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
-import { DateTile } from "@/features/applications/date-tile/date-tile";
+import { DateTile } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";

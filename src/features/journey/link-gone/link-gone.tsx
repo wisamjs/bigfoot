@@ -1,6 +1,6 @@
 import { Link2Off, TimerOff } from "lucide-react";
 import { ShareLinkFrame } from "@/features/journey/share-link-frame/share-link-frame";
-import { PeekOverBigfoot } from "@/features/shell";
+import { PeekOverBigfoot } from "@/components/shared";
 import { viewerCopy } from "@/lib/journey";
 
 /**

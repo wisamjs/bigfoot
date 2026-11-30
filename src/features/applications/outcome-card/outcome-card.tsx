@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import { Lightbulb } from "lucide-react";
-import { CelebratingBigfoot, SadBigfoot } from "@/features/shell";
+import { CelebratingBigfoot, SadBigfoot } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import { shortDay } from "@/lib/format";
 import { DIDNT_HAPPEN, OUTCOME_OPTIONS, outcomeSummary, parseDay, takeaways, type Application, type Outcome } from "@/lib/applications";

@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { DateTile } from "@/features/applications";
+import { DateTile } from "@/components/shared";
 import { calendarDaysBetween, INTERVIEW_CATEGORY_EXPLAINED } from "@/lib/applications";
 import { dayTime, relativeDays } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentType } from "react";
 import { expect, waitFor } from "storybook/test";
-import * as illustrations from "@/features/shell/illustrations/illustrations";
+import * as illustrations from "@/components/shared/illustrations/illustrations";
 
 // Every Bigfoot sprite (BIG-225), each on a card the way the app shows them, in dark and light.
 // The page stories show where each one sits; this one shows the whole library, placed or not.

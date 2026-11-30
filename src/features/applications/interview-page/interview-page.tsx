@@ -1,7 +1,8 @@
 import { InterviewEditor } from "@/features/applications/interview-editor/interview-editor";
 import { applicationHref } from "@/lib/routes";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
-import { AppHeader, ApplicationsBreadcrumb, FormPage, TitleBlock, QuestionSignBigfoot } from "@/features/shell";
+import { QuestionSignBigfoot } from "@/components/shared";
+import { AppHeader, ApplicationsBreadcrumb, FormPage, TitleBlock } from "@/features/shell";
 import type { Application, Interview, PrepLookBack, PrepTakeaway } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { InterviewStrip, type StripInterview } from "@/features/applications/interview-strip/interview-strip";
+import { InterviewStrip, type StripInterview } from "@/components/shared/interview-strip/interview-strip";
 
 // An application's interviews as the applications list and the journey's Where things stand draw
 // them: a mark per interview and "2 of 4" beside it. The marks are aria-hidden, so the play

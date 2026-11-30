@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button, Container } from "@/components/ui";
 import { HeroPreview } from "@/features/landing/hero-preview/hero-preview";
-import { PeekOverBigfoot, WelcomeBigfoot } from "@/features/shell";
+import { PeekOverBigfoot, WelcomeBigfoot } from "@/components/shared";
 
 /**
  * The landing page's first screen. On a phone Bigfoot stands above the heading, so the first thing a

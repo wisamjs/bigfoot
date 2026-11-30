@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useIsClient } from "@/hooks/use-is-client";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
-import { interviewMark } from "@/features/applications/status-tone/status-tone";
+import { interviewMark } from "@/components/shared";
 import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Interview, type Status } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
 import { TextSkeleton } from "@/components/ui";
