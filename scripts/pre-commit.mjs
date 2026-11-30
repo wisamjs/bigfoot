@@ -13,14 +13,15 @@
 // - All passing prints `pre-commit: ok (<seconds>s)`, then stages docs/snapshots/, which the story
 //   tests retake (scripts/snapshot-store.mjs). A failure prints, per failing check, its error count, its
 //   first two errors, and its log.
-// A commit of only .md files runs just the spelling check, as CI's review gate skips them too
-// (scripts/review-needed.mjs).
+// A commit of only .md files runs just the spelling check, as CI skips its code checks and review gate for a
+// PR of only .md files (scripts/code-changed.mjs, the one definition).
 // The package.json scripts stay as they are for CI's jobs: the checks run them, with extra flags for a
 // machine-readable report, or the tool itself when they check only the staged files.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { join, matchesGlob, relative } from "node:path";
+import { codeChanged } from "./code-changed.mjs";
 import { ROOT, settleSnapshots } from "./snapshot-store.mjs";
 
 export const LOG_DIR = ".precommit-logs";
@@ -48,14 +49,6 @@ const ruff = (...args) => ["uv", "run", "-q", "ruff", ...args];
  */
 export function spelled(path, { files, ignorePaths }) {
   return files.some((glob) => matchesGlob(path, glob)) && !ignorePaths.some((glob) => matchesGlob(path, glob));
-}
-
-/**
- * Whether the commit is only .md files (and so runs only the spelling check).
- * @param {string[]} staged every staged path, deletions included
- */
-export function onlyMarkdown(staged) {
-  return staged.length > 0 && staged.every((path) => path.endsWith(".md"));
 }
 
 /**
@@ -406,7 +399,8 @@ async function main() {
   const started = Date.now();
   const staged = gitFiles("diff", "--cached", "--name-only", "--diff-filter=ACMR");
   const partial = new Set(gitFiles("diff", "--name-only"));
-  const docsOnly = onlyMarkdown(gitFiles("diff", "--cached", "--name-only"));
+  // Deletions included, so deleting code is never docs-only.
+  const docsOnly = !codeChanged(gitFiles("diff", "--cached", "--name-only"));
   rmSync(join(ROOT, LOG_DIR), { recursive: true, force: true });
   mkdirSync(join(ROOT, LOG_DIR));
   const tmp = mkdtempSync(join(tmpdir(), "pre-commit-"));
