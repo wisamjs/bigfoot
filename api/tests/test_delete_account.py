@@ -36,7 +36,8 @@ def test_requires_a_token(client):
 def test_deletes_the_job_seeker_and_all_their_applications(settings, client, token):
     onboard(client, token())
     add(client, token())
-    for app in applications(client, token()):
+    # A Shortlisted sample can't have interviews (BIG-285).
+    for app in (a for a in applications(client, token()) if a["status"] != "shortlisted"):
         body = {
             "category": "technical",
             "title": "Technical",

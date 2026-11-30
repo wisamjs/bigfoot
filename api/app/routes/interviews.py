@@ -8,6 +8,7 @@ from psycopg import sql
 from app.auth import JobSeekerId
 from app.domain import INTERVIEWS_PER_APPLICATION_MAX
 from app.models import (
+    SHORTLISTED_INTERVIEW,
     ApplicationId,
     ErrorMessage,
     Interview,
@@ -65,7 +66,7 @@ def create_interview(
 ) -> Interview:
     """Add an interview to an application. The category, title, `at`, and at least one participant are
     required; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a
-    date in the past (422).
+    date in the past, and a Shortlisted application can't have one (422).
     Categories and titles can repeat, and interview notes and prep notes are optional. A participant sent by
     `id` must be one of the application's (422). The number of interviews per application is capped (409)."""
     with pool(request).connection() as conn, conn.transaction():
@@ -153,7 +154,10 @@ def delete_interview(
 
 
 def _check_at(application_status: str, at: datetime | None, *, creating: bool = False) -> None:
-    """A new interview is Unscheduled only on an In progress application; a Done one's dates are in the past."""
+    """A Shortlisted application has no interviews; a new interview is Unscheduled only on an In progress
+    application; a Done one's dates are in the past."""
+    if application_status == "shortlisted":
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, SHORTLISTED_INTERVIEW)
     try:
         if creating:
             check_unscheduled(application_status, at)

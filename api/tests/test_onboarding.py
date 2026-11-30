@@ -30,12 +30,13 @@ def test_first_time_seeds_sample_applications(client, token):
     assert onboard(client, token()) == {"samples_seeded": True}
 
     apps = applications(client, token())
-    assert 3 <= len(apps) <= 4
+    assert 4 <= len(apps) <= 5
     assert all(a["is_sample"] for a in apps)
     assert {(a["status"], a["outcome"]) for a in apps} >= {
         ("in_progress", None),
         ("done", "offer"),
         ("done", "rejected"),
+        ("shortlisted", None),
     }
     # One with a completed and an upcoming interview, one new and Waiting.
     assert any([i["completed"] for i in a["interviews"]] == [True, False] for a in apps)
@@ -44,7 +45,10 @@ def test_first_time_seeds_sample_applications(client, token):
     assert all(a["posting_url"] is None and a["salary"] is None and a["location"] is None for a in apps)
 
     today = datetime.now(UTC).date()
-    assert all(date.fromisoformat(a["applied_on"]) < today for a in apps)
+    applied = [a for a in apps if a["status"] != "shortlisted"]
+    assert all(date.fromisoformat(a["applied_on"]) < today for a in applied)
+    # The Shortlisted one has no applied date and no interviews (BIG-285).
+    assert all(a["applied_on"] is None and not a["interviews"] for a in apps if a["status"] == "shortlisted")
     # Every sample interview is Scheduled: the samples show none Unscheduled (docs/adr/0009).
     assert all(i["at"] is not None for a in apps for i in a["interviews"])
     upcoming = [i for a in apps for i in a["interviews"] if not i["completed"]]
@@ -122,4 +126,4 @@ def test_concurrent_calls_seed_once(client, token):
 
     assert sum(r["samples_seeded"] for r in results) == 1
     apps = applications(client, headers)
-    assert 3 <= len(apps) <= 4 and len({a["company"] for a in apps}) == len(apps)
+    assert 4 <= len(apps) <= 5 and len({a["company"] for a in apps}) == len(apps)

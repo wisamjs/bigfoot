@@ -2,17 +2,26 @@ import type { ReactElement, ReactNode } from "react";
 import { AddApplicationLink } from "@/features/applications/add-links/add-links";
 import { ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { ApplicationsCard, FilteredApplications } from "@/features/applications/filtered-applications/filtered-applications";
+import { ShortlistCard } from "@/features/applications/shortlist-card/shortlist-card";
 import { AppFooter, AppHeader, SummaryLine } from "@/features/shell";
 import { Container, LoadingRegion, Skeleton } from "@/components/ui";
-import { applicationsSummary, type Application } from "@/lib/applications";
+import { applicationsSummary, type Application, type ShortlistedApplication } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The applications page (/applications, BIG-252): every application of the job seeker, filtered by
- * progress and sorted, in one table. The route loads them; the Pages/Applications stories pass fixed
- * ones.
+ * The applications page (/applications, BIG-252): the Shortlist (BIG-285), then every application
+ * the job seeker has applied to, filtered by progress and sorted, in one table. The route loads them;
+ * the Pages/Applications stories pass fixed ones.
  */
-export function ApplicationsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
+export function ApplicationsPage({
+  user,
+  applications,
+  shortlist,
+}: {
+  user: CurrentUser;
+  applications: Application[];
+  shortlist: ShortlistedApplication[];
+}) {
   return (
     <ApplicationsLayout
       header={<AppHeader user={user} current="/applications" />}
@@ -20,6 +29,7 @@ export function ApplicationsPage({ user, applications }: { user: CurrentUser; ap
       // With no applications, the empty card's own "Add your first application" is the one brand button.
       add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
     >
+      <ShortlistCard shortlist={shortlist} />
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>
   );

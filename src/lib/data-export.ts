@@ -9,7 +9,7 @@ import {
   OUTCOME_OPTIONS,
   participantText,
   STATUS_OPTIONS,
-  type Application,
+  type AnyApplication,
   type Interview,
 } from "@/lib/applications";
 import type { AccessToken, JobSeekerRecord, ShareLink } from "@/lib/api";
@@ -50,7 +50,7 @@ function csvCell(value: string | null) {
 
 const CSV_COLUMNS: {
   header: string;
-  value: (app: Application) => string | null;
+  value: (app: AnyApplication) => string | null;
 }[] = [
   { header: "Company", value: (a) => a.company },
   { header: "Title", value: (a) => a.title },
@@ -82,7 +82,7 @@ const CSV_COLUMNS: {
   // the interviews column.
   ...INTERVIEW_NOTES_FIELDS.map((field) => ({
     header: INTERVIEW_NOTES_LABELS[field],
-    value: (a: Application) =>
+    value: (a: AnyApplication) =>
       a.interviews
         .filter((i) => i[field])
         .map((i) => `${interviewName(i)}: ${i[field]}`)
@@ -117,7 +117,7 @@ function isoUtc(timestamp: string) {
 }
 
 /** One row per application, with display labels. UTF-8 with a BOM so Excel reads accents. */
-export function applicationsCsv(applications: Application[]) {
+export function applicationsCsv(applications: AnyApplication[]) {
   const rows = [CSV_COLUMNS.map((c) => c.header), ...applications.map((app) => CSV_COLUMNS.map((c) => c.value(app)))];
   return `﻿${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
@@ -130,7 +130,7 @@ export function applicationsCsv(applications: Application[]) {
 export function dataExportJson(
   user: CurrentUser,
   record: JobSeekerRecord | null,
-  applications: Application[],
+  applications: AnyApplication[],
   accessTokens: AccessToken[],
   shareLinks: ShareLink[],
   now: Date,

@@ -12,7 +12,9 @@ import {
   MOBILE,
   northwindWithPanel,
   PAGE,
+  NARROW,
   quillon,
+  shortlist,
   unscheduledApplications,
   user,
 } from "@/test/pages";
@@ -20,6 +22,7 @@ import {
   ApplicationNotFoundPage,
   ApplicationPage,
   ApplicationPageSkeleton,
+  ShortlistedApplicationPage,
 } from "@/features/applications/application-page/application-page";
 
 // An application's page, whole, as /applications/[id] renders it (BIG-203), at a laptop's width and
@@ -143,3 +146,17 @@ const laterDateTbd: Story = {
 };
 export const LaterDateTbdDesktop: Story = { ...laterDateTbd, ...DESKTOP };
 export const LaterDateTbdMobile: Story = { ...laterDateTbd, ...MOBILE };
+
+/** A Shortlisted application (BIG-285): "Shortlisted · Nov 17", Mark applied, and its details, at the address it keeps once applied. */
+const shortlisted: Story = {
+  render: () => <ShortlistedApplicationPage user={user} app={shortlist[0]} />,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Shortlisted · Nov 17");
+    await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const ShortlistedDesktop: Story = { ...shortlisted, ...DESKTOP };
+export const ShortlistedMobile: Story = { ...shortlisted, ...MOBILE };
+export const ShortlistedNarrow: Story = { ...shortlisted, ...NARROW };

@@ -39,7 +39,7 @@ from app.models import (
     check_office_days,
     check_outcome,
     check_unscheduled,
-    latest_done_on,
+    latest_day,
 )
 
 APPLICATION = {"company": "Northwind", "title": "Engineer"}
@@ -225,10 +225,10 @@ def test_the_done_date_is_checked_against_the_applied_date_only_when_there_is_on
 
 def test_the_done_date_can_be_today_anywhere_but_not_later():
     # Tomorrow in UTC is already today in the time zones ahead of it.
-    assert latest_done_on() == datetime.now(UTC).date() + timedelta(days=1)
-    check_done("done", latest_done_on(), None, None)
+    assert latest_day() == datetime.now(UTC).date() + timedelta(days=1)
+    check_done("done", latest_day(), None, None)
     with pytest.raises(ValueError, match="done_on cannot be in the future"):
-        check_done("done", latest_done_on() + timedelta(days=1), None, None)
+        check_done("done", latest_day() + timedelta(days=1), None, None)
 
 
 def test_a_blank_outcome_note_is_null_so_an_in_progress_application_may_send_one():

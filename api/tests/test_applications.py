@@ -377,3 +377,91 @@ def test_patch_refuses_a_done_date_or_outcome_note_on_an_in_progress_application
 def test_the_database_keeps_the_done_date_and_outcome_note_to_done_applications(settings, columns):
     with connect(settings) as conn, pytest.raises(psycopg.errors.CheckViolation):
         conn.execute(f"insert into applications (job_seeker_id, company, title, {columns})")
+
+
+# Shortlisted (BIG-285)
+
+
+def test_create_shortlisted_has_no_applied_date_and_is_not_waiting(client, token):
+    shortlisted = create(client, token(), status="shortlisted")
+    assert (shortlisted["status"], shortlisted["applied_on"]) == ("shortlisted", None)
+    assert (shortlisted["is_waiting"], shortlisted["waiting_since"], shortlisted["interviews"]) == (False, None, [])
+    listed = client.get("/applications", headers=token()).json()
+    assert [(a["id"], a["status"]) for a in listed] == [(shortlisted["id"], "shortlisted")]
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"applied_on": "2026-11-02"},
+        {"outcome": "rejected"},
+        {"done_on": "2026-11-16"},
+        {"outcome_note": "Not now."},
+    ],
+)
+def test_create_shortlisted_refuses_an_applied_date_or_an_outcome(client, token, fields):
+    res = client.post("/applications", json={**NEW, "status": "shortlisted", **fields}, headers=token())
+    assert res.status_code == 422, res.text
+
+
+def test_a_shortlisted_application_can_be_edited_and_deleted(client, token):
+    shortlisted = create(client, token(), status="shortlisted")
+    res = client.patch(
+        f"/applications/{shortlisted['id']}",
+        json={"title": "Staff Engineer", "location": "remote", "posting_url": "https://jobs.example.com/1"},
+        headers=token(),
+    )
+    assert res.status_code == 200, res.text
+    assert (res.json()["title"], res.json()["status"], res.json()["applied_on"]) == (
+        "Staff Engineer",
+        "shortlisted",
+        None,
+    )
+    assert client.delete(f"/applications/{shortlisted['id']}", headers=token()).status_code == 204
+
+
+def test_mark_applied_dates_it_today_and_makes_it_waiting(client, token):
+    shortlisted = create(client, token(), status="shortlisted")
+    res = client.patch(f"/applications/{shortlisted['id']}", json={"status": "in_progress"}, headers=token())
+    assert res.status_code == 200, res.text
+    applied = res.json()
+    assert (applied["status"], applied["applied_on"]) == ("in_progress", utc_today().isoformat())
+    assert (applied["is_waiting"], applied["waiting_since"]) == (True, utc_today().isoformat())
+
+
+def test_mark_applied_keeps_an_applied_date_sent_with_it_but_never_one_in_the_future(client, token):
+    shortlisted = create(client, token(), status="shortlisted")
+    url = f"/applications/{shortlisted['id']}"
+    future = (utc_today() + timedelta(days=2)).isoformat()
+    assert client.patch(url, json={"status": "in_progress", "applied_on": future}, headers=token()).status_code == 422
+    res = client.patch(url, json={"status": "in_progress", "applied_on": "2026-11-02"}, headers=token())
+    assert res.status_code == 200, res.text
+    assert res.json()["applied_on"] == "2026-11-02"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"status": "done", "outcome": "rejected"},
+        {"applied_on": "2026-11-02"},
+        {"status": "shortlisted"},
+    ],
+)
+def test_a_shortlisted_application_changes_status_only_by_mark_applied(client, token, changes):
+    shortlisted = create(client, token(), status="shortlisted")
+    res = client.patch(f"/applications/{shortlisted['id']}", json=changes, headers=token())
+    assert res.status_code == 422, res.text
+
+
+def test_an_applied_application_never_goes_back_to_shortlisted(client, token):
+    applied = create(client, token())
+    res = client.patch(f"/applications/{applied['id']}", json={"status": "shortlisted"}, headers=token())
+    assert res.status_code == 422, res.text
+
+
+@pytest.mark.usefixtures("fresh_schema")
+def test_the_database_ties_the_applied_date_to_the_shortlisted_status(settings):
+    with connect(settings) as conn, pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, status) values ('alice', 'A', 'B', 'shortlisted')"
+        )
