@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
-import { applications, DESKTOP, MOBILE, NARROW, PAGE, shortlist, unscheduledApplications, user } from "@/test/pages";
+import { applications, DESKTOP, MOBILE, NARROW, PAGE, postings, unscheduledApplications, user } from "@/test/pages";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
 // The applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
@@ -10,7 +10,7 @@ import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applicati
 const meta = {
   title: "Pages/Applications",
   component: ApplicationsPage,
-  args: { user, applications, shortlist: [] },
+  args: { user, applications, postings: [] },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/applications" } } },
 } satisfies Meta<typeof ApplicationsPage>;
@@ -230,37 +230,36 @@ export const LoadingDesktop: Story = {
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * The Shortlist (BIG-285) above the table, outside the filter and its counts: the summary line counts
- * only the applications applied to.
+ * The Postings card (BIG-304) above the table, outside the filter and its counts: the summary line
+ * counts only applications.
  */
-const withShortlist: Story = {
-  args: { shortlist },
+const withPostings: Story = {
+  args: { postings },
   play: async ({ canvas, canvasElement }) => {
-    const card = canvas.getByRole("region", { name: /^Shortlist/ });
+    const card = canvas.getByRole("region", { name: /^Postings/ });
     const table = canvas.getByRole("region", { name: "All applications" });
     await expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(table.getBoundingClientRect().top);
     await expect(within(table).queryByText("Alder & Finch")).not.toBeInTheDocument();
     await expect(within(card).getAllByRole("button", { name: /^Mark applied/ })).toHaveLength(2);
-    await expect(canvas.queryByText(/Shortlisted\b.*·.*In progress/)).not.toBeInTheDocument();
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
-export const ShortlistDesktop: Story = { ...withShortlist, ...DESKTOP };
-export const ShortlistMobile: Story = { ...withShortlist, ...MOBILE };
-export const ShortlistNarrow: Story = { ...withShortlist, ...NARROW };
+export const PostingsDesktop: Story = { ...withPostings, ...DESKTOP };
+export const PostingsMobile: Story = { ...withPostings, ...MOBILE };
+export const PostingsNarrow: Story = { ...withPostings, ...NARROW };
 
-/** Just after Add to shortlist (BIG-286): the new row marked in the Shortlist card, as the table marks a row just added. */
-const justShortlisted: Story = {
+/** Just after Save posting (BIG-304): the new row marked in the Postings card, as the table marks a row just added. */
+const justSaved: Story = {
   ...at({ added: "alder" }),
-  args: { shortlist },
+  args: { postings },
   play: async ({ canvasElement, canvas }) => {
-    const card = canvas.getByRole("region", { name: /^Shortlist/ });
-    await expect(card.querySelector('li[data-application-id="alder"]')).toHaveClass("bg-brand-softer");
-    await expect(card.querySelector('li[data-application-id="kestrel"]')).not.toHaveClass("bg-brand-softer");
+    const card = canvas.getByRole("region", { name: /^Postings/ });
+    await expect(card.querySelector('li[data-posting-id="alder"]')).toHaveClass("bg-brand-softer");
+    await expect(card.querySelector('li[data-posting-id="kestrel"]')).not.toHaveClass("bg-brand-softer");
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
-export const JustShortlistedDesktop: Story = { ...justShortlisted, ...DESKTOP };
-export const JustShortlistedMobile: Story = { ...justShortlisted, ...MOBILE };
+export const JustSavedDesktop: Story = { ...justSaved, ...DESKTOP };
+export const JustSavedMobile: Story = { ...justSaved, ...MOBILE };

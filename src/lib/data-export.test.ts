@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Application, Interview } from "./applications";
 import { applicationsCsv, dataExportJson, exportFileName, neutralizeFormula } from "./data-export";
-import { shortlisted } from "@/test/applications";
+import { posting } from "@/test/applications";
 
 const ts = "2026-11-02T15:00:00.000Z";
 
@@ -140,7 +140,7 @@ describe("applicationsCsv", () => {
     expect(row).toEqual({
       Company: "Café, Inc.",
       Title: "Engineer",
-      "Job posting URL": "",
+      "Posting link": "",
       Location: "",
       Salary: "",
       "Applied date": "2026-11-01",
@@ -185,13 +185,6 @@ describe("applicationsCsv", () => {
     };
     const rows = parseCsv(applicationsCsv([application({ interviews: [unscheduled] })]).slice(1));
     expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People management)");
-  });
-
-  it("writes a Shortlisted application with its status and an empty applied date (BIG-285)", () => {
-    const rows = parseCsv(applicationsCsv([shortlisted("s1", { company: "Alder & Finch" })]).slice(1));
-    expect(rows[1][rows[0].indexOf("Status")]).toBe("Shortlisted");
-    expect(rows[1][rows[0].indexOf("Applied date")]).toBe("");
-    expect(rows[1][rows[0].indexOf("Company")]).toBe("Alder & Finch");
   });
 
   it("quotes cells holding quotes and newlines", () => {
@@ -269,7 +262,8 @@ describe("dataExportJson", () => {
       samples_seeded_at: "2026-11-10T12:00:01Z",
       last_seen_at: "2026-11-13T12:00:00Z",
     };
-    const data = JSON.parse(dataExportJson(user, record, [app], [accessToken], [shareLink], now));
+    const saved = posting("p1", { company: "Alder & Finch" });
+    const data = JSON.parse(dataExportJson(user, record, [saved], [app], [accessToken], [shareLink], now));
     expect(data).toEqual({
       exported_at: "2026-11-14T05:00:00.000Z",
       profile: {
@@ -281,6 +275,8 @@ describe("dataExportJson", () => {
         samples_received_at: "2026-11-10T12:00:01Z",
         last_seen_at: "2026-11-13T12:00:00Z",
       },
+      // Postings in a section of their own, beside the applications (BIG-304).
+      postings: [saved],
       applications: [app],
       access_tokens: [
         {
@@ -313,14 +309,14 @@ describe("dataExportJson", () => {
 
   it("never exports an access token's secret or hash, even if the API sent one", () => {
     const leaky = { ...accessToken, token: "bigfoot_secret", token_hash: "abc123" };
-    const text = dataExportJson(user, null, [], [leaky], [], now);
+    const text = dataExportJson(user, null, [], [], [leaky], [], now);
     expect(text).not.toContain("bigfoot_secret");
     expect(text).not.toContain("abc123");
   });
 
   it("never exports a share link's passcode, its hash or its id, even if the API sent them", () => {
     const leaky = { ...shareLink, passcode: "maple-river-42", passcode_hash: "$argon2id$abc", passcode_version: 3 };
-    const text = dataExportJson(user, null, [], [], [leaky], now);
+    const text = dataExportJson(user, null, [], [], [], [leaky], now);
     expect(text).not.toContain("maple-river-42");
     expect(text).not.toContain("argon2id");
     expect(text).not.toContain("passcode_version");
@@ -328,8 +324,9 @@ describe("dataExportJson", () => {
   });
 
   it("still exports when the job seeker has no database record yet", () => {
-    const data = JSON.parse(dataExportJson(user, null, [], [], [], now));
+    const data = JSON.parse(dataExportJson(user, null, [], [], [], [], now));
     expect(data.profile.account_created_at).toBeNull();
+    expect(data.postings).toEqual([]);
     expect(data.applications).toEqual([]);
     expect(data.access_tokens).toEqual([]);
     expect(data.share_links).toEqual([]);

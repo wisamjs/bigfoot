@@ -13,6 +13,7 @@ let signedIn: CurrentUser | null = null;
 vi.mock("@/lib/dal", () => ({ findCurrentUser: async () => signedIn }));
 vi.mock("@/lib/api", () => ({
   listApplications: async (jobSeekerId: string) => store[jobSeekerId] ?? [],
+  listPostings: async () => [],
   listAccessTokens: async (jobSeekerId: string) =>
     (tokens[jobSeekerId] ?? []).map((token) => ({
       ...token,

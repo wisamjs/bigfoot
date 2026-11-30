@@ -30,8 +30,8 @@ export const Dark: Story = { globals: { theme: "dark" } };
 
 export const Light: Story = { globals: { theme: "light" } };
 
-/** A role just shortlisted from Add to shortlist (BIG-286). */
-export const Shortlisted: Story = { args: { title: "Shortlisted Northwind Labs" } };
+/** A posting just saved from Save posting (BIG-304). */
+export const PostingSaved: Story = { args: { title: "Saved Northwind Labs" } };
 
 /** Just a title, with nothing to act on. */
 export const TitleOnly: Story = { args: { description: undefined, action: undefined } };

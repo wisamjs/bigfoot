@@ -1,5 +1,5 @@
 // A job seeker's copy of their data (BIG-12): a CSV of their applications for spreadsheets, and
-// JSON with everything Bigfoot holds about them. Served by src/app/account/export/route.ts.
+// JSON with everything Bigfoot holds about them, their postings included (BIG-304). Served by src/app/account/export/route.ts.
 
 import {
   locationText,
@@ -9,8 +9,9 @@ import {
   OUTCOME_OPTIONS,
   participantText,
   STATUS_OPTIONS,
-  type AnyApplication,
+  type Application,
   type Interview,
+  type Posting,
 } from "@/lib/applications";
 import type { AccessToken, JobSeekerRecord, ShareLink } from "@/lib/api";
 import type { CurrentUser } from "@/lib/dal";
@@ -50,11 +51,11 @@ function csvCell(value: string | null) {
 
 const CSV_COLUMNS: {
   header: string;
-  value: (app: AnyApplication) => string | null;
+  value: (app: Application) => string | null;
 }[] = [
   { header: "Company", value: (a) => a.company },
   { header: "Title", value: (a) => a.title },
-  { header: "Job posting URL", value: (a) => a.posting_url },
+  { header: "Posting link", value: (a) => a.posting_url },
   { header: "Location", value: locationText },
   { header: "Salary", value: (a) => a.salary },
   { header: "Applied date", value: (a) => a.applied_on },
@@ -82,7 +83,7 @@ const CSV_COLUMNS: {
   // the interviews column.
   ...INTERVIEW_NOTES_FIELDS.map((field) => ({
     header: INTERVIEW_NOTES_LABELS[field],
-    value: (a: AnyApplication) =>
+    value: (a: Application) =>
       a.interviews
         .filter((i) => i[field])
         .map((i) => `${interviewName(i)}: ${i[field]}`)
@@ -117,20 +118,21 @@ function isoUtc(timestamp: string) {
 }
 
 /** One row per application, with display labels. UTF-8 with a BOM so Excel reads accents. */
-export function applicationsCsv(applications: AnyApplication[]) {
+export function applicationsCsv(applications: Application[]) {
   const rows = [CSV_COLUMNS.map((c) => c.header), ...applications.map((app) => CSV_COLUMNS.map((c) => c.value(app)))];
   return `﻿${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
 /**
- * Everything Bigfoot holds about the job seeker: their profile, every application field (each
+ * Everything Bigfoot holds about the job seeker: their profile, every posting field, every application field (each
  * interview's participants, interview notes and prep notes included), their access tokens' names and dates, and their share links' labels and dates. Never a
  * token's secret or a share link's passcode: Bigfoot stores only a hash of each.
  */
 export function dataExportJson(
   user: CurrentUser,
   record: JobSeekerRecord | null,
-  applications: AnyApplication[],
+  postings: Posting[],
+  applications: Application[],
   accessTokens: AccessToken[],
   shareLinks: ShareLink[],
   now: Date,
@@ -146,6 +148,7 @@ export function dataExportJson(
       samples_received_at: record?.samples_seeded_at ?? null,
       last_seen_at: record?.last_seen_at ?? null,
     },
+    postings,
     applications,
     access_tokens: accessTokens.map(({ name, created_at, last_used_at, expires_at }) => ({
       name,

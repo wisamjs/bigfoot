@@ -41,8 +41,8 @@ export function useApplicationsView(): ApplicationsView {
 }
 
 /**
- * The application just added (BIG-283), or just shortlisted (BIG-286), whose row is marked in the
- * applications table or the Shortlist card: `added=<id>`.
+ * The application just added (BIG-283), or posting just saved (BIG-304), whose row is marked in the
+ * applications table or the Postings card: `added=<id>`.
  */
 export function useAddedApplication(): string | null {
   return addedOf(useSearchParams());

@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { updateApplicationAction } from "@/app/applications/actions";
+import { updateApplicationAction, updatePostingAction } from "@/app/applications/actions";
 import { Button, Card, EditButton, ExternalLink, RequiredNote, SaveStatus } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
@@ -17,7 +17,7 @@ import {
   useDetails,
 } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { isShortlisted, OUTCOME_OPTIONS, parseDay, postingHost, type AnyApplication, type Application } from "@/lib/applications";
+import { isPosting, OUTCOME_OPTIONS, parseDay, postingHost, type Application, type Posting } from "@/lib/applications";
 import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
 
@@ -31,17 +31,21 @@ const LABELS: Record<DetailField, string> = {
   location: "Location",
   office_days: "Days in office",
   salary: "Salary",
-  posting_url: "Job posting URL",
+  posting_url: "Posting link",
 };
 
-/** The details as the application has them saved: what each field is compared with when it's left. */
-function savedDetails(app: AnyApplication): DetailValues {
+/** An application's dates and outcome note as saved; none for a posting, which has neither. */
+function savedEnding(app: Application | Posting): Pick<DetailValues, "applied_on" | "done_on" | "outcome_note"> {
+  if (isPosting(app)) return { applied_on: "", done_on: "", outcome_note: "" };
+  return { applied_on: app.applied_on, done_on: app.done_on ?? "", outcome_note: app.outcome_note ?? "" };
+}
+
+/** The details as the application or posting has them saved: what each field is compared with when it's left. */
+function savedDetails(app: Application | Posting): DetailValues {
   return {
     company: app.company,
     title: app.title,
-    applied_on: app.applied_on ?? "",
-    done_on: app.done_on ?? "",
-    outcome_note: app.outcome_note ?? "",
+    ...savedEnding(app),
     location: app.location ?? "",
     office_days: app.office_days ? String(app.office_days) : "",
     salary: app.salary ?? "",
@@ -50,9 +54,9 @@ function savedDetails(app: AnyApplication): DetailValues {
 }
 
 /**
- * The application page's Details card (BIG-174). It shows the applied date, once Done when it
- * ended ("Ended": the done date and the outcome), the salary (hidden behind Reveal each time the
- * page opens) and the job posting as text, and its edit button turns every detail, company and
+ * The application page's Details card (BIG-174), and a posting's (BIG-304), which has no dates. It
+ * shows the applied date, once Done when it ended ("Ended": the done date and the outcome), the salary
+ * (hidden behind Reveal each time the page opens) and the posting link as text, and its edit button turns every detail, company and
  * title included, and for a Done application the done date and outcome note, into fields. Each field saves by itself when it's left
  * (the applied date and location, when picked), and only if it changed, so every value saved was
  * checked first. A field that fails its check shows why beside it, keeps what was typed, and isn't
@@ -62,7 +66,7 @@ function savedDetails(app: AnyApplication): DetailValues {
  * save re-rendering the page and Done. A field only takes the saved value in when it changes
  * elsewhere and nothing was typed over the old one, so a save never resets a field being typed in.
  */
-export function DetailsCard({ app }: { app: AnyApplication }) {
+export function DetailsCard({ app }: { app: Application | Posting }) {
   const saved = savedDetails(app);
   const [seen, setSeen] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -114,16 +118,16 @@ export function DetailsCard({ app }: { app: AnyApplication }) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
     // The done date stays between the applied date and today, in the viewer's time zone.
-    // A Shortlisted application has neither date to edit (BIG-285).
+    // A posting has neither date to edit (BIG-304).
     const order =
-      !isShortlisted(app) && (name === "applied_on" || name === "done_on")
+      !isPosting(app) && (name === "applied_on" || name === "done_on")
         ? dateOrderError({ [name]: next as string | null }, app, todayLocal())
         : null;
     if (!details.checkField(name, next, order)) return;
     // Days in office are picked under Hybrid: sending it too keeps them valid however saves interleave.
     const changes = name === "office_days" ? { location: "hybrid" as const, office_days: next as number | null } : { [name]: next };
     void saves[name].run(async () => {
-      const result = await updateApplicationAction(app.id, changes);
+      const result = isPosting(app) ? await updatePostingAction(app.id, changes) : await updateApplicationAction(app.id, changes);
       if (!result.ok && result.fieldErrors) details.setFieldErrors((prev) => ({ ...prev, ...result.fieldErrors }));
       return result;
     });
@@ -168,19 +172,19 @@ export function DetailsCard({ app }: { app: AnyApplication }) {
 }
 
 /**
- * The details as text: the applied date and how long ago (none while Shortlisted), when a Done application ended, the salary
- * behind Reveal, and the job posting. A detail not added yet is an add link (hierarchy.md,
+ * The details as text: the applied date and how long ago (none for a posting), when a Done application ended, the salary
+ * behind Reveal, and the posting link. A detail not added yet is an add link (hierarchy.md,
  * Hierarchy 5), which `onAdd` opens the fields at.
  */
-function DetailsText({ app, onAdd }: { app: AnyApplication; onAdd: (name: DetailField) => void }) {
+function DetailsText({ app, onAdd }: { app: Application | Posting; onAdd: (name: DetailField) => void }) {
   return (
     <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-1">
-      {app.applied_on !== null && (
+      {!isPosting(app) && (
         <Detail term="Applied">
           <AppliedOn date={app.applied_on} />
         </Detail>
       )}
-      {app.status === "done" && (
+      {!isPosting(app) && app.status === "done" && (
         <Detail term="Ended">
           <Ended app={app} onAdd={() => onAdd("done_on")} />
         </Detail>
@@ -188,8 +192,8 @@ function DetailsText({ app, onAdd }: { app: AnyApplication; onAdd: (name: Detail
       <Detail term="Salary" className="order-last col-span-2 lg:order-none lg:col-span-1">
         <Salary salary={app.salary} onAdd={() => onAdd("salary")} />
       </Detail>
-      <Detail term="Job posting">
-        <Posting url={app.posting_url} onAdd={() => onAdd("posting_url")} />
+      <Detail term="Posting link">
+        <PostingLink url={app.posting_url} onAdd={() => onAdd("posting_url")} />
       </Detail>
     </dl>
   );
@@ -254,10 +258,10 @@ function Salary({ salary, onAdd }: { salary: string | null; onAdd: () => void })
   );
 }
 
-/** The posting's host name ("careers.example.com"), opening the posting in a new tab. */
-function Posting({ url, onAdd }: { url: string | null; onAdd: () => void }) {
+/** The posting link's host name ("careers.example.com"), opening the posting in a new tab. */
+function PostingLink({ url, onAdd }: { url: string | null; onAdd: () => void }) {
   const host = postingHost(url);
-  if (!url || !host) return <AddDetail label="job posting" onClick={onAdd} />;
+  if (!url || !host) return <AddDetail label="posting link" onClick={onAdd} />;
   return (
     <ExternalLink href={url} className="font-medium text-fg-brand underline underline-offset-4 hover:text-fg-brand-strong">
       {host}

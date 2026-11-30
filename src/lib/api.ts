@@ -5,16 +5,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { accountTag } from "@/lib/account";
 import {
   applicationsTag,
-  appliedOf,
-  shortlistOf,
-  type AddedAs,
-  type AnyApplication,
   type Application,
   type ApplicationChanges,
   type Interview,
   type InterviewFields,
   type NewApplication,
-  type ShortlistedApplication,
+  type NewPosting,
+  type Posting,
+  type PostingFields,
 } from "@/lib/applications";
 import type { Journey, ShareLinkStatus } from "@/lib/journey";
 import { jobSeekerTag } from "@/lib/sentry";
@@ -44,7 +42,7 @@ function firewallHeaders(): Record<string, string> {
  */
 const PAGE_CACHE_LIFE = { stale: 300, revalidate: 60, expire: 3600 };
 
-/** Why a job posting link gave no posting to add (BIG-284); `board` is null for an unsupported link. */
+/** Why a posting link gave no posting to add (BIG-284); `board` is null for an unsupported link. */
 export type PostingProblem = {
   reason: "unsupported" | "not_found" | "unreachable";
   board: "ashby" | "greenhouse" | null;
@@ -59,7 +57,7 @@ export class ApiError extends Error {
     message: string,
     /** For a validation error (422): each field's message, keyed by field name. */
     readonly fieldErrors?: Record<string, string>,
-    /** For a job posting link that gave no posting (422 or 502): why. */
+    /** For a posting link that gave no posting (422 or 502): why. */
     readonly postingProblem?: PostingProblem,
   ) {
     super(message);
@@ -123,7 +121,7 @@ async function send<T>(jobSeekerId: string, path: string, init: { method?: strin
 const FIELD_LABELS: Record<string, string> = {
   company: "Company",
   title: "Title",
-  posting_url: "Job posting URL",
+  posting_url: "Posting link",
   location: "Location",
   office_days: "Days in office",
   salary: "Salary",
@@ -146,7 +144,7 @@ const FIELD_LABELS: Record<string, string> = {
 
 /**
  * FastAPI errors: {detail: string} or, for validation, {detail: [{loc, msg}]}. A validation error
- * also gives each field's message, worded to stand alone beside that field. A job posting link that
+ * also gives each field's message, worded to stand alone beside that field. A posting link that
  * gave no posting adds its `reason` and `board` to the detail.
  */
 async function apiError(
@@ -358,9 +356,14 @@ export function getJourney(id: string, viewerToken: string) {
   return viewerRequest<Journey>(`/share-links/${encodeURIComponent(id)}/journey`, { viewerToken });
 }
 
-/** Every application, Shortlisted ones included, straight from the API (the data download). */
+/** Every application, straight from the API (the data download). */
 export function listApplications(jobSeekerId: string) {
-  return request<AnyApplication[]>(jobSeekerId, "/applications");
+  return request<Application[]>(jobSeekerId, "/applications");
+}
+
+/** Every posting, straight from the API (the data download). */
+export function listPostings(jobSeekerId: string) {
+  return request<Posting[]>(jobSeekerId, "/postings");
 }
 
 /**
@@ -370,49 +373,75 @@ export function listApplications(jobSeekerId: string) {
  * once the lifetime below runs out. Use this for pages; `listApplications` always asks the API.
  */
 export async function getApplications(jobSeekerId: string): Promise<Application[]> {
-  return appliedOf(await readApplications(jobSeekerId));
-}
-
-/**
- * The job seeker's Shortlist (GLOSSARY.md, BIG-285): their Shortlisted applications, newest first,
- * from the same cached read as `getApplications`, which leaves them out so no progress, Home, or
- * interview code ever sees one.
- */
-export async function getShortlist(jobSeekerId: string): Promise<ShortlistedApplication[]> {
-  return shortlistOf(await readApplications(jobSeekerId));
-}
-
-async function readApplications(jobSeekerId: string) {
   // Outside the cached function: inside it, the call would run only on a miss.
   await identify(jobSeekerId);
   return cachedApplications(jobSeekerId);
 }
 
-// Not exported, so no caller can read another job seeker's applications by passing their id; the
-// id is part of the cache key and of the tag.
+/**
+ * The job seeker's postings (GLOSSARY.md, BIG-304), newest first, kept like `getApplications` and under
+ * the same tag, since Mark applied moves one into the applications.
+ */
+export async function getPostings(jobSeekerId: string): Promise<Posting[]> {
+  await identify(jobSeekerId);
+  return cachedPostings(jobSeekerId);
+}
+
+// Not exported, so no caller can read another job seeker's applications or postings by passing their
+// id; the id is part of the cache key and of the tag.
 async function cachedApplications(jobSeekerId: string) {
   "use cache";
   cacheTag(applicationsTag(jobSeekerId));
   cacheLife(PAGE_CACHE_LIFE);
-  return send<AnyApplication[]>(jobSeekerId, "/applications");
+  return send<Application[]>(jobSeekerId, "/applications");
+}
+
+async function cachedPostings(jobSeekerId: string) {
+  "use cache";
+  cacheTag(applicationsTag(jobSeekerId));
+  cacheLife(PAGE_CACHE_LIFE);
+  return send<Posting[]>(jobSeekerId, "/postings");
 }
 
 export function createApplication(jobSeekerId: string, fields: NewApplication) {
-  return request<AnyApplication>(jobSeekerId, "/applications", { method: "POST", body: fields });
+  return request<Application>(jobSeekerId, "/applications", { method: "POST", body: fields });
 }
 
-/**
- * What adding from a job posting link sends (BIG-284): any company and title typed win over the
- * posting's. It is added applied or Shortlisted (BIG-286), as `AddedAs` says.
- */
-export type PostingFields = { posting_url: string; company?: string; title?: string } & AddedAs;
+/** What adding from a posting link sends (BIG-284): any company and title typed win over the posting's. */
+export type FromLinkFields = { posting_url: string; company?: string; title?: string };
 
 /**
- * Reads the job posting at an Ashby or Greenhouse link and adds it as an application. A link that gives
- * no posting throws an ApiError with its `postingProblem`, unless the company and title were both sent.
+ * Reads the posting at an Ashby or Greenhouse link and adds it as an application, applied on
+ * `applied_on`. A link that gives no posting throws an ApiError with its `postingProblem`, unless the
+ * company and title were both sent.
  */
-export function createApplicationFromPosting(jobSeekerId: string, fields: PostingFields) {
-  return request<AnyApplication>(jobSeekerId, "/applications/from-posting", { method: "POST", body: fields });
+export function createApplicationFromLink(jobSeekerId: string, fields: FromLinkFields & { applied_on: string }) {
+  return request<Application>(jobSeekerId, "/applications/from-link", { method: "POST", body: fields });
+}
+
+export function createPosting(jobSeekerId: string, fields: NewPosting) {
+  return request<Posting>(jobSeekerId, "/postings", { method: "POST", body: fields });
+}
+
+/** Reads the posting at an Ashby or Greenhouse link and saves it, as `createApplicationFromLink` adds one. */
+export function createPostingFromLink(jobSeekerId: string, fields: FromLinkFields) {
+  return request<Posting>(jobSeekerId, "/postings/from-link", { method: "POST", body: fields });
+}
+
+export function updatePosting(jobSeekerId: string, id: string, changes: Partial<PostingFields>) {
+  return request<Posting>(jobSeekerId, `/postings/${encodeURIComponent(id)}`, { method: "PATCH", body: changes });
+}
+
+/** Mark applied (GLOSSARY.md, posting): the posting becomes an In progress application with the same id. */
+export function markApplied(jobSeekerId: string, id: string, appliedOn: string) {
+  return request<Application>(jobSeekerId, `/postings/${encodeURIComponent(id)}/apply`, {
+    method: "POST",
+    body: { applied_on: appliedOn },
+  });
+}
+
+export function deletePosting(jobSeekerId: string, id: string) {
+  return request<void>(jobSeekerId, `/postings/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export function updateApplication(jobSeekerId: string, id: string, changes: ApplicationChanges) {

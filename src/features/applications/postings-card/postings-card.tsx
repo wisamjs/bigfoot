@@ -19,36 +19,36 @@ import { ShortDay } from "@/features/applications/application-when/application-w
 import { useAddedApplication } from "@/features/applications/filtered-applications/applications-view";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
 import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
-import { locationText, postingHost, type ShortlistedApplication } from "@/lib/applications";
+import { locationText, postingHost, type Posting } from "@/lib/applications";
 import { applicationHref } from "@/lib/routes";
 
 /**
- * The Shortlist (GLOSSARY.md, BIG-285), above the applications table: the job seeker's Shortlisted
- * applications, newest first, each with its company and role, location, when it was shortlisted, its
- * job posting, and Mark applied. A row opens its application page from anywhere on it; the posting
- * and Mark applied sit above that link. On a phone each row stacks, Mark applied last. Outside the
- * table's progress filter, sort, and counts, and not shown at all while there are none. The row just
- * shortlisted from Add to shortlist (BIG-286) is marked, as the table marks the row just added.
+ * The Postings card (GLOSSARY.md, BIG-304), above the applications table until postings get a tab of
+ * their own (BIG-305): the job seeker's postings, newest first, each with its company and role,
+ * location, when it was saved, its posting link, and Mark applied. A row opens its page from anywhere
+ * on it; the posting link and Mark applied sit above that link. On a phone each row stacks, Mark
+ * applied last. Outside the table's progress filter, sort, and counts, and not shown at all while
+ * there are none. The row just saved from Save posting is marked, as the table marks the row just added.
  */
-export function ShortlistCard({ shortlist }: { shortlist: ShortlistedApplication[] }) {
+export function PostingsCard({ postings }: { postings: Posting[] }) {
   const headingId = useId();
   const added = useAddedApplication();
-  if (shortlist.length === 0) return null;
+  if (postings.length === 0) return null;
   return (
     <Card edge="line" asChild>
       <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-1 p-5 sm:p-7">
         <div className="flex items-center gap-2.5">
           <h2 id={headingId} className="m-0 type-section text-heading">
-            Shortlist
+            Postings
           </h2>
           <Badge tone="neutral">
-            {shortlist.length}
-            <span className="sr-only"> {shortlist.length === 1 ? "role" : "roles"} to apply to</span>
+            {postings.length}
+            <span className="sr-only"> {postings.length === 1 ? "role" : "roles"} to apply to</span>
           </Badge>
         </div>
         <ItemGroup>
-          {shortlist.map((app) => (
-            <ShortlistRow key={app.id} app={app} marked={app.id === added} />
+          {postings.map((posting) => (
+            <PostingRow key={posting.id} posting={posting} marked={posting.id === added} />
           ))}
         </ItemGroup>
       </section>
@@ -57,14 +57,14 @@ export function ShortlistCard({ shortlist }: { shortlist: ShortlistedApplication
 }
 
 /** A marked row's fill reaches past the card's text, so the row's content keeps its place. */
-const MARKED_SHORTLIST_ROW = `-mx-3 rounded-control px-3 first:pt-5 ${MARKED_ROW_CLASSES}`;
+const MARKED_POSTING_ROW = `-mx-3 rounded-control px-3 first:pt-5 ${MARKED_ROW_CLASSES}`;
 
-function ShortlistRow({ app, marked }: { app: ShortlistedApplication; marked: boolean }) {
+function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolean }) {
   const location = locationText(app);
   const host = postingHost(app.posting_url);
   return (
-    <Item variant="divided" asChild className={`flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 ${marked ? MARKED_SHORTLIST_ROW : ""}`}>
-      <li data-application-id={app.id}>
+    <Item variant="divided" asChild className={`flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 ${marked ? MARKED_POSTING_ROW : ""}`}>
+      <li data-posting-id={app.id}>
         <ItemContent>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <ItemTitle className="type-card-title group-hover/item:text-fg-brand-strong">
@@ -84,7 +84,7 @@ function ShortlistRow({ app, marked }: { app: ShortlistedApplication; marked: bo
           </ItemDescription>
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 text-xs leading-4 text-body">
             <span>
-              Shortlisted <ShortDay at={app.created_at} />
+              Saved <ShortDay at={app.created_at} />
             </span>
             {app.posting_url && host && (
               <>
@@ -95,14 +95,14 @@ function ShortlistRow({ app, marked }: { app: ShortlistedApplication; marked: bo
                 >
                   {host}
                   <span aria-hidden> ↗</span>
-                  <span className="sr-only"> (job posting, opens in a new tab)</span>
+                  <span className="sr-only"> (posting link, opens in a new tab)</span>
                 </ExternalLink>
               </>
             )}
           </p>
         </ItemContent>
         <ItemActions className="relative z-10 self-start sm:self-center">
-          <MarkApplied app={app} />
+          <MarkApplied posting={app} />
         </ItemActions>
       </li>
     </Item>

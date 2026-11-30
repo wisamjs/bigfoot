@@ -28,7 +28,7 @@ export const nextCellClasses = "hidden sm:table-cell";
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
 /** The just-added application's row: a soft brand fill inside a brand-tinted ring. */
-/** The look of the row just added (BIG-283), here and in the Shortlist card (BIG-286). */
+/** The look of the row just added (BIG-283), here and in the Postings card (BIG-304). */
 export const MARKED_ROW_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
 
 /**
