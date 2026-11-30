@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { componentProblems, paletteProblems } from "./check-tokens.mjs";
+import { componentProblems, extensionProblems, paletteProblems } from "./check-tokens.mjs";
 
 /** A globals.css with the given base, role and theme declarations, in the real file's tiers. */
 function css({ base = "", roles = "", theme = "", shadcn = "", rest = "" }) {
@@ -167,6 +167,33 @@ describe("componentProblems: every other arbitrary value (BIG-82)", () => {
         { path: "src/features/e.tsx", text: '<div className="lg:grid-cols-[minmax(0,1fr)_24rem] max-h-[55vh]" />' },
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("extensionProblems", () => {
+  const app = `${css({ base: BASE, roles: ROLES })}\n/* @tokens dark */\n:root[data-theme="dark"] {\n--brand: var(--pink-400);\n}`;
+  const extension = (base: string, roles: string, dark: string) =>
+    `/* @tokens base */\n:root {\n${base}\n}\n/* @tokens roles */\n:root {\n${roles}\n}\n/* @tokens dark */\n@media (prefers-color-scheme: dark) {\n  :root {\n${dark}\n  }\n}`;
+
+  it("passes tokens copied from globals.css, a subset included", () => {
+    expect(
+      extensionProblems({
+        css: app,
+        extensionCss: extension("--pink-800: #4f1135;", "--brand: var(--pink-800);", "--brand: var(--pink-400);"),
+      }),
+    ).toEqual([]);
+  });
+
+  it("fails a value that drifted, light or dark, and a token globals.css doesn't have", () => {
+    const problems = extensionProblems({
+      css: app,
+      extensionCss: extension("--pink-800: #4f1136;", "--brand: var(--pink-800);\n--fg: #2a0a1d;", "--brand: var(--pink-300);"),
+    });
+    expect(problems).toEqual([
+      "extension/src/styles.css: --pink-800 in its base or roles block is #4f1136; src/app/globals.css says #4f1135",
+      "extension/src/styles.css: --fg in its base or roles block isn't one of src/app/globals.css's",
+      "extension/src/styles.css: --brand in its dark block is var(--pink-300); src/app/globals.css says var(--pink-400)",
+    ]);
   });
 });
 

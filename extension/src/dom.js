@@ -9,7 +9,7 @@ export function el(tag, props = {}, ...children) {
 
 /** A link that opens in a new tab. */
 export function externalLink(href, text) {
-  return el('a', { href, target: '_blank', rel: 'noopener', textContent: text });
+  return el("a", { href, target: "_blank", rel: "noopener", textContent: text });
 }
 
 /**
@@ -17,12 +17,12 @@ export function externalLink(href, text) {
  * @param {HTMLElement} box
  * @param {{ kind?: '' | 'error' | 'success', title?: string, text?: string, link?: { href: string, text: string } }} notice
  */
-export function showNotice(box, { kind = '', title = '', text = '', link = null }) {
-  box.className = kind ? `notice ${kind}` : 'notice';
+export function showNotice(box, { kind = "", title = "", text = "", link = null }) {
+  box.className = kind ? `notice ${kind}` : "notice";
   box.replaceChildren(
-    ...(title ? [el('strong', { textContent: title })] : []),
+    ...(title ? [el("strong", { textContent: title })] : []),
     ...(text ? [text] : []),
-    ...(link ? [' ', externalLink(link.href, link.text)] : []),
+    ...(link ? [" ", externalLink(link.href, link.text)] : []),
   );
   box.hidden = false;
 }
