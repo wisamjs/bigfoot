@@ -1,0 +1,27 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/dundermifflin/jobs/4012345678",
+  "id": 4012345678,
+  "title": "Assistant to the Regional Manager, Scranton",
+  "company_name": "Dunder Mifflin AI",
+  "location": {
+    "name": "Scranton, PA"
+  },
+  "departments": [
+    {
+      "id": 1,
+      "name": "Sales",
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "pay_input_ranges": [
+    {
+      "min_cents": 5500000,
+      "max_cents": 6500000,
+      "currency_type": "USD",
+      "title": "Scranton",
+      "blurb": ""
+    }
+  ],
+  "content": "&lt;p&gt;Support the Regional Manager.&lt;/p&gt;"
+}

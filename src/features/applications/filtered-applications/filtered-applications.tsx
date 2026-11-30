@@ -23,7 +23,7 @@ import { progressCounts, type Application } from "@/lib/applications";
  * how many Done applications the Done filter would show.
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {
-  const { progress, sort, setProgress, setSort } = useApplicationsView();
+  const { progress, sort, added, setProgress, setSort } = useApplicationsView();
 
   if (applications.length === 0) {
     return (
@@ -63,7 +63,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
           />
         ) : (
           <div className="pb-2">
-            <ApplicationList applications={applications} shown={progress} linked flush sort={sort} onSort={setSort} />
+            <ApplicationList applications={applications} shown={progress} linked flush sort={sort} onSort={setSort} marked={added} />
             {counts.done > 0 && progress !== "done" && <DoneNotShown count={counts.done} />}
           </div>
         )}

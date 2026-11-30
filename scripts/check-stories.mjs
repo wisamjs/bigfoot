@@ -10,7 +10,7 @@ import { PAGES } from "./pages.mjs";
 export const SHOWN_IN = {
   "src/components/ui/field/field-error.tsx": "src/components/ui/field/field.stories.tsx",
   "src/features/applications/add-form-actions/add-form-actions.tsx":
-    "src/features/applications/new-application-form/new-application-form.stories.tsx",
+    "src/features/applications/add-application-dialog/add-application-dialog.stories.tsx",
   "src/features/applications/application-dialogs/application-dialogs.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
   "src/features/applications/application-row/application-row.tsx":
@@ -18,8 +18,10 @@ export const SHOWN_IN = {
   "src/features/applications/application-when/application-when.tsx":
     "src/features/applications/application-list/application-list.stories.tsx",
   "src/features/applications/details-fields/details-fields.tsx":
-    "src/features/applications/new-application-form/new-application-form.stories.tsx",
+    "src/features/applications/add-application-dialog/add-application-dialog.stories.tsx",
   "src/features/applications/details-form/details-form.tsx": "src/features/applications/application-editor/application-editor.stories.tsx",
+  "src/features/applications/new-application-form/new-application-form.tsx":
+    "src/features/applications/add-application-dialog/add-application-dialog.stories.tsx",
   "src/features/applications/category-badge/category-badge.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
   "src/features/applications/change-status-menu/change-status-menu.tsx":
@@ -82,7 +84,7 @@ export const ON_PAGE = {
   "src/features/legal/legal/legal.tsx": "/privacy",
   "src/features/shell/app-footer/app-footer.tsx": "/home",
   "src/features/shell/prefetch-routes/prefetch-routes.tsx": "/applications/[id]",
-  "src/features/shell/form-page/form-page.tsx": "/applications/new",
+  "src/features/shell/form-page/form-page.tsx": "/interviews/new",
   "src/features/shell/theme-script/theme-script.tsx": "/",
 };
 

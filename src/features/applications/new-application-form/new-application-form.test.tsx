@@ -1,23 +1,32 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
+import { showToast } from "@/components/ui";
 import { AddApplicationLink } from "@/features/applications/add-links/add-links";
+import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { NewApplicationForm } from "@/features/applications/new-application-form/new-application-form";
-import { dayWithYear, fullDayWithYear } from "@/lib/format";
-import { expectNothingInjected, forgetXss, XSS_NOW, XSS_TEXT, XSS_URLS } from "@/test/xss";
+import { expectNothingInjected, forgetXss, XSS_NOW, XSS_TEXT } from "@/test/xss";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
+// The toast is Sonner's, whose list outlives each test: what the form shows in it, checked here.
+vi.mock("@/components/ui", async (original) => ({ ...(await original<typeof import("@/components/ui")>()), showToast: vi.fn() }));
+
 // Server Actions are mocked at their module: what the form sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({
   createApplicationAction: vi.fn(),
+  createApplicationFromPostingAction: vi.fn(),
 }));
 
 beforeEach(() => {
   push.mockReset();
+  vi.mocked(showToast).mockReset();
   vi.mocked(actions.createApplicationAction).mockReset().mockResolvedValue({ ok: true, id: "new-id" });
+  vi.mocked(actions.createApplicationFromPostingAction)
+    .mockReset()
+    .mockResolvedValue({ ok: true, id: "new-id", company: "Dunder Mifflin", title: "Engineering Manager, Enterprise" });
 });
 
 function openAdd() {
@@ -27,99 +36,172 @@ function openAdd() {
 }
 
 describe("Add application", () => {
-  it("is a link from Home to its own page", () => {
+  it("is a link from Home, which opens over the page it's on", () => {
     render(<AddApplicationLink place="card" />);
     expect(screen.getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
   });
 
-  it("starts empty with Applied at today, and no status, interviews, Delete or Cancel", () => {
+  it("asks for a job posting link, or the company and title: no applied date, location, or salary", () => {
     const { form } = openAdd();
+    expect(within(form).getByLabelText("Job posting link")).toHaveValue("");
     expect(within(form).getByLabelText("Company")).toHaveValue("");
-    expect(within(form).queryByLabelText("Salary")).not.toBeInTheDocument();
-    const today = dayWithYear(new Date());
-    expect(within(form).getByRole("button", { name: `Applied, ${today}` })).toBeInTheDocument();
-    expect(within(form).queryByLabelText("Status")).not.toBeInTheDocument();
-    expect(within(form).queryByRole("button", { name: "Add interview" })).not.toBeInTheDocument();
-    expect(within(form).queryByRole("button", { name: "Delete application" })).not.toBeInTheDocument();
+    expect(within(form).getByLabelText("Title")).toHaveValue("");
+    expect(within(form).getAllByRole("textbox")).toHaveLength(3);
+    for (const gone of [/^Applied/, /^Salary/]) expect(within(form).queryByLabelText(gone)).not.toBeInTheDocument();
+    expect(within(form).queryByRole("radiogroup")).not.toBeInTheDocument();
     expect(within(form).queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
   });
 
-  it("marks Company, Title and Applied required, once with “* Required”, and gives every typed field an example", () => {
+  it("puts the link first, with its hint, then “or”, then the company and title, none of them required alone", () => {
     const { form } = openAdd();
-    expect(form).toHaveTextContent("* Required");
-    expect(
-      within(form)
-        .getAllByText("*", { selector: "div > span" })
-        .map((mark) => mark.previousElementSibling?.textContent),
-    ).toEqual(["Company", "Title", "Applied"]);
-    expect(within(form).getByLabelText("Company")).toBeRequired();
-    for (const [label, example] of [
-      ["Company", "Northwind Labs"],
-      ["Title", "Frontend Engineer"],
-      ["Job posting URL", "https://…"],
-    ]) {
-      expect(within(form).getByLabelText(label)).toHaveAttribute("placeholder", example);
-    }
+    const [link, company, title] = within(form).getAllByRole("textbox");
+    expect(link).toHaveAccessibleName("Job posting link");
+    expect(link).toHaveAccessibleDescription("From Ashby or Greenhouse. Bigfoot fills in the company, title, and location.");
+    expect(within(form).getByText("or")).toBeInTheDocument();
+    for (const field of [link, company, title]) expect(field).not.toBeRequired();
+    expect(form).not.toHaveTextContent("* Required");
+    expect(within(form).getByLabelText("Company")).toHaveAttribute("placeholder", "Northwind Labs");
+    expect(within(form).getByLabelText("Title")).toHaveAttribute("placeholder", "Frontend Engineer");
   });
 
-  it("picks a location, and for Hybrid its days in office, and sends both", async () => {
-    const { user, form } = openAdd();
-    await user.type(within(form).getByLabelText("Company"), "Birch");
-    await user.type(within(form).getByLabelText("Title"), "Engineer");
-    expect(within(form).queryByRole("radiogroup", { name: "Days in office" })).not.toBeInTheDocument();
-    await user.click(within(form).getByRole("radio", { name: "Hybrid" }));
-    await user.click(within(form).getByRole("radio", { name: "4 days a week" }));
-    await user.click(within(form).getByRole("button", { name: "Add application" }));
-
-    expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ location: "hybrid", office_days: 4 }));
-  });
-
-  it("creates the application from the details, trimmed, and opens its page", async () => {
+  it("adds the application, trimmed, applied today, and goes to the list with it marked", async () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), " Birch ");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    expect(actions.createApplicationAction).toHaveBeenCalledWith({
-      company: "Birch",
-      title: "Engineer",
-      applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-      location: null,
-      office_days: null,
-      posting_url: null,
-    });
-    expect(push).toHaveBeenCalledWith("/applications/new-id?added=1");
+    expect(actions.createApplicationAction).toHaveBeenCalledWith({ company: "Birch", title: "Engineer", applied_on: todayLocal() });
+    expect(push).toHaveBeenCalledWith("/applications?added=new-id");
   });
 
-  it("sends the applied date picked from the calendar", async () => {
+  it("says so in a toast whose Open opens the new application's page", async () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), "Birch");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
-    await user.click(within(form).getByRole("button", { name: /^Applied, / }));
-    const now = new Date();
-    const firstDay = fullDayWithYear(new Date(now.getFullYear(), now.getMonth(), 1));
-    await user.click(
-      within(screen.getByRole("grid")).getByRole("button", {
-        name: new RegExp(firstDay),
-      }),
-    );
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    const first = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-    expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ applied_on: first }));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Added Birch", description: "Engineer" })));
+    // Open, drawn as the toast draws it.
+    render(vi.mocked(showToast).mock.calls[0][0].action);
+    expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/applications/new-id");
   });
 
-  it("stays on the page and shows why adding failed", async () => {
+  it.each([
+    ["company", "Title", "Enter the company."],
+    ["title", "Company", "Enter the title."],
+  ])("names a missing %s beside its field, focuses it, and sends nothing", async (_, filled, message) => {
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText(filled), "Birch");
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    expect(within(form).getByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByRole("textbox", { description: message })).toHaveFocus();
+    expect(actions.createApplicationAction).not.toHaveBeenCalled();
+  });
+
+  it("stays open and shows why adding failed", async () => {
     vi.mocked(actions.createApplicationAction).mockResolvedValue({
       ok: false,
-      error: "Company is required",
+      error: "Couldn’t reach Bigfoot’s server. Try again.",
     });
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), "Birch");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: "Add application" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Company is required");
+    expect(await within(form).findByText(/Couldn’t reach Bigfoot’s server/)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
+  });
+});
+
+describe("Add application from a job posting link (BIG-284)", () => {
+  const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
+  const UNSUPPORTED = "Bigfoot can only read Ashby and Greenhouse job postings. Check the link, or enter the company and title below.";
+  const NOT_FOUND = "Couldn’t find that job posting on Ashby. It may have closed. Check the link, or enter the company and title below.";
+  const UNREACHABLE = "Couldn’t reach Greenhouse right now. Try again, or enter the company and title below.";
+
+  it("adds it from the link alone, trimmed, applied today, and names it as the posting does in the toast", async () => {
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), ` ${LINK} `);
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledWith({ posting_url: LINK, applied_on: todayLocal() });
+    expect(actions.createApplicationAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Added Dunder Mifflin", description: "Engineering Manager, Enterprise" }),
+    );
+  });
+
+  it("sends a typed company and title with the link, to win over the posting's", async () => {
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), LINK);
+    await user.type(within(form).getByLabelText("Company"), " Dunder Mifflin Paper ");
+    await user.type(within(form).getByLabelText("Title"), "EM");
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledWith({
+      posting_url: LINK,
+      company: "Dunder Mifflin Paper",
+      title: "EM",
+      applied_on: todayLocal(),
+    });
+  });
+
+  it("says “Reading the job posting…” while it reads, with Add application aria-disabled", async () => {
+    let finish: (result: { ok: false; error: string }) => void = () => {};
+    vi.mocked(actions.createApplicationFromPostingAction).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), LINK);
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    expect(within(form).getByText("Reading the job posting…")).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Add application" })).toHaveAttribute("aria-disabled", "true");
+    // A second press while it reads sends nothing more.
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+    expect(actions.createApplicationFromPostingAction).toHaveBeenCalledOnce();
+    finish({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
+    expect(await within(form).findByText(/Couldn’t reach Bigfoot’s server/)).toBeInTheDocument();
+  });
+
+  it("asks for a link, or the company and title, when nothing is filled in", async () => {
+    const { user, form } = openAdd();
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    const link = within(form).getByLabelText("Job posting link");
+    expect(link).toHaveFocus();
+    expect(link).toHaveAccessibleDescription("Paste a job posting link, or enter the company and title.");
+    expect(actions.createApplicationFromPostingAction).not.toHaveBeenCalled();
+    expect(actions.createApplicationAction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an unsupported link", UNSUPPORTED],
+    ["a missing posting", NOT_FOUND],
+    ["a board that doesn't answer", UNREACHABLE],
+  ])("shows why for %s under the link, in place of its hint, and focuses it", async (_, message) => {
+    vi.mocked(actions.createApplicationFromPostingAction).mockResolvedValue({
+      ok: false,
+      error: message,
+      fieldErrors: { posting_url: message },
+    });
+    const { user, form } = openAdd();
+    await user.type(within(form).getByLabelText("Job posting link"), LINK);
+    await user.click(within(form).getByLabelText("Company"));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+
+    const link = within(form).getByLabelText("Job posting link");
+    await waitFor(() => expect(link).toHaveFocus());
+    expect(link).toHaveAccessibleDescription(message);
+    expect(link).toBeInvalid();
+    expect(within(form).queryByText(/^From Ashby or Greenhouse/)).not.toBeInTheDocument();
+    // Once, under the link: not again in an alert or the save status.
+    expect(within(form).getAllByText(message)).toHaveLength(1);
+    expect(push).not.toHaveBeenCalled();
+
+    // Editing the link clears it, and the hint comes back.
+    await user.type(link, "x");
+    expect(link).toHaveAccessibleDescription(/^From Ashby or Greenhouse/);
   });
 });
 
@@ -134,52 +216,31 @@ describe("typed script (BIG-89): the Add form", () => {
     vi.useRealTimers();
   });
 
-  async function openAdd() {
-    const user = userEvent.setup();
-    render(<NewApplicationForm />);
-    const panel = screen.getByRole("form", { name: "New application" });
+  async function openForm() {
+    const { user, form } = openAdd();
     /** Pastes rather than types: user-event reads braces and brackets as key names. */
     async function fill(label: string, value: string) {
-      const input = within(panel).getByLabelText(label);
+      const input = within(form).getByLabelText(label);
       await user.clear(input);
       await user.click(input);
       await user.paste(value);
     }
-    return { user, panel, fill };
+    return { user, form, fill };
   }
 
-  it.each(XSS_URLS.filter((url) => url.trim() === url))(
-    "refuses Posting link %j beside the field, announced, and sends nothing",
-    async (url) => {
-      const { user, panel, fill } = await openAdd();
-      await fill("Company", "Birch");
-      await fill("Title", "Engineer");
-      await fill("Job posting URL", url);
-      await user.click(within(panel).getByRole("button", { name: "Add application" }));
+  it("names the missing title beside it when only the company is filled in, and fixing it clears it", async () => {
+    const { user, form, fill } = await openForm();
+    await fill("Company", "Birch");
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-      const field = within(panel).getByLabelText("Job posting URL");
-      expect(field).toBeInvalid();
-      expect(field).toHaveAccessibleDescription("Enter a link that starts with http:// or https://.");
-      expect(field).toHaveFocus();
-      expect(within(panel).getByRole("alert")).toHaveTextContent("Enter a link that starts with http:// or https://.");
-      expect(actions.createApplicationAction).not.toHaveBeenCalled();
-    },
-  );
-
-  it("names every missing or too-long field at once, and focuses the first", async () => {
-    const { user, panel, fill } = await openAdd();
-    await fill("Job posting URL", `https://example.com/${"x".repeat(2100)}`);
-    await user.click(within(panel).getByRole("button", { name: "Add application" }));
-
-    expect(within(panel).getByLabelText("Company")).toHaveFocus();
-    expect(within(panel).getByLabelText("Company")).toHaveAccessibleDescription("Enter the company.");
-    expect(within(panel).getByLabelText("Title")).toHaveAccessibleDescription("Enter the title.");
-    expect(within(panel).getByRole("alert")).toHaveTextContent("Enter the company. 1 more field needs fixing.");
+    expect(within(form).getByLabelText("Title")).toHaveFocus();
+    expect(within(form).getByLabelText("Title")).toHaveAccessibleDescription("Enter the title.");
+    expect(within(form).getByLabelText("Company")).toBeValid();
+    expect(within(form).getByRole("alert")).toHaveTextContent("Enter the title.");
     expect(actions.createApplicationAction).not.toHaveBeenCalled();
 
-    // Fixing a field clears its error.
-    await fill("Company", "Birch");
-    expect(within(panel).getByLabelText("Company")).toBeValid();
+    await fill("Title", "Engineer");
+    expect(within(form).getByLabelText("Title")).toBeValid();
   });
 
   it("shows field errors the Server Action finds beside their fields", async () => {
@@ -188,18 +249,18 @@ describe("typed script (BIG-89): the Add form", () => {
       error: "Title can be at most 200 characters.",
       fieldErrors: { title: "Title can be at most 200 characters." },
     });
-    const { user, panel, fill } = await openAdd();
+    const { user, form, fill } = await openForm();
     await fill("Company", "Birch");
     await fill("Title", "Engineer");
-    await user.click(within(panel).getByRole("button", { name: "Add application" }));
-    expect(within(panel).getByLabelText("Title")).toHaveAccessibleDescription("Title can be at most 200 characters.");
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+    expect(within(form).getByLabelText("Title")).toHaveAccessibleDescription("Title can be at most 200 characters.");
   });
 
   it.each(XSS_TEXT)("sends %j exactly as typed, for the API to store and the pages to escape", async (payload) => {
-    const { user, panel, fill } = await openAdd();
+    const { user, form, fill } = await openForm();
     await fill("Company", payload);
     await fill("Title", payload);
-    await user.click(within(panel).getByRole("button", { name: "Add application" }));
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
 
     expect(actions.createApplicationAction).toHaveBeenCalledWith(
       expect.objectContaining({ company: payload.trim(), title: payload.trim() }),

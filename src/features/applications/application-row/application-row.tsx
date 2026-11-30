@@ -27,6 +27,9 @@ export const nextCellClasses = "hidden sm:table-cell";
 
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
+/** The just-added application's row: a soft brand fill inside a brand-tinted ring. */
+const MARKED_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
+
 /**
  * One application in the applications table, answering "what's next here?": company and role,
  * progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next (the soonest upcoming
@@ -34,16 +37,27 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
  * phone the row stacks: company, "role · Location", progress, then Next on one line (BIG-195). The
  * company is the row's heaviest text, and the next interview's title is lighter (BIG-259). A `link`
  * row opens its application page and ends in a chevron saying so; a `picture` (the landing page's
- * decorative list) holds no control.
+ * decorative list) holds no control. A `marked` row, the application just added (BIG-283), has a
+ * soft brand fill and ring until the job seeker leaves the list.
  */
-export function ApplicationRow({ job, group, row = "plain" }: { job: Application; group: Group; row?: NextRow }) {
+export function ApplicationRow({
+  job,
+  group,
+  row = "plain",
+  marked = false,
+}: {
+  job: Application;
+  group: Group;
+  row?: NextRow;
+  marked?: boolean;
+}) {
   const location = locationText(job);
   const linked = row === "link";
   return (
     <TableRow
       data-application-id={job.id}
       // relative: the company link's ::after covers the whole row.
-      className={`group relative ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
+      className={`group relative ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""} ${marked ? MARKED_CLASSES : ""}`}
     >
       <TableCell>
         <p className="m-0 text-sm leading-5 font-semibold text-heading">{linked ? <RowLink job={job} /> : job.company}</p>

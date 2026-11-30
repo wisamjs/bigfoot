@@ -8,6 +8,7 @@ import {
   changeShareLinkPasscode,
   createAccessToken,
   createApplication,
+  createApplicationFromPosting,
   createInterview,
   createShareLink,
   deleteAccount,
@@ -316,6 +317,34 @@ describe("the API's errors", () => {
     const error = await refusal(JSON.stringify({ detail: [{ loc: ["body", "colour"], msg: "isn't allowed" }, {}] }));
     expect(error.message).toBe("A field isn't allowed; A field is invalid");
     expect(error.fieldErrors).toEqual({});
+  });
+
+  it("says why a job posting link gave no posting (BIG-284)", async () => {
+    const error = await refusal(JSON.stringify({ detail: "No job posting at that link on Ashby.", reason: "not_found", board: "ashby" }));
+    expect(error).toMatchObject({
+      status: 422,
+      message: "No job posting at that link on Ashby.",
+      postingProblem: { reason: "not_found", board: "ashby" },
+    });
+    const unsupported = await refusal(JSON.stringify({ detail: "Only Ashby and Greenhouse.", reason: "unsupported", board: null }));
+    expect(unsupported.postingProblem).toEqual({ reason: "unsupported", board: null });
+  });
+
+  it.each([
+    { reason: "closed", board: "ashby" },
+    { reason: "not_found", board: "lever" },
+  ])("ignores a reason it doesn't know (%j)", async (problem) => {
+    const error = await refusal(JSON.stringify({ detail: "Nope", ...problem }));
+    expect(error).toMatchObject({ message: "Nope", postingProblem: undefined });
+  });
+
+  it("posts a job posting link to its own route", async () => {
+    fetchMock.mockImplementation(async () => Response.json({ id: "new-1" }, { status: 201 }));
+    const fields = { posting_url: "https://jobs.ashbyhq.com/dundermifflin/123", company: "Dunder Mifflin" };
+    await expect(createApplicationFromPosting("seeker-1", fields)).resolves.toEqual({ id: "new-1" });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/applications\/from-posting$/);
+    expect(init).toMatchObject({ method: "POST", body: JSON.stringify(fields) });
   });
 
   it.each([

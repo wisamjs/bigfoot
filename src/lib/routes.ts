@@ -3,7 +3,10 @@ import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/
 // The signed-in pages' addresses: links, redirects, and prefetches all build them here, so a Server
 // Action and a component agree on them without one importing the other.
 
-/** The Add application page, opened from the header's + (BIG-271). */
+/**
+ * Add application (BIG-283): followed from a page, it opens as a dialog over that page (a sheet on
+ * a phone), and Back closes it. Opened directly, it redirects to the applications list.
+ */
 export const ADD_APPLICATION_HREF = "/applications/new";
 
 /** The Add interview page with no application chosen, opened from the header's + (BIG-271). */
@@ -26,13 +29,17 @@ export function addInterviewHref(applicationId?: string) {
   return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
 }
 
-/** The search param that marks an application page opened just after adding it. */
+/** The applications list's search param that marks the application just added (BIG-283): `?added=<id>`. */
 export const ADDED_PARAM = "added";
 
-/** An application's own page, or with `added`, as it opens just after the application was added. */
-export function applicationHref(id: string, { added = false }: { added?: boolean } = {}) {
-  const path = `/applications/${encodeURIComponent(id)}`;
-  return added ? `${path}?${ADDED_PARAM}=1` : path;
+/** The applications list as it opens just after adding an application: All, with the new one's row marked. */
+export function applicationAddedHref(id: string) {
+  return `/applications?${new URLSearchParams({ [ADDED_PARAM]: id })}`;
+}
+
+/** An application's own page. */
+export function applicationHref(id: string) {
+  return `/applications/${encodeURIComponent(id)}`;
 }
 
 /** An interview's own page, under its application's. */

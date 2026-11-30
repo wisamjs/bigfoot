@@ -33,6 +33,7 @@ from app.domain import (
     Outcome,
     Status,
 )
+from app.postings import Board, Reason
 
 ACCESS_TOKEN_NAME_MAX = 100  # also a check constraint on access_tokens.name
 SHARE_LINK_LABEL_MAX = 100  # also a check constraint on share_links.label
@@ -377,6 +378,51 @@ class ApplicationCreate(BaseModel):
         check_office_days(self.location, self.office_days)
         check_done(self.status, self.done_on, self.outcome_note, self.applied_on)
         return self
+
+
+# Any one line of text: what isn't an Ashby or Greenhouse posting link is answered with `unsupported`, not a 422.
+PostingLink = Annotated[
+    str, Field(max_length=POSTING_URL_MAX_LENGTH), AfterValidator(_one_line), AfterValidator(_required_text)
+]
+
+
+class ApplicationFromPosting(BaseModel):
+    """A new application from the link to its job posting on Ashby or Greenhouse (BIG-284)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    posting_url: PostingLink = Field(
+        description=(
+            "The job posting's link: `https://jobs.ashbyhq.com/<board>/<job id>`, or "
+            "`https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`)."
+        ),
+        examples=["https://jobs.ashbyhq.com/northwind/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"],
+    )
+    company: Company | None = Field(
+        default=None, description="Saved instead of the posting's company, when sent.", examples=[EXAMPLE_COMPANY]
+    )
+    title: Title | None = Field(
+        default=None, description="Saved instead of the posting's title, when sent.", examples=[EXAMPLE_TITLE]
+    )
+    applied_on: date | None = Field(
+        default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
+    )
+
+
+class PostingProblem(BaseModel):
+    """Why a job posting link gave no posting to add (BIG-284)."""
+
+    detail: str = Field(description="What went wrong.", examples=["No job posting at that link on Ashby."])
+    reason: Reason = Field(
+        description=(
+            "`unsupported`: not an Ashby or Greenhouse job posting link. `not_found`: the board has no such "
+            "posting (closed, removed, or a wrong id). `unreachable`: the board didn't answer with one in time."
+        ),
+        examples=["not_found"],
+    )
+    board: Board | None = Field(
+        description="The board the link is on; null for an unsupported link.", examples=["ashby"]
+    )
 
 
 class InterviewAnswer(BaseModel):

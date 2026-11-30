@@ -38,13 +38,24 @@ type Props = {
    */
   sort?: ApplicationSort;
   onSort?: (sort: ApplicationSort) => void;
+  /** The id of the application just added (BIG-283), whose row is marked. */
+  marked?: string | null;
 };
 
 /**
  * The applications list: one table, a row per application `shown`, in `sort` order, or in their
  * progress groups.
  */
-export function ApplicationList({ applications, shown = "all", linked = false, decorative = false, flush = false, sort, onSort }: Props) {
+export function ApplicationList({
+  applications,
+  shown = "all",
+  linked = false,
+  decorative = false,
+  flush = false,
+  sort,
+  onSort,
+  marked,
+}: Props) {
   const rows = listRows(applications, shown, sort);
   const a11y = decorative ? decorativeProps(rows) : {};
   const row = rowKind(decorative, linked);
@@ -63,7 +74,7 @@ export function ApplicationList({ applications, shown = "all", linked = false, d
         <ColumnHeads sort={sort} onSort={onSort} />
         <TableBody>
           {rows.map(({ application, group }) => (
-            <ApplicationRow key={application.id} job={application} group={group} row={row} />
+            <ApplicationRow key={application.id} job={application} group={group} row={row} marked={application.id === marked} />
           ))}
         </TableBody>
       </Table>

@@ -58,7 +58,7 @@ export {
 } from "@/components/ui/dropdown-menu/dropdown-menu";
 export { EditButton, EditMark } from "@/components/ui/edit-button/edit-button";
 export { ExternalLink, safeHref } from "@/components/ui/external-link/external-link";
-export { FieldError, invalidProps } from "@/components/ui/field/field-error";
+export { FieldError, hintedProps, invalidProps } from "@/components/ui/field/field-error";
 export { Field, GroupLabel, RequiredMark, RequiredNote } from "@/components/ui/field/field";
 export { Input, inputVariants } from "@/components/ui/input/input";
 export { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle } from "@/components/ui/item/item";
@@ -66,6 +66,7 @@ export { Label } from "@/components/ui/label/label";
 export { MarkdownView } from "@/components/ui/markdown-view/markdown-view";
 export { notesMarkdown, readableMarkdown, remarkUnderlineOnly } from "@/components/ui/markdown-view/markdown";
 export { Modal } from "@/components/ui/modal/modal";
+export { SheetModal } from "@/components/ui/sheet-modal/sheet-modal";
 export { DayGrid, MonthGrid, type DayMark, type DayPicking } from "@/components/ui/month-grid/month-grid";
 export { PasswordInput } from "@/components/ui/password-input/password-input";
 export {
@@ -90,9 +91,11 @@ export {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select/select";
+export { Separator } from "@/components/ui/separator/separator";
 export { LoadingRegion, Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
 export { Switch } from "@/components/ui/switch/switch";
 export { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui/table/table";
 export { Textarea } from "@/components/ui/textarea/textarea";
+export { showToast, Toast, Toaster, TOAST_DURATION_MS } from "@/components/ui/toast/toast";
 export { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group/toggle-group";
 export { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip/tooltip";

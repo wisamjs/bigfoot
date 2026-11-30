@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { Field, GroupLabel, RequiredNote } from "@/components/ui/field/field";
-import { invalidProps } from "@/components/ui/field/field-error";
+import { hintedProps, invalidProps } from "@/components/ui/field/field-error";
 import { Input } from "@/components/ui/input/input";
 import { SaveStatus } from "@/components/ui/save-status/save-status";
 
@@ -59,6 +59,32 @@ export const Error: Story = {
   args: { required: true, error: "Enter the company’s name." },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText(/Company/)).toHaveAccessibleDescription("Enter the company’s name.");
+  },
+};
+
+/** A hint under the field says what to put in it, and is read with its label. */
+export const WithHint: Story = {
+  args: { id: "link", label: "Job posting link", hint: "From Ashby or Greenhouse. Bigfoot fills in the company, title, and location." },
+  render: (args) => (
+    <Field {...args}>
+      <Input id={args.id} type="url" {...hintedProps(args.id, args.error)} />
+    </Field>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("Job posting link")).toHaveAccessibleDescription(/^From Ashby or Greenhouse/);
+  },
+};
+
+/** An error takes the hint's place, with an alert icon, and is read with the label instead. */
+export const WithHintError: Story = {
+  ...WithHint,
+  args: {
+    ...WithHint.args,
+    error: "Bigfoot can only read Ashby and Greenhouse job postings. Check the link, or enter the company and title below.",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("Job posting link")).toHaveAccessibleDescription(/^Bigfoot can only read/);
+    await expect(canvas.queryByText(/^From Ashby or Greenhouse/)).not.toBeInTheDocument();
   },
 };
 

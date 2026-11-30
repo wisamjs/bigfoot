@@ -1311,6 +1311,111 @@
         ]
       }
     },
+    "/applications/from-posting": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Add an application from its job posting link",
+        "description": "Read a job posting on Ashby or Greenhouse and add it as an In progress application, in one step: the\nposting's company, title, location (when its workplace type gives one), and pay range, and its link in\nplain form as the job posting.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, the application is still added with them, keeping the link as its job posting when it is an\nhttp(s) URL. Otherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
+        "operationId": "create_application_from_posting_applications_from_posting_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationFromPosting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The job seeker already has 1,000 applications, the most Bigfoot keeps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse job posting link, or the board has no such posting (`reason`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PostingProblem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The board didn't answer with the posting (`unreachable`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostingProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ]
+      }
+    },
     "/applications/{application_id}": {
       "patch": {
         "tags": [
@@ -2487,6 +2592,74 @@
         ],
         "title": "ApplicationCreate",
         "description": "A new application. Blank optional text is stored as null."
+      },
+      "ApplicationFromPosting": {
+        "properties": {
+          "posting_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Posting Url",
+            "description": "The job posting's link: `https://jobs.ashbyhq.com/<board>/<job id>`, or `https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`).",
+            "examples": [
+              "https://jobs.ashbyhq.com/northwind/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"
+            ]
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company",
+            "description": "Saved instead of the posting's company, when sent.",
+            "examples": [
+              "Northwind Robotics"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Saved instead of the posting's title, when sent.",
+            "examples": [
+              "Frontend Engineer"
+            ]
+          },
+          "applied_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On",
+            "description": "When the job seeker applied. Defaults to today.",
+            "examples": [
+              "2026-11-02"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "posting_url"
+        ],
+        "title": "ApplicationFromPosting",
+        "description": "A new application from the link to its job posting on Ashby or Greenhouse (BIG-284)."
       },
       "ApplicationPatch": {
         "properties": {
@@ -3793,6 +3966,58 @@
         ],
         "title": "PasscodeChange",
         "description": "A share link's new passcode."
+      },
+      "PostingProblem": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "What went wrong.",
+            "examples": [
+              "No job posting at that link on Ashby."
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unsupported",
+              "not_found",
+              "unreachable"
+            ],
+            "title": "Reason",
+            "description": "`unsupported`: not an Ashby or Greenhouse job posting link. `not_found`: the board has no such posting (closed, removed, or a wrong id). `unreachable`: the board didn't answer with one in time.",
+            "examples": [
+              "not_found"
+            ]
+          },
+          "board": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ashby",
+                  "greenhouse"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board",
+            "description": "The board the link is on; null for an unsupported link.",
+            "examples": [
+              "ashby"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "reason",
+          "board"
+        ],
+        "title": "PostingProblem",
+        "description": "Why a job posting link gave no posting to add (BIG-284)."
       },
       "ShareLink": {
         "properties": {

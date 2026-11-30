@@ -124,41 +124,12 @@ export function DetailsFields({
   salary?: boolean;
 }) {
   const { id, values, set, fieldErrors } = details;
-
-  /** The props of one typed detail's input. */
-  function input(name: "company" | "title" | "salary" | "posting_url") {
-    return {
-      id: `${id}-${name}`,
-      value: values[name],
-      onChange: (e: ChangeEvent<HTMLInputElement>) => set(name, e.target.value),
-      onBlur: onCommit && ((e: FocusEvent<HTMLInputElement>) => onCommit(name, e.target.value)),
-      maxLength: APPLICATION_MAX_LENGTHS[name],
-      placeholder: PLACEHOLDERS[name],
-      ...invalidProps(`${id}-${name}-error`, fieldErrors[name]),
-    };
-  }
-
-  /** The props of one detail's Field, matching `input(name)`. */
-  function field(name: DetailField) {
-    return {
-      id: `${id}-${name}`,
-      error: fieldErrors[name],
-      status: status?.(name),
-    };
-  }
+  const input = (name: TypedDetail) => typedInputProps(details, name, onCommit);
+  const field = (name: DetailField) => fieldProps(details, name, status);
 
   return (
     <div className="flex flex-col gap-4">
-      {identity && (
-        <>
-          <Field label="Company" required {...field("company")}>
-            <Input type="text" required {...input("company")} />
-          </Field>
-          <Field label="Title" required {...field("title")}>
-            <Input type="text" required {...input("title")} />
-          </Field>
-        </>
-      )}
+      {identity && <IdentityFields details={details} onCommit={onCommit} status={status} />}
       <WhenFields details={details} app={app} onCommit={onCommit} field={field} />
       <Field label="Location" {...field("location")}>
         <ToggleGroup
@@ -222,6 +193,60 @@ export function DetailsFields({
         </div>
       </Field>
     </div>
+  );
+}
+
+/** The details typed into a plain text input. */
+type TypedDetail = "company" | "title" | "salary" | "posting_url";
+
+/** The props of one typed detail's input. */
+function typedInputProps(details: Details, name: TypedDetail, onCommit?: (name: DetailField, value: string) => void) {
+  const { id, values, set, fieldErrors } = details;
+  return {
+    id: `${id}-${name}`,
+    value: values[name],
+    onChange: (e: ChangeEvent<HTMLInputElement>) => set(name, e.target.value),
+    onBlur: onCommit && ((e: FocusEvent<HTMLInputElement>) => onCommit(name, e.target.value)),
+    maxLength: APPLICATION_MAX_LENGTHS[name],
+    placeholder: PLACEHOLDERS[name],
+    ...invalidProps(`${id}-${name}-error`, fieldErrors[name]),
+  };
+}
+
+/** The props of one detail's Field, matching `typedInputProps(name)`. */
+function fieldProps(details: Details, name: DetailField, status?: (name: DetailField) => ReactNode) {
+  return {
+    id: `${details.id}-${name}`,
+    error: details.fieldErrors[name],
+    status: status?.(name),
+  };
+}
+
+/**
+ * Company and Title: the details that name an application, and the first two of `DetailsFields`,
+ * where both are required. Add application asks for them or a job posting link (BIG-284), so there
+ * they aren't (`required={false}`).
+ */
+export function IdentityFields({
+  details,
+  onCommit,
+  status,
+  required = true,
+}: {
+  details: Details;
+  onCommit?: (name: DetailField, value: string) => void;
+  status?: (name: DetailField) => ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <>
+      <Field label="Company" required={required} {...fieldProps(details, "company", status)}>
+        <Input type="text" required={required} {...typedInputProps(details, "company", onCommit)} />
+      </Field>
+      <Field label="Title" required={required} {...fieldProps(details, "title", status)}>
+        <Input type="text" required={required} {...typedInputProps(details, "title", onCommit)} />
+      </Field>
+    </>
   );
 }
 

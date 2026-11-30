@@ -304,7 +304,9 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     expect(clickGoesThrough("Home")).toBe(true);
@@ -317,7 +319,9 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     await user.type(screen.getByLabelText("Title"), "Engineer");
@@ -330,13 +334,15 @@ describe("Add application", () => {
     const user = userEvent.setup();
     render(
       <Page>
-        <NewApplicationForm />
+        <UnsavedChanges>
+          <NewApplicationForm />
+        </UnsavedChanges>
       </Page>,
     );
     await user.type(screen.getByLabelText("Company"), "Acme");
     await user.type(screen.getByLabelText("Title"), "Engineer");
     await user.click(screen.getByRole("button", { name: "Add application" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications/new-id?added=1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
     // `push` is called in the same tick as the form marks itself added; the guard drops a render later.
     await waitFor(() => expect(guardIsUp()).toBe(false));
     expect(clickGoesThrough("Home")).toBe(true);

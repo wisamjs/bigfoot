@@ -14,21 +14,11 @@ import { interviewSections, isDone, type Application, type PrepLookBack, type Sh
  * progress, Mark done… and ⋯ with Delete application), the interviews as a strip, then the next
  * interview's card, a Done application's outcome card and the interviews card beside the Details card on wide screens, Details last
  * on narrow ones. Each interview opens its interview page, where it is edited.
- * `justAdded` is set when the page opens straight after adding the application: the interviews
- * card then prompts for its first interview.
  * Leaving with a detail typed but not saved asks first: the page puts this inside UnsavedChanges.
  * `lookBack` is what the next interview's prep looks back at, worked out by the page from every
  * application (BIG-181).
  */
-export function ApplicationEditor({
-  app,
-  justAdded = false,
-  lookBack,
-}: {
-  app: Application;
-  justAdded?: boolean;
-  lookBack?: PrepLookBack;
-}) {
+export function ApplicationEditor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
   const { next, later, completed, abandoned } = interviewSections(app);
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -39,7 +29,7 @@ export function ApplicationEditor({
         <div className="flex min-w-0 flex-col gap-6">
           {next && <NextInterviewCard app={app} interview={next} lookBack={lookBack} />}
           {isDone(app) && <OutcomeCard app={app} />}
-          <InterviewList app={app} later={later} completed={completed} abandoned={abandoned} justAdded={justAdded} />
+          <InterviewList app={app} later={later} completed={completed} abandoned={abandoned} />
         </div>
         <DetailsCard app={app} />
       </div>

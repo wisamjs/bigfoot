@@ -18,6 +18,9 @@ type Registry = {
 
 const UnsavedContext = createContext<Registry | null>(null);
 
+/** What a dialog's `UnsavedChanges` hands it: the prompt to place inside the dialog, and Back for its Close. */
+type Guard = { prompt: ReactNode; back: () => void };
+
 /**
  * Tells the nearest `UnsavedChanges` whether this part of the page holds changes that aren't
  * saved (typed but not sent, still inside a typing pause, or a save that failed), and how to focus
@@ -73,9 +76,12 @@ function leavingHref(e: MouseEvent): string | null {
  * blurs, and saves, as it's clicked) is waited for, and then the job seeker simply goes. With
  * nothing unsaved it does nothing at all.
  *
- * The prompt is part of the page, not a dialog, so it never stacks on another one.
+ * The prompt is part of the page, not a dialog, so it never stacks on another one. Inside a dialog,
+ * such as Add application's (BIG-283), pass `children` as a function: it gets the prompt to place
+ * inside the dialog, and `back`, which closes the dialog by going Back, asking first when anything is
+ * unsaved. (Back from the browser itself is caught as above.)
  */
-export function UnsavedChanges({ children }: { children: ReactNode }) {
+export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Guard) => ReactNode) }) {
   const router = useRouter();
   const sourcesRef = useRef(new Map<string, { unsaved: boolean; focus: () => void }>());
   const [anyUnsaved, setAnyUnsaved] = useState(false);
@@ -132,6 +138,12 @@ export function UnsavedChanges({ children }: { children: ReactNode }) {
     // The first unsaved field, in page order, once the prompt has gone and the field is reachable.
     const first = [...sourcesRef.current.values()].find((source) => source.unsaved);
     requestAnimationFrame(() => first?.focus());
+  }
+
+  /** Back, as a dialog's Close does: asks first while anything is unsaved. */
+  function back() {
+    if (anyUnsaved) updateLeaving({ by: "back", steps: -1 });
+    else window.history.back();
   }
 
   function discard() {
@@ -215,27 +227,35 @@ export function UnsavedChanges({ children }: { children: ReactNode }) {
     return () => prompt.removeEventListener("keydown", escape);
   }, [leaving]);
 
+  const prompt = leaving ? (
+    // role="alert": announced as it appears. A page region, not a dialog.
+    <div
+      ref={promptRef}
+      role="alert"
+      className="mb-6 flex flex-col gap-3 rounded-card border border-line-warning-subtle bg-warning-soft p-4"
+    >
+      <p className="m-0 text-sm font-medium text-fg-warning">You have unsaved changes. Leaving now throws them away.</p>
+      <div className="flex flex-wrap gap-3">
+        <Button ref={keepRef} size="sm" onClick={keepEditing}>
+          Keep editing
+        </Button>
+        <Button size="sm" variant="danger" onClick={discard}>
+          Discard
+        </Button>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <UnsavedContext value={registry}>
-      {leaving && (
-        // role="alert": announced as it appears. A page region, not a dialog.
-        <div
-          ref={promptRef}
-          role="alert"
-          className="mb-6 flex flex-col gap-3 rounded-card border border-line-warning-subtle bg-warning-soft p-4"
-        >
-          <p className="m-0 text-sm font-medium text-fg-warning">You have unsaved changes. Leaving now throws them away.</p>
-          <div className="flex flex-wrap gap-3">
-            <Button ref={keepRef} size="sm" onClick={keepEditing}>
-              Keep editing
-            </Button>
-            <Button size="sm" variant="danger" onClick={discard}>
-              Discard
-            </Button>
-          </div>
-        </div>
+      {typeof children === "function" ? (
+        children({ prompt, back })
+      ) : (
+        <>
+          {prompt}
+          {children}
+        </>
       )}
-      {children}
     </UnsavedContext>
   );
 }

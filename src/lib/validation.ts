@@ -24,6 +24,7 @@ import {
   type InterviewFields,
 } from "@/lib/applications";
 import { count, DATE_TBD } from "@/lib/format";
+import { LINK_OR_DETAILS } from "@/lib/postings";
 
 /** A message for each field that needs fixing, keyed by field name; empty when all is well. */
 export type FieldErrors<Field extends string = string> = Partial<Record<Field, string>>;
@@ -209,6 +210,22 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
     errors.done_on = "Enter the date it ended.";
   }
   return Object.assign(errors, statusErrors(fields, creating));
+}
+
+/**
+ * What's wrong with adding from a job posting link (BIG-284), as the API checks it: the link, any one
+ * line up to the job posting's length (what isn't a posting link is the API's to say), and, when
+ * sent, a company and title as Add application checks them, and the applied date.
+ */
+export function postingFieldsErrors(input: unknown): FieldErrors {
+  if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
+  const { posting_url: link, ...details } = input as Record<string, unknown>;
+  const errors = unknownFields(input, ["posting_url", "company", "title", "applied_on"]);
+  if (typeof link !== "string" || link.trim() === "") errors.posting_url = LINK_OR_DETAILS;
+  else if (link.length > APPLICATION_MAX_LENGTHS.posting_url)
+    errors.posting_url = tooLong("Job posting link", APPLICATION_MAX_LENGTHS.posting_url);
+  const { company, title, applied_on } = applicationErrors(details, { creating: false });
+  return Object.fromEntries(Object.entries({ ...errors, company, title, applied_on }).filter(([, problem]) => problem));
 }
 
 /**

@@ -2,15 +2,13 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { InterviewRow } from "@/features/applications/interview-row/interview-row";
 import { addInterviewHref } from "@/lib/routes";
 import { PonderingCalendarBigfoot } from "@/components/shared";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
 import { Button, Card } from "@/components/ui";
-
-const ADD_INTERVIEW_ID = "add-interview";
 
 /**
  * The application page's interviews card (BIG-174): Add interview, then the interviews still ahead
@@ -23,29 +21,13 @@ export function InterviewList({
   later,
   completed,
   abandoned,
-  justAdded = false,
 }: {
   app: Application;
   later: Interview[];
   completed: Interview[];
   abandoned: Interview[];
-  justAdded?: boolean;
 }) {
-  const [announcement, setAnnouncement] = useState("");
   const empty = app.interviews.length === 0;
-
-  // Straight after adding the application, the page asks for its first interview: focus lands on
-  // Add interview, and the "added" search param goes so a refresh or a shared link doesn't repeat it.
-  useEffect(() => {
-    if (!justAdded) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    // After mount, so the live region exists before its text changes and is announced.
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(ADD_INTERVIEW_ID)?.focus();
-      setAnnouncement(`${app.company} added`);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [justAdded, app.company]);
 
   return (
     <Card asChild>
@@ -56,14 +38,13 @@ export function InterviewList({
           </h2>
           {!empty && (
             <Button asChild variant="secondary">
-              <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
+              <Link href={addInterviewHref(app.id)}>
                 <Plus className="size-4" aria-hidden />
                 Add interview
               </Link>
             </Button>
           )}
         </div>
-        {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an interview lined up? Add it here.</p>}
         {empty ? (
           <NoInterviews app={app} />
         ) : (
@@ -76,7 +57,6 @@ export function InterviewList({
             <Group id="interviews-abandoned" title={DIDNT_HAPPEN} interviews={abandoned} applicationId={app.id} abandoned />
           </div>
         )}
-        <output className="sr-only">{announcement}</output>
       </section>
     </Card>
   );
@@ -125,7 +105,7 @@ function NoInterviews({ app }: { app: Application }) {
         </p>
       </div>
       <Button asChild size="lg">
-        <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
+        <Link href={addInterviewHref(app.id)}>
           <Plus className="size-4" aria-hidden />
           Add interview
         </Link>
