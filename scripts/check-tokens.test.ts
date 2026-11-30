@@ -134,3 +134,38 @@ describe("componentProblems: named type styles and widths (BIG-261)", () => {
     ).toEqual([]);
   });
 });
+
+describe("componentProblems: every other arbitrary value (BIG-82)", () => {
+  const real = readFileSync("src/app/globals.css", "utf8");
+  const values = (problems: string[]) => problems.map((problem: string) => /"([^"]+)"/.exec(problem)?.[1]);
+
+  it("fails arbitrary spacing and sizes outside src/components/ui, a negative one included", () => {
+    const problems = componentProblems(real, [
+      { path: "src/features/a.tsx", text: '<div className="p-[13px] sm:w-[240px] -my-[19px] size-[72px]" />' },
+    ]);
+    expect(values(problems)).toEqual(["p-[13px]", "w-[240px]", "-my-[19px]", "size-[72px]"]);
+    expect(problems[0]).toContain("use the spacing scale");
+  });
+
+  it("leaves variants with brackets alone: they pick when a class applies, not a value", () => {
+    const text =
+      '<a className="aria-[current=page]:font-bold data-[state=open]:ring-2 group-data-[state=on]/item:text-heading @max-[18rem]:hidden max-[359px]:px-3 supports-[not(backdrop-filter:blur(0))]:bg-surface" />';
+    expect(componentProblems(real, [{ path: "src/features/b.tsx", text }])).toEqual([]);
+  });
+
+  it("reports a type, width, radius or colour value once, under its own rule", () => {
+    const problems = componentProblems(real, [
+      { path: "src/features/c.tsx", text: '<p className="text-[13px] rounded-[3px] bg-[#fff]" />' },
+    ]);
+    expect(problems.filter((problem: string) => problem.includes("spacing scale"))).toEqual([]);
+  });
+
+  it("passes the design system's own components and the allowlist", () => {
+    expect(
+      componentProblems(real, [
+        { path: "src/components/ui/d/d.tsx", text: '<div className="p-[13px] w-[240px]" />' },
+        { path: "src/features/e.tsx", text: '<div className="lg:grid-cols-[minmax(0,1fr)_24rem] max-h-[55vh]" />' },
+      ]),
+    ).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Card } from "@/components/ui";
 import type { ComponentType } from "react";
 import { expect, waitFor } from "storybook/test";
 import * as illustrations from "@/components/shared/illustrations/illustrations";
@@ -11,10 +12,12 @@ function Library() {
   return (
     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4 p-0">
       {sprites.map(([name, Sprite]) => (
-        <li key={name} className="card flex flex-col items-center gap-3 p-4">
-          <Sprite className="h-[120px] w-auto max-w-full object-contain" />
-          <code className="text-sm text-body">{name}</code>
-        </li>
+        <Card key={name} asChild>
+          <li className="flex flex-col items-center gap-3 p-4">
+            <Sprite className="h-30 w-auto max-w-full object-contain" />
+            <code className="text-sm text-body">{name}</code>
+          </li>
+        </Card>
       ))}
     </ul>
   );

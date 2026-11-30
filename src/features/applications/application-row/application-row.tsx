@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { Badge, TextSkeleton } from "@/components/ui";
+import { Badge, TableCell, TableRow, TextSkeleton } from "@/components/ui";
 import { ApplicationProgress, OUTCOME_TONE } from "@/components/shared";
 import { InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { applicationHref } from "@/lib/routes";
@@ -24,8 +24,6 @@ import {
 } from "@/lib/applications";
 import { DATE_TBD, dayTimeOrTbd, dotted } from "@/lib/format";
 
-/** A cell of the applications table, also drawn in skeleton shape while the list loads. */
-export const cellClasses = "px-2 py-3 align-middle sm:px-3";
 /**
  * On a phone, each row stacks everything in its first cell (BIG-195), so progress and Next have no
  * column; location gives way on a narrow screen until md.
@@ -33,8 +31,6 @@ export const cellClasses = "px-2 py-3 align-middle sm:px-3";
 export const locationCellClasses = "hidden md:table-cell";
 export const progressCellClasses = "hidden sm:table-cell";
 export const nextCellClasses = "hidden sm:table-cell";
-/** Rows are divided by their cells' top borders: a border on a <tr> doesn't draw in border-separate. */
-export const rowBorderClasses = "[&>td]:border-t [&>td]:border-line";
 
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
@@ -49,12 +45,12 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
 export function ApplicationRow({ job, group, linked = false }: { job: Application; group: Group; linked?: boolean }) {
   const location = locationText(job);
   return (
-    <tr
+    <TableRow
       data-application-id={job.id}
       // relative: the company link's ::after covers the whole row.
-      className={`group relative ${rowBorderClasses} ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
+      className={`group relative ${linked ? "cursor-pointer transition-colors hover:bg-card-strong" : ""}`}
     >
-      <td className={cellClasses}>
+      <TableCell>
         <p className="m-0 text-sm leading-5 font-semibold text-heading">{linked ? <RowLink job={job} /> : job.company}</p>
         <div className="flex flex-wrap items-center gap-2">
           <p className="m-0 text-xs leading-4 text-body">
@@ -67,25 +63,25 @@ export function ApplicationRow({ job, group, linked = false }: { job: Applicatio
           <Progress job={job} group={group} inline />
           <NextLine job={job} />
         </div>
-      </td>
-      <td className={`${cellClasses} ${progressCellClasses}`}>
+      </TableCell>
+      <TableCell className={progressCellClasses}>
         <Progress job={job} group={group} />
-      </td>
-      <td className={`${cellClasses} ${nextCellClasses}`}>
+      </TableCell>
+      <TableCell className={nextCellClasses}>
         <Next job={job} />
-      </td>
-      <td className={`${cellClasses} ${locationCellClasses} text-sm text-heading`}>
+      </TableCell>
+      <TableCell className={`${locationCellClasses} text-sm text-heading`}>
         {location ?? <span className="text-body-subtle">—</span>}
-      </td>
-      <td className={`${cellClasses} w-px pl-0 text-right sm:pl-0`}>
+      </TableCell>
+      <TableCell className="w-px pl-0 text-right sm:pl-0">
         {linked && (
           <ChevronRight
             aria-hidden
             className="size-4 text-body-subtle transition group-focus-within:text-heading group-hover:translate-x-0.5 group-hover:text-heading"
           />
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 

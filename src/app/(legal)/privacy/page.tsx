@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Card, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import type { ReactNode } from "react";
 import { ChangeLog, LegalContents, LegalHeader, LegalLink as A, LegalSection, legalH3 as h3, legalList as list } from "@/features/legal";
 import {
@@ -44,29 +45,31 @@ export default function PrivacyPage() {
     <article className="type-body text-body">
       <LegalHeader title="Privacy Policy" effective={PRIVACY_EFFECTIVE_DATE} />
 
-      <section aria-labelledby="summary" className="card mb-12 p-6 md:p-8">
-        <h2 id="summary" className="m-0 mb-4 type-section text-heading">
-          The short version
-        </h2>
-        <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
-          <li>
-            Bigfoot is a job search tracker. We keep the applications you enter so you can track them, and that is all we use them for.
-          </li>
-          <li>
-            When you sign in with Google, we get your name, email address, profile photo, and Google account id. We use them only to sign
-            you in and show who is signed in.
-          </li>
-          <li>
-            We <strong>do not sell</strong> your personal information, and we do not share it for advertising. Bigfoot has no ads and no
-            analytics.
-          </li>
-          <li>A few service providers help us run Bigfoot. Your data is stored in the United States.</li>
-          <li>
-            You can edit or delete any application on Home. On your <A href="/account">Account page</A>, you can download a copy of your
-            data and delete your account yourself.
-          </li>
-        </ul>
-      </section>
+      <Card asChild>
+        <section aria-labelledby="summary" className="mb-12 p-6 md:p-8">
+          <h2 id="summary" className="m-0 mb-4 type-section text-heading">
+            The short version
+          </h2>
+          <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
+            <li>
+              Bigfoot is a job search tracker. We keep the applications you enter so you can track them, and that is all we use them for.
+            </li>
+            <li>
+              When you sign in with Google, we get your name, email address, profile photo, and Google account id. We use them only to sign
+              you in and show who is signed in.
+            </li>
+            <li>
+              We <strong>do not sell</strong> your personal information, and we do not share it for advertising. Bigfoot has no ads and no
+              analytics.
+            </li>
+            <li>A few service providers help us run Bigfoot. Your data is stored in the United States.</li>
+            <li>
+              You can edit or delete any application on Home. On your <A href="/account">Account page</A>, you can download a copy of your
+              data and delete your account yourself.
+            </li>
+          </ul>
+        </section>
+      </Card>
 
       <LegalContents sections={sections} />
 
@@ -161,35 +164,29 @@ export default function PrivacyPage() {
 
       <Section id="providers">
         <p>We use these service providers to run Bigfoot. They may use your information only to provide their service to us.</p>
-        <div className="my-6 overflow-x-auto rounded-card border border-line">
-          <table className="w-full min-w-[560px] border-collapse text-left type-meta">
-            <caption className="sr-only">Service providers and what each receives</caption>
-            <thead className="bg-surface">
+        <div className="my-6">
+          <Table className="min-w-140 type-meta" scrollLabel="Service providers">
+            <TableCaption className="sr-only">Service providers and what each receives</TableCaption>
+            <TableHeader>
               <tr>
-                <th scope="col" className={th}>
-                  Provider
-                </th>
-                <th scope="col" className={th}>
-                  What it receives
-                </th>
-                <th scope="col" className={th}>
-                  Where
-                </th>
+                <TableHead scope="col">Provider</TableHead>
+                <TableHead scope="col">What it receives</TableHead>
+                <TableHead scope="col">Where</TableHead>
               </tr>
-            </thead>
-            <tbody>
+            </TableHeader>
+            <TableBody>
               {SUBPROCESSORS.map((p) => (
-                <tr key={p.name} className="border-t border-line align-top">
-                  <th scope="row" className={`${td} font-medium text-heading`}>
+                <TableRow key={p.name}>
+                  <TableHead scope="row" className="align-top font-medium text-heading">
                     <A href={p.privacyUrl}>{p.name}</A>
                     <span className="block font-normal text-body">{p.purpose}</span>
-                  </th>
-                  <td className={td}>{p.receives}</td>
-                  <td className={td}>{p.location}</td>
-                </tr>
+                  </TableHead>
+                  <TableCell className="align-top">{p.receives}</TableCell>
+                  <TableCell className="align-top">{p.location}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <p>
           <strong>Where your data is stored.</strong> Your applications are stored in the United States. If you live in Canada, your
@@ -347,9 +344,6 @@ export default function PrivacyPage() {
     </article>
   );
 }
-
-const th = "px-4 py-3 type-eyebrow text-heading";
-const td = "px-4 py-3";
 
 function Section({ id, children }: { id: SectionId; children: ReactNode }) {
   return (

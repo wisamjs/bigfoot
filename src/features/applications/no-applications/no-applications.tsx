@@ -12,7 +12,7 @@ export function NoApplications({ className, level = 2 }: { className?: string; l
     <EmptyApplications
       className={className}
       level={level}
-      bigfoot={<ClipboardBigfoot className="h-auto w-[300px] max-w-full" />}
+      bigfoot={<ClipboardBigfoot className="h-auto w-75 max-w-full" />}
       heading="Your search starts here"
       action={<EmptyAddApplicationLink>Add your first application</EmptyAddApplicationLink>}
     >
@@ -30,7 +30,7 @@ export function NoMatchingApplications({ label, action, className }: { label: st
   return (
     <EmptyApplications
       className={className}
-      bigfoot={<MagnifierBigfoot className="h-auto w-[260px] max-w-full" />}
+      bigfoot={<MagnifierBigfoot className="h-auto w-65 max-w-full" />}
       heading={`No ${label} applications right now`}
       action={action}
     >

@@ -423,7 +423,7 @@ function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; mo
     const one = waiting === 1;
     return (
       <EmptyAgenda
-        illustration={<ClockBigfoot className="h-auto w-[200px] max-w-full" />}
+        illustration={<ClockBigfoot className="h-auto w-50 max-w-full" />}
         title={monthHasInterviews ? "No upcoming interviews" : "No interviews this month"}
       >
         {waiting} {one ? "application is" : "applications are"} waiting to hear back. When an interview is booked, add it here.
@@ -431,7 +431,7 @@ function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; mo
     );
   }
   return (
-    <EmptyAgenda illustration={<CalendarBigfoot className="h-auto w-[200px] max-w-full" />} title="All quiet in the woods">
+    <EmptyAgenda illustration={<CalendarBigfoot className="h-auto w-50 max-w-full" />} title="All quiet in the woods">
       Interviews you add show up here and on the calendar.
     </EmptyAgenda>
   );
@@ -485,7 +485,7 @@ export function InterviewCalendarSkeleton() {
         <ul className="m-0 flex list-none flex-col gap-0.5 px-1 pb-3 sm:px-3">
           {Array.from({ length: 4 }, (_, i) => (
             <li key={i} className={agendaItemClasses}>
-              <Skeleton className="h-[52px] w-12 shrink-0" />
+              <Skeleton className="h-13 w-12 shrink-0" />
               <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-3.5 w-44 max-w-full" />

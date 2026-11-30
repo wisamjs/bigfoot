@@ -16,7 +16,7 @@ export function LinkGone({ kind, sharedBy = null }: { kind: "not_active" | "expi
     <ShareLinkFrame
       art={
         // Paws resting on the card's top edge, the rest of him above it, in the gap under the wordmark.
-        <PeekOverBigfoot className="pointer-events-none absolute right-1 bottom-[calc(100%-4px)] h-auto w-[76px] sm:right-2.5 sm:w-34" />
+        <PeekOverBigfoot className="pointer-events-none absolute right-1 bottom-[calc(100%-4px)] h-auto w-19 sm:right-2.5 sm:w-34" />
       }
     >
       <span className="grid size-16 place-items-center rounded-full bg-card-strong text-body">

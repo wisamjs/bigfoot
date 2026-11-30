@@ -4,18 +4,16 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { signOutAction } from "@/app/actions";
-import { Container, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui";
+import { Button, Container, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui";
 import { NAV_LINKS, type CurrentPage } from "@/features/shell/nav/nav";
 import { switchMode, useDarkMode } from "@/features/shell/theme-toggle/theme-toggle";
 import { Wordmark } from "@/features/shell/wordmark/wordmark";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { CurrentUser } from "@/lib/dal";
 
-const BAR = "flex h-[72px] items-center gap-1 max-[359px]:px-3";
+const BAR = "flex h-18 items-center gap-1 max-[359px]:px-3";
 const SQUARE =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-const ROW =
-  "flex min-h-16 w-full items-center border-b border-line type-section font-medium text-body transition-colors hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 /**
  * The header's menu on a phone (BIG-262): the three lines open a panel over the whole screen. Its
@@ -67,32 +65,24 @@ export function PhoneMenu({ user, current }: { user: CurrentUser; current?: Curr
             <ul className="m-0 list-none p-0">
               {[...NAV_LINKS, { href: "/account", label: "Account" } as const].map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={href === current ? "page" : undefined}
-                    onClick={close}
-                    className={`${ROW} aria-[current=page]:font-bold aria-[current=page]:text-heading`}
-                  >
-                    {label}
-                  </Link>
+                  <Button variant="row" asChild className="aria-[current=page]:font-bold aria-[current=page]:text-heading">
+                    <Link href={href} aria-current={href === current ? "page" : undefined} onClick={close}>
+                      {label}
+                    </Link>
+                  </Button>
                 </li>
               ))}
             </ul>
           </nav>
           {/* The header toggle's icons (BIG-251): a moon in light mode, a sun in dark mode, pressed while dark. */}
-          <button type="button" aria-pressed={dark} onClick={switchMode} className={`${ROW} cursor-pointer justify-between gap-4`}>
+          <Button variant="row" aria-pressed={dark} onClick={switchMode} className="justify-between gap-4">
             Dark mode
             <Moon className="size-5 dark:hidden" aria-hidden />
             <Sun className="hidden size-5 dark:block" aria-hidden />
-          </button>
-          <button
-            type="button"
-            disabled={signingOut}
-            onClick={() => startSignOut(() => signOutAction())}
-            className={`${ROW} cursor-pointer disabled:cursor-default disabled:opacity-50`}
-          >
+          </Button>
+          <Button variant="row" disabled={signingOut} onClick={() => startSignOut(() => signOutAction())}>
             Sign out
-          </button>
+          </Button>
         </Container>
       </DialogContent>
     </Dialog>

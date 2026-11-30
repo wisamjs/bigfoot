@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Container, SectionHeader } from "@/components/ui";
+import { Container, SectionHeader, Card } from "@/components/ui";
 import { CalendarSurprisedBigfoot, ClipboardWritingBigfoot, FamilyBigfoot, FolderHugBigfoot } from "@/components/shared";
 
 /** Each feature leads with Bigfoot doing it (BIG-231). */
@@ -40,16 +40,15 @@ export function Features() {
             // From md two cards share a row, too narrow for Bigfoot beside the text until lg, so he
             // stands above it in between. Each Bigfoot fits the same box, as wide as the widest, so the
             // text starts at the same place in every card (BIG-238).
-            <li
-              key={title}
-              className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8 md:flex-col md:items-stretch lg:flex-row lg:items-center"
-            >
-              <Art className="mx-auto h-32 w-36 shrink-0 object-contain sm:mx-0 md:mx-auto lg:mx-0 lg:h-36 lg:w-40" />
-              <div>
-                <h3 className="m-0 mb-2 type-card-title text-heading">{title}</h3>
-                <p className="m-0 type-body text-pretty text-body">{body}</p>
-              </div>
-            </li>
+            <Card key={title} asChild>
+              <li className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8 md:flex-col md:items-stretch lg:flex-row lg:items-center">
+                <Art className="mx-auto h-32 w-36 shrink-0 object-contain sm:mx-0 md:mx-auto lg:mx-0 lg:h-36 lg:w-40" />
+                <div>
+                  <h3 className="m-0 mb-2 type-card-title text-heading">{title}</h3>
+                  <p className="m-0 type-body text-pretty text-body">{body}</p>
+                </div>
+              </li>
+            </Card>
           ))}
         </ul>
       </Container>

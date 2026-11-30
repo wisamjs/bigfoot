@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, MonthGrid, type DayMark } from "@/components/ui";
+import { Button, Card, CardHeader, CardTitle, MonthGrid, type DayMark } from "@/components/ui";
 import { capitalize } from "@/lib/when-text";
 import { dayDotClasses } from "@/features/journey/journey-text/journey-text";
 import { calendarDaysBetween } from "@/lib/applications";
@@ -32,35 +32,35 @@ export function JourneyCalendar({
   const byDay = groupByDay(interviews, (d) => d.interview.at);
 
   return (
-    <section aria-labelledby="journey-interviews-title" className="card flex min-w-0 flex-col border-line-brand-subtle">
-      <div className="flex items-center justify-between gap-3 px-4 py-5 sm:px-6">
-        <h2 id="journey-interviews-title" className="m-0 type-section text-heading">
-          Interviews
-        </h2>
-        <Button
-          variant="link"
-          aria-expanded={showMonth}
-          aria-controls="journey-month"
-          onClick={() => setShowMonth(!showMonth)}
-          className="sm:hidden"
-        >
-          {showMonth ? "Hide month" : "Show month"}
-        </Button>
-      </div>
+    <Card edge="brand" asChild>
+      <section aria-labelledby="journey-interviews-title" className="flex min-w-0 flex-col">
+        <CardHeader>
+          <CardTitle id="journey-interviews-title">Interviews</CardTitle>
+          <Button
+            variant="link"
+            aria-expanded={showMonth}
+            aria-controls="journey-month"
+            onClick={() => setShowMonth(!showMonth)}
+            className="sm:hidden"
+          >
+            {showMonth ? "Hide month" : "Show month"}
+          </Button>
+        </CardHeader>
 
-      <div id="journey-month" className={`flex flex-col gap-3 px-4 pb-4 sm:px-6 ${showMonth ? "" : "max-sm:hidden"}`}>
-        <MonthGrid
-          id="journey-calendar"
-          month={start}
-          onStep={(step) => setOffset(offset + step)}
-          marks={dayMarks(byDay, now)}
-          today={now}
-        />
-        <Legend />
-      </div>
+        <div id="journey-month" className={`flex flex-col gap-3 px-4 pb-4 sm:px-6 ${showMonth ? "" : "max-sm:hidden"}`}>
+          <MonthGrid
+            id="journey-calendar"
+            month={start}
+            onStep={(step) => setOffset(offset + step)}
+            marks={dayMarks(byDay, now)}
+            today={now}
+          />
+          <Legend />
+        </div>
 
-      <UpcomingList upcoming={upcoming} now={now} />
-    </section>
+        <UpcomingList upcoming={upcoming} now={now} />
+      </section>
+    </Card>
   );
 }
 

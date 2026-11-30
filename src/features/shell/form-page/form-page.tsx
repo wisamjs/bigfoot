@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { Container } from "@/components/ui";
+import { Container, Card } from "@/components/ui";
 import { AppFooter } from "@/features/shell/app-footer/app-footer";
 import { HomeBackLink } from "@/features/shell/back-links/back-links";
 
@@ -46,7 +46,7 @@ export function FormPage({
       {back ?? <HomeBackLink />}
       {notice}
       {wide && children ? children : (heading ?? <TitleBlock title={title} subtitle={subtitle} badge={badge} />)}
-      {!wide && <div className="card p-6">{children}</div>}
+      {!wide && <Card className="p-6">{children}</Card>}
     </>
   );
 

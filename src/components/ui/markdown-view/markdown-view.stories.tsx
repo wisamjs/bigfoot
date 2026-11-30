@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { MarkdownView } from "@/components/ui/markdown-view/markdown-view";
+import { Card } from "@/components/ui/card/card";
 
 const meta = {
   component: MarkdownView,
@@ -11,12 +12,14 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <section aria-labelledby="card" className="card flex max-w-2xl flex-col gap-4 p-6">
-        <h2 id="card" className="m-0 text-2xl font-bold text-heading">
-          Interview notes
-        </h2>
-        {Story()}
-      </section>
+      <Card asChild>
+        <section aria-labelledby="card" className="flex max-w-2xl flex-col gap-4 p-6">
+          <h2 id="card" className="m-0 text-2xl font-bold text-heading">
+            Interview notes
+          </h2>
+          {Story()}
+        </section>
+      </Card>
     ),
   ],
 } satisfies Meta<typeof MarkdownView>;

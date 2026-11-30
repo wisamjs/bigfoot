@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Container } from "@/components/ui/container/container";
+import { Card } from "@/components/ui/card/card";
 
 const meta = {
   component: Container,
   parameters: { layout: "fullscreen" },
   args: {
-    children: <div className="card p-6 text-sm">Content stays within 1152px, centred, with 24px either side.</div>,
+    children: <Card className="p-6 text-sm">Content stays within 1152px, centred, with 24px either side.</Card>,
   },
 } satisfies Meta<typeof Container>;
 

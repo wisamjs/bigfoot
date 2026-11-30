@@ -13,6 +13,7 @@ import {
   RichTextEditor,
   SaveStatus,
   Textarea,
+  Card,
 } from "@/components/ui";
 import { GetReadyFor } from "@/features/applications/application-when/application-when";
 import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders";
@@ -195,25 +196,19 @@ function NotesCard({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cardClasses(editing, waiting, empty)}>
-      {children}
-      {empty && (
-        <Art className="pointer-events-none absolute right-3 bottom-2.5 h-[68px] w-auto sm:right-8 sm:h-[min(150px,calc(100%-1.25rem))]" />
-      )}
-    </section>
+    <Card edge={editing ? "brand" : "line"} asChild>
+      {/* An empty one keeps room at its right for Bigfoot. */}
+      <section
+        aria-labelledby={labelledBy}
+        className={`flex min-w-0 flex-col gap-4 p-5 sm:p-7 ${waiting ? "border-dashed" : ""} ${empty ? "relative sm:pr-48" : ""}`}
+      >
+        {children}
+        {empty && (
+          <Art className="pointer-events-none absolute right-3 bottom-2.5 h-17 w-auto sm:right-8 sm:h-[min(150px,calc(100%-1.25rem))]" />
+        )}
+      </section>
+    </Card>
   );
-}
-
-/** The notes card's classes; an `empty` one keeps room at its right for Bigfoot. */
-function cardClasses(editing: boolean, waiting: boolean, empty: boolean) {
-  return [
-    "card flex min-w-0 flex-col gap-4 p-5 sm:p-7",
-    editing && "border-line-brand-subtle",
-    waiting && "border-dashed",
-    empty && "relative sm:pr-48",
-  ]
-    .filter(Boolean)
-    .join(" ");
 }
 
 /** Each field's save status, then Edit once there is something to edit. */
@@ -473,16 +468,18 @@ function NotesField({
 function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTakeaway[] }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="card flex min-w-0 gap-3 border-brand p-5 sm:p-6">
-      <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
-      <div className="min-w-0">
-        <h2 id={headingId} className="m-0 type-eyebrow text-fg-brand">
-          {INTERVIEW_NOTES_LABELS.takeaway}
-        </h2>
-        <p className="m-0 mt-1 type-card-title break-words text-heading">{takeaway}</p>
-        <TakeawayShowsOn showsOn={showsOn} />
-      </div>
-    </section>
+    <Card edge="accent" asChild>
+      <section aria-labelledby={headingId} className="flex min-w-0 gap-3 p-5 sm:p-6">
+        <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
+        <div className="min-w-0">
+          <h2 id={headingId} className="m-0 type-eyebrow text-fg-brand">
+            {INTERVIEW_NOTES_LABELS.takeaway}
+          </h2>
+          <p className="m-0 mt-1 type-card-title break-words text-heading">{takeaway}</p>
+          <TakeawayShowsOn showsOn={showsOn} />
+        </div>
+      </section>
+    </Card>
   );
 }
 

@@ -3,7 +3,7 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Container, LoadingRegion, Skeleton } from "@/components/ui";
+import { Container, LoadingRegion, Skeleton, Card } from "@/components/ui";
 import { JourneyApplications } from "@/features/journey/journey-applications/journey-applications";
 import { JourneyCalendar } from "@/features/journey/journey-calendar/journey-calendar";
 import { JourneyHeader } from "@/features/journey/journey-header/journey-header";
@@ -82,10 +82,12 @@ function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
         className="m-0 grid list-none grid-cols-2 gap-3 p-0 max-lg:order-2 sm:gap-4 lg:col-span-2 lg:grid-cols-4"
       >
         {journeyCounts(journey, now).map((count) => (
-          <li key={count.id} className="card flex flex-col gap-1 p-4 sm:p-5">
-            <span className={`text-3xl leading-none font-bold ${COUNT_COLOUR[count.id]}`}>{count.value}</span>
-            <span className="text-sm text-body">{count.label}</span>
-          </li>
+          <Card key={count.id} asChild>
+            <li className="flex flex-col gap-1 p-4 sm:p-5">
+              <span className={`text-3xl leading-none font-bold ${COUNT_COLOUR[count.id]}`}>{count.value}</span>
+              <span className="text-sm text-body">{count.label}</span>
+            </li>
+          </Card>
         ))}
       </ul>
       {next && (

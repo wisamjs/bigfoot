@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
 import { DateTile } from "@/components/shared";
-import { Button, DotList, MarkdownView } from "@/components/ui";
+import { Button, DotList, MarkdownView, Card } from "@/components/ui";
 import { NO_LOOK_BACK } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { PrepLookBack } from "@/features/applications/prep-look-back/prep-look-back";
 import { addDateHref, interviewHref } from "@/lib/routes";
@@ -40,47 +40,49 @@ export function NextInterviewCard({
   const home = on === "home";
   const prepNotes = interview.prep_notes;
   return (
-    <section aria-labelledby="next-up-title" className="card flex flex-col gap-5 border-line-brand-subtle p-5 sm:p-8">
-      <div className="flex items-start gap-4">
-        <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <DateTile at={interview.at} tone="brand" />
-          {interview.at !== null && (
-            <span aria-hidden className="text-sm font-medium whitespace-nowrap text-heading sm:hidden">
-              <InterviewTime at={interview.at} />
-            </span>
-          )}
+    <Card edge="brand" asChild>
+      <section aria-labelledby="next-up-title" className="flex flex-col gap-5 p-5 sm:p-8">
+        <div className="flex items-start gap-4">
+          <div className="flex shrink-0 flex-col items-center gap-1.5">
+            <DateTile at={interview.at} tone="brand" />
+            {interview.at !== null && (
+              <span aria-hidden className="text-sm font-medium whitespace-nowrap text-heading sm:hidden">
+                <InterviewTime at={interview.at} />
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="m-0 type-eyebrow text-fg-brand">
+              Next up · <WhenOff at={interview.at} />
+            </p>
+            <h2 id="next-up-title" className="m-0 mt-1 type-section break-words text-heading">
+              {roundTitle(roundNumber(app, interview), interview.title)}
+            </h2>
+            <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base break-words text-body">
+              <CategoryBadge category={interview.category} />
+              <Where app={app} at={interview.at} home={home} />
+            </p>
+          </div>
+          <OpenInterviewLink href={href} className="hidden shrink-0 sm:inline-flex" />
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="m-0 type-eyebrow text-fg-brand">
-            Next up · <WhenOff at={interview.at} />
-          </p>
-          <h2 id="next-up-title" className="m-0 mt-1 type-section break-words text-heading">
-            {roundTitle(roundNumber(app, interview), interview.title)}
-          </h2>
-          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base break-words text-body">
-            <CategoryBadge category={interview.category} />
-            <Where app={app} at={interview.at} home={home} />
-          </p>
-        </div>
-        <OpenInterviewLink href={href} className="hidden shrink-0 sm:inline-flex" />
-      </div>
 
-      <PrepLookBack lookBack={lookBack} />
+        <PrepLookBack lookBack={lookBack} />
 
-      {prepNotes && (
-        <div className="min-w-0">
-          <h3 className="m-0 type-eyebrow text-body">Prep notes</h3>
-          <MarkdownView markdown={prepNotes} headingLevel={4} className="mt-1 line-clamp-6 text-base text-heading" />
-        </div>
-      )}
+        {prepNotes && (
+          <div className="min-w-0">
+            <h3 className="m-0 type-eyebrow text-body">Prep notes</h3>
+            <MarkdownView markdown={prepNotes} headingLevel={4} className="mt-1 line-clamp-6 text-base text-heading" />
+          </div>
+        )}
 
-      <Actions
-        href={href}
-        addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null}
-        prepNotes={Boolean(prepNotes)}
-        home={home}
-      />
-    </section>
+        <Actions
+          href={href}
+          addDateHref={interview.at === null ? addDateHref(app.id, interview.id) : null}
+          prepNotes={Boolean(prepNotes)}
+          home={home}
+        />
+      </section>
+    </Card>
   );
 }
 

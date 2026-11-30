@@ -1,8 +1,8 @@
 "use client";
 
-import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button, Field, invalidProps, Input } from "@/components/ui";
+import { Button, Field, invalidProps, PasswordInput } from "@/components/ui";
 import { PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH } from "@/lib/account";
 import { suggestPasscode } from "@/lib/share-links";
 
@@ -39,12 +39,14 @@ export function PasscodeField({
   return (
     <Field id={id} label={label} required error={error}>
       <div className="flex gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Input
+        <div className="min-w-0 flex-1">
+          <PasswordInput
             ref={inputRef}
             id={id}
             name="passcode"
-            type={shown ? "text" : "password"}
+            shown={shown}
+            onShownChange={setShown}
+            showLabel="Show passcode"
             required
             minLength={PASSCODE_MIN_LENGTH}
             maxLength={PASSCODE_MAX_LENGTH}
@@ -56,17 +58,8 @@ export function PasscodeField({
             onChange={onEdit}
             {...invalid}
             aria-describedby={[hintId, invalid["aria-describedby"]].filter(Boolean).join(" ")}
-            className="pr-12 font-mono"
+            className="font-mono"
           />
-          <button
-            type="button"
-            onClick={() => setShown(!shown)}
-            aria-pressed={shown}
-            aria-label="Show passcode"
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-body transition-colors hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
-          >
-            {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-          </button>
         </div>
         <Button variant="secondary" onClick={suggest} className="shrink-0">
           <Sparkles className="size-4" aria-hidden />

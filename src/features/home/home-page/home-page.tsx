@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { AppFooter, AppHeader } from "@/features/shell";
 import { AddInterviewLink, NextInterviewCard } from "@/features/applications";
 import { HomeApplications, HomeApplicationsSkeleton } from "@/features/home/home-applications/home-applications";
-import { HomeCard } from "@/features/home/home-card/home-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar/interview-calendar";
-import { Container, LoadingRegion, Skeleton } from "@/components/ui";
+import { Card, CardAction, CardHeader, CardTitle, Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { getCalendarInterviews, getUnscheduled, getStats, nextUp, prepTakeaways, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
@@ -90,9 +89,15 @@ function HomeLayout({
               {nextUp}
               {applications}
             </div>
-            <HomeCard id="interviews-title" title="Interviews" actions={addInterview}>
-              {interviews}
-            </HomeCard>
+            <Card edge="brand" asChild>
+              <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col">
+                <CardHeader>
+                  <CardTitle id="interviews-title">Interviews</CardTitle>
+                  <CardAction>{addInterview}</CardAction>
+                </CardHeader>
+                {interviews}
+              </section>
+            </Card>
           </div>
         </Container>
       </main>

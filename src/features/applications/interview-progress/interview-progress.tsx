@@ -97,7 +97,7 @@ function Segment({
       <Link
         href={interviewHref(applicationId, interview.id)}
         aria-current={current ? "page" : undefined}
-        className="-my-[19px] block rounded-control py-[19px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:my-0 sm:py-0"
+        className="-my-4.75 block rounded-control py-4.75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:my-0 sm:py-0"
       >
         <span className={`-m-1.5 block rounded-control p-1.5 ${current ? "ring-2 ring-brand" : ""}`}>
           <span aria-hidden className={`block h-1.5 rounded-full ${bar}`} />

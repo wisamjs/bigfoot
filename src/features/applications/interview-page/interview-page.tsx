@@ -66,7 +66,7 @@ export function InterviewNotFoundPage({ user }: { user?: CurrentUser }) {
       {user && (
         <div className="relative">
           {/* The card's border and padding are 25px: the box ends 8px below the card's top edge, and those 8px are clipped. */}
-          <QuestionSignBigfoot className="pointer-events-none absolute -right-1 bottom-[calc(100%+17px)] h-auto w-20 [clip-path:inset(0_0_8px_0)] sm:w-[136px]" />
+          <QuestionSignBigfoot className="pointer-events-none absolute -right-1 bottom-[calc(100%+17px)] h-auto w-20 [clip-path:inset(0_0_8px_0)] sm:w-34" />
           <p className="m-0 type-body text-body">
             This interview doesn’t exist or has been deleted. Go back to Home to find your interviews.
           </p>

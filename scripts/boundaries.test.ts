@@ -15,7 +15,7 @@ const IN = {
   app: "src/app/page.tsx",
   applications: "src/features/applications/category-badge/category-badge.tsx",
   auth: "src/features/auth/auth-card/auth-card.tsx",
-  home: "src/features/home/home-card/home-card.tsx",
+  home: "src/features/home/home-page/home-page.tsx",
   journey: "src/features/journey/link-gone/link-gone.tsx",
   landing: "src/features/landing/hero/hero.tsx",
   shell: "src/features/shell/app-footer/app-footer.tsx",

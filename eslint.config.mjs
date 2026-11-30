@@ -47,6 +47,34 @@ const noRealClock = [
   },
 ];
 
+// The design system's components, never their raw elements, outside src/components/ui (BIG-82,
+// CODING_STANDARDS.md, "Where code goes"): each element named here has a component that gives it
+// Candy's look, states, and a story. The one element let through is below, with why.
+const DESIGN_SYSTEM_ELEMENTS = {
+  button: "Button (variant link for a text link, row for a menu row), EditButton, or TableSortButton",
+  // A hidden field has no look, so it isn't the design system's: <input type="hidden">.
+  "input:not(:has(JSXAttribute[name.name='type'][value.value='hidden']))": "Input, PasswordInput, Checkbox, or Switch",
+  select: "Select",
+  textarea: "Textarea",
+  dialog: "Modal, Dialog, or Drawer",
+  table: "Table",
+};
+const CARD_CLASS = String.raw`/(^|\s)card(\s|$)/`;
+const designSystemOnly = [
+  ...Object.entries(DESIGN_SYSTEM_ELEMENTS).map(([element, use]) => {
+    const [name] = element.split(":");
+    return {
+      selector: `JSXOpeningElement[name.name=${element.includes(":") ? `'${name}']${element.slice(name.length)}` : `'${name}']`}`,
+      message: `Use the design system's ${use} from "@/components/ui", not a raw <${name}>. A need it doesn't meet starts as a design-system component with a story.`,
+    };
+  }),
+  ...["Literal[value", "TemplateElement[value.raw"].map((node) => ({
+    selector: `JSXAttribute[name.name='className'] ${node}=${CARD_CLASS}]`,
+    message: 'Use Card from "@/components/ui" (asChild for a <section> or <li>), not the card class.',
+  })),
+];
+const outsideDesignSystem = ["src/components/shared/**/*.tsx", "src/features/**/*.tsx", "src/app/**/*.tsx"];
+
 // Entry points. A later no-restricted-imports setting replaces an earlier one rather than adding
 // to it, so each files block lists every pattern it needs.
 /** One folder per feature, each with its own index.ts. */
@@ -322,8 +350,19 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Stories at a fixed now: no real clock in a story file.
+  // The design system's components outside it, tests aside: a test may render a bare element to probe a helper.
+  {
+    files: outsideDesignSystem,
+    ignores: ["**/*.test.tsx"],
+    rules: { "no-restricted-syntax": ["error", noBarrels, ...designSystemOnly] },
+  },
+
+  // Stories at a fixed now: no real clock in a story file, and outside the design system, its components.
   { files: ["**/*.stories.tsx"], rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock] } },
+  {
+    files: outsideDesignSystem.map((glob) => glob.replace("*.tsx", "*.stories.tsx")),
+    rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock, ...designSystemOnly] },
+  },
 
   // Script injection: nothing a job seeker types may run as code (BIG-89). ESLint React's preset
   // above already bans dangerouslySetInnerHTML and javascript: URLs in JSX; these close the

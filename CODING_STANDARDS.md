@@ -158,6 +158,21 @@ pasting it. Two similar components need a specific reason, such as one that woul
 options it stops being useful, and the newer one's doc comment gives it. Review treats a copy as a
 defect, not a nit.
 
+### A new UI need starts in the design system
+
+Outside `src/components/ui/`, UI is built from the design system's components and tokens. A need
+none of them meets starts as a design-system component, or a variant of one, with a story; then
+the feature uses it. Lint and `npm run tokens` hold feature code, shared components, and routes to it:
+
+- No raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, or `<table>`: `Button` (its `link`
+  variant for a text link, `row` for a menu row), `Input`, `PasswordInput`, `Select`, `Textarea`, `Modal`,
+  `Table`, and the rest. A hidden `<input>` has no look, so it is the one let through.
+- No `card` class: `Card`, with `asChild` to make a `<section>` or `<li>` the card, and `CardHeader`,
+  `CardTitle`, and `CardAction` for a heading row with controls.
+- No arbitrary value such as `p-[13px]` or `w-[240px]`: the spacing scale (`w-60` is 240px) and the
+  tokens. A value none fits, such as a page's grid tracks, goes in `ARBITRARY_ALLOWED` in
+  `scripts/check-tokens.mjs` with why. A variant with a bracket, such as `aria-[current=page]:`, isn't a value.
+
 ## Where docs go
 
 Each doc has one reader. A PR's docs go in the one whose reader needs them, and the README is rarely it.
@@ -191,6 +206,7 @@ change to this table, so the table must say the same.
 | `@eslint-community/eslint-comments` `recommended`, plus `require-description`, and unused disables reported | all | An `eslint-disable` with no rule named, no reason after `--`, or nothing left to silence. A disable at the top of a file covers the whole file on purpose, so it needs no `eslint-enable`. |
 | Testing Library (React) and jest-dom | `**/*.test.tsx` | Tests that reach into the DOM instead of querying as a user would, misnamed render results, and assertions with a clearer jest-dom matcher. |
 | Stories at a fixed now (`no-restricted-syntax`) | `**/*.stories.tsx` | A story dated from the real clock (`new Date()` with no arguments, `Date.now()`), which drifts with the day it runs: the interview calendar's story failed on the last two days of every month (BIG-261). Date stories from `NOW` or `on()` in `src/test/pages.ts`; every story runs at `NOW` (`parameters.now` in `.storybook/preview.tsx`). |
+| The design system's components (`no-restricted-syntax`) | `src/{components/shared,features,app}/**/*.tsx`, tests aside | A raw `<button>`, `<input>` (bar `type="hidden"`), `<select>`, `<textarea>`, `<dialog>`, or `<table>`, or the `card` class, where the design system has a component for it ("A new UI need starts in the design system"). A test may render a bare element to probe a helper. |
 | `eslint-config-prettier` | all | Last in the config: turns off any rule above that could disagree with Prettier's layout (`npm run format`). |
 
 An inline `eslint-disable` names its rule and gives a reason after `--`, and one that silences nothing is an error: the `eslint-comments` group checks both. Review judges whether the reason holds.

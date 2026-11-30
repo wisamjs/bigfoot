@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import { Card } from "@/components/ui";
 import type { ReactNode } from "react";
 import { Wordmark } from "@/features/shell";
 
@@ -15,10 +16,10 @@ export function ShareLinkFrame({ children, art }: { children: ReactNode; art?: R
         <Wordmark mark="tile" />
       </header>
       <main id="main" className="flex-1 px-4">
-        <div className="card relative mx-auto flex max-w-narrow flex-col items-center border-line-brand-subtle p-6 text-center sm:p-8">
+        <Card edge="brand" className="relative mx-auto flex max-w-narrow flex-col items-center p-6 text-center sm:p-8">
           {children}
           {art}
-        </div>
+        </Card>
       </main>
       <footer className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-body">
         <Lock className="size-4" aria-hidden />

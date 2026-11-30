@@ -1,11 +1,10 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge, Button, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, CardAction, CardHeader, CardTitle, Skeleton } from "@/components/ui";
 import { GROUP_TONE, FolderHugBigfoot } from "@/components/shared";
 import { AddApplicationLink, EmptyAddApplicationLink, EmptyApplications, NoApplications } from "@/features/applications";
 import { applicationHref, applicationsHref } from "@/lib/routes";
-import { HomeCard } from "@/features/home/home-card/home-card";
 import { applicationsCardGroups, doneWithoutOffer, progressCounts, type Application, type ApplicationGroup } from "@/lib/applications";
 
 /** The most company names a group's row shows before "+N more". */
@@ -64,11 +63,18 @@ export function HomeApplications({ applications }: { applications: Application[]
   );
 }
 
+/** The card, named by its h2, with its controls on the right of the heading and its rows below, edge to edge. */
 function ApplicationsCard({ actions = null, children }: { actions?: ReactNode; children: ReactNode }) {
   return (
-    <HomeCard id="applications-title" title="Applications" actions={actions} className="overflow-hidden">
-      {children}
-    </HomeCard>
+    <Card edge="brand" asChild>
+      <section aria-labelledby="applications-title" className="flex min-w-0 flex-col overflow-hidden">
+        <CardHeader>
+          <CardTitle id="applications-title">Applications</CardTitle>
+          <CardAction>{actions}</CardAction>
+        </CardHeader>
+        {children}
+      </section>
+    </Card>
   );
 }
 
@@ -160,7 +166,7 @@ function AllWrappedUp({ done }: { done: number }) {
     <EmptyApplications
       className="border-t border-line"
       level={3}
-      bigfoot={<FolderHugBigfoot className="h-auto w-[220px] max-w-full" />}
+      bigfoot={<FolderHugBigfoot className="h-auto w-55 max-w-full" />}
       heading="Every application is wrapped up"
       action={
         <div className="flex flex-col items-center gap-2">

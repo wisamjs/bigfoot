@@ -13,7 +13,7 @@ export const NOT_FOUND_TITLE = "Application not found";
 export function ApplicationNotFound({ applications }: { applications: ViewedApplication[] }) {
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
-      <MagnifierBigfoot className="h-auto w-[240px] max-w-full" />
+      <MagnifierBigfoot className="h-auto w-60 max-w-full" />
       <div className="flex max-w-prose flex-col gap-3">
         <h1 className="m-0 type-page-title text-heading">{NOT_FOUND_TITLE}</h1>
         <p className="m-0 type-lead text-body">

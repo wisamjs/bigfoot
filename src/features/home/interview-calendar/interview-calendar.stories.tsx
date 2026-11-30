@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui";
 import { AddInterviewLink } from "@/features/applications";
 import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applications";
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
-import { HomeCard } from "@/features/home/home-card/home-card";
 import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar/interview-calendar";
 
 // Home's interviews card, for the landing page's sample applications. Dates are set from the
@@ -66,9 +66,17 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="max-w-[23.75rem]">
-        <HomeCard id="interviews-title" title="Interviews" actions={<AddInterviewLink />}>
-          <Story />
-        </HomeCard>
+        <Card edge="brand" asChild>
+          <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col">
+            <CardHeader>
+              <CardTitle id="interviews-title">Interviews</CardTitle>
+              <CardAction>
+                <AddInterviewLink />
+              </CardAction>
+            </CardHeader>
+            <Story />
+          </section>
+        </Card>
       </div>
     ),
   ],
