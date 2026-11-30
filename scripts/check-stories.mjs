@@ -50,7 +50,6 @@ export const SHOWN_IN = {
     "src/features/applications/application-not-found/application-not-found.stories.tsx",
   "src/features/applications/unsaved-changes/unsaved-changes.tsx":
     "src/features/applications/interview-editor/interview-editor.stories.tsx",
-  "src/features/home/home-card/home-card.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
   "src/features/journey/journey-applications/journey-applications.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
   "src/features/journey/journey-calendar/journey-calendar.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",
   "src/features/journey/journey-header/journey-header.tsx": "src/features/journey/journey-view/journey-view.stories.tsx",

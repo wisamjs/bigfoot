@@ -448,7 +448,7 @@ function DateField({
         Date and time
       </GroupLabel>
       <fieldset aria-labelledby={`${id}-label`} className="m-0 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 border-0 p-0">
-        <div className="min-w-0 flex-[1_1_20rem]">
+        <div className="min-w-0 grow basis-80">
           <DateTimePicker
             key={values.noDate ? "no-date" : "dated"}
             id={id}

@@ -633,14 +633,6 @@ body {
     pointer-events: none;
   }
 
-  /* Card (cards.md): derived tone of the section surface. */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-xs);
-  }
-
   /* Icon shape (icon-shapes.md): soft brand gradient, guard border, inset sheen. */
   .icon-shape {
     display: inline-grid;

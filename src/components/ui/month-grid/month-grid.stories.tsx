@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { weekOf } from "@/lib/calendar";
 import { DayGrid, MonthGrid, type DayMark } from "@/components/ui/month-grid/month-grid";
+import { Card } from "@/components/ui/card/card";
 
 // A fixed "today", so the stories look the same whichever day they run.
 const today = new Date(2026, 10, 18);
@@ -17,7 +18,7 @@ const meta = {
   component: MonthGrid,
   args: { id: "story", month, today, marks, onStep: fn() },
   // In a card, as both calendars are.
-  decorators: [(Story) => <div className="card flex max-w-md flex-col gap-3 p-4 sm:p-6">{Story()}</div>],
+  decorators: [(Story) => <Card className="flex max-w-md flex-col gap-3 p-4 sm:p-6">{Story()}</Card>],
 } satisfies Meta<typeof MonthGrid>;
 
 export default meta;

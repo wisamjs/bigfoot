@@ -12,6 +12,9 @@ import { cn } from "cn";
  * `link` is a CTA link (buttons.md's Action Hierarchy, typography.md): brand text, medium weight,
  * underlined at rest as phones don't hover, darker under the pointer, and 44px to touch. It takes
  * the size of the text around it, so it has no `size`.
+ *
+ * `row` is a full-width row of a menu that fills the screen (the phone menu): large text, a rule
+ * under it, and 64px tall. Like `link`, it has no `size`.
  */
 const buttonVariants = cva(
   "disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -23,6 +26,7 @@ const buttonVariants = cva(
         tertiary: "btn btn-tertiary",
         /** For actions that delete something for good. */
         danger: "btn border-line-danger bg-danger-soft text-fg-danger hover:bg-line-danger-subtle",
+        row: "flex min-h-16 w-full cursor-pointer items-center border-b border-line type-section font-medium text-body transition-colors hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         link: "touch-target inline-flex items-center gap-1.5 rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
       },
       size: {
@@ -39,8 +43,9 @@ const buttonVariants = cva(
 type ButtonVariant = Exclude<VariantProps<typeof buttonVariants>["variant"], null | undefined>;
 type ButtonSize = Exclude<VariantProps<typeof buttonVariants>["size"], null | undefined>;
 
-/** A bordered button takes a size; a link takes its text's size, so it can't be given one. */
-type Look = { variant?: Exclude<ButtonVariant, "link">; size?: ButtonSize } | { variant: "link"; size?: never };
+/** A bordered button takes a size; a link takes its text's size and a row its menu's, so neither can be given one. */
+type Unsized = "link" | "row";
+type Look = { variant?: Exclude<ButtonVariant, Unsized>; size?: ButtonSize } | { variant: Unsized; size?: never };
 
 type ButtonProps = Omit<ComponentProps<"button">, "size"> & Look & { asChild?: boolean };
 
@@ -50,8 +55,8 @@ function Button({ className, variant, size, asChild = false, type = "button", ..
   return (
     <Comp
       data-slot="button"
-      // null, not undefined, so a link gets no size from the default.
-      className={cn(buttonVariants({ variant, size: variant === "link" ? null : size }), className)}
+      // null, not undefined, so a link or row gets no size from the default.
+      className={cn(buttonVariants({ variant, size: variant === "link" || variant === "row" ? null : size }), className)}
       // A <button> defaults to type="button" here, so it never submits a form by accident.
       type={asChild ? undefined : type}
       {...props}

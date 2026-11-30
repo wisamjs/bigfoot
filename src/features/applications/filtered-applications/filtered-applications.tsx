@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui";
 import { ApplicationList } from "@/features/applications/application-list/application-list";
 import { useApplicationsView } from "@/features/applications/filtered-applications/applications-view";
 import { NoApplications, NoMatchingApplications } from "@/features/applications/no-applications/no-applications";
@@ -78,12 +79,11 @@ export function FilteredApplications({ applications }: { applications: Applicati
  */
 export function ApplicationsCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section
-      aria-label={label}
-      className="card flex min-w-0 flex-col border-line-brand-subtle lg:overflow-hidden lg:[&_thead_th]:border-t-0"
-    >
-      {children}
-    </section>
+    <Card edge="brand" asChild>
+      <section aria-label={label} className="flex min-w-0 flex-col lg:overflow-hidden lg:[&_thead_th]:border-t-0">
+        {children}
+      </section>
+    </Card>
   );
 }
 

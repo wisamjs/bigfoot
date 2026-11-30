@@ -3,7 +3,7 @@
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
-import { Button, EditButton, ExternalLink, RequiredNote, SaveStatus } from "@/components/ui";
+import { Button, Card, EditButton, ExternalLink, RequiredNote, SaveStatus } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
@@ -133,34 +133,33 @@ export function DetailsCard({ app }: { app: Application }) {
   }
 
   return (
-    <section
-      aria-labelledby={`${details.id}-heading`}
-      className={`card flex min-w-0 flex-col gap-5 p-5 sm:p-7 ${editing ? "border-line-brand-subtle" : ""}`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`${details.id}-heading`} className="m-0 type-section text-heading">
-          {editing ? "Edit details" : "Details"}
-        </h2>
-        {editing ? <RequiredNote /> : <EditButton ref={editRef} label="Edit details" onClick={() => setEditing(true)} />}
-      </div>
-      {editing ? (
-        <>
-          <DetailsFields
-            details={details}
-            app={app}
-            salary
-            onCommit={commit}
-            status={(name) => <SaveStatus status={saves[name].status} label={LABELS[name]} onRetry={saves[name].retry} />}
-          />
-          <FormAlert message={details.invalid} />
-          <Button onClick={done} className="self-start">
-            Done
-          </Button>
-        </>
-      ) : (
-        <DetailsText app={app} onAdd={add} />
-      )}
-    </section>
+    <Card edge={editing ? "brand" : "line"} asChild>
+      <section aria-labelledby={`${details.id}-heading`} className="flex min-w-0 flex-col gap-5 p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id={`${details.id}-heading`} className="m-0 type-section text-heading">
+            {editing ? "Edit details" : "Details"}
+          </h2>
+          {editing ? <RequiredNote /> : <EditButton ref={editRef} label="Edit details" onClick={() => setEditing(true)} />}
+        </div>
+        {editing ? (
+          <>
+            <DetailsFields
+              details={details}
+              app={app}
+              salary
+              onCommit={commit}
+              status={(name) => <SaveStatus status={saves[name].status} label={LABELS[name]} onRetry={saves[name].retry} />}
+            />
+            <FormAlert message={details.invalid} />
+            <Button onClick={done} className="self-start">
+              Done
+            </Button>
+          </>
+        ) : (
+          <DetailsText app={app} onAdd={add} />
+        )}
+      </section>
+    </Card>
   );
 }
 
@@ -273,13 +272,9 @@ function hostName(url: string | null): string | null {
 /** "+ Add salary": a detail not added yet, lighter than a value, as a link that opens its field. */
 function AddDetail({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="touch-target inline-flex items-start gap-1 rounded-control text-left text-sm font-normal text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-fine:min-h-6"
-    >
+    <Button variant="link" onClick={onClick} className="items-start gap-1 text-left text-sm font-normal pointer-fine:min-h-6">
       <Plus className="mt-0.5 size-4 shrink-0" aria-hidden />
       Add {label}
-    </button>
+    </Button>
   );
 }

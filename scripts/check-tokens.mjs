@@ -2,7 +2,8 @@
 // Candy design tokens (the colour tokens in .claude/skills/typeui-design-system/). Two checks:
 // - Components use token utilities, never raw colours or ad-hoc radii, and outside
 //   src/components/ui, the named type styles and content widths, never text-[…], leading-[…],
-//   tracking-[…] or max-w-[…] (BIG-238, BIG-261).
+//   tracking-[…] or max-w-[…] (BIG-238, BIG-261), and the spacing scale, never any other
+//   arbitrary value such as p-[13px] or w-[240px] (BIG-82).
 // - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
 //   repeated, and no token that nothing uses.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -115,12 +116,41 @@ function componentRules(css) {
 /** The design system's own components, which may size type and widths as their primitives need. */
 const DESIGN_SYSTEM = "src/components/ui/";
 
-/** Arbitrary values outside the design system that no named type style or width fits, and why. */
+/** Arbitrary values outside the design system that no named type style, width, spacing step, or token fits, and why. */
 export const ARBITRARY_ALLOWED = new Set([
   // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, progress filter).
   "max-w-[calc(100vw-2rem)]",
   // Home's interviews card width (380px), so its story shows the calendar as Home does.
   "max-w-[23.75rem]",
+
+  // Grid tracks: a page's columns, which no spacing step or token names. minmax(0,…) lets a column
+  // shrink below its content instead of pushing the page wider.
+  "grid-cols-[minmax(0,1fr)_23.75rem]", // Home: the cards, then the interviews card at its 380px.
+  "grid-cols-[minmax(0,1fr)_24rem]", // An application page: its cards, then Details.
+  "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]", // The journey: Where things stand, then Interviews.
+  "grid-cols-[minmax(0,1fr)_300px]", // The landing hero: its words, then Bigfoot at 300px.
+  "grid-cols-[minmax(0,1fr)_auto]", // An interview's heading: its title, then its controls.
+  "grid-cols-[2fr_1fr]", // The landing footer: Bigfoot's line, then its links.
+  "grid-cols-[184px_minmax(0,1fr)_16px]", // Home's applications rows: badge, names, chevron.
+  "grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]", // An interview's progress: as many 9rem steps as fit.
+  "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]", // The illustrations story: as many sprites as fit.
+
+  // Bigfoot placed against the edge of what he leans on, measured from the sprite's own drawing.
+  "bottom-[calc(100%-4px)]", // Paws resting 4px over a card's top edge (the landing hero, Link gone).
+  "bottom-[calc(100%+17px)]", // Feet behind the interview page's card edge, clipped at its 8px.
+  "left-[calc(100%-10px)]", // The passcode card's paw, 10px inside its right border.
+  "right-[min(-1rem,calc((30rem-100vw)/2))]", // The passcode page's narrow Bigfoot, on the screen's edge.
+  "h-[min(150px,calc(100%-1.25rem))]", // An empty notes card's Bigfoot: as tall as the card allows, up to 150px.
+
+  // Sizes in em, which follow the text around them: no spacing step does.
+  "pl-[0.06em]", // A date tile's month, nudged to sit optically centred under its letter spacing.
+  "min-h-[1.6em]", // A status line that keeps one line of room (type-meta's line height) while empty.
+  "align-[-0.2em]", // An arrow inline in a sentence, sitting on its baseline.
+
+  // A share of the screen's height: a dialog's list scrolls inside it instead of past the screen.
+  "max-h-[55vh]",
+  // A dashed line: an Unscheduled interview's mark, drawn in the brand colour (UNSCHEDULED_MARK).
+  "bg-[repeating-linear-gradient(90deg,var(--brand)_0_6px,transparent_6px_10px)]",
 ]);
 
 // Type and width utilities with an arbitrary value: text-[13px], leading-[1.4], tracking-[0.02em],
@@ -134,12 +164,23 @@ function typeRule(css) {
   };
 }
 
-/** Text sizes, line heights, letter spacing and widths with arbitrary values on one line, less the allowed ones. */
+// Every other utility with an arbitrary value: p-[13px], w-[240px], h-[72px] (BIG-82). Feature code
+// uses Tailwind's spacing scale (w-60, h-18) and the tokens instead. A variant with a bracket, such as
+// aria-[current=page]: or @max-[18rem]:, picks when a class applies, not a value, so it isn't one;
+// nor are the type, width, radius and colour values the rules above report.
+const OTHER_ARBITRARY = /(?<![\w-])-?[a-z][\w-]*?-\[[^\]\s]+\](?=[\s"'`}]|$)/g;
+const REPORTED_ELSEWHERE = /^-?(?:(?:text|leading|tracking|max-w)-\[|rounded(?:-[trblse]{1,2})?-\[|[\w-]+-\[(?:#|rgb|hsl))/;
+const otherRule = {
+  pattern: OTHER_ARBITRARY,
+  fix: "use the spacing scale (w-60 is 240px, h-18 is 72px) or a token; a value none fits goes in ARBITRARY_ALLOWED in scripts/check-tokens.mjs, with why",
+};
+
+/** Arbitrary values matching `pattern` on one line, less the allowed ones. */
 function arbitraryValues(line, pattern) {
   return [...line.matchAll(pattern)].map((m) => m[0]).filter((value) => !ARBITRARY_ALLOWED.has(value));
 }
 
-/** Raw colours, ad-hoc radii, grey shadows, and outside the design system arbitrary type and widths, in component code. */
+/** Raw colours, ad-hoc radii, grey shadows, and outside the design system any arbitrary value, in component code. */
 export function componentProblems(css, files) {
   const rules = componentRules(css);
   const type = typeRule(css);
@@ -151,7 +192,12 @@ export function componentProblems(css, files) {
         return match ? [`${where}  "${match[0]}"  ${fix}`] : [];
       });
       if (path.startsWith(DESIGN_SYSTEM)) return found;
-      return [...found, ...arbitraryValues(line, type.pattern).map((value) => `${where}  "${value}"  ${type.fix}`)];
+      const other = arbitraryValues(line, otherRule.pattern).filter((value) => !REPORTED_ELSEWHERE.test(value));
+      return [
+        ...found,
+        ...arbitraryValues(line, type.pattern).map((value) => `${where}  "${value}"  ${type.fix}`),
+        ...other.map((value) => `${where}  "${value}"  ${otherRule.fix}`),
+      ];
     }),
   );
 }

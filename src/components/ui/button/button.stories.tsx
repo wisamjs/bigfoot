@@ -7,7 +7,7 @@ const meta = {
   component: Button,
   args: { children: "Add application", onClick: fn() },
   argTypes: {
-    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger", "link"] },
+    variant: { control: "inline-radio", options: ["brand", "secondary", "tertiary", "danger", "link", "row"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
   },
 } satisfies Meta<typeof Button>;
@@ -18,6 +18,19 @@ type Story = StoryObj<typeof meta>;
 export const Brand: Story = {};
 export const Secondary: Story = { args: { variant: "secondary", children: "Cancel" } };
 export const Tertiary: Story = { args: { variant: "tertiary", children: "Show done" } };
+
+/** The phone menu's rows: full width, large, a rule under each, as a link (`asChild`) or a button. */
+export const Row: Story = {
+  args: { variant: "row", children: "Sign out" },
+  render: (args) => (
+    <div className="max-w-sm">
+      <Button variant="row" asChild>
+        <a href="#applications">Applications</a>
+      </Button>
+      <Button {...args} />
+    </div>
+  ),
+};
 export const Danger: Story = {
   args: {
     variant: "danger",

@@ -8,7 +8,7 @@ import { InterviewRow } from "@/features/applications/interview-row/interview-ro
 import { addInterviewHref } from "@/lib/routes";
 import { PonderingCalendarBigfoot } from "@/components/shared";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
-import { Button } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 
 const ADD_INTERVIEW_ID = "add-interview";
 
@@ -48,35 +48,37 @@ export function InterviewList({
   }, [justAdded, app.company]);
 
   return (
-    <section aria-labelledby="interviews-title" className="card flex min-w-0 flex-col px-5 py-6 sm:px-8 sm:py-7">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 id="interviews-title" className="m-0 type-section text-heading">
-          Interviews
-        </h2>
-        {!empty && (
-          <Button asChild variant="secondary">
-            <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
-              <Plus className="size-4" aria-hidden />
-              Add interview
-            </Link>
-          </Button>
-        )}
-      </div>
-      {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an interview lined up? Add it here.</p>}
-      {empty ? (
-        <NoInterviews app={app} />
-      ) : (
-        <div className="mt-6 flex flex-col">
-          {later.length === 0 && completed.length === 0 && abandoned.length === 0 && (
-            <p className="m-0 mt-4 text-sm text-body">Nothing else booked yet.</p>
+    <Card asChild>
+      <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col px-5 py-6 sm:px-8 sm:py-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <h2 id="interviews-title" className="m-0 type-section text-heading">
+            Interviews
+          </h2>
+          {!empty && (
+            <Button asChild variant="secondary">
+              <Link id={ADD_INTERVIEW_ID} href={addInterviewHref(app.id)}>
+                <Plus className="size-4" aria-hidden />
+                Add interview
+              </Link>
+            </Button>
           )}
-          <Group id="interviews-later" title="Later" interviews={later} applicationId={app.id} />
-          <Group id="interviews-completed" title="Completed" interviews={completed} applicationId={app.id} />
-          <Group id="interviews-abandoned" title={DIDNT_HAPPEN} interviews={abandoned} applicationId={app.id} abandoned />
         </div>
-      )}
-      <output className="sr-only">{announcement}</output>
-    </section>
+        {justAdded && <p className="m-0 mt-3 text-sm text-body">Added. Got an interview lined up? Add it here.</p>}
+        {empty ? (
+          <NoInterviews app={app} />
+        ) : (
+          <div className="mt-6 flex flex-col">
+            {later.length === 0 && completed.length === 0 && abandoned.length === 0 && (
+              <p className="m-0 mt-4 text-sm text-body">Nothing else booked yet.</p>
+            )}
+            <Group id="interviews-later" title="Later" interviews={later} applicationId={app.id} />
+            <Group id="interviews-completed" title="Completed" interviews={completed} applicationId={app.id} />
+            <Group id="interviews-abandoned" title={DIDNT_HAPPEN} interviews={abandoned} applicationId={app.id} abandoned />
+          </div>
+        )}
+        <output className="sr-only">{announcement}</output>
+      </section>
+    </Card>
   );
 }
 
@@ -112,7 +114,7 @@ function Group({
 function NoInterviews({ app }: { app: Application }) {
   return (
     <div className="flex flex-col items-center gap-4 pt-6 pb-4 text-center">
-      <PonderingCalendarBigfoot className="h-auto w-[340px] max-w-full" />
+      <PonderingCalendarBigfoot className="h-auto w-85 max-w-full" />
       <div className="flex max-w-prose flex-col gap-2">
         <h3 className="m-0 type-card-title text-heading">No interviews yet</h3>
         <p className="m-0 type-body text-body">

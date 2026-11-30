@@ -22,7 +22,7 @@ import type { CurrentUser } from "@/lib/dal";
 export function AppHeader({ user, current, onAddPage = false }: { user?: CurrentUser; current?: CurrentPage; onAddPage?: boolean }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-card">
-      <Container className="flex h-[72px] items-center gap-1 max-[359px]:px-3 sm:gap-8">
+      <Container className="flex h-18 items-center gap-1 max-[359px]:px-3 sm:gap-8">
         <Link href="/home" aria-label="Bigfoot home" className="touch-target min-w-11 shrink-0 rounded-control">
           <Wordmark compact mark="bigfoot" />
         </Link>

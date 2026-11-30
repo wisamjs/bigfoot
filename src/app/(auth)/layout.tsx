@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <Container className="flex h-[72px] items-center justify-between gap-4">
+        <Container className="flex h-18 items-center justify-between gap-4">
           <Link href="/" aria-label="Bigfoot home" className="touch-target rounded-control">
             <Wordmark />
           </Link>

@@ -247,3 +247,52 @@ describe("each feature's one index.ts (BIG-281)", () => {
     );
   });
 });
+
+describe("the design system's components, never their raw elements (BIG-82)", () => {
+  const feature = "src/features/auth/auth-card/auth-card.tsx";
+  const story = "src/features/journey/link-gone/link-gone.stories.tsx";
+  const test = "src/features/auth/auth-card/auth-card.test.tsx";
+  const route = "src/app/page.tsx";
+  const shared = "src/components/shared/date-tile/date-tile.tsx";
+  const designSystem = "src/components/ui/modal/modal.tsx";
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: feature });
+  }, 60_000);
+
+  async function errors(code: string, filePath = feature) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages.filter((m) => m.ruleId === "no-restricted-syntax").map((m) => m.message);
+  }
+  const rendering = (jsx: string) => `export function P() {\n  return ${jsx};\n}\n`;
+
+  it.each([
+    ["<button>", '<button type="button">Go</button>', "Button"],
+    ["<input>", '<input aria-label="Name" />', "Input"],
+    ["<select>", '<select aria-label="Pick" />', "Select"],
+    ["<textarea>", '<textarea aria-label="Notes" />', "Textarea"],
+    ["<dialog>", "<dialog open>Hi</dialog>", "Modal"],
+    ["<table>", "<table><tbody><tr><td>a</td></tr></tbody></table>", "Table"],
+    ["the card class", '<div className="card p-6">a</div>', "Card"],
+    ["the card class in a template", "<div className={`flex card ${'p-6'}`}>a</div>", "Card"],
+  ])("refuse %s outside the design system, naming its component", async (_, jsx, component) => {
+    for (const filePath of [feature, story, route, shared]) {
+      expect(await errors(rendering(jsx), filePath)).toEqual([expect.stringContaining(component)]);
+    }
+  });
+
+  it("allow a hidden field, a class that only contains the word card, and the design system's own elements", async () => {
+    expect(await errors(rendering('<input type="hidden" name="next" value="/home" />'))).toEqual([]);
+    expect(await errors(rendering('<div className="bg-card-strong rounded-card">a</div>'))).toEqual([]);
+    expect(await errors(rendering('<button type="button">Go</button>'), designSystem)).toEqual([]);
+  });
+
+  it("let a test render a bare element, to probe a helper", async () => {
+    expect(await errors(rendering('<button type="button">Go</button>'), test)).toEqual([]);
+  });
+
+  it("still refuse a barrel file, and the real clock in a story", async () => {
+    expect(await errors('export * from "@/features/auth/auth-card/auth-card";\n')).toEqual([expect.stringContaining("No barrel files")]);
+    expect(await errors("export const at = Date.now();\n", story)).toEqual([expect.stringContaining("reads the real clock")]);
+  });
+});

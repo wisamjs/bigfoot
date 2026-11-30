@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState } from "react";
 import { openJourneyAction, type PasscodeState } from "@/app/journey/[id]/actions";
-import { Button, invalidProps, Input, Label } from "@/components/ui";
+import { Button, invalidProps, Label, PasswordInput } from "@/components/ui";
 import { ShareLinkFrame } from "@/features/journey/share-link-frame/share-link-frame";
 import { initials, PeekRightBigfoot } from "@/components/shared";
 import { passcodeError } from "@/features/journey/journey-text/journey-text";
@@ -45,12 +45,12 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
         // (inside the card's padding, clear of the field) overlaps the card. Narrow: mirrored, its
         // straight edge on the screen's right edge (the card is centred, at most 30rem wide), the
         // top above the card and the rest above the heading.
-        <PeekRightBigfoot className="pointer-events-none absolute -top-6 right-[min(-1rem,calc((30rem-100vw)/2))] h-auto w-20 -scale-x-100 md:top-[70px] md:right-auto md:left-[calc(100%-10px)] md:w-32 md:scale-x-100" />
+        <PeekRightBigfoot className="pointer-events-none absolute -top-6 right-[min(-1rem,calc((30rem-100vw)/2))] h-auto w-20 -scale-x-100 md:top-17.5 md:right-auto md:left-[calc(100%-10px)] md:w-32 md:scale-x-100" />
       }
     >
       <span
         aria-hidden
-        className="grid size-[72px] place-items-center rounded-full border-2 border-line-brand bg-brand-soft text-2xl font-bold text-fg-brand-strong"
+        className="grid size-18 place-items-center rounded-full border-2 border-line-brand bg-brand-soft text-2xl font-bold text-fg-brand-strong"
       >
         {sharedBy ? initials(sharedBy) : "?"}
       </span>
@@ -61,31 +61,22 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
           <Label htmlFor="passcode" className="mb-2">
             Passcode
           </Label>
-          <div className="relative">
-            <Input
-              id="passcode"
-              name="passcode"
-              type={shown ? "text" : "password"}
-              required
-              maxLength={128}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              disabled={isLocked}
-              {...invalid}
-              className="pr-12 font-mono"
-            />
-            <button
-              type="button"
-              onClick={() => setShown(!shown)}
-              aria-pressed={shown}
-              aria-label="Show passcode"
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-control text-body transition-colors hover:text-heading focus-visible:outline-2 focus-visible:outline-brand"
-            >
-              {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-            </button>
-          </div>
+          <PasswordInput
+            id="passcode"
+            name="passcode"
+            shown={shown}
+            onShownChange={setShown}
+            showLabel="Show passcode"
+            required
+            maxLength={128}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={isLocked}
+            {...invalid}
+            className="font-mono"
+          />
           {error && (
             <p id="passcode-error" role="alert" className="m-0 mt-2 flex items-start gap-2 text-sm text-fg-danger">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -1,4 +1,5 @@
 import { GoogleAuthButton } from "@/features/auth/auth-button/auth-button";
+import { Card } from "@/components/ui";
 import { SignInNote } from "@/features/auth/sign-in-note/sign-in-note";
 
 /**
@@ -9,13 +10,13 @@ import { SignInNote } from "@/features/auth/sign-in-note/sign-in-note";
  */
 export function AuthCard({ next }: { next?: string }) {
   return (
-    <div className="card mx-auto max-w-narrow p-8 text-center">
+    <Card className="mx-auto max-w-narrow p-8 text-center">
       <h1 className="m-0 mb-2 type-page-title text-heading">Welcome to Bigfoot</h1>
       <p className="m-0 mb-8 type-body text-body">Job hunting can feel like chasing Bigfoot. Let’s find yours.</p>
       <GoogleAuthButton size="xl" next={next}>
         Continue with Google
       </GoogleAuthButton>
       <SignInNote className="mt-6" />
-    </div>
+    </Card>
   );
 }

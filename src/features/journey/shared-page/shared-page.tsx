@@ -29,7 +29,7 @@ export function SharedPageSkeleton() {
     <ShareLinkFrame>
       <LoadingRegion label="Opening the link…">
         <div aria-hidden className="flex flex-col items-center gap-4">
-          <Skeleton className="size-[72px] rounded-full" />
+          <Skeleton className="size-18 rounded-full" />
           <Skeleton className="h-8 w-72 max-w-full" />
           <Skeleton className="h-4 w-80 max-w-full" />
         </div>

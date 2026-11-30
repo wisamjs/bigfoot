@@ -1,14 +1,11 @@
 "use client";
 
-import { ArrowDown } from "lucide-react";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui";
 import {
   ApplicationRow,
-  cellClasses,
   locationCellClasses,
   nextCellClasses,
   progressCellClasses,
-  rowBorderClasses,
 } from "@/features/applications/application-row/application-row";
 import {
   APPLICATION_SORT_LABELS,
@@ -49,28 +46,25 @@ type Props = {
 export function ApplicationList({ applications, shown = "all", linked = false, decorative = false, flush = false, sort, onSort }: Props) {
   const rows = listRows(applications, shown, sort);
   const a11y = decorative ? decorativeProps(rows) : {};
-  const look = flush ? FLUSH : FRAMED;
 
   if (rows.length === 0) {
     return (
-      <p className={`m-0 rounded-control bg-surface p-6 text-center text-sm text-body ${look.empty}`}>
+      <p className={`m-0 rounded-control bg-surface p-6 text-center text-sm text-body ${flush ? "mx-4 sm:mx-6" : ""}`}>
         Open applications show up here, ordered by whether an interview is booked.
       </p>
     );
   }
 
   return (
-    <div className={`flex flex-col gap-3 ${decorative ? "text-left shadow-2xl" : ""}`} {...a11y}>
-      <div className={look.frame}>
-        <table className={look.table}>
-          <TableHead flush={flush} sort={sort} onSort={onSort} />
-          <tbody>
-            {rows.map(({ application, group }) => (
-              <ApplicationRow key={application.id} job={application} group={group} linked={linked} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className={`flex flex-col gap-3 ${decorative ? "rounded-card text-left shadow-2xl" : ""}`} {...a11y}>
+      <Table flush={flush} compact>
+        <ColumnHeads sort={sort} onSort={onSort} />
+        <TableBody>
+          {rows.map(({ application, group }) => (
+            <ApplicationRow key={application.id} job={application} group={group} linked={linked} />
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -88,19 +82,19 @@ type SortProps = { sort?: ApplicationSort; onSort?: (sort: ApplicationSort) => v
  * The column headers, from `sm` up. On a phone each row stacks into its first cell, so the head row
  * isn't shown and has nothing to focus: sorting there is the Sort menu's job (BIG-259).
  */
-function TableHead({ flush = false, sort, onSort }: { flush?: boolean } & SortProps) {
+function ColumnHeads({ sort, onSort }: SortProps) {
   return (
-    <thead className="max-sm:hidden">
-      <tr className={(flush ? FLUSH : FRAMED).headRow}>
-        <ColumnHead column="application" className={cellClasses} sort={sort} onSort={onSort} />
-        <ColumnHead column="progress" className={`${cellClasses} ${progressCellClasses}`} sort={sort} onSort={onSort} />
-        <ColumnHead column="next" className={`${cellClasses} ${nextCellClasses}`} sort={sort} onSort={onSort} />
-        <ColumnHead column="location" className={`${cellClasses} ${locationCellClasses}`} sort={sort} onSort={onSort} />
-        <th scope="col" className={cellClasses}>
+    <TableHeader className="max-sm:hidden">
+      <tr>
+        <ColumnHead column="application" sort={sort} onSort={onSort} />
+        <ColumnHead column="progress" className={progressCellClasses} sort={sort} onSort={onSort} />
+        <ColumnHead column="next" className={nextCellClasses} sort={sort} onSort={onSort} />
+        <ColumnHead column="location" className={locationCellClasses} sort={sort} onSort={onSort} />
+        <TableHead scope="col">
           <span className="sr-only">Opens the application</span>
-        </th>
+        </TableHead>
       </tr>
-    </thead>
+    </TableHeader>
   );
 }
 
@@ -108,27 +102,22 @@ function TableHead({ flush = false, sort, onSort }: { flush?: boolean } & SortPr
  * A column's header. With `onSort`, a button that sorts the table by the column; the column it is
  * sorted by shows an arrow and tells screen readers through aria-sort.
  */
-function ColumnHead({ column, className, sort, onSort }: { column: ApplicationSort; className: string } & SortProps) {
+function ColumnHead({ column, className, sort, onSort }: { column: ApplicationSort; className?: string } & SortProps) {
   const label = APPLICATION_SORT_LABELS[column];
   if (!onSort) {
     return (
-      <th scope="col" className={className}>
+      <TableHead scope="col" className={className}>
         {label}
-      </th>
+      </TableHead>
     );
   }
   const active = sort === column;
   return (
-    <th scope="col" className={className} aria-sort={active ? "ascending" : undefined}>
-      <button
-        type="button"
-        onClick={() => onSort(column)}
-        className={`-mx-1 inline-flex items-center gap-1 rounded-control px-1 uppercase transition-colors hover:text-heading focus-visible:outline-2 focus-visible:outline-brand pointer-coarse:min-h-11 ${active ? "text-heading" : ""}`}
-      >
+    <TableHead scope="col" className={className} aria-sort={active ? "ascending" : undefined}>
+      <TableSortButton active={active} onClick={() => onSort(column)}>
         {label}
-        <ArrowDown aria-hidden className={`size-3.5 ${active ? "" : "invisible"}`} />
-      </button>
-    </th>
+      </TableSortButton>
+    </TableHead>
   );
 }
 
@@ -140,51 +129,33 @@ function decorativeProps(rows: ApplicationListRow[]) {
 
 /** The applications table while it loads: its header and four rows in skeleton shapes. */
 export function ApplicationListSkeleton({ flush = false }: { flush?: boolean }) {
-  const look = flush ? FLUSH : FRAMED;
   return (
-    <div aria-hidden className={look.frame}>
-      <table className={look.table}>
-        <TableHead flush={flush} />
-        <tbody>
+    <div aria-hidden>
+      <Table flush={flush} compact>
+        <ColumnHeads />
+        <TableBody>
           {[0, 1, 2, 3].map((row) => (
-            <tr key={row} className={rowBorderClasses}>
-              <td className={cellClasses}>
+            <TableRow key={row}>
+              <TableCell>
                 <Skeleton className="my-0.5 h-4 w-28" />
                 <Skeleton className="mt-1 h-3 w-36" />
-              </td>
-              <td className={`${cellClasses} ${progressCellClasses}`}>
+              </TableCell>
+              <TableCell className={progressCellClasses}>
                 <Skeleton className="h-3 w-24" />
-              </td>
-              <td className={`${cellClasses} ${nextCellClasses}`}>
+              </TableCell>
+              <TableCell className={nextCellClasses}>
                 <Skeleton className="h-5 w-24" />
-              </td>
-              <td className={`${cellClasses} ${locationCellClasses}`}>
+              </TableCell>
+              <TableCell className={locationCellClasses}>
                 <Skeleton className="h-4 w-32" />
-              </td>
-              <td className={cellClasses}>
+              </TableCell>
+              <TableCell>
                 <Skeleton className="size-4" />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
-
-// Shared by the table and its skeleton, so the two can't drift apart.
-// No overflow-hidden on the frame: the corner cells round themselves instead (border-separate lets them).
-const frameClasses = "rounded-control border border-line bg-card";
-const tableClasses =
-  "w-full border-separate border-spacing-0 text-left [&_th:first-child]:rounded-tl-control [&_th:last-child]:rounded-tr-control [&_tr:last-child>td:first-child]:rounded-bl-control [&_tr:last-child>td:last-child]:rounded-br-control";
-
-const headRowClasses = "bg-surface type-eyebrow text-heading";
-// Inside Home's card: no frame or rounded corners, a tinted head row between rules, and
-// the first and last columns lined up with the card's heading.
-const flushTableClasses =
-  "w-full border-separate border-spacing-0 text-left [&_tr>*:first-child]:pl-4 sm:[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-2 sm:[&_tr>*:last-child]:pr-4";
-const flushHeadRowClasses = "bg-card-strong type-eyebrow text-body [&>th]:border-t [&>th]:border-line [&>th]:py-2.5";
-
-/** The table in a frame of its own (the landing page), or edge to edge in Home's card. */
-const FRAMED = { frame: frameClasses, table: tableClasses, headRow: headRowClasses, empty: "" };
-const FLUSH = { frame: "", table: flushTableClasses, headRow: flushHeadRowClasses, empty: "mx-4 sm:mx-6" };

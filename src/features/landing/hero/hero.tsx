@@ -14,7 +14,7 @@ export function Hero() {
     <section id="top" aria-labelledby="hero-title" className="hero-atmosphere py-16 md:py-24">
       <Container>
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-          <WelcomeBigfoot className="mx-auto h-auto w-[176px] sm:w-[220px] lg:order-last lg:w-[300px]" />
+          <WelcomeBigfoot className="mx-auto h-auto w-44 sm:w-55 lg:order-last lg:w-75" />
           <div className="text-center lg:text-left">
             <h1 id="hero-title" className="type-display text-balance text-heading">
               Job hunting can feel like chasing Bigfoot. <span className="inline-block md:block">Let’s find yours.</span>
@@ -34,7 +34,7 @@ export function Hero() {
           <PeekOverBigfoot className="pointer-events-none absolute right-4 bottom-[calc(100%-4px)] z-10 h-auto w-28 sm:right-10 sm:w-36 lg:right-auto lg:left-10" />
           {/* On a phone the preview stops after a few rows and fades out, so it doesn't take a whole
               screen of scrolling to reach the features. */}
-          <div className="max-md:max-h-[480px] max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+          <div className="max-md:max-h-120 max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
             <HeroPreview />
           </div>
         </div>

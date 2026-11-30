@@ -43,7 +43,7 @@ export function ApplicationsPageSkeleton() {
       >
         <div className="hidden items-center gap-3 lg:flex">
           <span className="text-sm font-medium text-heading">Progress</span>
-          <Skeleton className="h-11 w-[38rem] max-w-full" />
+          <Skeleton className="h-11 w-152 max-w-full" />
         </div>
         <ApplicationsCard label="Applications">
           <div className="flex flex-wrap gap-3 p-4 lg:hidden">

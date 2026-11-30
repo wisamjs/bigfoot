@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
+import { Card } from "@/components/ui";
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { applicationHref } from "@/lib/routes";
@@ -60,22 +61,24 @@ export function RecentlyViewed({ applications }: { applications: ViewedApplicati
       <h2 id="recently-viewed-title" className="m-0 type-eyebrow text-body">
         Recently viewed
       </h2>
-      <ul aria-labelledby="recently-viewed-title" className="card m-0 mt-3 list-none overflow-hidden p-0">
-        {viewed.map((app) => (
-          <li key={app.id} className="border-t border-line first:border-t-0">
-            <Link
-              href={applicationHref(app.id)}
-              className="flex min-h-14 items-center gap-3 px-5 py-4 transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
-            >
-              <span className="min-w-0 flex-1 break-words">
-                <span className="font-bold text-heading">{app.company}</span>
-                <span className="text-body"> · {app.title}</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-body" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Card asChild>
+        <ul aria-labelledby="recently-viewed-title" className="m-0 mt-3 list-none overflow-hidden p-0">
+          {viewed.map((app) => (
+            <li key={app.id} className="border-t border-line first:border-t-0">
+              <Link
+                href={applicationHref(app.id)}
+                className="flex min-h-14 items-center gap-3 px-5 py-4 transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+              >
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="font-bold text-heading">{app.company}</span>
+                  <span className="text-body"> · {app.title}</span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-body" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </section>
   );
 }

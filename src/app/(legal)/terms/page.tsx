@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Card } from "@/components/ui";
 import type { ReactNode } from "react";
 import { ChangeLog, LegalContents, LegalHeader, LegalLink as A, LegalSection, legalList as list } from "@/features/legal";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/legal/privacy";
@@ -31,20 +32,22 @@ export default function TermsPage() {
     <article className="type-body text-body">
       <LegalHeader title="Terms of Service" effective={TERMS_EFFECTIVE_DATE} />
 
-      <section aria-labelledby="summary" className="card mb-12 p-6 md:p-8">
-        <h2 id="summary" className="m-0 mb-4 type-section text-heading">
-          The short version
-        </h2>
-        <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
-          <li>You must be 13 or older to use Bigfoot.</li>
-          <li>Your applications are yours. We store them only so Bigfoot can show them to you.</li>
-          <li>Don’t break the law with Bigfoot, abuse it, or scrape it.</li>
-          <li>Bigfoot is a free side project. It comes with no guarantees, and it may be down or change.</li>
-          <li>
-            You can close your account at any time on your <A href="/account">Account page</A>.
-          </li>
-        </ul>
-      </section>
+      <Card asChild>
+        <section aria-labelledby="summary" className="mb-12 p-6 md:p-8">
+          <h2 id="summary" className="m-0 mb-4 type-section text-heading">
+            The short version
+          </h2>
+          <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
+            <li>You must be 13 or older to use Bigfoot.</li>
+            <li>Your applications are yours. We store them only so Bigfoot can show them to you.</li>
+            <li>Don’t break the law with Bigfoot, abuse it, or scrape it.</li>
+            <li>Bigfoot is a free side project. It comes with no guarantees, and it may be down or change.</li>
+            <li>
+              You can close your account at any time on your <A href="/account">Account page</A>.
+            </li>
+          </ul>
+        </section>
+      </Card>
 
       <LegalContents sections={sections} />
 

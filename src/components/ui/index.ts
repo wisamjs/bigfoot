@@ -5,6 +5,7 @@
 export { Badge, toneClasses, type Tone } from "@/components/ui/badge/badge";
 export { Button, buttonVariants } from "@/components/ui/button/button";
 export { Calendar, CalendarDayButton } from "@/components/ui/calendar/calendar";
+export { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card/card";
 export { Checkbox } from "@/components/ui/checkbox/checkbox";
 export { Container } from "@/components/ui/container/container";
 export { DatePicker } from "@/components/ui/date-picker/date-picker";
@@ -62,6 +63,7 @@ export { MarkdownView } from "@/components/ui/markdown-view/markdown-view";
 export { notesMarkdown, readableMarkdown, remarkUnderlineOnly } from "@/components/ui/markdown-view/markdown";
 export { Modal } from "@/components/ui/modal/modal";
 export { DayGrid, MonthGrid, type DayMark, type DayPicking } from "@/components/ui/month-grid/month-grid";
+export { PasswordInput } from "@/components/ui/password-input/password-input";
 export {
   Popover,
   PopoverAnchor,
@@ -86,5 +88,6 @@ export {
 } from "@/components/ui/select/select";
 export { LoadingRegion, Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
 export { Switch } from "@/components/ui/switch/switch";
+export { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui/table/table";
 export { Textarea } from "@/components/ui/textarea/textarea";
 export { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group/toggle-group";
