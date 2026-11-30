@@ -57,7 +57,7 @@ export function InterviewRow({
       subtitle={<When interview={interview} abandoned={abandoned} />}
       mark={<RowEnd over={over} hasNotes={hasInterviewNotes(interview)} />}
     >
-      {over && hasInterviewNotes(interview) && <Notes interview={interview} />}
+      {over && hasInterviewNotes(interview) ? <Notes interview={interview} /> : null}
     </InterviewItem>
   );
 }

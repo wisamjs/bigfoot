@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from "@/components/ui";
 import { DateTile, type DateTileTone } from "@/components/shared/date-tile/date-tile";
@@ -27,8 +27,11 @@ type Common = {
   past?: boolean;
   /** Before the mark at the row's end, such as the time or how far off it is. */
   end?: ReactNode;
-  /** Under the title, above the row's link, so its text can be selected: a completed interview's notes. */
-  children?: ReactNode;
+  /**
+   * Under the title, above the row's link, so its text can be selected: a completed interview's
+   * notes. An element or null, never `false`, which would leave an empty space under the row.
+   */
+  children?: ReactElement | null;
 };
 
 /** A row that opens the interview page from anywhere on it. */
@@ -53,25 +56,15 @@ type ReadOnly = Common & { href?: never; name?: never; mark?: never };
  * anywhere on it through ItemLink, and ends in a chevron; a read-only one has neither.
  */
 export function InterviewItem(props: Linked | ReadOnly) {
-  const { variant = "default", tile, subtitle, end, children } = props;
-  const linked = props.href !== undefined;
-  // With a full name, the row's text is for the eye only.
-  const forEye = linked && props.name !== undefined ? true : undefined;
+  const { variant = "default", tile, end } = props;
+  const forEye = textForEye(props);
   const mark = rowMark(props);
   return (
     // group as well as group/item: a mark such as EditMark follows the row's hover through `group`.
     <Item variant={variant} asChild className="group">
       <li>
         {tile !== undefined && <RowTile tile={tile} hidden={forEye} />}
-        <ItemContent>
-          <RowTitle {...props} />
-          {subtitle != null && (
-            <ItemDescription aria-hidden={forEye} className={variant === "divided" ? "mt-1" : undefined}>
-              {subtitle}
-            </ItemDescription>
-          )}
-          {children != null && <div className="relative z-10 mt-3">{children}</div>}
-        </ItemContent>
+        <RowContent {...props} />
         {(end != null || mark != null) && (
           <ItemActions aria-hidden={forEye}>
             {end}
@@ -80,6 +73,29 @@ export function InterviewItem(props: Linked | ReadOnly) {
         )}
       </li>
     </Item>
+  );
+}
+
+/** With a full name, the row's text is for the eye only: hidden from screen readers. */
+function textForEye(props: Linked | ReadOnly): true | undefined {
+  return props.href !== undefined && props.name !== undefined ? true : undefined;
+}
+
+/** The title, the line under it, and anything below (notes). */
+function RowContent(props: Linked | ReadOnly) {
+  const { variant = "default", subtitle, children } = props;
+  const divided = variant === "divided";
+  return (
+    // Divided rows space their lines themselves (the subtitle's mt-1).
+    <ItemContent className={divided ? "gap-0" : undefined}>
+      <RowTitle {...props} />
+      {subtitle != null && (
+        <ItemDescription aria-hidden={textForEye(props)} className={divided ? "mt-1" : undefined}>
+          {subtitle}
+        </ItemDescription>
+      )}
+      {children != null && <div className="relative z-10 mt-3">{children}</div>}
+    </ItemContent>
   );
 }
 
