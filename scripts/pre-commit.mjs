@@ -6,22 +6,23 @@
 //   stage stays partial; the checks report it instead.
 // - Then every check runs, a few at once, even after one fails. Spelling, Prettier, ESLint, and Ruff
 //   look at the staged files only; the rest (design tokens, stories present, the API unit tests, the
-//   OpenAPI schema, types, the Vitest tests with their coverage floor, and every story in Chrome) look
-//   at the whole project, as `npm run verify` does, so committing is still the verify run.
+//   OpenAPI schema, types, the Vitest tests with their coverage floor, the extension's tests, and every
+//   story in Chrome) look at the whole project, as `npm run verify` does, so committing is still the
+//   verify run.
 // - Each check writes everything it printed to .precommit-logs/<check>.log, ending with one
 //   `file:line: message` line per error. Every run empties the folder first.
 // - All passing prints `pre-commit: ok (<seconds>s)`, then stages docs/snapshots/, which the story
 //   tests retake (scripts/snapshot-store.mjs). A failure prints, per failing check, its error count, its
 //   first two errors, and its log.
-// A commit of only .md files runs just the spelling check, as CI skips its code checks and review gate for a
-// PR of only .md files (scripts/code-changed.mjs, the one definition).
+// Which checks a commit runs depends on what it touches, as CI's jobs do: each check's `scope` below, and
+// scripts/code-changed.mjs for what counts as docs, the app, and the extension.
 // The package.json scripts stay as they are for CI's jobs: the checks run them, with extra flags for a
 // machine-readable report, or the tool itself when they check only the staged files.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { join, matchesGlob, relative } from "node:path";
-import { codeChanged } from "./code-changed.mjs";
+import { changes } from "./code-changed.mjs";
 import { ROOT, settleSnapshots } from "./snapshot-store.mjs";
 
 export const LOG_DIR = ".precommit-logs";
@@ -52,14 +53,16 @@ export function spelled(path, { files, ignorePaths }) {
 }
 
 /**
- * The checks, in `npm run verify`'s order. `files` picks the staged files a check looks at (one
- * without it looks at the whole project, and one whose pick is empty is skipped); `commands` builds
- * what it runs from those and a scratch folder; `parse` turns a failing run into one
- * `file:line: message` per error.
+ * The checks, in `npm run verify`'s order. `scope` says which commits run it: "always", "extension"
+ * for one that touches the Chrome extension, or, left out, "app" for one that touches the app
+ * (scripts/code-changed.mjs). `files` picks the staged files a check looks at (one without it looks at
+ * the whole project, and one whose pick is empty is skipped); `commands` builds what it runs from
+ * those and a scratch folder; `parse` turns a failing run into one `file:line: message` per error.
  */
 export const CHECKS = [
   {
     name: "spell",
+    scope: "always",
     files: (staged) => staged.filter((path) => spelled(path, CSPELL)),
     commands: (files) => [[bin("cspell"), "--no-progress", "--no-summary", "--no-must-find-files", ...files]],
     parse: located,
@@ -100,6 +103,13 @@ export const CHECKS = [
     parse: eslintErrors,
   },
   { name: "test", report: "test.json", commands: (_, tmp) => [npmRun("test", ...vitestReport(tmp, "test.json"))], parse: vitestErrors },
+  {
+    name: "extension",
+    scope: "extension",
+    report: "extension.json",
+    commands: (_, tmp) => [npmRun("test:extension", ...vitestReport(tmp, "extension.json"))],
+    parse: vitestErrors,
+  },
   {
     name: "test-storybook",
     report: "test-storybook.json",
@@ -292,6 +302,15 @@ export function errorsOf({ code, output }, parsed) {
 
 // Running.
 
+/**
+ * Whether a check runs for a commit that touches `touched` (scripts/code-changed.mjs), by its scope.
+ * @param {{ scope?: string }} check "always", "app" (the default), or "extension"
+ * @param {Record<string, boolean>} touched
+ */
+export function checkRuns({ scope = "app" }, touched) {
+  return scope === "always" || touched[scope];
+}
+
 const ENV = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
 
 /** Runs `command`, resolving its exit code and everything it printed, stdout and stderr interleaved. */
@@ -400,20 +419,20 @@ async function main() {
   const staged = gitFiles("diff", "--cached", "--name-only", "--diff-filter=ACMR");
   const partial = new Set(gitFiles("diff", "--name-only"));
   // Deletions included, so deleting code is never docs-only.
-  const docsOnly = !codeChanged(gitFiles("diff", "--cached", "--name-only"));
+  const touched = changes(gitFiles("diff", "--cached", "--name-only"));
   rmSync(join(ROOT, LOG_DIR), { recursive: true, force: true });
   mkdirSync(join(ROOT, LOG_DIR));
   const tmp = mkdtempSync(join(tmpdir(), "pre-commit-"));
   try {
-    if (!docsOnly) writeLog("fix", await fix(staged.filter((path) => !partial.has(path))));
-    const checks = docsOnly ? CHECKS.filter((check) => check.name === "spell") : CHECKS;
+    if (touched.app) writeLog("fix", await fix(staged.filter((path) => !partial.has(path))));
+    const checks = CHECKS.filter((check) => checkRuns(check, touched));
     const failed = (await pool(checks, JOBS, (check) => runCheck(check, { staged, partial, tmp }))).filter((result) => result.failed);
     if (failed.length > 0) {
       console.error(failed.map(failureBlock).join("\n"));
       return 1;
     }
     // -A: a picture whose story is gone was removed, and its removal is staged too.
-    if (!docsOnly) execFileSync("git", ["add", "-A", "docs/snapshots"], { cwd: ROOT });
+    if (touched.app) execFileSync("git", ["add", "-A", "docs/snapshots"], { cwd: ROOT });
     console.log(`pre-commit: ok (${Math.round((Date.now() - started) / 1000)}s)`);
     return 0;
   } finally {
