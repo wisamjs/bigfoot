@@ -11,8 +11,8 @@
 # The story tests also retake the picture of every Pages story, dark and light, in docs/snapshots/ (only the ones
 # whose pixels changed), and a passing run stages that folder, so every commit, and so every PR, carries the
 # pictures of the pages it changes.
-# A commit of only .md files runs just the spelling check, and takes no pictures, as CI's review gate skips them too
-# (scripts/review-needed.mjs).
+# A commit of only .md files runs just the spelling check, and takes no pictures, as CI skips its code checks for a PR
+# of only .md files (scripts/code-changed.mjs).
 # A worktree without its own node_modules is stopped first: see scripts/check-worktree-packages.mjs.
 # Installed by `npm install` (the "prepare" script) and by the SessionStart hook in .claude/settings.json.
 node scripts/check-worktree-packages.mjs || exit 1
