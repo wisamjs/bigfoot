@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
+import { launchChrome, openPage, seenText, showsText, skipLinkProblems, stateDetails, stillPageExpression } from "./chrome.mjs";
 
 describe("showsText", () => {
   // BIG-261: smoke reads the HTML and capture innerText, which applies text-transform.
@@ -26,6 +26,24 @@ describe("seenText", () => {
   it("says when the page showed nothing", () => {
     expect(seenText(" \n")).toBe("nothing");
     expect(seenText(undefined)).toBe("nothing");
+  });
+});
+
+describe("stateDetails", () => {
+  it("says where the page was and that no dialog was open", () => {
+    expect(stateDetails({ url: "/applications", reloaded: false })).toBe("The page was at /applications; no dialog was open.");
+  });
+
+  it("says when the page reloaded during the state", () => {
+    expect(stateDetails({ url: "/applications?added=1", reloaded: true })).toBe(
+      "The page was at /applications?added=1 and had reloaded during the state; no dialog was open.",
+    );
+  });
+
+  it("quotes an open dialog", () => {
+    expect(stateDetails({ url: "/applications/new", reloaded: false, dialog: "Add application\nCouldn’t save." })).toBe(
+      'The page was at /applications/new; its dialog showed "Add application Couldn’t save.".',
+    );
   });
 });
 

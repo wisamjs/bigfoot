@@ -159,6 +159,13 @@ jobs:
         env:
           A11Y_SHARD: ${{ matrix.shard }}
           CHROME_PATH: /usr/bin/google-chrome
+      # A failed state names what it saw; the dev server's log holds the rest, the browser's errors too.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-development-log-shard-${{ strategy.job-index }}
+          path: .next/dev/logs/next-development.log
+          if-no-files-found: ignore
 
   # The one check `main` requires. Fails when any job above failed or was cancelled; passes when
   # they succeeded or were skipped. `classify` is among them, so a classifier that fails can't

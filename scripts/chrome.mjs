@@ -119,6 +119,7 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
  * waits for the page to show the state's `expect`, failing if it never does, and for nothing on it to be moving.
  */
 export async function enterState(chrome, state) {
+  await chrome.send("Runtime.evaluate", { expression: `window.${STATE_MARK} = true` });
   const filled = [];
   for (const step of state.steps) {
     // Before a click (say a submit), the values typed so far must still be React's: one typed while
@@ -131,8 +132,37 @@ export async function enterState(chrome, state) {
   }
   // Waits, not just checks: some states show text only once client components render, which a cold
   // server (CI) is slow to do.
-  await expectText(chrome, state.expect, `State "${state.name}"`, PAGE_TEXT_TIMEOUT_MS);
+  try {
+    await expectText(chrome, state.expect, `State "${state.name}"`, PAGE_TEXT_TIMEOUT_MS);
+  } catch (error) {
+    error.message += ` ${stateDetails(await seenState(chrome))}`;
+    throw error;
+  }
   await stillPage(chrome);
+}
+
+/** Marks the page a state starts on, so a failure can tell whether it reloaded since. */
+const STATE_MARK = "__bigfootStateStarted";
+
+/** Where a state ended up: its URL, whether the page reloaded during it, and any open dialog's text. */
+async function seenState(chrome) {
+  const expression = `({
+    url: location.pathname + location.search,
+    reloaded: !window.${STATE_MARK},
+    dialog: document.querySelector("[role=dialog]")?.innerText,
+  })`;
+  return (await chrome.send("Runtime.evaluate", { expression, returnByValue: true })).result.value;
+}
+
+/**
+ * What a failed state says beyond the page's text, which is cut short before an open dialog's: where
+ * the page was, whether it reloaded during the state (a reload loses a toast and a dialog), and what
+ * the dialog said, such as a save that failed.
+ * @param {{ url: string; reloaded: boolean; dialog?: string }} seen
+ */
+export function stateDetails({ url, reloaded, dialog }) {
+  const where = `The page was at ${url}${reloaded ? " and had reloaded during the state" : ""}`;
+  return dialog === undefined ? `${where}; no dialog was open.` : `${where}; its dialog showed ${seenText(dialog)}.`;
 }
 
 /** The expression that runs one step, true when it matched an element. */
