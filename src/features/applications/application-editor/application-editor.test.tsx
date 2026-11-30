@@ -137,7 +137,7 @@ describe("deleting an application", () => {
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
     expect(screen.queryByRole("menuitem", { name: /^Mark/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Delete application" }));
-    return { user, confirm: await screen.findByRole("dialog", { name: "Delete application?" }) };
+    return { user, confirm: await screen.findByRole("alertdialog", { name: "Delete application?" }) };
   }
 
   it("asks for confirmation first, and Cancel keeps the application", async () => {
@@ -145,7 +145,7 @@ describe("deleting an application", () => {
     expect(confirm).toHaveTextContent("Birch, Engineer will be deleted");
     await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
     expect(actions.deleteApplicationAction).not.toHaveBeenCalled();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("deletes once confirmed (the action then takes the job seeker to Home)", async () => {

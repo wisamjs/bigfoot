@@ -208,8 +208,8 @@ async function focus(chrome) {
       const el = document.activeElement;
       // The topmost one: a popover such as the date picker's calendar can open over a dialog. Only
       // those shown: a dialog route Back has left (Add application, BIG-283) stays in the page,
-      // hidden, as Next.js keeps a page it may return to.
-      const dialogs = [...document.querySelectorAll("[role=dialog][data-state=open]")].filter((d) => d.checkVisibility());
+      // hidden, as Next.js keeps a page it may return to. A confirmation is an alert dialog (BIG-312).
+      const dialogs = [...document.querySelectorAll(":is([role=dialog], [role=alertdialog])[data-state=open]")].filter((d) => d.checkVisibility());
       const dialog = dialogs[dialogs.length - 1];
       const opener = (window.__clicked ?? []).findLast((c) => c.isConnected);
       const label = (el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 40);
