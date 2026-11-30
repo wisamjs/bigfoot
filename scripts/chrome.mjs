@@ -120,6 +120,29 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
  */
 export async function enterState(chrome, state) {
   await chrome.send("Runtime.evaluate", { expression: `window.${STATE_MARK} = true` });
+  // TEMPORARY PROBE (BIG-307): reverted before merge.
+  await chrome.send("Runtime.evaluate", {
+    expression: `(() => {
+      const log = (window.__probe = []);
+      const t0 = performance.now();
+      const at = () => Math.round(performance.now() - t0);
+      let toaster = document.querySelector("section[aria-live]");
+      log.push(["toaster-at-start", !!toaster]);
+      let count = 0;
+      new MutationObserver(() => {
+        const now = document.querySelector("section[aria-live]");
+        if (now !== toaster) { log.push(["toaster-replaced", !!now, at()]); toaster = now; }
+        const n = document.querySelectorAll("[data-sonner-toast]").length;
+        if (n !== count) { log.push(["toasts", n, at(), location.pathname + location.search]); count = n; }
+      }).observe(document.documentElement, { subtree: true, childList: true });
+      const error = console.error;
+      console.error = (...args) => { log.push(["console.error", String(args[0]).slice(0, 300), at()]); error(...args); };
+      addEventListener("error", (e) => log.push(["error", String(e.message).slice(0, 300), at()]));
+      addEventListener("unhandledrejection", (e) => log.push(["rejection", String(e.reason).slice(0, 300), at()]));
+      const push = history.pushState.bind(history);
+      history.pushState = (s, u, url) => { log.push(["pushState", String(url), at()]); return push(s, u, url); };
+    })()`,
+  });
   const filled = [];
   for (const step of state.steps) {
     // Before a click (say a submit), the values typed so far must still be React's: one typed while
@@ -136,6 +159,9 @@ export async function enterState(chrome, state) {
     await expectText(chrome, state.expect, `State "${state.name}"`, PAGE_TEXT_TIMEOUT_MS);
   } catch (error) {
     error.message += ` ${stateDetails(await seenState(chrome))}`;
+    // TEMPORARY PROBE (BIG-307): reverted before merge.
+    const probe = await chrome.send("Runtime.evaluate", { expression: "JSON.stringify(window.__probe)", returnByValue: true });
+    error.message += ` PROBE ${probe.result.value}`;
     throw error;
   }
   await stillPage(chrome);
