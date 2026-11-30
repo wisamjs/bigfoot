@@ -1,12 +1,12 @@
-"""Sample applications (GLOSSARY.md): what a new job seeker finds in their applications the first
+"""Sample applications and the sample posting (GLOSSARY.md): what a new job seeker finds the first
 time they load Home, to show how Bigfoot works before they add their own.
 
 Companies are made up. Dates are relative to when the job seeker is onboarded: applied in the
 past few weeks, with an interview a few days ahead so the interviews calendar isn't empty. Each
 sample shows a different state: one with a completed and an upcoming interview, one new and
-Waiting, one Done with an Offer, one Done with Rejected, and one Shortlisted, not applied to yet
-(BIG-285). Each interview is (category, title, at,
-participants), each participant (role, name); the same pair in two interviews is one participant.
+Waiting, one Done with an Offer, and one Done with Rejected; and one posting, not applied to yet (BIG-304).
+Each interview is (category, title, at, participants), each participant (role, name); the same pair
+in two interviews is one participant.
 """
 
 from datetime import datetime, time, timedelta
@@ -63,11 +63,7 @@ def sample_applications(now: datetime) -> list[dict[str, Any]]:
             "outcome": "rejected",
             "interviews": [("recruiter", "Recruiter Screen", at(-11), [("Recruiter", None)])],
         },
-        {
-            "company": "Alder & Finch",
-            "title": "Platform Engineer",
-            "status": "shortlisted",
-            "applied_on": None,
-            "interviews": [],
-        },
     ]
+
+
+SAMPLE_POSTING = {"company": "Alder & Finch", "title": "Platform Engineer", "location": "remote"}

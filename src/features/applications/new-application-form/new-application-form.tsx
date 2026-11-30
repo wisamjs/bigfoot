@@ -5,35 +5,40 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   createApplicationAction,
-  createApplicationFromPostingAction,
-  type AddedFromPostingResult,
-  type CreateApplicationResult,
+  createApplicationFromLinkAction,
+  createPostingAction,
+  createPostingFromLinkAction,
+  type AddedFromLinkResult,
+  type CreateResult,
 } from "@/app/applications/actions";
 import { Button, Field, hintedProps, Input, Separator, showToast } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions/add-form-actions";
 import { FormAlert, IdentityFields, useDetails, type Details } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { APPLICATION_MAX_LENGTHS, type AddedAs } from "@/lib/applications";
-import { LINK_OR_DETAILS } from "@/lib/postings";
+import { APPLICATION_MAX_LENGTHS } from "@/lib/applications";
+import { LINK_OR_DETAILS } from "@/lib/posting-links";
 import type { FieldErrors } from "@/lib/validation";
 import { applicationAddedHref, applicationHref } from "@/lib/routes";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
-/** What Add application asks for: a job posting link (BIG-284), or the details that name an application (BIG-283). */
+/** What Add application asks for: a posting link (BIG-284), or the details that name an application (BIG-283). */
 const ASKED = ["posting_url", "company", "title"] as const;
 
-/** The new application, for the toast: its company and title may be the job posting's. */
-type Added = { id: string; company: string; title: string; status: AddedAs["status"] };
+/** What the form adds: an application (Add application), or a posting (Save posting, BIG-304). */
+type Kind = "application" | "posting";
+
+/** What was added, for the toast: its company and title may be the posting's. */
+type Added = { id: string; company: string; title: string; kind: Kind };
 
 /**
- * Add application's form: a job posting link on Ashby or Greenhouse, from which Bigfoot reads the
+ * Add application's form: a posting link on Ashby or Greenhouse, from which Bigfoot reads the
  * company, title, location, and salary (BIG-284), or the company and title (BIG-283). With a link,
- * a typed company and title win over the posting's, and still add the application if the link gives
- * no posting. The applied date is the job seeker's today, sent and never shown. Add to shortlist
- * (BIG-286) takes the same and adds it Shortlisted, with no applied date. Either goes to the
- * applications page with the new row marked, in the table or the Shortlist card, and says so in a
- * toast whose Open opens its page.
+ * a typed company and title win over the posting's, and still add it if the link gives no posting.
+ * Add application adds an application, applied on the job seeker's today, sent and never shown; Save
+ * posting (BIG-304) takes the same and saves a posting instead. Either goes to the applications page
+ * with the new row marked, in the table or the Postings card, and says so in a toast whose Open opens
+ * its page.
  * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
  */
 export function NewApplicationForm() {
@@ -50,11 +55,8 @@ export function NewApplicationForm() {
     salary: "",
     posting_url: "",
   });
-  // What the add in flight does, for the save status: reads a job posting, or shortlists.
-  const [adding, setAdding] = useState<{ reading: boolean; status: AddedAs["status"] }>({
-    reading: false,
-    status: "in_progress",
-  });
+  // What the add in flight does, for the save status: reads a posting, adds an application, or saves a posting.
+  const [adding, setAdding] = useState<{ reading: boolean; kind: Kind }>({ reading: false, kind: "application" });
   // Once it's added, the form is on its way out: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
   const filledIn = ASKED.find((name) => details.values[name] !== "");
@@ -80,28 +82,30 @@ export function NewApplicationForm() {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    add("in_progress");
+    add("application");
   }
 
-  /** Adds it applied today (Add application), or Shortlisted with no applied date (Add to shortlist). */
-  function add(status: AddedAs["status"]) {
+  /** Adds an application applied today (Add application), or saves a posting (Save posting). */
+  function add(kind: Kind) {
     // Both buttons are only aria-disabled while saving, so they keep focus; refuse a second add here.
     if (tracker.saving) return;
     // Trimmed; the checks below name a blank one before anything is sent.
     const link = details.values.posting_url.trim();
     const company = details.values.company.trim();
     const title = details.values.title.trim();
-    // Applied on the job seeker's today, which the server doesn't know.
-    const as: AddedAs = status === "shortlisted" ? { status } : { status, applied_on: todayLocal() };
+    // An application is applied on the job seeker's today, which the server doesn't know.
+    const appliedOn = todayLocal();
 
     if (link) {
-      setAdding({ reading: true, status });
-      const fields = { posting_url: link, ...as, ...(company && { company }), ...(title && { title }) };
+      setAdding({ reading: true, kind });
+      const fields = { posting_url: link, ...(company && { company }), ...(title && { title }) };
       void tracker
-        .run(() => createApplicationFromPostingAction(fields))
-        .then((result: AddedFromPostingResult) => {
+        .run(() =>
+          kind === "posting" ? createPostingFromLinkAction(fields) : createApplicationFromLinkAction({ ...fields, applied_on: appliedOn }),
+        )
+        .then((result: AddedFromLinkResult) => {
           if (!result.ok) showLinkErrors(result.fieldErrors ?? {});
-          else if ("id" in result) done({ ...result, status });
+          else if ("id" in result) done({ ...result, kind });
         });
       return;
     }
@@ -109,14 +113,16 @@ export function NewApplicationForm() {
       showLinkErrors({ posting_url: LINK_OR_DETAILS });
       return;
     }
-    const fields = { company, title, ...as };
-    if (!details.check(fields, { creating: true })) return;
-    setAdding({ reading: false, status });
+    // Company and title are checked the same way for either.
+    if (!details.check({ company, title }, { creating: true })) return;
+    setAdding({ reading: false, kind });
     void tracker
-      .run(() => createApplicationAction(fields))
-      .then((result: CreateApplicationResult) => {
+      .run(() =>
+        kind === "posting" ? createPostingAction({ company, title }) : createApplicationAction({ company, title, applied_on: appliedOn }),
+      )
+      .then((result: CreateResult) => {
         if (!result.ok) details.setFieldErrors(result.fieldErrors ?? {});
-        else if ("id" in result) done({ id: result.id, company, title, status });
+        else if ("id" in result) done({ id: result.id, company, title, kind });
       });
   }
 
@@ -132,7 +138,7 @@ export function NewApplicationForm() {
         tracker={tracker}
         label="New application"
         submitText="Add application"
-        otherAdd={{ text: "Add to shortlist", onClick: () => add("shortlisted") }}
+        otherAdd={{ text: "Save posting", onClick: () => add("posting") }}
         place="dialog"
         savingText={savingText(adding)}
         failureShown={Boolean(details.fieldErrors.posting_url)}
@@ -142,19 +148,14 @@ export function NewApplicationForm() {
 }
 
 /**
- * The job posting's link (BIG-284), with a hint that says which boards Bigfoot reads. Why a link gave
- * no posting takes the hint's place.
+ * The posting link (BIG-284), with a hint that says which boards Bigfoot reads. Why a link gave no
+ * posting takes the hint's place.
  */
 function PostingLinkField({ details }: { details: Details }) {
   const id = `${details.id}-posting_url`;
   const error = details.fieldErrors.posting_url;
   return (
-    <Field
-      id={id}
-      label="Job posting link"
-      error={error}
-      hint="From Ashby or Greenhouse. Bigfoot fills in the company, title, and location."
-    >
+    <Field id={id} label="Posting link" error={error} hint="From Ashby or Greenhouse. Bigfoot fills in the company, title, and location.">
       <Input
         id={id}
         type="url"
@@ -170,19 +171,19 @@ function PostingLinkField({ details }: { details: Details }) {
   );
 }
 
-/** What the save status says while adding: reading a job posting takes longest, so it says so first. */
-function savingText({ reading, status }: { reading: boolean; status: AddedAs["status"] }) {
-  if (reading) return "Reading the job posting…";
-  return status === "shortlisted" ? "Shortlisting…" : "Adding…";
+/** What the save status says while adding: reading a posting takes longest, so it says so first. */
+function savingText({ reading, kind }: { reading: boolean; kind: Kind }) {
+  if (reading) return "Reading the posting…";
+  return kind === "posting" ? "Saving…" : "Adding…";
 }
 
 /**
- * "Added Northwind Labs", or "Shortlisted Northwind Labs" (BIG-286), the title under it, and Open,
- * which opens the new application's page.
+ * "Added Northwind Labs", or "Saved Northwind Labs" for a posting (BIG-304), the title under it, and
+ * Open, which opens its page.
  */
-function announceAdded({ id, company, title, status }: Added) {
+function announceAdded({ id, company, title, kind }: Added) {
   showToast({
-    title: `${status === "shortlisted" ? "Shortlisted" : "Added"} ${company}`,
+    title: `${kind === "posting" ? "Saved" : "Added"} ${company}`,
     description: title,
     action: (
       <Button asChild variant="secondary" size="sm">

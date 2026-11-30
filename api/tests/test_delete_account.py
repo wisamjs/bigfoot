@@ -36,8 +36,7 @@ def test_requires_a_token(client):
 def test_deletes_the_job_seeker_and_all_their_applications(settings, client, token):
     onboard(client, token())
     add(client, token())
-    # A Shortlisted sample can't have interviews (BIG-285).
-    for app in (a for a in applications(client, token()) if a["status"] != "shortlisted"):
+    for app in applications(client, token()):
         body = {
             "category": "technical",
             "title": "Technical",
@@ -55,6 +54,8 @@ def test_deletes_the_job_seeker_and_all_their_applications(settings, client, tok
     assert query(settings, "select 1 from interview_participants") == []
     assert query(settings, "select 1 from job_seekers where job_seeker_id = 'alice'") == []
     assert query(settings, "select 1 from applications where job_seeker_id = 'alice'") == []
+    # The sample posting goes too (BIG-304).
+    assert query(settings, "select 1 from postings where job_seeker_id = 'alice'") == []
 
 
 def test_deletes_only_my_data(settings, client, token):

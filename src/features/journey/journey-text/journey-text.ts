@@ -1,5 +1,5 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
-import { UNSCHEDULED_PROGRESS_LABEL, type AppliedStatus } from "@/lib/applications";
+import { UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
 import {
   LOCKED_MESSAGE,
   viewerCopy,
@@ -26,7 +26,7 @@ export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, gr
 }
 
 /** An application's status as the journey knows it: an Offer is Done, anything else In progress. */
-export function journeyStatus(app: Pick<JourneyApplication, "offer">): AppliedStatus {
+export function journeyStatus(app: Pick<JourneyApplication, "offer">): Status {
   return app.offer ? "done" : "in_progress";
 }
 

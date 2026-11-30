@@ -10,7 +10,7 @@ export {
   ApplicationNotFoundPage,
   ApplicationPage,
   ApplicationPageSkeleton,
-  ShortlistedApplicationPage,
+  PostingPage,
 } from "@/features/applications/application-page/application-page";
 export { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 export {

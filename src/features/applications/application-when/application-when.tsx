@@ -45,7 +45,7 @@ export function DaysFromToday({ date, capitalize = false }: { date: string; capi
   return <>{capitalize ? capitalizeText(days) : days}</>;
 }
 
-/** A moment's day without the year or time, "Nov 13", in the viewer's time zone: an interview's, or when an application was shortlisted. */
+/** A moment's day without the year or time, "Nov 13", in the viewer's time zone: an interview's, or when a posting was saved. */
 export function ShortDay({ at }: { at: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-12" />;

@@ -138,7 +138,7 @@ def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) 
     """The job seeker's journey: their In progress applications and Offers, with each one's company,
     role, applied date, and interviews (category, title, and time). Of the other Done applications,
     only when their completed interviews happened, for the count of interviews completed this month.
-    Salary, job postings, location, prep notes, interview notes, and outcome notes are never read.
+    Salary, posting links, location, prep notes, interview notes, and outcome notes are never read.
 
     Every request checks the link again, so stopping it, letting it expire, or changing its passcode
     cuts the viewer off at once. Records when the link was last opened, to within a minute."""

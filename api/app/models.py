@@ -27,14 +27,12 @@ from app.domain import (
     TAKEAWAY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     WHAT_THEY_ASKED_MAX_LENGTH,
-    AddedStatus,
-    AppliedStatus,
     InterviewCategory,
     Location,
     Outcome,
     Status,
 )
-from app.postings import Board, Reason
+from app.job_boards import Board, Reason
 
 ACCESS_TOKEN_NAME_MAX = 100  # also a check constraint on access_tokens.name
 SHARE_LINK_LABEL_MAX = 100  # also a check constraint on share_links.label
@@ -209,9 +207,13 @@ EXAMPLE_COMPANY = "Northwind Robotics"
 EXAMPLE_TITLE = "Frontend Engineer"
 EXAMPLE_URL = "https://jobs.example.com/northwind/frontend-engineer"
 
-COMPANY = Field(description="The company the job seeker applied to.", examples=[EXAMPLE_COMPANY])
+COMPANY = Field(description="The company that advertises the role.", examples=[EXAMPLE_COMPANY])
 TITLE = Field(description="The role's job title.", examples=[EXAMPLE_TITLE])
-POSTING_URL = Field(default=None, description="The job posting, as an http(s) URL.", examples=[EXAMPLE_URL])
+POSTING_URL = Field(
+    default=None,
+    description="The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
+    examples=[EXAMPLE_URL],
+)
 LOCATION = Field(
     default=None,
     description="How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
@@ -226,17 +228,8 @@ OFFICE_DAYS = Field(
     examples=[3],
 )
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
-STATUS = (
-    "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to "
-    "apply to, with no applied date), `in_progress`, or `done`."
-)
-APPLIED_ON = "When the job seeker applied. Null exactly while the application is Shortlisted, which Mark applied ends."
-MARK_APPLIED = (
-    "Mark applied (GLOSSARY.md, status): setting a Shortlisted application's status to `in_progress` sets its "
-    "applied date to `applied_on` when sent (never in the future), or today. It never goes back to `shortlisted`."
-)
-SHORTLISTED_APPLIED_ON = "A Shortlisted application has no applied date: Mark applied gives it one."
-SHORTLISTED_INTERVIEW = "A Shortlisted application can't have interviews. Mark it applied first."
+STATUS = "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`."
+APPLIED_ON = "When the job seeker applied."
 OUTCOME = "How a Done application ended. Required when the status is `done`, and only then."
 DONE_ON = (
     "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before "
@@ -337,6 +330,7 @@ PARTICIPANTS = (
 
 
 ApplicationId = Annotated[UUID, Path(description="The application's id.")]
+PostingId = Annotated[UUID, Path(description="The posting's id.")]
 InterviewId = Annotated[UUID, Path(description="The interview's id.")]
 AccessTokenId = Annotated[UUID, Path(description="The access token's id.")]
 ShareLinkId = Annotated[
@@ -360,9 +354,7 @@ class ApplicationCreate(BaseModel):
     office_days: OfficeDays | None = OFFICE_DAYS
     salary: Salary = SALARY
     applied_on: date | None = Field(
-        default=None,
-        description=f"When the job seeker applied. Defaults to today. {SHORTLISTED_APPLIED_ON}",
-        examples=["2026-11-02"],
+        default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
     )
     status: Status = Field(default="in_progress", description=STATUS)
     outcome: Outcome | None = Field(default=None, description=OUTCOME)
@@ -373,8 +365,6 @@ class ApplicationCreate(BaseModel):
 
     @model_validator(mode="after")
     def _outcome_matches_status(self) -> "ApplicationCreate":
-        if self.status == "shortlisted" and self.applied_on is not None:
-            raise ValueError(SHORTLISTED_APPLIED_ON)
         check_outcome(self.status, self.outcome)
         check_office_days(self.location, self.office_days)
         check_done(self.status, self.done_on, self.outcome_note, self.applied_on)
@@ -387,14 +377,15 @@ PostingLink = Annotated[
 ]
 
 
-class ApplicationFromPosting(BaseModel):
-    """A new application from the link to its job posting on Ashby or Greenhouse (BIG-284)."""
+class FromLink(BaseModel):
+    """What adding from a posting link sends (BIG-284): the link to a posting on Ashby or Greenhouse, and any
+    company and title typed, which win over the posting's."""
 
     model_config = ConfigDict(extra="forbid")
 
     posting_url: PostingLink = Field(
         description=(
-            "The job posting's link: `https://jobs.ashbyhq.com/<board>/<job id>`, or "
+            "The posting link: `https://jobs.ashbyhq.com/<board>/<job id>`, or "
             "`https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`)."
         ),
         examples=["https://jobs.ashbyhq.com/northwind/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"],
@@ -405,30 +396,27 @@ class ApplicationFromPosting(BaseModel):
     title: Title | None = Field(
         default=None, description="Saved instead of the posting's title, when sent.", examples=[EXAMPLE_TITLE]
     )
+
+
+class ApplicationFromLink(FromLink):
+    """A new application from its posting link (BIG-284)."""
+
     applied_on: date | None = Field(
-        default=None,
-        description=f"When the job seeker applied. Defaults to today. {SHORTLISTED_APPLIED_ON}",
-        examples=["2026-11-02"],
-    )
-    status: AddedStatus = Field(
-        default="in_progress",
-        description="`in_progress`: applied. `shortlisted`: a role the job seeker means to apply to (BIG-286).",
+        default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
     )
 
-    @model_validator(mode="after")
-    def _shortlisted_has_no_applied_on(self) -> "ApplicationFromPosting":
-        if self.status == "shortlisted" and self.applied_on is not None:
-            raise ValueError(SHORTLISTED_APPLIED_ON)
-        return self
+
+class PostingFromLink(FromLink):
+    """A new posting from its posting link (BIG-304)."""
 
 
 class PostingProblem(BaseModel):
-    """Why a job posting link gave no posting to add (BIG-284)."""
+    """Why a posting link gave no posting to add (BIG-284)."""
 
-    detail: str = Field(description="What went wrong.", examples=["No job posting at that link on Ashby."])
+    detail: str = Field(description="What went wrong.", examples=["No posting at that link on Ashby."])
     reason: Reason = Field(
         description=(
-            "`unsupported`: not an Ashby or Greenhouse job posting link. `not_found`: the board has no such "
+            "`unsupported`: not an Ashby or Greenhouse posting link. `not_found`: the board has no such "
             "posting (closed, removed, or a wrong id). `unreachable`: the board didn't answer with one in time."
         ),
         examples=["not_found"],
@@ -477,13 +465,9 @@ class ApplicationPatch(BaseModel):
     office_days: OfficeDays | None = OFFICE_DAYS
     salary: Salary = SALARY
     applied_on: date | None = Field(
-        default=None,
-        description="When the job seeker applied. Cannot be cleared. Sent with Mark applied, never in the future.",
-        examples=["2026-11-02"],
+        default=None, description="When the job seeker applied. Cannot be cleared.", examples=["2026-11-02"]
     )
-    status: AppliedStatus | None = Field(
-        default=None, description=f"{STATUS} Cannot be cleared. {MARK_APPLIED}", examples=["done"]
-    )
+    status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["done"])
     outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["offer"])
     done_on: date | None = Field(default=None, description=DONE_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
@@ -674,8 +658,8 @@ class Interview(BaseModel):
 
 
 class Application(BaseModel):
-    """One role at one company that the job seeker is pursuing, from shortlisting it to its outcome, with its
-    interviews."""
+    """A posting the job seeker has applied to (GLOSSARY.md): one role at one company, from applying to its
+    outcome, with its interviews."""
 
     id: UUID
     company: str = COMPANY
@@ -684,7 +668,7 @@ class Application(BaseModel):
     location: Location | None = Field(description=LOCATION.description, examples=LOCATION.examples)
     office_days: int | None = Field(description=OFFICE_DAYS.description, examples=OFFICE_DAYS.examples)
     salary: str | None = Field(description=SALARY.description, examples=SALARY.examples)
-    applied_on: date | None = Field(description=APPLIED_ON, examples=["2026-11-02"])
+    applied_on: date = Field(description=APPLIED_ON, examples=["2026-11-02"])
     status: Status = Field(description=STATUS)
     outcome: Outcome | None = Field(description=OUTCOME)
     done_on: date | None = Field(description=DONE_ON, examples=["2026-11-16"])
@@ -700,6 +684,77 @@ class Application(BaseModel):
     )
     is_sample: bool = Field(description="A sample application that Bigfoot created for a new job seeker.")
     created_at: datetime
+    updated_at: datetime
+
+
+SAVED_AT = "When the job seeker saved the posting."
+
+
+class PostingCreate(BaseModel):
+    """A new posting (GLOSSARY.md): a role a company advertises that the job seeker saves to apply to. Blank
+    optional text is stored as null."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    company: Company = COMPANY
+    title: Title = TITLE
+    posting_url: PostingUrl = POSTING_URL
+    location: Location | None = LOCATION
+    office_days: OfficeDays | None = OFFICE_DAYS
+    salary: Salary = SALARY
+
+    @model_validator(mode="after")
+    def _office_days_only_hybrid(self) -> "PostingCreate":
+        check_office_days(self.location, self.office_days)
+        return self
+
+
+class PostingPatch(BaseModel):
+    """Only the fields sent are changed; send null to clear an optional field. Setting the location to anything
+    but hybrid without office_days clears the office days."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    company: Company | None = Field(default=None, description=COMPANY.description, examples=COMPANY.examples)
+    title: Title | None = Field(default=None, description=TITLE.description, examples=TITLE.examples)
+    posting_url: PostingUrl = POSTING_URL
+    location: Location | None = LOCATION
+    office_days: OfficeDays | None = OFFICE_DAYS
+    salary: Salary = SALARY
+
+    @model_validator(mode="after")
+    def _required_fields_not_cleared(self) -> "PostingPatch":
+        for name in ("company", "title"):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be cleared")
+        return self
+
+
+class MarkApplied(BaseModel):
+    """Mark applied (GLOSSARY.md, posting): the applied date the new application gets."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    applied_on: date | None = Field(
+        default=None,
+        description="When the job seeker applied: today when not sent, and never in the future.",
+        examples=["2026-11-02"],
+    )
+
+
+class Posting(BaseModel):
+    """A role a company advertises that the job seeker has saved to apply to (GLOSSARY.md, docs/adr/0012). It
+    has no applied date, status, or interviews: Mark applied turns it into an application with the same id."""
+
+    id: UUID
+    company: str = COMPANY
+    title: str = TITLE
+    posting_url: str | None = Field(description=POSTING_URL.description, examples=POSTING_URL.examples)
+    location: Location | None = Field(description=LOCATION.description, examples=LOCATION.examples)
+    office_days: int | None = Field(description=OFFICE_DAYS.description, examples=OFFICE_DAYS.examples)
+    salary: str | None = Field(description=SALARY.description, examples=SALARY.examples)
+    is_sample: bool = Field(description="A sample posting that Bigfoot created for a new job seeker.")
+    created_at: datetime = Field(description=SAVED_AT)
     updated_at: datetime
 
 
@@ -855,7 +910,7 @@ class JourneyInterview(BaseModel):
 
 
 class JourneyApplication(BaseModel):
-    """An In progress application or an Offer as a viewer sees it: no salary, job posting, location, or notes."""
+    """An In progress application or an Offer as a viewer sees it: no salary, posting link, location, or notes."""
 
     model_config = ConfigDict(extra="forbid")
 

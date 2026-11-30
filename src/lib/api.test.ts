@@ -8,7 +8,10 @@ import {
   changeShareLinkPasscode,
   createAccessToken,
   createApplication,
-  createApplicationFromPosting,
+  createApplicationFromLink,
+  createPosting,
+  createPostingFromLink,
+  deletePosting,
   createInterview,
   createShareLink,
   deleteAccount,
@@ -20,10 +23,12 @@ import {
   getJourney,
   getShareLinkStatus,
   getShareLinks,
-  getShortlist,
+  getPostings,
   listAccessTokens,
   listApplications,
   listInterviews,
+  listPostings,
+  markApplied,
   listShareLinks,
   onboard,
   openShareLink,
@@ -33,6 +38,7 @@ import {
   stopSharing,
   updateApplication,
   updateInterview,
+  updatePosting,
 } from "./api";
 
 // `use cache` and next/cache's cacheTag/cacheLife only work inside a Next.js build, so these tests
@@ -74,28 +80,41 @@ describe("getApplications", () => {
   });
 });
 
-describe("getShortlist and getApplications (BIG-285)", () => {
-  const shortlisted = (id: string, created_at: string) => ({ id, status: "shortlisted", applied_on: null, created_at });
-  beforeEach(() => {
-    fetchMock.mockImplementation(async () =>
-      Response.json([
-        shortlisted("older", "2026-11-20T17:00:00Z"),
-        { id: "applied", status: "in_progress", applied_on: "2026-11-02", created_at: "2026-11-21T17:00:00Z" },
-        shortlisted("newer", "2026-11-28T17:00:00Z"),
-      ]),
-    );
+describe("postings (BIG-304)", () => {
+  function sent() {
+    const [url, init] = fetchMock.mock.calls[0];
+    return { path: new URL(url).pathname, method: init.method, body: init.body && JSON.parse(init.body) };
+  }
+
+  it("reads the job seeker's postings, for pages and for the data download", async () => {
+    expect(await getPostings("seeker-1")).toEqual([{ id: "app-1" }]);
+    expect(sent()).toMatchObject({ path: "/postings", method: "GET" });
+    fetchMock.mockClear();
+    await listPostings("seeker-1");
+    expect(sent()).toMatchObject({ path: "/postings", method: "GET" });
   });
 
-  it("splits one read: getApplications leaves Shortlisted ones out, so Home, interviews, and progress never see one", async () => {
-    expect((await getApplications("seeker-1")).map((app) => app.id)).toEqual(["applied"]);
-  });
-
-  it("gives the Shortlist newest first", async () => {
-    expect((await getShortlist("seeker-1")).map((app) => app.id)).toEqual(["newer", "older"]);
-  });
-
-  it("keeps every one in the data download's read", async () => {
-    expect((await listApplications("seeker-1")).map((app) => app.id)).toEqual(["older", "applied", "newer"]);
+  it.each([
+    [
+      "saves one",
+      () => createPosting("seeker-1", { company: "Birch", title: "Engineer" }),
+      "POST",
+      "/postings",
+      { company: "Birch", title: "Engineer" },
+    ],
+    [
+      "saves one from its link",
+      () => createPostingFromLink("seeker-1", { posting_url: "https://x.example/1" }),
+      "POST",
+      "/postings/from-link",
+      { posting_url: "https://x.example/1" },
+    ],
+    ["edits one", () => updatePosting("seeker-1", "p 1", { title: "Staff" }), "PATCH", "/postings/p%201", { title: "Staff" }],
+    ["marks one applied", () => markApplied("seeker-1", "p-1", "2026-11-30"), "POST", "/postings/p-1/apply", { applied_on: "2026-11-30" }],
+    ["deletes one", () => deletePosting("seeker-1", "p-1"), "DELETE", "/postings/p-1", undefined],
+  ])("%s at its route", async (_, call, method, path, body) => {
+    await call();
+    expect(sent()).toEqual({ path, method, body });
   });
 });
 
@@ -288,7 +307,7 @@ describe("the API's errors", () => {
   async function refusal(body: BodyInit | null, status = 422) {
     fetchMock.mockImplementation(async () => new Response(body, { status }));
     try {
-      await createApplication("seeker-1", { company: "Birch", title: "Engineer", status: "shortlisted" });
+      await createApplication("seeker-1", { company: "Birch", title: "Engineer", applied_on: "2026-11-30" });
     } catch (error) {
       return error as ApiError;
     }
@@ -320,11 +339,11 @@ describe("the API's errors", () => {
     expect(error.fieldErrors).toEqual({});
   });
 
-  it("says why a job posting link gave no posting (BIG-284)", async () => {
-    const error = await refusal(JSON.stringify({ detail: "No job posting at that link on Ashby.", reason: "not_found", board: "ashby" }));
+  it("says why a posting link gave no posting (BIG-284)", async () => {
+    const error = await refusal(JSON.stringify({ detail: "No posting at that link on Ashby.", reason: "not_found", board: "ashby" }));
     expect(error).toMatchObject({
       status: 422,
-      message: "No job posting at that link on Ashby.",
+      message: "No posting at that link on Ashby.",
       postingProblem: { reason: "not_found", board: "ashby" },
     });
     const unsupported = await refusal(JSON.stringify({ detail: "Only Ashby and Greenhouse.", reason: "unsupported", board: null }));
@@ -339,16 +358,16 @@ describe("the API's errors", () => {
     expect(error).toMatchObject({ message: "Nope", postingProblem: undefined });
   });
 
-  it("posts a job posting link to its own route", async () => {
+  it("posts a posting link to its own route", async () => {
     fetchMock.mockImplementation(async () => Response.json({ id: "new-1" }, { status: 201 }));
     const fields = {
       posting_url: "https://jobs.ashbyhq.com/dundermifflin/123",
       company: "Dunder Mifflin",
-      status: "shortlisted",
+      applied_on: "2026-11-30",
     } as const;
-    await expect(createApplicationFromPosting("seeker-1", fields)).resolves.toEqual({ id: "new-1" });
+    await expect(createApplicationFromLink("seeker-1", fields)).resolves.toEqual({ id: "new-1" });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toMatch(/\/applications\/from-posting$/);
+    expect(url).toMatch(/\/applications\/from-link$/);
     expect(init).toMatchObject({ method: "POST", body: JSON.stringify(fields) });
   });
 

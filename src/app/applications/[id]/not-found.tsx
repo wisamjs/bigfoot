@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NOT_FOUND_TITLE, ApplicationNotFoundPage } from "@/features/applications";
-import { getApplications, getShortlist } from "@/lib/api";
+import { getApplications, getPostings } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {
@@ -19,11 +19,11 @@ export default function NotFound() {
 
 async function Loaded() {
   const user = await getCurrentUser();
-  const [applications, shortlist] = await Promise.all([getApplications(user.id), getShortlist(user.id)]);
+  const [applications, postings] = await Promise.all([getApplications(user.id), getPostings(user.id)]);
   return (
     <ApplicationNotFoundPage
       user={user}
-      applications={[...applications, ...shortlist].map(({ id, company, title }) => ({ id, company, title }))}
+      applications={[...applications, ...postings].map(({ id, company, title }) => ({ id, company, title }))}
     />
   );
 }

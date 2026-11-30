@@ -5,15 +5,7 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
 import { interviewMark } from "@/components/shared";
-import {
-  DIDNT_HAPPEN,
-  isAbandoned,
-  nextInterview,
-  roundNumber,
-  type Application,
-  type AppliedStatus,
-  type Interview,
-} from "@/lib/applications";
+import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Status, type Interview } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
 import { TextSkeleton } from "@/components/ui";
 
@@ -93,7 +85,7 @@ function Segment({
   interview: Interview;
   /** Its round number, shown as "R3" before the title. */
   round: number;
-  status: AppliedStatus;
+  status: Status;
   next: boolean;
   current: boolean;
 }) {
@@ -138,7 +130,7 @@ function noDateText(app: Pick<Application, "status">, interview: Interview): str
  * "Nov 6 · Completed", "Nov 25 · In 2 days", "Date TBD", "Didn't happen", or on an interview's own
  * page "This interview · Nov 13" ("This interview · Date TBD").
  */
-function SegmentWhen({ interview, status, current }: { interview: Interview; status: AppliedStatus; current: boolean }) {
+function SegmentWhen({ interview, status, current }: { interview: Interview; status: Status; current: boolean }) {
   const isClient = useIsClient();
   if (interview.at === null) {
     const noDate = noDateText({ status }, interview);

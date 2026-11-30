@@ -2,10 +2,8 @@
 // derived views (stats, board, upcoming) Home and the landing preview share.
 // Allowed values mirror api/app/domain.py and the supabase/migrations check constraints.
 
-export const STATUSES = ["shortlisted", "in_progress", "done"] as const;
+export const STATUSES = ["in_progress", "done"] as const;
 export type Status = (typeof STATUSES)[number];
-/** The statuses of an application the job seeker has applied to: Shortlisted is before applying (BIG-285). */
-export type AppliedStatus = Exclude<Status, "shortlisted">;
 
 /** Required when an application is Done, and only then. */
 export const OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"] as const;
@@ -140,6 +138,7 @@ export type Interview = {
   updated_at: string;
 };
 
+/** A posting the job seeker has applied to (GLOSSARY.md): one role at one company, from applying to its outcome. */
 export type Application = {
   id: string;
   company: string;
@@ -151,7 +150,7 @@ export type Application = {
   salary: string | null;
   /** ISO date, YYYY-MM-DD */
   applied_on: string;
-  status: AppliedStatus;
+  status: Status;
   /** Set exactly when the status is done. */
   outcome: Outcome | null;
   /**
@@ -174,40 +173,28 @@ export type Application = {
 };
 
 /**
- * A Shortlisted application (GLOSSARY.md, status; BIG-285): a role the job seeker means to apply to.
- * It has no applied date, outcome, or interviews, and no progress, so the progress helpers here
- * never take one: `getApplications` leaves it out and `getShortlist` reads it (src/lib/api.ts).
+ * A posting (GLOSSARY.md, docs/adr/0012): a role a company advertises that the job seeker has saved to
+ * apply to. It has no applied date, status, or interviews; Mark applied turns it into an application
+ * with the same id.
  */
-export type ShortlistedApplication = Omit<
+export type Posting = Pick<
   Application,
-  "applied_on" | "status" | "outcome" | "done_on" | "outcome_note" | "interviews" | "is_waiting" | "waiting_since"
+  "id" | "company" | "title" | "posting_url" | "location" | "office_days" | "salary" | "is_sample" | "updated_at"
 > & {
-  applied_on: null;
-  status: "shortlisted";
-  outcome: null;
-  done_on: null;
-  outcome_note: null;
-  interviews: [];
-  is_waiting: false;
-  waiting_since: null;
+  /** When the job seeker saved it. */
+  created_at: string;
+  /** Never applied to or ended, so an application is never mistaken for one. */
+  status?: never;
+  applied_on?: never;
 };
 
-/** An application as the API sends it: applied to, or Shortlisted. */
-export type AnyApplication = Application | ShortlistedApplication;
-
-export function isShortlisted(app: AnyApplication): app is ShortlistedApplication {
-  return app.status === "shortlisted";
+/** Whether this is a posting rather than an application: only an application has a status. */
+export function isPosting(item: Application | Posting): item is Posting {
+  return !("status" in item);
 }
 
-/** The Shortlist (GLOSSARY.md): the Shortlisted ones, newest first. */
-export function shortlistOf(apps: AnyApplication[]): ShortlistedApplication[] {
-  return apps.filter(isShortlisted).toSorted((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
-}
-
-/** The applications the job seeker has applied to: everything but the Shortlist. */
-export function appliedOf(apps: AnyApplication[]): Application[] {
-  return apps.filter((app): app is Application => !isShortlisted(app));
-}
+/** The fields a posting is saved and edited with: an application's, without applying or ending it. */
+export type PostingFields = Pick<ApplicationFields, "company" | "title" | "posting_url" | "location" | "office_days" | "salary">;
 
 /** Fields the job seeker can edit on the application itself; interviews have their own API. */
 export type ApplicationFields = Omit<
@@ -216,13 +203,13 @@ export type ApplicationFields = Omit<
 >;
 
 /**
- * How Add application adds it (BIG-286): applied on the job seeker's today, which the server doesn't
- * know, or from Add to shortlist, Shortlisted with no applied date.
+ * A new application from Add application's company and title, applied on the job seeker's today,
+ * which the server doesn't know.
  */
-export type AddedAs = { status: "in_progress"; applied_on: string } | { status: "shortlisted"; applied_on?: never };
+export type NewApplication = Pick<ApplicationFields, "company" | "title" | "applied_on">;
 
-/** A new application from Add application's company and title, added as `AddedAs` says. */
-export type NewApplication = Pick<ApplicationFields, "company" | "title"> & AddedAs;
+/** A new posting from Add application's Save posting: just its company and title (BIG-304). */
+export type NewPosting = Pick<PostingFields, "company" | "title">;
 
 /**
  * Whether one interview happened, as the Mark done dialog answers it (GLOSSARY.md, Abandoned): the
@@ -261,7 +248,6 @@ export function questions(whatTheyAsked: string | null): string[] {
 type Option = { label: string };
 
 export const STATUS_OPTIONS: Record<Status, Option> = {
-  shortlisted: { label: "Shortlisted" },
   in_progress: { label: "In progress" },
   done: { label: "Done" },
 };
@@ -273,7 +259,7 @@ export const LOCATION_OPTIONS: Record<Location, Option> = {
 };
 
 /** The location as one line of text: "In-office", "Remote", "Hybrid - 3x a week", or null when unset. */
-/** The job posting's host name ("careers.example.com"), or null when there is no posting or it isn't a URL. */
+/** The posting link's host name ("careers.example.com"), or null when there is no link or it isn't a URL. */
 export function postingHost(url: string | null): string | null {
   try {
     return url ? new URL(url).hostname.replace(/^www\./, "") : null;
@@ -745,9 +731,10 @@ export function sortApplications(
 }
 
 /**
- * The cache tag of one job seeker's applications and their interviews: the read Home and
- * the application page share (`getApplications` in src/lib/api.ts). Every Server Action that
- * changes either, signing out and deleting the account expire it.
+ * The cache tag of one job seeker's postings, applications, and their interviews: the reads Home,
+ * the applications page, and the application page share (`getApplications` and `getPostings` in
+ * src/lib/api.ts). One tag, since Mark applied moves a posting into the applications. Every Server
+ * Action that changes any of them, signing out, and deleting the account expire it.
  */
 export function applicationsTag(jobSeekerId: string) {
   return `applications:${jobSeekerId}`;

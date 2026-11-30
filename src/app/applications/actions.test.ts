@@ -7,11 +7,16 @@ import { findCurrentUser } from "@/lib/dal";
 import { XSS_URLS } from "@/test/xss";
 import {
   createApplicationAction,
-  createApplicationFromPostingAction,
+  createApplicationFromLinkAction,
+  createPostingAction,
+  createPostingFromLinkAction,
   deleteApplicationAction,
   deleteInterviewAndLeaveAction,
+  deletePostingAction,
+  markAppliedAction,
   updateApplicationAction,
   updateInterviewAction,
+  updatePostingAction,
 } from "./actions";
 
 // The API client is mocked at its module, keeping ApiError real so actions can tell it apart.
@@ -20,7 +25,12 @@ vi.mock("@/lib/api", async () => {
   return {
     ApiError,
     createApplication: vi.fn(),
-    createApplicationFromPosting: vi.fn(),
+    createApplicationFromLink: vi.fn(),
+    createPosting: vi.fn(),
+    createPostingFromLink: vi.fn(),
+    updatePosting: vi.fn(),
+    markApplied: vi.fn(),
+    deletePosting: vi.fn(),
     updateApplication: vi.fn(),
     deleteApplication: vi.fn(),
     updateInterview: vi.fn(),
@@ -99,25 +109,13 @@ describe("Applications Server Actions", () => {
 });
 
 describe("adding and deleting an application", () => {
-  const fields = { company: "Birch", title: "Engineer", status: "in_progress", applied_on: "2026-11-30" } as const;
+  const fields = { company: "Birch", title: "Engineer", applied_on: "2026-11-30" } as const;
 
   it("give back the new application's id, so the form can open its page", async () => {
     vi.mocked(api.createApplication).mockResolvedValue({ id: "new-id" } as Awaited<ReturnType<typeof api.createApplication>>);
     expect(await createApplicationAction(fields)).toEqual({ ok: true, id: "new-id" });
     expect(api.createApplication).toHaveBeenCalledWith("seeker-1", fields);
     expect(refresh).toHaveBeenCalledOnce();
-  });
-
-  it("shortlist one with no applied date (BIG-286), and refuse a Shortlisted one with an applied date", async () => {
-    vi.mocked(api.createApplication).mockResolvedValue({ id: "new-id" } as Awaited<ReturnType<typeof api.createApplication>>);
-    const shortlisted = { company: "Birch", title: "Engineer", status: "shortlisted" } as const;
-    expect(await createApplicationAction(shortlisted)).toEqual({ ok: true, id: "new-id" });
-    expect(api.createApplication).toHaveBeenCalledExactlyOnceWith("seeker-1", shortlisted);
-    expect(await createApplicationAction({ ...shortlisted, applied_on: "2026-11-30" } as never)).toMatchObject({
-      ok: false,
-      fieldErrors: { applied_on: "A Shortlisted application has no applied date." },
-    });
-    expect(api.createApplication).toHaveBeenCalledOnce();
   });
 
   it("give no id when adding fails", async () => {
@@ -158,42 +156,42 @@ describe("deleting an interview from its own page", () => {
   });
 });
 
-describe("createApplicationFromPostingAction (BIG-284)", () => {
+describe("createApplicationFromLinkAction (BIG-284)", () => {
   const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
 
   it("adds the posting as the signed-in job seeker and gives back the company and title it was added with", async () => {
-    vi.mocked(api.createApplicationFromPosting).mockResolvedValue({
+    vi.mocked(api.createApplicationFromLink).mockResolvedValue({
       id: "new-1",
       company: "Dunder Mifflin",
       title: "Engineering Manager, Enterprise",
     } as Application);
-    const fields = { posting_url: LINK, status: "in_progress", applied_on: "2026-11-30" } as const;
-    expect(await createApplicationFromPostingAction(fields)).toEqual({
+    const fields = { posting_url: LINK, applied_on: "2026-11-30" } as const;
+    expect(await createApplicationFromLinkAction(fields)).toEqual({
       ok: true,
       id: "new-1",
       company: "Dunder Mifflin",
       title: "Engineering Manager, Enterprise",
     });
-    expect(api.createApplicationFromPosting).toHaveBeenCalledWith("seeker-1", fields);
+    expect(api.createApplicationFromLink).toHaveBeenCalledWith("seeker-1", fields);
     expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
   });
 
   it.each([
     [
       { reason: "unsupported", board: null },
-      "Bigfoot can only read Ashby and Greenhouse job postings. Check the link, or enter the company and title below.",
+      "Bigfoot can only read Ashby and Greenhouse postings. Check the link, or enter the company and title below.",
     ],
     [
       { reason: "not_found", board: "ashby" },
-      "Couldn’t find that job posting on Ashby. It may have closed. Check the link, or enter the company and title below.",
+      "Couldn’t find that posting on Ashby. It may have closed. Check the link, or enter the company and title below.",
     ],
     [
       { reason: "unreachable", board: "greenhouse" },
       "Couldn’t reach Greenhouse right now. Try again, or enter the company and title below.",
     ],
   ] as const)("words a link that gave no posting (%j) as the link's field error", async (problem, message) => {
-    vi.mocked(api.createApplicationFromPosting).mockRejectedValue(new api.ApiError(422, "No posting", undefined, problem));
-    expect(await createApplicationFromPostingAction({ posting_url: LINK, status: "shortlisted" })).toEqual({
+    vi.mocked(api.createApplicationFromLink).mockRejectedValue(new api.ApiError(422, "No posting", undefined, problem));
+    expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30" })).toEqual({
       ok: false,
       error: message,
       fieldErrors: { posting_url: message },
@@ -202,29 +200,88 @@ describe("createApplicationFromPostingAction (BIG-284)", () => {
   });
 
   it("checks what it's sent, without calling the API", async () => {
-    expect(await createApplicationFromPostingAction({ posting_url: "  ", status: "shortlisted" })).toMatchObject({
+    expect(await createApplicationFromLinkAction({ posting_url: "  ", applied_on: "2026-11-30" })).toMatchObject({
       ok: false,
-      fieldErrors: { posting_url: "Paste a job posting link, or enter the company and title." },
+      fieldErrors: { posting_url: "Paste a posting link, or enter the company and title." },
     });
-    expect(await createApplicationFromPostingAction({ posting_url: "x".repeat(2_049), company: "", status: "shortlisted" })).toMatchObject({
+    expect(await createApplicationFromLinkAction({ posting_url: "x".repeat(2_049), company: "", applied_on: "2026-11-30" })).toMatchObject({
       ok: false,
-      fieldErrors: { posting_url: "Job posting link can be at most 2,048 characters.", company: "Enter the company." },
+      fieldErrors: { posting_url: "Posting link can be at most 2,048 characters.", company: "Enter the company." },
     });
-    expect(await createApplicationFromPostingAction({ posting_url: LINK, status: "done" } as never)).toMatchObject({
+    expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "someday" })).toMatchObject({
       ok: false,
-      fieldErrors: { status: "Choose a status." },
+      fieldErrors: { applied_on: "Enter the date you applied." },
     });
-    // A Shortlisted one has no applied date (BIG-286).
-    const shortlistedOn = { posting_url: LINK, status: "shortlisted", applied_on: "2026-11-30" };
-    expect(await createApplicationFromPostingAction(shortlistedOn as never)).toMatchObject({
+    // Add application adds it In progress: no status to send (BIG-304).
+    expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30", status: "done" } as never)).toMatchObject({
       ok: false,
-      fieldErrors: { applied_on: "A Shortlisted application has no applied date." },
+      fieldErrors: { status: "This isn’t a field Bigfoot stores." },
     });
-    expect(await createApplicationFromPostingAction({ posting_url: LINK, rating: 5 } as never)).toMatchObject({
+    expect(await createApplicationFromLinkAction(null as never)).toMatchObject({ ok: false });
+    expect(api.createApplicationFromLink).not.toHaveBeenCalled();
+  });
+});
+
+describe("postings (BIG-304)", () => {
+  const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
+
+  it("save a posting from its company and title, and give back its id", async () => {
+    vi.mocked(api.createPosting).mockResolvedValue({ id: "p-1" } as Awaited<ReturnType<typeof api.createPosting>>);
+    expect(await createPostingAction({ company: "Birch", title: "Engineer" })).toEqual({ ok: true, id: "p-1" });
+    expect(api.createPosting).toHaveBeenCalledWith("seeker-1", { company: "Birch", title: "Engineer" });
+    expect(updateTag).toHaveBeenCalledExactlyOnceWith("applications:seeker-1");
+  });
+
+  it.each([
+    { company: "Birch", title: "Engineer", applied_on: "2026-11-30" },
+    { company: "Birch", title: "Engineer", status: "in_progress" },
+    { company: "", title: "Engineer" },
+  ])("never save a posting with an applied date or a status, or without its company and title: %j", async (fields) => {
+    expect(await createPostingAction(fields as never)).toMatchObject({ ok: false });
+    expect(api.createPosting).not.toHaveBeenCalled();
+  });
+
+  it("save a posting from its link, with no applied date", async () => {
+    vi.mocked(api.createPostingFromLink).mockResolvedValue({ id: "p-1", company: "Dunder Mifflin", title: "EM" } as Awaited<
+      ReturnType<typeof api.createPostingFromLink>
+    >);
+    expect(await createPostingFromLinkAction({ posting_url: LINK })).toEqual({
+      ok: true,
+      id: "p-1",
+      company: "Dunder Mifflin",
+      title: "EM",
+    });
+    expect(api.createPostingFromLink).toHaveBeenCalledWith("seeker-1", { posting_url: LINK });
+    expect(await createPostingFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30" } as never)).toMatchObject({
       ok: false,
-      fieldErrors: { rating: "This isn’t a field Bigfoot stores." },
+      fieldErrors: { applied_on: "This isn’t a field Bigfoot stores." },
     });
-    expect(await createApplicationFromPostingAction(null as never)).toMatchObject({ ok: false });
-    expect(api.createApplicationFromPosting).not.toHaveBeenCalled();
+    expect(api.createPostingFromLink).toHaveBeenCalledOnce();
+  });
+
+  it("edit a posting's details, checked as an application's are", async () => {
+    expect(await updatePostingAction("p-1", { title: "Staff Engineer", location: "remote" })).toEqual({ ok: true });
+    expect(api.updatePosting).toHaveBeenCalledWith("seeker-1", "p-1", { title: "Staff Engineer", location: "remote" });
+    expect(await updatePostingAction("p-1", { posting_url: "jobs.example.com" })).toMatchObject({ ok: false });
+    expect(await updatePostingAction("p-1", { outcome: "offer" } as never)).toMatchObject({ ok: false });
+    expect(api.updatePosting).toHaveBeenCalledOnce();
+  });
+
+  it("mark a posting applied on the day given, and refresh the page, now the application's", async () => {
+    expect(await markAppliedAction("p-1", "2026-11-30")).toEqual({ ok: true });
+    expect(api.markApplied).toHaveBeenCalledWith("seeker-1", "p-1", "2026-11-30");
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(await markAppliedAction("p-1", "someday")).toMatchObject({
+      ok: false,
+      fieldErrors: { applied_on: "Enter the date you applied." },
+    });
+    expect(api.markApplied).toHaveBeenCalledOnce();
+  });
+
+  it("delete a posting and go to the applications page, without refreshing the page it was on", async () => {
+    await deletePostingAction("p-1");
+    expect(api.deletePosting).toHaveBeenCalledWith("seeker-1", "p-1");
+    expect(redirect).toHaveBeenCalledWith("/applications");
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

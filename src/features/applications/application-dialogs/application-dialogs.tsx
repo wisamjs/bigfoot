@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { deleteApplicationAction } from "@/app/applications/actions";
+import { deleteApplicationAction, deletePostingAction } from "@/app/applications/actions";
 import { Button, Modal } from "@/components/ui";
 import type { SaveResult } from "@/hooks/use-save-status";
-import { hasInterviewNotes, type Application, type Interview } from "@/lib/applications";
+import { hasInterviewNotes, type Application, type Interview, type Posting } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
 
 /**
@@ -75,6 +75,28 @@ export function DeleteApplicationDialog({
       <DeleteConfirmation onConfirm={() => deleteApplicationAction(app.id)} onCancel={onClose}>
         <span className="font-medium text-heading">
           {app.company}, {app.title}
+        </span>{" "}
+        will be deleted. This can’t be undone.
+      </DeleteConfirmation>
+    </Modal>
+  );
+}
+
+/** The Delete posting? dialog (BIG-304), for a posting the job seeker has given up on. On success the action redirects. */
+export function DeletePostingDialog({
+  posting,
+  open,
+  onClose,
+}: {
+  posting: Pick<Posting, "id" | "company" | "title">;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title="Delete posting?">
+      <DeleteConfirmation onConfirm={() => deletePostingAction(posting.id)} onCancel={onClose}>
+        <span className="font-medium text-heading">
+          {posting.company}, {posting.title}
         </span>{" "}
         will be deleted. This can’t be undone.
       </DeleteConfirmation>

@@ -1,6 +1,7 @@
 """Migrations that change what job seekers already recorded: interviews (BIG-38), locations, requiring an
 interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting interview notes (BIG-179),
-the done date and outcome note (BIG-182) and interview category and title (BIG-189)."""
+the done date and outcome note (BIG-182), interview category and title (BIG-189), Shortlisted (BIG-285), and
+moving Shortlisted applications to postings (BIG-304)."""
 
 from datetime import UTC
 
@@ -340,3 +341,52 @@ def test_the_shortlisted_migration_keeps_existing_applications_and_ties_the_appl
             conn.execute("update applications set status = 'shortlisted', outcome = null where company = 'Ended'")
 
     assert rows == [("Ended", "done", "2026-11-01"), ("Going", "in_progress", "2026-11-02")]
+
+
+TO_POSTINGS = "20261204000000_move_shortlisted_applications_to_postings.sql"
+
+
+@pytest.mark.rebuilds_schema
+def test_every_shortlisted_application_becomes_a_posting_with_its_id_fields_and_saved_date(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < TO_POSTINGS]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        shortlisted = conn.execute(
+            "insert into applications (job_seeker_id, company, title, posting_url, location, office_days, salary,"
+            " applied_on, status, is_sample, created_at, updated_at)"
+            " values ('alice', 'Ramp', 'Staff Engineer', 'https://jobs.example.com/1', 'hybrid', 3, '$180k',"
+            " null, 'shortlisted', false, '2026-11-29T12:00:00Z', '2026-11-30T09:00:00Z'),"
+            " ('bob', 'Sample Co', 'Engineer', null, null, null, null, null, 'shortlisted', true,"
+            " '2026-11-28T12:00:00Z', '2026-11-28T12:00:00Z')"
+            " returning id, job_seeker_id, company, title, posting_url, location, office_days, salary, is_sample,"
+            " created_at, updated_at"
+        ).fetchall()
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on, status, outcome)"
+            " values ('alice', 'Ended', 't', '2026-11-01', 'done', 'rejected'),"
+            " ('alice', 'Going', 't', '2026-11-02', 'in_progress', null)"
+        )
+
+        conn.execute((MIGRATIONS / TO_POSTINGS).read_text())
+
+        postings = conn.execute(
+            "select id, job_seeker_id, company, title, posting_url, location, office_days, salary, is_sample,"
+            " created_at, updated_at from postings order by company"
+        ).fetchall()
+        applications = conn.execute(
+            "select company, status, applied_on::text from applications order by company"
+        ).fetchall()
+        # An application is applied to again: never Shortlisted, never without an applied date.
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set status = 'shortlisted' where company = 'Going'")
+        with pytest.raises(psycopg.errors.NotNullViolation):
+            conn.execute("update applications set applied_on = null where company = 'Going'")
+
+    assert postings == sorted(shortlisted, key=lambda row: row[2])
+    assert applications == [("Ended", "done", "2026-11-01"), ("Going", "in_progress", "2026-11-02")]

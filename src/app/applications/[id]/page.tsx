@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ApplicationPage, ApplicationPageSkeleton, ShortlistedApplicationPage } from "@/features/applications";
+import { ApplicationPage, ApplicationPageSkeleton, PostingPage } from "@/features/applications";
 import { prefetchHrefs } from "@/lib/routes";
 import { PrefetchRoutes } from "@/features/shell";
-import { getApplications, getShortlist } from "@/lib/api";
+import { getApplications, getPostings } from "@/lib/api";
 import { nextInterview, prepLookBack } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
 
@@ -22,15 +22,15 @@ export default function Page({ params }: PageProps<"/applications/[id]">) {
 
 async function Application({ params }: Pick<PageProps<"/applications/[id]">, "params">) {
   const user = await getCurrentUser();
-  const [{ id }, applications, shortlist] = await Promise.all([params, getApplications(user.id), getShortlist(user.id)]);
+  const [{ id }, applications, postings] = await Promise.all([params, getApplications(user.id), getPostings(user.id)]);
   // The API has no single-Application read: find it among the job seeker's own. A deleted
   // application, a malformed id and another job seeker's all come up empty, and look the same.
   const app = applications.find((a) => a.id === id);
   if (!app) {
-    // A Shortlisted one keeps this address once applied (BIG-285).
-    const shortlisted = shortlist.find((a) => a.id === id);
-    if (!shortlisted) notFound();
-    return <ShortlistedApplicationPage user={user} app={shortlisted} />;
+    // A posting opens here until it has a page of its own (BIG-305); Mark applied keeps its id.
+    const posting = postings.find((p) => p.id === id);
+    if (!posting) notFound();
+    return <PostingPage user={user} posting={posting} />;
   }
   const next = nextInterview(app);
   return (

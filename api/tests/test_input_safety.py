@@ -22,6 +22,7 @@ from app.models import (
     InterviewCreate,
     InterviewPatch,
     ParticipantInput,
+    PostingCreate,
     ShareLinkCreate,
 )
 from app.settings import Settings
@@ -220,6 +221,10 @@ WRITTEN_BY = {
     ("applications", "salary"): (ApplicationCreate, "salary"),
     ("applications", "posting_url"): (ApplicationCreate, "posting_url"),
     ("applications", "outcome_note"): (ApplicationCreate, "outcome_note"),
+    ("postings", "company"): (PostingCreate, "company"),
+    ("postings", "title"): (PostingCreate, "title"),
+    ("postings", "salary"): (PostingCreate, "salary"),
+    ("postings", "posting_url"): (PostingCreate, "posting_url"),
     ("interviews", "title"): (InterviewCreate, "title"),
     ("interviews", "what_they_asked"): (InterviewCreate, "what_they_asked"),
     ("interviews", "how_it_went"): (InterviewCreate, "how_it_went"),

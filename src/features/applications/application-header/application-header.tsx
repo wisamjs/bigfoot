@@ -15,7 +15,7 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";
-import { DeleteApplicationDialog } from "@/features/applications/application-dialogs/application-dialogs";
+import { DeleteApplicationDialog, DeletePostingDialog } from "@/features/applications/application-dialogs/application-dialogs";
 import { StatusMenuItems, type StatusChange } from "@/features/applications/change-status-menu/change-status-menu";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
 import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
@@ -29,8 +29,8 @@ import {
   locationText,
   parseDay,
   type Application,
+  type Posting,
   type Progress,
-  type ShortlistedApplication,
 } from "@/lib/applications";
 
 type Pill = { pill: string; dot: string };
@@ -101,28 +101,28 @@ export function ApplicationHeader({ app }: { app: Application }) {
 }
 
 /**
- * A Shortlisted application's heading (BIG-285): the company, its role and location, and on the
- * right "Shortlisted · Nov 29" where progress would be, Mark applied where Mark done… is, and ⋯
- * with Delete application. It has no status choices: Mark applied is the one way on.
+ * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved · Nov
+ * 29" where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
+ * posting. It has no status choices: Mark applied is the one way on.
  */
-export function ShortlistedHeader({ app }: { app: ShortlistedApplication }) {
+export function PostingHeader({ posting }: { posting: Posting }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <HeadingText app={app} />
+      <HeadingText app={posting} />
       <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
         <StatusPill tone={UNSCHEDULED_PILL}>
           {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
           <span>
-            Shortlisted · <ShortDay at={app.created_at} />
+            Saved · <ShortDay at={posting.created_at} />
           </span>
         </StatusPill>
         <div className="flex items-center gap-3">
-          <MarkApplied app={app} />
-          <MoreMenu company={app.company} onDelete={() => setDeleting(true)} />
+          <MarkApplied posting={posting} />
+          <MoreMenu company={posting.company} deleting="posting" onDelete={() => setDeleting(true)} />
         </div>
       </div>
-      <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
+      <DeletePostingDialog posting={posting} open={deleting} onClose={() => setDeleting(false)} />
     </div>
   );
 }
@@ -211,10 +211,13 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
  */
 function MoreMenu({
   company,
+  deleting = "application",
   phoneItems,
   onDelete,
 }: {
   company: string;
+  /** What Delete deletes: the application, or a posting (BIG-304). */
+  deleting?: "application" | "posting";
   phoneItems?: (focusMenu: () => void) => ReactNode;
   onDelete: () => void;
 }) {
@@ -246,7 +249,7 @@ function MoreMenu({
             }}
           >
             <Trash2 aria-hidden />
-            Delete application
+            Delete {deleting}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

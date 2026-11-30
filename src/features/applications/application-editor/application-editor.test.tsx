@@ -318,7 +318,7 @@ describe("the details", () => {
 
   it("offer an add link for each empty one, which opens its field", async () => {
     const { user } = open({ ...birch, salary: null, posting_url: null });
-    expect(within(details()).getByRole("button", { name: "Add job posting" })).toBeInTheDocument();
+    expect(within(details()).getByRole("button", { name: "Add posting link" })).toBeInTheDocument();
     expect(within(details()).queryByRole("button", { name: "Reveal salary" })).not.toBeInTheDocument();
     await user.click(within(details()).getByRole("button", { name: "Add salary" }));
     await waitFor(() => expect(screen.getByLabelText("Salary")).toHaveFocus());
@@ -388,7 +388,7 @@ describe("the details", () => {
 
   it("send nothing for a detail left unchanged", async () => {
     const { user } = await editBirch();
-    await user.click(screen.getByLabelText("Job posting URL"));
+    await user.click(screen.getByLabelText("Posting link"));
     await user.tab();
     expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   });
@@ -402,19 +402,19 @@ describe("the details", () => {
     expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { applied_on: day });
   });
 
-  it("refuse a Job posting URL that isn't http or https, and send nothing", async () => {
+  it("refuse a Posting link that isn't http or https, and send nothing", async () => {
     const { user } = await editBirch({ ...birch, posting_url: null });
-    await user.type(screen.getByLabelText("Job posting URL"), "ftp://x.test");
+    await user.type(screen.getByLabelText("Posting link"), "ftp://x.test");
     await user.tab();
-    expect(screen.getByLabelText("Job posting URL")).toBeInvalid();
+    expect(screen.getByLabelText("Posting link")).toBeInvalid();
     expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   });
 
   it("keep a detail being typed in when another one's save lands", async () => {
     const { user, rerender } = await editBirch({ ...birch, posting_url: null });
-    await user.type(screen.getByLabelText("Job posting URL"), "https://birch.test");
+    await user.type(screen.getByLabelText("Posting link"), "https://birch.test");
     rerender(<Editor app={{ ...birch, posting_url: null, location: "in_office" }} />);
-    expect(screen.getByLabelText("Job posting URL")).toHaveValue("https://birch.test");
+    expect(screen.getByLabelText("Posting link")).toHaveValue("https://birch.test");
     expect(screen.getByRole("radio", { name: "In-office" })).toBeChecked();
   });
 
@@ -510,10 +510,10 @@ describe("typed script (BIG-89): the edit forms on the application page", () => 
 
   it.each(XSS_URLS.filter((url) => url.trim() === url))("refuse Posting link %j beside the field, and send nothing", async (url) => {
     const { user, fill } = await openBirch();
-    await fill("Job posting URL", url);
+    await fill("Posting link", url);
     await user.tab();
 
-    const field = screen.getByLabelText("Job posting URL");
+    const field = screen.getByLabelText("Posting link");
     expect(field).toBeInvalid();
     expect(field).toHaveAccessibleDescription("Enter a link that starts with http:// or https://.");
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a link that starts with http:// or https://.");
