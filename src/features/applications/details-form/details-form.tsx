@@ -263,7 +263,8 @@ function PostingLink({ url, onAdd }: { url: string | null; onAdd: () => void }) 
   const host = postingHost(url);
   if (!url || !host) return <AddDetail label="posting link" onClick={onAdd} />;
   return (
-    <Button asChild variant="link">
+    // wrap-anywhere: a long host name wraps in a narrow card instead of running out of it.
+    <Button asChild variant="link" className="wrap-anywhere">
       <ExternalLink href={url}>
         {host}
         <span aria-hidden>↗</span>

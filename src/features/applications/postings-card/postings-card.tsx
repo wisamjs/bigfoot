@@ -90,7 +90,7 @@ function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolea
             {app.posting_url && host && (
               <>
                 <span aria-hidden>·</span>
-                <Button asChild variant="link" className="relative z-10">
+                <Button asChild variant="link" className="relative z-10 wrap-anywhere">
                   <ExternalLink href={app.posting_url}>
                     {host}
                     <span aria-hidden>↗</span>
