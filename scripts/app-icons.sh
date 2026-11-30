@@ -5,8 +5,8 @@
 set -euo pipefail
 
 SRC=docs/brand/mascot.png
-# The page background, --mauve-50 (--surface) in src/app/globals.css; manifest.webmanifest's
-# background_color matches it.
+# The page background, --mauve-50 (--surface) in src/app/globals.css; the web app manifests'
+# background_color (src/lib/web-app-manifest.ts) matches it.
 BG="#faebf1"
 
 # The art with its pink background flood-filled from the corners to BG, so padding blends into it.
