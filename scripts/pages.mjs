@@ -46,11 +46,13 @@ export const PAGES = [
   {
     path: "/home",
     signedIn: true,
-    // In the loaded page, with applications or none, at every width, not the skeleton: the
-    // interviews calendar's weekday headings, on the month grid and on a phone's week row.
-    expect: "Mon",
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: the interviews card's link to the interviews page
+    // (BIG-269), which the skeleton holds the place of.
+    expect: "View all interviews",
     states: [
-      { name: "nothing-scheduled", applications: "none", steps: [], expect: "All quiet in the woods" },
+      // No applications: Bigfoot and a way to add the first, in place of the cards.
+      { name: "no-applications", applications: "none", steps: [], expect: "Your search starts here" },
       // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
       {
         name: "header-menu",

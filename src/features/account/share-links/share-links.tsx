@@ -27,6 +27,7 @@ import { useToday } from "@/hooks/use-today";
 import { SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
 import type { NewShareLink, ShareLink } from "@/lib/api";
 import { expiry, followingText, JOURNEY_PREVIEW_PATH, lastOpened, shareLinkPath, shortDate } from "@/lib/share-links";
+import { siteOrigin } from "@/lib/site-origin";
 import { passcodeError, shareLinkLabelError } from "@/lib/validation";
 import { PasscodeField } from "@/features/account/passcode-field/passcode-field";
 
@@ -41,7 +42,7 @@ const STAYS_PRIVATE = ["Your prep notes and interview notes", "Salary and job li
 /** The link a viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
   const isClient = useIsClient();
-  return (id: string) => (isClient ? `${window.location.origin}${shareLinkPath(id)}` : shareLinkPath(id));
+  return (id: string) => (isClient ? `${siteOrigin()}${shareLinkPath(id)}` : shareLinkPath(id));
 }
 
 /**
