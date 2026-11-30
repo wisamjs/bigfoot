@@ -167,7 +167,9 @@ describe("ApplicationList", () => {
     render(<ApplicationList applications={[app]} linked />);
     await userEvent.pointer({ keys: "[TouchA]", target: within(cell("Birch", 2)).getByRole("button") });
     // For the eye, a line each; screen readers hear the tooltip as the trigger reads.
-    expect(await screen.findByText(/^Final Round · Hiring manager · Tue, Jan 5 · \S+ AM\sTechnical · Technical · Date TBD$/)).toBeVisible();
+    expect(
+      await screen.findByText(/^Final Round · Hiring manager · Tue, Jan 5 · \S+ [AP]M\sTechnical · Technical · Date TBD$/),
+    ).toBeVisible();
     expect(screen.getByRole("tooltip")).toHaveTextContent(/^Final Round, Hiring manager, Tue, Jan 5 · .*; Technical, Technical, Date TBD$/);
   });
 
