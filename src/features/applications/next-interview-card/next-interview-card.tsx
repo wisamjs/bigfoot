@@ -138,13 +138,12 @@ function Where({ app, at, home }: { app: Application; at: string | null; home: b
  */
 function OpenInterviewLink({ href, className }: { href: string; className: string }) {
   return (
-    <Link
-      href={href}
-      className={`touch-target items-center gap-1.5 rounded-control font-medium text-fg-brand underline underline-offset-4 transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${className}`}
-    >
-      Open interview
-      <ArrowRight className="size-4" aria-hidden />
-    </Link>
+    <Button asChild variant="link" className={className}>
+      <Link href={href}>
+        Open interview
+        <ArrowRight className="size-4" aria-hidden />
+      </Link>
+    </Button>
   );
 }
 

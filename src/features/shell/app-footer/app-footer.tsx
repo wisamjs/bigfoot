@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import { Button, Container } from "@/components/ui";
 
 // Legal links for signed-in pages, which are too busy for the landing Footer.
 const links = [
@@ -16,12 +16,9 @@ export function AppFooter() {
         <ul className="m-0 flex list-none flex-wrap justify-end gap-6 p-0 type-meta text-body">
           {links.map((link) => (
             <li key={link.href}>
-              <Link
-                href={link.href}
-                className="touch-target rounded-control underline underline-offset-4 transition-colors hover:text-heading"
-              >
-                {link.label}
-              </Link>
+              <Button asChild variant="muted" className="touch-target">
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
             </li>
           ))}
         </ul>

@@ -167,6 +167,10 @@ the feature uses it. Lint and `npm run tokens` hold feature code, shared compone
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, or `<table>`: `Button` (its `link`
   variant for a text link, `row` for a menu row), `Input`, `PasswordInput`, `Select`, `Textarea`, `Modal`,
   `Table`, and the rest. A hidden `<input>` has no look, so it is the one let through.
+- No link classes (`underline`, `underline-offset-*`, `hover:no-underline`): `<Button asChild>` around
+  the `<Link>` or `<a>`, with `variant="link"` for a CTA link, `inline` for a link in a sentence, or
+  `muted` for a footer's or banner's link. `npm run tokens` checks this; a story or test may assert
+  the classes a variant draws.
 - No `card` class: `Card`, with `asChild` to make a `<section>` or `<li>` the card, and `CardHeader`,
   `CardTitle`, and `CardAction` for a heading row with controls.
 - No arbitrary value such as `p-[13px]` or `w-[240px]`: the spacing scale (`w-60` is 240px) and the
