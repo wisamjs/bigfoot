@@ -123,9 +123,8 @@ async function phoneProblems(chrome) {
 
 /**
  * Compiles every route before checking. Each CI shard starts its dev server cold, and a state can
- * open a page another shard checks (adding an application opens its page): a first compile inside
- * a state's 15s wait made `application-added` time out. Requests run together; errors are left to
- * the checks below.
+ * open a page another shard checks: a first compile inside a state's 15s wait made the state time
+ * out. Requests run together; errors are left to the checks below.
  */
 async function warmUp() {
   const cookie = `${SESSION_COOKIE}=${await createTestSession()}`;
