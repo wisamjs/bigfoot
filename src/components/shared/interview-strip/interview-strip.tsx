@@ -1,5 +1,5 @@
 import { interviewMark } from "@/components/shared/status-tone/status-tone";
-import type { AppliedStatus, Interview } from "@/lib/applications";
+import type { Status, Interview } from "@/lib/applications";
 
 /** What the strip needs of an interview: the applications list's interviews and the journey's both have it. */
 export type StripInterview = Pick<Interview, "completed" | "at">;
@@ -11,7 +11,7 @@ export type StripInterview = Pick<Interview, "completed" | "at">;
  * first not completed of an In progress application, in the brand colour. Screen readers hear "2 of
  * 4 interviews completed". Nothing when there are no interviews.
  */
-export function InterviewStrip({ interviews, status }: { interviews: readonly StripInterview[]; status: AppliedStatus }) {
+export function InterviewStrip({ interviews, status }: { interviews: readonly StripInterview[]; status: Status }) {
   if (interviews.length === 0) return null;
   const next = status === "in_progress" ? interviews.findIndex((interview) => !interview.completed) : -1;
   const completed = interviews.filter((interview) => interview.completed).length;

@@ -25,6 +25,9 @@ TOO_MANY_REQUESTS: dict[int | str, dict[str, Any]] = {
 APPLICATION_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     404: {"model": ErrorMessage, "description": "No application with this id belongs to the job seeker."}
 }
+POSTING_NOT_FOUND: dict[int | str, dict[str, Any]] = {
+    404: {"model": ErrorMessage, "description": "No posting with this id belongs to the job seeker."}
+}
 INTERVIEW_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     404: {
         "model": ErrorMessage,

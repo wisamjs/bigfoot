@@ -6,13 +6,13 @@ import {
   type Interview,
   type InterviewCategory,
   type Outcome,
-  type AppliedStatus,
+  type Status,
 } from "@/lib/applications";
 
 // The Badge colour for each value. The values and their labels live in lib/applications.ts;
 // which colour a value shows is a presentation choice, so it lives here.
 
-export const STATUS_TONE: Record<AppliedStatus, Tone> = {
+export const STATUS_TONE: Record<Status, Tone> = {
   in_progress: "brand",
   done: "gray",
 };
@@ -44,7 +44,7 @@ export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {
  * The colour of a completed interview's mark, on the strip and in Home's progress: green
  * while its application is In progress, grey once it is Done and the hiring process is over (BIG-177).
  */
-export const COMPLETED_MARK: Record<AppliedStatus, string> = {
+export const COMPLETED_MARK: Record<Status, string> = {
   in_progress: "bg-fg-success-strong",
   done: "bg-tone-gray-fg",
 };
@@ -81,7 +81,7 @@ export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-t
  * application a dashed grey outline (ABANDONED_MARK), the next one in the brand colour, the ones after
  * it muted.
  */
-export function interviewMark(interview: Pick<Interview, "completed" | "at">, status: AppliedStatus, next: boolean): string {
+export function interviewMark(interview: Pick<Interview, "completed" | "at">, status: Status, next: boolean): string {
   if (interview.completed) return COMPLETED_MARK[status];
   if (isAbandoned({ status }, interview)) return ABANDONED_MARK;
   if (isUnscheduled(interview)) return UNSCHEDULED_MARK;

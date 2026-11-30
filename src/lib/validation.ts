@@ -24,7 +24,7 @@ import {
   type InterviewFields,
 } from "@/lib/applications";
 import { count, DATE_TBD } from "@/lib/format";
-import { LINK_OR_DETAILS } from "@/lib/postings";
+import { LINK_OR_DETAILS } from "@/lib/posting-links";
 
 /** A message for each field that needs fixing, keyed by field name; empty when all is well. */
 export type FieldErrors<Field extends string = string> = Partial<Record<Field, string>>;
@@ -42,7 +42,7 @@ const OFFICE_DAYS_SET = new Set<unknown>(OFFICE_DAYS);
 const APPLICATION_LABELS: Record<keyof ApplicationFields, string> = {
   company: "Company",
   title: "Title",
-  posting_url: "Job posting URL",
+  posting_url: "Posting link",
   location: "Location",
   office_days: "Days in office",
   salary: "Salary",
@@ -141,29 +141,18 @@ function locationErrors(fields: ApplicationInput): FieldErrors {
 function outcomeError(status: unknown, outcome: unknown) {
   if (outcome !== null && !OUTCOME_SET.has(outcome)) return "Choose an outcome.";
   if (status === "done" && outcome === null) return "Choose an outcome for a Done application.";
-  if ((status === "in_progress" || status === "shortlisted") && outcome !== null) return "Only a Done application has an outcome.";
+  if (status === "in_progress" && outcome !== null) return "Only a Done application has an outcome.";
   return null;
 }
 
-/**
- * Status, and the outcome that goes with it. A new application can be Shortlisted, with no applied
- * date; Mark applied is one-way, so a change never makes one Shortlisted again (BIG-285).
- */
+/** Status, and the outcome that goes with it. */
 function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   const status = "status" in fields ? fields.status : creating ? "in_progress" : undefined;
   if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a status.";
   const outcome = outcomeError(status, fields.outcome ?? null);
   if (outcome) errors.outcome = outcome;
-  return status === "shortlisted" ? Object.assign(errors, shortlistedErrors(fields, creating)) : errors;
-}
-
-const SHORTLISTED_APPLIED_ON = "A Shortlisted application has no applied date.";
-
-/** A Shortlisted application is only ever new, and has no applied date. */
-function shortlistedErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
-  if (!creating) return { status: "An application can’t go back to Shortlisted." };
-  return "applied_on" in fields ? { applied_on: SHORTLISTED_APPLIED_ON } : {};
+  return errors;
 }
 
 /**
@@ -214,29 +203,35 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
   return Object.assign(errors, statusErrors(fields, creating));
 }
 
+/** The fields a posting has (GLOSSARY.md, BIG-304): an application's, without applying or ending it. */
+const POSTING_FIELDS = ["company", "title", "posting_url", "location", "office_days", "salary"] as const;
+
 /**
- * What's wrong with adding from a job posting link (BIG-284), as the API checks it: the link, any one
- * line up to the job posting's length (what isn't a posting link is the API's to say), and, when
- * sent, a company and title as Add application checks them, the applied date, and the status it's
- * added with, In progress or Shortlisted with no applied date (BIG-286).
+ * Problems with a posting's fields, as `applicationErrors` checks the same ones: `creating` checks a
+ * whole new posting, so Company and Title are required; otherwise only the fields given, as a change.
  */
-export function postingFieldsErrors(input: unknown): FieldErrors {
+export function postingErrors(input: unknown, { creating }: { creating: boolean }): FieldErrors {
   if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
-  const { posting_url: link, status, ...details } = input as Record<string, unknown>;
-  const errors = unknownFields(input, ["posting_url", "company", "title", "applied_on", "status"]);
-  if (typeof link !== "string" || link.trim() === "") errors.posting_url = LINK_OR_DETAILS;
-  else if (link.length > APPLICATION_MAX_LENGTHS.posting_url)
-    errors.posting_url = tooLong("Job posting link", APPLICATION_MAX_LENGTHS.posting_url);
-  const { company, title, applied_on } = applicationErrors(details, { creating: false });
-  const added = addedStatusErrors(status, "applied_on" in details);
-  return Object.fromEntries(Object.entries({ ...errors, company, title, applied_on, ...added }).filter(([, problem]) => problem));
+  const fields = input as ApplicationInput;
+  const errors: FieldErrors = unknownFields(input, POSTING_FIELDS);
+  return Object.assign(errors, applicationTextErrors(fields, creating), locationErrors(fields));
 }
 
-/** What's wrong with the status Add application adds with (BIG-286): In progress, or Shortlisted with no applied date. */
-function addedStatusErrors(status: unknown, hasAppliedOn: boolean): FieldErrors {
-  if (status === undefined || status === "in_progress") return {};
-  if (status !== "shortlisted") return { status: "Choose a status." };
-  return hasAppliedOn ? { applied_on: SHORTLISTED_APPLIED_ON } : {};
+/**
+ * What's wrong with adding from a posting link (BIG-284), as the API checks it: the link, any one
+ * line up to the posting link's length (what isn't a posting link is the API's to say), and, when
+ * sent, a company and title as Add application checks them. `applying` is Add application, which
+ * also sends the applied date; Save posting sends none (BIG-304).
+ */
+export function fromLinkErrors(input: unknown, { applying }: { applying: boolean }): FieldErrors {
+  if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
+  const { posting_url: link, ...details } = input as Record<string, unknown>;
+  const errors = unknownFields(input, ["posting_url", "company", "title", ...(applying ? ["applied_on"] : [])]);
+  if (typeof link !== "string" || link.trim() === "") errors.posting_url = LINK_OR_DETAILS;
+  else if (link.length > APPLICATION_MAX_LENGTHS.posting_url)
+    errors.posting_url = tooLong("Posting link", APPLICATION_MAX_LENGTHS.posting_url);
+  const { company, title, applied_on } = applicationErrors(details, { creating: false });
+  return Object.fromEntries(Object.entries({ company, title, applied_on, ...errors }).filter(([, problem]) => problem));
 }
 
 /**

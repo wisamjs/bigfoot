@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Bigfoot API",
-    "description": "Bigfoot's data API: a job seeker's applications and their interviews, in Supabase Postgres.\n\nEvery route but `/health` and a share link's status and passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the applications and\n  interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, access tokens, and share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **viewer token** (`ViewerToken`), names a share link instead: a viewer gets one by\ntyping the link's passcode, and it reads only that link's journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as application, interview, Waiting, sample application, and access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n\n## Rate limits\n\nRequests are counted per calendar minute. A request over any limit gets `429 Too Many Requests`, with `Retry-After` saying how many seconds are left in the minute. A request with an access token counts against both the token's limit and its job seeker's. A share link's routes and `/health` aren't limited here: limits per IP address are set at Vercel's firewall.\n\n| Requests | A minute |\n|---|---|\n| Reads (`GET`) by one job seeker, with any of their tokens | 600 |\n| Writes (any other method) by one job seeker | 120 |\n| Reads by one access token | 300 |\n| Writes by one access token | 60 |\n",
+    "description": "Bigfoot's data API: a job seeker's applications and their interviews, in Supabase Postgres.\n\nEvery route but `/health` and a share link's status and passcode check needs\n`Authorization: Bearer <token>`, and reads and writes only the data of the job seeker the token\nnames. There are two kinds of token that name a job seeker:\n\n- **Access token** (`AccessToken`): a secret starting with `bigfoot_` that a job seeker creates on\n  their Account page and gives a script, such as a cron job. It works on the applications and\n  interviews routes, expires after a year, and can be revoked\n  ([ADR 0003](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0003-access-tokens-open-fastapi-to-scripts.md)).\n- **Web token** (`WebToken`): a short-lived JWT the Next.js server signs for the signed-in job\n  seeker. The browser itself never calls this API. Web tokens work on every route, and are the only\n  way to use the Account, access tokens, and share links routes\n  ([ADR 0001](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0001-fastapi-behind-nextjs-with-authjs.md)).\n\nA third kind, the **viewer token** (`ViewerToken`), names a share link instead: a viewer gets one by\ntyping the link's passcode, and it reads only that link's journey\n([ADR 0008](https://github.com/wisamjs/bigfoot/blob/main/docs/adr/0008-a-share-link-lets-a-viewer-read-a-journey.md)).\n\nTerms such as posting, application, interview, Waiting, sample application, and access token are defined in\n[GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).\n\nTo try a request, click **Authorize** and paste an access token from the Account page, or a web\ntoken from `node scripts/dev-api-token.mjs`.\n\n## Rate limits\n\nRequests are counted per calendar minute. A request over any limit gets `429 Too Many Requests`, with `Retry-After` saying how many seconds are left in the minute. A request with an access token counts against both the token's limit and its job seeker's. A share link's routes and `/health` aren't limited here: limits per IP address are set at Vercel's firewall.\n\n| Requests | A minute |\n|---|---|\n| Reads (`GET`) by one job seeker, with any of their tokens | 600 |\n| Writes (any other method) by one job seeker | 120 |\n| Reads by one access token | 300 |\n| Writes by one access token | 60 |\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -34,7 +34,7 @@
           "Account"
         ],
         "summary": "Onboard the job seeker",
-        "description": "Record the job seeker, and give them sample applications the first time only.\n\nIdempotent, and safe to call concurrently: the insert waits on any other transaction\ninserting the same job seeker, and `for update` serializes the seeding check.",
+        "description": "Record the job seeker, and give them sample applications and a sample posting the first time only.\n\nIdempotent, and safe to call concurrently: the insert waits on any other transaction\ninserting the same job seeker, and `for update` serializes the seeding check.",
         "operationId": "onboard_me_onboard_post",
         "responses": {
           "200": {
@@ -172,7 +172,7 @@
           "Account"
         ],
         "summary": "Delete the job seeker's account",
-        "description": "Delete the job seeker, all of their applications (with their interviews and participants), access tokens and\nshare links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker, who receives sample applications again.",
+        "description": "Delete the job seeker, all of their postings and applications (with their interviews and participants),\naccess tokens and share links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker, who receives sample applications again.",
         "operationId": "delete_account_me_delete",
         "responses": {
           "204": {
@@ -1088,7 +1088,7 @@
           "Journey"
         ],
         "summary": "Read a share link's journey",
-        "description": "The job seeker's journey: their In progress applications and Offers, with each one's company,\nrole, applied date, and interviews (category, title, and time). Of the other Done applications,\nonly when their completed interviews happened, for the count of interviews completed this month.\nSalary, job postings, location, prep notes, interview notes, and outcome notes are never read.\n\nEvery request checks the link again, so stopping it, letting it expire, or changing its passcode\ncuts the viewer off at once. Records when the link was last opened, to within a minute.",
+        "description": "The job seeker's journey: their In progress applications and Offers, with each one's company,\nrole, applied date, and interviews (category, title, and time). Of the other Done applications,\nonly when their completed interviews happened, for the count of interviews completed this month.\nSalary, posting links, location, prep notes, interview notes, and outcome notes are never read.\n\nEvery request checks the link again, so stopping it, letting it expire, or changing its passcode\ncuts the viewer off at once. Records when the link was last opened, to within a minute.",
         "operationId": "get_journey_share_links__share_link_id__journey_get",
         "security": [
           {
@@ -1163,6 +1163,660 @@
         }
       }
     },
+    "/postings": {
+      "get": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "List the job seeker's postings",
+        "description": "Every posting of the job seeker, the most recently saved first.",
+        "operationId": "list_postings_postings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Posting"
+                  },
+                  "type": "array",
+                  "title": "Response List Postings Postings Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Save a posting",
+        "description": "Save a posting for the job seeker. The number of postings is capped (409).",
+        "operationId": "create_posting_postings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Posting"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The job seeker already has 1,000 postings, the most Bigfoot keeps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ]
+      }
+    },
+    "/postings/{posting_id}": {
+      "get": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Get a posting",
+        "description": "One posting of the job seeker. Once it is marked applied, it is an application with the same id, and this\nis 404.",
+        "operationId": "get_posting_postings__posting_id__get",
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "posting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The posting's id.",
+              "title": "Posting Id"
+            },
+            "description": "The posting's id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Posting"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No posting with this id belongs to the job seeker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Edit a posting",
+        "description": "Change some of a posting's fields. Only the fields sent change. Setting the location to anything but\n`hybrid` clears its office days.",
+        "operationId": "update_posting_postings__posting_id__patch",
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "posting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The posting's id.",
+              "title": "Posting Id"
+            },
+            "description": "The posting's id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Posting"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No posting with this id belongs to the job seeker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is invalid (a list of field errors), or the change would leave office days on a location that isn't Hybrid (a message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorMessage"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Delete a posting",
+        "description": "Delete a posting the job seeker has given up on. Sample postings can be deleted like any other.",
+        "operationId": "delete_posting_postings__posting_id__delete",
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "posting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The posting's id.",
+              "title": "Posting Id"
+            },
+            "description": "The posting's id."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No posting with this id belongs to the job seeker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/postings/from-link": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Save a posting from its posting link",
+        "description": "Read a posting on Ashby or Greenhouse and save it in one step: its company, title, location (when its workplace type gives one), and pay range, and its link in plain form as the posting link.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, it is still added with them, keeping the link as its posting link when it is an http(s) URL.\nOtherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
+        "operationId": "create_posting_from_link_postings_from_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingFromLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Posting"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The job seeker already has 1,000 postings, the most Bigfoot keeps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse posting link, or the board has no such posting (`reason`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PostingProblem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The board didn't answer with the posting (`unreachable`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostingProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ]
+      }
+    },
+    "/postings/{posting_id}/apply": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Mark a posting applied",
+        "description": "Mark applied (GLOSSARY.md, posting): turn the posting into an In progress application with the same id,\neverything the posting had, and the applied date sent, or today. The posting is gone afterwards, in the same\ntransaction, and it never comes back.",
+        "operationId": "mark_applied_postings__posting_id__apply_post",
+        "security": [
+          {
+            "AccessToken": []
+          },
+          {
+            "WebToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "posting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The posting's id.",
+              "title": "Posting Id"
+            },
+            "description": "The posting's id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkApplied"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The bearer token is missing, expired, or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a rate limit (see Rate limits, above). Wait as long as `Retry-After` says.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the minute ends and the count starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No posting with this id belongs to the job seeker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The job seeker already has 1,000 applications, the most Bigfoot keeps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is invalid (a list of field errors), or `applied_on` is in the future.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorMessage"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/applications": {
       "get": {
         "tags": [
@@ -1229,7 +1883,7 @@
           "Applications"
         ],
         "summary": "Add an application",
-        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. A\nShortlisted one (`status: shortlisted`) has no applied date. The number of applications is capped (409).",
+        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The\nnumber of applications is capped (409).",
         "operationId": "create_application_applications_post",
         "requestBody": {
           "content": {
@@ -1311,19 +1965,19 @@
         ]
       }
     },
-    "/applications/from-posting": {
+    "/applications/from-link": {
       "post": {
         "tags": [
           "Applications"
         ],
-        "summary": "Add an application from its job posting link",
-        "description": "Read a job posting on Ashby or Greenhouse and add it as an application, In progress or, with `status:\nshortlisted`, Shortlisted with no applied date, in one step: the\nposting's company, title, location (when its workplace type gives one), and pay range, and its link in\nplain form as the job posting.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, the application is still added with them, keeping the link as its job posting when it is an\nhttp(s) URL. Otherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
-        "operationId": "create_application_from_posting_applications_from_posting_post",
+        "summary": "Add an application from its posting link",
+        "description": "Read a posting on Ashby or Greenhouse and add it as an In progress application in one step: the posting's company, title, location (when its workplace type gives one), and pay range, and its link in plain form as the posting link.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, it is still added with them, keeping the link as its posting link when it is an http(s) URL.\nOtherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
+        "operationId": "create_application_from_link_applications_from_link_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApplicationFromPosting"
+                "$ref": "#/components/schemas/ApplicationFromLink"
               }
             }
           },
@@ -1379,7 +2033,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse job posting link, or the board has no such posting (`reason`).",
+            "description": "The body is invalid (a list of field errors), or the link isn't an Ashby or Greenhouse posting link, or the board has no such posting (`reason`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1422,7 +2076,7 @@
           "Applications"
         ],
         "summary": "Edit an application",
-        "description": "Change some of an application's fields and return it with its interviews.\n\nOnly the fields sent change. On a Shortlisted application, setting the status to `in_progress` is Mark\napplied: it sets the applied date to `applied_on` when sent, or today. It can't be marked Done first, and\nnever goes back to Shortlisted. On an applied one, setting the status to `in_progress` reopens it and clears\nits outcome, done date, and outcome note; setting it to `done` needs an outcome, sent now or already\nset, and from `in_progress` sets the done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\ninterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
+        "description": "Change some of an application's fields and return it with its interviews.\n\nOnly the fields sent change. Setting the status to `in_progress` reopens it and clears its outcome, done\ndate, and outcome note; setting it to `done` needs an outcome, sent now or already set, and from\n`in_progress` sets the done date to today unless one is sent. Setting the location to\nanything but `hybrid` clears its office days.\n\nMarking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each\none still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An\ninterview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.",
         "operationId": "update_application_applications__application_id__patch",
         "security": [
           {
@@ -1506,7 +2160,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the change would mark a Shortlisted application Done, give it an applied date without Mark applied, or give it one in the future, or leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
+            "description": "The body is invalid (a list of field errors), or the change would leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1708,7 +2362,7 @@
           "Interviews"
         ],
         "summary": "Add an interview",
-        "description": "Add an interview to an application. The category, title, `at`, and at least one participant are\nrequired; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a\ndate in the past, and a Shortlisted application can't have one (422).\nCategories and titles can repeat, and interview notes and prep notes are optional. A participant sent by\n`id` must be one of the application's (422). The number of interviews per application is capped (409).",
+        "description": "Add an interview to an application. The category, title, `at`, and at least one participant are\nrequired; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a\ndate in the past (422).\nCategories and titles can repeat, and interview notes and prep notes are optional. A participant sent by\n`id` must be one of the application's (422). The number of interviews per application is capped (409).",
         "operationId": "create_interview_applications__application_id__interviews_post",
         "security": [
           {
@@ -2187,7 +2841,7 @@
           "company": {
             "type": "string",
             "title": "Company",
-            "description": "The company the job seeker applied to.",
+            "description": "The company that advertises the role.",
             "examples": [
               "Northwind Robotics"
             ]
@@ -2210,7 +2864,7 @@
               }
             ],
             "title": "Posting Url",
-            "description": "The job posting, as an http(s) URL.",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
             "examples": [
               "https://jobs.example.com/northwind/frontend-engineer"
             ]
@@ -2266,17 +2920,10 @@
             ]
           },
           "applied_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "date",
             "title": "Applied On",
-            "description": "When the job seeker applied. Null exactly while the application is Shortlisted, which Mark applied ends.",
+            "description": "When the job seeker applied.",
             "examples": [
               "2026-11-02"
             ]
@@ -2284,12 +2931,11 @@
           "status": {
             "type": "string",
             "enum": [
-              "shortlisted",
               "in_progress",
               "done"
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`."
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`."
           },
           "outcome": {
             "anyOf": [
@@ -2413,7 +3059,7 @@
           "updated_at"
         ],
         "title": "Application",
-        "description": "One role at one company that the job seeker is pursuing, from shortlisting it to its outcome, with its\ninterviews."
+        "description": "A posting the job seeker has applied to (GLOSSARY.md): one role at one company, from applying to its\noutcome, with its interviews."
       },
       "ApplicationCreate": {
         "properties": {
@@ -2421,7 +3067,7 @@
             "type": "string",
             "maxLength": 200,
             "title": "Company",
-            "description": "The company the job seeker applied to.",
+            "description": "The company that advertises the role.",
             "examples": [
               "Northwind Robotics"
             ]
@@ -2446,7 +3092,7 @@
               }
             ],
             "title": "Posting Url",
-            "description": "The job posting, as an http(s) URL.",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
             "examples": [
               "https://jobs.example.com/northwind/frontend-engineer"
             ]
@@ -2515,7 +3161,7 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Defaults to today. A Shortlisted application has no applied date: Mark applied gives it one.",
+            "description": "When the job seeker applied. Defaults to today.",
             "examples": [
               "2026-11-02"
             ]
@@ -2523,12 +3169,11 @@
           "status": {
             "type": "string",
             "enum": [
-              "shortlisted",
               "in_progress",
               "done"
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`.",
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`.",
             "default": "in_progress"
           },
           "outcome": {
@@ -2593,13 +3238,13 @@
         "title": "ApplicationCreate",
         "description": "A new application. Blank optional text is stored as null."
       },
-      "ApplicationFromPosting": {
+      "ApplicationFromLink": {
         "properties": {
           "posting_url": {
             "type": "string",
             "maxLength": 2048,
             "title": "Posting Url",
-            "description": "The job posting's link: `https://jobs.ashbyhq.com/<board>/<job id>`, or `https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`).",
+            "description": "The posting link: `https://jobs.ashbyhq.com/<board>/<job id>`, or `https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`).",
             "examples": [
               "https://jobs.ashbyhq.com/northwind/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"
             ]
@@ -2647,20 +3292,10 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Defaults to today. A Shortlisted application has no applied date: Mark applied gives it one.",
+            "description": "When the job seeker applied. Defaults to today.",
             "examples": [
               "2026-11-02"
             ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "in_progress",
-              "shortlisted"
-            ],
-            "title": "Status",
-            "description": "`in_progress`: applied. `shortlisted`: a role the job seeker means to apply to (BIG-286).",
-            "default": "in_progress"
           }
         },
         "additionalProperties": false,
@@ -2668,8 +3303,8 @@
         "required": [
           "posting_url"
         ],
-        "title": "ApplicationFromPosting",
-        "description": "A new application from the link to its job posting on Ashby or Greenhouse (BIG-284)."
+        "title": "ApplicationFromLink",
+        "description": "A new application from its posting link (BIG-284)."
       },
       "ApplicationPatch": {
         "properties": {
@@ -2684,7 +3319,7 @@
               }
             ],
             "title": "Company",
-            "description": "The company the job seeker applied to.",
+            "description": "The company that advertises the role.",
             "examples": [
               "Northwind Robotics"
             ]
@@ -2716,7 +3351,7 @@
               }
             ],
             "title": "Posting Url",
-            "description": "The job posting, as an http(s) URL.",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
             "examples": [
               "https://jobs.example.com/northwind/frontend-engineer"
             ]
@@ -2785,7 +3420,7 @@
               }
             ],
             "title": "Applied On",
-            "description": "When the job seeker applied. Cannot be cleared. Sent with Mark applied, never in the future.",
+            "description": "When the job seeker applied. Cannot be cleared.",
             "examples": [
               "2026-11-02"
             ]
@@ -2804,7 +3439,7 @@
               }
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `shortlisted` (a role they mean to apply to, with no applied date), `in_progress`, or `done`. Cannot be cleared. Mark applied (GLOSSARY.md, status): setting a Shortlisted application's status to `in_progress` sets its applied date to `applied_on` when sent (never in the future), or today. It never goes back to `shortlisted`.",
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`. Cannot be cleared.",
             "examples": [
               "done"
             ]
@@ -3535,7 +4170,7 @@
           "company": {
             "type": "string",
             "title": "Company",
-            "description": "The company the job seeker applied to.",
+            "description": "The company that advertises the role.",
             "examples": [
               "Northwind Robotics"
             ]
@@ -3608,7 +4243,7 @@
           "interviews"
         ],
         "title": "JourneyApplication",
-        "description": "An In progress application or an Offer as a viewer sees it: no salary, job posting, location, or notes."
+        "description": "An In progress application or an Offer as a viewer sees it: no salary, posting link, location, or notes."
       },
       "JourneyInterview": {
         "properties": {
@@ -3675,6 +4310,30 @@
         ],
         "title": "JourneyInterview",
         "description": "An interview as a viewer sees it: what it is and when, never its notes."
+      },
+      "MarkApplied": {
+        "properties": {
+          "applied_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On",
+            "description": "When the job seeker applied: today when not sent, and never in the future.",
+            "examples": [
+              "2026-11-02"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MarkApplied",
+        "description": "Mark applied (GLOSSARY.md, posting): the applied date the new application gets."
       },
       "NewAccessToken": {
         "properties": {
@@ -3977,6 +4636,387 @@
         "title": "PasscodeChange",
         "description": "A share link's new passcode."
       },
+      "Posting": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company",
+            "description": "The company that advertises the role.",
+            "examples": [
+              "Northwind Robotics"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The role's job title.",
+            "examples": [
+              "Frontend Engineer"
+            ]
+          },
+          "posting_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posting Url",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
+            "examples": [
+              "https://jobs.example.com/northwind/frontend-engineer"
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "in_office",
+                  "remote",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
+            "examples": [
+              "hybrid"
+            ]
+          },
+          "office_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Days",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
+            "examples": [
+              3
+            ]
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary",
+            "description": "The pay range, as the job seeker writes it.",
+            "examples": [
+              "$120k–$140k"
+            ]
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample",
+            "description": "A sample posting that Bigfoot created for a new job seeker."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When the job seeker saved the posting."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company",
+          "title",
+          "posting_url",
+          "location",
+          "office_days",
+          "salary",
+          "is_sample",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Posting",
+        "description": "A role a company advertises that the job seeker has saved to apply to (GLOSSARY.md, docs/adr/0012). It\nhas no applied date, status, or interviews: Mark applied turns it into an application with the same id."
+      },
+      "PostingCreate": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Company",
+            "description": "The company that advertises the role.",
+            "examples": [
+              "Northwind Robotics"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Title",
+            "description": "The role's job title.",
+            "examples": [
+              "Frontend Engineer"
+            ]
+          },
+          "posting_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posting Url",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
+            "examples": [
+              "https://jobs.example.com/northwind/frontend-engineer"
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "in_office",
+                  "remote",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
+            "examples": [
+              "hybrid"
+            ]
+          },
+          "office_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Days",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
+            "examples": [
+              3
+            ]
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary",
+            "description": "The pay range, as the job seeker writes it.",
+            "examples": [
+              "$120k–$140k"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company",
+          "title"
+        ],
+        "title": "PostingCreate",
+        "description": "A new posting (GLOSSARY.md): a role a company advertises that the job seeker saves to apply to. Blank\noptional text is stored as null."
+      },
+      "PostingFromLink": {
+        "properties": {
+          "posting_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Posting Url",
+            "description": "The posting link: `https://jobs.ashbyhq.com/<board>/<job id>`, or `https://boards.greenhouse.io/<board>/jobs/<job id>` (or `job-boards.greenhouse.io`).",
+            "examples": [
+              "https://jobs.ashbyhq.com/northwind/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"
+            ]
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company",
+            "description": "Saved instead of the posting's company, when sent.",
+            "examples": [
+              "Northwind Robotics"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Saved instead of the posting's title, when sent.",
+            "examples": [
+              "Frontend Engineer"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "posting_url"
+        ],
+        "title": "PostingFromLink",
+        "description": "A new posting from its posting link (BIG-304)."
+      },
+      "PostingPatch": {
+        "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company",
+            "description": "The company that advertises the role.",
+            "examples": [
+              "Northwind Robotics"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The role's job title.",
+            "examples": [
+              "Frontend Engineer"
+            ]
+          },
+          "posting_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posting Url",
+            "description": "The posting link (GLOSSARY.md): the posting on its company's job board, as an http(s) URL.",
+            "examples": [
+              "https://jobs.example.com/northwind/frontend-engineer"
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "in_office",
+                  "remote",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "How often the role is in the office (GLOSSARY.md, location): in_office, remote, or hybrid.",
+            "examples": [
+              "hybrid"
+            ]
+          },
+          "office_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Days",
+            "description": "For a Hybrid role, how many days a week in the office (1–4). Only when the location is hybrid, and optional then.",
+            "examples": [
+              3
+            ]
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary",
+            "description": "The pay range, as the job seeker writes it.",
+            "examples": [
+              "$120k–$140k"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PostingPatch",
+        "description": "Only the fields sent are changed; send null to clear an optional field. Setting the location to anything\nbut hybrid without office_days clears the office days."
+      },
       "PostingProblem": {
         "properties": {
           "detail": {
@@ -3984,7 +5024,7 @@
             "title": "Detail",
             "description": "What went wrong.",
             "examples": [
-              "No job posting at that link on Ashby."
+              "No posting at that link on Ashby."
             ]
           },
           "reason": {
@@ -3995,7 +5035,7 @@
               "unreachable"
             ],
             "title": "Reason",
-            "description": "`unsupported`: not an Ashby or Greenhouse job posting link. `not_found`: the board has no such posting (closed, removed, or a wrong id). `unreachable`: the board didn't answer with one in time.",
+            "description": "`unsupported`: not an Ashby or Greenhouse posting link. `not_found`: the board has no such posting (closed, removed, or a wrong id). `unreachable`: the board didn't answer with one in time.",
             "examples": [
               "not_found"
             ]
@@ -4027,7 +5067,7 @@
           "board"
         ],
         "title": "PostingProblem",
-        "description": "Why a job posting link gave no posting to add (BIG-284)."
+        "description": "Why a posting link gave no posting to add (BIG-284)."
       },
       "ShareLink": {
         "properties": {
@@ -4285,6 +5325,10 @@
     {
       "name": "Journey",
       "description": "A viewer's side of a share link: its status and passcode check need no token; the journey needs the viewer token the passcode check returns."
+    },
+    {
+      "name": "Postings",
+      "description": "Roles companies advertise that the job seeker has saved to apply to. Mark applied turns one into an application."
     },
     {
       "name": "Applications",

@@ -47,7 +47,7 @@ const birch = application("birch", {
   interviews: [interview("i1", { application_id: "birch", category: "technical", title: "Technical" })],
 });
 
-/** A valid detail to type: the Job posting URL, which Birch has none of. */
+/** A valid detail to type: the Posting link, which Birch has none of. */
 const TYPED = "https://birch.test";
 
 /** The application page's guarded body: the editor under UnsavedChanges. */
@@ -64,7 +64,7 @@ function Page({ children }: { children: React.ReactNode }) {
   return (
     <>
       <a href="/home">Home</a>
-      <a href="https://example.com/post">Job posting</a>
+      <a href="https://example.com/post">The posting</a>
       <a href="#top">Top</a>
       {children}
     </>
@@ -130,7 +130,7 @@ describe("leaving the application page with nothing unsaved", () => {
 describe("leaving the application page with unsaved changes", () => {
   it("asks when a detail was typed in but not left, and the page stays", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     expect(clickGoesThrough("Home")).toBe(false);
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe("leaving the application page with unsaved changes", () => {
       error: "Couldn’t save",
     });
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     await user.tab();
     await screen.findByText("Couldn’t save");
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
@@ -151,34 +151,34 @@ describe("leaving the application page with unsaved changes", () => {
 
   it("asks before the browser closes or reloads the tab", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     expect(guardIsUp()).toBe(true);
   });
 
   it("leaves new tabs, other sites and the same page alone", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
-    expect(clickGoesThrough("Job posting")).toBe(true);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
+    expect(clickGoesThrough("The posting")).toBe(true);
     expect(clickGoesThrough("Top")).toBe(true);
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
   });
 
   it("puts Keep editing in focus, keeps what was typed, and returns to the first unsaved field", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
     expect(screen.getByRole("button", { name: "Keep editing" })).toHaveFocus();
 
     await user.keyboard("{Enter}");
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText("Job posting URL")).toHaveFocus());
-    expect(screen.getByLabelText("Job posting URL")).toHaveValue(TYPED);
+    await waitFor(() => expect(screen.getByLabelText("Posting link")).toHaveFocus());
+    expect(screen.getByLabelText("Posting link")).toHaveValue(TYPED);
     expect(push).not.toHaveBeenCalled();
   });
 
   it("treats Escape as Keep editing", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.keyboard("{Escape}");
     expect(screen.queryByText(PROMPT)).not.toBeInTheDocument();
@@ -187,7 +187,7 @@ describe("leaving the application page with unsaved changes", () => {
 
   it("goes where the link led when Discard is pressed", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.click(screen.getByRole("button", { name: "Discard" }));
     expect(push).toHaveBeenCalledExactlyOnceWith("/home");
@@ -196,7 +196,7 @@ describe("leaving the application page with unsaved changes", () => {
 
   it("is keyboard-only: the prompt's buttons are reached and pressed without a mouse", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     fireEvent.click(screen.getByRole("link", { name: "Home" }));
     await user.tab();
     expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
@@ -218,7 +218,7 @@ describe("leaving the application page with unsaved changes", () => {
     );
     openDetails();
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     // Clicking the link blurs the field, which starts its save; the click then finds it unsaved.
     await user.click(screen.getByRole("link", { name: "Home" }));
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
@@ -264,7 +264,7 @@ describe("Back with unsaved changes", () => {
 
   it("keeps Next.js from following it, returns to the page and asks", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     const { reached, stop } = watchPopState();
     pressBack();
     expect(reached).not.toHaveBeenCalled();
@@ -280,7 +280,7 @@ describe("Back with unsaved changes", () => {
 
   it("Keep editing stays on the page, and Discard goes back for real", async () => {
     const user = openEditor();
-    await user.type(screen.getByLabelText("Job posting URL"), TYPED);
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
     pressBack();
     pressBack();
     await user.click(screen.getByRole("button", { name: "Keep editing" }));

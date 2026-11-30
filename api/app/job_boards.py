@@ -1,4 +1,4 @@
-"""Reading a job posting from its link on Ashby or Greenhouse (BIG-284): the company, title, location,
+"""Reading a posting from its link on Ashby or Greenhouse (BIG-284): the company, title, location,
 and salary that Add application fills in from a pasted link.
 
 The readers are adapted from job-prep's `ashby.py` and `greenhouse.py`
@@ -58,7 +58,7 @@ class PostingError(Exception):
 
 @dataclass(frozen=True)
 class PostingLink:
-    """A job posting link, reduced to the parts Bigfoot builds every request from."""
+    """A posting link, reduced to the parts Bigfoot builds every request from."""
 
     board: Board
     board_token: str
@@ -66,7 +66,7 @@ class PostingLink:
 
     @property
     def url(self) -> str:
-        """The link in its plain form, which is what gets saved as the job posting."""
+        """The link in its plain form, which is what gets saved as the posting link."""
         if self.board == "ashby":
             return f"https://{ASHBY_HOST}/{self.board_token}/{self.job_id}"
         return f"https://job-boards.greenhouse.io/{self.board_token}/jobs/{self.job_id}"

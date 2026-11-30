@@ -36,6 +36,7 @@ def test_every_operation_has_a_summary_description_and_tag(schema):
             ["Access tokens"],
             ["Share links"],
             ["Journey"],
+            ["Postings"],
             ["Applications"],
             ["Interviews"],
             ["Health"],
@@ -83,7 +84,7 @@ def test_the_description_lists_every_rate_limit(schema):
 
 def test_routes_with_an_id_document_404(schema):
     for name, operation in operations(schema):
-        if "{application_id}" in name or "{share_link_id}" in name:
+        if "{application_id}" in name or "{posting_id}" in name or "{share_link_id}" in name:
             assert "404" in operation["responses"], name
 
 
@@ -91,7 +92,12 @@ def test_bodies_document_every_field(schema):
     models = schema["components"]["schemas"]
     documented = (
         "ApplicationCreate",
-        "ApplicationFromPosting",
+        "ApplicationFromLink",
+        "PostingFromLink",
+        "PostingCreate",
+        "PostingPatch",
+        "MarkApplied",
+        "Posting",
         "PostingProblem",
         "ApplicationPatch",
         "Application",

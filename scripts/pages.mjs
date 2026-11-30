@@ -100,7 +100,7 @@ export const PAGES = [
           { fill: 'input[id$="-posting_url"]', value: "https://www.dundermifflin.com/careers/?gh_jid=4012345678" },
           { click: 'button[type="submit"]', text: "Add application" },
         ],
-        expect: "Bigfoot can only read Ashby and Greenhouse job postings.",
+        expect: "Bigfoot can only read Ashby and Greenhouse postings.",
       },
       {
         // A company of only spaces is blank once trimmed: the form names the error beside the field
@@ -126,15 +126,15 @@ export const PAGES = [
         expect: "Added Acme",
       },
       {
-        // Add to shortlist (BIG-286): the same details, Shortlisted, its row marked in the Shortlist card.
-        name: "application-shortlisted",
+        // Save posting (BIG-304): the same details saved as a posting, its row marked in the Postings card.
+        name: "posting-saved",
         steps: [
           { click: "main a", text: "Add application" },
           { fill: 'input[id$="-company"]', value: "Acme" },
           { fill: 'input[id$="-title"]', value: "Frontend Engineer" },
-          { click: 'button[type="button"]', text: "Add to shortlist" },
+          { click: 'button[type="button"]', text: "Save posting" },
         ],
-        expect: "Shortlisted Acme",
+        expect: "Saved Acme",
       },
       {
         // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125). The

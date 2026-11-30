@@ -71,7 +71,7 @@ function keyboardOpen(keyboard: number) {
 /** A form taller than the room the keyboard leaves, as Add application's is. */
 const form = (
   <div className="flex flex-col gap-4">
-    {["Job posting link", "Company", "Title", "Location", "Salary"].map((label) => (
+    {["Posting link", "Company", "Title", "Location", "Salary"].map((label) => (
       <Field key={label} id={`story-${label}`} label={label}>
         <Input id={`story-${label}`} />
       </Field>

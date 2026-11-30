@@ -6,13 +6,8 @@ Mirrors the check constraints in supabase/migrations and the labels in src/lib/a
 from datetime import date, datetime
 from typing import Literal
 
-# Shortlisted (BIG-285): a role the job seeker means to apply to, with no applied date until Mark applied
-# makes it In progress. It never goes back.
-Status = Literal["shortlisted", "in_progress", "done"]
-# The statuses an application can be edited to: Mark applied is one-way, so never back to Shortlisted.
-AppliedStatus = Literal["in_progress", "done"]
-# The statuses Add application adds an application with (BIG-286): applied, or shortlisted from Add to shortlist.
-AddedStatus = Literal["in_progress", "shortlisted"]
+# A posting the job seeker hasn't applied to isn't an application, so it has no status (docs/adr/0012).
+Status = Literal["in_progress", "done"]
 
 # Location: how often the role is in the office. Hybrid can say how many days a week.
 Location = Literal["in_office", "remote", "hybrid"]
@@ -72,6 +67,7 @@ OUTCOME_NOTE_MAX_LENGTH = 2_000
 # The most a job seeker can have, so one account can't fill the database: far more than a job
 # search needs.
 APPLICATIONS_MAX = 1_000
+POSTINGS_MAX = 1_000
 INTERVIEWS_PER_APPLICATION_MAX = 50
 
 

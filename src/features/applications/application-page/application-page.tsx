@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
-import { ApplicationEditor, ShortlistedEditor } from "@/features/applications/application-editor/application-editor";
+import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
 import { ApplicationNotFound } from "@/features/applications/application-not-found/application-not-found";
 import { DeletedNotice } from "@/features/applications/deleted-notice/deleted-notice";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import { AppFooter, AppHeader, ApplicationsBackLink, FormPage } from "@/features/shell";
-import type { Application, PrepLookBack, ShortlistedApplication } from "@/lib/applications";
+import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 // An application's page (/applications/[id]), its loading state and its not-found page. The routes
@@ -32,17 +32,17 @@ export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; ap
   );
 }
 
-/** A Shortlisted application's page (BIG-285), at the same address it keeps once applied. */
-export function ShortlistedApplicationPage({ user, app }: { user: CurrentUser; app: ShortlistedApplication }) {
+/** A posting's page (BIG-304), at the address its application keeps once it is applied to. */
+export function PostingPage({ user, posting }: { user: CurrentUser; posting: Posting }) {
   return (
     <FormPage
       header={<AppHeader user={user} current="/applications" />}
-      title={app.company}
+      title={posting.company}
       back={<ApplicationsBackLink />}
       guard={UnsavedChanges}
       wide
     >
-      <ShortlistedEditor app={app} />
+      <PostingEditor posting={posting} />
     </FormPage>
   );
 }
