@@ -28,7 +28,8 @@ export function SheetModal({ open, onClose, title, children }: { open: boolean; 
         <DrawerHeader className="border-b border-line">
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <div className="overflow-y-auto p-4">{children}</div>
+        {/* min-h-0 lets the body shrink and scroll when the keyboard leaves less room than the form needs. */}
+        <div className="min-h-0 overflow-y-auto p-4">{children}</div>
       </DrawerContent>
     </Drawer>
   );
