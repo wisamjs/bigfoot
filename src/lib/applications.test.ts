@@ -27,6 +27,8 @@ import {
   roundNumber,
   roundTitle,
   getCalendarInterviews,
+  getCompleted,
+  interviewsSummary,
   getStats,
   getUpcoming,
   nextUp,
@@ -254,6 +256,34 @@ describe("getCalendarInterviews", () => {
       interviews: [interview("done", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
     });
     expect(getCalendarInterviews([withdrawn]).map((d) => d.interview.id)).toEqual(["done"]);
+  });
+});
+
+describe("getCompleted (BIG-308)", () => {
+  it("keeps every completed interview, of In progress and Done applications alike, newest first", () => {
+    expect(getCompleted([scheduled, rejected]).map((d) => d.interview.id)).toEqual(["old", "past"]);
+  });
+
+  it("leaves out interviews still to come and ones with no date", () => {
+    const withdrawn = application("withdrawn", {
+      status: "done",
+      outcome: "withdrawn",
+      interviews: [interview("done", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
+    });
+    const tbd = application("tbd", { interviews: [{ ...interview("tbd", "2026-11-01T15:00:00Z", false), at: null }] });
+    expect(getCompleted([withdrawn, tbd]).map((d) => d.interview.id)).toEqual(["done"]);
+  });
+});
+
+describe("interviewsSummary (BIG-308)", () => {
+  it("counts interviews coming up, Date TBD, and completed, leaving out counts at zero", () => {
+    const tbd = application("tbd", { interviews: [{ ...interview("tbd", "2026-11-01T15:00:00Z", false), at: null }] });
+    expect(interviewsSummary([scheduled, rejected, tbd])).toEqual([
+      { id: "coming-up", text: "1 coming up" },
+      { id: "date-tbd", text: "1 Date TBD" },
+      { id: "completed", text: "2 completed" },
+    ]);
+    expect(interviewsSummary([waiting])).toEqual([]);
   });
 });
 

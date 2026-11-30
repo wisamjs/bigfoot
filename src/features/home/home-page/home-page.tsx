@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AppFooter, AppHeader } from "@/features/shell";
 import { AddInterviewLink, NextInterviewCard } from "@/features/applications";
 import { HomeApplications, HomeApplicationsSkeleton } from "@/features/home/home-applications/home-applications";
-import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/home/interview-calendar/interview-calendar";
+import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/interviews";
 import { Card, CardAction, CardHeader, CardTitle, Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { getCalendarInterviews, getUnscheduled, getStats, nextUp, prepTakeaways, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
@@ -35,7 +35,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
           waiting={getStats(applications).waiting}
         />
       }
-      addInterview={<AddInterviewLink />}
+      addInterview={<AddInterviewLink place="card" />}
     />
   );
 }

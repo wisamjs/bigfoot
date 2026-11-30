@@ -2,6 +2,8 @@
 // derived views (stats, board, upcoming) Home and the landing preview share.
 // Allowed values mirror api/app/domain.py and the supabase/migrations check constraints.
 
+import { DATE_TBD } from "@/lib/format";
+
 export const STATUSES = ["in_progress", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 
@@ -439,8 +441,11 @@ function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** One count in the applications page's summary line; `offers` shows in the success colour. */
-export type SummaryCount = { id: "in-progress" | "offers" | "done"; text: string };
+/**
+ * One count in a page's summary line: the applications page's (applicationsSummary), where `offers`
+ * shows in the success colour, or the interviews page's (interviewsSummary).
+ */
+export type SummaryCount = { id: "in-progress" | "offers" | "done" | "coming-up" | "date-tbd" | "completed"; text: string };
 
 /** Home's Next up: the soonest Scheduled upcoming interview of an In progress application, if any. */
 export function nextUp(apps: Application[]): DatedInterview | null {
@@ -481,6 +486,28 @@ export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
   return apps
     .flatMap((a) => dated(a, (isDone(a) ? a.interviews.filter((i) => i.completed) : a.interviews).filter(isScheduled)))
     .toSorted(byDate);
+}
+
+/**
+ * The interviews page's Completed list (BIG-308): every Completed interview, of In progress and Done
+ * applications alike, newest first. Unscheduled and Abandoned interviews have no date, so are never
+ * Completed.
+ */
+export function getCompleted(apps: Application[]): DatedInterview[] {
+  return apps
+    .flatMap((a) => dated(a, a.interviews.filter((i) => i.completed).filter(isScheduled)))
+    .toSorted(byDate)
+    .toReversed();
+}
+
+/** The interviews page's summary line (BIG-308), the counts that aren't zero: "4 coming up · 2 Date TBD · 9 completed". */
+export function interviewsSummary(apps: Application[]): SummaryCount[] {
+  const counts: [SummaryCount["id"], number, string][] = [
+    ["coming-up", getUpcoming(apps).length, "coming up"],
+    ["date-tbd", getUnscheduled(apps).length, DATE_TBD],
+    ["completed", getCompleted(apps).length, "completed"],
+  ];
+  return counts.filter(([, n]) => n > 0).map(([id, n, text]) => ({ id, text: `${n} ${text}` }));
 }
 
 export type ApplicationGroup = {

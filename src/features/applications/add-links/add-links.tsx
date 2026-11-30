@@ -4,16 +4,16 @@ import { ADD_APPLICATION_HREF, addInterviewHref } from "@/lib/routes";
 import { Button } from "@/components/ui";
 
 /**
- * Where Add application sits, which sets its look (buttons.md, Action Hierarchy):
- * - `card`: a Home card's heading row, matching Add interview beside its own: secondary.
- * - `page`: the applications page's heading row, where adding is the page's main job: brand.
+ * Where an Add sits, which sets its look (buttons.md, Action Hierarchy):
+ * - `card`: a Home card's heading row, matching the other card's add: secondary.
+ * - `page`: the applications or interviews page's heading row, where adding is the page's main job: brand.
  * Neither is on a phone, where the header's floating + adds instead (BIG-271). An empty state's
  * first Add is `EmptyAddApplicationLink`, at every width.
  */
-type AddApplicationPlace = "card" | "page";
+type AddPlace = "card" | "page";
 
 /** Add application in a heading row: a link to the page that adds one. */
-export function AddApplicationLink({ place }: { place: AddApplicationPlace }) {
+export function AddApplicationLink({ place }: { place: AddPlace }) {
   return (
     <AddLink href={ADD_APPLICATION_HREF} variant={place === "page" ? "brand" : "secondary"}>
       Add application
@@ -21,10 +21,10 @@ export function AddApplicationLink({ place }: { place: AddApplicationPlace }) {
   );
 }
 
-/** The interviews card's Add interview, in its heading row: a link to the page that adds one, application not yet chosen. */
-export function AddInterviewLink() {
+/** Add interview in a heading row: a link to the page that adds one, application not yet chosen. */
+export function AddInterviewLink({ place }: { place: AddPlace }) {
   return (
-    <AddLink href={addInterviewHref()} variant="secondary">
+    <AddLink href={addInterviewHref()} variant={place === "page" ? "brand" : "secondary"}>
       Add interview
     </AddLink>
   );

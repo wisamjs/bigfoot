@@ -1,45 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DAY_PARAM, MONTH_PARAM, SHOW_MONTH_PARAM, useHomeView } from "@/features/home/interview-calendar/home-view";
-import { CalendarBigfoot, ClockBigfoot, DateTileSkeleton, InterviewItem } from "@/components/shared";
-import { setViewParams } from "@/features/shell";
+import { useCalendarView, type CalendarView } from "@/features/interviews/interview-calendar/calendar-view";
+import { InterviewItem } from "@/components/shared";
+import {
+  AgendaGroup,
+  AgendaGroupSkeleton,
+  AgendaItem,
+  interviewCount,
+  NothingScheduled,
+  UnscheduledItem,
+} from "@/features/interviews/agenda/agenda";
 import { interviewHref } from "@/lib/routes";
 import { capitalize } from "@/lib/when-text";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { Button, DayGrid, Item, ItemGroup, MonthGrid, type DayMark, Skeleton } from "@/components/ui";
-import { roundNumber, roundTitle, type DatedInterview, type Interview } from "@/lib/applications";
+import { Button, DayGrid, ItemGroup, MonthGrid, type DayMark, Skeleton } from "@/components/ui";
+import type { DatedInterview, Interview } from "@/lib/applications";
 import { DATE_TBD, fullDay, time } from "@/lib/format";
 import { dayKey, groupByDay, inWindow, monthOffset, monthParam, monthStart, monthWindow, upcomingWindow, weekOf } from "@/lib/calendar";
-
-function interviewCount(n: number) {
-  return `${n} ${n === 1 ? "interview" : "interviews"}`;
-}
-
-/**
- * The calendar's month and picked day, kept in Home's URL so Back from an interview page
- * and a shared link show the same view. Changes replace the history entry rather than add one.
- */
-function useCalendarView() {
-  const params = useHomeView();
-
-  /** `showMonth` left out keeps the phone's choice of week row or month grid as it is. */
-  function setView(start: Date | null, day: string | null, showMonth?: boolean) {
-    setViewParams({
-      [MONTH_PARAM]: start ? monthParam(start) : null,
-      [DAY_PARAM]: day,
-      ...(showMonth === undefined ? {} : { [SHOW_MONTH_PARAM]: showMonth ? "month" : null }),
-    });
-  }
-
-  return {
-    month: params.get(MONTH_PARAM),
-    day: params.get(DAY_PARAM),
-    showMonth: params.get(SHOW_MONTH_PARAM) === "month",
-    setView,
-  };
-}
 
 /** The local day a `YYYY-MM-DD` key names, or null for anything else. */
 function parseDayKey(key: string | null): Date | null {
@@ -83,17 +62,15 @@ export function InterviewCalendar({
   waiting?: number;
 }) {
   const isClient = useIsClient();
-  const view = useCalendarView();
-  const wide = useMediaQuery("(min-width: 640px)");
+  const view = useCalendarView("home");
+  const wide = useMediaQuery(WIDE);
 
   if (!isClient) return <InterviewCalendarSkeleton />;
 
   // eslint-disable-next-line @eslint-react/purity -- today is read on each render on purpose: the calendar renders only in the browser (isClient above), and a stored date would go stale past midnight.
   const now = new Date();
-  const offset = monthOffset(view.month, now);
-  const start = monthStart(now, offset);
-  const byDay = groupByDay(interviews, (d) => d.interview.at);
-  const picked = parseDayKey(view.day) ?? now;
+  const days = calendarDays(interviews, view, now);
+  const { offset, start, byDay } = days;
   const agendaWindow =
     offset === 0
       ? upcomingWindow(
@@ -106,10 +83,7 @@ export function InterviewCalendar({
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-3 px-4 pb-4 sm:px-6">
-        <DayPicker view={view} wide={wide} now={now} offset={offset} picked={picked} byDay={byDay} />
-        <PickedDay date={picked} items={byDay.get(dayKey(picked)) ?? []} now={now} />
-      </div>
+      <CalendarDays {...days} view={view} wide={wide} now={now} />
 
       <Agenda
         span={agendaWindow.span}
@@ -127,7 +101,53 @@ export function InterviewCalendar({
   );
 }
 
-type CalendarView = ReturnType<typeof useCalendarView>;
+/**
+ * The interviews page's calendar (BIG-308): Home's month grid, or a phone's week row, and the picked
+ * day, without Home's agenda, as the page lists the interviews itself. Its month and day are kept in
+ * the page's URL as Home's are. It renders only in the browser, as Home's calendar does.
+ */
+export function MonthCalendar({ interviews }: { interviews: DatedInterview[] }) {
+  const isClient = useIsClient();
+  const view = useCalendarView("interviews");
+  const wide = useMediaQuery(WIDE);
+
+  if (!isClient) return <CalendarDaysSkeleton />;
+
+  // eslint-disable-next-line @eslint-react/purity -- today is read on each render on purpose: the calendar renders only in the browser (isClient above), and a stored date would go stale past midnight.
+  const now = new Date();
+  return <CalendarDays {...calendarDays(interviews, view, now)} view={view} wide={wide} now={now} />;
+}
+
+/** From a phone's width up, the calendar shows the month grid rather than this week's row (BIG-195). */
+const WIDE = "(min-width: 640px)";
+
+/** The month the view shows (`offset` from this one), the interviews by day, and the picked day: today until another is picked. */
+function calendarDays(interviews: DatedInterview[], view: CalendarView, now: Date) {
+  const offset = monthOffset(view.month, now);
+  return {
+    offset,
+    start: monthStart(now, offset),
+    byDay: groupByDay(interviews, (d) => d.interview.at),
+    picked: parseDayKey(view.day) ?? now,
+  };
+}
+
+/** The days to pick from, then the picked day's interviews. */
+function CalendarDays({
+  view,
+  wide,
+  now,
+  offset,
+  picked,
+  byDay,
+}: ReturnType<typeof calendarDays> & { view: CalendarView; wide: boolean; now: Date }) {
+  return (
+    <div className="flex flex-col gap-3 px-4 pb-4 sm:px-6">
+      <DayPicker view={view} wide={wide} now={now} offset={offset} picked={picked} byDay={byDay} />
+      <PickedDay date={picked} items={byDay.get(dayKey(picked)) ?? []} now={now} />
+    </div>
+  );
+}
 
 /**
  * The days to pick from: the month grid under its name and arrows, or on a phone this week's row
@@ -263,7 +283,9 @@ function Agenda({
   hasUnscheduled: boolean;
 }) {
   if (items.length === 0 && isThisMonth) {
-    return hasUnscheduled ? null : <NothingScheduled waiting={waiting} monthHasInterviews={monthHasInterviews} />;
+    return hasUnscheduled ? null : (
+      <NothingScheduled waiting={waiting} waitingTitle={monthHasInterviews ? "No upcoming interviews" : "No interviews this month"} />
+    );
   }
   if (items.length === 0) {
     return (
@@ -273,19 +295,11 @@ function Agenda({
     );
   }
   return (
-    <section aria-labelledby="calendar-agenda" className="border-t border-line">
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
-        <h3 id="calendar-agenda" className="m-0 type-eyebrow text-body">
-          {agendaTitle(span)}
-        </h3>
-        <span className="type-meta text-body">{interviewCount(items.length)}</span>
-      </div>
-      <ItemGroup className={agendaListClasses}>
-        {items.map((d) => (
-          <AgendaItem key={d.interview.id} item={d} now={now} phone={phone} />
-        ))}
-      </ItemGroup>
-    </section>
+    <AgendaGroup id="calendar-agenda" title={agendaTitle(span)} count={items.length}>
+      {items.map((d) => (
+        <AgendaItem key={d.interview.id} item={d} now={now} phone={phone} />
+      ))}
+    </AgendaGroup>
   );
 }
 
@@ -297,92 +311,11 @@ function Agenda({
 function UnscheduledAgenda({ items }: { items: DatedInterview<Interview>[] }) {
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="calendar-unscheduled" className="border-t border-line">
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
-        <h3 id="calendar-unscheduled" className="m-0 type-eyebrow text-body">
-          {DATE_TBD}
-        </h3>
-        <span className="type-meta text-body">{interviewCount(items.length)}</span>
-      </div>
-      <ItemGroup className={agendaListClasses}>
-        {items.map(({ application, interview }) => {
-          const round = roundNumber(application, interview);
-          return (
-            <InterviewItem
-              key={interview.id}
-              href={interviewHref(application.id, interview.id)}
-              name={`${application.company}, ${roundTitle(round, interview.title)}, ${DATE_TBD}`}
-              tile={{ at: null }}
-              title={interview.title}
-              subtitle={`${application.company} · Round ${round}`}
-            />
-          );
-        })}
-      </ItemGroup>
-    </section>
-  );
-}
-
-/**
- * One interview in the agenda, past or upcoming: a link to its interview page, in this tab (a page
- * of Bigfoot's, so no external-link icon). Its DateTile is muted once past and blue today. On a wide
- * screen the tile gives the weekday (the heading names the span), the company and role follow the
- * title, and the time and a chevron end the row; on a phone (BIG-195) the tile gives the month, the
- * time sits under it (BIG-267), and the company alone follows the title.
- */
-function AgendaItem({ item: { application, interview }, now, phone }: { item: DatedInterview; now: Date; phone: boolean }) {
-  const at = new Date(interview.at);
-  const past = at < now;
-  const tone = past ? "muted" : dayKey(at) === dayKey(now) ? "today" : "outline";
-  return (
-    <InterviewItem
-      href={interviewHref(application.id, interview.id)}
-      // The link's name, in full (WCAG 2.5.3: a name from the content, not an aria-label that leaves the visible text out).
-      name={`${application.company}, ${interview.title}, ${fullDay(at)} at ${time(at)}`}
-      tile={
-        phone
-          ? { at: interview.at, tone, under: <span className="text-xs font-medium whitespace-nowrap text-body">{time(at)}</span> }
-          : { at: interview.at, tone, label: "weekday" }
-      }
-      title={interview.title}
-      past={past}
-      subtitle={phone ? application.company : `${application.company} · ${application.title}`}
-      end={phone ? undefined : <span className="whitespace-nowrap">{time(at)}</span>}
-      mark={phone ? null : undefined}
-    />
-  );
-}
-
-/**
- * This month's agenda with nothing to list (BIG-97, BIG-173): with applications waiting to hear
- * back, Bigfoot checks the time; otherwise all is quiet.
- */
-function NothingScheduled({ waiting, monthHasInterviews }: { waiting: number; monthHasInterviews: boolean }) {
-  if (waiting > 0) {
-    const one = waiting === 1;
-    return (
-      <EmptyAgenda
-        illustration={<ClockBigfoot className="h-auto w-50 max-w-full" />}
-        title={monthHasInterviews ? "No upcoming interviews" : "No interviews this month"}
-      >
-        {waiting} {one ? "application is" : "applications are"} waiting to hear back. When an interview is booked, add it here.
-      </EmptyAgenda>
-    );
-  }
-  return (
-    <EmptyAgenda illustration={<CalendarBigfoot className="h-auto w-50 max-w-full" />} title="All quiet in the woods">
-      Interviews you add show up here and on the calendar.
-    </EmptyAgenda>
-  );
-}
-
-function EmptyAgenda({ illustration, title, children }: { illustration: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 border-t border-line px-6 pt-6 pb-8 text-center">
-      {illustration}
-      <h3 className="m-0 type-card-title text-heading">{title}</h3>
-      <p className="m-0 max-w-xs type-meta text-body">{children}</p>
-    </div>
+    <AgendaGroup id="calendar-unscheduled" title={DATE_TBD} count={items.length}>
+      {items.map((item) => (
+        <UnscheduledItem key={item.interview.id} item={item} />
+      ))}
+    </AgendaGroup>
   );
 }
 
@@ -393,53 +326,37 @@ function EmptyAgenda({ illustration, title, children }: { illustration: ReactNod
 export function InterviewCalendarSkeleton() {
   return (
     <div aria-hidden className="flex flex-col">
-      <div className="flex flex-col gap-3 px-4 pb-4 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <Skeleton className="h-10 w-10" />
-          <Skeleton className="h-5 w-36" />
-          <Skeleton className="h-10 w-10" />
-        </div>
-        <div className="grid grid-cols-7">
-          {Array.from({ length: 7 }, (_, i) => (
-            <div key={i} className="flex h-5 justify-center pb-1">
-              <Skeleton className="h-4 w-7" />
-            </div>
-          ))}
-          {Array.from({ length: 35 }, (_, i) => (
-            <div key={i} className="flex h-12 items-center justify-center p-0.5">
-              <Skeleton className="size-full" />
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-col gap-2 rounded-control bg-surface px-3.5 py-3">
-          <Skeleton className="h-4 w-44" />
-          <Skeleton className="h-4 w-64 max-w-full" />
-        </div>
-      </div>
-      <div className="border-t border-line">
-        <div className="flex justify-between px-4 pt-4 pb-2 sm:px-6">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-20" />
-        </div>
-        <ItemGroup className={agendaListClasses}>
-          {Array.from({ length: 4 }, (_, i) => (
-            <Item key={i} asChild>
-              <li>
-                <DateTileSkeleton />
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-3.5 w-44 max-w-full" />
-                </span>
-                <Skeleton className="h-4 w-14 shrink-0" />
-                <span className="size-4 shrink-0" />
-              </li>
-            </Item>
-          ))}
-        </ItemGroup>
-      </div>
+      <CalendarDaysSkeleton />
+      <AgendaGroupSkeleton rows={4} />
     </div>
   );
 }
 
-/** The agenda's lists and their skeleton, so the two can't drift apart. */
-const agendaListClasses = "gap-0.5 px-1 pb-3 sm:px-3";
+/** The month grid (five weeks, the usual month) and the picked day while they wait for the browser, sized like the real ones. */
+export function CalendarDaysSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 px-4 pb-4 sm:px-6">
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-10 w-10" />
+        <Skeleton className="h-5 w-36" />
+        <Skeleton className="h-10 w-10" />
+      </div>
+      <div className="grid grid-cols-7">
+        {Array.from({ length: 7 }, (_, i) => (
+          <div key={i} className="flex h-5 justify-center pb-1">
+            <Skeleton className="h-4 w-7" />
+          </div>
+        ))}
+        {Array.from({ length: 35 }, (_, i) => (
+          <div key={i} className="flex h-12 items-center justify-center p-0.5">
+            <Skeleton className="size-full" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2 rounded-control bg-surface px-3.5 py-3">
+        <Skeleton className="h-4 w-44" />
+        <Skeleton className="h-4 w-64 max-w-full" />
+      </div>
+    </div>
+  );
+}
