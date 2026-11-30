@@ -14,6 +14,7 @@ import {
   unscheduledApplications,
   user,
 } from "@/test/pages";
+import { expectHeaderAddOnly } from "@/test/adds";
 import { HomePage, HomePageSkeleton } from "@/features/home/home-page/home-page";
 
 // Home, whole, as /home renders it (BIG-203): every state at a laptop's width and a
@@ -32,24 +33,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * On wide screens the interviews card's add is secondary, with a +, on the right of its heading row,
- * a 44 px touch target (BIG-258), and Home has no brand button: it's for reading what's next. On a
- * phone the card has no add; the header's floating + is the one brand button (BIG-271).
- */
-async function expectMatchingAdds(canvasElement: HTMLElement) {
-  const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
-  if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
-    const main = within(canvasElement.querySelector("main")!);
-    await expect(main.queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
-    await expect(main.queryByRole("link", { name: "Add interview" })).not.toBeInTheDocument();
-    await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
-    return;
-  }
-  await expectAddInHeadingRow(canvasElement, "Interviews", "Add interview");
-  await expect(brand).toHaveLength(0);
-}
-
-/**
  * No visible heading or summary line (BIG-262): the page's one h1, "Home", is for screen readers,
  * and the first thing on screen in main is a card.
  */
@@ -58,19 +41,6 @@ async function expectNoVisibleHeading(canvasElement: HTMLElement) {
   await expect(headings.map((heading) => heading.textContent)).toEqual(["Home"]);
   await expect(headings[0]).toHaveClass("sr-only");
   await expect(within(canvasElement).queryByText(/to hear back|in the next 2 weeks|awaiting a date/)).not.toBeInTheDocument();
-}
-
-async function expectAddInHeadingRow(canvasElement: HTMLElement, title: string, name: string) {
-  const card = within(canvasElement).getByRole("region", { name: title });
-  const add = within(card).getByRole("link", { name });
-  await expect(add).toHaveClass("btn-secondary");
-  const box = add.getBoundingClientRect();
-  const heading = within(card).getByRole("heading", { level: 2, name: title }).getBoundingClientRect();
-  await expect(box.top).toBeLessThan(heading.bottom);
-  await expect(box.bottom).toBeGreaterThan(heading.top);
-  await expect(box.right).toBeGreaterThan(card.getBoundingClientRect().right - 32);
-  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-  await expect(add.scrollWidth).toBeLessThanOrEqual(add.clientWidth);
 }
 
 /** Home has no applications card (BIG-269): the applications page holds them. */
@@ -188,7 +158,7 @@ const inFlight: Story = {
     ]);
     await expect(within(card).queryByText(/Tilth Agritech/)).not.toBeInTheDocument();
     await expectNoApplicationsCard(canvasElement);
-    await expectMatchingAdds(canvasElement);
+    await expectHeaderAddOnly(canvasElement);
     await expectNoVisibleHeading(canvasElement);
   },
 };
@@ -203,7 +173,7 @@ const dateTbd: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByText("Date TBD")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("link", { name: /, Date TBD$/ })).not.toBeInTheDocument();
-    await expectMatchingAdds(canvasElement);
+    await expectHeaderAddOnly(canvasElement);
   },
 };
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };

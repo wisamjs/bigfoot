@@ -35,10 +35,10 @@ targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI 
 Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
 beside it (what makes a control look like one) have the rules; in short: each view (a page, or a dialog
 over it) has at most one brand button, for its main job, and may have none, as Home does.
-Other adds, such as Add prep notes, are secondary, and sibling cards' adds look alike: the
-Home's Add application and Add interview are both secondary, with a +, on the right of their
-card's heading row on wide screens; on a phone the header's floating + adds instead, brand and not
-counted. A group's least important action is a
+Other adds, such as Add prep notes, are secondary, and sibling cards' adds look alike. Adding an
+application or an interview is the app's main job, so the header's + does it on every signed-in
+page, brand and not counted: "+ Add" beside the avatar on wide screens, floating on a phone. Cards
+and page headings have no adds of their own. A group's least important action is a
 CTA link, such as the next up card's "Open interview →" on a phone, rather than another button.
 A card's edit is `EditButton` (`src/components/ui/edit-button/edit-button.tsx`): the icon-only tertiary pencil,
 named for what it edits ("Edit details"). An action for the whole page is a labelled tertiary

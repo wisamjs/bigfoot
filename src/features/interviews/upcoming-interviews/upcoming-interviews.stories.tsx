@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
-import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui";
-import { AddInterviewLink } from "@/features/applications";
+import { Card, CardHeader, CardTitle } from "@/components/ui";
 import { getUpcoming } from "@/lib/applications";
 import { applications, NOW, tilth } from "@/test/pages";
 import { UpcomingInterviews, UpcomingInterviewsSkeleton } from "@/features/interviews/upcoming-interviews/upcoming-interviews";
@@ -24,9 +23,6 @@ const meta = {
           <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col overflow-hidden">
             <CardHeader>
               <CardTitle id="interviews-title">Interviews</CardTitle>
-              <CardAction>
-                <AddInterviewLink place="card" />
-              </CardAction>
             </CardHeader>
             <Story />
           </section>

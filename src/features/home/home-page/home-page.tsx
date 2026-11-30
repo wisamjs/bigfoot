@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { AppFooter, AppHeader } from "@/features/shell";
-import { AddInterviewLink, NextInterviewCard, NextInterviewCardSkeleton, NoApplications } from "@/features/applications";
+import { NextInterviewCard, NextInterviewCardSkeleton, NoApplications } from "@/features/applications";
 import { UpcomingInterviews, UpcomingInterviewsSkeleton } from "@/features/interviews";
-import { Card, CardAction, CardHeader, CardTitle, Container, LoadingRegion, Skeleton } from "@/components/ui";
+import { Card, CardHeader, CardTitle, Container, LoadingRegion } from "@/components/ui";
 import { getStats, getUpcoming, prepTakeaways, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
@@ -44,7 +44,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
         )
       }
     >
-      <InterviewsCard addInterview={<AddInterviewLink place="card" />}>
+      <InterviewsCard>
         <UpcomingInterviews upcoming={upcoming} waiting={getStats(applications).waiting} />
       </InterviewsCard>
     </HomeLayout>
@@ -60,7 +60,7 @@ export function HomePageSkeleton() {
   return (
     <LoadingRegion label="Loading Home…">
       <HomeLayout header={<AppHeader current="/home" />} nextUp={<NextInterviewCardSkeleton />}>
-        <InterviewsCard addInterview={<Skeleton className="h-11 w-40 max-sm:hidden" />}>
+        <InterviewsCard>
           <UpcomingInterviewsSkeleton />
         </InterviewsCard>
       </HomeLayout>
@@ -93,14 +93,16 @@ function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: R
   );
 }
 
-/** The interviews card: its title and Add interview over `children`, what's booked after the next up card. */
-function InterviewsCard({ addInterview, children }: { addInterview: ReactNode; children: ReactNode }) {
+/**
+ * The interviews card: its title over `children`, what's booked after the next up card. No add of
+ * its own: the header's + adds (BIG-272).
+ */
+function InterviewsCard({ children }: { children: ReactNode }) {
   return (
     <Card edge="brand" asChild>
       <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col overflow-hidden">
         <CardHeader>
           <CardTitle id="interviews-title">Interviews</CardTitle>
-          <CardAction>{addInterview}</CardAction>
         </CardHeader>
         {children}
       </section>
