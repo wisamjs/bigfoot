@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the home-screen icons and the shared-link preview image from the mascot art
+# Makes the browser-tab icons (favicon), the home-screen icons, and the shared-link preview image from the mascot art
 # (docs/brand/mascot.png, 1293×1293, the maroon Bigfoot on its own pale pink). Needs ImageMagick:
 # `brew install imagemagick`. Run from the repo root after changing the art: `bash scripts/app-icons.sh`.
 set -euo pipefail
@@ -26,6 +26,16 @@ icon() {
 icon 180 src/app/apple-icon.png
 icon 192 public/icon-192.png
 icon 512 public/icon-512.png
+
+# Browser-tab icon (favicon): Bigfoot's face alone, from the hair to the smile, cropped tighter than
+# the home-screen icon so the eyes and smile still read at 16 px. Opaque on BG, like the home-screen
+# icon. favicon.ico holds 16, 32, and 48 px for browsers that ask for it; icon.png is the sharp one
+# for high-density screens. Next.js links both from src/app/ (its favicon and icon file conventions).
+face() {
+  art -crop 400x400+455+25 +repage "$@"
+}
+face -resize 96x96 -alpha remove -alpha off -strip src/app/icon.png
+face -alpha remove -alpha off -strip -define icon:auto-resize=48,32,16 src/app/favicon.ico
 
 # Shared-link preview: the whole art, centred on BG at 1200×630.
 art -resize 630x630 -background "$BG" -gravity center -extent 1200x630 \
