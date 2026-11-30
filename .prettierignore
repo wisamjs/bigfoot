@@ -1,7 +1,5 @@
 # Prettier formats the frontend's code: npm run format and format:check name the file types, and
 # skip what .gitignore lists. Ruff formats the API's Python (npm run lint:api).
 api/
-# The Chrome extension: its own package, formatted as it is (extension/AGENTS.md).
-extension/
 # Claude Code worktrees: other branches' checkouts, formatted in their own sessions.
 .claude/worktrees/

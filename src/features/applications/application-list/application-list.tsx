@@ -1,13 +1,8 @@
 "use client";
 
 import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui";
-import type { NextRow } from "@/components/shared";
-import {
-  ApplicationRow,
-  locationCellClasses,
-  nextCellClasses,
-  progressCellClasses,
-} from "@/features/applications/application-row/application-row";
+import { locationCellClasses, nextCellClasses, progressCellClasses, type NextRow } from "@/components/shared";
+import { ApplicationRow } from "@/features/applications/application-row/application-row";
 import {
   APPLICATION_SORT_LABELS,
   getApplicationGroups,

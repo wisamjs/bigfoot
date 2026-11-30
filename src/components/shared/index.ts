@@ -9,6 +9,13 @@ export {
   type NextRow,
 } from "@/components/shared/application-next/application-next";
 export { ApplicationProgress } from "@/components/shared/application-progress/application-progress";
+export {
+  ApplicationTableRow,
+  locationCellClasses,
+  MARKED_ROW_CLASSES,
+  nextCellClasses,
+  progressCellClasses,
+} from "@/components/shared/application-table-row/application-table-row";
 export { Avatar, initials } from "@/components/shared/avatar/avatar";
 export { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
 export {
@@ -33,6 +40,7 @@ export {
   WritingBigfoot,
 } from "@/components/shared/illustrations/illustrations";
 export { InterviewItem } from "@/components/shared/interview-item/interview-item";
+export { SampleBadge } from "@/components/shared/sample-badge/sample-badge";
 export {
   ABANDONED_PILL,
   CATEGORY_TONE,

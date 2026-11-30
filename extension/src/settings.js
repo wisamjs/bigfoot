@@ -1,9 +1,9 @@
 /** Where the extension keeps its settings: chrome.storage.local, so the access token stays on this device. */
 
 export const DEFAULTS = {
-  token: '',
-  apiUrl: 'https://bigfoot-api.vercel.app',
-  appUrl: 'https://bigfoot.wisamzaghal.com',
+  token: "",
+  apiUrl: "https://bigfoot-api.vercel.app",
+  appUrl: "https://bigfoot.wisamzaghal.com",
 };
 
 /** Every access token Bigfoot makes: bigfoot_ then 43 URL-safe characters (api/app/auth.py). */
@@ -25,5 +25,5 @@ export function originPattern(url) {
 }
 
 export function trimSlash(url) {
-  return url.trim().replace(/\/+$/, '');
+  return url.trim().replace(/\/+$/, "");
 }

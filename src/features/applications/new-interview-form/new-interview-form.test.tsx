@@ -6,7 +6,6 @@ import type { Application } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { chooseOption } from "@/test/select";
 import { richValue, typeRich } from "@/test/rich-text";
-import { AddInterviewLink } from "@/features/applications/add-links/add-links";
 import { NewInterviewForm } from "@/features/applications/new-interview-form/new-interview-form";
 import { MarkdownView } from "@/components/ui";
 import { expectNothingInjected, forgetXss, poisoned, XSS_NOW, XSS_PAIRS, XSS_TEXT } from "@/test/xss";
@@ -46,11 +45,6 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 }
 
 describe("Add interview", () => {
-  it("is a link from Home to its own page", () => {
-    render(<AddInterviewLink place="card" />);
-    expect(screen.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new");
-  });
-
   it("offers each application as “company · role”, In progress ones first, then Done ones under their own heading", async () => {
     const { user, form } = openAdd();
     const picker = within(form!).getByLabelText("Application");

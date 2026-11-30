@@ -9,6 +9,7 @@ import { PAGES } from "./pages.mjs";
 /** Pieces drawn inside a larger component, shown through that component's stories. */
 export const SHOWN_IN = {
   "src/components/ui/field/field-error.tsx": "src/components/ui/field/field.stories.tsx",
+  "src/components/shared/sample-badge/sample-badge.tsx": "src/components/shared/application-table-row/application-table-row.stories.tsx",
   "src/features/applications/add-form-actions/add-form-actions.tsx":
     "src/features/applications/add-application-dialog/add-application-dialog.stories.tsx",
   "src/features/applications/application-dialogs/application-dialogs.tsx":
@@ -32,7 +33,7 @@ export const SHOWN_IN = {
     "src/features/applications/applications-page/applications-page.stories.tsx",
   "src/features/applications/progress-filter/progress-filter.tsx":
     "src/features/applications/applications-page/applications-page.stories.tsx",
-  "src/features/applications/sort-menu/sort-menu.tsx": "src/features/home/home-applications/home-applications.stories.tsx",
+  "src/features/applications/sort-menu/sort-menu.tsx": "src/features/applications/applications-page/applications-page.stories.tsx",
   "src/features/applications/editable-heading/editable-heading.tsx":
     "src/features/applications/interview-heading/interview-heading.stories.tsx",
   "src/features/applications/mark-applied/mark-applied.tsx": "src/features/applications/postings-card/postings-card.stories.tsx",
@@ -44,7 +45,6 @@ export const SHOWN_IN = {
     "src/features/applications/interview-editor/interview-editor.stories.tsx",
   "src/features/applications/interview-row/interview-row.tsx":
     "src/features/applications/application-editor/application-editor.stories.tsx",
-  "src/features/applications/sample-badge/sample-badge.tsx": "src/features/applications/application-list/application-list.stories.tsx",
   "src/features/applications/interview-progress/interview-progress.tsx":
     "src/features/applications/application-editor/application-editor.stories.tsx",
   "src/features/applications/prep-look-back/prep-look-back.tsx": "src/features/applications/interview-editor/interview-editor.stories.tsx",
@@ -75,7 +75,7 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/add-links/add-links.tsx": "/home",
+  "src/features/applications/empty-add-application-link/empty-add-application-link.tsx": "/home",
   "src/features/applications/deleted-notice/deleted-notice.tsx": "/applications/[id]",
   "src/features/auth/auth-button/auth-button.tsx": "/sign-in",
   "src/features/auth/auth-card/auth-card.tsx": "/sign-in",

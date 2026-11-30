@@ -1,5 +1,12 @@
-import { Card, CardHeader, CardTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
-import { ApplicationNext, ApplicationNextLine, ApplicationProgress } from "@/components/shared";
+import { Card, CardHeader, CardTitle, Table, TableBody, TableHead, TableHeader } from "@/components/ui";
+import {
+  ApplicationNext,
+  ApplicationNextLine,
+  ApplicationProgress,
+  ApplicationTableRow,
+  nextCellClasses,
+  progressCellClasses,
+} from "@/components/shared";
 import { journeyNext, journeyStatus, progressLabel, THINKING_IT_OVER } from "@/features/journey/journey-text/journey-text";
 import { parseDay } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
@@ -9,8 +16,9 @@ import { journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib
  * Where things stand (BIG-197): the journey's applications, Offers first, then Interviewing, then
  * Waiting to hear back. Each row has the company and role, progress (ApplicationProgress, as the
  * applications list draws it: its group as a pill, with "Waiting · 13 days", and its InterviewStrip)
- * and Next (ApplicationNext, as the applications list draws it). The pill names the group, so the groups have no heading rows (BIG-208). On a phone each
- * row stacks into one column. Rendered in the browser only (JourneyView), so `now` is the viewer's.
+ * and Next (ApplicationNext, as the applications list draws it). The pill names the group, so the groups have no heading rows (BIG-208). Each
+ * row is the applications list's (ApplicationTableRow) without its Location and chevron columns, so
+ * on a phone it stacks into one column. Rendered in the browser only (JourneyView), so `now` is the viewer's.
  */
 export function JourneyApplications({ applications, now }: { applications: JourneyApplication[]; now: Date }) {
   const groups = journeyGroups(applications);
@@ -29,24 +37,19 @@ export function JourneyApplications({ applications, now }: { applications: Journ
                 <TableHead scope="col" className="sm:w-2/5">
                   Company
                 </TableHead>
-                <TableHead scope="col" className="max-sm:hidden">
+                <TableHead scope="col" className={progressCellClasses}>
                   Progress
                 </TableHead>
-                <TableHead scope="col" className="max-sm:hidden">
+                <TableHead scope="col" className={nextCellClasses}>
                   Next
                 </TableHead>
               </tr>
             </TableHeader>
-            <TableBody>
+            {/* The first row has no rule above it: on a phone the head row is hidden, and it would sit under the title. */}
+            <TableBody className="[&>tr:first-child>*]:border-t-0">
               {groups.flatMap((group) =>
                 group.applications.map((app) => (
-                  <Row
-                    key={`${app.company}|${app.title}|${app.applied_on}`}
-                    app={app}
-                    group={group.id}
-                    now={now}
-                    first={app === groups[0].applications[0]}
-                  />
+                  <Row key={`${app.company}|${app.title}|${app.applied_on}`} app={app} group={group.id} now={now} />
                 )),
               )}
             </TableBody>
@@ -57,25 +60,17 @@ export function JourneyApplications({ applications, now }: { applications: Journ
   );
 }
 
-function Row({ app, group, now, first }: { app: JourneyApplication; group: JourneyGroup["id"]; now: Date; first: boolean }) {
+function Row({ app, group, now }: { app: JourneyApplication; group: JourneyGroup["id"]; now: Date }) {
+  const progress = <Progress app={app} group={group} now={now} />;
   return (
-    // The first row has no rule above it: on a phone the head row is hidden, and it would sit under the title.
-    <TableRow className={first ? "[&>*]:border-t-0" : undefined}>
-      <TableCell>
-        <p className="m-0 font-semibold text-heading">{app.company}</p>
-        <p className="m-0 text-sm text-body">{app.title}</p>
-        <div className="mt-3 flex flex-col gap-2 sm:hidden">
-          <Progress app={app} group={group} now={now} />
-          <Next app={app} phone />
-        </div>
-      </TableCell>
-      <TableCell className="max-sm:hidden">
-        <Progress app={app} group={group} now={now} />
-      </TableCell>
-      <TableCell className="max-sm:hidden">
-        <Next app={app} />
-      </TableCell>
-    </TableRow>
+    <ApplicationTableRow
+      company={app.company}
+      title={app.title}
+      progress={progress}
+      phoneProgress={progress}
+      next={<Next app={app} />}
+      phoneNext={<Next app={app} phone />}
+    />
   );
 }
 

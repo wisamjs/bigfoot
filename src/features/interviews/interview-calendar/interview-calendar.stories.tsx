@@ -1,17 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui";
-import { AddInterviewLink } from "@/features/applications";
-import type { DatedInterview, Interview, InterviewCategory } from "@/lib/applications";
+import { Card } from "@/components/ui";
+import type { DatedInterview, InterviewCategory } from "@/lib/applications";
 import { dayKey, monthParam, monthStart } from "@/lib/calendar";
 import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
-import { InterviewCalendar, InterviewCalendarSkeleton } from "@/features/interviews/interview-calendar/interview-calendar";
+import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
 
-// Home's interviews card, for the landing page's sample applications. Dates are set from the
+// The interviews page's calendar (BIG-308), for the landing page's sample applications. Dates are set from the
 // Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
 // week and month a date falls in never depends on the day the tests run (BIG-238: near a month's
-// end, "in 2 days" fell in the next month and left the Phone story's agenda).
+// end, "in 2 days" fell in the next month and left the Phone story's week).
 
 /**
  * An interview of the sample application `id`, its category and title, `days` from now (negative is
@@ -39,65 +38,40 @@ const interviews = [
   on("notion", ["recruiter", "Recruiter Screen"], 9),
 ];
 
-/** An Unscheduled interview of the sample application `id` (BIG-221): through to the next round, no date yet. */
-function tbd(id: string, [category, title]: [InterviewCategory, string]): DatedInterview<Interview> {
-  const application = previewApplications().find((a) => a.id === id)!;
-  return {
-    application,
-    interview: {
-      ...application.interviews[0],
-      id: `${id}-${category}-tbd`,
-      category,
-      title,
-      at: null,
-      completed: false,
-      created_at: NOW.toISOString(),
-    },
-  };
-}
-
-const unscheduled = [tbd("figma", ["people_management", "Leadership"]), tbd("notion", ["hiring_manager", "Hiring Manager"])];
-
 const meta = {
-  component: InterviewCalendar,
-  args: { interviews, waiting: 0 },
-  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/home" } } },
-  // As on Home: inside the interviews card, at the card's width.
+  component: MonthCalendar,
+  args: { interviews },
+  parameters: { now: NOW.toISOString(), nextjs: { navigation: { pathname: "/interviews" } } },
+  // As on the interviews page: in its card, at the card's width beside the list.
   decorators: [
     (Story) => (
       <div className="max-w-[23.75rem]">
-        <Card edge="brand" asChild>
-          <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col">
-            <CardHeader>
-              <CardTitle id="interviews-title">Interviews</CardTitle>
-              <CardAction>
-                <AddInterviewLink place="card" />
-              </CardAction>
-            </CardHeader>
+        <Card asChild className="pt-4">
+          <section aria-labelledby="interviews-calendar-title" className="flex min-w-0 flex-col">
+            <h2 id="interviews-calendar-title" className="sr-only">
+              Calendar
+            </h2>
             <Story />
           </section>
         </Card>
       </div>
     ),
   ],
-} satisfies Meta<typeof InterviewCalendar>;
+} satisfies Meta<typeof MonthCalendar>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Today picked, past interviews muted, upcoming ones in the agenda, each with its › to open it. */
+/** Today picked, and the days with interviews tinted with a dot. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("button", { pressed: true })).toHaveLength(1);
-    await expect(canvas.getAllByRole("link", { name: /^Open interview: / }).length).toBeGreaterThan(0);
+    await expect(canvas.getAllByRole("button", { name: /, \d interviews?$/ }).length).toBeGreaterThan(0);
   },
 };
 
-/** No interviews and no applications waiting: all quiet in the woods. */
+/** No interviews: the grid with no dots, and today picked with nothing on it. */
 export const Empty: Story = { args: { interviews: [] } };
-
-/** No interviews this month, with applications waiting to hear back. */
-export const Waiting: Story = { args: { interviews: [], waiting: 3 } };
 
 // Two interviews two days from now; the picked day goes in the URL with its month.
 const twoDaysOn = new Date(interviews[3].interview.at);
@@ -108,7 +82,7 @@ const pickedDay = { month: monthParam(monthStart(twoDaysOn, 0)), day: dayKey(two
  * router doesn't follow, so the story starts with the day in it.
  */
 export const PickedDay: Story = {
-  parameters: { nextjs: { navigation: { pathname: "/home", query: pickedDay } } },
+  parameters: { nextjs: { navigation: { pathname: "/interviews", query: pickedDay } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /, 2 interviews$/ })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("region", { name: /^\w+day, / })).toHaveTextContent(/Technical/);
@@ -123,7 +97,7 @@ export const PickedEmptyDay: Story = {
   parameters: {
     nextjs: {
       navigation: {
-        pathname: "/home",
+        pathname: "/interviews",
         query: { month: monthParam(monthStart(inThreeDays, 0)), day: dayKey(inThreeDays) },
       },
     },
@@ -133,7 +107,7 @@ export const PickedEmptyDay: Story = {
   },
 };
 
-// A rejected application's interview 3 days ago: Home keeps it once the application is Done (BIG-206).
+// A rejected application's interview 3 days ago: the calendar keeps it once the application is Done (BIG-206).
 const rejected = on("stripe", ["technical", "Rejected Loop"], -3);
 rejected.application = { ...rejected.application, status: "done", outcome: "rejected" };
 const rejectedDay = new Date(rejected.interview.at);
@@ -143,7 +117,7 @@ export const DoneApplication: Story = {
   args: { interviews: [rejected] },
   parameters: {
     nextjs: {
-      navigation: { pathname: "/home", query: { month: monthParam(monthStart(rejectedDay, 0)), day: dayKey(rejectedDay) } },
+      navigation: { pathname: "/interviews", query: { month: monthParam(monthStart(rejectedDay, 0)), day: dayKey(rejectedDay) } },
     },
   },
   play: async ({ canvas }) => {
@@ -154,29 +128,13 @@ export const DoneApplication: Story = {
 /** Next month: that month's interviews, or a line saying it has none. */
 export const NextMonth: Story = {
   parameters: {
-    nextjs: { navigation: { pathname: "/home", query: { month: monthParam(monthStart(NOW, 1)) } } },
+    nextjs: { navigation: { pathname: "/interviews", query: { month: monthParam(monthStart(NOW, 1)) } } },
   },
 };
 
-/** Many interviews: the agenda narrows its window. */
-export const Busy: Story = {
-  args: {
-    interviews: [
-      ...interviews,
-      ...(
-        [
-          ["culture", "Culture"],
-          ["people_management", "Leadership"],
-          ["technical", "Technical"],
-          ["people_management", "People Management"],
-          ["decision_maker", "Strategic Alignment with Sr Director"],
-        ] as const
-      ).map(([category, title], i) => on(previewApplications()[i].id, [category, title], 3 + i)),
-    ],
-  },
-};
-
+/** Long company names on the picked day's lines wrap within the card. */
 export const LongText: Story = {
+  parameters: { nextjs: { navigation: { pathname: "/interviews", query: pickedDay } } },
   args: {
     interviews: interviews.map((d) => ({
       ...d,
@@ -193,8 +151,7 @@ const phone = { viewport: { value: "mobile1", isRotated: false } };
 
 /**
  * On a phone (BIG-195): this week's row of days, Monday first, with "Show month", underlined at rest
- * as phones don't hover (BIG-257). The agenda puts each interview's time under its tile, coloured
- * as the desktop's: blue while ahead, grey once past (BIG-267).
+ * as phones don't hover (BIG-257).
  */
 export const Phone: Story = {
   globals: phone,
@@ -203,14 +160,13 @@ export const Phone: Story = {
     await expect(week).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: /\d{4}$/ })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Show month" })).toHaveClass("underline");
-    await expect(canvas.queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
   },
 };
 
 /** On a phone after "Show month": the month grid, with "Show this week" to go back. */
 export const PhoneMonth: Story = {
   globals: phone,
-  parameters: { nextjs: { navigation: { pathname: "/home", query: { calendar: "month" } } } },
+  parameters: { nextjs: { navigation: { pathname: "/interviews", query: { calendar: "month" } } } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("table", { name: "This week" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Next month" })).toBeVisible();
@@ -219,30 +175,4 @@ export const PhoneMonth: Story = {
 };
 
 /** What the server sends until the browser knows the job seeker's time zone. */
-export const Loading: Story = { render: () => <InterviewCalendarSkeleton /> };
-
-/**
- * Unscheduled interviews (BIG-221): a "Date TBD" group at the end of the agenda, outside its five,
- * each with its company and round number and a link to its interview page. They're never on the grid.
- */
-export const DateTbd: Story = {
-  args: { unscheduled },
-  play: async ({ canvas }) => {
-    const group = await canvas.findByRole("region", { name: "Date TBD" });
-    await expect(group).toHaveTextContent("2 interviews");
-    await expect(canvas.getByRole("link", { name: /^Open interview: Figma, Round \d+ · Leadership, Date TBD$/ })).toBeVisible();
-  },
-};
-
-/** Only Unscheduled interviews: the Date TBD group shows, and Bigfoot's empty state gives way to it. */
-export const OnlyDateTbd: Story = {
-  args: { interviews: [], unscheduled, waiting: 1 },
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("region", { name: "Date TBD" })).toBeVisible();
-    await expect(canvas.queryByText("No interviews this month")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("All quiet in the woods")).not.toBeInTheDocument();
-  },
-};
-
-/** On a phone: the Date TBD group under the week's agenda. */
-export const DateTbdPhone: Story = { ...DateTbd, globals: { viewport: { value: "mobile1", isRotated: false } } };
+export const Loading: Story = { render: () => <CalendarDaysSkeleton /> };

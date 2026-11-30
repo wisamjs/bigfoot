@@ -15,11 +15,10 @@ import {
   ItemLink,
   ItemTitle,
 } from "@/components/ui";
-import { MARKED_ROW_CLASSES } from "@/features/applications/application-row/application-row";
+import { MARKED_ROW_CLASSES, SampleBadge } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import { useAddedApplication } from "@/features/applications/filtered-applications/applications-view";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
-import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
 import { locationText, postingHost, type Posting } from "@/lib/applications";
 import { applicationHref } from "@/lib/routes";
 

@@ -324,20 +324,6 @@ export const northwindWithPanel: Application = {
 /** The search with Unscheduled interviews (BIG-221): Harbour has only one ahead, Northwind has one after a Scheduled one. */
 export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernway, harbour, cobalt, brightwater, plinth];
 
-/** Waiting since applying, no interview yet. */
-export const saltmarsh = inProgress("saltmarsh", { company: "Saltmarsh Energy", title: "Engineering Manager", applied_on: dayOf(-18) });
-export const brightline = inProgress("brightline", {
-  company: "Brightline Robotics",
-  title: "Director of Engineering",
-  applied_on: dayOf(-9),
-});
-
-/**
- * Every progress group on Home's applications card (BIG-253): three with an interview
- * scheduled, Harbour alone awaiting a date, four Waiting ("+1 more"), and Cobalt's Offer alone.
- */
-export const everyGroupApplications = [...unscheduledApplications, quillon, saltmarsh, brightline];
-
 /** The journey a viewer sees of `apps`: In progress applications and Offers, and when the other Done applications' interviews happened. */
 function journeyOf(apps: Application[]): Journey {
   return {

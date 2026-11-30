@@ -5,19 +5,18 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
 /**
- * The pages a link can lead back to in the view the job seeker left them in: Home (its
- * calendar's month and picked day) and the applications list (its progress filter and sort,
- * BIG-252). Each view is kept as a search string, for this tab only. A convenience: without it, the
- * link opens the page's default view.
+ * The pages a link can lead back to in the view the job seeker left them in: the applications list
+ * (its progress filter and sort, BIG-252). Home had one too, its calendar's month and day, until its
+ * interviews card shortened (BIG-269). Each view is kept as a search string, for this tab only. A
+ * convenience: without it, the link opens the page's default view.
  */
-export type RememberedPage = "home" | "applications";
+export type RememberedPage = "applications";
 
 const KEYS: Record<RememberedPage, string> = {
-  home: "bigfoot:home-view",
   applications: "bigfoot:applications-view",
 };
 
-/** Remembers a page's view, `?month=…&day=…` or "" for the default, for the links back to it. */
+/** Remembers a page's view, `?progress=…&sort=…` or "" for the default, for the links back to it. */
 export function rememberView(page: RememberedPage, search: string) {
   try {
     sessionStorage.setItem(KEYS[page], search);
@@ -67,9 +66,9 @@ export function BackLink({ href, children }: { href: string; children: string })
   );
 }
 
-/** "← Home", back to the view the job seeker left: the month and day its calendar showed. */
+/** "← Home": Home has one view, so the link is plain (BIG-269). */
 export function HomeBackLink() {
-  return <BackLink href={useRememberedHref("home", "/home")}>Home</BackLink>;
+  return <BackLink href="/home">Home</BackLink>;
 }
 
 /** "← Applications", back to the applications list with the filter and sort it was left with (BIG-252). */

@@ -6,7 +6,7 @@ A job search tracker. Job hunting is chasing Bigfoot: Bigfoot keeps every applic
 
 ## Status
 
-Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their interviews, and follow them on Home, the page with two sections: **interviews**, a calendar and agenda of what's coming, and **applications**, a table ordered by what each one is waiting on.
+Bigfoot is an early proof of concept, built as a side project. Sign in with Google, add the roles you've applied to, log their interviews, and follow them on Home, which opens on your next interview and the few after it. The **interviews** page has every interview beside a calendar, and the **applications** page a table ordered by what each one is waiting on.
 
 ![Bigfoot home](docs/screenshots/home.png)
 

@@ -19,8 +19,7 @@ import { DeleteApplicationDialog, DeletePostingDialog } from "@/features/applica
 import { StatusMenuItems, type StatusChange } from "@/features/applications/change-status-menu/change-status-menu";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
 import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
-import { SampleBadge } from "@/features/applications/sample-badge/sample-badge";
-import { UNSCHEDULED_PILL } from "@/components/shared";
+import { SampleBadge, UNSCHEDULED_PILL } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import {
   applicationProgress,

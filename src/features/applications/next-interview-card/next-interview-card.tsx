@@ -2,8 +2,8 @@ import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
-import { DateTile } from "@/components/shared";
-import { Button, DotList, MarkdownView, Card } from "@/components/ui";
+import { DateTile, DateTileSkeleton } from "@/components/shared";
+import { Button, DotList, MarkdownView, Card, Skeleton } from "@/components/ui";
 import { NO_LOOK_BACK } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { PrepLookBack } from "@/features/applications/prep-look-back/prep-look-back";
 import { addDateHref, interviewHref } from "@/lib/routes";
@@ -82,6 +82,26 @@ export function NextInterviewCard({
           home={home}
         />
       </section>
+    </Card>
+  );
+}
+
+/**
+ * The card while Home loads (BIG-269): its tile, eyebrow, title, and line, and a button, in skeleton
+ * shapes, so Home keeps its two columns as it fills in.
+ */
+export function NextInterviewCardSkeleton() {
+  return (
+    <Card edge="brand" aria-hidden className="flex flex-col gap-5 p-5 sm:p-8">
+      <div className="flex items-start gap-4">
+        <DateTileSkeleton />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <Skeleton className="block h-4 w-36" />
+          <Skeleton className="block h-7 w-72 max-w-full" />
+          <Skeleton className="block h-5 w-80 max-w-full" />
+        </div>
+      </div>
+      <Skeleton className="block h-11 w-40" />
     </Card>
   );
 }

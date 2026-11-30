@@ -15,6 +15,15 @@
 }
 
 /*
+ * A docs page's story canvas is transparent, so it showed the docs page's own dark grey: light-mode
+ * stories drew light tokens on it, and dark ones sat on a grey the app never uses. It takes the
+ * page background the app gives <body> instead, in whichever theme the toolbar picks.
+ */
+.docs-story {
+  background-color: var(--surface);
+}
+
+/*
  * Story tests run with reduced motion (vitest.config.mts). globals.css only shortens animations
  * then, which still leaves a dialog on its first, transparent frame when a play function looks;
  * in Storybook, reduced motion removes them, so everything opens straight to its final state.

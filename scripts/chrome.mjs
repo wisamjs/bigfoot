@@ -444,7 +444,10 @@ function followHeaderLinkExpression(label) {
     const wait = () => new Promise((r) => setTimeout(r, 400));
     let link = named(document.querySelectorAll("header nav a"));
     if (!link) {
-      const trigger = [...document.querySelectorAll("header button[aria-expanded]")].find((el) => el.checkVisibility());
+      // The header's menu, not its + Add (BIG-272), which opens a menu too.
+      const trigger = [...document.querySelectorAll('header button[aria-expanded]:not([aria-label="Add"])')].find((el) =>
+        el.checkVisibility(),
+      );
       if (!hydrated(trigger)) return false;
       // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
       trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
