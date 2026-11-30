@@ -61,7 +61,10 @@ export const MobileLight: Story = { globals: { ...MOBILE.globals, theme: "light"
 /** The narrowest phone, 320px. */
 export const Narrow: Story = { ...NARROW };
 
-/** The company and title, trimmed, with today as the applied date. */
+/**
+ * The company and title, trimmed, with today as the applied date. Until the list it goes to has
+ * loaded, the dialog stays, and pressing again adds nothing more (BIG-307).
+ */
 export const Add: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -77,6 +80,8 @@ export const Add: Story = {
         applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       }),
     );
+    await userEvent.click(within(panel).getByRole("button", { name: "Add application" }));
+    expect(createApplicationAction).toHaveBeenCalledOnce();
   },
 };
 
