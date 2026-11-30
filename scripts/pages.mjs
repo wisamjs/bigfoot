@@ -101,7 +101,9 @@ export const PAGES = [
         expect: "Enter the company.",
       },
       {
-        // Adding closes the dialog, marks the new row, and says so in a toast with Open.
+        // Adding closes the dialog, marks the new row, and says so in a toast with Open. The toast
+        // comes once the dialog has gone (BIG-307), so this state is checked on the list, never on
+        // the dialog still open while a cold server renders the list.
         name: "application-added",
         steps: [
           { click: "main a", text: "Add application" },

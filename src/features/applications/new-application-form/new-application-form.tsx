@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   createApplicationAction,
   createApplicationFromPostingAction,
@@ -33,7 +33,7 @@ type Added = { id: string; company: string; title: string; status: AddedAs["stat
  * no posting. The applied date is the job seeker's today, sent and never shown. Add to shortlist
  * (BIG-286) takes the same and adds it Shortlisted, with no applied date. Either goes to the
  * applications page with the new row marked, in the table or the Shortlist card, and says so in a
- * toast whose Open opens its page.
+ * toast whose Open opens its page, once the form has gone.
  * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
  */
 export function NewApplicationForm() {
@@ -62,10 +62,21 @@ export function NewApplicationForm() {
     if (filledIn) document.getElementById(`${details.id}-${filledIn}`)?.focus();
   });
 
+  // What was added, announced once the form has gone, with the list showing its row (BIG-307).
+  // Announced on adding, the toast sat beside the dialog still open while the list loaded, slow on a
+  // slow connection or a cold server, and Add application could be pressed again meanwhile.
+  const addedRef = useRef<Added | null>(null);
+  useEffect(() => {
+    const announced = addedRef;
+    return () => {
+      if (announced.current) announceAdded(announced.current);
+    };
+  }, []);
+
   function done(result: Added) {
+    addedRef.current = result;
     setAdded(true);
     router.push(applicationAddedHref(result.id));
-    announceAdded(result);
   }
 
   /**
@@ -85,8 +96,9 @@ export function NewApplicationForm() {
 
   /** Adds it applied today (Add application), or Shortlisted with no applied date (Add to shortlist). */
   function add(status: AddedAs["status"]) {
-    // Both buttons are only aria-disabled while saving, so they keep focus; refuse a second add here.
-    if (tracker.saving) return;
+    // Both buttons are only aria-disabled while saving, so they keep focus; refuse a second add here,
+    // and once one is added, while the list it goes to loads.
+    if (tracker.saving || addedRef.current) return;
     // Trimmed; the checks below name a blank one before anything is sent.
     const link = details.values.posting_url.trim();
     const company = details.values.company.trim();

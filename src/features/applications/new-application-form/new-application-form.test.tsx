@@ -31,8 +31,9 @@ beforeEach(() => {
 
 function openAdd() {
   const user = userEvent.setup();
-  render(<NewApplicationForm />);
-  return { user, form: screen.getByRole("form", { name: "New application" }) };
+  // `unmount` is the dialog closing, once the list it goes to has loaded.
+  const { unmount } = render(<NewApplicationForm />);
+  return { user, unmount, form: screen.getByRole("form", { name: "New application" }) };
 }
 
 describe("Add application", () => {
@@ -79,16 +80,42 @@ describe("Add application", () => {
     expect(push).toHaveBeenCalledWith("/applications?added=new-id");
   });
 
-  it("says so in a toast whose Open opens the new application's page", async () => {
-    const { user, form } = openAdd();
+  it("says so in a toast whose Open opens the new application's page, once the dialog has closed", async () => {
+    const { user, form, unmount } = openAdd();
     await user.type(within(form).getByLabelText("Company"), "Birch");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    await waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Added Birch", description: "Engineer" })));
+    // Not while the list it goes to loads, with the dialog still open (BIG-307).
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    expect(showToast).not.toHaveBeenCalled();
+    unmount();
+    expect(showToast).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: "Added Birch", description: "Engineer" }));
     // Open, drawn as the toast draws it.
     render(vi.mocked(showToast).mock.calls[0][0].action);
     expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/applications/new-id");
+  });
+
+  it("adds nothing more while the list it goes to loads", async () => {
+    const { user, form, unmount } = openAdd();
+    await user.type(within(form).getByLabelText("Company"), "Birch");
+    await user.type(within(form).getByLabelText("Title"), "Engineer");
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+
+    // The dialog is still open until the list loads: pressing again adds no second application.
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+    await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
+    expect(actions.createApplicationAction).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledOnce();
+    unmount();
+    expect(showToast).toHaveBeenCalledOnce();
+  });
+
+  it("says nothing when closed without adding", () => {
+    const { unmount } = openAdd();
+    unmount();
+    expect(showToast).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -126,7 +153,7 @@ describe("Add application from a job posting link (BIG-284)", () => {
   const UNREACHABLE = "Couldn’t reach Greenhouse right now. Try again, or enter the company and title below.";
 
   it("adds it from the link alone, trimmed, applied today, and names it as the posting does in the toast", async () => {
-    const { user, form } = openAdd();
+    const { user, form, unmount } = openAdd();
     await user.type(within(form).getByLabelText("Job posting link"), ` ${LINK} `);
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
@@ -137,6 +164,7 @@ describe("Add application from a job posting link (BIG-284)", () => {
     });
     expect(actions.createApplicationAction).not.toHaveBeenCalled();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    unmount();
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Added Dunder Mifflin", description: "Engineering Manager, Enterprise" }),
     );
@@ -229,13 +257,14 @@ describe("Add to shortlist (BIG-286)", () => {
   });
 
   it("shortlists the typed company and title with no applied date, goes to the list with it marked, and says so", async () => {
-    const { user, form } = openAdd();
+    const { user, form, unmount } = openAdd();
     await user.type(within(form).getByLabelText("Company"), " Birch ");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
     await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
 
     expect(actions.createApplicationAction).toHaveBeenCalledExactlyOnceWith({ company: "Birch", title: "Engineer", status: "shortlisted" });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    unmount();
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Shortlisted Birch", description: "Engineer" }));
     render(vi.mocked(showToast).mock.calls[0][0].action);
     expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/applications/new-id");
@@ -244,7 +273,7 @@ describe("Add to shortlist (BIG-286)", () => {
   it("shortlists from a link alone, named as the posting does, and says “Reading the job posting…” meanwhile", async () => {
     let finish: (result: Awaited<ReturnType<typeof actions.createApplicationFromPostingAction>>) => void = () => {};
     vi.mocked(actions.createApplicationFromPostingAction).mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    const { user, form } = openAdd();
+    const { user, form, unmount } = openAdd();
     await user.type(within(form).getByLabelText("Job posting link"), LINK);
     await user.click(within(form).getByRole("button", { name: "Add to shortlist" }));
 
@@ -259,6 +288,7 @@ describe("Add to shortlist (BIG-286)", () => {
 
     finish({ ok: true, id: "new-id", company: "Dunder Mifflin", title: "Engineering Manager, Enterprise" });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    unmount();
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Shortlisted Dunder Mifflin", description: "Engineering Manager, Enterprise" }),
     );
