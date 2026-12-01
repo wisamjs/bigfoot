@@ -394,7 +394,8 @@ export const NextUpDateTbdOnAPhone: Story = {
 
 /**
  * A Scheduled interview ahead and an Unscheduled one after it: still "Interview
- * scheduled", Next up is the Scheduled one, and Later lists the Unscheduled one last, as "Date TBD".
+ * scheduled", Next up is the Scheduled one, and Later lists the Unscheduled one last, under a
+ * dashed "TBD" tile and with no time.
  */
 export const LaterDateTbd: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.id !== "leadership"), unscheduledLeadership] } },
@@ -402,8 +403,71 @@ export const LaterDateTbd: Story = {
     await expect(canvas.getByText("Interview scheduled")).toBeVisible();
     await expect(canvas.getByRole("heading", { level: 2, name: "Round 3 · Technical Deep-Dive" })).toBeVisible();
     const later = canvas.getByRole("list", { name: "Later" });
-    await expect(within(later).getByText("Date TBD")).toBeVisible();
+    await expect(within(later).getByText("TBD")).toBeVisible();
+    await expect(within(later).getByText("Date TBD")).toHaveClass("sr-only");
   },
+};
+
+/** Lumen Bio with two interviews today (the next one, then another), one more ahead, and an Unscheduled one. */
+const byDay = {
+  ...lumen,
+  interviews: [
+    ...lumen.interviews.filter((i) => i.completed),
+    interview("today-early", {
+      application_id: "lumen",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
+      at: daysFromNow(0, 11),
+      completed: false,
+    }),
+    interview("today-late", {
+      application_id: "lumen",
+      category: "people_management",
+      title: "Leadership with the Director of Platform and the VP of Engineering",
+      at: daysFromNow(0, 16),
+      completed: false,
+    }),
+    interview("panel", { application_id: "lumen", category: "technical", title: "Panel", at: daysFromNow(4, 10), completed: false }),
+    unscheduledLeadership,
+  ],
+};
+
+/**
+ * Later and Completed by day, as Home lists interviews: one tile per day, today's blue with "Today"
+ * under it and a rail, each interview its time over its title and category, a completed one's notes
+ * under it, and the Unscheduled one under a dashed TBD tile. No day is written out beside a tile.
+ */
+export const InterviewsByDay: Story = {
+  args: { app: byDay },
+  play: async ({ canvas }) => {
+    const later = canvas.getByRole("list", { name: "Later" });
+    await expect(within(later).getByText("Today")).toBeVisible();
+    await expect(within(later).getByText("4:00 PM")).toBeVisible();
+    await expect(within(later).getByText("TBD")).toBeVisible();
+    await expect(later).not.toHaveTextContent(/in \d+ days/);
+    const completed = canvas.getByRole("list", { name: "Completed" });
+    await expect(within(completed).getByText(/Band lines up with what I asked for/)).toBeVisible();
+  },
+};
+
+/** The same on a 375 px phone: the long title and its tag wrap under the time, inside the card. */
+export const InterviewsByDayOnA375Phone: Story = {
+  args: { app: byDay },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Interviews" });
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    const rights = within(card)
+      .getAllByRole("link", { name: /^Open interview: / })
+      .map((row) => row.getBoundingClientRect().right);
+    await expect(Math.max(...rights)).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+  },
+};
+
+/** The same on a 320 px phone. */
+export const InterviewsByDayOnAPhone: Story = {
+  ...InterviewsByDayOnA375Phone,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
 /** Reveal shows the salary; it starts hidden each time. */

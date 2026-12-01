@@ -26,11 +26,15 @@ export function InterviewDayTime({ at }: { at: string }) {
   );
 }
 
-/** An interview's time alone, "1:30 PM", under the date tile that gives its day. */
-export function InterviewTime({ at }: { at: string }) {
+/** An interview's time alone, "1:30 PM", under or beside the date tile that gives its day. */
+export function InterviewTime({ at, className }: { at: string; className?: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-14" />;
-  return <time dateTime={at}>{time(new Date(at))}</time>;
+  return (
+    <time dateTime={at} className={className}>
+      {time(new Date(at))}
+    </time>
+  );
 }
 
 /**
