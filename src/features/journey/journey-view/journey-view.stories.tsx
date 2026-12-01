@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { expectBigfootClear } from "@/test/art";
 import { lockAction } from "@/app/journey/[id]/actions";
 import type { Journey, JourneyApplication, JourneyInterview } from "@/lib/journey";
@@ -91,7 +91,7 @@ export const WithOffers: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Wisam’s journey" })).toBeVisible();
     await expect(canvas.getByText(/^Times are in your time zone \(.+\)$/)).toBeVisible();
-    await expect(canvas.getByText("Shared by Wisam Zaghal")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Journey menu, shared by Wisam Zaghal" })).toHaveTextContent("WZ");
 
     const glance = within(canvas.getByRole("list", { name: "At a glance" }));
     await expect(glance.getByText("Offer to decide")).toBeVisible();
@@ -139,14 +139,90 @@ export const NoPronouns: Story = {
 };
 
 /**
+ * The header (BIG-329): the signed-in header's Bigfoot, standing and no link, as a viewer has no Home.
+ */
+async function expectBigfootMark(canvasElement: HTMLElement) {
+  const header = within(canvasElement.querySelector("header")!);
+  await expect(canvasElement.querySelector('header img[src*="bigfoot-welcome"]')).toBeVisible();
+  await expect(header.queryByRole("link")).not.toBeInTheDocument();
+}
+
+/**
+ * The avatar's menu on wide screens (BIG-329): the app's account menu with "View only" and who shared
+ * it where the app has the job seeker's name and email, then Dark mode and Lock; no Account, no Sign out.
+ */
+async function openMenu(canvasElement: HTMLElement) {
+  await expectBigfootMark(canvasElement);
+  await userEvent.click(within(canvasElement).getByRole("button", { name: "Journey menu, shared by Wisam Zaghal" }));
+  const menu = await screen.findByRole("menu");
+  await expect(within(menu).getByText("View only")).toBeVisible();
+  await expect(within(menu).getByText("Shared by Wisam Zaghal")).toBeVisible();
+  await expect(within(menu).getByRole("menuitemcheckbox", { name: "Dark mode" })).toBeVisible();
+  await expect(
+    within(menu)
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent),
+  ).toEqual(["Lock"]);
+  return menu;
+}
+
+/** The avatar's menu, open, in dark mode. */
+export const Menu: Story = {
+  play: async ({ canvasElement }) => {
+    await openMenu(canvasElement);
+  },
+};
+
+/** The same in light mode. */
+export const MenuLight: Story = {
+  globals: { theme: "light" },
+  play: Menu.play,
+};
+
+/**
+ * On a phone (BIG-329): Bigfoot and the three lines, on one line with no sideways scroll; the three
+ * lines open the app's full-screen menu with the share info, Dark mode, and Lock, and no page rows.
+ * Escape closes it again.
+ */
+async function expectPhoneHeader(canvasElement: HTMLElement) {
+  const doc = canvasElement.ownerDocument.documentElement;
+  await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  await expectBigfootMark(canvasElement);
+  const header = canvasElement.querySelector("header")!;
+  const trigger = within(header).getByRole("button", { name: "Menu" });
+  const bigfoot = header.querySelector("img")!.getBoundingClientRect();
+  const lines = trigger.getBoundingClientRect();
+  await expect(Math.abs(bigfoot.top + bigfoot.height / 2 - (lines.top + lines.height / 2))).toBeLessThan(2);
+  await expect(within(header).queryByRole("button", { name: /^Journey menu/ })).not.toBeInTheDocument();
+
+  await userEvent.click(trigger);
+  const menu = await screen.findByRole("dialog", { name: "Menu" });
+  await expect(within(menu).getByText("View only")).toBeVisible();
+  await expect(within(menu).getByText("Shared by Wisam Zaghal")).toBeVisible();
+  await expect(within(menu).getByRole("button", { name: "Dark mode" })).toBeVisible();
+  await expect(within(menu).getByRole("button", { name: "Lock" })).toBeVisible();
+  await expect(within(menu).queryByRole("navigation")).not.toBeInTheDocument();
+  await expect(within(menu).queryByRole("link")).not.toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument());
+}
+
+/** At 375 px, in light mode: the header and its menu. */
+export const PhoneLight: Story = {
+  globals: { theme: "light", viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await expectPhoneHeader(canvasElement);
+  },
+};
+
+/**
  * On a phone: the next interview first, then the counts, the interviews with Show month and After
  * that (the interviews after the next, so never "Coming up", BIG-208), and Where things stand.
  */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText("View only · shared by Wisam Zaghal")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
+    await expectPhoneHeader(canvasElement);
     // The Bigfoot family, smaller, right of the heading (BIG-232).
     await expectBigfootClear(canvasElement, "bigfoot-family");
     await expect(canvas.getByRole("heading", { name: "Interviews" })).toBeVisible();
@@ -223,11 +299,12 @@ export const DoneApplicationsCounted: Story = {
   },
 };
 
-/** Lock forgets the viewer's cookie for this link and goes back to the passcode page. */
+/** Lock, in the avatar's menu, forgets the viewer's cookie for this link and goes back to the passcode page. */
 export const Lock: Story = {
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Lock" }));
-    await waitFor(() => expect(lockAction).toHaveBeenCalledWith("k7Qm2x9PaB", expect.any(FormData)));
+  play: async ({ canvasElement }) => {
+    const menu = await openMenu(canvasElement);
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Lock" }));
+    await waitFor(() => expect(lockAction).toHaveBeenCalledWith("k7Qm2x9PaB"));
   },
 };
 

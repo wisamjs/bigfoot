@@ -66,6 +66,8 @@ export const SHOWN_IN = {
   "src/features/journey/share-link-frame/share-link-frame.tsx": "src/features/journey/link-gone/link-gone.stories.tsx",
   "src/features/shell/account-menu/account-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/floating-add/floating-add.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/header-bar/header-bar.tsx": "src/features/shell/app-header/app-header.stories.tsx",
+  "src/features/shell/header-menu/header-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/phone-menu/phone-menu.tsx": "src/features/shell/app-header/app-header.stories.tsx",
   "src/features/shell/wordmark/wordmark.tsx": "src/features/shell/app-header/app-header.stories.tsx",
 };

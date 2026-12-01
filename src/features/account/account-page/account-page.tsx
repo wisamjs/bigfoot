@@ -69,7 +69,11 @@ function AccountLayout({
                   Signed in with Google
                 </h2>
                 <div className="flex items-center gap-3">
-                  {user ? <Avatar user={user} /> : <Skeleton className="size-8 shrink-0 rounded-full" />}
+                  {user ? (
+                    <Avatar name={user.name || user.firstName} image={user.image} />
+                  ) : (
+                    <Skeleton className="size-8 shrink-0 rounded-full" />
+                  )}
                   <div className="min-w-0 leading-tight">
                     <p className="m-0 text-sm font-medium text-heading">
                       {user ? user.name : <Skeleton className="inline-block h-3.5 w-32 align-middle" />}
