@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { expectBigfootClear } from "@/test/art";
 import { DESKTOP, journey, MOBILE, NOW, PAGE, user } from "@/test/pages";
 import { JourneyPreview } from "@/features/journey/journey-preview/journey-preview";
@@ -33,7 +33,15 @@ const preview: Story = {
     await expect(canvas.getByText("This is what your viewers see.")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account");
     await expect(canvas.getByRole("heading", { level: 1, name: "Alex’s journey" })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Lock" })).not.toBeInTheDocument();
+    // The header's menu, the avatar's or the phone's three lines: the share info and Dark mode, no Lock.
+    const phone = canvas.queryByRole("button", { name: "Menu" });
+    await userEvent.click(phone ?? canvas.getByRole("button", { name: "Journey menu, shared by Alex Morgan" }));
+    const menu = await screen.findByRole(phone ? "dialog" : "menu");
+    await expect(within(menu).getByText("Shared by Alex Morgan")).toBeVisible();
+    await expect(within(menu).getByText("Dark mode")).toBeVisible();
+    await expect(within(menu).queryByText("Lock")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole(phone ? "dialog" : "menu")).not.toBeInTheDocument());
   },
 };
 export const PreviewDesktop: Story = { ...withBigfoot(preview), ...DESKTOP };

@@ -191,8 +191,10 @@ try {
       for (const page of withStates) {
         const states = page.states.filter(pick);
         if (!states.length) continue;
-        await signIn(chrome, page.signedIn ? jobSeekerId : null);
         for (const state of states) {
+          // Fresh cookies for each state, so none starts from what the one before left, such as a share
+          // link's viewer cookie.
+          await signIn(chrome, page.signedIn ? jobSeekerId : null);
           await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, loadedText(page, state));
           await enterState(chrome, state);
           report(`${page.path} ${state.name} (${scheme})`, await violations(chrome, `${page.path} ${state.name}`));
@@ -210,8 +212,8 @@ try {
     for (const page of withStates) {
       const states = page.states.filter(pick);
       if (!states.length) continue;
-      await signIn(chrome, page.signedIn ? jobSeekerId : null);
       for (const state of states) {
+        await signIn(chrome, page.signedIn ? jobSeekerId : null);
         await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, loadedText(page, state));
         await enterState(chrome, state);
         report(`${page.path} ${state.name} on a phone`, await phoneProblems(chrome));

@@ -13,7 +13,7 @@ export function ShareLinkFrame({ children, art }: { children: ReactNode; art?: R
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex justify-center px-4 pt-10 pb-8 sm:pt-14">
-        <Wordmark mark="tile" />
+        <Wordmark mark="bigfoot" />
       </header>
       <main id="main" className="flex-1 px-4">
         <Card edge="brand" className="relative mx-auto flex max-w-narrow flex-col items-center p-6 text-center sm:p-8">

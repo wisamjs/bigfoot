@@ -1,39 +1,27 @@
-import { Eye, Lock } from "lucide-react";
+"use client";
+
+import { Lock } from "lucide-react";
 import { lockAction } from "@/app/journey/[id]/actions";
-import { Button, Container } from "@/components/ui";
-import { ThemeToggle, Wordmark } from "@/features/shell";
+import { HeaderBar, HeaderMark, HeaderMenu } from "@/features/shell";
 
 /**
- * The journey's header: Bigfoot, "View only", who shared it, the light and dark mode toggle, and Lock, which forgets the
- * viewer's cookie and goes back to the passcode page. On a phone, "View only · shared by …" moves to
- * a band under the bar. The job seeker's own preview has no link `id`, so no Lock.
+ * The journey's header: the signed-in header's bar and menus, for a viewer. Bigfoot
+ * standing, no link, as a viewer has no Home; then the avatar, the job seeker's initials, whose menu
+ * says "View only" and who shared it where the app writes the job seeker's name and email, with Dark
+ * mode and Lock, which forgets the viewer's cookie and goes back to the passcode page. No Account and
+ * no Sign out. On a phone, the same in the three lines' menu, with no page rows. The job seeker's own
+ * preview has no link `id`, so no Lock.
  */
 export function JourneyHeader({ id, sharedBy }: { id?: string; sharedBy: string | null }) {
-  const sharedByText = sharedBy ? `Shared by ${sharedBy}` : null;
   return (
-    <header className="border-b border-line bg-card">
-      <Container className="flex h-18 items-center gap-3 sm:gap-4">
-        <Wordmark mark="tile" />
-        <span className="hidden items-center gap-1.5 rounded-full bg-card-strong px-3 py-1 text-sm font-medium text-heading sm:inline-flex">
-          <Eye className="size-4" aria-hidden />
-          View only
-        </span>
-        <span className="flex-1" />
-        {sharedByText && <span className="hidden text-sm text-body sm:inline">{sharedByText}</span>}
-        <ThemeToggle />
-        {id && (
-          <form action={lockAction.bind(null, id)}>
-            <Button type="submit" variant="secondary">
-              <Lock className="size-4" aria-hidden />
-              Lock
-            </Button>
-          </form>
-        )}
-      </Container>
-      <p className="m-0 flex items-center gap-2 border-t border-line bg-card-strong px-4 py-2 text-sm font-medium text-heading sm:hidden">
-        <Eye className="size-4" aria-hidden />
-        View only{sharedBy && ` · shared by ${sharedBy}`}
-      </p>
-    </header>
+    <HeaderBar>
+      <HeaderMark />
+      <HeaderMenu
+        label={sharedBy ? `Journey menu, shared by ${sharedBy}` : "Journey menu"}
+        avatar={{ name: sharedBy }}
+        who={{ title: "View only", detail: sharedBy ? `Shared by ${sharedBy}` : undefined }}
+        action={id ? { label: "Lock", Icon: Lock, run: lockAction.bind(null, id) } : undefined}
+      />
+    </HeaderBar>
   );
 }
