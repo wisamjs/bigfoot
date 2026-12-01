@@ -1,14 +1,6 @@
-"""Reading a posting from its link on Ashby or Greenhouse: the company, title, location,
-and salary that Add application fills in from a pasted link.
-
-The readers are adapted from job-prep's `ashby.py` and `greenhouse.py`
-(https://github.com/wisamjs/job-prep, MIT License, Copyright (c) 2026 Wisam), copied, not
-imported: Bigfoot needs nothing outside this repo.
-
-Safety: the pasted link is never fetched as given. `parse` accepts only the hosts below and a board and
-job id of `[A-Za-z0-9_-]+` (an Ashby board may also have single dots inside it, as in `acme.io`;
-a Greenhouse job id, digits only), and every request URL is built from those parts. `fetch`
-follows no redirects, gives up after `TIMEOUT` seconds, and reads at most `MAX_BYTES`.
+"""Reading a posting from its Ashby or Greenhouse link, adapted from job-prep (https://github.com/wisamjs/job-prep,
+MIT License, Copyright (c) 2026 Wisam) and copied, not imported. The pasted link is never fetched as given: `parse`
+accepts only the hosts and id shapes below, and every request URL is built from those parts, following no redirects.
 """
 
 import json
@@ -180,7 +172,7 @@ def _read_greenhouse(link: PostingLink, fetch: Fetch) -> Posting:
         board="greenhouse",
         company=company,
         title=title,
-        # Greenhouse has no workplace type: only a location that is plainly "Remote" says one.
+        # Greenhouse has no workplace type: only a location named just remote says one.
         location="remote" if _text(location.get("name")).lower() == "remote" else None,
         salary=pay_range(ranges[0]) if ranges else None,
         url=link.url,

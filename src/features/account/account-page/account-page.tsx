@@ -186,7 +186,7 @@ function AccountLayout({
 
 const list = "m-0 flex list-disc flex-col gap-2 pl-6";
 
-/** Share your progress: "Preview Alex’s journey" at its top right, then the share links. */
+/** Share your progress: the journey preview link at its top right, then the share links. */
 function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: ShareLink[] }) {
   return (
     <Card asChild>

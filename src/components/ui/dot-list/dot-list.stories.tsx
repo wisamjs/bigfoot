@@ -13,7 +13,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** A missing part leaves out its dot too, so the line never ends with one. */
 export const MissingPart: Story = {
   args: { parts: { company: "Notion", role: "Full-stack Engineer", when: false } },
   play: async ({ canvas }) => {
@@ -21,7 +20,6 @@ export const MissingPart: Story = {
   },
 };
 
-/** Long parts wrap inside their line's width. */
 export const Wrapping: Story = {
   args: { parts: { company: "Tilth Agritech Cooperative", role: "Senior Full-stack Engineer, Platform", when: "Wed, Dec 2 · 1:30 PM" } },
 };

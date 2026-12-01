@@ -42,7 +42,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
 
-/** Open: up from the bottom edge, full width, with focus inside. */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open drawer" }));
@@ -54,7 +53,6 @@ export const Open: Story = {
   },
 };
 
-/** Escape closes it, and focus goes back to the button that opened it. */
 export const ClosesOnEscape: Story = {
   play: async ({ canvas, userEvent }) => {
     const opener = canvas.getByRole("button", { name: "Open drawer" });

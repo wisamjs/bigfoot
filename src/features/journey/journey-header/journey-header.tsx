@@ -5,12 +5,8 @@ import { lockAction } from "@/app/journey/[id]/actions";
 import { HeaderBar, HeaderMark, HeaderMenu } from "@/features/shell";
 
 /**
- * The journey's header: the signed-in header's bar and menus, for a viewer. Bigfoot
- * standing, no link, as a viewer has no Home; then the avatar, the job seeker's initials, whose menu
- * says "View only" and who shared it where the app writes the job seeker's name and email, with Dark
- * mode and Lock, which forgets the viewer's cookie and goes back to the passcode page. No Account and
- * no Sign out. On a phone, the same in the three lines' menu, with no page rows. The job seeker's own
- * preview has no link `id`, so no Lock.
+ * The journey's header: the signed-in header's bar and menus, for a viewer, who has no Home,
+ * Account, or Sign out. The job seeker's own preview has no link `id`, so no Lock.
  */
 export function JourneyHeader({ id, sharedBy }: { id?: string; sharedBy: string | null }) {
   return (

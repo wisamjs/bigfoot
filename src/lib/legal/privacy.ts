@@ -66,10 +66,8 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
 ];
 
 /**
- * Hosting plans the policy's retention periods depend on. Changing a plan changes the policy:
- * add an entry to PRIVACY_CHANGES too.
- * - Vercel runtime logs: Hobby 1 hour, Pro 1 day (https://vercel.com/docs/logs/runtime#limits)
- * - Supabase daily backups: Pro 7 days, Team 14 (https://supabase.com/docs/guides/platform/backups)
+ * The policy's retention periods depend on these, so changing a plan needs a PRIVACY_CHANGES entry.
+ * Sources: https://vercel.com/docs/logs/runtime#limits, https://supabase.com/docs/guides/platform/backups
  */
 export const HOSTING_PLANS = { vercel: "hobby", supabase: "pro" } as const;
 
@@ -91,7 +89,7 @@ export const ERROR_REPORT_RETENTION_DAYS = 90;
 /** Where job seekers send privacy questions and requests. */
 export const PRIVACY_CONTACT_EMAIL = "wisamzaghal@gmail.com";
 
-/** "November 11, 2026". Parsed as UTC so the date never shifts with the server's time zone. */
+/** Parsed as UTC so the date never shifts with the server's time zone. */
 export function formatPolicyDate(iso: string) {
   return utcLongDate(new Date(`${iso}T00:00:00Z`));
 }

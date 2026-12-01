@@ -26,17 +26,8 @@ function staysInForm(form: HTMLElement, next: EventTarget | null) {
 }
 
 /**
- * A page heading whose details are edited in place: `display` (the heading and its buttons) while
- * it is shown, or, while `editing`, the fields passed as `children` with Save and Cancel. The
- * caller's buttons start the edit; Enter, Save, or leaving the form saves (`onSave`); Escape and
- * Cancel put back what was saved (`onCancel`). Leaving is a tap outside the form, once it lands, or
- * focus moving to something outside it, as Tab does; a scroll that starts outside isn't.
- * A tap inside it that lands on no field (a label, a disabled field, blank space) drops focus to the
- * page, but isn't leaving. Nor is moving into a popover one of its fields opened, such as
- * a date picker's calendar, or a press outside one, which only closes it; Escape there only closes
- * the popover too. A popover opened from elsewhere on the page doesn't count. When editing
- * ends, `returnFocus` puts focus back on the button that started it. The caller owns the values,
- * their checks and the save itself.
+ * Leaving is a tap outside the form or focus moving out. A scroll that starts outside isn't, nor is
+ * a tap inside on no field, nor moving into, or pressing outside, a popover one of its fields opened.
  */
 export function EditableHeading({
   title,
@@ -55,9 +46,9 @@ export function EditableHeading({
   title: string;
   /** What shows while not editing: the h1, the details under it and the buttons. */
   display: ReactNode;
-  /** The form's accessible name, such as "Edit details". */
+  /** The form's accessible name. */
   editLabel: string;
-  /** What the save status is for, such as "Category, title and date". */
+  /** What the save status is for. */
   statusLabel: string;
   editing: boolean;
   onSave: () => void;

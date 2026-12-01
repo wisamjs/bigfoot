@@ -1,10 +1,8 @@
 import type { Html, Parent, PhrasingContent, Root, RootContent } from "mdast";
 
 /**
- * The Markdown that notes are stored as: paragraphs, titles (`#` to `###`), **bold**,
- * *italics*, <u>underline</u>, bulleted and numbered lists, and a single newline as a line break.
- * The editor (`rich-text-editor.tsx`) writes it and the read view (`markdown-view.tsx`) shows it;
- * these are the rules they share.
+ * The rules of the Markdown notes are stored as, shared by the editor (`rich-text-editor.tsx`) that
+ * writes it and the read view (`markdown-view.tsx`) that shows it. A single newline is a line break.
  */
 
 /** A list item's line, unindented: "- ", "* ", "+ " or "1. ". */

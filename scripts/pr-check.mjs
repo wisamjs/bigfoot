@@ -1,10 +1,7 @@
 #!/usr/bin/env node
-// Runs, before CI does, what CI would reject about a PR: its naming (scripts/check-pr-naming.mjs)
-// and whether its branch is behind origin/main (CI tests the merge, so a story or test that main
-// gained since the branch was cut fails there and not here).
-//   npm run pr-check                          the current branch's open PR
-//   npm run pr-check -- <pr>                  PR <pr>
-//   npm run pr-check -- --body-file <file> --title "<title>"   a draft, before `gh pr create`
+// Runs what CI would reject about a PR before CI does: its naming and whether its branch is behind
+// origin/main (CI tests the merge, so a story or test main gained since fails there, not here).
+// `npm run pr-check -- [pr]`, or `-- --body-file <file> --title <title>` for a draft.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { prNamingProblems } from "./check-pr-naming.mjs";

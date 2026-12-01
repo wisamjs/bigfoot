@@ -3,7 +3,7 @@ import { shareLinkAppName } from "@/lib/viewer";
 import { shareLinkManifest } from "@/lib/web-app-manifest";
 
 /**
- * A share link's web app manifest: added to a Home Screen, the journey is "Wisam’s Bigfoot"
+ * A share link's web app manifest: added to a Home Screen, the journey is named for the job seeker
  * and always opens `/journey/<id>`, never the landing page a viewer can't use. Outside sign-in, as
  * the journey is; next.config.ts gives it the journey's Referrer-Policy and X-Robots-Tag.
  */

@@ -4,8 +4,8 @@ import { accessTokens, API_URL, applications, DESKTOP, MOBILE, PAGE, shareLinks,
 import { AccountPage, AccountPageSkeleton } from "@/features/account/account-page/account-page";
 
 // The Account page, whole, as /account renders it, at a laptop's width and a phone's.
-// Server Actions are mocked (src/app/account/__mocks__/actions.ts); "today" is fixed
-// (src/test/pages.ts), so "Expires in 3 days" reads the same on every run.
+// Server Actions are mocked (src/app/account/__mocks__/actions.ts); today is fixed
+// (src/test/pages.ts), so each link's expiry reads the same on every run.
 
 const meta = {
   title: "Pages/Account",

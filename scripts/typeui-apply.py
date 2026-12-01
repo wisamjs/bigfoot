@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""Apply a saved TypeUI MCP result (typeui_install_design_system / typeui_get_started).
-
-Those results are hundreds of KB of JSON, too large to read. This finds the design-skill
-package files inside, replaces the project's typeui-design-system folders with them, and
-prints a short summary.
-
-    python3 scripts/typeui-apply.py <saved-result-file>
+"""Apply a saved TypeUI MCP result: `python3 scripts/typeui-apply.py <saved-result-file>`. The results are hundreds
+of KB of JSON, too large to read, so this replaces the project's typeui-design-system folders with the package files
+inside and prints a short summary.
 """
 
 import json
@@ -15,8 +11,8 @@ import sys
 from pathlib import Path
 
 SKILL_DIRS = [".claude/skills/typeui-design-system", ".agents/skills/typeui-design-system"]
-# TypeUI writes a description that names no task ("Candy design skill for AI coding agents."), and
-# the description is what tells an agent when to load the skill, so it is replaced on every apply.
+# TypeUI writes a description that names no task, and the description is what tells an agent when to load the
+# skill, so it is replaced on every apply.
 DESCRIPTION = (
     "Use when writing or restyling UI components, pages, or colours: Bigfoot's TypeUI Candy design"
     " system, with one module per kind of component."

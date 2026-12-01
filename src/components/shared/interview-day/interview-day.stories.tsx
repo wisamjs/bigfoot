@@ -4,9 +4,7 @@ import { InterviewItem } from "@/components/shared/interview-item/interview-item
 import { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components/shared/interview-day/interview-day";
 import { MOBILE, on } from "@/test/pages";
 
-// A day of interviews, as Home's interviews card, the interviews page, and the journey's
-// "After that" list them: one DateTile per day, that day's interviews stacked beside it. Midday, so
-// each tile reads the same day in every time zone.
+// A day of interviews. Midday, so each tile reads the same day in every time zone.
 
 const href = (id: string) => `/applications/birch/interviews/${id}`;
 
@@ -23,7 +21,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Today: the blue tile with "Today" under it and a rail beside both interviews, their times blue. */
 export const Today: Story = {
   args: {
     at: on(0, 12),
@@ -53,7 +50,6 @@ export const Today: Story = {
   },
 };
 
-/** Another day ahead: an outlined tile, no rail. */
 export const AnotherDay: Story = {
   args: {
     at: on(1, 12),
@@ -72,7 +68,6 @@ export const AnotherDay: Story = {
   },
 };
 
-/** A past day: the muted tile, and the title steps down to body text. */
 export const Past: Story = {
   args: {
     at: on(-3, 12),
@@ -90,7 +85,6 @@ export const Past: Story = {
   },
 };
 
-/** The interviews page's Date TBD: one dashed TBD tile, each row its title over its company and round. */
 export const DateTbd: Story = {
   args: {
     at: null,
@@ -106,7 +100,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** The journey's read-only rows: no link, no chevron. */
 export const ReadOnly: Story = {
   args: {
     at: on(2, 12),
@@ -117,10 +110,8 @@ export const ReadOnly: Story = {
   },
 };
 
-/** On a phone: the long title and company and role wrap under the time, with no sideways scroll. */
 export const Phone: Story = { ...MOBILE, args: Today.args };
 
-/** Days while they wait for the browser. */
 export const Loading: Story = {
   args: Today.args,
   render: () => <InterviewDaysSkeleton days={3} />,

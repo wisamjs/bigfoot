@@ -58,11 +58,8 @@ export function participantInputs(drafts: ParticipantDraft[]): { inputs: Partici
 }
 
 /**
- * Participants (GLOSSARY.md): who the job seeker meets in an interview, each a role (required) and a
- * name (optional), in rows. "Add someone you’ve met" offers the application's other participants
- * ("Dana Lee · Recruiter"), and Add someone new adds a blank row. Changing someone already on the
- * application changes them on every interview they're in, which the field says under the rows. The
- * label shows a required mark; the form checks there's at least one (participantsError).
+ * Participants (GLOSSARY.md). Changing someone already on the application changes them on every
+ * interview they're in, which the field says under the rows. The form checks there's at least one.
  */
 export function ParticipantsField({
   id,

@@ -1,7 +1,6 @@
-// The URL path of a page entry in scripts/pages.mjs. A dynamic route's entry gives what fills its
-// `[param]` segments: `params` as they are, or `application`, the company of one of the applications
-// from scripts/dev-applications.mjs (and `interview`, the title of one of its interviews), looked up
-// for the job seeker who will open the page.
+// The URL path of a page entry in pages.mjs. A dynamic route's entry names what fills its
+// segments (an application's company, an interview's title), looked up for the job seeker who
+// will open the page, since ids differ per job seeker.
 import { call } from "./dev-applications.mjs";
 
 /** `path` with each `[name]` segment replaced by `params[name]`. */
@@ -30,10 +29,8 @@ export async function pagePath(page, jobSeekerId) {
 }
 
 /**
- * The route's path for `page` as `jobSeekerId`, who holds the applications when `page.application` is
- * set. `page.interview` is the title of one of that application's interviews, for `[interviewId]`.
- * `page.shareLink` is the label of one of their share links, for `/journey/[id]`. `page.posting` is the
- * company of one of their postings, for its `[id]`.
+ * The route's path for `page` as `jobSeekerId`, who holds the applications: `application`,
+ * `interview`, `shareLink`, and `posting` name one of theirs by company, title, or label.
  */
 async function routePath(page, jobSeekerId) {
   if (page.shareLink) {

@@ -6,10 +6,8 @@ import { useSyncExternalStore } from "react";
 import { POSTINGS_HREF } from "@/lib/routes";
 
 /**
- * The pages a link can lead back to in the view the job seeker left them in: the applications list
- * (its progress filter and sort). Home had one too, its calendar's month and day, until its
- * interviews card shortened. Each view is kept as a search string, for this tab only. A
- * convenience: without it, the link opens the page's default view.
+ * The pages a link can lead back to in the view the job seeker left them in, kept as a search
+ * string for this tab only. A convenience: without it, the link opens the page's default view.
  */
 export type RememberedPage = "applications";
 
@@ -83,9 +81,9 @@ export function ApplicationsBackLink() {
 }
 
 /**
- * "Applications / <page>", over the heading of a page two steps from the applications list, such as
- * an interview page under its application: both links styled as BackLink is, applications
- * back to the filter and sort the job seeker left, as ApplicationsBackLink does.
+ * The breadcrumb over the heading of a page two steps from the applications list, such as an
+ * interview page under its application; applications goes back to the filter and sort the job
+ * seeker left, as ApplicationsBackLink does.
  */
 export function ApplicationsBreadcrumb({ href, children }: { href: string; children: string }) {
   const applications = useRememberedHref("applications", "/applications");

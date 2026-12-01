@@ -9,12 +9,9 @@ import { fixNow } from "./fixed-now";
 import { applyTheme } from "./theme";
 import "./preview.css";
 
-// Server Actions run on the server, so stories use the spies in each module's __mocks__ folder
-// instead, which succeed. A story that needs another answer sets it in `beforeEach`:
-// `mocked(updateApplicationAction).mockResolvedValue({ ok: false, error: "…" })`.
-// State a component keeps in the URL (the interview calendar's month and day) is set with
-// `parameters.nextjs.navigation.query`: Storybook's router doesn't follow history.replaceState, so
-// a click that changes the URL renders nothing new. interview-calendar.stories.tsx shows how.
+// Server Actions run on the server, so stories use the succeeding spies in each module's __mocks__.
+// URL state is set with `parameters.nextjs.navigation.query`: Storybook's router ignores
+// history.replaceState, so a click that changes the URL renders nothing new.
 sb.mock(import("../src/app/actions.ts"));
 sb.mock(import("../src/app/applications/actions.ts"));
 sb.mock(import("../src/app/account/actions.ts"));
@@ -45,12 +42,9 @@ const preview: Preview = {
     },
   },
   initialGlobals: { theme: "dark" },
-  // Every story starts with an empty sessionStorage, so a view one story remembers (back-links.tsx,
-  // such as the applications list's `?progress=waiting`) can't leak into the next story's links when
-  // the test runner shares a browser between them. Every story runs at `parameters.now` (an ISO
-  // timestamp, NOW from src/test/pages.ts unless a story sets its own), so relative dates never
-  // drift (fixed-now.ts). Story data is dated from NOW or on() too: ESLint rejects the real clock
-  // in a story file, since a date built as the file loads is outside fixNow's reach.
+  // An empty sessionStorage per story, so a view one story remembers (back-links.tsx) can't leak
+  // into the next story's links when the test runner shares a browser. A fixed `parameters.now`
+  // keeps relative dates from drifting (fixed-now.ts).
   beforeEach: ({ parameters }) => {
     sessionStorage.clear();
     return typeof parameters.now === "string" ? fixNow(parameters.now) : undefined;

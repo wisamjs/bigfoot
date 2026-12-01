@@ -11,18 +11,14 @@ import { applicationHref } from "@/lib/routes";
 import { applicationErrors } from "@/lib/validation";
 
 /**
- * Where Mark applied is pressed, which says where the job seeker goes once it is saved:
- * - `list`: the postings list. The row leaves it, and a toast says "Applied to <company>", whose Open
- *   opens the new application's page.
- * - `page`: the posting's own page, which goes on to the new application's page.
+ * Where Mark applied is pressed: from the `list` the row leaves and a toast opens the new
+ * application; from the posting's own `page` it goes on to the new application's page.
  */
 type MarkAppliedPlace = "list" | "page";
 
 /**
- * Mark applied (GLOSSARY.md, posting): asks when the job seeker applied, today (theirs) unless they
- * change it, then turns the posting into an In progress application applied that day. It
- * never goes back. A failed save stays in the dialog, beside its button. On a phone the button spans
- * its row, under the posting's details.
+ * Mark applied (GLOSSARY.md, posting): the applied day defaults to the job seeker's today. It never
+ * goes back. A failed save stays in the dialog, beside its button.
  */
 export function MarkApplied({ posting, place }: { posting: Pick<Posting, "id" | "company" | "title">; place: MarkAppliedPlace }) {
   const [open, setOpen] = useState(false);
@@ -112,7 +108,7 @@ function AppliedOn({
   );
 }
 
-/** "Applied to Northwind Labs", the title under it, and Open, which opens the new application's page. */
+/** The toast, whose Open opens the new application's page. */
 function announceApplied({ id, company, title }: Pick<Posting, "id" | "company" | "title">) {
   showToast({
     title: `Applied to ${company}`,

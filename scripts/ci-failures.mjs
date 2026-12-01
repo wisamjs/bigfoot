@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// Prints what failed in a PR's latest CI runs, small enough to read in one go: for each failed job,
-// each failed test's name with its first error line, then the tail of its failed steps' logs,
-// without the colour codes, timestamps and job/step prefixes `gh run view --log-failed` puts on
-// every line, and with each DOM dump cut to a few lines. A run still going is read too: `gh run view
-// --log-failed` refuses until every job ends, so each of its failed jobs is read from the Actions API
-// as soon as that job ends, and the jobs still running are named.
-//   npm run ci-failures                the current branch's latest runs
-//   npm run ci-failures -- <pr>        PR <pr>'s
+// Prints what failed in a PR's latest CI runs, small enough to read in one go (`npm run
+// ci-failures -- [pr]`). A run still going is read job by job from the Actions API, since `gh run
+// view --log-failed` refuses until every job ends.
 import { execFileSync } from "node:child_process";
 
 /** Lines of each failed job's log kept from its end, where the exit status and often the error are. */
@@ -23,9 +18,8 @@ export const DOM_LINES = 4;
 /** A Vitest failure's heading: ` FAIL  |storybook (chromium)| src/a.stories.tsx > Phone`. */
 const FAILED_TEST = /^\s*FAIL\s+(.*\S)\s*$/;
 /**
- * The line that says what went wrong in a failure: Testing Library's "Unable to find…", an
- * assertion's "expected…", or an error with a message. `TestingLibraryElementError:` alone, with
- * its message lines below, isn't one.
+ * The line that says what went wrong: Testing Library's can't-find message, an assertion's
+ * expectation, or an error with a message. A bare `TestingLibraryElementError:` isn't one.
  */
 const FIRST_ERROR = /Unable to find|\bexpected\b|Error:\s*\S/;
 /** A line of a DOM dump, as Testing Library prints one: a tag, an attribute, a closing `>`, or text inside. */
@@ -120,8 +114,7 @@ export function asRunLog(job, raw) {
 }
 
 /**
- * What to print for a branch's latest runs: each finished run's failed jobs, from `failedLog`; each
- * failed job of a run still going, from `jobLog`; then the jobs still running.
+ * What to print for a branch's latest runs: each finished run's failed jobs, from `failedLog`; each failed job of a run still going, from `jobLog`; then the jobs still running.
  * @param {string} branch
  * @param {{ databaseId: number, workflowName: string, status: string, conclusion: string, headSha: string }[]} runs newest first
  * @param {{ failedLog: (run: number) => string, jobs: (run: number) => { databaseId: number, name: string, status: string, conclusion: string }[], jobLog: (job: number) => string }} read

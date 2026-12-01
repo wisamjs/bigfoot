@@ -22,10 +22,6 @@ async function expectNoSidewaysScroll(canvasElement: HTMLElement) {
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
 }
 
-/**
- * "Postings" with Save posting on its right, a secondary button, as the header's + is the brand add;
- * Postings marked current in the header; the list with no filter, sort, or count line.
- */
 export const Desktop: Story = {
   ...DESKTOP,
   play: async ({ canvas, canvasElement }) => {
@@ -62,7 +58,7 @@ const phone: Story = {
 export const Mobile: Story = { ...phone, ...MOBILE };
 export const Narrow: Story = { ...phone, ...NARROW };
 
-/** With none: Bigfoot, "Postings you save show up here.", and Save posting. */
+/** With none: Bigfoot, the empty state's text, and Save posting. */
 const empty: Story = {
   args: { postings: [] },
   play: async ({ canvas, canvasElement }) => {
@@ -87,7 +83,6 @@ const justSaved: Story = {
 export const JustSavedDesktop: Story = { ...justSaved, ...DESKTOP };
 export const JustSavedMobile: Story = { ...justSaved, ...MOBILE };
 
-/** While the postings load: the heading and Save posting, with skeleton rows where the postings go. */
 export const Loading: Story = {
   ...DESKTOP,
   render: () => <PostingsPageSkeleton />,

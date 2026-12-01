@@ -35,15 +35,8 @@ const BUTTON_TEXT: Record<Kind, string> = { application: "Add application", post
 type Added = { id: string; company: string; title: string; kind: Kind };
 
 /**
- * Add application's form: a posting link on Ashby or Greenhouse, from which Bigfoot reads the
- * company, title, location, and salary, or the company and title. With a link,
- * a typed company and title win over the posting's, and still add it if the link gives no posting.
- * Add application adds an application, applied on the job seeker's today, sent and never shown; Save
- * posting takes the same and saves a posting instead. `saves` is the brand button, the
- * form's submit; the other kind is secondary. An application goes to the applications list,
- * and a posting to the postings list, with the new row marked, and a toast says so, whose Open opens
- * its page.
- * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
+ * With a link, a typed company and title win over the posting's, and still add it if the link gives
+ * no posting. Leaving with anything typed asks first, through the nearest `UnsavedChanges`.
  */
 export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) {
   const router = useRouter();
@@ -182,10 +175,7 @@ function savingText({ reading, kind }: { reading: boolean; kind: Kind }) {
   return kind === "posting" ? "Saving…" : "Adding…";
 }
 
-/**
- * "Added Northwind Labs", or "Saved Northwind Labs" for a posting, the title under it, and
- * Open, which opens its page.
- */
+/** The toast for an added application or a saved posting, whose Open opens its page. */
 function announceAdded({ id, company, title, kind }: Added) {
   showToast({
     title: `${kind === "posting" ? "Saved" : "Added"} ${company}`,

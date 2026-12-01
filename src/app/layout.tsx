@@ -22,11 +22,8 @@ const allo = localFont({
 const title = "Bigfoot: job application tracker";
 const description = "Job hunting can feel like chasing Bigfoot. Track your applications, organize your interviews, and find yours.";
 
-// The browser-tab icons (favicon.ico, icon.png), the home-screen icons (apple-icon.png, and
-// manifest.ts from src/lib/web-app-manifest.ts), and the
-// shared-link preview (opengraph-image.png, twitter-image.png) are files beside this one;
-// scripts/app-icons.sh makes the images from docs/brand/mascot.png. A share link's journey names
-// its Home Screen icon for the job seeker. Every page, a share link's journey included,
+// The icons and the shared-link preview images are files beside this one, made by
+// scripts/app-icons.sh from docs/brand/mascot.png. Every page, a share link's journey included,
 // shares this preview, so it never shows anything about a job seeker.
 export const metadata: Metadata = {
   // Only main deploys (docs/runbooks/vercel.md), so preview images always point at Production.
@@ -40,10 +37,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
-    // The theme script sets data-theme on <html> before React hydrates.
-    // data-scroll-behavior="smooth" has Next.js scroll instantly when the page changes, since
-    // globals.css scrolls smoothly for in-page links. Smoothly, a page Next.js kept from an earlier
-    // visit opened scrolled to its footer.
+    // The theme script sets data-theme before React hydrates. data-scroll-behavior="smooth" has
+    // Next.js scroll instantly on a page change, since globals.css scrolls smoothly for in-page
+    // links: smoothly, a page Next.js kept from an earlier visit opened scrolled to its footer.
     <html lang="en" data-scroll-behavior="smooth" className={`${allo.variable} antialiased`} suppressHydrationWarning>
       <head>
         <ThemeScript />
@@ -56,7 +52,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         {children}
         {/* A dialog route opened over the page, such as Add application; nothing otherwise. */}
         {modal}
-        {/* Where toasts appear, such as Add application's "Added Northwind Labs". */}
+        {/* Where toasts appear, such as Add application's confirmation. */}
         <Toaster />
       </body>
     </html>

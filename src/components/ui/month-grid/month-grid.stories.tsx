@@ -24,7 +24,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Read-only, as the journey shows it: marked days tinted with their dot, today outlined. */
 export const ReadOnly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toHaveAttribute("aria-live", "polite");
@@ -33,7 +32,6 @@ export const ReadOnly: Story = {
   },
 };
 
-/** The arrows go a month back or on. */
 export const Arrows: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
@@ -43,7 +41,6 @@ export const Arrows: Story = {
   },
 };
 
-/** Days to pick, as Home shows them: each day of the month is a button, the picked one filled with the brand colour. */
 export const Picking: Story = {
   args: { picking: { picked: "2026-11-24", onPick: fn() } },
   play: async ({ args, canvas, userEvent }) => {
@@ -53,7 +50,6 @@ export const Picking: Story = {
   },
 };
 
-/** Tab reaches each day to pick in turn, and the focused one shows the brand outline. */
 export const Focused: Story = {
   args: { picking: { picked: "2026-11-18", onPick: fn() } },
   play: async ({ canvas, userEvent }) => {
@@ -63,10 +59,8 @@ export const Focused: Story = {
   },
 };
 
-/** No marks: every day plain, today still outlined. */
 export const Empty: Story = { args: { marks: new Map() } };
 
-/** One week on its own, Home's phone row of this week. */
 export const OneWeek: Story = {
   render: (args) => (
     <DayGrid

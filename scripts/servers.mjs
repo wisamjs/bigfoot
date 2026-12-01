@@ -1,10 +1,6 @@
-// Makes sure this checkout's dev server and API are serving, for scripts/smoke.mjs,
-// scripts/a11y.mjs and scripts/screenshots.mjs. Servers already running from this checkout are
-// reused. A server on the usual port from another checkout (say the main checkout while you work
-// in a worktree) is left alone, and this checkout's own start on free ports instead, so a check
-// never passes against someone else's code. Servers this run starts stop when it exits.
-// The API it starts reads this checkout's test schema (scripts/test-schema.mjs), rebuilt from
-// supabase/migrations just before.
+// Makes sure this checkout's dev server and API are serving. A server on the usual port from
+// another checkout is left alone and this checkout's own start on free ports, so a check never
+// passes against someone else's code.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
@@ -15,8 +11,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 
 /**
  * What `root` lacks to run the servers: its own node_modules, and .env.local unless the environment
- * carries the secrets (CI). A fresh git worktree has neither, and the dev server's own errors for
- * that ("Could not find the Next.js package") read like a code problem.
+ * carries the secrets (CI). The dev server's own errors for a fresh worktree read like a code problem.
  * @param {string} root
  * @param {Record<string, string | undefined>} env
  */
@@ -120,10 +115,9 @@ async function plan(url, health, directory) {
 }
 
 /**
- * Makes sure this checkout's Next.js dev server and API are serving, and returns where:
- * `base` and `apiBase` when they are free or already this checkout's, otherwise free ports.
+ * Returns `base` and `apiBase` when they are free or already this checkout's, otherwise free ports.
  * A running dev server of this checkout points at `apiBase`, so it can't be reused when another
- * checkout's API holds that port. Also sets API_URL, which scripts/dev-applications.mjs reads.
+ * checkout's API holds that port. Also sets API_URL, which dev-applications.mjs reads.
  */
 export async function ensureServers(base, apiBase) {
   const problems = setupProblems(ROOT);

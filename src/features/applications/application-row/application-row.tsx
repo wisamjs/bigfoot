@@ -17,12 +17,8 @@ import {
 type Group = Pick<ApplicationGroup, "id" | "label">;
 
 /**
- * One application in the applications table (ApplicationTableRow), answering "what's next here?":
- * company and role, progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next
- * (the soonest upcoming interview and when, nothing while Waiting, or its outcome once Done) and
- * location. A `link` row opens its application page and ends in a chevron saying so; a `picture`
- * (the landing page's decorative list) holds no control. A `marked` row, the application just added,
- * has a soft brand fill and ring until the job seeker leaves the list.
+ * A `picture` row (the landing page's decorative list) holds no control. A `marked` row, the
+ * application just added, keeps its brand fill until the job seeker leaves the list.
  */
 export function ApplicationRow({
   job,
@@ -67,7 +63,7 @@ function Progress({ job, group, inline = false }: { job: Application; group: Gro
   );
 }
 
-/** "Waiting · 13 days": the days since Waiting since, which hold their place until hydration, which can't know the viewer's day. */
+/** The days spent Waiting hold their place until hydration: the server can't know the viewer's day. */
 function WaitingFor({ job }: { job: Application }) {
   const today = useToday();
   if (!job.waiting_since) return <>Waiting</>;

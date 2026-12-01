@@ -7,9 +7,8 @@ import { Button, buttonVariants } from "@/components/ui/button/button";
 const EDIT_CLASSES = "touch-target px-2.5";
 
 /**
- * A card's Edit: an icon-only tertiary button with a pencil, named by `label`, such as
- * "Edit details" or "Edit prep notes". An action for the whole page is a labelled tertiary Button
- * instead.
+ * A card's Edit: an icon-only tertiary button with a pencil, named by `label`. An action for the whole
+ * page is a labelled tertiary Button instead.
  */
 function EditButton({ label, className, ...props }: Omit<ComponentProps<"button">, "children"> & { label: string }) {
   return (

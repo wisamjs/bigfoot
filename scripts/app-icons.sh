@@ -27,10 +27,9 @@ icon 180 src/app/apple-icon.png
 icon 192 public/icon-192.png
 icon 512 public/icon-512.png
 
-# Browser-tab icon (favicon): Bigfoot's face alone, from the hair to the smile, cropped tighter than
-# the home-screen icon so the eyes and smile still read at 16 px. Opaque on BG, like the home-screen
-# icon. favicon.ico holds 16, 32, and 48 px for browsers that ask for it; icon.png is the sharp one
-# for high-density screens. Next.js links both from src/app/ (its favicon and icon file conventions).
+# Favicon: Bigfoot's face alone, cropped tighter than the home-screen icon so the eyes and smile
+# still read at 16 px. favicon.ico holds 16, 32, and 48 px for browsers that ask for it; icon.png
+# is the sharp one for high-density screens.
 face() {
   art -crop 400x400+455+25 +repage "$@"
 }

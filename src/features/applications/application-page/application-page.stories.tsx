@@ -121,10 +121,7 @@ const loading: Story = { render: () => <ApplicationPageSkeleton /> };
 export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
-/**
- * Through to the next round with no date yet: "Next round · date TBD", the strip ending
- * in a dashed Date TBD segment, and Next up with a TBD tile and Add the date.
- */
+/** Through to the next round with no date yet. */
 const dateTbd: Story = {
   args: page(harbour, unscheduledApplications),
   play: async ({ canvas }) => {
@@ -148,10 +145,7 @@ const laterDateTbd: Story = {
 export const LaterDateTbdDesktop: Story = { ...laterDateTbd, ...DESKTOP };
 export const LaterDateTbdMobile: Story = { ...laterDateTbd, ...MOBILE };
 
-/**
- * A posting's page: "← Postings", Postings marked current, "Saved Nov 17", Mark applied, and
- * its details. On a phone Mark applied stays out of ⋯, full width under the heading.
- */
+/** A posting's page. On a phone Mark applied stays out of ⋯, full width under the heading. */
 const posting: Story = {
   render: () => <PostingPage user={user} posting={postings[0]} />,
   play: async ({ canvas, canvasElement }) => {
@@ -186,7 +180,7 @@ const postingPhone: Story = {
 export const PostingMobile: Story = { ...postingPhone, ...MOBILE };
 export const PostingNarrow: Story = { ...postingPhone, ...NARROW };
 
-/** A deleted posting, a malformed id, and another job seeker's posting: "Posting not found", with Back to postings. */
+/** A deleted posting, a malformed id, and another job seeker's posting all get the not-found page. */
 const postingNotFound: Story = {
   render: () => <PostingNotFoundPage user={user} />,
   play: async ({ canvas }) => {

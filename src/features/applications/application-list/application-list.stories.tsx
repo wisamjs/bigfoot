@@ -246,14 +246,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A job search a few weeks in: one table, ordered by what each application is waiting on. Progress
- * is a coloured label (Waiting with its days, Interview scheduled, Offer) and a mark per interview:
- * completed in green, the next in the brand colour, later ones muted. It says nothing of
- * interview notes, which the application page shows. Next is the soonest interview's
- * title over when it is, in the brand colour today or tomorrow, with "+N later"; while Waiting, "—",
- * as the progress pill already says it.
- */
 export const Default: Story = {
   play: async ({ canvasElement, canvas }) => {
     await expect(progressMarks(canvasElement, "Clio")).not.toHaveLength(0);
@@ -268,11 +260,6 @@ export const Default: Story = {
   },
 };
 
-/**
- * On a phone, each row stacks: the company, "role · Location", the progress pill with its
- * strip and "2 of 4" beside it, then Next on one line, with the chevron on the right. No head row:
- * the Sort menu sorts on a phone, so even a sortable table has no header to tap.
- */
 export const Phone: Story = {
   args: { sort: "progress", onSort: fn() },
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -292,10 +279,6 @@ export const Phone: Story = {
   },
 };
 
-/**
- * Filtered to Done: each Done application shows its outcome, its completed interviews marked in
- * grey, as the hiring process is over.
- */
 export const Done: Story = {
   args: { shown: "done" },
   play: async ({ canvasElement }) => {
@@ -321,13 +304,6 @@ const northwindTbd = withDateTbd(
   "Onsite Loop",
 );
 
-/**
- * Unscheduled interviews: Lumen Bio has only one ahead, so "Next round · date TBD" in a
- * neutral pill, sorted after Waiting, with Next just its title, as the pill says the date is TBD.
- * Northwind has a Scheduled
- * one too, so it stays "Interview scheduled" and the Unscheduled one counts in "+1 later". Both end
- * in a dashed mark in the brand colour.
- */
 export const DateTbd: Story = {
   args: { applications: [...jobSearch.filter((a) => ["stripe", "ramp"].includes(a.id)), lumenTbd, northwindTbd] },
   play: async ({ canvasElement, canvas }) => {
@@ -344,7 +320,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** The same on a phone: Next on one line, just "Hiring Manager", under the pill that says the date is TBD. */
 export const DateTbdPhone: Story = {
   args: DateTbd.args,
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -357,10 +332,6 @@ export const DateTbdPhone: Story = {
   },
 };
 
-/**
- * An Offer with an interview that never took place (Abandoned): its last mark a dashed grey
- * outline, after the grey completed ones.
- */
 export const DoneWithAnAbandonedInterview: Story = {
   args: { applications: [{ ...lumenTbd, status: "done", outcome: "offer", done_on: lumenTbd.applied_on }] },
   play: async ({ canvasElement }) => {
@@ -376,7 +347,6 @@ function progressMarks(canvasElement: HTMLElement, company: string) {
   return [...(row?.querySelectorAll("td:nth-child(2) [data-mark]") ?? [])];
 }
 
-/** A new job seeker's first few applications. */
 export const Few: Story = {
   args: {
     applications: jobSearch.filter((a) => ["stripe", "notion", "ramp"].includes(a.id)),
@@ -385,14 +355,12 @@ export const Few: Story = {
 
 export const Empty: Story = { args: { applications: [] } };
 
-/** Sample applications, which job seekers who signed up before onboarding stopped giving them keep, carry a Sample badge. */
 export const Sample: Story = {
   args: {
     applications: previewApplications(NOW).map((a) => ({ ...a, is_sample: true })),
   },
 };
 
-/** Each linked row ends in a quiet chevron, and the whole row opens the application; Next's tooltip is its only other control. */
 export const RowsOpenTheApplication: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryAllByRole("button").every((button) => button.dataset.slot === "tooltip-trigger")).toBe(true);
@@ -400,7 +368,6 @@ export const RowsOpenTheApplication: Story = {
   },
 };
 
-/** Just after adding Stripe: its row has a soft brand fill and ring. */
 export const JustAdded: Story = {
   args: { marked: "stripe" },
   play: async ({ canvasElement }) => {
@@ -410,7 +377,6 @@ export const JustAdded: Story = {
   },
 };
 
-/** The same on a phone, where each row stacks. */
 export const JustAddedPhone: Story = { ...JustAdded, globals: { viewport: { value: "mobile1", isRotated: false } } };
 
 /** The companies in the table's rows, top to bottom. */
@@ -420,11 +386,6 @@ function rowCompanies(canvasElement: HTMLElement) {
   );
 }
 
-/**
- * Sorted by progress, Home's default: interviews booked first, the highest Round
- * first (Asana and Okta both have Round 7 booked; Asana's is sooner), then Waiting with the most interviews behind it first, then Offers.
- * Each column header sorts by its column; the sorted one shows an arrow.
- */
 export const SortedByProgress: Story = {
   args: { sort: "progress", onSort: fn() },
   play: async ({ canvas, canvasElement, args, userEvent }) => {
@@ -435,7 +396,6 @@ export const SortedByProgress: Story = {
   },
 };
 
-/** Sorted by application: company A–Z, then role. */
 export const SortedByApplication: Story = {
   args: { sort: "application", onSort: fn() },
   play: async ({ canvasElement }) => {
@@ -444,13 +404,10 @@ export const SortedByApplication: Story = {
   },
 };
 
-/** Sorted by Next: the soonest interview first, then the longest wait, then Offers. */
 export const SortedByNext: Story = { args: { sort: "next", onSort: fn() } };
 
-/** Sorted by location A–Z, applications without one last. */
 export const SortedByLocation: Story = { args: { sort: "location", onSort: fn() } };
 
-/** The landing page's decorative copy: hidden from screen readers, not interactive. */
 export const Decorative: Story = {
   args: { applications: previewApplications(NOW), linked: false, decorative: true },
 };

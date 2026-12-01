@@ -6,8 +6,8 @@ import { LOCKED_MESSAGE, viewerCopy, waitingDays, type JourneyApplication, type 
 // (journey-text.test.ts). `now` is the viewer's: the journey renders in their browser.
 
 /**
- * Where things stand's badge: "Offer", "Interviewing", "Next round · date TBD" (only Unscheduled
- * interviews ahead), or "Waiting · 13 days" ("Waiting" with no date to count from).
+ * Where things stand's badge: the group, with the wait in days or, when only Unscheduled
+ * interviews are ahead, that the next round's date is TBD.
  */
 export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, group: JourneyGroup["id"], now: Date): string {
   if (group === "offer") return "Offer";
@@ -28,8 +28,8 @@ export const NOTHING_BOOKED = "Nothing booked yet";
 
 /**
  * What Next shows for an application in Where things stand: its interviews still ahead (Scheduled
- * ones by date, then Unscheduled ones), or with none, "Thinking it over" for an Offer and "Nothing
- * booked yet" otherwise. An Offer lists nothing ahead.
+ * ones by date, then Unscheduled ones), or with none, a line that depends on whether it's an
+ * Offer. An Offer lists nothing ahead.
  */
 export function journeyNext(app: Pick<JourneyApplication, "offer" | "interviews">): {
   upcoming: JourneyInterview[];

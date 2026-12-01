@@ -26,7 +26,7 @@ type FilterProps = {
   onProgress: (progress: ProgressFilter) => void;
 };
 
-/** "All", or the progress value's name. */
+/** The All choice's label, or the progress value's name. */
 export function progressLabel(progress: ProgressFilter): string {
   return progress === "all" ? "All" : PROGRESS_LABELS[progress];
 }
@@ -36,7 +36,7 @@ function choices(counts: Record<ProgressFilter, number>): ProgressFilter[] {
   return ["all", ...PROGRESS_VALUES.filter((progress) => counts[progress] > 0)];
 }
 
-/** The filter on wide screens (`lg` and up): "Progress", then a toggle group, one item per choice and its count. */
+/** The filter on wide screens (`lg` and up): a labelled toggle group, one item per choice and its count. */
 export function ProgressToggleGroup({ progress, counts, onProgress }: FilterProps) {
   const labelId = useId();
   return (
@@ -62,11 +62,7 @@ export function ProgressToggleGroup({ progress, counts, onProgress }: FilterProp
   );
 }
 
-/**
- * The filter below `lg`: a menu button showing the current choice ("Filter: Waiting"), in the picked
- * look while a value other than All is picked, opening "Filter by progress" with each choice and its
- * count, All set off first.
- */
+/** The filter below `lg`: a menu button in the picked look while a value other than All is picked. */
 export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
   // The menu opens inside the page's main landmark, not at the end of <body>.
   const [container, setContainer] = useState<HTMLElement | null>(null);
@@ -85,7 +81,7 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant="secondary"
-            // Its text is its name, "Filter: All", as the Sort menu's button beside it reads "Sort: Progress".
+            // Its text is its accessible name, like the sort menu's button beside it.
             className={filtered ? "border-line-brand bg-brand-soft text-fg-brand-strong hover:bg-brand-soft" : undefined}
           >
             <Funnel className="size-4" aria-hidden />
@@ -94,7 +90,7 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          // Named by its heading rather than by the button, as Radix would: "Filter by progress".
+          // Named by its heading rather than by the button, as Radix would.
           aria-labelledby={labelId}
           align="start"
           collisionPadding={16}
@@ -114,9 +110,8 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
 }
 
 /**
- * While filtered: "Showing 7 of 13" ("Showing 4 Done" for Done, which All doesn't count), announced
- * politely, and Clear filter, back to All. The live region stays in place while unfiltered, empty,
- * so the first filter is announced too.
+ * Done is counted on its own, as All doesn't count it. The live region stays in place while
+ * unfiltered, empty, so the first filter is announced too.
  */
 export function FilterStatus({ progress, shown, counts, onProgress, className = "" }: FilterProps & { shown: number; className?: string }) {
   const text = progress === "all" ? "" : progress === "done" ? `Showing ${shown} Done` : `Showing ${shown} of ${counts.all}`;

@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Fails when git tracks a file inside a node_modules folder, at any depth, and names each one. A
-// merge once committed 1,908 files from a stale extension/node_modules and nothing noticed.
-// .gitignore keeps new ones out, but not one added with `git add -f` or tracked before it.
-// Reads the index, so a staged file counts. Run by the pre-commit checks and CI's fast-checks.
+// Fails when git tracks a file inside any node_modules folder: a merge once committed 1,908
+// files from a stale extension/node_modules, and .gitignore misses `git add -f` and files tracked
+// before it. Reads the index, so a staged file counts.
 import { execFileSync } from "node:child_process";
 
 /**

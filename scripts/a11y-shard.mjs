@@ -1,7 +1,6 @@
-// Splits scripts/a11y.mjs's pages into shards, so CI can check them on parallel runners.
-// A11Y_SHARD=1/2 checks the first of two shards; unset, one shard holds every page.
-// Pages are split, not colour schemes: reflow, the phone and dialog keyboard checks run on the
-// first scheme only, so a light/dark split would be lopsided. A page's `states` stay with it.
+// Splits a11y.mjs's pages into shards for CI's parallel runners. Pages are split, not colour
+// schemes: reflow and the keyboard checks run on the first scheme only, so a light/dark split
+// would be lopsided.
 
 /**
  * The shard A11Y_SHARD names, as { index, total } with index from 1; every page when unset.
@@ -28,12 +27,11 @@ export function pageCost(page) {
 }
 
 /**
- * The pages in shard `index` of `total`: each page goes to the shard with the least work so far,
- * costliest page first, so the shards take about as long. Keeps the pages' own order.
+ * Each page goes to the shard with the least work so far, costliest first, so the shards take about as long.
  * @template {{ states?: unknown[] }} P
  * @param {P[]} pages
  * @param {{ index: number, total: number }} shard
- * @returns {P[]}
+ * @returns {P[]} in the pages' own order
  */
 export function shardPages(pages, { index, total }) {
   const load = Array.from({ length: total }, () => 0);

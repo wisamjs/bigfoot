@@ -7,10 +7,8 @@ import { Alert } from "@/components/ui";
 import { DELETED_PARAM } from "@/lib/routes";
 
 /**
- * "Interview deleted", once an application page opens after one of its interviews was deleted from
- * its own page (interviewDeletedHref). The status line is on the page from the start, empty, so screen readers
- * announce the text when it arrives. The search param then goes, so a refresh or a shared link
- * doesn't say it again.
+ * The status line is on the page from the start, empty, so screen readers announce the text when
+ * it arrives. The search param then goes, so a refresh or a shared link doesn't say it again.
  */
 export function DeletedNotice() {
   const deleted = useSearchParams().get(DELETED_PARAM);

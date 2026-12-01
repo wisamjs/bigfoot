@@ -7,12 +7,7 @@ import { DaysFromToday, ShortDay } from "@/features/applications/application-whe
 import { interviewHref } from "@/lib/routes";
 import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";
 
-/**
- * What an upcoming interview's prep looks back at, on its interview page's prep notes
- * card and its application page's next up card: up to two takeaways, each in a box with a
- * lightbulb and where it came from ("Takeaway from Hiring Manager · Nov 13", "From your last
- * Hiring Manager · Lumen Bio"), then They asked last time. Nothing when there is neither.
- */
+/** Shown on the interview page's prep notes card and the application page's next up card. */
 export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
   const { takeaways, theyAsked } = lookBack;
   if (takeaways.length === 0 && !theyAsked) return null;
@@ -30,11 +25,7 @@ export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
   );
 }
 
-/**
- * One takeaway in its box: where it came from, then the takeaway. One from this application names
- * its interview by title; one from elsewhere by the category they share: "From your last Hiring
- * Manager · Lumen Bio".
- */
+/** One from this application names its interview by title; one from elsewhere, by the category they share. */
 function TakeawayBox({ takeaway: { rule, application, interview } }: { takeaway: PrepTakeaway }) {
   return (
     <li className="flex min-w-0 gap-3 rounded-card bg-surface p-4">
@@ -96,10 +87,8 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
 }
 
 /**
- * Where a completed interview's takeaway for next time shows, one link per upcoming
- * interview, to its page: "Shows on Round 3 · Technical Deep-Dive, in 2 days →" (the next
- * interview of this application) and "Shows on your next Hiring manager: Tilth Agritech,
- * tomorrow →" (the next of the same category elsewhere). Nothing when neither exists yet.
+ * One link per upcoming interview it shows on: the next of this application, and the next of the
+ * same category elsewhere. Nothing when neither exists yet.
  */
 export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
   if (showsOn.length === 0) return null;

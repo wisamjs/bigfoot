@@ -2,7 +2,7 @@ import { Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui";
 
 /**
- * Marks a sample application (GLOSSARY.md). Says "Sample" in text, so it never relies on colour,
+ * Marks a sample application (GLOSSARY.md). It names itself in text, so it never relies on colour,
  * and stays on the application after the job seeker edits it.
  */
 export function SampleBadge() {

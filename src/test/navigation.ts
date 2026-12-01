@@ -1,7 +1,6 @@
-// A stand-in for next/navigation in component tests: `vi.mock("next/navigation", () => import("@/test/navigation"))`.
-// useSearchParams follows window.location as Next.js's does, including the window.history.pushState
-// and replaceState calls it integrates into the router, and Back and Forward (popstate), so a
-// component that keeps its view in the URL re-renders.
+// A stand-in for next/navigation in component tests. useSearchParams follows window.location, its
+// pushState and replaceState, and popstate, as Next.js's does, so a component that keeps its view in
+// the URL re-renders.
 import { useSyncExternalStore } from "react";
 import { vi } from "vitest";
 

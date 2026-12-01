@@ -37,8 +37,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The library on dark cards. */
 export const Dark: Story = { globals: { theme: "dark" } };
 
-/** The library on light cards. */
 export const Light: Story = { globals: { theme: "light" } };

@@ -1,7 +1,5 @@
-// The import boundaries in eslint.config.mjs (CODING_STANDARDS.md, "Where code goes") still bite:
-// each case lints one import as if it were the whole of a real file in the folder under test, and
-// checks whether boundaries/dependencies reports it. Without this, a config typo could quietly
-// allow everything.
+// Without this, a typo in eslint.config.mjs's import boundaries could quietly allow everything:
+// each case lints one import as if it were a whole file in the folder under test.
 import { ESLint } from "eslint";
 import { beforeAll, describe, expect, it } from "vitest";
 

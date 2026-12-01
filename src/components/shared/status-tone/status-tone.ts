@@ -65,21 +65,18 @@ export const GROUP_TONE: Record<ApplicationGroup["id"], Tone> = {
 /** An Unscheduled interview's mark: a dashed line in the brand colour. */
 export const UNSCHEDULED_MARK = "bg-[repeating-linear-gradient(90deg,var(--brand)_0_6px,transparent_6px_10px)]";
 
-/** The neutral pill of "Next round · date TBD" and "Upcoming · date TBD": neither warning nor blue. */
+/** The neutral pill of an Unscheduled interview: neither warning nor blue. */
 export const UNSCHEDULED_PILL = { pill: "border-line-medium bg-card-strong text-heading", dot: "bg-body-subtle" };
 
 /** An Abandoned interview's mark: a dashed grey outline, empty inside, as it never took place. */
 export const ABANDONED_MARK = "border border-dashed border-tone-gray-fg";
 
-/** The grey pill of "Didn't happen" on an Abandoned interview's page, as a Done application's Completed ones. */
+/** The grey pill of an Abandoned interview's page, as a Done application's Completed ones. */
 export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
 
 /**
- * Each interview's mark, on InterviewStrip (the applications list and the journey) and on the
- * application page's strip: completed ones as COMPLETED_MARK says, an
- * Unscheduled one of an In progress application dashed (UNSCHEDULED_MARK), an Abandoned one of a Done
- * application a dashed grey outline (ABANDONED_MARK), the next one in the brand colour, the ones after
- * it muted.
+ * Each interview's mark on an application's strip: an Unscheduled one dashed, an Abandoned one a dashed
+ * grey outline, the next one in the brand colour, and the ones after it muted.
  */
 export function interviewMark(interview: Pick<Interview, "completed" | "at">, status: Status, next: boolean): string {
   if (interview.completed) return COMPLETED_MARK[status];

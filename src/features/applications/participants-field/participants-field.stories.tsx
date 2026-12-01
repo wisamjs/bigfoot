@@ -36,10 +36,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A new interview at an application with nobody met yet: one blank row, and Add someone. */
 export const Empty: Story = {};
 
-/** People already on the application are offered as "Dana Lee · Recruiter"; picking one adds their row. */
 export const PickSomeoneMet: Story = {
   args: { known: [dana, sam] },
   play: async ({ canvas, userEvent }) => {
@@ -60,7 +58,6 @@ export const PickSomeoneMet: Story = {
   },
 };
 
-/** Several people, one with only a role, as Edit details opens them. */
 export const Filled: Story = {
   args: {
     known: [dana, sam],
@@ -71,7 +68,6 @@ export const Filled: Story = {
   },
 };
 
-/** Removing someone moves focus to the row that took their place. */
 export const Remove: Story = {
   args: Filled.args,
   play: async ({ canvas, userEvent }) => {
@@ -81,7 +77,6 @@ export const Remove: Story = {
   },
 };
 
-/** A row without a role, marked, with the reason under the field. */
 export const MissingRole: Story = {
   args: {
     initial: [{ key: "first", role: "", name: "Dana Lee" }],
@@ -92,7 +87,6 @@ export const MissingRole: Story = {
   },
 };
 
-/** Long roles and names wrap their rows rather than the page; on a phone, Name goes under Role. */
 export const LongText: Story = {
   args: {
     known: [

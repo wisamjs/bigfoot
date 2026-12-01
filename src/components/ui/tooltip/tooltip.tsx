@@ -5,10 +5,8 @@ import { cn } from "cn";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 /**
- * shadcn/ui Tooltip on Radix, styled per tooltips-popovers.md's light tooltip: the card colour, a
- * 1px line, heading text, 8px radius, shadow-xs. It opens on hover and focus, as Radix's does, and
- * on a tap too (phones have no hover, docs/guidelines/mobile.md): a tap on the trigger toggles it.
- * Each Tooltip brings its own provider, so nothing has to wrap the app.
+ * shadcn/ui Tooltip on Radix, styled per tooltips-popovers.md. It opens on a tap too, as phones have
+ * no hover (docs/guidelines/mobile.md). Each Tooltip brings its own provider, so nothing wraps the app.
  */
 
 const TapContext = React.createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null);

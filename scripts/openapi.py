@@ -1,14 +1,6 @@
-"""Writes the API's OpenAPI schema to api/openapi.json, or with --check fails when the staged copy
-of that file is out of date with the code. `npm run openapi` writes it; `npm run verify` (so the
-pre-commit hook) and CI's `fast-checks` job run the check, so every API change shows up in the PR
-diff as a schema change.
-
---check compares the staged copy (the one a commit would contain), not the copy on disk, so a
-regenerated but unstaged schema still fails. When the copy on disk is stale too, --check
-rewrites it, so the fix is to review it, `git add` it and commit again. It never stages the file.
-
-Runs on every commit, not only API ones: a FastAPI or Pydantic upgrade can change the schema.
-Needs no database or secrets: the schema is built from the code alone.
+"""Writes the API's OpenAPI schema to api/openapi.json, or with --check fails when the staged copy is out of date, so
+every API change shows in the PR diff. It runs on every commit, not only API ones, since a FastAPI or Pydantic upgrade
+can change the schema.
 """
 
 import difflib

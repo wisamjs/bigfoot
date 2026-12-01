@@ -1,11 +1,8 @@
 import Image from "next/image";
 
 /**
- * Bigfoot spot illustrations, in maroon fur. Decorative: an empty alt keeps
- * them out of the accessibility tree, so the text beside each one has to say everything. Transparent
- * WebP, so they sit on a card in light and dark mode alike. Small (under 85 KB, most under 45 KB) and
- * near the top of the page, so they load eagerly rather than pop in. Each sprite's comment says where
- * it goes; the ones marked with a ticket are placed by that ticket. illustrations.stories.tsx shows them all.
+ * Bigfoot spot illustrations. Decorative: an empty alt keeps them out of the accessibility tree, so the
+ * text beside each has to say everything. Small and near the top of the page, so they load eagerly.
  */
 
 type Props = { className?: string };
@@ -20,7 +17,7 @@ export function ClockBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-alarm-clock.webp" alt="" loading="eager" width={346} height={323} className={className} />;
 }
 
-/** Bigfoot shrugging beside a blank calendar: no interviews at all, "All quiet in the woods" (Home). */
+/** Bigfoot shrugging beside a blank calendar: no interviews at all (Home's empty state). */
 export function CalendarBigfoot({ className }: Props) {
   return <Image src="/illustrations/bigfoot-shrug-calendar.webp" alt="" loading="eager" width={326} height={346} className={className} />;
 }

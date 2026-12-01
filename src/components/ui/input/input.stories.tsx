@@ -26,13 +26,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** The placeholder in the body colour. */
 export const Empty: Story = { args: { defaultValue: undefined, placeholder: "e.g. Stripe" } };
 
-/** Brand-subtle border under the pointer. */
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Brand border and ring. */
 export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByLabelText("Company"));
@@ -40,16 +37,12 @@ export const Focused: Story = {
   },
 };
 
-/** Faded, and refuses typing. */
 export const Disabled: Story = { args: { disabled: true } };
 
-/** Danger border; Field puts the error under it. */
 export const Invalid: Story = { args: { "aria-invalid": true } };
 
-/** A password field, as the passcode and salary are. */
 export const Password: Story = { args: { type: "password", defaultValue: "maple-river-otter-42" } };
 
-/** Long text scrolls inside the field; the field never widens. */
 export const LongText: Story = {
   args: { defaultValue: "Stripe Payments Canada, Limited — Toronto office, Developer Experience and Infrastructure group" },
 };

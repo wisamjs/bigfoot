@@ -1,11 +1,7 @@
 /**
- * Finds a LinkedIn job on the company's own job board, so the application can keep that posting's
- * link instead of LinkedIn's, which stops working when the post closes.
- *
- * Greenhouse, Ashby, and Gem publish every company's open jobs through public, keyless APIs meant
- * for other sites to list them, and all three allow calls from any origin, so this needs no permission. The
- * company's board name is guessed from its LinkedIn name ("Grafana Labs" → grafanalabs,
- * grafana-labs, grafana); an unknown name is a 404. Nothing here reads LinkedIn's page.
+ * Finds a LinkedIn job on the company's own board, whose link outlives LinkedIn's closed post.
+ * Greenhouse, Ashby, and Gem serve open jobs through keyless APIs that allow any origin, so this
+ * needs no permission; the board name is guessed from the LinkedIn name, and a wrong guess is a 404.
  */
 
 import { isHttpUrl } from "./posting-url.js";
@@ -40,7 +36,7 @@ const BOARDS = [
 ];
 const TIMEOUT_MS = 8000;
 const MAX_CHOICES = 5;
-/** How alike two titles' words must be to offer one as a choice: "Data Analyst - Intern" and "Data Analyst, Intern" are 1. */
+/** How alike two titles' words must be to offer one as a choice; punctuation alone doesn't count. */
 const NEAR = 0.75;
 
 const SUFFIXES =
@@ -125,12 +121,7 @@ async function boardJobs(board, slug, fetchImpl) {
 }
 
 /**
- * The company's postings for a title.
- *
- * - `found`: the one posting with exactly that title. Safe to use without asking.
- * - `choices`: otherwise, postings to pick from: the same title in several locations, or titles
- *   close to it (LinkedIn may shorten one). Empty when nothing is close.
- *
+ * `found` is the exact title, else `choices` are close titles or locations, as LinkedIn may shorten one.
  * @returns {Promise<{ found: Posting | null, choices: Posting[] }>}
  * @typedef {{ title: string, url: string, location: string, ats: string }} Posting
  */

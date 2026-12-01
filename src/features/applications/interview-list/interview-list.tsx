@@ -10,12 +10,7 @@ import { EmptyState, InterviewGroup, PonderingCalendarBigfoot } from "@/componen
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
 import { Button, Card } from "@/components/ui";
 
-/**
- * The application page's interviews card: Add interview, then the interviews still ahead
- * after the next one (Later; the next one has its own card above), the completed ones, newest
- * first (Completed), and a Done application's Abandoned ones (Didn't happen). Each row
- * opens its interview page. With no interviews, Bigfoot and a first Add interview instead.
- */
+/** Leaves out the next interview, which has its own card above. */
 export function InterviewList({
   app,
   later,
@@ -111,7 +106,7 @@ function NoInterviews({ app }: { app: Application }) {
   );
 }
 
-/** "You applied 5 days ago." */
+/** How long ago the job seeker applied. */
 function Applied({ on }: { on: string }): ReactNode {
   return (
     <>

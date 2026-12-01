@@ -44,7 +44,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
 
-/** Open as an alert dialog, with focus inside and the page behind it inert. */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Delete application" }));
@@ -53,7 +52,6 @@ export const Open: Story = {
   },
 };
 
-/** Cancel closes it, and focus goes back to the button that opened it. */
 export const Cancelled: Story = {
   play: async ({ canvas, userEvent }) => {
     const opener = canvas.getByRole("button", { name: "Delete application" });

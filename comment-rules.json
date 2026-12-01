@@ -1,6 +1,8 @@
 {
   "ticket": "BIG-\\d+",
   "warningTerms": ["todo", "fixme", "xxx", "hack"],
+  "quotedCopy": "“[^”]*”|(?<!\\.md, |\\.md \\(|\\.md: )\"[A-Z][a-z][^\"]*\"",
+  "maxLines": 3,
   "directives": ["eslint-", "eslint ", "@ts-", "@vitest-environment", "prettier-ignore", "noqa", "type:", "!"],
   "ignore": ["supabase/migrations/"]
 }

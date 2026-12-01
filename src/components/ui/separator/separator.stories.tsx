@@ -16,14 +16,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A 1px rule in the line colour, hidden from screen readers. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("separator")).not.toBeInTheDocument();
   },
 };
 
-/** Split by a word: the "or" between two ways to fill in a form, which screen readers read. */
 export const WithLabel: Story = {
   args: { label: "or" },
   play: async ({ canvas }) => {

@@ -5,7 +5,7 @@ import { LandingPage } from "@/features/landing/landing-page/landing-page";
 
 // The landing page, signed out, as / renders it, at a laptop's width and a phone's: Bigfoot in
 // the hero, peeking over the applications preview, on each feature card and cheering in the closing
-// call. Every Bigfoot shows on a phone too. "Today" is fixed (src/test/pages.ts).
+// call. Every Bigfoot shows on a phone too. Today is fixed (src/test/pages.ts).
 
 const meta = {
   title: "Pages/Landing",
@@ -45,7 +45,6 @@ const landing: Story = {
 
 export const Desktop: Story = { ...landing, ...DESKTOP };
 
-/** On a phone: Bigfoot above the heading, the preview cut short, full-width buttons, nothing scrolls sideways. */
 export const Mobile: Story = {
   ...MOBILE,
   play: async (context) => {

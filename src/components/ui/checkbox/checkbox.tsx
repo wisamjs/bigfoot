@@ -6,10 +6,8 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * shadcn/ui's Checkbox as Candy's (radios-checkboxes-toggle.md): 18px with the 8px control radius,
- * a line-medium border on the card colour, brand when checked, and a brand-soft focus ring. Give it
- * a <Label htmlFor> at least 44px tall: the label is the touch target, so the box itself opts out of the 44px floor buttons get on
- * touch screens.
+ * shadcn/ui's Checkbox as Candy's (radios-checkboxes-toggle.md). Give it a <Label htmlFor> at least
+ * 44px tall: the label is the touch target, so the box opts out of the 44px floor buttons get.
  */
 function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (

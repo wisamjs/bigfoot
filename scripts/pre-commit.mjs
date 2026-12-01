@@ -1,24 +1,7 @@
 #!/usr/bin/env node
-// The pre-commit hook's checks (.githooks/pre-commit), run quietly so a commit costs an agent a line,
-// not a screen:
-// - First the fixers: ESLint's --fix, Prettier, and Ruff's formatter rewrite the staged files, and the
-//   hook stages what they changed. A staged file with unstaged changes too is left alone, so a partial
-//   stage stays partial; the checks report it instead.
-// - Then every check runs, a few at once, even after one fails. Spelling, Prettier, ESLint, and Ruff
-//   look at the staged files only; the rest (design tokens, stories present, the API unit tests, the
-//   OpenAPI schema, types, the Vitest tests with their coverage floor (the extension's among them), and every
-//   story in Chrome) look at the whole project, as `npm run verify` does, so committing is still the
-//   verify run.
-// - Each check writes everything it printed to .precommit-logs/<check>.log, ending with one
-//   `file:line: message` line per error. Every run empties the folder first.
-// - All passing prints `pre-commit: ok (<seconds>s)`. A failure prints, per failing check, its error
-//   count, its first two errors, and its log.
-// - The story tests retake the Pages snapshots in docs/snapshots/ (scripts/snapshot-store.mjs), which is
-//   git-ignored: the pictures stay on this machine.
-// Which checks a commit runs depends on what it touches, as CI's jobs do: each check's `scope` below, and
-// scripts/code-changed.mjs for what counts as docs, the app, and the extension.
-// The package.json scripts stay as they are for CI's jobs: the checks run them, with extra flags for a
-// machine-readable report, or the tool itself when they check only the staged files.
+// The pre-commit hook's checks, run quietly so a commit costs an agent a line, not a screen. A
+// staged file with unstaged changes is left unfixed, so a partial stage stays partial. The
+// package.json scripts stay as they are for CI's jobs, which run them too.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -54,11 +37,8 @@ export function spelled(path, { files, ignorePaths }) {
 }
 
 /**
- * The checks, in `npm run verify`'s order. `scope` says which commits run it: "always", "extension"
- * for one that touches the Chrome extension, a list of those, or, left out, "app" for one that touches
- * the app (scripts/code-changed.mjs). `files` picks the staged files a check looks at (one without it looks at
- * the whole project, and one whose pick is empty is skipped); `commands` builds what it runs from
- * those and a scratch folder; `parse` turns a failing run into one `file:line: message` per error.
+ * The checks, in `npm run verify`'s order. `scope` left out means "app" (code-changed.mjs); a check
+ * without `files` looks at the whole project, and one whose pick is empty is skipped.
  */
 export const CHECKS = [
   {

@@ -6,10 +6,9 @@ import type { Journey } from "@/lib/journey";
 import { previewApplications } from "@/lib/mock-data";
 import { application, interview, posting } from "@/test/applications";
 
-// The Pages stories' data: one job seeker's search, seen on every page at one fixed
-// "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. Every story runs at that
-// time (`parameters.now` in .storybook/preview.tsx, and .storybook/fixed-now.ts), so "Today",
-// "Tomorrow" and the calendar's month never drift. The companies are the ones the feature stories use.
+// The Pages stories' data: one job seeker's search, seen at one fixed today (Wednesday 18 November
+// 2026, 9:30 in the viewer's time zone; `parameters.now` in .storybook/preview.tsx), so relative
+// dates and the calendar's month never drift.
 
 const YEAR = 2026;
 const MONTH = 10; // November
@@ -274,12 +273,12 @@ export const postings = [
 /** Sample applications, as onboarding gave them to job seekers who signed up before it stopped. */
 export const samples = previewApplications(NOW).map((sample) => ({ ...sample, is_sample: true }));
 
-/** An Unscheduled interview of `app` ("Date TBD"), added `daysAgo`: the order added sets its round number. */
+/** An Unscheduled interview of `app`, added `daysAgo`: the order added sets its round number. */
 function unscheduledRound(app: string, id: string, fields: Partial<Interview> & Pick<Interview, "category" | "title">, daysAgo: number) {
   return interview(`${app}-${id}`, { application_id: app, at: null, completed: false, created_at: on(-daysAgo, 12), ...fields });
 }
 
-/** Through to the next round with no date yet: only an Unscheduled interview ahead, so "Next round · date TBD". */
+/** Through to the next round with no date yet: only an Unscheduled interview ahead. */
 export const harbour = inProgress("harbour", {
   company: "Harbour Analytics",
   title: "Senior Engineering Manager",
@@ -315,7 +314,7 @@ export const harbour = inProgress("harbour", {
   ],
 });
 
-/** Northwind Labs with a Final Panel confirmed but not booked after its Onsite Loop: both kinds ahead, so still "Interview scheduled". */
+/** Northwind Labs with a Final Panel confirmed but not booked after its Onsite Loop: both kinds ahead, so it stays scheduled. */
 export const northwindWithPanel: Application = {
   ...northwind,
   interviews: [...northwind.interviews, unscheduledRound("northwind", "panel", { category: "decision_maker", title: "Final Panel" }, 1)],
@@ -354,7 +353,7 @@ function journeyOf(apps: Application[]): Journey {
  */
 export const journey: Journey = journeyOf(applications);
 
-/** The journey with Unscheduled interviews: Harbour's "Next round · date TBD", and none on the calendar. */
+/** The journey with Unscheduled interviews: Harbour's, and none on the calendar. */
 export const unscheduledJourney: Journey = journeyOf(unscheduledApplications);
 
 export const SHARE_LINK_ID = "k7Qm2x9PaB";

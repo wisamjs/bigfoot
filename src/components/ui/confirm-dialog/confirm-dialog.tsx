@@ -16,11 +16,11 @@ import type { SaveResult } from "@/hooks/use-save-status";
 
 type ConfirmProps = {
   title: string;
-  /** What will happen, such as "Stripe, Designer will be deleted. This can’t be undone." */
+  /** What will happen, and that it can't be undone. */
   children: ReactNode;
-  /** The danger button, named for the action: "Delete", "Revoke", "Stop sharing". */
+  /** The danger button, named for the action. */
   actionLabel: string;
-  /** The danger button while the action runs: "Deleting…". */
+  /** The danger button's label while the action runs. */
   pendingLabel: string;
   action: () => Promise<SaveResult>;
   /**
@@ -31,10 +31,8 @@ type ConfirmProps = {
 };
 
 /**
- * Asks before something that can't be undone (delete, revoke, stop sharing), on AlertDialog.
- * Cancel has focus when it opens. The danger button runs `action` and is disabled until it
- * finishes; a failure shows under the message as an alert and the dialog stays open. Escape,
- * Cancel, and the close button call `onClose`; a click on the backdrop does nothing.
+ * Asks before something that can't be undone, on AlertDialog. The danger button is disabled until
+ * `action` finishes; a failure shows under the message, and the dialog stays open.
  */
 export function ConfirmDialog({ open, onClose, ...confirm }: ConfirmProps & { open: boolean; onClose: () => void }) {
   const cancelRef = useRef<HTMLButtonElement>(null);

@@ -9,11 +9,11 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
 export type SaveStatus =
   | { phase: "idle" }
   | { phase: "saving" }
-  /** `run` counts saves, so a second "Saved" restarts its fade instead of continuing the first. */
+  /** `run` counts saves, so a second save restarts the saved label's fade instead of continuing the first. */
   | { phase: "saved"; run: number }
   | { phase: "failed"; error: string };
 
-/** How long "Saved" stays before it goes back to nothing. SaveStatus fades it out over the end. */
+/** How long the saved label stays before it goes back to nothing. SaveStatus fades it out over the end. */
 export const SAVED_FOR_MS = 2000;
 
 /** Shown when a save throws instead of reporting an error, e.g. when the network is down. */

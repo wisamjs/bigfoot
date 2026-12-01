@@ -22,12 +22,8 @@ import { locationText, postingHost, type Posting } from "@/lib/applications";
 import { postingHref } from "@/lib/routes";
 
 /**
- * The postings list (GLOSSARY.md), the card on the postings page: the job seeker's postings,
- * newest first, each with its company and role, location, when it was saved, its posting link, and
- * Mark applied, which takes it off the list. A row opens its posting page from anywhere on it; the
- * posting link and Mark applied sit above that link. On a phone each row stacks, Mark applied last
- * and full width. The row just saved from Save posting is marked, as the applications list marks the
- * row just added. With none, Bigfoot and Save posting.
+ * A row opens its posting page from anywhere on it; the posting link and Mark applied sit above that
+ * link. The row just saved is marked, as the applications list marks the row just added.
  */
 export function PostingsList({ postings }: { postings: Posting[] }) {
   const added = useAddedApplication();

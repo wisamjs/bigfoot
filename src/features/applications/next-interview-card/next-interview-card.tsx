@@ -10,20 +10,8 @@ import { addDateHref, interviewHref } from "@/lib/routes";
 import { roundNumber, roundTitle, type Application, type Interview, type PrepLookBack as LookBack } from "@/lib/applications";
 
 /**
- * The application's next interview, first on its page: when it is, its title after its
- * round number ("Round 3 · Retrospective System Design") and its category, and Open
- * interview. Under them, what its prep looks back at: up to two takeaways and They
- * asked last time, as on its interview page. Then its prep notes, or Add prep notes to start them
- * on its interview page: the card is there to get ready, and interview notes come after.
- *
- * On a phone, its date tile has the time under it, so the day and time beside the category are
- * left to screen readers rather than said twice.
- *
- * An Unscheduled interview, next when nothing is Scheduled, has a "TBD" tile, "Next up ·
- * date TBD", and Add the date, which opens its interview page with Edit details open.
- *
- * On Home (`on="home"`), the job seeker's soonest upcoming interview: the
- * line under its title names the company and role too.
+ * Prep notes, not interview notes: the card is there to get ready. On a phone the date tile has the
+ * time under it, so the day and time beside the category are left to screen readers.
  */
 export function NextInterviewCard({
   app,
@@ -112,10 +100,8 @@ function WhenOff({ at }: { at: string | null }) {
 }
 
 /**
- * The line beside the category: the day and time, with the company and role first on Home.
- * On a phone, the tile and the time under it already say when, so the day and time are left to
- * screen readers. An Unscheduled interview has no day and time, so only Home's part, or
- * nothing.
+ * On a phone the tile and the time under it already say when, so the day and time are left to
+ * screen readers. An Unscheduled interview has no day and time, so only Home's part, or nothing.
  */
 function Where({ app, at, home }: { app: Application; at: string | null; home: boolean }) {
   if (!home && at === null) return null;
@@ -133,8 +119,8 @@ function Where({ app, at, home }: { app: Application; at: string | null; home: b
 }
 
 /**
- * "Open interview →": a CTA link, the card's least important action (buttons.md, Action Hierarchy),
- * as it goes where the title does. Beside the title on wide screens, under the buttons on a phone.
+ * A CTA link, the card's least important action (buttons.md, Action Hierarchy), as it goes where the
+ * title does.
  */
 function OpenInterviewLink({ href, className }: { href: string; className: string }) {
   return (
@@ -148,15 +134,8 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
 }
 
 /**
- * The card's buttons: Add the date for an Unscheduled interview (`addDateHref`), which
- * opens Edit details on its page, and Add prep notes while it has none; then on a phone, Open
- * interview as a CTA link under them. One brand button per view: Add the date is
- * brand on the application page, but Home has none, so there it is secondary, and Add
- * prep notes always is.
- *
- * On a phone two buttons share one row, splitting it equally, and their icons give way to
- * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
- * row is too narrow for a full label (`ButtonLabel`).
+ * One brand button per view: Add the date is brand on the application page, but Home has none, so
+ * there it's secondary. On a phone a pair splits its row, and only a pair shortens (`ButtonLabel`).
  */
 function Actions({ href, addDateHref, prepNotes, home }: { href: string; addDateHref: string | null; prepNotes: boolean; home: boolean }) {
   const pair = addDateHref !== null && !prepNotes;
@@ -215,10 +194,8 @@ function ActionButton({
 }
 
 /**
- * The label of a button in a pair sharing a phone's row: the full one, or the short one where half
- * the row is too narrow for it. Under 18rem, as on a 320 px phone, "Add prep notes"
- * (101 px) no longer fits its half, and both halves shorten together. The button's `aria-label`
- * keeps the full name either way.
+ * Under 18rem, as on a 320 px phone, the longer label no longer fits its half, so both halves
+ * shorten together. The button's `aria-label` keeps the full name either way.
  */
 function ButtonLabel({ full, short }: { full: string; short: string }) {
   return (

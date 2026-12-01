@@ -46,11 +46,8 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
 };
 
 /**
- * The application page's heading: the company, its role and location, and on the right
- * where it stands (its progress badge), Mark done… (the Change status choices) and ⋯, which holds
- * Delete application. On a phone, Mark done… folds into ⋯. Marking an In progress application Done
- * with Unscheduled interviews, or ones dated after now, first asks whether each happened (the Mark
- * done dialog); otherwise the pick saves at once.
+ * On a phone, Mark done… folds into ⋯. Marking an In progress application Done with Unscheduled
+ * interviews, or ones dated after now, first asks whether each happened (the Mark done dialog).
  */
 export function ApplicationHeader({ app }: { app: Application }) {
   const tracker = useSaveStatus();
@@ -58,7 +55,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
   const [asking, setAsking] = useState<MarkDoneAsking | null>(null);
 
   function change(picked: StatusChange) {
-    // "Dated after now" is worked out as the outcome is picked; the server checks it again.
+    // Which interviews are dated after now is worked out at the pick; the server checks it again.
     const interviews = picked.status === "done" ? interviewsToAsk(app, new Date()) : [];
     if (interviews.length > 0) setAsking({ change: picked, interviews });
     else void tracker.run(() => updateApplicationAction(app.id, picked));
@@ -92,9 +89,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
 }
 
 /**
- * A posting's heading: the company, its role and location, and on the right "Saved Nov 29"
- * where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
- * posting. It has no status choices: Mark applied is the one way on, to the application's page. On a
+ * A posting has no status choices: Mark applied is the one way on, to the application's page. On a
  * phone Mark applied stays out of ⋯, full width under the rest.
  */
 export function PostingHeader({ posting }: { posting: Posting }) {
@@ -142,7 +137,7 @@ function HeadingText({ app }: { app: Pick<Application, "company" | "title" | "lo
   );
 }
 
-/** Where the application stands, as a pill: "Waiting · 5 days", "Interview scheduled", "Offer", "Done · Rejected". */
+/** Where the application stands, as a pill. */
 export function ProgressBadge({ app }: { app: Application }) {
   const progress = applicationProgress(app);
   return (
@@ -170,7 +165,7 @@ function WaitingDays({ since }: { since: string | null }) {
   return <> · {days === 1 ? "1 day" : `${days} days`}</>;
 }
 
-/** "Mark done…" (or "Change status…" once Done): the Change status choices, on wide screens. */
+/** The Change status choices, on wide screens. */
 function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
   // The menu opens inside the page's main landmark, not at the end of <body>.
   const [container, setContainer] = useState<HTMLElement | null>(null);

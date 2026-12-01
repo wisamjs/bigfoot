@@ -13,12 +13,9 @@ import { shortDay } from "@/lib/format";
 import { journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib/journey";
 
 /**
- * Where things stand: the journey's applications, Offers first, then Interviewing, then
- * Waiting to hear back. Each row has the company and role, progress (ApplicationProgress, as the
- * applications list draws it: its group as a pill, with "Waiting · 13 days", and its InterviewStrip)
- * and Next (ApplicationNext, as the applications list draws it). The pill names the group, so the groups have no heading rows. Each
- * row is the applications list's (ApplicationTableRow) without its Location and chevron columns, so
- * on a phone it stacks into one column. Rendered in the browser only (JourneyView), so `now` is the viewer's.
+ * Each row is the applications list's (ApplicationTableRow) without its Location and chevron
+ * columns, so on a phone it stacks into one column. Rendered in the browser only (JourneyView),
+ * so `now` is the viewer's.
  */
 export function JourneyApplications({ applications, now }: { applications: JourneyApplication[]; now: Date }) {
   const groups = journeyGroups(applications);
@@ -74,7 +71,7 @@ function Row({ app, group, now }: { app: JourneyApplication; group: JourneyGroup
   );
 }
 
-/** The group as a pill, then its InterviewStrip ("2 of 4"), or "Applied Nov 18" before any interview. */
+/** The group as a pill, then its InterviewStrip, or the applied date before any interview. */
 function Progress({ app, group, now }: { app: JourneyApplication; group: JourneyGroup["id"]; now: Date }) {
   return (
     <ApplicationProgress
@@ -88,9 +85,8 @@ function Progress({ app, group, now }: { app: JourneyApplication; group: Journey
 }
 
 /**
- * Next, as the applications list draws it (ApplicationNext; on a phone ApplicationNextLine): the
- * next interview's title and when, "Thinking it over" for an Offer, or "Nothing booked yet". The row
- * isn't a link, so today and tomorrow stand out as a filled badge.
+ * Next, as the applications list draws it (ApplicationNext; on a phone ApplicationNextLine). The
+ * row isn't a link, so today and tomorrow stand out as a filled badge.
  */
 function Next({ app, phone = false }: { app: JourneyApplication; phone?: boolean }) {
   const { upcoming, empty } = journeyNext(app);

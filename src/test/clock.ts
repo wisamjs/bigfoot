@@ -7,10 +7,9 @@ import { beforeEach, vi } from "vitest";
  */
 export const NOW = new Date(2026, 10, 10, 12);
 
-// Only Date is faked: setTimeout and performance.now() stay real, so Testing Library's waits
-// and anything that times itself still work. Frozen before the test file loads, so fixtures
-// built at module load count from NOW too, and again before each test, since a test may move
-// the clock (vi.setSystemTime) or put it back (vi.useRealTimers).
+// Only Date is faked, so Testing Library's waits still work. Frozen before the test file loads, so
+// fixtures built at module load count from NOW too, and again before each test, since a test may
+// move the clock or put it back.
 vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });

@@ -1,17 +1,7 @@
 #!/usr/bin/env node
-// Smoke test: request every page in scripts/pages.mjs, plus the auth and API endpoints below,
-// then fail on any server error
-// logged while serving them. Catches request-time render errors that build and lint miss
-// (e.g. Cache Components prerender errors, which are logged by the dev server, not returned
-// in the response).
-//
-// Uses this checkout's dev server and API via scripts/servers.mjs: SMOKE_URL
-// (default http://localhost:3300) and API_URL (default http://localhost:8000) when they serve this
-// checkout, otherwise its own on free ports. A started API reads the test schema
-// (scripts/test-schema.mjs), rebuilt as it starts.
-// Server errors are read from .next/dev/logs/next-development.log, which every dev server writes.
-// Stops after 5 minutes, naming the page it was on, and names other checkouts' running browser
-// checks at the start and under a failure (scripts/check-run.mjs).
+// Smoke test: requests every page in pages.mjs and the endpoints below, then fails on any server
+// error logged meanwhile: Cache Components prerender errors are logged by the dev server, not
+// returned in the response, so build and lint miss them.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { startCheck } from "./check-run.mjs";
 import { showsText } from "./chrome.mjs";

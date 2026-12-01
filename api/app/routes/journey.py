@@ -1,7 +1,5 @@
-"""A viewer's side of a share link (GLOSSARY.md, docs/adr/0008): the passcode page's status, the
-passcode check that issues a viewer token, and the journey that token reads. No job seeker signs
-these requests; the link id and the passcode are the only way in. Also the job seeker's own preview
-of the same journey, which they sign."""
+"""A viewer's side of a share link (GLOSSARY.md, docs/adr/0008), which no job seeker signs: the link id and the
+passcode are the only way in. Also the job seeker's own preview of the same journey, which they sign."""
 
 from datetime import UTC, date, datetime
 from typing import Any
@@ -83,10 +81,9 @@ def get_status(request: Request, share_link_id: ShareLinkId) -> ShareLinkStatus:
     },
 )
 def open_share_link(request: Request, share_link_id: ShareLinkId, body: PasscodeAttempt) -> ViewerToken:
-    """Check the passcode and return a viewer token for this share link, valid until it expires.
-
-    A wrong passcode is counted; the 5th within 15 minutes locks the link, and while it is locked
-    even the right passcode is refused. Tries on one link take turns, so the count is exact."""
+    """Check the passcode and return a viewer token for this share link, valid until it expires. The 5th wrong
+    passcode within 15 minutes locks the link, even to the right one; tries on one link take turns, so the count
+    is exact."""
     with pool(request).connection() as conn, conn.transaction():
         link = conn.execute(
             "select passcode_hash, passcode_version, expires_at, expires_at <= now() as expired"
@@ -135,13 +132,9 @@ def open_share_link(request: Request, share_link_id: ShareLinkId, body: Passcode
     },
 )
 def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) -> Journey:
-    """The job seeker's journey: their In progress applications and Offers, with each one's company,
-    role, applied date, and interviews (category, title, and time). Of the other Done applications,
-    only when their completed interviews happened, for the count of interviews completed this month.
-    Salary, posting links, location, prep notes, interview notes, and outcome notes are never read.
-
-    Every request checks the link again, so stopping it, letting it expire, or changing its passcode
-    cuts the viewer off at once. Records when the link was last opened, to within a minute."""
+    """The job seeker's journey: their In progress applications and Offers, and when other Done applications'
+    interviews happened, for this month's count. Salary, links, location, and every kind of notes are never read.
+    Every request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once."""
     if viewer.share_link_id != share_link_id:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This token is for another share link")
     with pool(request).connection() as conn:

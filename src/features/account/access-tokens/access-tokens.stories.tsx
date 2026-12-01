@@ -33,12 +33,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One in use, one expired. */
 export const Default: Story = {};
 
 export const None: Story = { args: { tokens: [] } };
 
-/** Creating one shows its secret, the one time it's shown. */
 export const Create: Story = {
   beforeEach: () => {
     mocked(createAccessTokenAction).mockResolvedValue({
@@ -53,7 +51,6 @@ export const Create: Story = {
   },
 };
 
-/** A blank name shows its error beside the field and sends nothing. */
 export const NameNeeded: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create access token" }));
@@ -62,7 +59,6 @@ export const NameNeeded: Story = {
   },
 };
 
-/** The server refuses: the reason shows under the form. */
 export const CreateFails: Story = {
   beforeEach: () => {
     mocked(createAccessTokenAction).mockResolvedValue({
@@ -77,7 +73,6 @@ export const CreateFails: Story = {
   },
 };
 
-/** Revoking asks first, with Cancel focused. */
 export const Revoke: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Revoke Calendar cron job" }));
@@ -88,7 +83,6 @@ export const Revoke: Story = {
   },
 };
 
-/** Revoking fails: the dialog stays open and says why. */
 export const RevokeFails: Story = {
   beforeEach: () => {
     mocked(revokeAccessTokenAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });

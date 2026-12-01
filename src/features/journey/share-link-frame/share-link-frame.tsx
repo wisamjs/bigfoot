@@ -4,10 +4,8 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/features/shell";
 
 /**
- * The frame of a share link's pages before the journey: the wordmark over one centred
- * card, and "Private, view-only link" at the foot. Not a link home: a viewer has no account here.
- * `art` is the page's own Bigfoot, placed against the card: each page brings its own pose,
- * positioned absolutely so the card and its text never move.
+ * The frame of a share link's pages before the journey: the wordmark isn't a link home, as a
+ * viewer has no account here. `art` is positioned absolutely, so the card and its text never move.
  */
 export function ShareLinkFrame({ children, art }: { children: ReactNode; art?: ReactNode }) {
   return (

@@ -7,9 +7,8 @@ import { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shar
 import { useIsClient } from "@/hooks/use-is-client";
 import { DATE_TBD, fullDay } from "@/lib/format";
 
-// Interviews grouped by day: one DateTile per day on the left, that day's interviews
-// stacked beside it. Home's interviews card, the interviews page, and the journey's "After that"
-// all list interviews this way, so a change to how a day reads is made once.
+// Interviews grouped by day: Home's interviews card, the interviews page, and the journey all list
+// interviews this way, so a change to how a day reads is made once.
 
 /** The days' list, and its skeleton's, so the two can't drift apart. */
 const daysClasses = "gap-1 px-1 pb-3 sm:px-3";
@@ -23,10 +22,8 @@ export function InterviewDays({ children, className }: { children: ReactNode; cl
 }
 
 /**
- * One day of interviews: its DateTile, then its rows (InterviewItems without a tile) stacked beside
- * it. Today's tile (`tone="today"`) is blue, with "Today" under it and a blue rail beside its rows.
- * `at` is any moment of the day, or null for the interviews page's Date TBD group, whose tile reads
- * "TBD". The tile is for the eye; screen readers hear the day written out before its rows.
+ * One day of interviews: its DateTile, then its rows stacked beside it. `at` is any moment of the day,
+ * or null for the undated group. The tile is for the eye; screen readers hear the day written out.
  */
 export function InterviewDay({ at, tone = "outline", children }: { at: string | null; tone?: DateTileTone; children: ReactNode }) {
   const today = tone === "today";
@@ -49,7 +46,7 @@ export function InterviewDay({ at, tone = "outline", children }: { at: string | 
   );
 }
 
-/** The day written out for screen readers ("Wednesday, December 2"), in the viewer's time zone once in the browser. */
+/** The day written out for screen readers, in the viewer's time zone once in the browser. */
 function DayName({ at }: { at: string | null }) {
   const isClient = useIsClient();
   if (at === null) return <span className="sr-only">{DATE_TBD}</span>;

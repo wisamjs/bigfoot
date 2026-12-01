@@ -6,10 +6,8 @@ import { HeaderBigfoot } from "@/components/shared";
 type Mark = "footprint" | "bigfoot";
 
 /**
- * Text mark: job hunting is chasing Bigfoot. The footprint is Lucide's; the browser-tab icon is Bigfoot's face (scripts/app-icons.sh).
  * `compact` keeps only the mark below 768 px, where a busy header has no room for the name beside
- * its four pills;
- * the link around it must then carry an aria-label.
+ * its four pills; the link around it must then carry an aria-label.
  */
 export function Wordmark({ compact = false, mark = "footprint" }: { compact?: boolean; mark?: Mark }) {
   return (
@@ -27,9 +25,8 @@ function WordmarkMark({ mark }: { mark: Mark }) {
 }
 
 /**
- * Bigfoot standing at a header's left, in the signed-in header, the phone's menu, and the journey.
- * With `home`, a link there ("Bigfoot home"); without, as for a viewer, who has no Home,
- * just the mark. `onClick` closes the phone's menu when the link is followed.
+ * Bigfoot standing at a header's left. With `home`, a link there; without, as for a viewer, who
+ * has no Home, just the mark. `onClick` closes the phone's menu when the link is followed.
  */
 export function HeaderMark({ home, onClick }: { home?: string; onClick?: () => void }) {
   const mark = <Wordmark compact mark="bigfoot" />;

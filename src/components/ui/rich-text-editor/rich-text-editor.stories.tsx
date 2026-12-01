@@ -42,7 +42,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Empty: the placeholder, and no format pressed. */
 export const Empty: Story = {
   play: async ({ canvas }) => {
     const toolbar = canvas.getByRole("toolbar", { name: "Formatting" });
@@ -55,7 +54,6 @@ export const Empty: Story = {
   },
 };
 
-/** Every format: three sizes of title, bold, italics, underline, and both lists. */
 export const Formatted: Story = {
   args: {
     value:
@@ -66,11 +64,6 @@ export const Formatted: Story = {
   },
 };
 
-/**
- * Typing for real: a title from the toolbar, Bold from the toolbar, "- " starts a list; it reports
- * Markdown. ("# " and "1. " are checked in rich-text-editor.test.tsx: Testing Library's typing edits
- * the page behind the editor's back, which it can't follow once "# " has turned the line into a title.)
- */
 export const Typing: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "How it went" });
@@ -88,7 +81,6 @@ export const Typing: Story = {
   },
 };
 
-/** Cmd or Ctrl with B, I and U format what's selected. */
 export const Shortcuts: Story = {
   args: { value: "Notes" },
   play: async ({ args, canvas, userEvent }) => {
@@ -108,7 +100,6 @@ export const Shortcuts: Story = {
   },
 };
 
-/** The toolbar is one tab stop; arrow keys move along it. */
 export const ToolbarKeyboard: Story = {
   play: async ({ canvas, userEvent }) => {
     await waitFor(() => expect(canvas.getByRole("button", { name: "Large title" })).toBeEnabled());
@@ -121,7 +112,6 @@ export const ToolbarKeyboard: Story = {
   },
 };
 
-/** An error: the field is outlined in the danger colour and names its error. */
 export const WithError: Story = {
   args: { value: "Notes", error: "How it went can be at most 20,000 characters." },
   play: async ({ canvas }) => {
@@ -131,7 +121,6 @@ export const WithError: Story = {
   },
 };
 
-/** Long notes scroll inside the field once it reaches its height. */
 export const LongText: Story = {
   args: { value: Array.from({ length: 30 }, (_, n) => `- Point ${n + 1}: something that went well or didn't`).join("\n") },
 };

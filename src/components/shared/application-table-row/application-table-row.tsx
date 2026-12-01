@@ -44,12 +44,9 @@ type Props = {
 };
 
 /**
- * One application in a table, as the applications list and the journey's Where things stand draw
- * it: the company over the role, then progress and Next. On a phone the row stacks into its first
- * cell: company, role, progress, then Next; from `sm` up, progress and Next have columns.
- * The company is the row's heaviest text. Only the applications list's rows (`list`) have
- * a location, can open their application, and can be the one just added, so neither a plain row
- * with a chevron nor a marked journey row can be described.
+ * One application in a table; on a phone it stacks into its first cell. Only `list` rows open their
+ * application and can be the one just added, so neither a plain row with a chevron nor a marked
+ * journey row can be described.
  */
 export function ApplicationTableRow({ company, title, sample = false, progress, phoneProgress, next, phoneNext, list }: Props) {
   const href = list?.href;

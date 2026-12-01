@@ -12,7 +12,7 @@
 //   --selector <css>  capture only the first matching element (default: the full page)
 //   --state <name>    enter one of the page's `states` from scripts/pages.mjs first
 //   --expect <text>   pick the page whose `expect` is this text, where several share a path
-//                     (default: the first), e.g. --expect "Interview not found"
+//                     (default: the first; --list shows each page's)
 //   --signed-out      capture the signed-out page
 //   --out <dir>       where to write (default .next/captures)
 //   --list            print each page's path, expect and states, and stop

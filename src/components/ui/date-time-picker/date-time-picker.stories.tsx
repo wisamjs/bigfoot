@@ -20,7 +20,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** No date yet, so the time field waits, disabled. */
 export const Empty: Story = {
   args: { value: "" },
   play: async ({ canvas }) => {
@@ -47,7 +46,6 @@ export const Error: Story = {
   ),
 };
 
-/** Long labels are accessible names only; the fields keep their width. */
 export const LongText: Story = {
   args: {
     dateLabel: "Date of the onsite loop with the platform team, interview 4",

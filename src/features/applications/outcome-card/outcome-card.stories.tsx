@@ -73,7 +73,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Rejected, with a done date, an outcome note and two takeaways, newest interview first. Sad Bigfoot sits in the corner. */
 export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectArtClearOfText(canvasElement, "bigfoot-sad");
@@ -90,7 +89,6 @@ export const Default: Story = {
   },
 };
 
-/** Marked Done before Bigfoot recorded when: no date beside outcome, and no days counted. */
 export const WithoutDoneDate: Story = {
   args: { app: { ...birch, done_on: null } },
   play: async ({ canvas }) => {
@@ -99,7 +97,6 @@ export const WithoutDoneDate: Story = {
   },
 };
 
-/** No outcome note: the summary line ends with how it got there. */
 export const WithoutOutcomeNote: Story = {
   args: { app: { ...birch, outcome_note: null } },
   play: async ({ canvas }) => {
@@ -108,7 +105,6 @@ export const WithoutOutcomeNote: Story = {
   },
 };
 
-/** No interview has a takeaway: "What you're taking from it" is left out. */
 export const WithoutTakeaways: Story = {
   args: {
     app: {
@@ -125,13 +121,11 @@ export const WithoutTakeaways: Story = {
   },
 };
 
-/** Rejected in light mode. */
 export const RejectedLight: Story = {
   globals: { theme: "light" },
   play: async ({ canvasElement }) => expectArtClearOfText(canvasElement, "bigfoot-sad"),
 };
 
-/** An Offer: Bigfoot jumps for joy in the corner. */
 export const Offer: Story = {
   args: { app: offer },
   play: async ({ canvas, canvasElement }) => {
@@ -140,14 +134,12 @@ export const Offer: Story = {
   },
 };
 
-/** An Offer in light mode. */
 export const OfferLight: Story = {
   args: { app: offer },
   globals: { theme: "light" },
   play: async ({ canvasElement }) => expectArtClearOfText(canvasElement, "bigfoot-celebrating"),
 };
 
-/** Withdrawn the day they applied, before any interview. Only an Offer or a Rejection gets art. */
 export const SameDay: Story = {
   args: { app: { ...birch, outcome: "withdrawn", done_on: "2026-10-20", outcome_note: null, interviews: [] } },
   play: async ({ canvas, canvasElement }) => {
@@ -157,7 +149,6 @@ export const SameDay: Story = {
   },
 };
 
-/** One interview and one day: singular words. */
 export const OneOfEach: Story = {
   args: { app: { ...birch, outcome: "offer", done_on: "2026-10-21", outcome_note: null, interviews: [manager] } },
   play: async ({ canvas }) => {
@@ -168,7 +159,6 @@ export const OneOfEach: Story = {
 const longNote =
   "The hiring manager called to say they loved the platform roadmap discussion, but the role was reshaped into a staff engineer position after a reorg, and they went with an internal candidate who already knew the codebase.";
 
-/** A long outcome note and takeaway wrap inside the card, the full width under sad Bigfoot. */
 export const LongText: Story = {
   args: {
     app: {
@@ -186,7 +176,6 @@ export const LongText: Story = {
   play: async ({ canvasElement }) => expectArtClearOfText(canvasElement, "bigfoot-sad"),
 };
 
-/** An Offer with a long quote, in light mode: it runs the full width under celebrating Bigfoot. */
 export const OfferLongQuoteLight: Story = {
   args: {
     app: {

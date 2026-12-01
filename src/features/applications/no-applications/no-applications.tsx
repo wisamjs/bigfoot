@@ -34,9 +34,8 @@ export function NoPostings() {
 }
 
 /**
- * A progress filter that matches nothing, which only a stale URL can pick, as the filter
- * leaves out values with no applications: "No Waiting applications right now", and `action`, Clear
- * filter. Ruled below `lg`, under the card's toolbar.
+ * Only a stale URL can pick a filter that matches nothing, as the filter leaves out values with no
+ * applications. Ruled below `lg`, under the card's toolbar.
  */
 export function NoMatchingApplications({ label, action }: { label: string; action: ReactNode }) {
   return (

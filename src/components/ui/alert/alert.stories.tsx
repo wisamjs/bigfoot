@@ -27,14 +27,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The brand variant: news that isn't good or bad. */
 export const Brand: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Heads up")).toBeVisible();
   },
 };
 
-/** Something done, such as the account-deleted notice; `role="status"` so screen readers hear it. */
 export const Success: Story = {
   args: { variant: "success", role: "status" },
   render: (args) => (
@@ -65,7 +63,6 @@ export const Danger: Story = {
 
 export const Warning: Story = { args: { variant: "warning" } };
 
-/** Nested in a card, as the next interview's "What this is": the surface colour, the brand-coloured icon. */
 export const NeutralInset: Story = {
   args: { variant: "neutral", layout: "inset" },
   render: (args) => (
@@ -82,7 +79,6 @@ export const NeutralInset: Story = {
   ),
 };
 
-/** A strip under the header, as the journey's preview banner. */
 export const Banner: Story = {
   args: { layout: "banner" },
   parameters: { layout: "fullscreen" },
@@ -102,7 +98,6 @@ export const Banner: Story = {
   },
 };
 
-/** A long body wraps beside the icon. */
 export const LongText: Story = {
   render: (args) => (
     <Alert {...args}>

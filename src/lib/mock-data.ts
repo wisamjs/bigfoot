@@ -1,6 +1,6 @@
-// Made-up applications for the landing-page preview. Home reads real data from the API.
-// Upcoming interviews are dated from `now`, so Next reads "Tomorrow" and "In 2 days". A page built
-// ahead of time can't read the clock, so landing/hero-preview.tsx passes the visitor's today once hydrated.
+// Made-up applications for the landing-page preview, dated from `now` so the interviews stay
+// upcoming. A page built ahead of time can't read the clock, so landing/hero-preview.tsx passes the
+// visitor's today once hydrated.
 import type { Application, InterviewCategory } from "@/lib/applications";
 
 /** An interview as its category and title, and who's in it as [role, name] (GLOSSARY.md, participant). */

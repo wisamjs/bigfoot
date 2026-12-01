@@ -6,7 +6,7 @@ import { JourneyPreview } from "@/features/journey/journey-preview/journey-previ
 
 // The job seeker's own preview of their journey, whole, as /account/journey-preview renders it,
 // at a laptop's width and a phone's: a viewer's page under the preview banner, no Lock.
-// "Today" is fixed (src/test/pages.ts).
+// Today is fixed (src/test/pages.ts).
 
 const meta = {
   title: "Pages/Journey preview",

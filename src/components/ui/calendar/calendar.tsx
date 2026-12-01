@@ -39,6 +39,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       labels={{
+        // eslint-disable-next-line comments/no-quoted-copy -- the label format and react-day-picker's ordinal, not UI copy
         // "Tuesday, November 24, 2026": the day's number as shown, where react-day-picker's
         // "24th" would leave the visible "24" out of the name (WCAG 2.5.3).
         labelDayButton: (date, modifiers) =>

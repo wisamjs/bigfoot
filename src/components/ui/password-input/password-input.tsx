@@ -9,7 +9,7 @@ type PasswordInputProps = Omit<ComponentProps<"input">, "type"> & {
   /** Whether the value shows as text: controlled, so a Suggest that fills it in can also show it. */
   shown: boolean;
   onShownChange: (shown: boolean) => void;
-  /** The toggle's name, such as "Show passcode"; it says pressed while the value shows. */
+  /** The toggle's name; it says pressed while the value shows. */
   showLabel: string;
 };
 

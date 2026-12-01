@@ -35,10 +35,8 @@ function firewallHeaders(): Record<string, string> {
 }
 
 /**
- * How long the signed-in pages' reads are kept (docs/adr/0006). stale: the browser reuses a page it
- * already holds, with no request, for 5 minutes, so going back shows it at once; it is also the least
- * a read needs for a prefetch to carry it. revalidate: after a minute the server refreshes the read
- * in the background on the next visit. expire: after an hour unused, the next visit waits for the API.
+ * docs/adr/0006. The 5-minute stale lets going back show a page at once, and is also the least a
+ * read needs for a prefetch to carry it.
  */
 const PAGE_CACHE_LIFE = { stale: 300, revalidate: 60, expire: 3600 };
 
@@ -285,7 +283,7 @@ async function cachedShareLinks(jobSeekerId: string) {
   return send<ShareLink[]>(jobSeekerId, "/me/share-links");
 }
 
-/** `sharedBy` is the job seeker's name as their viewers see it: "Shared by Wisam Zaghal". */
+/** `sharedBy` is the job seeker's name as their viewers see it on the journey. */
 export function createShareLink(jobSeekerId: string, label: string, passcode: string, sharedBy: string) {
   return request<NewShareLink>(jobSeekerId, "/me/share-links", {
     method: "POST",
@@ -368,10 +366,9 @@ export function listPostings(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's applications, kept for a few minutes so going back to a page doesn't wait on the
- * API again (docs/adr/0006). Their changes through the Server Actions expire it at once. Changes made
- * with an access token (docs/adr/0003, such as the calendar cron) go straight to the API, so they show
- * once the lifetime below runs out. Use this for pages; `listApplications` always asks the API.
+ * Cached for pages (docs/adr/0006); `listApplications` always asks the API. Changes made with an
+ * access token, such as the calendar cron's (docs/adr/0003), skip the Server Actions that expire the
+ * cache, so they show only once its lifetime runs out.
  */
 export async function getApplications(jobSeekerId: string): Promise<Application[]> {
   // Outside the cached function: inside it, the call would run only on a miss.

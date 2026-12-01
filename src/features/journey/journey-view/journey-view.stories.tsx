@@ -7,8 +7,8 @@ import { dayOf, on } from "@/test/pages";
 import { JourneySkeleton, JourneyView } from "@/features/journey/journey-view/journey-view";
 
 // A share link's journey, as a viewer sees it. Times are relative to the stories' fixed now
-// (NOW, through `on`), so "Tomorrow" and "In 9 days" never drift; they show in the browser's time zone. Lock is mocked
-// (src/app/journey/[id]/__mocks__/actions.ts).
+// (NOW, through `on`), so relative days never drift; they show in the browser's time zone. Lock is
+// mocked (src/app/journey/[id]/__mocks__/actions.ts).
 
 /** Rows draw progress and Next twice, stacked for a phone and in columns wider: the ones showing. */
 const showing = (elements: HTMLElement[]) => elements.filter((element) => element.checkVisibility());
@@ -83,10 +83,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * With an Offer, applications Interviewing and Waiting: the counts, the next interview with what it
- * is, the calendar and After that, and Where things stand, with tomorrow's interview in a brand badge.
- */
 export const WithOffers: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Wisam’s journey" })).toBeVisible();
@@ -119,7 +115,6 @@ export const WithOffers: Story = {
   },
 };
 
-/** The Bigfoot family right of the heading, on a light page. */
 export const BigfootLight: Story = {
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -129,7 +124,6 @@ export const BigfootLight: Story = {
   },
 };
 
-/** No pronouns, and nothing private: no salary, notes or applications that ended without an Offer. */
 export const NoPronouns: Story = {
   play: async ({ canvasElement }) => {
     const text = canvasElement.textContent ?? "";
@@ -148,8 +142,8 @@ async function expectBigfootMark(canvasElement: HTMLElement) {
 }
 
 /**
- * The avatar's menu on wide screens: the app's account menu with "View only" and who shared
- * it where the app has the job seeker's name and email, then Dark mode and Lock; no Account, no Sign out.
+ * The avatar's menu on wide screens: the app's account menu with the view-only note and who shared
+ * it, then Dark mode and Lock; no Account, no Sign out.
  */
 async function openMenu(canvasElement: HTMLElement) {
   await expectBigfootMark(canvasElement);
@@ -166,14 +160,12 @@ async function openMenu(canvasElement: HTMLElement) {
   return menu;
 }
 
-/** The avatar's menu, open, in dark mode. */
 export const Menu: Story = {
   play: async ({ canvasElement }) => {
     await openMenu(canvasElement);
   },
 };
 
-/** The same in light mode. */
 export const MenuLight: Story = {
   globals: { theme: "light" },
   play: Menu.play,
@@ -207,7 +199,6 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument());
 }
 
-/** At 375 px, in light mode: the header and its menu. */
 export const PhoneLight: Story = {
   globals: { theme: "light", viewport: { value: "phone", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -215,10 +206,6 @@ export const PhoneLight: Story = {
   },
 };
 
-/**
- * On a phone: the next interview first, then the counts, the interviews with Show month and After
- * that (the interviews after the next, so never "Coming up"), and Where things stand.
- */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
@@ -236,7 +223,6 @@ export const Phone: Story = {
   },
 };
 
-/** Nothing booked: every application is waiting to hear back, so there is no next interview. */
 export const NothingBooked: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [fernway, quillon], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
@@ -246,11 +232,6 @@ export const NothingBooked: Story = {
   },
 };
 
-/**
- * Only an Unscheduled interview ahead: "Next round · date TBD" in a neutral pill, a dashed
- * mark, and Next its title alone, as the pill says the date is TBD (as the applications
- * list). There's no Next interview, nothing on the calendar, and no interview in the next 2 weeks.
- */
 export const DateTbd: Story = {
   args: {
     journey: {
@@ -278,7 +259,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** No applications in progress, and no Offers. */
 export const NoApplications: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
@@ -286,10 +266,6 @@ export const NoApplications: Story = {
   },
 };
 
-/**
- * Applications that ended without an Offer still count their completed interviews this month,
- * and show nothing else: here one, at midnight today.
- */
 export const DoneApplicationsCounted: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [on(0, 0)] } },
   play: async ({ canvas }) => {
@@ -299,7 +275,6 @@ export const DoneApplicationsCounted: Story = {
   },
 };
 
-/** Lock, in the avatar's menu, forgets the viewer's cookie for this link and goes back to the passcode page. */
 export const Lock: Story = {
   play: async ({ canvasElement }) => {
     const menu = await openMenu(canvasElement);
@@ -308,5 +283,4 @@ export const Lock: Story = {
   },
 };
 
-/** What the server sends until the browser knows the viewer's time zone. */
 export const Loading: Story = { render: () => <JourneySkeleton /> };

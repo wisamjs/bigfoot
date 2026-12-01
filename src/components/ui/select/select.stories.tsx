@@ -72,12 +72,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Nothing chosen yet: the placeholder in the body colour. */
 export const Empty: Story = { args: { value: "", placeholder: "Choose an application" } };
 
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Opens on click; the chosen item is ticked, and picking one closes the list and shows it. */
 export const Open: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Category" }));
@@ -92,7 +90,6 @@ export const Open: Story = {
   },
 };
 
-/** Reached with Tab, opened with Enter, and moved through with the arrow keys. */
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
@@ -104,7 +101,6 @@ export const Keyboard: Story = {
   },
 };
 
-/** Choices under headings, as Add interview's applications are: In progress, then Done. */
 export const Grouped: Story = {
   args: { grouped: true },
   play: async ({ canvas, userEvent }) => {
@@ -115,10 +111,8 @@ export const Grouped: Story = {
 
 export const Disabled: Story = { args: { disabled: true } };
 
-/** Danger border; Field puts the error under it. */
 export const Invalid: Story = { args: { invalid: true, value: "", placeholder: "Choose an application" } };
 
-/** A long choice is cut to one line in the field, and wraps in the open list. */
 export const LongText: Story = {
   args: {
     options: ["Northwind Traders · Senior Staff Software Engineer, Developer Platform and Internal Tools", ...CATEGORIES],

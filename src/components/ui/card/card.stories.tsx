@@ -14,7 +14,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Each rim: the plain line, the brand tint Home's cards share, the accent a takeaway stands out in, and danger. */
 export const Edges: Story = {
   render: (args) => (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -27,10 +26,6 @@ export const Edges: Story = {
   ),
 };
 
-/**
- * A section named by its heading, with its controls on the right (Home's and the journey's cards):
- * `asChild` makes the <section> the card, and its content runs edge to edge under the header.
- */
 export const WithHeader: Story = {
   args: { edge: "brand", className: undefined },
   render: (args) => (
@@ -52,7 +47,6 @@ export const WithHeader: Story = {
   },
 };
 
-/** On the narrowest phone the action wraps under the title instead of squeezing it. */
 export const WithHeaderOnPhone: Story = {
   ...WithHeader,
   globals: { viewport: { value: "mobile1", isRotated: false } },

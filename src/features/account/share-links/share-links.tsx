@@ -35,8 +35,8 @@ function useShareUrl() {
 }
 
 /**
- * "Preview Wisam’s journey": opens the job seeker's journey as their viewers see it, from
- * the Share your progress card and the Link ready dialog. `firstName` is the job seeker's.
+ * The link that previews the job seeker's journey as their viewers see it, from the Share your
+ * progress card and the Link ready dialog. `firstName` is the job seeker's.
  */
 export function PreviewJourneyLink({ firstName }: { firstName: string }) {
   return (

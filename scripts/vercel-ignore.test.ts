@@ -1,7 +1,6 @@
-// Vercel's ignored build step (vercel.json's `ignoreCommand`): a push to main whose changes are all
-// under extension/, the Chrome extension, deploys neither the app nor the API. The command exits 0 to skip
-// the build and anything else to build, and runs in the project's root directory: the repo's for the app,
-// api/ for the API. Run here against a scratch repo.
+// Vercel's ignored build step (vercel.json's `ignoreCommand`): a push to main touching only
+// extension/ deploys neither the app nor the API. It exits 0 to skip, and runs in the project's
+// root: the repo's for the app, api/ for the API.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

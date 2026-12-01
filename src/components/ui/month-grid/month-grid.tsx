@@ -25,12 +25,9 @@ type DaysProps = {
 };
 
 /**
- * A month as a calendar: its name between the previous and next arrows, read out as it
- * changes, then its weeks, Monday first, under their weekdays. Home's and the journey's
- * interviews calendars draw their months with it, and keep only what they put in a day (`marks`).
- * Today is outlined. With `picking`, each day of the month is a button and the picked one is filled
- * with the brand colour; without it the days are read-only. The neighbouring months' days fill out
- * the first and last weeks, quieter, and are skipped by screen readers.
+ * A month as a calendar, Monday first; Home's and the journey's calendars add only what goes in a day
+ * (`marks`). With `picking`, each day is a button. The neighbouring months' days fill out the first
+ * and last weeks, skipped by screen readers.
  */
 export function MonthGrid({
   id,

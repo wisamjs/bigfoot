@@ -8,7 +8,7 @@ import { ShareLinks } from "@/features/account/share-links/share-links";
 
 // The Account page's Share your progress card. Server Actions are mocked
 // (src/app/account/__mocks__/actions.ts) and succeed unless a story says otherwise. Dates are
-// relative to the stories' fixed now (NOW), so "Expires in 3 days" and "Viewed today" never drift.
+// relative to the stories' fixed now (NOW), so the expiry and last-viewed labels never drift.
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -46,13 +46,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No links yet: what a viewer sees and what stays private, then the first link's form. */
 export const NoLinks: Story = { args: { links: [] } };
 
-/** Two people can follow along: one has opened the link today, one hasn't yet. */
 export const LinksActive: Story = {};
 
-/** On its last day, the expiry is in the warning colour, with the time it stops. */
 export const ExpiresToday: Story = {
   // Halfway between now and midnight, so it is still today however late the story runs.
   args: { links: [{ ...momAndDad, expires_at: untilMidnight(0.5) }] },
@@ -61,7 +58,6 @@ export const ExpiresToday: Story = {
   },
 };
 
-/** An expired link is muted and keeps Copy link, Renew and Stop sharing. */
 export const Expired: Story = {
   args: { links: [{ ...uncleSami, expires_at: at(-2 * DAY), expired: true }, momAndDad] },
   play: async ({ canvas }) => {
@@ -70,12 +66,10 @@ export const Expired: Story = {
   },
 };
 
-/** Every link expired: no one can follow along until one is renewed. */
 export const AllExpired: Story = {
   args: { links: [{ ...momAndDad, expires_at: at(-1 * DAY), expired: true }] },
 };
 
-/** At 10 links, "Share with someone else" gives way to the limit. */
 export const AtTheLimit: Story = {
   args: {
     links: Array.from({ length: 10 }, (_, n) => ({ ...uncleSami, id: `link${String(n).padStart(6, "0")}`, label: `Cousin ${n + 1}` })),
@@ -86,7 +80,6 @@ export const AtTheLimit: Story = {
   },
 };
 
-/** Creating the first link opens the Link ready dialog, the one time its passcode is shown. */
 export const Create: Story = {
   args: { links: [] },
   beforeEach: () => {
@@ -115,7 +108,6 @@ export const Create: Story = {
   },
 };
 
-/** "+ Share with someone else" opens the same form under the links. */
 export const ShareWithSomeoneElse: Story = {
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Share with someone else" });
@@ -125,7 +117,6 @@ export const ShareWithSomeoneElse: Story = {
   },
 };
 
-/** A blank label and a short passcode show their errors beside the fields and send nothing. */
 export const FieldsNeeded: Story = {
   args: { links: [] },
   play: async ({ canvas, userEvent }) => {
@@ -137,7 +128,6 @@ export const FieldsNeeded: Story = {
   },
 };
 
-/** The server refuses: the reason shows under the form. */
 export const CreateFails: Story = {
   args: { links: [] },
   beforeEach: () => {
@@ -154,7 +144,6 @@ export const CreateFails: Story = {
   },
 };
 
-/** Copy link puts the full link on the clipboard and says so. */
 export const CopyLink: Story = {
   beforeEach: () => {
     const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
@@ -167,7 +156,6 @@ export const CopyLink: Story = {
   },
 };
 
-/** Renew makes the link work for 7 days from now, and says so to screen readers. */
 export const Renew: Story = {
   args: { links: [{ ...momAndDad, expires_at: at(-2 * DAY), expired: true }] },
   play: async ({ canvas, userEvent }) => {
@@ -177,7 +165,6 @@ export const Renew: Story = {
   },
 };
 
-/** Renewing fails: the card says why. */
 export const RenewFails: Story = {
   beforeEach: () => {
     mocked(renewShareLinkAction).mockResolvedValue({
@@ -191,7 +178,6 @@ export const RenewFails: Story = {
   },
 };
 
-/** Change passcode asks for a new one, then shows it once, like the Link ready dialog. */
 export const ChangePasscode: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Change passcode for Mom & Dad" }));
@@ -205,7 +191,6 @@ export const ChangePasscode: Story = {
   },
 };
 
-/** Stop sharing asks first, with Cancel focused, then deletes the link. */
 export const StopSharing: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Stop sharing with Mom & Dad" }));
@@ -217,7 +202,6 @@ export const StopSharing: Story = {
   },
 };
 
-/** Stopping fails: the dialog stays open and says why. */
 export const StopSharingFails: Story = {
   beforeEach: () => {
     mocked(stopSharingAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. The link still works. Try again." });
@@ -236,10 +220,6 @@ export const LongText: Story = {
   },
 };
 
-/**
- * A phone: each card has Copy link and ⋯, which holds Change passcode, Renew, and Stop
- * sharing; Stop sharing still asks first.
- */
 export const OnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
@@ -258,7 +238,6 @@ export const OnAPhone: Story = {
   },
 };
 
-/** Renew from ⋯ on a phone renews the link. */
 export const RenewOnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, userEvent }) => {

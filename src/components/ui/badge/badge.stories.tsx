@@ -15,7 +15,6 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Pill: Story = { args: { pill: true, children: "Sample" } };
 
-/** badges.md's variants, then the Round and Stage colours. */
 export const AllTones: Story = {
   render: (args) => (
     <div className="flex flex-wrap gap-2">
@@ -28,13 +27,11 @@ export const AllTones: Story = {
   ),
 };
 
-/** Badges don't truncate: a long label wraps inside a narrow parent. */
 export const LongText: Story = {
   args: { tone: "purple", children: "Hiring manager conversation with the VP of Engineering" },
   decorators: [(Story) => <div className="max-w-48">{Story()}</div>],
 };
 
-/** Led by a dot in the label's colour, on one line, as Home's progress labels are. */
 export const WithDot: Story = {
   render: (args) => (
     <div className="flex flex-wrap gap-2">

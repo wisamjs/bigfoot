@@ -50,10 +50,9 @@ def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
 
 
 def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
-    """Marking Done (GLOSSARY.md, Abandoned): each answer gives its interview the date it took place, keeps the
-    date it has, or leaves it undated, and so Abandoned. An interview still dated after now that no answer
-    covers loses its date: the job seeker didn't say it happened. 422 for an id that isn't this application's,
-    and for a date in the future that isn't the one the interview already has."""
+    """Marking Done (GLOSSARY.md, Abandoned): each answer dates its interview, keeps its date, or leaves it undated;
+    an interview still dated after now that no answer covers loses its date. 422 for an id that isn't this
+    application's, and for a future date that isn't the one the interview already has."""
     saved = {
         row["id"]: row["at"]
         for row in conn.execute(
@@ -182,16 +181,9 @@ def create_application_from_link(
 def update_application(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: ApplicationPatch
 ) -> Application:
-    """Change some of an application's fields and return it with its interviews.
-
-    Only the fields sent change. Setting the status to `in_progress` reopens it and clears its outcome, done
-    date, and outcome note; setting it to `done` needs an outcome, sent now or already set, and from
-    `in_progress` sets the done date to today unless one is sent. Setting the location to
-    anything but `hybrid` clears its office days.
-
-    Marking an In progress application Done can send `interviews`: whether each Unscheduled interview, or each
-    one still dated after now, happened (GLOSSARY.md, Abandoned). It is applied in the same transaction. An
-    interview it leaves out stays, or becomes, undated: Abandoned, which reopening makes Unscheduled again.
+    """Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's
+    rules). `done` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same
+    transaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).
     """
     changes = body.model_dump(exclude_unset=True)
     answers = changes.pop("interviews", None)

@@ -1,11 +1,6 @@
 /**
- * Job posting links: the one form the extension saves a link in, and how it knows two links are the
- * same posting.
- *
- * Greenhouse and Ashby posting links are rebuilt from their board and job id exactly as Bigfoot's
- * Add application saves them (`PostingLink.url` in api/app/postings.py), so a posting added from
- * either is found again from the other. A LinkedIn job is its /jobs/view/<id>/ link. Any other link
- * loses its tracking parameters and its fragment.
+ * Greenhouse and Ashby links are rebuilt exactly as `PostingLink.url` in api/app/postings.py builds
+ * them, so a posting added from the extension or the app is found again from the other.
  */
 import { linkedInJobLink } from "./linkedin.js";
 

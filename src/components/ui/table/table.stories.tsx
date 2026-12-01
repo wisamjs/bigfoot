@@ -43,7 +43,6 @@ function Rows() {
   );
 }
 
-/** In a frame of its own (the Privacy Policy's providers): row headers name each row. */
 export const Framed: Story = {
   render: (args) => (
     <Table {...args}>
@@ -56,7 +55,6 @@ export const Framed: Story = {
   },
 };
 
-/** Too wide for a phone, the frame scrolls sideways instead of the page, and Tab can reach it to scroll it. */
 export const FramedOnPhone: Story = {
   ...Framed,
   render: (args) => (
@@ -67,7 +65,6 @@ export const FramedOnPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/** Edge to edge inside a card, under its heading (the journey's Where things stand): the head row is tinted. */
 export const Flush: Story = {
   args: { flush: true },
   render: (args) => (
@@ -84,5 +81,4 @@ export const Flush: Story = {
   ),
 };
 
-/** Many short columns, packed tighter (the applications list), lined up with the card's heading. */
 export const FlushCompact: Story = { ...Flush, args: { flush: true, compact: true } };

@@ -9,10 +9,8 @@ import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 import { POSTINGS_HREF } from "@/lib/routes";
 
-// An application's page (/applications/[id]) and a posting's (/postings/[id]), each with its
-// loading state and its not-found page. The routes
-// load the data and work out the next up card's look back; the Pages/Application stories pass
-// fixed ones.
+// The routes load the data and work out the next up card's look back; the Pages/Application
+// stories pass fixed ones.
 
 /**
  * The application page. `lookBack` is the

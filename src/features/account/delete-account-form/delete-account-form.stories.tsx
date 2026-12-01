@@ -12,14 +12,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The button stays disabled until DELETE is typed. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Delete my account" })).toBeDisabled();
   },
 };
 
-/** Typing DELETE enables the button, which deletes the account. */
 export const Confirmed: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Type DELETE to confirm" }), "DELETE");
@@ -30,7 +28,6 @@ export const Confirmed: Story = {
   },
 };
 
-/** The server refuses: the reason shows above the button. */
 export const DeleteFails: Story = {
   beforeEach: () => {
     mocked(deleteAccountAction).mockResolvedValue({ error: "Couldn’t reach Bigfoot’s server. Nothing was deleted. Try again." });

@@ -23,11 +23,9 @@ function makeOutsideInert(from: HTMLElement | null) {
 }
 
 /**
- * While mounted, makes everything outside the element holding `ref` inert, as a native modal
- * <dialog> does, and gives it back on unmount. Radix's modal layers (Dialog, Select) only hide the
- * page with aria-hidden, which leaves it, and their focus guards, focusable inside an aria-hidden
- * region (axe's aria-hidden-focus). Backdrops stay live so a click on one still lands. Put `ref` on
- * a hidden element that is a direct child of the layer's content.
+ * Makes everything outside `ref`'s layer inert while mounted: Radix's modal layers only set
+ * aria-hidden, which leaves the page focusable (axe's aria-hidden-focus). Backdrops stay live so a
+ * click lands; put `ref` on a hidden element that is a direct child of the layer's content.
  */
 export function useInertOutside(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {

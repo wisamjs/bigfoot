@@ -1,6 +1,6 @@
 // Adding an application goes to the applications list. A slot keeps its last page when
 // the address changes by router.push unless the new address matches something in it, so the list's
-// address holds nothing here, and the dialog closes (Next.js docs, parallel routes, "Modals").
+// address holds nothing here, and the dialog closes (Next.js docs, parallel routes, modals).
 export default function Page() {
   return null;
 }

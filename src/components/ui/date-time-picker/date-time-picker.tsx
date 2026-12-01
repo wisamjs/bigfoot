@@ -13,11 +13,9 @@ export function splitDateTime(value: string): DateAndTime {
 }
 
 /**
- * shadcn/ui's date picker with a time field beside it. No time is assumed: the time field starts
- * empty, and stays disabled until there's a date. `onChange` runs when a date is picked or
- * cleared (Clearing the date clears the time too), and when the time field is left with a new time.
- * `onInput` runs on every edit, the time's keystrokes too, for a form that saves them itself.
- * Mount it again (with a `key`) to reset it to a new `value`.
+ * shadcn/ui's date picker with a time field. No time is assumed: the time starts empty, disabled until
+ * there's a date. `onInput` runs on every keystroke, for a form that saves them itself. Mount it again
+ * (with a `key`) to reset it to a new `value`.
  */
 export function DateTimePicker({
   id,
@@ -32,9 +30,9 @@ export function DateTimePicker({
 }: {
   /** The date button's id; the time field's is `${id}-time`. */
   id: string;
-  /** The date button's accessible name, such as "Date, interview 1". */
+  /** The date button's accessible name. */
   dateLabel: string;
-  /** The time field's accessible name, such as "Time, interview 1". */
+  /** The time field's accessible name. */
   timeLabel: string;
   /** The starting value, `yyyy-mm-ddThh:mm` or "". */
   value: string;

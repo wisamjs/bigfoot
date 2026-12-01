@@ -18,10 +18,9 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 
 /** Like getCurrentUser, but returns null instead of redirecting (for Server Actions). */
 export async function findCurrentUser(): Promise<CurrentUser | null> {
-  // Private: the result stays in this browser, never in a server cache. With a lifetime, a prefetch
-  // can carry the pages that read the session, which connection() kept out of every prefetch, so
-  // they show at once. 5 minutes, as long as the reads below it (docs/adr/0006). A
-  // private scope runs at request time, so Auth.js's crypto.getRandomValues() never meets prerender.
+  // Private keeps the session out of server caches and runs at request time, so Auth.js's
+  // crypto.getRandomValues() never meets prerender; the lifetime lets a prefetch carry the pages
+  // that read the session, as long as the reads below it (docs/adr/0006).
   "use cache: private";
   cacheLife({ stale: 300 });
   return toCurrentUser(await auth());

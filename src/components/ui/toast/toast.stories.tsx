@@ -30,13 +30,10 @@ export const Dark: Story = { globals: { theme: "dark" } };
 
 export const Light: Story = { globals: { theme: "light" } };
 
-/** A posting just saved from Save posting. */
 export const PostingSaved: Story = { args: { title: "Saved Northwind Labs" } };
 
-/** Just a title, with nothing to act on. */
 export const TitleOnly: Story = { args: { description: undefined, action: undefined } };
 
-/** A long company and title wrap instead of being cut off (mobile.md rule 2). */
 export const LongText: Story = {
   args: {
     title: "Added Northern Lights Software Engineering Co-operative of British Columbia",
@@ -44,7 +41,6 @@ export const LongText: Story = {
   },
 };
 
-/** Shown in the page's Toaster, which announces it to screen readers. */
 export const InToaster: Story = {
   render: (args) => (
     <>

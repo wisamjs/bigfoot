@@ -17,7 +17,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Who shared it, by first name and initials, and the passcode field. */
 export const EnterPasscode: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Wisam shared a job search with you" })).toBeVisible();
@@ -27,7 +26,6 @@ export const EnterPasscode: Story = {
   },
 };
 
-/** Bigfoot leans out from behind the card's right edge, on a light page wide enough for him. */
 export const BigfootLight: Story = {
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -37,7 +35,6 @@ export const BigfootLight: Story = {
   },
 };
 
-/** On a phone there is no room beside the card, so Bigfoot peeks in from the screen's edge, beside the initials. */
 export const BigfootPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -45,7 +42,6 @@ export const BigfootPhone: Story = {
   },
 };
 
-/** Show reveals what was typed. */
 export const ShowPasscode: Story = {
   play: async ({ canvas }) => {
     const field = canvas.getByLabelText("Passcode");
@@ -56,7 +52,6 @@ export const ShowPasscode: Story = {
   },
 };
 
-/** A wrong passcode says so under the field, and names the job seeker to check with. */
 export const WrongPasscode: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
@@ -69,7 +64,6 @@ export const WrongPasscode: Story = {
   },
 };
 
-/** The 5th wrong try locks the link: the button is disabled for 15 minutes. */
 export const LockedAfterATry: Story = {
   beforeEach: () => {
     mocked(openJourneyAction).mockResolvedValue({ status: "locked" });
@@ -82,7 +76,6 @@ export const LockedAfterATry: Story = {
   },
 };
 
-/** A link already locked when the page loads. */
 export const Locked: Story = {
   args: { locked: true },
   play: async ({ canvas }) => {
@@ -92,7 +85,6 @@ export const Locked: Story = {
   },
 };
 
-/** Bigfoot couldn't reach its server. */
 export const ServerUnreachable: Story = {
   beforeEach: () => {
     mocked(openJourneyAction).mockResolvedValue({ status: "error" });
@@ -104,7 +96,6 @@ export const ServerUnreachable: Story = {
   },
 };
 
-/** Too many tries from one network: the firewall answers before the action runs, and the form says to wait. */
 export const RateLimited: Story = {
   beforeEach: () => {
     mocked(openJourneyAction).mockRejectedValue(new Error("An unexpected response was received from the server."));
@@ -117,7 +108,6 @@ export const RateLimited: Story = {
   },
 };
 
-/** A link made before Bigfoot stored names: the same page, worded without one. */
 export const NoName: Story = {
   args: { sharedBy: null },
   play: async ({ canvas }) => {

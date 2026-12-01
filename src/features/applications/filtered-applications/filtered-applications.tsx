@@ -16,11 +16,8 @@ import { SortMenu } from "@/features/applications/sort-menu/sort-menu";
 import { progressCounts, type Application } from "@/lib/applications";
 
 /**
- * The applications page's list, below its heading: the progress filter (a toggle group
- * over the card on wide screens), then the card with the table. Below `lg` the card opens with a
- * toolbar: Sort by (on a phone, where the column headers are hidden) and the filter's menu button;
- * Add application is in the page's heading row at every width. Filter and sort are in the URL (useApplicationsView). A line under the table says
- * how many Done applications the Done filter would show.
+ * Below `lg` the card opens with a toolbar: the sort menu (on a phone, where the column headers are
+ * hidden) and the filter's menu button. Filter and sort are in the URL (useApplicationsView).
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {
   const { progress, sort, added, setProgress, setSort } = useApplicationsView();
@@ -69,9 +66,8 @@ export function FilteredApplications({ applications }: { applications: Applicati
 }
 
 /**
- * The card the table sits in, edge to edge, named for what it shows ("Waiting applications"). On
- * wide screens the table's head row opens it, so the card clips its corners and drops the row's top
- * rule; below `lg` the toolbar opens it, and its menus mustn't be clipped.
+ * On wide screens the table's head row opens the card, so it clips its corners and drops the row's
+ * top rule; below `lg` the toolbar opens it, and its menus mustn't be clipped.
  */
 export function ApplicationsCard({ label, children }: { label: string; children: ReactNode }) {
   return (

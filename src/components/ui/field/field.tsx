@@ -28,13 +28,9 @@ export function RequiredNote({ className }: { className?: string }) {
 }
 
 /**
- * A labelled form field: the label, the control passed as `children`, and the field's error
- * under it. The control takes `id`, and `invalidProps(`${id}-error`, error)` so the error is read
- * with the label. A `required` field shows a RequiredMark; the control still needs `required`.
- * A field that saves itself passes its SaveStatus as `status`, shown at the end of the label's line.
- * The label's id is `${id}-label`, for a control a label can't name, such as a ToggleGroup.
- * A `hint` shows under the control, as `${id}-hint`, until there's an error, which takes its place
- * with an alert icon; the control takes `hintedProps(id, error)` instead of `invalidProps`.
+ * A labelled form field. The control takes `id`, and `invalidProps` (or `hintedProps` with a `hint`) so
+ * the error is read with the label. A `required` field shows a RequiredMark; the control still needs
+ * `required`. The label's id is `${id}-label`, for a control a label can't name.
  */
 export function Field({
   id,

@@ -6,11 +6,8 @@ import { interviewCount } from "@/lib/format";
 export type StripInterview = Pick<Interview, "completed" | "at">;
 
 /**
- * An application's interviews as a strip of marks, in the order given (by date, then Unscheduled
- * ones), with "2 of 4" beside it: interviews completed, of all, as the application page's "2 of 4
- * interviews completed". Each mark takes its colour from interviewMark: the next one, the
- * first not completed of an In progress application, in the brand colour. Screen readers hear "2 of
- * 4 interviews completed". Nothing when there are no interviews.
+ * An application's interviews as a strip of marks (colours from interviewMark), with how many are
+ * completed beside it, read to screen readers as a sentence. Nothing when there are none.
  */
 export function InterviewStrip({ interviews, status }: { interviews: readonly StripInterview[]; status: Status }) {
   if (interviews.length === 0) return null;

@@ -8,10 +8,9 @@ import { inputVariants } from "@/components/ui/input/input";
 import { useInertOutside } from "@/hooks/use-inert-outside";
 
 /*
- * shadcn/ui's Select in Candy's look: the trigger is a field (inputs.md) with a chevron, and the
- * list opens below it like the app's menus (dropdown.md), as wide as the trigger or its longest
- * choice, kept 16px inside the screen, and scrolling when it's taller than the room there is.
- * Label the trigger with Label or Field: its `id` goes on SelectTrigger.
+ * shadcn/ui's Select in Candy's look (inputs.md, dropdown.md): the list is kept 16px inside the screen
+ * and scrolls when it's taller than the room there is. Label the trigger with Label or Field: its `id`
+ * goes on SelectTrigger.
  */
 
 function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {

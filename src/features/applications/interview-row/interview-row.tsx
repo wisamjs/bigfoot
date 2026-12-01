@@ -14,15 +14,8 @@ import { DATE_TBD } from "@/lib/format";
 const FOLD_LENGTH = 140;
 
 /**
- * One interview in the application page's interviews card: a date tile, its title with its
- * category beside it, its day and time. One still ahead says how far off it is; a
- * still ahead with no date (Unscheduled) has a "TBD" tile and reads "Date TBD"; a
- * Done application's Abandoned one (`abandoned`) has a dashed grey tile and reads "Didn't
- * happen", with its interview notes like a completed one's; a
- * completed one is marked Completed and shows its interview notes in full (how it went, They
- * asked and the takeaway), folded to the first paragraph on a phone behind Show all notes. The title is a link whose area covers the row, so the whole row
- * opens the interview page, where it is edited; the notes sit above that, so their text can be
- * selected.
+ * The title is a link whose area covers the row, so the whole row opens the interview page; the
+ * notes sit above that, so their text can be selected.
  */
 export function InterviewRow({
   applicationId,
@@ -61,7 +54,7 @@ export function InterviewRow({
   );
 }
 
-/** "Didn't happen", "Date TBD", or its day and time, with how far off it is while still ahead. */
+/** The day and time, with how far off while still ahead, or a stand-in when there's no date. */
 function When({ interview, abandoned }: { interview: Interview; abandoned: boolean }) {
   if (abandoned) return <span className="font-medium">{DIDNT_HAPPEN}</span>;
   if (interview.at === null) return <span className="font-medium text-fg-brand">{DATE_TBD}</span>;

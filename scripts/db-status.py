@@ -1,17 +1,6 @@
-"""Fails when a migration in supabase/migrations/ hasn't been applied to a database.
-
-- `npm run db:status` checks the database at DATABASE_URL (the dev Supabase project locally);
-  add `-- --apply` to apply the missing ones first. CI on main runs it with --apply, so a merged
-  migration reaches the dev database on its own (applying before merge would break main).
-- `--deploy` is the build step of the `bigfoot-api` Vercel project (api/pyproject.toml). It applies
-  the missing migrations to the database at MIGRATIONS_DATABASE_URL, which only Vercel holds, so a
-  merged migration reaches prod before the API deployment that needs it goes live. A failure fails
-  the build, and the previous deployment keeps serving. See docs/runbooks/database.md.
-
-Migrations are compared by name, not version: Supabase records the time a migration was
-applied (e.g. 20261111192423_rename_owner_id_to_job_seeker_id), not the timestamp in the
-repo's filename (20261111180000_rename_owner_id_to_job_seeker_id.sql). --apply records them
-the same way, so history matches what the Supabase connector's apply_migration writes.
+"""Fails when a migration in supabase/migrations/ hasn't been applied (docs/runbooks/database.md). Migrations are
+compared by name, not version: Supabase records when one was applied, not the timestamp in the repo's filename, and
+--apply records them the same way.
 """
 
 import os
@@ -37,12 +26,9 @@ def name(stem: str) -> str:
 
 
 def deploy_target(env: Mapping[str, str]) -> str | None:
-    """The database a Vercel build applies migrations to, or None to apply nothing.
-
-    Production must have MIGRATIONS_DATABASE_URL: a build without it fails rather than deploy an
-    API that may need a migration prod lacks. A Preview build applies only when its environment
-    sets one (to test this step against dev). Builds off Vercel apply nothing.
-    """
+    """The database a Vercel build applies migrations to, or None. Production fails without MIGRATIONS_DATABASE_URL
+    rather than deploy an API that may need a migration prod lacks; a Preview build applies only when its environment
+    sets one."""
     url = env.get("MIGRATIONS_DATABASE_URL", "").strip()
     match env.get("VERCEL_ENV"):
         case "production":

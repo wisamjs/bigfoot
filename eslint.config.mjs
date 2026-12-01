@@ -111,19 +111,26 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Comments: no ticket numbers and no TODOs (CODING_STANDARDS.md, "Comments"). Settings come from
-  // comment-rules.json, which scripts/check-comments.py shares for the files ESLint doesn't lint.
+  // Comments: no ticket numbers, TODOs, or quoted copy, at most three lines, and no story descriptions
+  // (CODING_STANDARDS.md, "Comments"). Settings come from comment-rules.json, which
+  // scripts/check-comments.py shares for the files ESLint doesn't lint.
   {
     ignores: commentSettings.ignore.map((folder) => `${folder}**`),
     plugins: { comments: commentsPlugin },
     rules: {
       "comments/no-ticket": "error",
+      "comments/no-quoted-copy": "error",
+      "comments/max-lines": "error",
       "no-warning-comments": ["error", { terms: commentSettings.warningTerms, location: "anywhere" }],
     },
   },
+  { files: ["**/*.stories.tsx"], rules: { "comments/no-story-description": "error" } },
+  // capture.mjs's header is the usage text its --help prints.
+  { files: ["scripts/capture.mjs"], rules: { "comments/max-lines": "off" } },
 
-  // Complexity: no function with more than 10 independent paths through it (CODING_STANDARDS.md,
-  // "Lint rule groups"). Every linted file, tests and scripts included; Ruff's C901 does the same for Python.
+  // Complexity: no function with more than 10 independent paths through it
+  // (CODING_STANDARDS.md, "Lint rule groups"). Every linted file, tests and scripts included;
+  // Ruff's C901 does the same for Python.
   { rules: { complexity: ["error", 10] } },
 
   // React: ESLint React's type-checked TypeScript preset.
@@ -152,8 +159,8 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Performance: the vercel-react-best-practices rules a linter can check (CODING_STANDARDS.md,
-  // "Performance rules"). The rest of that skill is checked in review.
+  // Performance: the vercel-react-best-practices rules a linter can check
+  // (CODING_STANDARDS.md, "Performance rules"). The rest of that skill is checked in review.
   {
     files: typeScriptFiles,
     plugins: { unicorn },
@@ -250,11 +257,8 @@ const eslintConfig = defineConfig([
               // views that Back returns to.
               account: ["shell"],
               applications: ["shell"],
-              // Home's Next up card is the application page's own, built from most of the
-              // applications feature; a later change moves it to shared. Home's
-              // NoApplications is the applications page's: the shared EmptyState draws it,
-              // but its Add link is the applications feature's. Home's interviews calendar is the interviews page's, until
-              // it comes off Home.
+              // Home borrows the applications feature's Next up card and NoApplications (whose Add
+              // link is that feature's), and the interviews page's calendar until it comes off Home.
               home: ["applications", "interviews", "shell"],
               // The interviews page's Add interview is the applications feature's, as Home's is.
               interviews: ["applications", "shell"],

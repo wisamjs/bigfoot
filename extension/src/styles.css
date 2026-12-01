@@ -1,8 +1,6 @@
 /*
- * The popup's and settings page's styles: Bigfoot's Candy design system, written out because Chrome
- * loads this file without a build. The token blocks copy src/app/globals.css's, name for name and
- * value for value, and `npm run tokens` fails when they drift apart; copy a changed value from there.
- * The classes below follow the app's Button, Input, ToggleGroup, and Alert.
+ * Candy written out by hand, because Chrome loads this file without a build. The token blocks copy
+ * src/app/globals.css's name for name and value for value; `npm run tokens` fails when they drift.
  */
 
 /* @tokens base */

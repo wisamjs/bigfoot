@@ -5,10 +5,8 @@ import { GROUP_TONE } from "@/components/shared/status-tone/status-tone";
 import type { ApplicationGroup, Status } from "@/lib/applications";
 
 /**
- * An application's progress, in the applications list and the journey's Where things stand: its
- * group as a coloured pill ("Waiting · 13 days", "Interview scheduled", "Offer"), and its
- * InterviewStrip, or `noInterviews` in the strip's place when it has none. Beside the pill on a
- * phone's stacked row (`inline`), under it in a progress column.
+ * An application's progress: its group as a coloured pill and its InterviewStrip, or `noInterviews` in
+ * the strip's place. Beside the pill on a phone's stacked row (`inline`), under it in a column.
  */
 export function ApplicationProgress({
   group,

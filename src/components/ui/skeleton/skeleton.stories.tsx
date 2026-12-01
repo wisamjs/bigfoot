@@ -12,7 +12,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** In a line of text, holding the place of a date until it loads, so nothing moves when it does. */
 export const InText: Story = {
   render: () => (
     <p className="m-0 text-base text-body">
@@ -21,7 +20,6 @@ export const InText: Story = {
   ),
 };
 
-/** A card's loading state: the heading stays real, only the data is shapes. */
 export const InLoadingRegion: Story = {
   render: () => (
     <LoadingRegion label="Loading your applications">

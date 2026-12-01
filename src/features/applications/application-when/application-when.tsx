@@ -11,10 +11,7 @@ import { longWeekday, relativeDays, shortDay, time, weekdayDay } from "@/lib/for
 // these renders after hydration. Until then a TextSkeleton holds its place, as wide as the words
 // usually are, so nothing moves when they arrive.
 
-/**
- * An interview's day and time, "Wed, Dec 2 · 1:30 PM", in the viewer's time zone. A narrow line
- * breaks it only at the dot, never inside the day or the time.
- */
+/** An interview's day and time in the viewer's time zone. A narrow line breaks it only at the dot. */
 export function InterviewDayTime({ at }: { at: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-36" />;
@@ -45,17 +42,14 @@ export function DaysFromToday({ date, capitalize = false }: { date: string; capi
   return <>{capitalize ? capitalizeText(days) : days}</>;
 }
 
-/** A moment's day without the year or time, "Nov 13", in the viewer's time zone: an interview's, or when a posting was saved. */
+/** A moment's day without the year or time, in the viewer's time zone. */
 export function ShortDay({ at }: { at: string }) {
   const isClient = useIsClient();
   if (!isClient) return <TextSkeleton className="w-12" />;
   return <time dateTime={at}>{shortDay(new Date(at))}</time>;
 }
 
-/**
- * "Get ready for Wednesday" when the interview is within the next 7 days, otherwise "Get ready for
- * Dec 2".
- */
+/** Names the weekday when the interview is within the next 7 days, otherwise the date. */
 export function GetReadyFor({ at }: { at: string }) {
   const today = useToday();
   if (!today) {

@@ -1,8 +1,6 @@
 /**
- * Sets (or, for null, removes) each search param of the page's URL, keeping the others: a page's
- * view kept in its URL, such as Home's month or the applications list's filter. Next.js
- * folds these history calls into its router, so useSearchParams follows them. `push` adds a history
- * entry, so Back returns to the view before; by default the entry is replaced.
+ * Sets (or, for null, removes) each search param of the page's URL, keeping the others. Next.js
+ * folds these history calls into its router, so useSearchParams follows them.
  */
 export function setViewParams(values: Record<string, string | null>, { push = false }: { push?: boolean } = {}) {
   const next = new URLSearchParams(window.location.search);

@@ -18,7 +18,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Closed: a brand "+ Add ▾", named "Add", a 44 px touch target. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     const add = canvas.getByRole("button", { name: "Add" });
@@ -28,7 +27,6 @@ export const Default: Story = {
   },
 };
 
-/** Open: Add application, Save posting, and Add interview, each with its icon and its page. */
 export const Open: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add" }));
@@ -43,10 +41,6 @@ export const Open: Story = {
   },
 };
 
-/**
- * Picking an item by keyboard puts focus back on the + at once, before the dialog it opens can mount,
- * so closing that dialog returns focus to the +, not the page.
- */
 export const PickByKeyboard: Story = {
   parameters: { nextjs: { appDirectory: true } },
   play: async ({ canvas }) => {

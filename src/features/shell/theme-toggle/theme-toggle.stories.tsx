@@ -13,7 +13,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Dark mode: a sun, pressed. */
 export const Dark: Story = {
   globals: { theme: "dark" },
   play: async ({ canvas }) => {
@@ -21,7 +20,6 @@ export const Dark: Story = {
   },
 };
 
-/** Light mode: a moon, not pressed. */
 export const Light: Story = {
   globals: { theme: "light" },
   play: async ({ canvas }) => {
@@ -29,7 +27,6 @@ export const Light: Story = {
   },
 };
 
-/** A click switches the page to dark and saves it; another switches it back. */
 export const Switches: Story = {
   globals: { theme: "light" },
   play: async ({ canvas, canvasElement }) => {

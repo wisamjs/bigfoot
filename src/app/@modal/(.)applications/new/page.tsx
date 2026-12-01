@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { AddApplicationDialog } from "@/features/applications";
 
-// Add application followed from any page: /applications/new, intercepted, opens as a
-// dialog over that page instead of leaving it. Opened directly, ../../../applications/new redirects.
-// `?save=posting` makes Save posting its brand button; the dialog reads it in the browser,
-// so it opens in the same render as the click and focus goes back to the + on closing.
+// Intercepts /applications/new so Add application opens as a dialog over the current page;
+// opened directly, ../../../applications/new redirects. The dialog reads `?save=posting` in the
+// browser, so it opens in the same render as the click and focus returns to the + on closing.
 export default function Page() {
   return (
     <Suspense>

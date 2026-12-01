@@ -4,10 +4,8 @@ import { expectBigfootClear } from "@/test/art";
 import { DESKTOP, journey, MOBILE, NARROW, PAGE, SHARE_LINK_ID, unscheduledJourney, user } from "@/test/pages";
 import { SharedPage, SharedPageSkeleton } from "@/features/journey/shared-page/shared-page";
 
-// A share link's page, whole, as /journey/[id] renders it for a viewer, at a laptop's
-// width and a phone's: the journey, the passcode page, or why the link no longer opens. Server
-// Actions are mocked (src/app/journey/[id]/__mocks__/actions.ts); "today" is fixed
-// (src/test/pages.ts). Alex's journey is the job seeker's own search from the other Pages stories.
+// A share link's page, whole, as /journey/[id] renders it for a viewer. Server Actions are mocked
+// (src/app/journey/[id]/__mocks__/actions.ts); today is fixed (src/test/pages.ts).
 
 const meta = {
   title: "Pages/Journey",
@@ -40,7 +38,6 @@ const inFlight: Story = {
 };
 export const InFlightDesktop: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...DESKTOP };
 export const InFlightMobile: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...MOBILE };
-/** The narrowest phone, 320px: the family right of the heading, which wraps short of it. */
 export const InFlightNarrow: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...NARROW };
 
 /** Nothing In progress and no Offers. */
@@ -63,7 +60,6 @@ const passcode: Story = {
 };
 export const PasscodeDesktop: Story = { ...withBigfoot(passcode, "bigfoot-peek-right"), ...DESKTOP };
 export const PasscodeMobile: Story = { ...withBigfoot(passcode, "bigfoot-peek-right"), ...MOBILE };
-/** The narrowest phone, 320px: Bigfoot peeks in from the screen's edge, beside the initials. */
 export const PasscodeNarrow: Story = { ...withBigfoot(passcode, "bigfoot-peek-right"), ...NARROW };
 
 /** The passcode page, locked after five wrong tries. */
@@ -85,7 +81,6 @@ const expired: Story = {
 };
 export const ExpiredDesktop: Story = { ...withBigfoot(expired, "bigfoot-peek-over"), ...DESKTOP };
 export const ExpiredMobile: Story = { ...withBigfoot(expired, "bigfoot-peek-over"), ...MOBILE };
-/** The narrowest phone, 320px: Bigfoot looks over the card, clear of the wordmark. */
 export const ExpiredNarrow: Story = { ...withBigfoot(expired, "bigfoot-peek-over"), ...NARROW };
 
 /** The link was stopped, or never existed. */
@@ -104,8 +99,8 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Unscheduled interviews: Harbour shows "Next round · date TBD", its Next is the title
- * alone (the pill says the date is TBD), and no Unscheduled interview is on the calendar or in the counts.
+ * Unscheduled interviews: Harbour's badge says the next round's date is TBD, its Next is the title
+ * alone, and no Unscheduled interview is on the calendar or in the counts.
  */
 const dateTbd: Story = {
   args: { page: { kind: "journey", journey: unscheduledJourney } },

@@ -23,7 +23,7 @@ import { interviewHref } from "@/lib/routes";
 // page both list interviews with them.
 
 /**
- * A group of interviews: its heading ("Coming up", "Date TBD") and count over its days. `ruled`
+ * A group of interviews: its heading and count over its days. `ruled`
  * sets it off from the group above it with a line.
  */
 export function AgendaGroup({

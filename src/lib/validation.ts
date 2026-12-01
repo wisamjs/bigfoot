@@ -1,7 +1,6 @@
-// Checks what a job seeker typed before it is sent, with the API's own rules (api/app/models.py)
-// and limits (APPLICATION_MAX_LENGTHS, INTERVIEW_NOTES_MAX_LENGTHS, INTERVIEW_TITLE_MAX_LENGTH, ACCESS_TOKEN_NAME_MAX): the forms run them to show
-// errors beside each field, and the Server Actions run them again, because anyone can call those
-// with any values. FastAPI and the database still check everything; this only answers sooner.
+// The API's own rules (api/app/models.py), run by the forms and again by the Server Actions, because
+// anyone can call those with any values. FastAPI and the database still check everything; this only
+// answers sooner.
 
 import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX } from "@/lib/account";
 import {
@@ -218,10 +217,8 @@ export function postingErrors(input: unknown, { creating }: { creating: boolean 
 }
 
 /**
- * What's wrong with adding from a posting link, as the API checks it: the link, any one
- * line up to the posting link's length (what isn't a posting link is the API's to say), and, when
- * sent, a company and title as Add application checks them. `applying` is Add application, which
- * also sends the applied date; Save posting sends none.
+ * The link is any one line up to the posting link's length, since what isn't a posting link is the
+ * API's to say. `applying` is Add application, which also sends the applied date; Save posting doesn't.
  */
 export function fromLinkErrors(input: unknown, { applying }: { applying: boolean }): FieldErrors {
   if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
@@ -275,10 +272,8 @@ const isBlankDate = (at: unknown) => at === undefined || at === null || at === "
 export type NoDateChoice = typeof DATE_TBD | typeof DIDNT_HAPPEN | null;
 
 /**
- * The date and time's problem (docs/adr/0009). A date and time, or the no-date choice (`noDate`),
- * is required when creating, and a change that sends `at` needs one of them too: nothing is assumed
- * from a date left empty. `latest`, when given, is the latest date allowed: a Done application's
- * interviews are given dates in the past.
+ * docs/adr/0009: creating, or a change that sends `at`, needs a date and time or the no-date choice,
+ * since nothing is assumed from a date left empty. `latest` keeps a Done application's interviews in the past.
  */
 function interviewDateError(fields: InterviewInput, creating: boolean, choice: NoDateChoice, latest?: Date) {
   if (fields.noDate !== undefined && typeof fields.noDate !== "boolean") return `Choose ${choiceText(choice)}.`;
@@ -312,9 +307,9 @@ function missingDateError(creating: boolean, choice: NoDateChoice) {
 }
 
 /**
- * The Mark done dialog's problem with one "Yes, it happened" answer: it needs a date and
- * time, in the past (before `now`), and not before the day it was applied for (`appliedOn`,
- * YYYY-MM-DD, compared with the date's day in the viewer's time zone). Null when it's fine.
+ * The Mark done dialog's problem with one interview marked as happened: it needs a date and time
+ * before `now`, and not before the day it was applied for (`appliedOn`, YYYY-MM-DD, compared with
+ * the date's day in the viewer's time zone).
  */
 export function happenedError(at: string | null, appliedOn: string, now: Date): string | null {
   if (at === null || !isTimestamp(at)) return "Enter when it happened.";
@@ -365,11 +360,8 @@ function personError(role: unknown, name: unknown): string | null {
 }
 
 /**
- * Problems with an interview's fields. `creating` checks a whole new interview, so the category, the
- * title, the date and time (or the no-date choice) and at least one participant are required;
- * otherwise only the fields given are checked, as a change, and none of those can be cleared.
- * `noDateChoice` says which choice leaves the date out (Date TBD unless said otherwise), and
- * `latest` is the latest date allowed, for a Done application's interview.
+ * Without `creating`, only the fields given are checked, as a change, and none of those can be
+ * cleared. `latest` is the latest date allowed, for a Done application's interview.
  */
 export function interviewErrors(
   input: unknown,

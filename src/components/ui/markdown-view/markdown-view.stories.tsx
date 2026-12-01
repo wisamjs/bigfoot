@@ -27,7 +27,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every format notes can hold: three sizes of title, all one level under the card, bold, italics, underline and lists. */
 export const Formatted: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("heading", { level: 3 })).toHaveLength(3);
@@ -35,7 +34,6 @@ export const Formatted: Story = {
   },
 };
 
-/** Notes written before formatting: each line on its own, and lines starting "- " as a list. */
 export const PlainText: Story = {
   args: { markdown: "Asked about caching.\nThen queues.\n\n- Send a thank-you\n- Ask about on-call\nDone." },
   play: async ({ canvas }) => {
@@ -44,7 +42,6 @@ export const PlainText: Story = {
   },
 };
 
-/** What a job seeker types shows as text: HTML, links and images go nowhere. */
 export const TypedHtml: Story = {
   args: { markdown: '<script>alert(1)</script> [link](https://example.com) <img src=x onerror="alert(1)">' },
   play: async ({ canvas }) => {
@@ -53,7 +50,6 @@ export const TypedHtml: Story = {
   },
 };
 
-/** Long text wraps, a long word too. */
 export const LongText: Story = {
   args: {
     markdown: `# ${"A very long title that keeps going ".repeat(4)}\n\n${"Supercalifragilisticexpialidocious".repeat(4)} and ${"words ".repeat(80)}`,

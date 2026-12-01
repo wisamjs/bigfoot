@@ -50,9 +50,8 @@ export async function waitFor(read, done, timeoutMs = REACTION_TIMEOUT_MS) {
 }
 
 /**
- * Whether a page's `text` shows `expect`, ignoring case. Smoke reads the HTML and the browser
- * checks read `innerText`, which applies `text-transform`, so a label in an uppercase style
- * (type-eyebrow) reads "ADDED" to one and "Added" to the other; both match it this way.
+ * Whether a page's `text` shows `expect`, ignoring case: smoke reads the HTML but the browser
+ * checks read `innerText`, which applies `text-transform`, so an uppercase style reads differently.
  */
 export function showsText(text, expect) {
   return (text ?? "").toLowerCase().includes(expect.toLowerCase());
@@ -75,10 +74,9 @@ export async function openPage(chrome, url, expect) {
 }
 
 /**
- * The expression stillPage() runs: resolves true once no animation or transition that ends is
- * running, two frames in a row (so one that starts as another ends is waited for too), or false
- * after `timeoutMs`. One that never ends (a spinner) can't be waited out, so it doesn't count; nor
- * does a finished one that holds its last frame (fill-mode-forwards), which getAnimations() keeps.
+ * Resolves true once no finite animation or transition has run for two frames in a row (so one
+ * starting as another ends is waited for too), or false after `timeoutMs`. Infinite ones (a
+ * spinner) and finished fill-mode-forwards ones, which getAnimations() keeps, don't count.
  */
 export function stillPageExpression(timeoutMs = PAGE_TEXT_TIMEOUT_MS) {
   return `new Promise((resolve) => {
@@ -136,13 +134,9 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
 }
 
 /**
- * Runs a page state's steps (scripts/pages.mjs). A `click` step focuses and clicks the first element
- * matching it whose text includes `text`, once React has hydrated it, as a pointer click in Chrome does, so a dialog it opens
- * knows where to return focus. With `pointer: true` it presses instead of clicking, for a Radix menu,
- * which opens on pointerdown. A `fill` step types `value` into the first element matching it, once React has hydrated it.
- * Each step waits for its effect, not a fixed time: a fill until React holds the value, a click until
- * the page stops changing, failing when either takes too long. Then waits for the page to show the
- * state's `expect`, failing if it never does, and for nothing on it to be moving.
+ * Steps wait for React to hydrate their target and for their effect, not a fixed time. A click
+ * focuses first, as a pointer click does, so a dialog knows where to return focus; `pointer: true`
+ * presses instead, for a Radix menu, which opens on pointerdown.
  */
 export async function enterState(chrome, state) {
   place = `${place.split(" state ")[0]} state "${state.name}"`;
@@ -274,13 +268,9 @@ async function focus(chrome) {
 }
 
 /**
- * Keyboard use of the topmost open modal dialog, which unit tests can't check (their DOM has no focus
- * model): focus starts inside it, Tab never reaches the page behind it, Escape closes it (or, holding
- * unsaved changes, asks first, with focus on the choices: Add application), and focus returns
- * to the control that opened it. Where the Tabs stop depends on how many controls the dialog has: on
- * the prompt's choices, Escape is Keep editing (src/features/applications/unsaved-changes), which must
- * leave the dialog open with focus inside it, and the next Escape is checked as above. Returns one line
- * per problem; none when no dialog is open.
+ * Keyboard use of the topmost open modal dialog, which unit tests can't check (their DOM has no
+ * focus model): focus starts and stays inside, Escape closes it (or asks first when it holds unsaved
+ * changes, whose keep-editing choice must leave it open), and focus returns to its opener.
  */
 export async function dialogKeyboardProblems(chrome) {
   const start = await focus(chrome);
@@ -378,11 +368,9 @@ async function settled(chrome) {
 }
 
 /**
- * The skip link on a freshly loaded page: the first Tab lands on it, and its target is the page's
- * one <main>. Pressing Enter on it scrolls there; Tab after that continues inside <main>.
- * Each press waits for the page to settle first, and each judgment after it, so a slow machine (CI)
- * judges the same page a fast one does, not one still swapping its skeleton for its content.
- * Returns one line per problem.
+ * The skip link: the first Tab lands on it and it leads into the page's one <main>. Each press and
+ * judgment waits for the page to settle, so a slow machine (CI) judges the same page a fast one
+ * does, not one still swapping its skeleton for its content.
  */
 export async function skipLinkProblems(chrome) {
   if (!(await settled(chrome))) return [`the page was still changing after ${SETTLE_TIMEOUT_MS / 1000}s, so the skip link wasn't checked`];
@@ -465,9 +453,9 @@ export async function launchChrome() {
   const listeners = [];
   ws.addEventListener("message", (event) => {
     const message = JSON.parse(event.data);
-    // "Leave site?": a page holding unsaved changes asks before going (UnsavedChanges), once a real key
-    // press (dialogKeyboardProblems) has given it user activation. Leaving is what the check wants, and
-    // an unanswered prompt would stop every later navigation.
+    // A page holding unsaved changes asks before going (UnsavedChanges) once a real key press has
+    // given it user activation. Leaving is what the check wants, and an unanswered prompt would stop
+    // every later navigation.
     if (message.method === "Page.javascriptDialogOpening" && message.params.type === "beforeunload") {
       ws.send(JSON.stringify({ id: ++nextId, method: "Page.handleJavaScriptDialog", params: { accept: true } }));
       return;
@@ -528,10 +516,9 @@ function followHeaderLinkExpression(label) {
 }
 
 /**
- * Following the header's links from a page scrolled to its foot: each page must open at
- * its top. `tour` is the labels to follow in turn, from the page open now; a page Next.js kept from
- * an earlier visit (<Activity>) is scrolled by its router, which `scroll-behavior: smooth` sent to
- * the footer. Returns one line per page that didn't open at its top.
+ * Following the header's links from a page scrolled to its foot: each must open at its top. A page
+ * Next.js kept from an earlier visit (<Activity>) is scrolled by its router, which
+ * `scroll-behavior: smooth` sent to the footer.
  */
 export async function navigationScrollProblems(chrome, tour) {
   const problems = [];

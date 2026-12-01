@@ -8,10 +8,9 @@ import { interviewCount, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
- * The journey's interviews card, read-only: the month grid with a dot under each day that
- * has interviews (the brand colour while any is ahead, grey once all are done) and today outlined,
- * then the upcoming interviews after the next one, headed "After that" at every width so it doesn't
- * read as the whole list. On a phone the list comes first, and Show month opens the grid. Nothing here links anywhere: a viewer can't open an interview.
+ * The journey's interviews card, read-only: a viewer can't open an interview, so nothing here
+ * links anywhere. The list after the next interview keeps its heading at every width, so it
+ * doesn't read as the whole list.
  */
 export function JourneyCalendar({
   interviews,
@@ -78,7 +77,7 @@ function Legend() {
   );
 }
 
-/** "After that": each upcoming interview after the next, by day. */
+/** Each upcoming interview after the next, by day. */
 function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; now: Date }) {
   return (
     <InterviewGroup

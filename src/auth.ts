@@ -13,10 +13,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/",
   },
   callbacks: {
-    // Records the job seeker once per sign-in
-    // (docs/adr/0006). A failure stops the sign-in, which lands on the landing page to try again,
-    // so nobody reaches an empty Home that was never set up. Imported here, not at the top,
-    // so the proxy's bundle (which also loads this file) doesn't carry the API client.
+    // Records the job seeker once per sign-in (docs/adr/0006). A failure stops the sign-in, so
+    // nobody reaches a Home that was never set up. Imported here, not at the top, so the proxy's
+    // bundle (which also loads this file) doesn't carry the API client.
     async signIn({ account }) {
       if (!account?.providerAccountId) return false;
       const { onboard } = await import("@/lib/api");

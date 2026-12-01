@@ -2,11 +2,8 @@ import { Button, SaveStatus } from "@/components/ui";
 import type { SaveTracker } from "@/hooks/use-save-status";
 
 /**
- * Where the form sits, which sets its foot's layout:
- * - `page`: an Add page (Add interview). On a phone the foot sticks to the bottom of the screen, so
- *   the button is in reach however long the form is (docs/guidelines/mobile.md).
- * - `dialog`: Add application's dialog, or its sheet on a phone, whose few fields keep the
- *   button in reach. On a phone the button spans the sheet, with the save status above it.
+ * `page`: on a phone the foot sticks to the screen's bottom, keeping the button in reach on a long
+ * form (docs/guidelines/mobile.md). `dialog`: its few fields keep the button in reach already.
  */
 type AddFormPlace = "page" | "dialog";
 
@@ -19,10 +16,8 @@ const FOOT_CLASSES: Record<AddFormPlace, string> = {
 type OtherAdd = { text: string; onClick: () => void };
 
 /**
- * The foot of an Add form: its save status and its submit button, with any `otherAdd` as a secondary
- * button to its left, or under it on a phone, both spanning a dialog's sheet. The submit button comes
- * first in the DOM, so Enter in a field still submits. There's no Cancel: the page's back link, or the
- * dialog's Close, leaves it. And no "Saved": the form goes once it's added.
+ * The submit button comes first in the DOM, so Enter in a field still submits. There's no saved
+ * label: the form goes once it's added.
  */
 export function AddFormActions({
   tracker,
@@ -34,12 +29,12 @@ export function AddFormActions({
   failureShown = false,
 }: {
   tracker: SaveTracker;
-  /** What is being added, for the save status, such as "New interview". */
+  /** What is being added, named in the save status. */
   label: string;
   submitText: string;
   otherAdd?: OtherAdd;
   place?: AddFormPlace;
-  /** What the save status says while adding, such as "Reading the posting…". */
+  /** The save status's text while adding. */
   savingText?: string;
   /** Whether the form shows why adding failed beside a field, so the save status needn't repeat it. */
   failureShown?: boolean;
