@@ -439,7 +439,7 @@ export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete interview" }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   },

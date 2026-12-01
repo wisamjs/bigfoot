@@ -476,7 +476,7 @@ describe("the interview page heading", () => {
     await user.click(screen.getByRole("button", { name: "More actions, Technical" }));
     expect(screen.queryByRole("menuitem", { name: "Edit details" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Delete interview?" });
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     expect(actions.deleteInterviewAndLeaveAction).toHaveBeenCalledWith("birch", "i1");
@@ -487,7 +487,7 @@ describe("the interview page heading", () => {
     await user.click(screen.getByRole("button", { name: "More actions, Technical" }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   });
 
