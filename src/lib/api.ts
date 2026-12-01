@@ -172,9 +172,9 @@ async function apiError(
   return { message: `Request failed (${res.status})` };
 }
 
-/** Records the job seeker; the first time only, gives them sample applications. Idempotent. */
+/** Records the job seeker, and when they were last seen. Idempotent. */
 export function onboard(jobSeekerId: string) {
-  return request<{ samples_seeded: boolean }>(jobSeekerId, "/me/onboard", { method: "POST" });
+  return request<void>(jobSeekerId, "/me/onboard", { method: "POST" });
 }
 
 /** What the database holds about the job seeker besides their applications (GET /me). */
@@ -183,6 +183,7 @@ export type JobSeekerRecord = {
   job_seeker_id: string;
   /** ISO timestamp: when they first signed in. */
   created_at: string;
+  /** ISO timestamp: when they received sample applications; null if they never did (BIG-326). */
   samples_seeded_at: string | null;
   last_seen_at: string;
 };

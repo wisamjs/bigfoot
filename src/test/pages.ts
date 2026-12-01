@@ -271,7 +271,7 @@ export const postings = [
   posting("kestrel", { company: "Kestrel Analytics", title: "Senior Frontend Engineer", created_at: on(-6, 12) }),
 ];
 
-/** A new job seeker's sample applications, as onboarding adds them. */
+/** Sample applications, as onboarding gave them to job seekers who signed up before BIG-326. */
 export const samples = previewApplications(NOW).map((sample) => ({ ...sample, is_sample: true }));
 
 /** An Unscheduled interview of `app` ("Date TBD", BIG-221), added `daysAgo`: the order added sets its round number. */

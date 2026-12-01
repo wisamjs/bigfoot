@@ -5,7 +5,7 @@ import { SESSION_MAX_AGE_DAYS } from "@/lib/session";
 // Auth.js itself is a library: these tests check the configuration Bigfoot hands it.
 vi.mock("next-auth", () => ({ default: vi.fn(() => ({})) }));
 vi.mock("next-auth/providers/google", () => ({ default: "google" }));
-vi.mock("@/lib/api", () => ({ onboard: vi.fn(async () => ({ samples_seeded: true })) }));
+vi.mock("@/lib/api", () => ({ onboard: vi.fn(async () => undefined) }));
 
 const NextAuth = (await import("next-auth")).default;
 await import("./auth");

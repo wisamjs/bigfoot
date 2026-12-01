@@ -199,7 +199,6 @@ async function removeTestShareLinks(jobSeekerId) {
 /**
  * Runs `fn` with `jobSeekerId` holding exactly these applications, one access token and one Share
  * link (so the Account page has one of each to list, change and stop), emptied again afterwards.
- * Filled before their first visit to Home, so onboarding never adds sample applications.
  */
 export async function withTestApplications(jobSeekerId, fn) {
   // Clear anything a crashed run left.
@@ -224,7 +223,7 @@ export async function withTestApplications(jobSeekerId, fn) {
 
 /**
  * Runs `fn` with `jobSeekerId` holding no applications, so Home shows its empty states.
- * Onboarded first, or their first visit to Home would add sample applications.
+ * Onboarded first, so the Account page finds their record.
  */
 export async function withNoApplications(jobSeekerId, fn) {
   await call(jobSeekerId, "POST", "/me/onboard");
