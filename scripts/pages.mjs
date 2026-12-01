@@ -458,6 +458,16 @@ export const PAGES = [
         ],
         expect: "Where things stand",
       },
+      // The journey's header menu (BIG-329): the avatar's on a laptop, the three lines' on a phone.
+      {
+        name: "share-link-journey-menu",
+        steps: [
+          { fill: 'input[name="passcode"]', value: "maple-river-42" },
+          { click: 'button[type="submit"]', text: "See Test" },
+          { click: "header button[aria-expanded]", pointer: true },
+        ],
+        expect: "Lock",
+      },
     ],
   },
 ];
