@@ -185,6 +185,21 @@ describe("leaving the application page with unsaved changes", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  // BIG-326's CI: on a slow machine, leaving again before the next frame showed the prompt with
+  // focus taken back to the field by Keep editing's late refocus, so Escape no longer reached it.
+  it("keeps focus on Keep editing when the prompt comes back before the next frame", async () => {
+    const user = openEditor();
+    await user.type(screen.getByLabelText("Posting link"), TYPED);
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+    for (const frame of frames) frame(0);
+    raf.mockRestore();
+    expect(screen.getByRole("button", { name: "Keep editing" })).toHaveFocus();
+  });
+
   it("goes where the link led when Discard is pressed", async () => {
     const user = openEditor();
     await user.type(screen.getByLabelText("Posting link"), TYPED);

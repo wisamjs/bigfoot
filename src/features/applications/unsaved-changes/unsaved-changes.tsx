@@ -95,6 +95,8 @@ export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Gu
   const discardingRef = useRef(false);
   const promptRef = useRef<HTMLDivElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
+  // Set by Keep editing: the field to focus once the prompt has gone.
+  const refocusRef = useRef<(() => void) | null>(null);
 
   /** Sets what's being left, in state for the prompt and in the ref for what runs outside a render. */
   function updateLeaving(next: Leaving | null) {
@@ -134,10 +136,9 @@ export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Gu
   }
 
   function keepEditing() {
+    // The first unsaved field, in page order, focused by the effect below once the prompt has gone.
+    refocusRef.current = [...sourcesRef.current.values()].find((source) => source.unsaved)?.focus ?? null;
     updateLeaving(null);
-    // The first unsaved field, in page order, once the prompt has gone and the field is reachable.
-    const first = [...sourcesRef.current.values()].find((source) => source.unsaved);
-    requestAnimationFrame(() => first?.focus());
   }
 
   /** Back, as a dialog's Close does: asks first while anything is unsaved. */
@@ -213,10 +214,16 @@ export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Gu
   });
 
   // Screen readers hear the alert when it appears; focus goes to the safe choice. Escape in it is
-  // Keep editing.
+  // Keep editing. Once Keep editing has removed it, focus goes to the first unsaved field: here, in
+  // the same commit, never in a later frame that could land after the prompt has come back (BIG-326).
   useEffect(() => {
     const prompt = promptRef.current;
-    if (!prompt) return;
+    const refocus = refocusRef.current;
+    refocusRef.current = null;
+    if (!prompt) {
+      refocus?.();
+      return;
+    }
     keepRef.current?.focus();
     const escape = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
