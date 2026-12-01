@@ -19,7 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Open: Story = {};
 
-/** Opened from a button, as Bigfoot's dialogs are: Escape closes it and focus returns. */
 export const FromButton: Story = {
   args: { open: false },
   render: function Render(args) {
@@ -44,7 +43,6 @@ export const FromButton: Story = {
   },
 };
 
-/** The Close button is focusable and asks to close. */
 export const CloseFocused: Story = {
   play: async ({ args, userEvent }) => {
     const close = await screen.findByRole("button", { name: "Close" });

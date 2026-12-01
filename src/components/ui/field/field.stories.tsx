@@ -22,7 +22,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** A red * after the label; the form explains it once with RequiredNote. */
 export const Required: Story = {
   args: { required: true },
   render: (args) => (
@@ -35,10 +34,8 @@ export const Required: Story = {
   ),
 };
 
-/** Brand-subtle border under the pointer. */
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Brand border and ring. */
 export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByLabelText("Company"));
@@ -54,7 +51,6 @@ export const Disabled: Story = {
   ),
 };
 
-/** Danger border, and the error under the field, read with its label. */
 export const Error: Story = {
   args: { required: true, error: "Enter the company’s name." },
   play: async ({ canvas }) => {
@@ -62,7 +58,6 @@ export const Error: Story = {
   },
 };
 
-/** A hint under the field says what to put in it, and is read with its label. */
 export const WithHint: Story = {
   args: { id: "link", label: "Posting link", hint: "From Ashby or Greenhouse. Bigfoot fills in the company, title, and location." },
   render: (args) => (
@@ -75,7 +70,6 @@ export const WithHint: Story = {
   },
 };
 
-/** An error takes the hint's place, with an alert icon, and is read with the label instead. */
 export const WithHintError: Story = {
   ...WithHint,
   args: {
@@ -88,7 +82,6 @@ export const WithHintError: Story = {
   },
 };
 
-/** A field that saves itself shows its SaveStatus at the end of the label's line. */
 export const WithStatus: Story = {
   args: { status: <SaveStatus status={{ phase: "saved", run: 1 }} label="Company" /> },
 };
@@ -100,7 +93,6 @@ export const LongText: Story = {
   },
 };
 
-/** GroupLabel names a group a <label> can't, such as a fieldset of date and time. */
 export const Group: Story = {
   render: () => (
     <fieldset aria-labelledby="when-label" className="m-0 min-w-0 border-0 p-0">

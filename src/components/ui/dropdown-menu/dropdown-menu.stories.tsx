@@ -54,10 +54,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
 
-/**
- * Open from the keyboard: the first item is focused (surface fill), a disabled item fades, a
- * long item wraps, and the destructive item is red.
- */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole("button", { name: "Actions" }).focus();

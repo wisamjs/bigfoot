@@ -120,12 +120,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * An interview scheduled: the strip (completed interviews green, each segment "R1 · <title>" with
- * its round number), the next interview, "Round 3 · Technical Deep-Dive", with the
- * takeaways that apply (this application's Hiring Manager, and the last Technical Deep-Dive at
- * Fernway Health) and They asked last time, Later and Completed (each with its interview notes inline), and the Details card with the salary hidden.
- */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("list", { name: "Completed" })).toBeVisible();
@@ -160,7 +154,6 @@ export const Default: Story = {
   },
 };
 
-/** A completed interview's formatted how it went, inline in Completed: a title, bold and a numbered list. */
 export const FormattedNotes: Story = {
   args: {
     app: {
@@ -172,13 +165,12 @@ export const FormattedNotes: Story = {
   },
   play: async ({ canvas }) => {
     const completed = canvas.getByRole("list", { name: "Completed" });
-    // Under the card's "Completed" h3, a title is an h4.
+    // Under the Completed section's h3, a title is an h4.
     await expect(within(completed).getByRole("heading", { level: 4, name: "Screen" })).toBeVisible();
     await expect(within(completed).getByText("Band").tagName).toBe("STRONG");
   },
 };
 
-/** Waiting, with no interviews yet: Bigfoot and a first Add interview. */
 export const NoInterviews: Story = {
   args: { app: quillon },
   play: async ({ canvas }) => {
@@ -188,10 +180,6 @@ export const NoInterviews: Story = {
   },
 };
 
-/**
- * Done with an Offer, marked before Bigfoot recorded when: its interviews all completed and grey on
- * the strip (the hiring process is over), and the outcome card and Ended with no done date.
- */
 export const Offer: Story = {
   args: {
     app: {
@@ -211,10 +199,6 @@ export const Offer: Story = {
   },
 };
 
-/**
- * Rejected, with a done date and an outcome note: the outcome card above the interviews card, with
- * the takeaways of both interviews, newest first, and Ended (the done date and outcome) in Details.
- */
 export const Done: Story = {
   args: { app: rejected },
   play: async ({ canvas }) => {
@@ -233,7 +217,6 @@ export const Done: Story = {
   },
 };
 
-/** Done without a done date, outcome note or takeaways: the card has only the outcome and the interviews counted. */
 export const DoneWithNothingAdded: Story = {
   args: {
     app: {
@@ -250,7 +233,6 @@ export const DoneWithNothingAdded: Story = {
   },
 };
 
-/** A Done application's details add its done date and outcome note as fields; the note saves when it's left. */
 export const EditDoneDetails: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
@@ -265,7 +247,6 @@ export const EditDoneDetails: Story = {
   },
 };
 
-/** A done date before the applied date is refused beside the field and never sent. */
 export const DoneDateBeforeApplied: Story = {
   args: { app: { ...rejected, done_on: rejected.applied_on } },
   play: async ({ canvas, userEvent }) => {
@@ -278,7 +259,6 @@ export const DoneDateBeforeApplied: Story = {
   },
 };
 
-/** Change status… once Done holds Reopen, which clears the outcome, done date and outcome note. */
 export const Reopen: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
@@ -295,7 +275,6 @@ export const Reopen: Story = {
   },
 };
 
-/** Picking another outcome once Done keeps the done date: only the outcome is sent. */
 export const ChangeOutcome: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
@@ -307,7 +286,6 @@ export const ChangeOutcome: Story = {
   },
 };
 
-/** Nothing to look back at: no completed interview has a takeaway or questions, so the next up card shows neither. */
 export const NothingToLookBackAt: Story = {
   args: { lookBack: { takeaways: [], theyAsked: null } },
   play: async ({ canvas }) => {
@@ -317,7 +295,6 @@ export const NothingToLookBackAt: Story = {
   },
 };
 
-/** The next interview already has prep notes: they show instead of Add prep notes. */
 export const NextHasPrepNotes: Story = {
   args: {
     app: {
@@ -334,10 +311,6 @@ export const NextHasPrepNotes: Story = {
   },
 };
 
-/**
- * A 320 px phone: Add prep notes is the lone button, in full, and Open interview is a CTA
- * link under it.
- */
 export const NextUpOnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
@@ -349,7 +322,6 @@ export const NextUpOnAPhone: Story = {
   },
 };
 
-/** The same on a 375 px phone. */
 export const NextUpOnA375Phone: Story = {
   ...NextUpOnAPhone,
   globals: { viewport: { value: "phone", isRotated: false } },
@@ -365,11 +337,6 @@ const unscheduledLeadership = interview("leadership", {
   prep_notes: "Ask who I’d be meeting.\nHave the org-design story ready.",
 });
 
-/**
- * Only an Unscheduled interview ahead: "Next round · date TBD" in a neutral pill, the
- * strip ending in a dashed "R3 · Date TBD" segment, and Next up with a "TBD" tile, "Next up · date
- * TBD" and Add the date, which opens its interview page with Edit details open.
- */
 export const NextUpDateTbd: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.completed), unscheduledLeadership] } },
   play: async ({ canvas }) => {
@@ -386,17 +353,11 @@ export const NextUpDateTbd: Story = {
   },
 };
 
-/** The same on a phone: the strip's line, Add the date in full, and Open interview a CTA link under it. */
 export const NextUpDateTbdOnAPhone: Story = {
   ...NextUpDateTbd,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/**
- * A Scheduled interview ahead and an Unscheduled one after it: still "Interview
- * scheduled", Next up is the Scheduled one, and Later lists the Unscheduled one last, under a
- * dashed "TBD" tile and with no time.
- */
 export const LaterDateTbd: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.id !== "leadership"), unscheduledLeadership] } },
   play: async ({ canvas }) => {
@@ -432,11 +393,6 @@ const byDay = {
   ],
 };
 
-/**
- * Later and Completed by day, as Home lists interviews: one tile per day, today's blue with "Today"
- * under it and a rail, each interview its time over its title and category, a completed one's notes
- * under it, and the Unscheduled one under a dashed TBD tile. No day is written out beside a tile.
- */
 export const InterviewsByDay: Story = {
   args: { app: byDay },
   play: async ({ canvas }) => {
@@ -450,7 +406,6 @@ export const InterviewsByDay: Story = {
   },
 };
 
-/** The same on a 375 px phone: the long title and its tag wrap under the time, inside the card. */
 export const InterviewsByDayOnA375Phone: Story = {
   args: { app: byDay },
   globals: { viewport: { value: "phone", isRotated: false } },
@@ -464,13 +419,11 @@ export const InterviewsByDayOnA375Phone: Story = {
   },
 };
 
-/** The same on a 320 px phone. */
 export const InterviewsByDayOnAPhone: Story = {
   ...InterviewsByDayOnA375Phone,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/** Reveal shows the salary; it starts hidden each time. */
 export const RevealSalary: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Reveal salary" }));
@@ -478,10 +431,6 @@ export const RevealSalary: Story = {
   },
 };
 
-/**
- * No salary or posting link: each is an add link, lighter than a value, underlined at rest. Add
- * posting link opens Edit details at the posting link field.
- */
 export const NothingAdded: Story = {
   args: { app: { ...quillon, salary: null, posting_url: null } },
   play: async ({ canvas, userEvent }) => {
@@ -492,7 +441,6 @@ export const NothingAdded: Story = {
   },
 };
 
-/** Edit details: every detail is a field, the salary masked until Show; a typed one saves when it's left. */
 export const EditDetails: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -508,7 +456,6 @@ export const EditDetails: Story = {
   },
 };
 
-/** Picking Hybrid saves it at once and asks for days in office; picking a day saves it too. */
 export const PickHybrid: Story = {
   args: { app: quillon },
   play: async ({ canvas, userEvent }) => {
@@ -520,7 +467,6 @@ export const PickHybrid: Story = {
   },
 };
 
-/** A detail that isn't valid shows its error, isn't sent, and keeps the fields open on Done. */
 export const DetailError: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -535,7 +481,6 @@ export const DetailError: Story = {
   },
 };
 
-/** The server refuses a save: the error and a Retry show beside the field. */
 export const SaveFails: Story = {
   beforeEach: () => {
     mocked(actions.updateApplicationAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
@@ -547,10 +492,6 @@ export const SaveFails: Story = {
   },
 };
 
-/**
- * Mark done… holds the Change status choices; with no interview Unscheduled or still ahead, picking
- * one saves at once, with today as the done date, and asks nothing.
- */
 export const MarkDone: Story = {
   args: { app: { ...lumen, is_waiting: true, interviews: lumen.interviews.filter((i) => i.completed) } },
   play: async ({ canvas, userEvent }) => {
@@ -566,10 +507,6 @@ export const MarkDone: Story = {
   },
 };
 
-/**
- * With an interview still ahead and an Unscheduled one, Mark Rejected first asks "Did these
- * interviews happen?"; confirming sends the status, the outcome and each answer in one change.
- */
 export const MarkDoneAsks: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.id !== "leadership"), unscheduledLeadership] } },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -592,7 +529,6 @@ export const MarkDoneAsks: Story = {
   },
 };
 
-/** Escape closes the Mark done dialog, saving nothing, and focus returns to Mark done…. */
 export const MarkDoneAsksThenEscape: Story = {
   args: MarkDoneAsks.args,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -606,11 +542,6 @@ export const MarkDoneAsksThenEscape: Story = {
   },
 };
 
-/**
- * Rejected with an interview that never took place (Abandoned): its strip segment a dashed
- * grey outline reading "R3 · Didn't happen", its own Didn't happen group in the interviews card, left
- * out of the outcome card's count, and no next up card.
- */
 export const DoneWithAnAbandonedInterview: Story = {
   args: { app: { ...rejected, interviews: [...rejected.interviews, { ...unscheduledLeadership, takeaway: "Ask who decides." }] } },
   play: async ({ canvas }) => {
@@ -623,13 +554,11 @@ export const DoneWithAnAbandonedInterview: Story = {
   },
 };
 
-/** The same on a phone. */
 export const DoneWithAnAbandonedInterviewOnAPhone: Story = {
   ...DoneWithAnAbandonedInterview,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/** ⋯ holds Delete application, which asks first. */
 export const DeleteApplication: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "More actions, Lumen Bio" }));
@@ -660,10 +589,6 @@ const alder = posting("alder", {
   created_at: daysFromNow(-1, 12),
 });
 
-/**
- * "Saved Nov 17" where progress would be, Mark applied where Mark done… is, and the Details card
- * without an applied date; no strip, next up card, or interviews card.
- */
 export const Posting: Story = {
   render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas }) => {
@@ -678,10 +603,6 @@ export const Posting: Story = {
   },
 };
 
-/**
- * Mark applied from the page asks when, today unless changed, then goes on to the new application's
- * page: the action redirects there, so it never hears back.
- */
 export const PostingMarkApplied: Story = {
   render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -693,7 +614,6 @@ export const PostingMarkApplied: Story = {
   },
 };
 
-/** Editing a posting's details offers no applied date, and saves to the posting. */
 export const PostingEditDetails: Story = {
   render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas, userEvent }) => {
@@ -709,7 +629,6 @@ export const PostingEditDetails: Story = {
   },
 };
 
-/** ⋯ holds only Delete posting, at every width, which asks first. */
 export const PostingDelete: Story = {
   render: () => <PostingEditor posting={alder} />,
   globals: { viewport: { value: "mobile1", isRotated: false } },

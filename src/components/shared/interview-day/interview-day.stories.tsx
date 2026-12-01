@@ -5,10 +5,8 @@ import { InterviewItem } from "@/components/shared/interview-item/interview-item
 import { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components/shared/interview-day/interview-day";
 import { MOBILE, on } from "@/test/pages";
 
-// A day of interviews, as Home's interviews card, the interviews page, the journey's "After that",
-// and the application page's interviews card list them: one DateTile per day, that day's interviews
-// stacked beside it. Midday, so each tile reads the same day in every time zone. Its props are a
-// union (a date, TBD, or Abandoned), so each story renders its own day rather than taking args.
+// Midday, so each tile reads the same day in every time zone. The props are a union (a date,
+// Unscheduled, or Abandoned), so each story renders its own day rather than taking args.
 
 const href = (id: string) => `/applications/birch/interviews/${id}`;
 
@@ -33,7 +31,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<Meta>;
 
-/** Today: the blue tile with "Today" under it and a rail beside both interviews, their times blue. */
+/** Today: the blue tile and rail, both interviews' times blue. */
 const today: Day = {
   at: on(0, 12),
   tone: "today",
@@ -65,7 +63,6 @@ export const Today: Story = {
   },
 };
 
-/** Another day ahead: an outlined tile, no rail. */
 export const AnotherDay: Story = {
   render: day({
     at: on(1, 12),
@@ -84,7 +81,6 @@ export const AnotherDay: Story = {
   },
 };
 
-/** A past day: the muted tile, and the title steps down to body text. */
 export const Past: Story = {
   render: day({
     at: on(-3, 12),
@@ -102,7 +98,6 @@ export const Past: Story = {
   }),
 };
 
-/** The interviews page's Date TBD: one dashed TBD tile, each row its title over its company and round. */
 export const DateTbd: Story = {
   render: day({
     at: null,
@@ -118,7 +113,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** A Done application's Didn't happen: one dashed grey tile, and screen readers hear "Didn't happen" before its rows. */
 export const Abandoned: Story = {
   render: day({
     abandoned: true,
@@ -135,7 +129,6 @@ export const Abandoned: Story = {
   },
 };
 
-/** The journey's read-only rows: no link, no chevron. */
 export const ReadOnly: Story = {
   render: day({
     at: on(2, 12),
@@ -146,7 +139,6 @@ export const ReadOnly: Story = {
   },
 };
 
-/** In a card that pads its own content (the application page's interviews card): no inset of its own. */
 export const Padded: Story = {
   decorators: [(Story) => <div className="max-w-lg rounded-card bg-card px-5 py-6">{Story()}</div>],
   render: () => (
@@ -156,10 +148,8 @@ export const Padded: Story = {
   ),
 };
 
-/** On a phone: the long title and company and role wrap under the time, with no sideways scroll. */
 export const Phone: Story = { ...MOBILE, render: day(today) };
 
-/** Days while they wait for the browser. */
 export const Loading: Story = {
   render: () => <InterviewDaysSkeleton days={3} />,
 };

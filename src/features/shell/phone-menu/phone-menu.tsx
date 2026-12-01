@@ -14,16 +14,8 @@ const SQUARE =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 /**
- * The header's menu on a phone: the three lines open a panel over the whole screen. Its
- * top bar matches the header's, Bigfoot and an X where the three lines were, so the menu seems to
- * take over from the header. Under it, `who`, then `pages` and `links` as large rows, `current`
- * marked, then Dark mode with its moon or sun, and `action`. On signed-in pages that is
- * the job seeker, Home, postings, applications, interviews, Account, and Sign out; on the journey,
- * its share info and Lock, with no page rows.
- *
- * A Dialog: focus stays inside, the page behind is inert, and Escape or the X closes it, with focus
- * back on the three lines. Following a link closes it too. It closes by itself if the window widens
- * past a phone's, where the header has the pills and the avatar instead.
+ * The header's menu on a phone, a Dialog over the whole screen. Its top bar matches the header's,
+ * so the menu seems to take over from it. It closes by itself if the window widens past a phone's.
  */
 export function PhoneMenu({ who, pages = NONE, current, links = NONE, action, home }: Omit<HeaderMenuProps, "label" | "avatar">) {
   const [open, setOpen] = useState(false);

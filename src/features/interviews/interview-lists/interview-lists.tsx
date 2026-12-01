@@ -108,7 +108,7 @@ function ListsLayout({
   );
 }
 
-/** "Show", then Coming up and Completed with their counts: one is always picked. */
+/** The switch between Coming up and Completed, with their counts: one is always picked. */
 function ShowSwitch({
   shown,
   counts,

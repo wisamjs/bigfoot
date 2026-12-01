@@ -11,10 +11,9 @@ export type KeyboardInset = { bottom: number; height: number };
 type Viewport = Pick<VisualViewport, "height" | "offsetTop" | "scale">;
 
 /**
- * The room the keyboard leaves, from the layout viewport's height and the visual viewport, or null
- * with no keyboard open. iOS Safari shrinks the visual viewport over the keyboard and may pan it down
- * the page (`offsetTop`), so the keyboard's top edge, in the layout viewport a fixed element is placed
- * in, is `offsetTop + height`. A pinch zoom (`scale` above 1) shrinks it too, and isn't a keyboard.
+ * iOS Safari shrinks the visual viewport over the keyboard and may pan it down the page
+ * (`offsetTop`), so the keyboard's top edge is `offsetTop + height`. A pinch zoom (`scale` above 1)
+ * shrinks it too, and isn't a keyboard.
  */
 export function keyboardInset(layoutHeight: number, viewport: Viewport): KeyboardInset | null {
   if (viewport.scale > 1 || layoutHeight - viewport.height < KEYBOARD_MIN_HEIGHT) return null;

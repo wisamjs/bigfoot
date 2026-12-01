@@ -88,10 +88,9 @@ describe("skipLinkProblems", () => {
     ]);
   });
 
-  // the journey sends a skeleton with nothing to focus and swaps in its controls once the
-  // browser knows the viewer's time zone. The check judged whatever <main> held at that moment, so a
-  // slow machine could judge the skeleton and a fast one the controls. Judged before the content
-  // arrives, this page would pass.
+  // The journey sends a skeleton and swaps in its controls once the browser knows the viewer's
+  // time zone, so the check must judge <main> after late content arrives; judged before, this
+  // page would pass.
   it("fails a skip link whose target isn't the <main>, once late content arrives", async () => {
     expect(
       await check(page({ before: '<div id="main"></div>', main: "<p>Loading…</p>", delayMs: 1000, later: "<button>Open</button>" })),

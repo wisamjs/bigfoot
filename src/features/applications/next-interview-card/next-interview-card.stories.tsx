@@ -69,7 +69,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Tomorrow's interview with two takeaways and its prep notes; Open interview opens its interview page. */
 export const WithTakeawaysAndPrepNotes: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Round 2 · Technical Deep-Dive" });
@@ -86,10 +85,6 @@ export const WithTakeawaysAndPrepNotes: Story = {
   },
 };
 
-/**
- * No takeaways apply and no prep notes yet: Add prep notes opens its interview page. It is
- * secondary, as Add application is Home's one brand button.
- */
 export const WithoutTakeawaysOrPrepNotes: Story = {
   args: {
     app: lumen,
@@ -108,12 +103,10 @@ export const WithoutTakeawaysOrPrepNotes: Story = {
   },
 };
 
-/** Takeaways, but no prep notes yet. */
 export const TakeawaysWithoutPrepNotes: Story = {
   args: { app: lumen, interview: deepDive },
 };
 
-/** Formatted prep notes: a title sits one level under the card's "Prep notes" heading, then bold and a list. */
 export const FormattedPrepNotes: Story = {
   args: {
     interview: { ...deepDive, prep_notes: "# Review\n\nThe **feature store** migration:\n\n1. Why we moved\n2. What broke" },
@@ -127,16 +120,10 @@ export const FormattedPrepNotes: Story = {
   },
 };
 
-/** Prep notes, but no takeaways apply. */
 export const PrepNotesWithoutTakeaways: Story = {
   args: { lookBack: { takeaways: [], theyAsked: null } },
 };
 
-/**
- * An Unscheduled interview as the application page's Next up, when nothing ahead is
- * Scheduled: a "TBD" tile, "Next up · date TBD" and Add the date, which opens Edit details. The
- * Home's Next up is only ever a Scheduled one.
- */
 export const DateTbd: Story = {
   args: {
     on: "application",
@@ -153,7 +140,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** Date TBD with no prep notes yet: Add the date leads, and Add prep notes follows as a secondary button. */
 export const DateTbdWithoutPrepNotes: Story = {
   args: {
     on: "application",
@@ -181,10 +167,6 @@ const onAPhone = (value: "mobile1" | "phone") => ({
   ],
 });
 
-/**
- * A 375 px phone: Add prep notes is the lone button, keeping its own width and its full
- * label, and Open interview is a CTA link under it.
- */
 export const ButtonsOnAPhone: Story = {
   ...onAPhone("phone"),
   args: WithoutTakeawaysOrPrepNotes.args,
@@ -199,10 +181,6 @@ export const ButtonsOnAPhone: Story = {
   },
 };
 
-/**
- * When, on a 375 px phone: the date tile with the time under it, and the day and time beside the
- * category left to screen readers, as the tile already says it.
- */
 export const WhenOnAPhone: Story = {
   ...onAPhone("phone"),
   play: async ({ canvas }) => {
@@ -220,17 +198,11 @@ export const WhenOnAPhone: Story = {
   },
 };
 
-/** The same on a 320 px phone. */
 export const ButtonsOnANarrowPhone: Story = {
   ...ButtonsOnAPhone,
   ...onAPhone("mobile1"),
 };
 
-/**
- * Two buttons on a 320 px phone, for an Unscheduled interview with no prep notes: Add the
- * date and Add prep notes share a row, shortened to fit their halves, and Open interview is a CTA
- * link under them.
- */
 export const TwoButtonsOnAPhone: Story = {
   ...onAPhone("mobile1"),
   args: DateTbdWithoutPrepNotes.args,
@@ -241,7 +213,6 @@ export const TwoButtonsOnAPhone: Story = {
   },
 };
 
-/** With prep notes, there's no button: only the Open interview link. */
 export const OnlyTheLinkOnAPhone: Story = {
   ...onAPhone("mobile1"),
   play: async ({ canvas }) => {

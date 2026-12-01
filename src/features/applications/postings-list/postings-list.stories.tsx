@@ -38,7 +38,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A row per role with its location, when it was saved, its posting link, and Mark applied. No count. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: "Postings" });
@@ -52,7 +51,6 @@ export const Default: Story = {
   },
 };
 
-/** Mark applied asks when, today unless changed, then turns the posting into an In progress application. */
 export const MarkApplied: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^Mark applied\b.*Alder & Finch/ }));
@@ -64,7 +62,6 @@ export const MarkApplied: Story = {
   },
 };
 
-/** A failed save says why in the dialog, which stays open. */
 export const MarkAppliedFails: Story = {
   beforeEach: () => {
     mocked(actions.markAppliedAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
@@ -77,7 +74,6 @@ export const MarkAppliedFails: Story = {
   },
 };
 
-/** With none: Bigfoot, what the list is for, and Save posting, which opens Add application to save one. */
 export const Empty: Story = {
   args: { postings: [] },
   play: async ({ canvas }) => {
@@ -100,7 +96,6 @@ async function expectStackedRows(canvasElement: HTMLElement) {
 export const Mobile: Story = { ...MOBILE, play: async ({ canvasElement }) => expectStackedRows(canvasElement) };
 export const Narrow: Story = { ...NARROW, play: async ({ canvasElement }) => expectStackedRows(canvasElement) };
 
-/** Just saved from Save posting: `?added=<id>` marks its row. */
 export const JustSaved: Story = {
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/postings", query: { added: "kestrel" } } } },
   play: async ({ canvasElement }) => {

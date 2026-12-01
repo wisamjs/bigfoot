@@ -26,7 +26,6 @@ async function form() {
   return screen.findByRole("form", { name: "New application" });
 }
 
-/** Wide screens: a dialog asking for a posting link, or the company and title. Empty. */
 export const Desktop: Story = {
   ...DESKTOP,
   play: async () => {
@@ -48,7 +47,6 @@ export const Desktop: Story = {
 
 export const DesktopLight: Story = { globals: { ...DESKTOP.globals, theme: "light" } };
 
-/** A phone: a sheet from the bottom, with Add application across it, and Save posting under it. */
 export const Mobile: Story = {
   ...MOBILE,
   play: async () => {
@@ -65,10 +63,8 @@ export const Mobile: Story = {
 
 export const MobileLight: Story = { globals: { ...MOBILE.globals, theme: "light" } };
 
-/** The narrowest phone, 320px. */
 export const Narrow: Story = { ...NARROW };
 
-/** The company and title, trimmed, with today as the applied date. */
 export const Add: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -86,7 +82,6 @@ export const Add: Story = {
   },
 };
 
-/** Adding with nothing filled in asks for a link, or the company and title, and sends nothing. */
 export const MissingDetails: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -100,7 +95,6 @@ export const MissingDetails: Story = {
   },
 };
 
-/** The server refuses: the dialog stays open, with the reason beside Add application. */
 export const AddFails: Story = {
   ...DESKTOP,
   beforeEach: () => {
@@ -115,7 +109,6 @@ export const AddFails: Story = {
   },
 };
 
-/** A long company wraps in its field's error and in the sheet, never cut off. */
 export const LongTextMobile: Story = {
   ...MOBILE,
   play: async ({ userEvent }) => {
@@ -139,7 +132,6 @@ async function addFromLink(userEvent: { click: (el: Element) => Promise<void>; p
   return panel;
 }
 
-/** The link alone adds it: the posting gives the company, title, location, and salary. */
 export const AddFromLink: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -153,7 +145,6 @@ export const AddFromLink: Story = {
   },
 };
 
-/** While it reads the posting: “Reading the posting…”, with Add application aria-disabled. */
 export const Reading: Story = {
   ...DESKTOP,
   beforeEach: () => {
@@ -166,7 +157,6 @@ export const Reading: Story = {
   },
 };
 
-/** A link and a typed company and title: the typed ones win over the posting's. */
 export const Typed: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -203,16 +193,11 @@ function linkError(problem: Parameters<typeof postingProblemMessage>[0], viewpor
   };
 }
 
-/** Not an Ashby or Greenhouse link. */
 export const ErrorUnsupported: Story = linkError({ reason: "unsupported", board: null });
-/** No such posting on the board: closed, removed, or a wrong id. */
 export const ErrorNotFound: Story = linkError({ reason: "not_found", board: "ashby" });
-/** The board didn't answer. */
 export const ErrorUnreachable: Story = linkError({ reason: "unreachable", board: "greenhouse" });
-/** A phone: the longest error wraps under the link, and Add application stays in reach. */
 export const PhoneLinkError: Story = linkError({ reason: "not_found", board: "greenhouse" }, MOBILE);
 export const PhoneLinkErrorLight: Story = { ...PhoneLinkError, globals: { ...MOBILE.globals, theme: "light" } };
-/** The narrowest phone, 320px, with the longest error. */
 export const NarrowLinkError: Story = linkError({ reason: "not_found", board: "greenhouse" }, NARROW);
 
 /**
@@ -235,7 +220,6 @@ const savesPosting: Story = {
   },
 };
 export const SavesPostingDesktop: Story = { ...savesPosting, ...DESKTOP };
-/** On a phone the brand Save posting spans the sheet, over Add application. */
 export const SavesPostingMobile: Story = {
   ...savesPosting,
   ...MOBILE,
@@ -251,7 +235,6 @@ export const SavesPostingMobile: Story = {
 
 // Save posting: the same link, or company and title, saved as a posting with no applied date.
 
-/** The company and title, trimmed, saved as a posting: no applied date. */
 export const SavePosting: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -264,7 +247,6 @@ export const SavePosting: Story = {
   },
 };
 
-/** The link alone saves it, filled in from the posting. */
 export const SavePostingFromLink: Story = {
   ...DESKTOP,
   play: async ({ userEvent }) => {
@@ -276,7 +258,6 @@ export const SavePostingFromLink: Story = {
   },
 };
 
-/** While it saves typed details: “Saving…”, with both buttons aria-disabled. On a phone, both still in reach. */
 export const SavingMobile: Story = {
   ...MOBILE,
   beforeEach: () => {
@@ -293,7 +274,6 @@ export const SavingMobile: Story = {
   },
 };
 
-/** A link that gives no posting: why, under the link, as with Add application, and nothing saved. */
 export const SavePostingLinkError: Story = {
   ...DESKTOP,
   beforeEach: () => {

@@ -16,14 +16,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No photo: the first letters of the first and last names, hidden from screen readers. */
 export const Initials: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("AM").closest("[data-slot=avatar]")).toHaveAttribute("aria-hidden", "true");
   },
 };
 
-/** The Account page's larger size. */
 export const Medium: Story = {
   args: { size: "md" },
   play: async ({ canvas }) => {
@@ -31,7 +29,6 @@ export const Medium: Story = {
   },
 };
 
-/** One name only: one letter. */
 export const OneName: Story = {
   args: { name: "Cher" },
   play: async ({ canvas }) => {
@@ -39,7 +36,6 @@ export const OneName: Story = {
   },
 };
 
-/** No name, as on a share link made before Bigfoot stored names: a person icon in place of initials. */
 export const NoName: Story = {
   args: { name: null },
   play: async ({ canvasElement }) => {
@@ -47,7 +43,6 @@ export const NoName: Story = {
   },
 };
 
-/** A photo: cover-fit in a circle, with an empty alt, as the name is written beside it. The initials show until it loads. */
 export const Photo: Story = {
   args: { image: "/icon-192.png" },
   play: async ({ canvasElement }) => {

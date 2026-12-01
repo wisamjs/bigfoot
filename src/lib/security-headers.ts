@@ -19,15 +19,9 @@ export function securityHeaders(env: Env) {
 }
 
 /**
- * The Content Security Policy: scripts, styles and fonts only from Bigfoot, images from Bigfoot
- * and Google profile photos, forms posting to Bigfoot or Google sign-in, error reports to Sentry,
- * and no framing, plugins or moved base URL. Browsers report violations straight to Sentry when
- * it has a DSN, with their IP address and the page's address (the Privacy Policy says so).
- *
- * Inline scripts are allowed, so there is no nonce. Cache Components renders each page's shell
- * without a request, so its inline scripts (the theme script, React's Flight data) can't carry
- * one, and a nonce policy would block every page. React escapes what it renders, so a job
- * seeker's text can't become one of those scripts.
+ * No nonce: Cache Components renders each shell without a request, so its inline scripts can't carry
+ * one. React escapes what it renders, so a job seeker's text can't become one of those scripts.
+ * Violation reports reach Sentry with the browser's IP address, as the Privacy Policy says.
  */
 export function contentSecurityPolicy({ dev, sentryDsn, sentryEnvironment }: Env): string {
   const sentry = sentryDsn ? sentryEndpoints(sentryDsn, sentryEnvironment) : null;

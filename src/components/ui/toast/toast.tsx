@@ -8,10 +8,8 @@ import { toast, Toaster as Sonner } from "sonner";
 export const TOAST_DURATION_MS = 8000;
 
 /**
- * Where toasts appear, once per page tree (the root layout): shadcn/ui's Sonner, bottom right on wide
- * screens; on a phone full width with a 16 px gutter, above the header's floating + (56 px, 16 px
- * in). Sonner announces each politely and pauses its timer while hovered (`showToast` holds it while focused). The look is
- * `Toast`'s, drawn by each toast itself, so none of Sonner's own styling shows.
+ * Where toasts appear, once per page tree (the root layout): Sonner, on a phone above the header's
+ * floating + (56 px, 16 px in). Each toast draws `Toast` itself, so none of Sonner's styling shows.
  */
 export function Toaster() {
   return (
@@ -69,9 +67,8 @@ export function Toast({
 }
 
 /**
- * Shows a success toast, such as "Added Northwind Labs" with Open, in the page's `Toaster`. Sonner
- * pauses its timer only under the pointer, so the toast holds while focus is inside it too, for a
- * keyboard to reach its action, and gets its full time again once focus leaves.
+ * Shows a success toast in the page's `Toaster`. Sonner pauses its timer only under the pointer, so
+ * the toast holds while focus is inside it too, for a keyboard to reach its action.
  */
 export function showToast(props: { title: string; description?: string; action?: ReactElement }) {
   const draw = (id: string | number) => (

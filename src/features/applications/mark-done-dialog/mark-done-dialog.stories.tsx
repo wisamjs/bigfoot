@@ -52,7 +52,6 @@ type Story = StoryObj<typeof meta>;
 
 const dialog = () => screen.findByRole("dialog", { name: "Did these interviews happen?" });
 
-/** One row per interview, by Round, each starting on No / Didn't happen: one click confirms. */
 export const Default: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -71,7 +70,6 @@ export const Default: Story = {
   },
 };
 
-/** Keep the date leaves the interview still ahead as it is. */
 export const KeepTheDate: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -88,7 +86,6 @@ export const KeepTheDate: Story = {
   },
 };
 
-/** Yes on an Unscheduled interview asks when it happened, and saving without a date says so. */
 export const HappenedNeedsADate: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
@@ -100,7 +97,6 @@ export const HappenedNeedsADate: Story = {
   },
 };
 
-/** Only Unscheduled interviews to ask about. */
 export const OnlyUnscheduled: Story = {
   args: { asking: { change: { status: "done", outcome: "withdrawn", done_on: null }, interviews: [leadership] } },
   play: async () => {
@@ -110,7 +106,6 @@ export const OnlyUnscheduled: Story = {
   },
 };
 
-/** The save fails: the error stays in the dialog, beside its button. */
 export const SaveFails: Story = {
   args: { onConfirm: fn(async (): Promise<SaveResult> => ({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." })) },
   play: async ({ userEvent }) => {
@@ -120,13 +115,11 @@ export const SaveFails: Story = {
   },
 };
 
-/** On a phone: the rows and their choices fit the width. */
 export const OnAPhone: Story = {
   ...HappenedNeedsADate,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
-/** Long titles wrap inside the dialog. */
 export const LongText: Story = {
   args: {
     asking: {

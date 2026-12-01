@@ -68,14 +68,8 @@ type Control = keyof typeof CONTROLS;
 const FIRST_CATEGORY: InterviewCategory = "recruiter";
 
 /**
- * An interview that doesn't exist yet, on the Add interview page: the application it belongs to,
- * its interview category, its title (filled in from the category until the job seeker edits it),
- * its date and time (both required, no time assumed) or Date TBD (Unscheduled, docs/adr/0009: ticking
- * it clears and disables them; it isn't offered for a Done application), who the job seeker is meeting (at least one
- * participant, picked from the application's or added), and how it went (Interview notes;
- * the other two fields are written on its interview page). Adding it
- * goes back to the application page it was opened from, or to Home. With no applications,
- * it explains that an interview needs one.
+ * The title fills in from the category until the job seeker edits it. Date TBD (Unscheduled,
+ * docs/adr/0009) isn't offered for a Done application, and no time is assumed.
  */
 export function NewInterviewForm(props: {
   applications: Application[];
@@ -375,10 +369,8 @@ function dateErrors(at: DateAndTime, problem: string | undefined): FieldErrors<"
 }
 
 /**
- * The date and time, two controls under one label, so a fieldset; each names itself "Date" and
- * "Time". Under them, Date TBD unless the application is Done: a native checkbox whose label
- * is its 44px touch target. Ticking it clears and disables the
- * date and time, as the picker mounts again empty.
+ * The date and time are two controls under one label, so a fieldset. Ticking Date TBD clears and
+ * disables them, as the picker mounts again empty.
  */
 function DateOrTbdField({
   id,

@@ -16,7 +16,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In a progress column: the strip under the pill. */
 export const Column: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Interview scheduled")).toBeVisible();
@@ -24,12 +23,10 @@ export const Column: Story = {
   },
 };
 
-/** On a phone's stacked row (`inline`): the strip beside the pill. */
 export const Inline: Story = {
   args: { inline: true },
 };
 
-/** Waiting, with how long. */
 export const Waiting: Story = {
   args: { group: "waiting", label: "Waiting · 13 days", interviews: [done] },
   play: async ({ canvas }) => {
@@ -37,7 +34,6 @@ export const Waiting: Story = {
   },
 };
 
-/** No interviews: what the caller passes in the strip's place, as the journey's "Applied Nov 18". */
 export const NoInterviews: Story = {
   args: { group: "waiting", label: "Waiting", interviews: [], noInterviews: <p className="m-0 text-sm text-body">Applied Nov 18</p> },
   play: async ({ canvas }) => {

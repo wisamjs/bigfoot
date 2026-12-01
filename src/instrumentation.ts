@@ -3,13 +3,9 @@ import { assertEnv, mustCheckEnv } from "@/lib/env";
 import { sentryOptions } from "@/lib/sentry";
 
 /**
- * Runs once when a Next.js server starts. A production server (`next start`, a Vercel Production
- * Function) refuses to start with a gap in its environment. `next dev` skips the check: .env.local
- * supplies the values there, and smoke and a11y run without Google credentials. Vercel Preview
- * deployments skip it too: they have no secrets of their own.
- *
- * Then it starts Sentry for this runtime (Node.js or edge). The server also answers the browser
- * SDK's tunnel requests, so ad blockers don't drop error reports.
+ * A production server refuses to start with a gap in its environment. `next dev` skips the check
+ * (.env.local supplies the values, and smoke and a11y run without Google credentials), and so do
+ * Vercel Preview deployments, which have no secrets of their own.
  */
 export function register() {
   if (mustCheckEnv(process.env)) assertEnv(process.env);

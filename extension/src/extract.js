@@ -1,16 +1,6 @@
 /**
- * Reads the job posting on the page into the fields of a new application.
- *
- * The popup runs this in the page with chrome.scripting.executeScript({ func: extractJob }), which
- * sends the function's source, not its closure: everything it uses must be defined inside it.
- *
- * Never run on LinkedIn: its User Agreement bars browser add-ons that copy data from its pages, so
- * LinkedIn jobs are read from the tab's address and title instead (linkedin.js).
- *
- * Sources, best first: a JobPosting in JSON-LD (Greenhouse, Lever, Ashby, Workday, SmartRecruiters,
- * and most careers pages carry one), a few ATS layouts (Gem among them), then the page's title and Open Graph tags.
- * Every field may come back empty; the job seeker fills in the rest.
- *
+ * executeScript sends this function's source, not its closure, so it must define all it uses. Never
+ * run it on LinkedIn, whose User Agreement bars add-ons that copy its pages (see linkedin.js).
  * @param {Document} [doc]
  * @param {string} [href]
  * @returns {{ company: string, title: string, posting_url: string, source: string }}
@@ -122,7 +112,7 @@ export function extractJob(doc = document, href = location.href) {
   const layout = layouts.find((candidate) => candidate.host.test(host));
   if (layout) fill(layout.read(), layout.source);
 
-  // Last resort: Open Graph and the page title, "Title at Company" or "Title - Company".
+  // Last resort: Open Graph and the page title.
   const pageTitleJob = () => {
     const pageTitle = meta("og:title", "twitter:title") || clean(doc.title);
     const split =

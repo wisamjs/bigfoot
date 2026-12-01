@@ -43,7 +43,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<Meta>;
 
-/** Home's agenda on a wide screen: the weekday tile, the company and role, the time, and a chevron. */
 export const Agenda: Story = {
   render: row(agenda),
   play: async ({ canvas }) => {
@@ -51,13 +50,10 @@ export const Agenda: Story = {
   },
 };
 
-/** Today's interview: the blue tile. */
 export const Today: Story = { render: row({ ...agenda, tile: { at, label: "weekday", tone: "today" } }) };
 
-/** Past: the muted tile, and the title steps down to body text. */
 export const Past: Story = { render: row({ ...agenda, tile: { at, label: "weekday", tone: "muted" }, past: true }) };
 
-/** In an InterviewDay: no tile, as the day's tile stands for it, and the time over the title. */
 export const InDay: Story = {
   render: row({ href, name: agenda.name, overline: "12:00 PM", subtitle: "Birch Labs · Frontend Engineer" }),
   play: async ({ canvas }) => {
@@ -65,7 +61,6 @@ export const InDay: Story = {
   },
 };
 
-/** An Unscheduled interview: the TBD tile. */
 export const Unscheduled: Story = {
   render: row({ href, name: "Birch Labs, Round 3 · Technical screen, Date TBD", tile: { at: null }, subtitle: "Birch Labs · Round 3" }),
   play: async ({ canvas }) => {
@@ -73,10 +68,6 @@ export const Unscheduled: Story = {
   },
 };
 
-/**
- * The application page's card, in a day: the time over the title, the category beside it, and the
- * notes on their own line under the whole row, the edit mark's column included, selectable.
- */
 export const WithNotes: Story = {
   render: row({
     href,
@@ -90,12 +81,10 @@ export const WithNotes: Story = {
   },
 };
 
-/** A picked day's one line: no tile. */
 export const Compact: Story = {
   render: row({ variant: "compact", href, title: "12:00 PM · Technical screen · Birch Labs" }),
 };
 
-/** The journey's read-only row: no link, no chevron. */
 export const ReadOnly: Story = {
   render: row({ overline: "12:00 PM", subtitle: "Birch Labs · Frontend Engineer" }),
   play: async ({ canvas }) => {
@@ -103,7 +92,6 @@ export const ReadOnly: Story = {
   },
 };
 
-/** A long title and company wrap rather than pushing the row wider. */
 export const LongText: Story = {
   render: row({
     ...agenda,

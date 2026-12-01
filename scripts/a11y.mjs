@@ -1,22 +1,7 @@
 #!/usr/bin/env node
-// Accessibility check: loads each page in scripts/pages.mjs in headless Chrome, in light and dark colour schemes,
-// runs axe-core's WCAG 2.2 A and AA rules plus its best practices (one h1, no skipped heading levels,
-// landmarks), and fails on any violation. Then, at 320px wide (WCAG reflow, the same as 1280px at
-// 400% zoom), each page must not scroll sideways, and its first Tab must reach the skip link. On a
-// phone (375×812, touch), every page and state must have no interactive element under 44×44px
-// (inline text links excepted) and no text cut off by an ellipsis (docs/guidelines/mobile.md).
-// Last, runs axe on each page's `states` (dialogs, toggles), and uses each open dialog by keyboard
-// (focus stays inside, Escape closes it, focus returns to its opener), signed in as its own job
-// seeker holding the applications from scripts/dev-applications.mjs, emptied again afterwards
-// (or, for states with `applications: "none"`, as one holding none). The shard that checks Home
-// also follows the header's links from page to page, on a phone, at 320px and on a laptop, and
-// fails a page that doesn't open at its top.
-// Uses this checkout's dev server (A11Y_URL, default http://localhost:3300) and API
-// (API_URL, default http://localhost:8000) like smoke does. CHROME_PATH picks Chrome.
-// A11Y_SHARD=1/2 checks only the first of two shards of the pages, with their states
-// (scripts/a11y-shard.mjs), as CI's accessibility jobs do; unset, every page is checked.
-// Stops after 5 minutes, naming the page or state it was on, and names other checkouts' running
-// browser checks at the start and under a failure (scripts/check-run.mjs).
+// Accessibility check: axe-core's WCAG 2.2 A and AA rules on every page in pages.mjs and its
+// states, in both colour schemes, plus reflow at 320px, the skip link, phone target sizes, and
+// dialog keyboard use. Stops after 5 minutes, naming the page or state it was on.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseShard, shardPages } from "./a11y-shard.mjs";

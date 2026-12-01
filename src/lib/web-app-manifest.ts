@@ -23,7 +23,7 @@ export const JOB_SEEKER_MANIFEST: MetadataRoute.Manifest = {
   ...APPEARANCE,
 };
 
-/** A share link's Bigfoot, "Wisam’s Bigfoot", which always opens that link's journey at `path`. */
+/** A share link's Bigfoot, which always opens that link's journey at `path`. */
 export function shareLinkManifest(name: string, path: string): MetadataRoute.Manifest {
   return { name, short_name: name, start_url: path, scope: path, ...APPEARANCE };
 }

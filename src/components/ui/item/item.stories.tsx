@@ -41,7 +41,6 @@ function Row({
   );
 }
 
-/** A linked row: filled card-strong on hover, a ring round the row on focus. */
 export const Default: Story = {
   render: () => (
     <ItemGroup>
@@ -55,7 +54,6 @@ export const Default: Story = {
   },
 };
 
-/** Keyboard focus on the link rings the whole row. */
 export const Focused: Story = {
   render: () => (
     <ItemGroup>
@@ -68,7 +66,6 @@ export const Focused: Story = {
   },
 };
 
-/** A row with no link: no hover, nothing to open. */
 export const ReadOnly: Story = {
   render: () => (
     <ItemGroup>
@@ -80,7 +77,6 @@ export const ReadOnly: Story = {
   },
 };
 
-/** Rows ruled apart, as a card's list of interviews. */
 export const Divided: Story = {
   render: () => (
     <ItemGroup>
@@ -90,7 +86,6 @@ export const Divided: Story = {
   ),
 };
 
-/** One short line, as a picked day's interviews. */
 export const Compact: Story = {
   render: () => (
     <ItemGroup className="text-sm">
@@ -108,7 +103,6 @@ export const Compact: Story = {
   ),
 };
 
-/** A long title wraps rather than pushing the row wider. */
 export const LongText: Story = {
   render: () => (
     <ItemGroup>

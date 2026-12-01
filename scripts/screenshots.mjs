@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// Retakes the README screenshots in docs/screenshots/ from the running dev server and API:
-//   landing.png    signed out, 1440×990 viewport at 2x
-//   home.png       signed in as its own screenshot user, full page at 1440px wide and 2x,
-//                  filled with scripts/dev-applications.mjs and emptied again afterwards.
-//                  The dev-session test user's applications are never touched.
-// Uses headless Chrome from scripts/chrome.mjs (CHROME_PATH, default: macOS Google Chrome).
-// Uses this checkout's dev server (SCREENSHOT_URL, default http://localhost:3300) and API
-// (API_URL, default http://localhost:8000) like smoke does.
+// Retakes the README screenshots in docs/screenshots/. home.png signs in as its own screenshot
+// user, filled with dev-applications.mjs and emptied after, so the dev-session test user's
+// applications are never touched.
 import { writeFileSync } from "node:fs";
 import { launchChrome, openPage } from "./chrome.mjs";
 import { withTestApplications } from "./dev-applications.mjs";

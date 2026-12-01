@@ -39,7 +39,6 @@ export const Checked: Story = { args: { checked: true } };
 
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Reached with Tab; Space checks it and clicking the label unchecks it. */
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();

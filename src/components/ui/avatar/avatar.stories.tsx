@@ -19,14 +19,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No image: the fallback's initials. */
 export const Fallback: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("AM").closest("[data-slot=avatar]")).toHaveClass("size-8", "rounded-full");
   },
 };
 
-/** The larger size. */
 export const Medium: Story = {
   args: { size: "md" },
   play: async ({ canvas }) => {
@@ -34,7 +32,6 @@ export const Medium: Story = {
   },
 };
 
-/** An image, shown once it loads; the fallback holds its place until then. */
 export const Image: Story = {
   render: (args) => (
     <Avatar {...args}>

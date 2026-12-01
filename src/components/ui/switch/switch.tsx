@@ -5,10 +5,8 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * shadcn/ui's Switch as Candy's toggle (radios-checkboxes-toggle.md): a fully rounded track in the
- * line colour, brand when on, card-strong when disabled, with a white thumb. Give it a
- * <label htmlFor> at least 44px tall: the label is the touch target, so the track itself opts out of
- * the 44px floor buttons get on touch screens.
+ * shadcn/ui's Switch as Candy's toggle (radios-checkboxes-toggle.md). Give it a <label htmlFor> at
+ * least 44px tall: the label is the touch target, so the track opts out of the 44px floor buttons get.
  */
 function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
   return (

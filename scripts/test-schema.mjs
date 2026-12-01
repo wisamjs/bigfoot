@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// This checkout's test schema: the one `npm run test:api` builds once per run, and the one
-// the API that smoke, a11y, capture and screenshots start reads. A BIG ticket branch gets its own
-// (bigfoot_test_big<n>), so checkouts running checks side by side never rebuild each other's
-// schema mid-run. CI sets TEST_SCHEMA, one per run.
-//
-//   node scripts/test-schema.mjs pytest [args]   the API tests (npm run test:api)
-//   node scripts/test-schema.mjs rebuild         rebuilt from supabase/migrations
-//   node scripts/test-schema.mjs drop            dropped (npm run db:drop-test-schema)
+// This checkout's test schema, for `npm run test:api` and the API the browser checks start. A BIG
+// ticket branch gets its own (bigfoot_test_big<n>), so checkouts running checks side by side never
+// rebuild each other's schema mid-run. Commands: pytest [args], rebuild, drop.
 import { execFileSync, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { LINEAR_BRANCH } from "./check-pr-naming.mjs";

@@ -12,7 +12,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Saving: Story = {};
 
-/** Fades out after a moment; reload the story to see it again. */
 export const Saved: Story = { args: { status: { phase: "saved", run: 1 } } };
 
 export const Error: Story = {
@@ -31,10 +30,8 @@ export const RetryFocused: Story = {
   },
 };
 
-/** Nothing to show, but the live region is there, so the first status is announced. */
 export const Idle: Story = { args: { status: { phase: "idle" } } };
 
-/** A long error wraps, and Retry wraps to the next line with it. */
 export const LongText: Story = {
   args: {
     status: {

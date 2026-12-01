@@ -17,10 +17,9 @@ import {
 } from "@/test/pages";
 import { InterviewNotFoundPage, InterviewPage, InterviewPageSkeleton } from "@/features/applications/interview-page/interview-page";
 
-// An interview's page, whole, as /applications/[id]/interviews/[interviewId] renders it,
-// at a laptop's width and a phone's. Server Actions are mocked
-// (src/app/applications/__mocks__/actions.ts); "today" is fixed (src/test/pages.ts). The look back
-// and where a takeaway shows are worked out from every application, as the route does.
+// Server Actions are mocked (src/app/applications/__mocks__/actions.ts), and today is fixed
+// (src/test/pages.ts). The look back and where a takeaway shows are worked out from every
+// application, as the route does.
 
 /** The page's props for `app`'s interview `id`, as the route works them out. */
 function page(app: Application, id: string, all = applications) {
@@ -81,7 +80,6 @@ async function expectNotesFolded(canvas: ReturnType<typeof within>, canvasElemen
 const upcoming: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectNotesFolded(canvas, canvasElement);
-    // "Applications / Lumen Bio".
     const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
     await expect(within(breadcrumb).getByRole("link", { name: "Lumen Bio" })).toBeVisible();
     await expect(within(breadcrumb).getByRole("link", { name: "Applications" })).toHaveAttribute("href", "/applications");
@@ -103,7 +101,6 @@ const upcomingEmpty: Story = {
 export const UpcomingEmptyDesktop: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...DESKTOP };
 export const UpcomingEmptyLight: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...LIGHT };
 export const UpcomingEmptyMobile: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...MOBILE };
-/** The narrowest phone, 320px: Bigfoot beside the prep notes card's button. */
 export const UpcomingEmptyNarrow: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...NARROW };
 
 /** Completed, with interview notes and a takeaway for next time, and where that takeaway shows. */
@@ -116,7 +113,7 @@ const completed: Story = {
 export const CompletedDesktop: Story = { ...withArt(completed, []), ...DESKTOP };
 export const CompletedMobile: Story = { ...withArt(completed, []), ...MOBILE };
 
-/** Completed with no notes: "How did it go?" with the three fields open. */
+/** Completed with no notes: the three fields open. */
 const noNotes: Story = {
   args: page(northwind, "screen"),
   play: async ({ canvas }) => {
@@ -142,7 +139,6 @@ const notFound: Story = {
 export const NotFoundDesktop: Story = { ...withArt(notFound, ["question-sign"]), ...DESKTOP };
 export const NotFoundLight: Story = { ...withArt(notFound, ["question-sign"]), ...LIGHT };
 export const NotFoundMobile: Story = { ...withArt(notFound, ["question-sign"]), ...MOBILE };
-/** The narrowest phone, 320px: the title wraps short of Bigfoot. */
 export const NotFoundNarrow: Story = { ...withArt(notFound, ["question-sign"]), ...NARROW };
 
 /** While the interview loads. */
@@ -150,11 +146,7 @@ const loading: Story = { render: () => <InterviewPageSkeleton /> };
 export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
-/**
- * Unscheduled: "Date TBD" where the date would be, "Upcoming · date TBD", the strip's
- * dashed segment ("Round 3 of 3 · Date TBD" on a phone), prep notes headed "Get ready", and interview
- * notes folded, as it hasn't happened yet.
- */
+/** Unscheduled: interview notes folded, as it hasn't happened yet. */
 const dateTbd: Story = {
   args: page(harbour, "leadership", unscheduledApplications),
   play: async ({ canvas, canvasElement }) => {
@@ -198,11 +190,7 @@ export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 /** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned. */
 const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };
 
-/**
- * Abandoned: "Didn't happen" in a grey badge, "No date", the strip's dashed grey segment
- * ("Round 3 of 3 · Didn't happen" on a phone), prep notes first without "Get ready", and interview
- * notes that can still be added, with nothing asking how it went.
- */
+/** Abandoned: prep notes first, and interview notes that can still be added. */
 const abandoned: Story = {
   args: page(
     harbourRejected,

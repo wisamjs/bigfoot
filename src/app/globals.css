@@ -5,16 +5,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Colour tokens, in two tiers (.claude/skills/typeui-design-system/colors.md):
- *
- * 1. Base colours: one numbered scale per hue, lightest (50) to darkest (950). The only hex values
- *    in the app. They are the same in light and dark, and have no Tailwind utilities, so components
- *    can't reach past the roles.
- * 2. Role tokens: named for their job (surface, body, line…). Each points at a base step, and dark
- *    mode points it at another. Tailwind utilities reference them through @theme inline.
- *
- * A new colour reuses a role or points a new role at a base step; `npm run tokens` fails on a hex
- * value outside the base block, a base step repeated, and a token nothing uses.
+ * Colour tokens in two tiers (.claude/skills/typeui-design-system/colors.md): base colours, the
+ * only hex values, have no Tailwind utilities, so components can't reach past the role tokens,
+ * which dark mode points at other base steps.
  */
 
 /* @tokens base */
@@ -380,12 +373,9 @@
 }
 
 /*
- * Text styles (typography.md): each sets size, weight, line height and tracking, never
- * colour, and steps up once at md (768px) where Candy's responsive scale does. Feature code uses
- * these, not text-[…], leading-[…] or tracking-[…]. Sizes come from Candy's 12/14/16/18/20/24/32/40
- * steps; Candy's 60px desktop h1 is left out: a page title stops at 40px so an interview's title is
- * no bigger than its application's. Eyebrows track 0.08em, wider than Candy's 0.4px, which runs
- * bold 12px capitals together. `npm run tokens` doesn't read this block.
+ * Text styles (typography.md). A page title stops at 40px, not Candy's 60px, so an interview's
+ * title is no bigger than its application's; eyebrows track 0.08em, wider than Candy's 0.4px,
+ * which runs bold 12px capitals together.
  */
 
 /* The landing page hero's heading, the one display size. */

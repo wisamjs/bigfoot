@@ -20,7 +20,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An interview still ahead: outlined. */
 export const Outline: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText(month)).toBeVisible();
@@ -28,16 +27,12 @@ export const Outline: Story = {
   },
 };
 
-/** The next interview, filled with the brand colour (the Next interview card). */
 export const Brand: Story = { args: { tone: "brand" } };
 
-/** A completed interview: filled with the surface colour, no outline. */
 export const Muted: Story = { args: { tone: "muted" } };
 
-/** Today's interview in Home's agenda: blue, as the calendar's dots for the days ahead. */
 export const Today: Story = { args: { tone: "today" } };
 
-/** The tones side by side, as a list of interviews mixes them. */
 export const Tones: Story = {
   render: (args) => (
     <div className="flex gap-3">
@@ -52,7 +47,6 @@ export const Tones: Story = {
   },
 };
 
-/** The weekday in place of the month, as Home's agenda shows it under a heading that names the month. */
 export const Weekday: Story = {
   args: { label: "weekday" },
   play: async ({ canvas }) => {
@@ -61,7 +55,6 @@ export const Weekday: Story = {
   },
 };
 
-/** While a list loads: the tile's shape in skeleton. */
 export const Loading: Story = {
   render: () => <DateTileSkeleton />,
   play: async ({ canvasElement }) => {
@@ -69,7 +62,6 @@ export const Loading: Story = {
   },
 };
 
-/** An Unscheduled interview in a list: "TBD" in a dashed brand outline. */
 export const Unscheduled: Story = {
   args: { at: null },
   play: async ({ canvas }) => {
@@ -77,10 +69,8 @@ export const Unscheduled: Story = {
   },
 };
 
-/** An Unscheduled interview as the next one (the next up card): brand-soft inside the dashed outline. */
 export const UnscheduledNext: Story = { args: { at: null, tone: "brand" } };
 
-/** An Abandoned interview in a list: a dash in a dashed grey outline, as it never took place. */
 export const Abandoned: Story = {
   args: { at: null, abandoned: true },
   play: async ({ canvas }) => {

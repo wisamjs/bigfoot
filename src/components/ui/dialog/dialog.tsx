@@ -7,11 +7,8 @@ import { cn } from "cn";
 import { useInertOutside } from "@/hooks/use-inert-outside";
 
 /**
- * shadcn/ui Dialog on Radix, styled per modals.md. Radix traps focus, closes on Escape and on a
- * backdrop click, and locks the page's scroll. InertOutside makes the page inert, and
+ * shadcn/ui Dialog on Radix, styled per modals.md. InertOutside makes the page inert, and
  * returnFocusToOpener sends focus back to the control that opened the dialog.
- * Modal (modal.tsx) builds Bigfoot's information dialogs from these; ConfirmDialog builds on
- * AlertDialog instead.
  */
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -59,10 +56,9 @@ function InertOutside() {
   useLayoutEffect(() => {
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body && !active.closest(CONTENT)) opener = active;
-    // A dialog that goes without closing, as a dialog route does on Back (Add application),
-    // never calls onCloseAutoFocus: focus goes back to its opener here instead, once the page it
-    // returns to is shown, unless focus has already gone somewhere that can be seen. (A route's
-    // dialog stays in the page, hidden, so focus may still be on it.)
+    // A dialog that goes without closing, as a dialog route does on Back, never calls
+    // onCloseAutoFocus, so focus goes back to its opener here, unless it's already somewhere visible
+    // (a route's dialog stays in the page, hidden, so focus may still be on it).
     return () => {
       requestAnimationFrame(() => {
         const active = document.activeElement;

@@ -31,13 +31,8 @@ type Answer = { happened: boolean; when: DateAndTime };
 const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
 
 /**
- * The Mark done dialog, "Did these interviews happen?": picking "Mark <Outcome>" on an In
- * progress application with Unscheduled interviews, or ones dated after now, asks about each before
- * saving, one row per interview by its round number and title. An Unscheduled one is Yes or No, Yes
- * asking when it happened (in the past, not before the applied date); one still ahead is Didn't
- * happen, which clears its date, or Keep the date. Every row starts on No / Didn't happen, so one
- * click confirms. The status, the outcome and every answer save together, in one request; an
- * interview left undated is Abandoned. A failure stays in the dialog, beside its button.
+ * Every row starts on the answer that it didn't happen, so one click confirms. The status, the
+ * outcome, and every answer save together, in one request; an interview left undated is Abandoned.
  */
 export function MarkDoneDialog({
   app,
@@ -153,10 +148,7 @@ function answerToSend(
   return { at, problem: happenedError(at, appliedOn, now) };
 }
 
-/**
- * One interview's row: "Round 3 · Leadership", then "Date TBD" or its day and time, and its two
- * choices. Yes on an Unscheduled one opens its date and time.
- */
+/** One interview's row; Yes on an Unscheduled one opens its date and time. */
 function Question({
   id,
   round,

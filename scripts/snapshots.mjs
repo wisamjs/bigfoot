@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// Retakes the picture of every Pages story, dark and light, in docs/snapshots/ (scripts/snapshot-store.mjs).
-//   npm run snapshots              runs the Pages story files' tests and takes the pictures as they pass
-//   node scripts/snapshots.mjs <command…>   takes them during <command> instead
-// The pre-commit hook's runner (scripts/pre-commit.mjs) does the same around its story tests, quietly.
-// The story tests take the pictures (.storybook/snapshots.ts) only when SNAPSHOTS_LOG is set, as here,
-// so CI's story tests take none. When the command passes, pictures of stories that no longer exist
-// are removed. A story that errors fails its test, which names it, and nothing is removed.
-// Needs no Storybook running: the story tests render in their own Chrome.
+// Retakes every Pages story's picture, dark and light, in docs/snapshots/: `npm run snapshots`, or
+// `node scripts/snapshots.mjs <command…>` to take them during a command. The story tests take
+// pictures only when SNAPSHOTS_LOG is set, so CI's take none.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

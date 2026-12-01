@@ -1,17 +1,7 @@
 #!/usr/bin/env node
-// Says what a change touches, the one definition CI and the pre-commit hook share:
-// - `code`: anything but `.md` files (and an empty list). A docs-only change skips CI's code checks and
-//   the owner's review gate, and a docs-only commit runs only the spelling check and the tracked
-//   node_modules check. Nothing but spelling reads a `.md` file, so nothing else can fail on one.
-// - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
-//   check of `npm run verify`, the extension's tests among them (`npm test`).
-// - `extension`: code under `extension/`, the Chrome extension, the CI workflow that tests
-//   it, or the API files its contract tests read (extension/src/contract.test.js). Runs the
-//   extension's lint, token, and test checks. A change only under `extension/` skips the app's checks, and Vercel's builds
-//   (docs/runbooks/vercel.md).
-// Run by the `classify` job in .github/workflows/ci.yml: changed paths on stdin, one per line;
-// prints `code=…`, `app=…`, and `extension=…`, each `true` or `false`, ready to append to $GITHUB_OUTPUT.
-// scripts/pre-commit.mjs imports `changes`.
+// What a change touches, the one definition CI and the pre-commit hook share. Nothing but spelling
+// reads a `.md` file, so a docs-only change skips the code checks, and a change only under
+// extension/ skips the app's checks and Vercel's builds (docs/runbooks/vercel.md).
 
 import { posix } from "node:path";
 
@@ -42,9 +32,8 @@ function testsExtension(path) {
 }
 
 /**
- * What a list of changed paths touches. A renamed file must be listed under both its old and new path,
- * so moving code into a `.md` name, or out of `extension/`, still counts. An empty list counts as
- * everything, so a classifier that sees nothing never skips a check.
+ * A renamed file must be listed under both its paths, so moving code into a `.md` name or out of
+ * extension/ still counts. An empty list counts as everything, so a classifier never skips a check.
  * @param {string[]} paths
  * @returns {{ code: boolean, app: boolean, extension: boolean }}
  */

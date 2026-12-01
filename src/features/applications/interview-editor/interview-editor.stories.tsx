@@ -8,9 +8,8 @@ import { InterviewEditor } from "@/features/applications/interview-editor/interv
 import { on } from "@/test/pages";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
-// The interview page under its "Home / <company>" breadcrumb: the heading, the strip with this
-// interview outlined, the prep notes and interview notes, and links to the Rounds either side. Dates are counted from today. Server Actions are
-// mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
+// Dates are counted from today. Server Actions are mocked
+// (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
 
@@ -109,11 +108,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Filled: a completed interview, "Completed · 10 days ago", this one outlined on the strip, the
- * takeaway for next time in its own card, how it went as text and They asked as a list, and links
- * to Round 1 and Round 3 at the foot. Written notes hold no Bigfoot.
- */
 export const Completed: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();
@@ -139,10 +133,6 @@ export const Completed: Story = {
   },
 };
 
-/**
- * Says where its takeaway shows: on the prep for this application's next interview and
- * for the next Hiring Manager elsewhere, each a link to that interview's page.
- */
 export const TakeawayShowsOnPrep: Story = {
   args: { showsOn: takeawayShowsOn(everyApplication, lumen, completed) },
   play: async ({ canvas }) => {
@@ -156,11 +146,6 @@ export const TakeawayShowsOnPrep: Story = {
   },
 };
 
-/**
- * Coming up, with no prep notes: "Upcoming · in 2 days", the Before card offering Add prep notes
- * ("Get ready for <weekday>"), with nothing to look back at and Bigfoot, then interview
- * notes folded to one muted line with no button until it's over.
- */
 export const Upcoming: Story = {
   args: { interview: upcoming },
   play: async ({ canvas, canvasElement }) => {
@@ -175,7 +160,6 @@ export const Upcoming: Story = {
   },
 };
 
-/** Coming up, on the narrowest phone: the prep notes card's Bigfoot, smaller, beside its button and clear of the words. */
 export const UpcomingPhone: Story = {
   args: { interview: upcoming },
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -186,11 +170,6 @@ export const UpcomingPhone: Story = {
   },
 };
 
-/**
- * Coming up, looking back: the Before card shows this application's Hiring Manager
- * takeaway, the last Technical Deep-Dive's at Fernway Health (a Done application), and They asked
- * last time.
- */
 export const UpcomingWithTakeaways: Story = {
   args: { interview: upcoming, lookBack: prepLookBack(everyApplication, lumen, upcoming) },
   play: async ({ canvas }) => {
@@ -205,7 +184,6 @@ export const UpcomingWithTakeaways: Story = {
   },
 };
 
-/** Coming up with prep notes written: they show first, with Edit, above the folded interview notes, and without Bigfoot. */
 export const UpcomingWithPrepNotes: Story = {
   args: {
     interview: { ...upcoming, prep_notes: "Review the caching chapter.\n\n- Draw the diagram first\n- Ask about the on-call rotation" },
@@ -221,7 +199,6 @@ export const UpcomingWithPrepNotes: Story = {
   },
 };
 
-/** A week or more away, the Before card says the date, not the weekday. */
 export const UpcomingLater: Story = {
   args: { interview: lumen.interviews[3] },
   play: async ({ canvas }) => {
@@ -229,7 +206,6 @@ export const UpcomingLater: Story = {
   },
 };
 
-/** Add prep notes opens the field, which saves by itself with its own "Saved". */
 export const WritingPrepNotes: Story = {
   args: { interview: upcoming },
   play: async ({ canvas, userEvent }) => {
@@ -243,7 +219,6 @@ export const WritingPrepNotes: Story = {
   },
 };
 
-/** Done: interview notes first, then the prep notes folded to their first lines behind Show prep notes. */
 export const CompletedWithPrepNotes: Story = {
   args: {
     interview: {
@@ -262,14 +237,12 @@ export const CompletedWithPrepNotes: Story = {
   },
 };
 
-/** Done with no prep notes: the card isn't shown empty. */
 export const CompletedWithoutPrepNotes: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("region", { name: "Prep notes" })).not.toBeInTheDocument();
   },
 };
 
-/** Opened prep notes of a completed interview edit like any notes: Edit, the field, Done. */
 export const EditingPrepNotes: Story = {
   args: { interview: { ...completed, prep_notes: "Review the caching chapter." } },
   play: async ({ canvas, userEvent }) => {
@@ -282,7 +255,6 @@ export const EditingPrepNotes: Story = {
   },
 };
 
-/** Empty, completed: "Just finished", How did it go?, and the three empty fields straight away, none focused. */
 export const JustFinished: Story = {
   args: { interview: { ...completed, ...empty } },
   play: async ({ canvas }) => {
@@ -304,7 +276,6 @@ export const JustFinished: Story = {
   },
 };
 
-/** Done with nothing written: "No interview notes yet." and Add interview notes, with Bigfoot writing beside them. */
 export const ClosedWithoutNotes: Story = {
   args: { interview: { ...completed, ...empty } },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -315,7 +286,6 @@ export const ClosedWithoutNotes: Story = {
   },
 };
 
-/** Editing: Edit turns the notes into three fields; Done goes back to the text and gives focus back to Edit. */
 export const Editing: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit interview notes" }));
@@ -330,7 +300,6 @@ export const Editing: Story = {
   },
 };
 
-/** How it went written with titles, bold, italics, underline and lists, read back formatted. */
 export const FormattedNotes: Story = {
   args: {
     interview: {
@@ -349,10 +318,6 @@ export const FormattedNotes: Story = {
   },
 };
 
-/**
- * Writing how it went with the toolbar and with "- " at a line's start, typed for real: it saves as
- * Markdown, and Done reads it back formatted.
- */
 export const WritingFormattedNotes: Story = {
   args: { interview: { ...completed, ...empty } },
   play: async ({ canvas, userEvent }) => {
@@ -381,7 +346,6 @@ export const WritingFormattedNotes: Story = {
   },
 };
 
-/** Each field saves by itself when it's left, with its own "Saved" that fades. */
 export const SaveNotes: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit interview notes" }));
@@ -396,7 +360,6 @@ export const SaveNotes: Story = {
   },
 };
 
-/** A failed save: the reason shows beside that field, and Done stays in it. */
 export const SaveFails: Story = {
   beforeEach: () => {
     mocked(updateInterviewAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
@@ -411,7 +374,6 @@ export const SaveFails: Story = {
   },
 };
 
-/** An interview of a Done application: "Done · Rejected" stays beside the badge, and the completed marks are grey. */
 export const DoneApplication: Story = {
   args: { app: { ...lumen, status: "done", outcome: "rejected" } },
   play: async ({ canvas }) => {
@@ -420,7 +382,6 @@ export const DoneApplication: Story = {
   },
 };
 
-/** On a phone: the segments, "Round 3 of 4" and a link to the next interview, Edit details in ⋯, and "R2 · …" at the foot. */
 export const Phone: Story = {
   args: { interview: lumen.interviews[2] },
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -434,7 +395,6 @@ export const Phone: Story = {
   },
 };
 
-/** Delete interview is in ⋯ and asks first. */
 export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
@@ -472,7 +432,6 @@ const longLumen = {
   ),
 };
 
-/** Long takeaways, company names and questions looked back at wrap inside their boxes. */
 export const UpcomingLongText: Story = {
   args: {
     app: longLumen,

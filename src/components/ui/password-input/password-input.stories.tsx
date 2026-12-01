@@ -29,7 +29,6 @@ const meta = { component: Labelled } satisfies Meta<typeof Labelled>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Masked until the eye shows it, and says so while pressed. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -41,5 +40,4 @@ export const Default: Story = {
   },
 };
 
-/** Disabled (a locked share link): the field and its toggle both fade. */
 export const Disabled: Story = { args: { disabled: true } };

@@ -92,11 +92,9 @@ def _lines(value: str | None) -> str | None:
     return "".join(char for char in value if char in "\n\t" or unicodedata.category(char) != "Cc")
 
 
-# Anything a browser would read as a tag: `<` then a letter, `/`, `!` or `?`, up to the next `>`.
-# Broader than what Markdown reads as HTML, so a tag Markdown would leave as text (such as
-# "<svg/onload=…>") can't run where the notes are ever shown as HTML. A comment (`<!--`) is one too,
-# up to its first `>`: matching on to `-->` would make text of many unclosed `<!--` slow to clean,
-# and what a comment leaves behind is text. A backslash before `<` keeps it text.
+# Anything a browser would read as a tag, broader than what Markdown reads as HTML, so a tag Markdown leaves as text
+# can't run where the notes are ever shown as HTML. A comment ends at its first `>`: matching on to `-->` would make
+# text of many unclosed `<!--` slow to clean. A backslash before `<` keeps it text.
 RAW_HTML = re.compile(r"(?<!\\)<[A-Za-z/!?][^>]*>")
 # The only HTML notes' Markdown keeps, as src/components/ui/markdown-view/markdown.ts reads it.
 UNDERLINE_TAG = re.compile(r"</?u>", re.IGNORECASE)
@@ -447,14 +445,9 @@ InterviewAnswers = Annotated[
 
 
 class ApplicationPatch(BaseModel):
-    """Only the fields sent are changed; send null to clear an optional field.
-
-    Setting the status to in_progress without an outcome clears the outcome, done date, and outcome note
-    (reopening); setting it to done from in_progress without a done_on sets the done date to today. Setting the
-    location to anything but hybrid without office_days clears the office days. Marking an In progress
-    application Done can say, in `interviews`, whether each Unscheduled interview, or each one still dated after
-    now, happened.
-    """
+    """Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, done date,
+    and outcome note; marking Done sets the done date to today unless one is sent, and `interviews` says whether each
+    Unscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -590,10 +583,8 @@ class InterviewCreate(BaseModel):
 
 
 class InterviewPatch(BaseModel):
-    """Only the fields sent are changed; send null for one of the interview notes fields or `prep_notes` to clear it.
-
-    Send `at: null` to make the interview Unscheduled, or Abandoned on a Done application. `participants`, when sent,
-    replaces the interview's participants and needs at least one.
+    """Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.
+    `at: null` makes the interview Unscheduled, or Abandoned on a Done application. `participants` replaces them all.
     """
 
     model_config = ConfigDict(extra="forbid")

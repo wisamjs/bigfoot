@@ -1,12 +1,7 @@
 #!/usr/bin/env node
-// Adds or removes a fixed set of applications for the dev-session test user, through the API, so
-// Home can be seen filled (the applications list, the interviews calendar, Done applications), long
-// interview labels included.
-//   node scripts/dev-applications.mjs add      # refuses if the test user already has applications
-//   node scripts/dev-applications.mjs remove   # deletes every application the test user has
-// Needs the API running at API_URL (default http://localhost:8000) with the same API_SECRET;
-// API_URL is read per call, so scripts/servers.mjs can point it at a server it started.
-// These are dev fixtures for the test user, not sample applications (GLOSSARY.md).
+// Adds or removes (`add`, `remove`) a fixed set of applications for the dev-session test user, so
+// Home can be seen filled. API_URL is read per call, so servers.mjs can point it at a server it
+// started. These are dev fixtures, not sample applications (GLOSSARY.md).
 import { apiToken } from "./dev-api-token.mjs";
 import { TEST_JOB_SEEKER_ID } from "./dev-session.mjs";
 

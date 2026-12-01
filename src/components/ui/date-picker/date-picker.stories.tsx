@@ -38,7 +38,6 @@ export const Default: Story = {};
 export const Empty: Story = { args: { value: "" } };
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Opened from the keyboard: focus moves to the picked day. */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Applied/ }));
@@ -46,7 +45,6 @@ export const Open: Story = {
   },
 };
 
-/** A clearable date shows Clear under the calendar. */
 export const Clearable: Story = {
   args: { clearable: true },
   play: async ({ args, canvas, userEvent }) => {
@@ -71,7 +69,6 @@ export const Error: Story = {
   ),
 };
 
-/** A long placeholder wraps inside the field rather than being cut off. */
 export const LongText: Story = {
   args: { value: "", placeholder: "Pick the day the recruiter first got in touch with you" },
 };

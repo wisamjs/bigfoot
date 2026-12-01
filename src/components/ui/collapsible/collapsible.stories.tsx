@@ -26,7 +26,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Folded: the region is out of the page, and the trigger says so. */
 export const Closed: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Show all notes" })).toHaveAttribute("aria-expanded", "false");
@@ -34,7 +33,6 @@ export const Closed: Story = {
   },
 };
 
-/** Opened by the trigger. */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show all notes" }));

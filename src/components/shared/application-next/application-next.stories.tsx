@@ -19,7 +19,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In a linked row: tomorrow in the brand colour, and "+1 later". */
 export const Linked: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Hiring manager")).toBeVisible();
@@ -28,7 +27,6 @@ export const Linked: Story = {
   },
 };
 
-/** In a row that isn't a link (the journey): tomorrow as a filled brand badge, as brand words alone would read as a link. */
 export const NotLinked: Story = {
   args: { row: "plain" },
   play: async ({ canvas }) => {
@@ -36,7 +34,6 @@ export const NotLinked: Story = {
   },
 };
 
-/** In the landing page's decorative list: a link row's look, but no tooltip, so no control inside the picture. */
 export const Picture: Story = {
   args: { row: "picture" },
   play: async ({ canvas }) => {
@@ -45,10 +42,8 @@ export const Picture: Story = {
   },
 };
 
-/** Further off: plain body text. */
 export const Later: Story = { args: { upcoming: [later] } };
 
-/** Only an Unscheduled one ahead: its title alone, as the progress pill says the date is TBD. */
 export const Unscheduled: Story = {
   args: { upcoming: [tbd] },
   play: async ({ canvas }) => {
@@ -56,7 +51,6 @@ export const Unscheduled: Story = {
   },
 };
 
-/** A Done application's outcome. */
 export const Outcome: Story = {
   args: { upcoming: [], outcome: "rejected" },
   play: async ({ canvas }) => {
@@ -64,10 +58,8 @@ export const Outcome: Story = {
   },
 };
 
-/** Nothing ahead and no outcome: a dash, or what the caller gives ("Nothing booked yet" on the journey). */
 export const Empty: Story = { args: { upcoming: [] } };
 
-/** The tooltip lists each interview ahead, opened by a tap as well as hover and focus. */
 export const TooltipOpen: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button") });
@@ -76,7 +68,6 @@ export const TooltipOpen: Story = {
   },
 };
 
-/** On a phone, on one line. */
 export const Line: Story = {
   render: (args) => <ApplicationNextLine {...args} />,
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -85,7 +76,6 @@ export const Line: Story = {
   },
 };
 
-/** On a phone with nothing ahead: nothing, unless the caller gives what to show. */
 export const LineEmpty: Story = {
   args: { upcoming: [], empty: <p className="m-0 text-sm text-body">Nothing booked yet</p> },
   render: (args) => <ApplicationNextLine {...args} />,
@@ -94,7 +84,6 @@ export const LineEmpty: Story = {
   },
 };
 
-/** A long title wraps within the column. */
 export const LongText: Story = {
   args: { upcoming: [{ ...tomorrow, title: "Final round with the VP of Engineering and two senior staff engineers" }] },
 };

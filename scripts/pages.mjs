@@ -1,27 +1,6 @@
-// Every page route, signed out and signed in, for scripts/smoke.mjs and scripts/a11y.mjs.
-// scripts/pages.test.ts fails when a src/app page.tsx has no entry here for either state.
-//   expect    text the page must show
-//   query     a search string to open the page with, without the "?" (`progress=waiting`)
-//   holdsApplications
-//             opens the page as the job seeker holding scripts/dev-applications.mjs's applications,
-//             as `application` does, for a page that lists them
-//   params, application, posting, interview
-//             what fills a dynamic route's [id] and [interviewId] (scripts/page-path.mjs); a page
-//             with `application` or `posting` is opened by a job seeker holding
-//             scripts/dev-applications.mjs's applications and postings, and `interview` names the
-//             title of one of that application's interviews
-//   redirect  the page must redirect instead (a11y skips it): a path means an HTTP redirect there
-//             (src/proxy.ts: signed-out visitors go to /sign-in with `next`); true allows the
-//             redirect a page streams while it renders
-//   states    what a click or typing opens or reveals (a dialog, a toggled column, an error); a11y
-//             checks each one, signed in as a user holding scripts/dev-applications.mjs's
-//             applications and access token, from fresh cookies (nothing an earlier state left), and
-//             `npm run capture -- --state <name>` captures one. Each step clicks
-//             the first element matching `click` whose text includes `text` (with `pointer: true` it
-//             presses it first, as a Radix menu opens on pointerdown), or types `value` into
-//             the first element matching `fill`; `expect` is text the state must show.
-//             `applications: "none"` signs in as a job seeker with no applications instead, for
-//             empty states.
+// Every page route, signed out and signed in, for smoke.mjs and a11y.mjs; pages.test.ts fails when
+// a page.tsx has no entry for either state. page-path.mjs fills a dynamic route, and chrome.mjs's
+// enterState runs a state's steps.
 /**
  * The text that says `page` has loaded when opened for `state`: an empty state (`applications:
  * "none"`, no steps) is the page as it loads for a job seeker with no applications, so its own
@@ -177,8 +156,8 @@ export const PAGES = [
         ],
         expect: "Enter the company.",
       },
-      // Adding an application and saving a posting, each checked with its "Added" or "Saved" toast,
-      // are left out for now: on a cold CI shard their toasts failed to show at random.
+      // Adding an application and saving a posting are left out for now: on a cold CI shard their
+      // toasts failed to show at random.
       {
         // Closing with a detail typed asks first, in the dialog: Keep editing / Discard. The
         // backdrop closes both the dialog and a phone's sheet, which has no Close button.
@@ -305,10 +284,9 @@ export const PAGES = [
         expect: "Done",
       },
       {
-        // What they asked over the limit (typed past the field's maxLength, as a paste could) fails
-        // its check and is never sent, so it stays unsaved and leaving asks first. A save that went
-        // through would let the job seeker leave before the prompt could be checked. (How it went is
-        // a formatting editor, not a textarea.)
+        // Over-limit text (typed past maxLength, as a paste could) fails its check and is never sent,
+        // so leaving asks first; a save that went through would let the job seeker leave before the
+        // prompt could be checked.
         name: "interview-unsaved-changes-prompt",
         steps: [
           { click: 'button[aria-label="Edit interview notes"]' },
@@ -362,7 +340,7 @@ export const PAGES = [
   {
     path: "/interviews/new",
     signedIn: true,
-    // In the form ("Application") and the empty state ("Add application"), not the loading state.
+    // Shown in the form and in the empty state, not in the loading state.
     expect: "Application",
     states: [
       {
@@ -405,7 +383,7 @@ export const PAGES = [
         steps: [{ click: "button", text: "Revoke" }],
         expect: "will stop working straight away",
       },
-      // Share links: the test job seeker has one, "Mom & Dad" (scripts/dev-applications.mjs).
+      // Share links: the test job seeker has one (scripts/dev-applications.mjs).
       {
         name: "share-link-created",
         steps: [

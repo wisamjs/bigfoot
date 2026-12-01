@@ -23,7 +23,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Coming up, then Date TBD, beside the calendar, with each list's count in the switch. */
 export const ComingUp: Story = {
   ...DESKTOP,
   play: async ({ canvas, args }) => {
@@ -34,10 +33,8 @@ export const ComingUp: Story = {
   },
 };
 
-/** On a phone: the calendar's week row first, then the list. */
 export const ComingUpPhone: Story = { ...MOBILE };
 
-/** Opened at `?show=completed`. */
 export const Completed: Story = {
   ...DESKTOP,
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/interviews", query: { show: "completed" } } } },
@@ -46,7 +43,6 @@ export const Completed: Story = {
   },
 };
 
-/** Nothing ahead, with applications waiting to hear back. */
 export const NothingAhead: Story = {
   ...DESKTOP,
   args: { upcoming: [], unscheduled: [], completed: [], calendar: [], waiting: 2 },
@@ -55,5 +51,4 @@ export const NothingAhead: Story = {
   },
 };
 
-/** While the page loads. */
 export const Loading: Story = { ...DESKTOP, render: () => <InterviewListsSkeleton /> };

@@ -10,18 +10,8 @@ import { DATE_TBD, shortDay } from "@/lib/format";
 import { Button, TextSkeleton } from "@/components/ui";
 
 /**
- * The application's interviews as a strip of segments, by date: one for each completed
- * interview, green while the application is In progress and grey once it is Done, the
- * brand colour for the next, a light line for the rest, and a dashed one in the brand colour, last,
- * for each Unscheduled interview, a dashed grey outline for each Abandoned one of a Done
- * application ("R4 · Didn't happen"), each with "R3 · Nov 25 · In 2 days" or "R4 · Date TBD"
- * (its round number) and its title under it. Each segment opens its interview page. On a phone, the segments
- * alone and "2 of 4 interviews completed". Nothing when there are no interviews.
- *
- * On an interview page (`current` is that interview's id), its segment is outlined and
- * labelled "This interview · Nov 13", and a phone's line reads "Round 2 of 4" with a link to
- * "R3 · <title> →", or "Round 4 of 4 · Date TBD" for an Unscheduled interview ("· Didn't happen"
- * for an Abandoned one).
+ * By date, with Unscheduled interviews last, as they have no date. On an interview page, `current`
+ * is that interview's id, and its segment is outlined.
  */
 export function InterviewProgress({ app, current }: { app: Application; current?: string }) {
   const next = nextInterview(app);
@@ -120,15 +110,12 @@ function Segment({
   );
 }
 
-/** What an interview with no date reads as: "Didn't happen" when Abandoned, "Date TBD" when Unscheduled. */
+/** What an interview with no date reads as, Abandoned or Unscheduled. */
 function noDateText(app: Pick<Application, "status">, interview: Interview): string {
   return isAbandoned(app, interview) ? DIDNT_HAPPEN : DATE_TBD;
 }
 
-/**
- * "Nov 6 · Completed", "Nov 25 · In 2 days", "Date TBD", "Didn't happen", or on an interview's own
- * page "This interview · Nov 13" ("This interview · Date TBD").
- */
+/** A segment's date and where it stands, or on an interview's own page, that it's this one. */
 function SegmentWhen({ interview, status, current }: { interview: Interview; status: Status; current: boolean }) {
   const isClient = useIsClient();
   if (interview.at === null) {

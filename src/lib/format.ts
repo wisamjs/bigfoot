@@ -1,12 +1,8 @@
-// Every date, time, and count the frontend writes, in one fixed locale, so a given kind of date
-// reads the same on every page. Each function is named for one format; add a new format
-// here rather than an Intl formatter in a component.
-//
-// Dates and times are written in the time zone of the machine that runs the code, so call these in
-// the browser, after hydration: an interview belongs to the job seeker's own day. The one exception,
-// utcLongDate, is for dates that are the same everywhere.
+// One fixed locale, so a kind of date reads the same on every page: add a format here, not an Intl
+// formatter in a component. These use the running machine's time zone, so call them in the browser
+// after hydration (an interview belongs to the job seeker's own day); utcLongDate is the exception.
 
-/** US English writes "Nov 20" and "11:00 AM", as the applications rows always have. */
+/** US English puts the month first and uses a 12-hour clock, as the applications rows always have. */
 const LOCALE = "en-US";
 
 const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, options);
@@ -25,37 +21,36 @@ const utcLongDateFormat = formatter({ month: "long", day: "numeric", year: "nume
 const timeZoneFormat = formatter({ timeZoneName: "longGeneric" });
 const numberFormat = new Intl.NumberFormat(LOCALE);
 
-/** "Nov 20": a day, without its weekday or year. */
+/** A day, without its weekday or year. */
 export function shortDay(date: Date): string {
   return shortDayFormat.format(date);
 }
 
-/** "Fri, Nov 20": a day with its weekday. */
+/** A day with its short weekday. */
 export function weekdayDay(date: Date): string {
   return weekdayDayFormat.format(date);
 }
 
-/** "Friday, November 20": a day in full, as the calendars name their days. */
+/** A day in full, as the calendars name their days. */
 export function fullDay(date: Date): string {
   return fullDayFormat.format(date);
 }
 
-/** "Friday, November 20, 2026": a day in full with its year, for the date picker's days. */
+/** A day in full with its year, for the date picker's days. */
 export function fullDayWithYear(date: Date): string {
   return fullDayWithYearFormat.format(date);
 }
 
-/** "Nov 20, 2026": a day with its year, for dates that can be a year or more back. */
+/** A day with its year, for dates that can be a year or more back. */
 export function dayWithYear(date: Date): string {
   return dayWithYearFormat.format(date);
 }
 
-/** "11:00 AM". */
 export function time(date: Date): string {
   return timeFormat.format(date);
 }
 
-/** "Fri, Nov 20 · 11:00 AM": an interview's moment, wherever it is written out. */
+/** An interview's moment, wherever it is written out. */
 export function dayTime(date: Date): string {
   return `${weekdayDay(date)} · ${time(date)}`;
 }
@@ -63,37 +58,36 @@ export function dayTime(date: Date): string {
 /** What an Unscheduled interview shows where its date would be. */
 export const DATE_TBD = "Date TBD";
 
-/** An interview's moment as `dayTime` writes it, or "Date TBD" for an Unscheduled one (`at` null). */
+/** An interview's moment as `dayTime` writes it, or `DATE_TBD` for an Unscheduled one (`at` null). */
 export function dayTimeOrTbd(at: string | null): string {
   return at === null ? DATE_TBD : dayTime(new Date(at));
 }
 
-/** "Fri 11:00 AM": a moment within the next week, where the weekday says which day. */
+/** A moment within the next week, where the weekday says which day. */
 export function weekdayTime(date: Date): string {
   return `${shortWeekday(date)} ${time(date)}`;
 }
 
-/** "Nov 20, 2026 · 11:00 AM": a moment that can be a year or more back. */
+/** A moment that can be a year or more back. */
 export function dayTimeWithYear(date: Date): string {
   return `${dayWithYear(date)} · ${time(date)}`;
 }
 
-/** "November 2026": a calendar's month. */
+/** A calendar's month. */
 export function monthYear(date: Date): string {
   return monthYearFormat.format(date);
 }
 
-/** "Nov": a date tile's month. */
+/** A date tile's month. */
 export function shortMonth(date: Date): string {
   return shortMonthFormat.format(date);
 }
 
-/** "Fri": a calendar's weekday heading. */
+/** A calendar's weekday heading. */
 export function shortWeekday(date: Date): string {
   return shortWeekdayFormat.format(date);
 }
 
-/** "Friday". */
 export function longWeekday(date: Date): string {
   return longWeekdayFormat.format(date);
 }
@@ -106,18 +100,18 @@ export function relativeDays(days: number): string {
   return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
 
-/** "November 20, 2026", the same in every time zone: for dates that name a day, not a moment. */
+/** The same in every time zone: for dates that name a day, not a moment. */
 export function utcLongDate(date: Date): string {
   return utcLongDateFormat.format(date);
 }
 
-/** The viewer's time zone by name, "Eastern Time", or its IANA id when the browser has no name for it. */
+/** The viewer's time zone by name, or its IANA id when the browser has no name for it. */
 export function timeZoneName(date: Date): string {
   const part = timeZoneFormat.formatToParts(date).find((p) => p.type === "timeZoneName");
   return part?.value ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-/** "1,200": a count, as character limits are written. */
+/** A count with thousands separators, as character limits are written. */
 export function count(n: number): string {
   return numberFormat.format(n);
 }

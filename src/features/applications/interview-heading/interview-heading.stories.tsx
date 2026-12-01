@@ -45,11 +45,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Coming up: the company as a link to its application page, "Round 2 · " and its title
- * (its round number), who the job seeker is meeting, its date and time with the
- * year, and its category tag beside a blue "Upcoming · in 2 days".
- */
 export const Upcoming: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Lumen Bio" })).toHaveClass("underline");
@@ -62,7 +57,6 @@ export const Upcoming: Story = {
   },
 };
 
-/** Past: the first by date, so Round 1, and a green "Completed · 10 days ago". */
 export const Completed: Story = {
   args: { interview: completed },
   play: async ({ canvas }) => {
@@ -71,7 +65,6 @@ export const Completed: Story = {
   },
 };
 
-/** A Done application: its "Done · Rejected" badge stays, and the interview's completed badge turns grey. */
 export const DoneApplication: Story = {
   args: { app: { ...lumen, status: "done", outcome: "rejected" }, interview: completed },
   play: async ({ canvas }) => {
@@ -80,7 +73,6 @@ export const DoneApplication: Story = {
   },
 };
 
-/** An interview from before participants: "Add who you’re meeting" opens Edit details at the first person. */
 export const NobodyYet: Story = {
   args: { interview: { ...upcoming, participants: [] } },
   play: async ({ canvas, userEvent }) => {
@@ -89,7 +81,6 @@ export const NobodyYet: Story = {
   },
 };
 
-/** Edit details lists who's in it; changing one says it changes them on every interview they're in. */
 export const EditParticipants: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -108,7 +99,6 @@ export const EditParticipants: Story = {
   },
 };
 
-/** A title in the job seeker's own words, long enough to wrap, with its category beside it. */
 export const OwnTitle: Story = {
   args: {
     interview: { ...upcoming, category: "decision_maker", title: "Strategic Alignment with the Sr Director of Platform" },
@@ -121,7 +111,6 @@ export const OwnTitle: Story = {
   },
 };
 
-/** Edit details turns the category, the title and the date into fields, with focus on Category. */
 export const Editing: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -130,7 +119,6 @@ export const Editing: Story = {
   },
 };
 
-/** A new category and title save together on Save; a title the job seeker wrote stays as written. */
 export const SaveCategoryAndTitle: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -159,7 +147,6 @@ const unscheduled = interview("leadership", {
   participants: [{ id: "priya", role: "VP Engineering", name: "Priya Nair" }],
 });
 
-/** Unscheduled: "Date TBD" where the date would be, and a neutral "Upcoming · date TBD". */
 export const Unscheduled: Story = {
   args: { app: { ...lumen, interviews: [completed, upcoming, unscheduled] }, interview: unscheduled },
   play: async ({ canvas }) => {
@@ -169,10 +156,6 @@ export const Unscheduled: Story = {
   },
 };
 
-/**
- * Opened from Add the date: Edit details is already open with Date TBD off and the date
- * ready to pick, still empty. Tapping the date opens its calendar, and a date and time save.
- */
 export const AddTheDate: Story = {
   args: { ...Unscheduled.args, editOnOpen: true },
   play: async ({ canvas, userEvent }) => {
@@ -192,7 +175,6 @@ export const AddTheDate: Story = {
   },
 };
 
-/** Add the date saved with no date: it asks for a date and time, or Date TBD, and sends nothing. */
 export const AddTheDateWithNoDate: Story = {
   args: AddTheDate.args,
   play: async ({ canvas, userEvent }) => {
@@ -202,7 +184,6 @@ export const AddTheDateWithNoDate: Story = {
   },
 };
 
-/** Date TBD turned off with no date from Edit details: it asks for both, and sends nothing. */
 export const DateTbdTurnedOff: Story = {
   args: Unscheduled.args,
   play: async ({ canvas, userEvent }) => {
@@ -218,7 +199,6 @@ export const DateTbdTurnedOff: Story = {
   },
 };
 
-/** Postponed with no new date: turning Date TBD on and saving makes it Unscheduled. */
 export const Postpone: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -233,7 +213,6 @@ export const Postpone: Story = {
 /** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned. */
 const rejected = { ...lumen, status: "done" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
 
-/** Abandoned: "No date" where the date would be, a grey "Didn't happen", and "Done · Rejected". */
 export const Abandoned: Story = {
   args: { app: rejected, interview: unscheduled },
   play: async ({ canvas }) => {
@@ -243,7 +222,6 @@ export const Abandoned: Story = {
   },
 };
 
-/** Edit details on a Done application: Didn't happen instead of Date TBD, on for an Abandoned interview. */
 export const AbandonedEditing: Story = {
   args: { ...Abandoned.args, editOnOpen: true },
   play: async ({ canvas }) => {
@@ -252,7 +230,6 @@ export const AbandonedEditing: Story = {
   },
 };
 
-/** An empty title isn't saved: it says why beside the field. */
 export const EmptyTitle: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
@@ -266,7 +243,6 @@ export const EmptyTitle: Story = {
   },
 };
 
-/** ⋯ holds Delete interview, which asks first. */
 export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
@@ -276,7 +252,6 @@ export const Delete: Story = {
   },
 };
 
-/** On a phone, Edit details moves into ⋯, above Delete interview. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, userEvent }) => {

@@ -6,11 +6,8 @@ import { Modal } from "@/components/ui/modal/modal";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
- * A dialog that suits the screen: `Modal` on wide screens, with its title and Close button; on a
- * phone a sheet that slides up from the bottom (`Drawer`), with its grab handle and a centred
- * title, closed by a swipe down, a tap on the backdrop, or Escape. For a short form, such as Add
- * application, where a box in the middle of a phone wastes the thumb's reach. Only one of the two
- * is ever rendered, picked by width; before hydration that's the sheet, since phones come first.
+ * Modal on wide screens, a Drawer on a phone, where a box in the middle wastes the thumb's reach. Only
+ * one is rendered, picked by width; before hydration that's the Drawer, since phones come first.
  */
 export function SheetModal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const wide = useMediaQuery("(min-width: 640px)");

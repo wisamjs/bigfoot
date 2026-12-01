@@ -5,10 +5,9 @@ import { setViewParams } from "@/features/shell";
 import { monthParam } from "@/lib/calendar";
 
 /**
- * The calendar's view, kept in its page's URL so Back from another page and a shared link show the
- * same view: the month (`2026-12`), picked day (`2026-12-04`) and, on a phone, whether "Show
- * month" swapped this week's row for the month grid (`calendar=month`). It is the interviews page's:
- * Home had a calendar until its interviews card shortened, and now ignores these.
+ * The calendar's view is kept in its page's URL, so Back from another page and a shared link show
+ * the same view: the month (`2026-12`), picked day (`2026-12-04`), and, on a phone, whether the
+ * month grid replaced this week's row (`calendar=month`).
  */
 export const MONTH_PARAM = "month";
 export const DAY_PARAM = "day";

@@ -1,7 +1,5 @@
-"""Migrations that change what job seekers already recorded: interviews, locations, requiring an
-interview's date and allowing Unscheduled ones again, splitting interview notes,
-the done date and outcome note, interview category and title, Shortlisted, and
-moving Shortlisted applications to postings."""
+"""Migrations that change what job seekers already recorded: interviews, locations, interview dates, interview notes,
+the done date and outcome note, interview category and title, and Shortlisted applications moving to postings."""
 
 from datetime import UTC
 

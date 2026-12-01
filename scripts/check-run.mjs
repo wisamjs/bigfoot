@@ -24,14 +24,14 @@ export function duration(ms) {
 }
 
 /**
- * The browser checks in `ps -Ao pid,lstart,command` output: each one's pid, script name, and start.
- * `npm run a11y` shows twice (its shell and node), which alsoRunningLines() counts once.
+ * The browser checks in `ps -Ao pid,lstart,command` output. `npm run a11y` shows twice (its shell
+ * and node), which alsoRunningLines() counts once.
  * @param {string} psOutput
  * @returns {{ pid: string, name: string, started: Date }[]}
  */
 export function parseChecks(psOutput) {
   return psOutput.split("\n").flatMap((line) => {
-    // pid, then lstart's five fields ("Mon Nov 30 20:26:01 2026"), then the command.
+    // pid, then lstart's five fields (weekday, month, day, time, year), then the command.
     const match = line.trim().match(/^(\d+)\s+(\S+\s+\S+\s+\d+\s+[\d:]+\s+\d+)\s+(.*)$/);
     const name = match?.[3].match(CHECKS)?.[1];
     return name ? [{ pid: match[1], name, started: new Date(match[2]) }] : [];
@@ -50,8 +50,8 @@ export function parseDirectories(lsofOutput) {
 }
 
 /**
- * One line per check running in another checkout than `self`, oldest first, its folder relative to
- * the main checkout: "Also running: a11y in .claude/worktrees/big-305 (since 20:26)".
+ * One line per check running in another checkout than `self`, oldest first, naming its folder
+ * relative to the main checkout and when it started.
  */
 export function alsoRunningLines(checks, directories, { self, mainCheckout }) {
   const seen = new Set();
@@ -100,10 +100,9 @@ export function alsoRunning() {
 }
 
 /**
- * Starts a check's run, first thing, before its servers: prints the other checkouts' running checks,
- * prints them again under a failure, and stops the run once it has gone on for the time limit,
- * naming `where()` it was. Exiting stops the servers it started (scripts/servers.mjs) and its Chrome
- * (scripts/chrome.mjs).
+ * Starts a check's run before its servers: prints the other checkouts' running checks, again under
+ * a failure, and stops the run at the time limit, naming `where()` it was. Exiting stops the
+ * servers (servers.mjs) and Chrome (chrome.mjs) it started.
  */
 export function startCheck(name, where, limitMs = timeLimitMs()) {
   const others = alsoRunning();

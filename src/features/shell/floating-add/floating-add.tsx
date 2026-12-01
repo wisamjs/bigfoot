@@ -8,14 +8,9 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { ADDS } from "@/features/shell/nav/nav";
 
 /**
- * A phone's +, the one way to add there, as the header's "+ Add" is wide screens':
- * Material's floating action button, 56 px, 16 px in from the bottom right, in thumb reach, named
- * "Add". It opens a bottom drawer (shadcn Drawer) with Add application, Save posting, and
- * Add interview as large
- * rows, the interview's application not yet chosen; a swipe down, Escape, or the backdrop closes
- * it. The brand fill without the brand button's hover, which a tap would leave stuck dark, and a
- * quick press instead of its 0.3 s transitions. Not shown on wide screens, and it closes by itself
- * if the window widens past a phone's.
+ * A phone's +: the brand fill without the brand button's hover, which a tap would leave stuck
+ * dark, and a quick press instead of its 0.3 s transitions. It closes by itself if the window
+ * widens past a phone's.
  */
 export function FloatingAdd() {
   const [open, setOpen] = useState(false);

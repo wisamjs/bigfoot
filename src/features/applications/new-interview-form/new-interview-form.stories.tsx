@@ -17,16 +17,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Opened from Home: no application chosen, In progress ones first, then Done. */
 export const Default: Story = {};
 
-/** Opened from an application page's Add interview: that application is already chosen. */
 export const FromApplication: Story = { args: { applicationId: "datadog" } };
 
-/** With no applications, it explains that an interview needs one. */
 export const NoApplications: Story = { args: { applications: [] } };
 
-/** Adding with nothing filled in shows each missing field's error, focuses the first, and sends nothing. */
 export const MissingFields: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
@@ -39,7 +35,6 @@ export const MissingFields: Story = {
   },
 };
 
-/** Adding with no date asks for a date and time, or Date TBD: nothing is assumed. */
 export const NoDateChosen: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
@@ -52,7 +47,6 @@ export const NoDateChosen: Story = {
   },
 };
 
-/** Date TBD ticked: the date and time clear and disable, and the interview is added Unscheduled. */
 export const DateTbd: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
@@ -65,11 +59,6 @@ export const DateTbd: Story = {
   },
 };
 
-/**
- * The category (its name filling in the title), a title in the job seeker's words, the date and
- * time, who they're meeting (someone already met at Datadog, and someone new), and how it went
- * create the interview.
- */
 export const Add: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
@@ -105,7 +94,6 @@ export const Add: Story = {
   },
 };
 
-/** The server refuses: the form stays, with the reason. */
 export const AddFails: Story = {
   args: { applicationId: "datadog" },
   beforeEach: () => {
@@ -121,7 +109,6 @@ export const AddFails: Story = {
   },
 };
 
-/** Long company names and roles in the application choice. */
 export const LongText: Story = {
   args: {
     applicationId: "long",

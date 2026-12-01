@@ -19,7 +19,6 @@ export const Brand: Story = {};
 export const Secondary: Story = { args: { variant: "secondary", children: "Cancel" } };
 export const Tertiary: Story = { args: { variant: "tertiary", children: "Show done" } };
 
-/** The phone menu's rows: full width, large, a rule under each, as a link (`asChild`) or a button. */
 export const Row: Story = {
   args: { variant: "row", children: "Sign out" },
   render: (args) => (
@@ -73,7 +72,6 @@ export const Sizes: Story = {
   ),
 };
 
-/** Every variant under the pointer (storybook-addon-pseudo-states forces :hover). */
 export const Hovered: Story = {
   parameters: { pseudo: { hover: true } },
   render: (args) => (
@@ -97,7 +95,6 @@ export const Hovered: Story = {
   ),
 };
 
-/** Focused from the keyboard: the 4px line-brand-subtle ring. */
 export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -105,7 +102,6 @@ export const Focused: Story = {
   },
 };
 
-/** Faded, and refuses clicks. */
 export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ args, canvas, userEvent }) => {
@@ -114,15 +110,12 @@ export const Disabled: Story = {
   },
 };
 
-/** Looks disabled but keeps focus: a submit button while its form is pending. */
 export const AriaDisabled: Story = { args: { "aria-disabled": true, children: "Saving…" } };
 
-/** A button never wraps its label; long labels widen it. */
 export const LongText: Story = {
   args: { children: "Add an application you applied to through a recruiter last week" },
 };
 
-/** `asChild` gives its one child the look instead, such as a Next.js <Link> or the skip link's <a>. */
 export const AsLink: Story = {
   render: () => (
     <Button asChild variant="secondary">
@@ -134,13 +127,8 @@ export const AsLink: Story = {
   },
 };
 
-/**
- * A CTA link (buttons.md's Action Hierarchy): the least important action in a group, such as Show
- * month or Show all notes. Brand, underlined, the size of the text around it, and 44px to touch.
- */
 export const Link: Story = { args: { variant: "link", children: "Show month" } };
 
-/** A link-styled Next.js <Link>, with an arrow as it goes somewhere: Home's View all interviews. */
 export const LinkAsLink: Story = {
   render: () => (
     <Button asChild variant="link" className="text-base">
@@ -152,10 +140,8 @@ export const LinkAsLink: Story = {
   ),
 };
 
-/** Darker brand under the pointer. */
 export const LinkHovered: Story = { args: { variant: "link", children: "Show all notes" }, parameters: { pseudo: { hover: true } } };
 
-/** Focused from the keyboard: the 2px brand outline. */
 export const LinkFocused: Story = {
   args: { variant: "link", children: "Show month" },
   play: async ({ canvas, userEvent }) => {
@@ -164,10 +150,6 @@ export const LinkFocused: Story = {
   },
 };
 
-/**
- * A link inside a sentence (typography.md), such as the sign-in note's Terms: brand and underlined,
- * in the weight and size of the text around it, with the underline gone under the pointer.
- */
 export const Inline: Story = {
   render: () => (
     <p className="m-0 max-w-prose type-meta text-body">
@@ -184,10 +166,8 @@ export const Inline: Story = {
   ),
 };
 
-/** The underline gone under the pointer. */
 export const InlineHovered: Story = { ...Inline, parameters: { pseudo: { hover: true } } };
 
-/** Focused from the keyboard: the 2px brand outline. */
 export const InlineFocused: Story = {
   ...Inline,
   play: async ({ canvas, userEvent }) => {
@@ -196,10 +176,6 @@ export const InlineFocused: Story = {
   },
 };
 
-/**
- * A footer's or banner's link, such as the app footer's: the colour of the text around it,
- * underlined, and the heading colour under the pointer. On its own line it adds `touch-target`.
- */
 export const Muted: Story = {
   render: () => (
     <p className="m-0 type-meta text-body">
@@ -211,10 +187,8 @@ export const Muted: Story = {
   ),
 };
 
-/** The heading colour under the pointer. */
 export const MutedHovered: Story = { ...Muted, parameters: { pseudo: { hover: true } } };
 
-/** Focused from the keyboard: the 2px brand outline. */
 export const MutedFocused: Story = {
   ...Muted,
   play: async ({ canvas, userEvent }) => {
@@ -223,7 +197,6 @@ export const MutedFocused: Story = {
   },
 };
 
-/** A long link wraps, unlike a button. */
 export const LinkLongText: Story = {
   args: { variant: "link", children: "Show every interview you’ve had with this company since you first applied" },
   decorators: [(Story) => <div className="max-w-60">{Story()}</div>],

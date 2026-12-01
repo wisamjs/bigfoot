@@ -7,7 +7,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { applicationHref } from "@/lib/routes";
 
 // The applications opened last in this browser, newest first: their ids only, never their text.
-// A convenience for the "Application not found" page; without storage it lists nothing.
+// A convenience for the application not found page; without storage it lists nothing.
 const KEY = "bigfoot:recent-applications";
 const LIMIT = 5;
 
@@ -39,11 +39,7 @@ export type ViewedApplication = { id: string; company: string; title: string };
 const subscribe = () => () => {};
 const EMPTY = "[]";
 
-/**
- * "Recently viewed" on the application not found page: the applications this browser
- * opened last that still exist among `applications`, newest first, each a link to its page. Nothing
- * when there are none, and nothing on the server, which can't see this browser's storage.
- */
+/** Nothing on the server, which can't see this browser's storage. */
 export function RecentlyViewed({ applications }: { applications: ViewedApplication[] }) {
   // A string snapshot, so React compares it by value.
   const ids: string[] = JSON.parse(

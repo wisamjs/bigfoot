@@ -76,7 +76,7 @@ export async function createShareLinkAction(_: CreateShareLinkState, form: FormD
   const passcodeProblem = passcodeError(passcode);
   if (labelError || passcodeProblem) return { error: null, labelError, passcodeError: passcodeProblem, created: null };
   try {
-    // The name viewers see ("Wisam shared a job search with you"), from the Google account.
+    // The name viewers see when the link is shared with them, from the Google account.
     const created = await api.createShareLink(user.id, String(label), String(passcode), user.name);
     updateTag(accountTag(user.id));
     return { error: null, created };

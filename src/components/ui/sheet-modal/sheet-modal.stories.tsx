@@ -19,7 +19,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Wide screens: a centred dialog with its Close button. */
 export const Desktop: Story = {
   ...DESKTOP,
   play: async ({ args, userEvent }) => {
@@ -29,7 +28,6 @@ export const Desktop: Story = {
   },
 };
 
-/** A phone: a sheet from the bottom, with a grab handle and no Close button; Escape closes it. */
 export const Mobile: Story = {
   ...MOBILE,
   play: async ({ args, userEvent }) => {
@@ -42,7 +40,6 @@ export const Mobile: Story = {
 
 export const MobileLight: Story = { globals: { ...MOBILE.globals, theme: "light" } };
 
-/** The narrowest phone, 320px. */
 export const Narrow: Story = { ...NARROW };
 
 /** The 375 px phone every UI change is checked at, 667 px tall. */
@@ -97,7 +94,6 @@ async function sitsOnTheKeyboard(keyboard: number) {
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
 }
 
-/** A 375 px phone with its keyboard open over the bottom 291 px. */
 export const PhoneKeyboardOpen: Story = {
   ...PHONE,
   args: { children: form },
@@ -110,7 +106,6 @@ export const PhoneKeyboardOpenLight: Story = {
   globals: { ...PHONE.globals, theme: "light" },
 };
 
-/** The narrowest phone, 320 px, with its keyboard open. */
 export const NarrowKeyboardOpen: Story = {
   ...NARROW,
   args: { children: form },

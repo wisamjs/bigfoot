@@ -1,11 +1,6 @@
-// Where the Pages snapshots live and how they are written: docs/snapshots/<page>/<state>-<theme>.png.
-// The story tests (.storybook/snapshots.ts) send each picture here through a Vitest browser command
-// (vitest.config.mts); settleSnapshots, called by scripts/snapshots.mjs and the pre-commit hook's
-// runner (scripts/pre-commit.mjs), removes the ones whose story is gone.
-// A picture is rewritten only when a pixel changed, so a commit that doesn't touch a page leaves its
-// snapshots as they were: the story tests' Chrome draws the same pixels every run (its flags in
-// vitest.config.mts), so an unchanged page gives the same file, byte for byte. Pictures are stored as
-// Chrome writes them: the folder is git-ignored, so size matters less than speed.
+// Where the Pages snapshots live: docs/snapshots/<page>/<state>-<theme>.png. A picture is
+// rewritten only when a pixel changed, so an untouched page's snapshots stay as they were. They're
+// stored as Chrome writes them: the folder is git-ignored, so size matters less than speed.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { PNG } from "pngjs";
@@ -26,8 +21,8 @@ export function pagesStoryFiles(root = ROOT) {
 }
 
 /**
- * The snapshot's path under SNAPSHOT_DIR, from a Pages story's id: `pages-home--in-flight-mobile`
- * in dark is `home/in-flight-mobile-dark.png`. Any other story has none.
+ * The snapshot's path from a Pages story's id: `pages-home--in-flight-mobile` in dark is
+ * `home/in-flight-mobile-dark.png`. Any other story has none.
  * @param {string} storyId
  * @param {"dark" | "light"} theme
  * @returns {string | null}
@@ -62,12 +57,10 @@ export function pngWidth(png) {
 }
 
 /**
- * Writes `png` to `path` under `dir` unless the file there has the same pixels, and
- * notes the path and what happened in the log file `log` (`<path> <result>` per line).
- * @param {string} path relative to `dir`, from snapshotPath
+ * Writes `png` unless the file there has the same pixels, and logs `<path> <result>`. A picture whose width isn't `width` (the story's width times the scale) was scaled, and is refused.
+ * @param {string} path
  * @param {Buffer} png
- * @param {{ dir?: string, log?: string, width?: number }} options `width`: the picture's expected width in
- *   pixels (the story's width times the scale); a picture of another width was scaled, and is refused
+ * @param {{ dir?: string, log?: string, width?: number }} options
  * @returns {"added" | "changed" | "unchanged"}
  */
 export function saveSnapshot(path, png, { dir = SNAPSHOT_DIR, log, width } = {}) {
@@ -98,8 +91,8 @@ function samePicture(old, png) {
 }
 
 /**
- * Deletes every PNG under `dir` not in `keep`, then any folder left empty.
- * @param {Set<string>} keep paths relative to `dir`
+ * Deletes every PNG under `dir` not in `keep` (paths relative to `dir`), then any folder left empty.
+ * @param {Set<string>} keep
  * @param {string} dir
  * @returns {string[]} the paths removed
  */
@@ -122,8 +115,7 @@ export function prune(keep, dir = SNAPSHOT_DIR) {
 }
 
 /**
- * After a passing run of the story tests that pictured the stories `log` lists (`<path> <result>` per
- * line), removes the pictures of stories that are gone and sums up the run.
+ * After a passing run of the story tests that pictured the stories `log` lists, removes the pictures of stories that are gone and sums up the run.
  * @param {string} log
  * @param {{ dir?: string, seconds?: number }} options
  * @returns {{ problem: string } | { summary: string }}

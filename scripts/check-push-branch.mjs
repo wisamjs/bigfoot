@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Fails a push of a branch that is not a Linear branch name (wisamzaghal/big-n-…), before CI's
-// PR naming check (scripts/check-pr-naming.mjs) can. A worktree's branch starts as
-// `worktree-BIG-n`, so it needs renaming first. Run by .githooks/pre-push, which passes on git's
-// stdin: one `<local ref> <local sha> <remote ref> <remote sha>` line per ref pushed.
+// Fails a push of a branch that isn't a Linear branch name (wisamzaghal/big-n-…) before CI's PR
+// naming check can: a worktree's branch starts as `worktree-BIG-n`. git's pre-push stdin holds
+// one `<local ref> <local sha> <remote ref> <remote sha>` line per ref.
 import { readFileSync } from "node:fs";
 import { LINEAR_BRANCH } from "./check-pr-naming.mjs";
 

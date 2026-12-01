@@ -1,10 +1,6 @@
 /**
- * LinkedIn jobs, read only from what Chrome tells the extension about the tab: its address and title.
- *
- * LinkedIn's User Agreement (section 8.2) bars browser plugins and add-ons that scrape or copy data
- * from its pages, so the extension never runs code in a LinkedIn page. A job's own page is titled
- * "Staff Engineer | Acme Corp | LinkedIn", or "Acme Corp hiring Staff Engineer in Toronto, ON |
- * LinkedIn" when signed out, which gives the title and company.
+ * LinkedIn's User Agreement (section 8.2) bars add-ons that scrape or copy data from its pages, so
+ * the extension never runs code in a LinkedIn page: it reads only the tab's address and title.
  */
 
 export function isLinkedIn(href) {
@@ -51,7 +47,7 @@ export function fromLinkedInTab(href, tabTitle = "") {
     result.company = hiring[1];
     result.title = hiring[2];
   } else if (onJobPage && parts.length >= 3 && parts.at(-1) === "LinkedIn") {
-    // Counted from the end: a job's own title can hold " | " too ("Engineering Manager | Canada | Remote").
+    // Counted from the end, since a job's own title can hold the same separator.
     result.company = parts.at(-2);
     result.title = parts.slice(0, -2).join(" | ");
   }

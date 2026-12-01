@@ -35,7 +35,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The three interviews after the next up card's, soonest first, each opening its interview page. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     const rows = await canvas.findAllByRole("link", { name: /^Open interview: / });
@@ -45,7 +44,6 @@ export const Default: Story = {
   },
 };
 
-/** Only the next up card's interview: nothing else to list. */
 export const NextUpOnly: Story = {
   args: { upcoming: getUpcoming([tilth]) },
   play: async ({ canvas }) => {
@@ -53,10 +51,8 @@ export const NextUpOnly: Story = {
   },
 };
 
-/** Nothing upcoming and nothing waiting: all quiet in the woods. */
 export const Empty: Story = { args: { upcoming: [] } };
 
-/** Nothing upcoming, with applications waiting to hear back. */
 export const Waiting: Story = {
   args: { upcoming: [], waiting: 3 },
   play: async ({ canvas }) => {
@@ -64,7 +60,6 @@ export const Waiting: Story = {
   },
 };
 
-/** On a phone: each interview's time under its tile, toned as on desktop, and the link at the foot. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {
@@ -75,5 +70,4 @@ export const Phone: Story = {
   },
 };
 
-/** While Home loads: three rows and the link's place, in skeleton shapes. */
 export const Loading: Story = { render: () => <UpcomingInterviewsSkeleton /> };

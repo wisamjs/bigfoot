@@ -16,15 +16,7 @@ const OUTCOME_ART: Partial<Record<Outcome, ComponentType<{ className?: string }>
   rejected: SadBigfoot,
 };
 
-/**
- * A Done application's outcome card, above its interviews card: "Outcome · Nov 16" (its
- * done date, when it has one), the outcome as the heading, how it got there ("After 2 interviews, 27
- * days from applying.") and the outcome note in quotes. Under them, "What you're taking from it":
- * the takeaway for next time of each of its interviews that has one, newest first, each naming its
- * interview ("From Hiring Manager · Nov 12", or "From Leadership · Didn't happen" for an Abandoned
- * one); left out when none has one. An Offer or a Rejection
- * puts Bigfoot in the top-right corner, celebrating or sad.
- */
+/** An Offer or a Rejection puts Bigfoot in the top-right corner, celebrating or sad. */
 export function OutcomeCard({ app }: { app: Application }) {
   const taken = takeaways(app);
   if (!app.outcome) return null;

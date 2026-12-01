@@ -7,10 +7,8 @@ import { rememberView, setViewParams, viewSearch } from "@/features/shell";
 import { parseApplicationSort, parseProgressFilter, type ApplicationSort, type ProgressFilter } from "@/lib/applications";
 
 /**
- * The applications list's view, kept in its URL: the progress filter (`progress=waiting`)
- * and the sort (`sort=next`). All and the progress sort leave no param, and an unknown value
- * reads as the default. A shared link opens the same view, and each change is remembered for the
- * "Applications" link back from an application page.
+ * Kept in the URL so a shared link opens the same view, and each change is remembered for the link
+ * back from an application page. An unknown value reads as the default.
  */
 const SORT_PARAM = "sort";
 

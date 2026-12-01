@@ -38,11 +38,7 @@ type Common = {
 /** A row that opens the interview page from anywhere on it. */
 type Linked = Common & {
   href: string;
-  /**
-   * The link's name after "Open interview: ", in full: the row's visible text is then hidden from
-   * screen readers, as the name already says it. Without it, the name is the title, and the rest of
-   * the row is read after it.
-   */
+  /** The link's full name: the row's visible text is then hidden from screen readers, as the name already says it. */
   name?: string;
   /** The row's end: a chevron unless given (null for none). */
   mark?: ReactNode;
@@ -52,10 +48,8 @@ type Linked = Common & {
 type ReadOnly = Common & { href?: never; name?: never; mark?: never };
 
 /**
- * One interview in a list, wherever Bigfoot lists them: its DateTile (or none, in an
- * InterviewDay, whose tile stands for the day), a line over its title, its title (with anything
- * beside it), a line under it, and its end. A linked row (`href`) opens the interview page from
- * anywhere on it through ItemLink, and ends in a chevron; a read-only one has neither.
+ * One interview in a list, wherever Bigfoot lists them. In an InterviewDay it has no DateTile, as the
+ * day's tile stands for it. A linked row opens the interview page from anywhere on it through ItemLink.
  */
 export function InterviewItem(props: Linked | ReadOnly) {
   const { variant = "default", tile, end, children } = props;

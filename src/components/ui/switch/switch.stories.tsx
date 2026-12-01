@@ -38,7 +38,6 @@ export const On: Story = { args: { checked: true } };
 
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 
-/** Reached with Tab; Space turns it on and clicking the label turns it off. */
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();

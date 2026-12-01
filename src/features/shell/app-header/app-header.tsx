@@ -14,16 +14,8 @@ import type { CurrentUser } from "@/lib/dal";
 const ADD_HREFS = ADDS.map((add) => add.href);
 
 /**
- * Header for signed-in pages: Bigfoot, a link to Home at every width, then on wide screens
- * the top-level pages as pills, the "+ Add" menu, and the job seeker's avatar, which opens
- * the Account menu with Dark mode and Sign out. On a phone the pills, the + Add,
- * and the avatar give way to one menu, the three lines, which names the top-level pages, Account,
- * Dark mode, and Sign out (docs/guidelines/ux.md, Navigation 2), and the floating + adds
- * an application, a posting, or an interview. `onAddPage` leaves the floating + out on an Add page,
- * where the form's sticky Save bar sits. `current` marks its page, highlighted and
- * `aria-current="page"`, in the pills and the phone's menu. Without a user (a page's loading state)
- * it is the same header with a shape where the menu goes. A page not in the nav (Account) leaves
- * `current` out and marks nothing.
+ * `onAddPage` leaves the floating + out on an Add page, where the form's sticky Save bar sits.
+ * Without a user (a page's loading state) it is the same header with a shape where the menu goes.
  */
 export function AppHeader({ user, current, onAddPage = false }: { user?: CurrentUser; current?: CurrentPage; onAddPage?: boolean }) {
   return (

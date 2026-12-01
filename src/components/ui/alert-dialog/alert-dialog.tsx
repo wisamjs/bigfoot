@@ -8,11 +8,9 @@ import { Button } from "@/components/ui/button/button";
 import { dialogClasses, InertOutside, returnFocusToOpener } from "@/components/ui/dialog/dialog";
 
 /**
- * shadcn/ui AlertDialog on Radix, styled per modals.md as Dialog is (dialog.tsx), so the two look
- * alike. It is the dialog that asks before something that can't be undone: screen readers announce
- * it as an alert dialog, a click on the backdrop doesn't close it, and focus opens on Cancel. Only
- * Cancel, the close button (a Cancel too), Escape, or the action closes it. ConfirmDialog
- * (confirm-dialog.tsx) builds Bigfoot's confirmations from these.
+ * shadcn/ui AlertDialog on Radix, styled as Dialog is so the two look alike. It asks before something
+ * that can't be undone: a backdrop click doesn't close it, and focus opens on the Cancel button.
+ * ConfirmDialog builds Bigfoot's confirmations from these.
  */
 function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

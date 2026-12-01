@@ -15,10 +15,8 @@ export function parseInterviewsShown(value: string | null): InterviewsShown {
 }
 
 /**
- * Which list the interviews page shows, kept in its URL (`show=completed`; Coming up leaves no
- * param), so a shared link opens the same list and Back from an interview page returns to it. Each
- * pick is a history entry, so Back and Forward step through them, as the applications page's
- * progress filter does.
+ * Which list the interviews page shows, kept in its URL (`show=completed`), so a shared link opens
+ * the same list and Back from an interview page returns to it; each pick is a history entry.
  */
 export function useInterviewsShown(): [InterviewsShown, (shown: InterviewsShown) => void] {
   const shown = parseInterviewsShown(useSearchParams().get(SHOW_PARAM));

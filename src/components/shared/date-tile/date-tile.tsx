@@ -35,12 +35,8 @@ const TBD_TONES: Record<DateTileTone, string> = {
 const ABANDONED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
 
 /**
- * An interview's month and day as a small calendar tile ("NOV / 25"), or its weekday and day
- * ("WED / 25", `label="weekday"`, where a month heads the list), in the viewer's time zone
- * (skeleton shapes in their place until hydration),
- * "TBD" for an Unscheduled interview (`at` null), or a dash for an Abandoned one (`abandoned`).
- * Decorative: the date, "Date TBD" or "Didn't happen" is always written out beside it, so screen
- * readers skip the tile.
+ * An interview's date as a small calendar tile, in the viewer's time zone, so skeletons hold its place
+ * until hydration. Decorative: the date is always written out beside it, so screen readers skip it.
  */
 export function DateTile({
   at,

@@ -1,14 +1,7 @@
 #!/usr/bin/env node
-// Candy design tokens (the colour tokens in .claude/skills/typeui-design-system/). Two checks:
-// - Components use token utilities, never raw colours or ad-hoc radii, and outside
-//   src/components/ui, the named type styles and content widths, never text-[…], leading-[…],
-//   tracking-[…] or max-w-[…], and the spacing scale, never any other
-//   arbitrary value such as p-[13px] or w-[240px], and Button's link looks, never a copy of
-//   their underline classes.
-// - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
-//   repeated, and no token that nothing uses.
-// - The Chrome extension's stylesheet (extension/src/styles.css) copies globals.css's tokens, which
-//   Chrome can't import without a build: each one it declares has the app's value, light and dark.
+// Candy design tokens: components use token utilities, never raw colours, ad-hoc radii, or
+// arbitrary values; globals.css keeps its two tiers; and the extension's stylesheet, which Chrome
+// can't import without a build, copies globals.css's token values, light and dark.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -195,10 +188,9 @@ function typeRule(css) {
   };
 }
 
-// Every other utility with an arbitrary value: p-[13px], w-[240px], h-[72px]. Feature code
-// uses Tailwind's spacing scale (w-60, h-18) and the tokens instead. A variant with a bracket, such as
-// aria-[current=page]: or @max-[18rem]:, picks when a class applies, not a value, so it isn't one;
-// nor are the type, width, radius and colour values the rules above report.
+// Every other utility with an arbitrary value, such as p-[13px]. A bracketed variant, such as
+// aria-[current=page]:, picks when a class applies, not a value, so it isn't one; nor are the
+// values the rules above report.
 const OTHER_ARBITRARY = /(?<![\w-])-?[a-z][\w-]*?-\[[^\]\s]+\](?=[\s"'`}]|$)/g;
 const REPORTED_ELSEWHERE = /^-?(?:(?:text|leading|tracking|max-w)-\[|rounded(?:-[trblse]{1,2})?-\[|[\w-]+-\[(?:#|rgb|hsl))/;
 const otherRule = {

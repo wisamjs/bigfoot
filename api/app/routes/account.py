@@ -19,12 +19,8 @@ def job_seeker_hash(job_seeker: str) -> str:
 
 @router.post("/onboard", status_code=status.HTTP_204_NO_CONTENT, summary="Onboard the job seeker")
 def onboard(request: Request, job_seeker: SignedInJobSeekerId) -> None:
-    """Record the job seeker, and when they were last seen.
-
-    Bigfoot no longer gives new job seekers sample applications; those who received them
-    keep them as they were, and this never touches their applications or postings.
-    Idempotent, and safe to call concurrently: the insert waits on any other transaction inserting
-    the same job seeker.
+    """Record the job seeker, and when they were last seen. It never touches their applications or postings.
+    Idempotent, and safe to call concurrently: the insert waits on any other transaction inserting the same job seeker.
     """
     with pool(request).connection() as conn, conn.transaction():
         conn.execute(
@@ -54,11 +50,8 @@ def get_job_seeker(request: Request, job_seeker: SignedInJobSeekerId) -> JobSeek
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT, summary="Delete the job seeker's account")
 def delete_account(request: Request, job_seeker: SignedInJobSeekerId) -> None:
-    """Delete the job seeker, all of their postings and applications (with their interviews and participants),
-    access tokens and share links, in one transaction.
-
-    Idempotent: deleting an account that is already gone succeeds and logs nothing. Signing
-    in again afterwards makes a new job seeker.
+    """Delete the job seeker, all of their postings and applications (with their interviews and participants), access
+    tokens, and share links, in one transaction. Idempotent: deleting an account that is already gone succeeds.
     """
     with pool(request).connection() as conn, conn.transaction():
         postings = conn.execute("delete from postings where job_seeker_id = %s", (job_seeker,)).rowcount

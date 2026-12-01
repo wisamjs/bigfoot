@@ -13,13 +13,8 @@ import { INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type 
 const FOLD_LENGTH = 140;
 
 /**
- * One interview in a day of the application page's interviews card (an InterviewDay, whose tile
- * gives the day): its time, blue `today`, over its title with its category beside it. An
- * Unscheduled one, or a Done application's Abandoned one (`abandoned`), has no time. A completed
- * one is marked Completed; it and an Abandoned one show their interview notes in full (how it went,
- * They asked, and the takeaway), folded to the first paragraph on a phone behind Show all notes, and
- * end in the edit mark; one still ahead ends in a chevron. The title is a link whose area covers the
- * row, so the whole row opens the interview page; the notes sit above that, so their text can be selected.
+ * The title is a link whose area covers the row, so the whole row opens the interview page; the
+ * notes sit above that, so their text can be selected.
  */
 export function InterviewRow({
   applicationId,
@@ -59,7 +54,7 @@ export function InterviewRow({
   );
 }
 
-/** The row's time, "1:30 PM", blue today. */
+/** The row's time, blue today. */
 function Time({ at, today }: { at: string; today: boolean }) {
   return <InterviewTime at={at} className={today ? "text-tone-blue-fg" : undefined} />;
 }

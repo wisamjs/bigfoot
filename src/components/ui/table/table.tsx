@@ -5,16 +5,9 @@ import { createContext, use, useMemo, type ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * tables.md: a table in a card-coloured frame of its own that scrolls sideways when it doesn't fit,
- * or `flush`, edge to edge inside a Card, its head row tinted to stand apart from the card. Rows are
- * divided by their cells' top borders, since a border on a <tr> doesn't draw in border-separate,
- * which the frame's rounded corners need.
- *
- * `compact` packs the cells tighter for a table of many short columns (the applications list); a
- * flush compact table lines its first and last columns up with the card's heading, and draws a
- * rule above its head row to part it from the toolbar above.
- *
- * Each cell picks its own padding from the table's look, so a cell's `className` overrides it.
+ * tables.md. Rows are divided by their cells' top borders, as a <tr>'s border doesn't draw in
+ * border-separate, which the frame's rounded corners need. Each cell picks its padding from the look,
+ * so a cell's `className` overrides it.
  */
 type Look = { flush: boolean; compact: boolean };
 

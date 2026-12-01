@@ -73,10 +73,8 @@ export function useDetails(initial: DetailValues) {
   }
 
   /**
-   * Checks one detail with the API's rules, for a form that saves each as it's left, plus `other`, a
-   * problem found by checking it against the other details. Shows its error beside it, announces
-   * it, and returns false; leaves the other fields and the focus alone, because the job seeker is
-   * already on their way to another field.
+   * For a form that saves each detail as it's left: leaves the other fields and the focus alone,
+   * because the job seeker is already on their way to another field.
    */
   function checkField(name: DetailField, value: unknown, other: string | null = null) {
     const problem = applicationErrors({ [name]: value }, { creating: false })[name] ?? other ?? undefined;
@@ -106,13 +104,8 @@ export function useDetails(initial: DetailValues) {
 export type Details = ReturnType<typeof useDetails>;
 
 /**
- * An application's details as fields: company, title, applied date (none for a posting), for a Done `app` its done date
- * and outcome note, location (and days in office, when Hybrid), salary (with `salary`) and posting link.
- * Company, Title and Applied are required. Without `identity`, Company and Title are left out.
- * With `salary`, the salary is a field too, masked until Show is pressed (SalaryInput); Add
- * application leaves it out. With `app`, the posting link has a link out.
- * With `onCommit`, each detail reports when it's left (the date and location, when picked), for a form that
- * saves them one by one; `status` then gives each its SaveStatus, shown beside its label.
+ * Without `identity`, Company and Title are left out. With `onCommit`, each detail reports when it's
+ * left (the date and location, when picked), for a form that saves them one by one.
  */
 export function DetailsFields({
   details,

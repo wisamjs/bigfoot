@@ -14,7 +14,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Stopped, or never a link: the same page, naming nobody. On a phone, Bigfoot looks over the card, smaller. */
 export const NotActive: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
@@ -24,7 +23,6 @@ export const NotActive: Story = {
   },
 };
 
-/** Expired: the job seeker can renew it. */
 export const Expired: Story = {
   args: { kind: "expired", sharedBy: "Wisam Zaghal" },
   play: async ({ canvas }) => {
@@ -33,7 +31,6 @@ export const Expired: Story = {
   },
 };
 
-/** Expired, made before Bigfoot stored names. */
 export const ExpiredNoName: Story = {
   args: { kind: "expired", sharedBy: null },
   play: async ({ canvas }) => {
@@ -41,7 +38,6 @@ export const ExpiredNoName: Story = {
   },
 };
 
-/** Bigfoot looks over the card's top edge, right of the wordmark, on a light page. */
 export const ExpiredLight: Story = {
   args: { kind: "expired", sharedBy: "Wisam Zaghal" },
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
@@ -52,7 +48,6 @@ export const ExpiredLight: Story = {
   },
 };
 
-/** The same Bigfoot on a stopped link, which still names nobody. */
 export const NotActiveDesktop: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {

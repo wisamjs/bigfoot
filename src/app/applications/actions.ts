@@ -173,9 +173,9 @@ export async function updateInterviewAction(applicationId: string, id: string, c
 }
 
 /**
- * Deletes the interview from its own page and goes to its application page, which says "Interview
- * deleted". Like deleteApplicationAction, it redirects instead of refreshing a page that would
- * now be not found.
+ * Deletes the interview from its own page and goes to its application page, which shows the
+ * deleted notice. Like deleteApplicationAction, it redirects instead of refreshing a page that
+ * would now be not found.
  */
 export async function deleteInterviewAndLeaveAction(applicationId: string, id: string) {
   const result = await run((jobSeekerId) => api.deleteInterview(jobSeekerId, applicationId, id), {}, { refreshes: false });

@@ -26,7 +26,6 @@ async function expectWayBackStyle(link: HTMLElement) {
   brand.remove();
 }
 
-/** "← Applications", over an application page's heading. */
 export const Back: Story = {
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Applications" });
@@ -35,7 +34,6 @@ export const Back: Story = {
   },
 };
 
-/** "Applications / <company>", over an interview page's heading: each link styled as the back link is. */
 export const Breadcrumb: Story = {
   render: () => <ApplicationsBreadcrumb href="/applications/a1">Datadog</ApplicationsBreadcrumb>,
   play: async ({ canvas }) => {
@@ -46,7 +44,6 @@ export const Breadcrumb: Story = {
   },
 };
 
-/** On a 320 px phone, a long company name wraps inside the screen. */
 export const BreadcrumbLongNamePhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   render: () => (

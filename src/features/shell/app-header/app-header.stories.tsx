@@ -22,10 +22,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * On Home, with initials where Google has no photo, and Bigfoot beside the name: decorative,
- * so an empty alt. The Home pill is current; Bigfoot's link opens Home too.
- */
 export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('img[src*="bigfoot-welcome"]')).toHaveAttribute("alt", "");
@@ -55,7 +51,6 @@ const WIDE_LINE: [role: "link" | "button", name: string][] = [
 const WIDE = { globals: { viewport: { value: "wide", isRotated: false } } } satisfies Story;
 const NARROW_WIDE = { globals: { viewport: { value: "narrowWide", isRotated: false } } } satisfies Story;
 
-/** At 1440 px: the pills, + Add, and the avatar on one line, with no sideways scroll. */
 export const Wide: Story = {
   ...WIDE,
   play: async ({ canvasElement }) => {
@@ -65,19 +60,12 @@ export const Wide: Story = {
   },
 };
 
-/** The same in light mode. */
 export const WideLight: Story = { ...Wide, globals: { ...WIDE.globals, theme: "light" } };
 
-/** At 640 px, the narrowest wide screen: still one line, with no sideways scroll. */
 export const NarrowWide: Story = { ...NARROW_WIDE, play: Wide.play };
 
-/** The same in light mode. */
 export const NarrowWideLight: Story = { ...NarrowWide, globals: { ...NARROW_WIDE.globals, theme: "light" } };
 
-/**
- * The + Add opened: a menu inside the header, so in the banner landmark, with Add
- * application, Save posting, and Add interview, each with its icon, the interview's application not yet chosen.
- */
 export const AddOpen: Story = {
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add" }));
@@ -93,7 +81,6 @@ export const AddOpen: Story = {
   },
 };
 
-/** The + Add by keyboard: Enter opens it with focus on Add application, and Escape closes it. */
 export const AddByKeyboard: Story = {
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("button", { name: "Add" });
@@ -107,7 +94,6 @@ export const AddByKeyboard: Story = {
   },
 };
 
-/** On the postings list or a posting page: its pill is current, between Home and Applications. */
 export const Postings: Story = {
   args: { current: "/postings" },
   play: async ({ canvas }) => {
@@ -116,7 +102,6 @@ export const Postings: Story = {
   },
 };
 
-/** On the applications page: its pill is current. */
 export const Applications: Story = {
   args: { current: "/applications" },
   play: async ({ canvas }) => {
@@ -125,7 +110,6 @@ export const Applications: Story = {
   },
 };
 
-/** On the interviews page: its pill is current, after Applications. */
 export const Interviews: Story = {
   args: { current: "/interviews" },
   play: async ({ canvas }) => {
@@ -175,10 +159,8 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
 }
 
 /**
- * The phone's menu, open: it takes over the whole screen, its top bar where the header's
- * was, with Bigfoot and Close where the three lines were. Then who is signed in, Home, applications,
- * interviews, and Account as large rows with `current` marked, Dark mode, and Sign out, each at least
- * 44 px tall.
+ * The phone's menu, open: it takes over the whole screen, `current` is marked, and each row is at
+ * least 44 px tall.
  */
 async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Postings" | "Applications" | "Interviews" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
@@ -212,7 +194,6 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Po
   await expect(signOutAction).toHaveBeenCalled();
 }
 
-/** On a 375 px phone, on Home, in dark mode: Home is marked in the menu. */
 export const Phone: Story = {
   ...PHONE,
   play: async ({ canvasElement }) => {
@@ -221,14 +202,12 @@ export const Phone: Story = {
   },
 };
 
-/** The same in light mode. */
 export const PhoneLight: Story = {
   ...PHONE,
   globals: { ...PHONE.globals, theme: "light" },
   play: Phone.play,
 };
 
-/** On the narrowest phone, 320 px, on the applications page: applications is marked in the menu. */
 export const PhoneNarrow: Story = {
   ...NARROW_PHONE,
   args: { current: "/applications" },
@@ -238,7 +217,6 @@ export const PhoneNarrow: Story = {
   },
 };
 
-/** On the postings list, on a 375 px phone: Postings is marked in the menu, between Home and Applications. */
 export const PhonePostings: Story = {
   ...PHONE,
   args: { current: "/postings" },
@@ -247,7 +225,6 @@ export const PhonePostings: Story = {
   },
 };
 
-/** On the Account page, on a phone: Account is outside the nav, so neither page is marked. */
 export const PhoneAccount: Story = {
   ...PHONE,
   args: { current: undefined },
@@ -256,10 +233,6 @@ export const PhoneAccount: Story = {
   },
 };
 
-/**
- * The phone's menu by keyboard: Enter opens it with focus inside, Tab stays inside it, and Escape
- * closes it with focus back on the three lines.
- */
 export const PhoneByKeyboard: Story = {
   ...PHONE,
   play: async ({ canvas }) => {
@@ -283,7 +256,6 @@ export const PhoneByKeyboard: Story = {
   },
 };
 
-/** Following a link in the phone's menu closes it. */
 export const PhoneLinkCloses: Story = {
   ...PHONE,
   args: { current: "/applications" },
@@ -295,10 +267,6 @@ export const PhoneLinkCloses: Story = {
   },
 };
 
-/**
- * The floating + opened, on the narrowest phone, 320 px: a bottom drawer (shadcn Drawer)
- * titled "Add", with Add application and Add interview as rows at least 64 px tall, inside the window.
- */
 export const PhoneAddOpen: Story = {
   ...NARROW_PHONE,
   play: async ({ canvas, canvasElement }) => {
@@ -317,7 +285,6 @@ export const PhoneAddOpen: Story = {
   },
 };
 
-/** On an Add page on a phone: no floating +, as the form's sticky Save bar sits there. */
 export const PhoneAddPage: Story = {
   ...PHONE,
   args: { onAddPage: true },
@@ -326,7 +293,6 @@ export const PhoneAddPage: Story = {
   },
 };
 
-/** Dark mode in the phone's menu: the toggle's moon or sun, pressed while dark. */
 export const PhoneDarkMode: Story = {
   ...PHONE,
   globals: { ...PHONE.globals, theme: "light" },
@@ -343,10 +309,8 @@ export const PhoneDarkMode: Story = {
   },
 };
 
-/** A phone page's loading state: a shape where the menu goes. */
 export const PhoneLoading: Story = { ...PHONE, args: { user: undefined } };
 
-/** On the Account page, which isn't in the nav (it's in the avatar's menu): nothing is highlighted. */
 export const Account: Story = {
   args: { current: undefined },
   play: async ({ canvas }) => {
@@ -357,10 +321,6 @@ export const Account: Story = {
   },
 };
 
-/**
- * The avatar's menu, open: who is signed in, Account, Dark mode, and Sign out, with no
- * pages (the pills name them). Sign out calls its action.
- */
 export const MenuOpen: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
@@ -377,11 +337,6 @@ export const MenuOpen: Story = {
   },
 };
 
-/**
- * Dark mode in the avatar's menu: a `menuitemcheckbox` with the toggle's moon in light
- * mode and its sun in dark mode, checked while dark. Choosing it, by pointer or Enter, switches the
- * mode and keeps the menu open.
- */
 export const MenuDarkMode: Story = {
   globals: { theme: "light" },
   play: async ({ canvas }) => {
@@ -403,7 +358,6 @@ export const MenuDarkMode: Story = {
   },
 };
 
-/** The menu opened from the keyboard: Enter opens it and focus moves into it. */
 export const MenuByKeyboard: Story = {
   play: async ({ canvas }) => {
     canvas.getByRole("button", { name: "Account menu, Alex Morgan" }).focus();
@@ -413,7 +367,6 @@ export const MenuByKeyboard: Story = {
   },
 };
 
-/** A page's loading state: + Add, then a shape where the avatar goes. */
 export const Loading: Story = {
   args: { user: undefined },
   play: async ({ canvas }) => {
@@ -421,7 +374,6 @@ export const Loading: Story = {
   },
 };
 
-/** A long name and email wrap inside the open menu. */
 export const LongText: Story = {
   args: {
     user: {

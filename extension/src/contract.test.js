@@ -1,8 +1,7 @@
 // @vitest-environment node
-// The extension and Bigfoot's API in step: what the extension sends and reads, checked against
-// the API's own schema (api/openapi.json) and access token format (api/app/auth.py), so an API change
-// that would break the extension fails in the same PR. CI's `extension` job runs when either file
-// changes (scripts/code-changed.mjs).
+// Checks what the extension sends and reads against api/openapi.json and api/app/auth.py, so an API
+// change that would break the extension fails in the same PR (scripts/code-changed.mjs runs CI's
+// `extension` job when either side changes).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIELD_LENGTH, jobDetails, newApplication } from "./application.js";

@@ -50,9 +50,8 @@ export async function sharedPage(id: string, viewerToken: string | undefined): P
 }
 
 /**
- * What a viewer's Home Screen names the link: "Wisam’s Bigfoot", the first name the passcode
- * page already shows. "Bigfoot" for a link made before Bigfoot stored names, and for a stopped or
- * unknown id, which names nobody.
+ * What a viewer's Home Screen names the link, with the first name the passcode page already shows.
+ * A link made before Bigfoot stored names, or a stopped or unknown id, names nobody.
  */
 export async function shareLinkAppName(id: string) {
   const status = SHARE_LINK_ID_PATTERN.test(id) ? await api.getShareLinkStatus(id) : null;

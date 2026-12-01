@@ -5,10 +5,7 @@ import { getCompleted, getUnscheduled, getUpcoming } from "@/lib/applications";
 import { applications, MOBILE, NOW, on, unscheduledApplications } from "@/test/pages";
 import { AgendaDays, AgendaGroup, AgendaGroupSkeleton, NothingScheduled, UnscheduledDay } from "@/features/interviews/agenda/agenda";
 
-// The agenda's parts, as Home's interviews card and the interviews page list
-// interviews: a group under its heading and count, its days of interviews, and the empty
-// states. Every story runs
-// at the Pages stories' fixed today (src/test/pages.ts).
+// Every story runs at the Pages stories' fixed today (src/test/pages.ts).
 
 const meta = {
   title: "Interviews/Agenda",
@@ -33,7 +30,6 @@ const todayAndTomorrow = [on(0, 12, 15), on(0, 16), on(1, 11)].map((at, n) => ({
   interview: { ...upcoming[n].interview, at },
 }));
 
-/** Upcoming interviews by day, as the interviews page's Coming up: one tile a day, each row its time, title, and company and role. */
 export const Upcoming: Story = {
   args: {
     id: "agenda-upcoming",
@@ -50,7 +46,6 @@ export const Upcoming: Story = {
   },
 };
 
-/** Two interviews today: one blue tile with "Today" and a rail beside both, their times blue. */
 export const Today: Story = {
   args: {
     id: "agenda-today",
@@ -68,7 +63,6 @@ export const Today: Story = {
 
 const completed = getCompleted(applications).slice(0, 3);
 
-/** Completed interviews, newest first: muted tiles and titles. */
 export const Completed: Story = {
   args: {
     id: "agenda-completed",
@@ -78,7 +72,6 @@ export const Completed: Story = {
   },
 };
 
-/** On a phone: the same days and rows, the title and company and role wrapping under the time. */
 export const UpcomingPhone: Story = {
   ...MOBILE,
   args: { ...Upcoming.args, id: "agenda-phone" },
@@ -86,7 +79,6 @@ export const UpcomingPhone: Story = {
 
 const unscheduled = getUnscheduled(unscheduledApplications);
 
-/** Unscheduled interviews under Date TBD: one TBD tile, each its title over its company and round number. */
 export const DateTbd: Story = {
   args: {
     id: "agenda-tbd",
@@ -100,7 +92,6 @@ export const DateTbd: Story = {
   },
 };
 
-/** Nothing ahead, with applications waiting to hear back: Bigfoot checks the time. */
 export const NothingScheduledWaiting: Story = {
   args: Upcoming.args,
   render: () => <NothingScheduled waiting={2} waitingTitle="No upcoming interviews" />,
@@ -110,7 +101,6 @@ export const NothingScheduledWaiting: Story = {
   },
 };
 
-/** Nothing ahead and nobody waiting: all is quiet. */
 export const NothingScheduledQuiet: Story = {
   args: Upcoming.args,
   render: () => <NothingScheduled waiting={0} waitingTitle="No upcoming interviews" />,
@@ -119,7 +109,6 @@ export const NothingScheduledQuiet: Story = {
   },
 };
 
-/** A group while it waits for the browser. */
 export const Loading: Story = {
   args: Upcoming.args,
   render: () => <AgendaGroupSkeleton days={4} />,

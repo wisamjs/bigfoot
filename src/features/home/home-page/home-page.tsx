@@ -8,13 +8,8 @@ import { getStats, getUpcoming, prepTakeaways, type Application } from "@/lib/ap
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * Home (/home) for a job seeker's applications: the route loads them, and
- * the Pages/Home stories pass fixed ones.
- *
- * Home is for what's coming next: the next up card, the soonest upcoming interview, beside
- * the interviews card, which lists the few after it and links to the interviews page. The
- * applications page holds the applications, so Home has no card of them; with none yet, Home is
- * Bigfoot and a way to add the first.
+ * Home is for what's coming next: the next up card beside the interviews card. The applications
+ * page holds the applications, so Home has no card of them.
  */
 export function HomePage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   const header = <AppHeader user={user} current="/home" />;

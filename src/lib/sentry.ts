@@ -1,7 +1,6 @@
-// Sentry options shared by the browser, Node.js and edge SDKs. Error reports must not
-// carry job seekers' applications or identity to Sentry: the SDK collects no user data, cookies,
-// headers, query strings or bodies, and `scrub` removes emails and tokens from what is left.
-// The job seeker is named only by a hash of their job seeker id (see `jobSeekerTag`).
+// Error reports must not carry job seekers' applications or identity to Sentry, so the SDK collects
+// no user data, cookies, headers, query strings, or bodies, `scrub` removes emails and tokens, and a
+// job seeker is named only by a hash of their id (`jobSeekerTag`).
 import type { ErrorEvent } from "@sentry/nextjs";
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;

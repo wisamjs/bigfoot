@@ -18,7 +18,6 @@ const clipboard = <ClipboardBigfoot className="h-auto w-75 max-w-full" />;
 const calendar = <CalendarBigfoot className="h-auto w-50 max-w-full" />;
 const magnifier = <MagnifierBigfoot className="h-auto w-60 max-w-full" />;
 
-/** An empty list in its card, under the page's h1: an h2, and a call to action. */
 export const CardWithAction: Story = {
   render: () => (
     <EmptyState illustration={clipboard} heading="Your search starts here" level={2} action={<Button>Add your first application</Button>}>
@@ -31,7 +30,6 @@ export const CardWithAction: Story = {
   },
 };
 
-/** Under a card's own h2, as Home's interviews card: an h3, and no action. */
 export const CardLevel3WithoutAction: Story = {
   render: () => (
     <EmptyState illustration={calendar} heading="All quiet in the woods" level={3}>
@@ -44,7 +42,6 @@ export const CardLevel3WithoutAction: Story = {
   },
 };
 
-/** Ruled above, as under a card's heading. */
 export const Ruled: Story = {
   render: () => (
     <EmptyState illustration={calendar} heading="All quiet in the woods" level={3} ruled>
@@ -53,7 +50,6 @@ export const Ruled: Story = {
   ),
 };
 
-/** Ruled only below `lg`, under the applications card's phone toolbar. */
 export const RuledNarrow: Story = {
   render: () => (
     <EmptyState
@@ -68,7 +64,6 @@ export const RuledNarrow: Story = {
   ),
 };
 
-/** A page that is only the empty state, with its h1: Application not found. */
 export const Page: Story = {
   decorators: [(Story) => <main>{Story()}</main>],
   render: () => (
@@ -87,7 +82,6 @@ export const Page: Story = {
   },
 };
 
-/** The page size under a page's h1, as an h2. */
 export const PageLevel2: Story = {
   render: () => (
     <EmptyState size="page" level={2} illustration={magnifier} heading="Nothing to show">
@@ -99,7 +93,6 @@ export const PageLevel2: Story = {
   },
 };
 
-/** The page size as an h3. */
 export const PageLevel3: Story = {
   render: () => (
     <EmptyState size="page" level={3} illustration={magnifier} heading="Nothing to show">
@@ -111,5 +104,4 @@ export const PageLevel3: Story = {
   },
 };
 
-/** On the narrowest phone, Bigfoot shrinks to fit the card. */
 export const CardOnPhone: Story = { ...CardWithAction, globals: { viewport: { value: "mobile1", isRotated: false } } };

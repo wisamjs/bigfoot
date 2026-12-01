@@ -19,7 +19,7 @@ export function shareLinkManifestPath(id: string) {
 /** Where the job seeker previews their own journey as their viewers see it. */
 export const JOURNEY_PREVIEW_PATH = "/account/journey-preview";
 
-/** "Nov 20", in the viewer's time zone. */
+/** A short day, in the viewer's time zone. */
 export function shortDate(at: string | Date) {
   return shortDay(new Date(at));
 }
@@ -37,7 +37,6 @@ export type Expiry = {
   tone: "normal" | "soon" | "expired";
 };
 
-/** "Expires in 3 days", "Expires tomorrow", "Expires today, 6:00 PM" or "Expired Nov 30". */
 export function expiry(link: Pick<ShareLink, "expires_at" | "expired">, now: Date): Expiry {
   const at = new Date(link.expires_at);
   if (link.expired || at <= now) return { text: `Expired ${shortDate(at)}`, tone: "expired" };
@@ -47,7 +46,6 @@ export function expiry(link: Pick<ShareLink, "expires_at" | "expired">, now: Dat
   return { text: `Expires in ${days} days`, tone: "normal" };
 }
 
-/** "Viewed today, 8:12 AM", "Viewed yesterday, 8:12 AM", "Viewed Nov 20, 8:12 AM" or "Not opened yet". */
 export function lastOpened(link: Pick<ShareLink, "last_opened_at">, now: Date): string {
   if (!link.last_opened_at) return "Not opened yet";
   const at = new Date(link.last_opened_at);

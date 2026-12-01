@@ -19,7 +19,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Recently viewed lists the ones that still exist, newest first; a deleted one ("gone") is left out. */
 export const Default: Story = {
   beforeEach: () => {
     localStorage.setItem(KEY, JSON.stringify(["gone", "lumen", "quillon"]));
@@ -33,7 +32,6 @@ export const Default: Story = {
   },
 };
 
-/** Nothing viewed in this browser: no Recently viewed. */
 export const NothingViewed: Story = {
   beforeEach: () => localStorage.removeItem(KEY),
   play: async ({ canvas }) => {
@@ -41,7 +39,6 @@ export const NothingViewed: Story = {
   },
 };
 
-/** A posting's: "Posting not found", with Back to postings, and no Recently viewed. */
 export const Posting: Story = {
   render: () => <PostingNotFound />,
   play: async ({ canvas }) => {

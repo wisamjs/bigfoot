@@ -13,10 +13,8 @@ import { nextWhen } from "@/lib/when-text";
 export type NextInterview = Pick<Interview, "title" | "category" | "at">;
 
 /**
- * The row Next sits in. In a `link` row, today and tomorrow stand out in the brand colour; in a
- * `plain` one (not a link), as a filled brand badge, where brand-pink words would read as a link
- * (hierarchy.md, Signifiers 1). A `picture` (the landing page's decorative list) looks like a link
- * row but holds no control, so it has no Tooltip.
+ * The row Next sits in. In a `plain` row, today and tomorrow are a filled badge, as brand-pink words
+ * would read as a link (hierarchy.md, Signifiers 1). A `picture` holds no control, so no Tooltip.
  */
 export type NextRow = "link" | "plain" | "picture";
 
@@ -35,11 +33,8 @@ type NextProps = {
 const DASH = <span className="text-sm text-body-subtle">—</span>;
 
 /**
- * Next, on a wide screen: the soonest upcoming interview's title, then its when and "+1
- * later" when more are ahead. An Unscheduled one has no when, as the progress pill says the date
- * is TBD. A Done application shows its `outcome`, and one with neither shows `empty`
- * ("—" unless given). Each upcoming interview's title, category, and date show in a Tooltip on
- * hover, focus, or a tap, and are read to screen readers.
+ * Next, on a wide screen. An Unscheduled interview has no when, as the progress pill says the date
+ * is TBD. Each upcoming interview's details show in a Tooltip, on a tap too, and reach screen readers.
  */
 export function ApplicationNext({ upcoming, outcome, row, empty = DASH }: NextProps) {
   if (outcome) return <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>;
@@ -57,10 +52,7 @@ export function ApplicationNext({ upcoming, outcome, row, empty = DASH }: NextPr
   );
 }
 
-/**
- * Next on a phone's stacked row, on one line: "Hiring Manager · tomorrow 2:00 PM", the outcome, or
- * `empty` (nothing unless given: a Waiting row's pill says it).
- */
+/** Next on a phone's stacked row, on one line; `empty` is nothing unless given, as a Waiting row's pill says it. */
 export function ApplicationNextLine({ upcoming, outcome, row, empty = null }: NextProps) {
   if (outcome) {
     return (
@@ -109,11 +101,7 @@ function UpcomingTooltip({ interviews, row, children }: { interviews: readonly N
   );
 }
 
-/**
- * The next interview's when and "+1 later", joined by dots: "Tomorrow · 2:00 PM · +1 later". An
- * Unscheduled interview has no when. `leadingDot` starts with a dot, for a line with the title
- * before it.
- */
+/** The next interview's when and how many are later, joined by dots; `leadingDot` is for a line with the title before it. */
 function WhenAndLater({
   at,
   later,
@@ -147,10 +135,8 @@ function WhenAndLater({
 }
 
 /**
- * When the next interview is: "Tomorrow · 2:00 PM", "In 2 days · Wed 11:00 AM", "In 11 days · Fri,
- * Dec 4 · 9:30 AM"; `short`, for a phone's one line: "tomorrow 2:00 PM", "in 2 days". Today and
- * tomorrow stand out (`row` says how). A skeleton holds its place until hydration, which can't
- * know the viewer's time zone.
+ * When the next interview is; `short` is for a phone's one line. A skeleton holds its place until
+ * hydration, which can't know the viewer's time zone.
  */
 function NextWhen({ at, short, row }: { at: string; short: boolean; row: NextRow }) {
   const today = useToday();

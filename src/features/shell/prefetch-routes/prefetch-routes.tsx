@@ -11,11 +11,9 @@ type PrefetchOptions = NonNullable<Parameters<ReturnType<typeof useRouter>["pref
 const FULL = "full" as PrefetchOptions["kind"];
 
 /**
- * Prefetches each of `hrefs`, in order, once the page is in the browser, and again whenever Next.js
- * says a prefetch went stale (a Server Action that expires its data), so the next click
- * shows the page at once. Draws nothing. A `<Link>` prefetches only once it scrolls into view, in
- * the order links appear; this is for pages that should be ready whether or not their link is on
- * screen, in an order of our choosing.
+ * Prefetches each of `hrefs`, in order, and again whenever Next.js says a prefetch went stale. A
+ * `<Link>` prefetches only once it scrolls into view; these pages should be ready whether or not
+ * their link is on screen.
  */
 export function PrefetchRoutes({ hrefs }: { hrefs: readonly string[] }) {
   const router = useRouter();

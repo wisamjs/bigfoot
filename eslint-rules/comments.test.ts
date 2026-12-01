@@ -38,3 +38,70 @@ ruleTester.run("comments/no-ticket", commentsPlugin.rules["no-ticket"], {
     { code: "/**\n * Read\n * (BIG-12). Once.\n */\nconst a = 1;", output: null, errors: ticket },
   ],
 });
+
+const copy = [{ messageId: "copy" }];
+
+ruleTester.run("comments/no-quoted-copy", commentsPlugin.rules["no-quoted-copy"], {
+  valid: [
+    "// The empty state's heading.\nconst a = 1;",
+    '// Reads the "id" field, and "x-y".\nconst a = 1;',
+    'const label = "Add application";',
+    '// The rule (CODING_STANDARDS.md, "Comments"), as CODING_STANDARDS.md ("Comments") says.\nconst a = 1;',
+    '// eslint-disable-next-line no-alert -- "Are you sure" is the browser\'s\nalert(a);',
+  ],
+  invalid: [
+    { code: "// Shows “Reading the posting…” meanwhile.\nconst a = 1;", errors: copy },
+    { code: '/** The "Add application" button. */\nconst a = 1;', errors: copy },
+    { code: '// Says "Saved".\nconst a = 1;', errors: copy },
+  ],
+});
+
+const long = [{ messageId: "long" }];
+
+ruleTester.run("comments/max-lines", commentsPlugin.rules["max-lines"], {
+  valid: [
+    "// One.\n// Two.\n// Three.\nconst a = 1;",
+    "/**\n * One.\n * Two.\n * Three.\n */\nconst a = 1;",
+    "/** One. */\nconst a = 1;",
+    "/**\n * One.\n * Two.\n * Three.\n * @param {string} a\n * @returns {number}\n */\nfunction f(a) {}",
+    "const a = 1; // One.\nconst b = 2; // Two.\nconst c = 3; // Three.\nconst d = 4; // Four.",
+    "// One.\n// Two.\n\n// Three.\n// Four.\nconst a = 1;",
+    "// One.\n// Two.\n// Three.\n// eslint-disable-next-line no-eval -- a reason\neval(a);",
+  ],
+  invalid: [
+    { code: "// One.\n// Two.\n// Three.\n// Four.\nconst a = 1;", errors: long },
+    { code: "/**\n * One.\n * Two.\n * Three.\n * Four.\n */\nconst a = 1;", errors: long },
+    { code: "/* One.\n   Two.\n   Three.\n   Four. */\nconst a = 1;", errors: long },
+  ],
+});
+
+const description = [{ messageId: "description" }];
+const tsx = { languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } };
+
+ruleTester.run("comments/no-story-description", commentsPlugin.rules["no-story-description"], {
+  valid: [
+    { code: "// Server Actions are mocked.\n\nexport const Default = {};", ...tsx },
+    { code: "export const Default = {\n  // The phone's width.\n  globals: {},\n};", ...tsx },
+    { code: "// eslint-disable-next-line no-restricted-syntax -- a reason\nexport const Default = {};", ...tsx },
+  ],
+  invalid: [
+    {
+      code: "const a = 1;\n/** The empty list. */\nexport const Empty = {};",
+      output: "const a = 1;\nexport const Empty = {};",
+      errors: description,
+      ...tsx,
+    },
+    {
+      code: "const a = 1;\n// One.\n// Two.\nexport default a;",
+      output: "const a = 1;\nexport default a;",
+      errors: description,
+      ...tsx,
+    },
+    {
+      code: "const a = 1;\n/** The phone. */\n// eslint-disable-next-line no-restricted-syntax -- a reason\nexport const Phone = {};",
+      output: "const a = 1;\n// eslint-disable-next-line no-restricted-syntax -- a reason\nexport const Phone = {};",
+      errors: description,
+      ...tsx,
+    },
+  ],
+});

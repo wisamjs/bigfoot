@@ -29,7 +29,7 @@ export type HeaderMenuWho = { title: string; detail?: string };
 export const NONE: readonly never[] = [];
 
 export type HeaderMenuProps = {
-  /** The avatar's accessible name: "Account menu, Alex Morgan". */
+  /** The avatar's accessible name, with the job seeker's name. */
   label: string;
   /** Whose initials, or photo, the avatar shows. */
   avatar: { name: string | null; image?: string | null };
@@ -45,15 +45,8 @@ export type HeaderMenuProps = {
 };
 
 /**
- * The header's menu, the same on signed-in pages and the journey. On wide
- * screens, the avatar, which opens a menu (dropdown.md, "With header"): `who`, then `links`, Dark
- * mode, and `action`. Dark mode is a `menuitemcheckbox` with the header toggle's moon, or
- * its sun while dark; choosing it keeps the menu open, so the change is seen in place. It opens inside
- * the header, so its items are in the banner landmark. On a phone, the three lines of PhoneMenu,
- * which take over the screen with `pages` too, `current` marked.
- *
- * The server doesn't know the width, so CSS shows one trigger or the other from the first paint; the
- * hidden one is `display: none`, out of the tab order and the accessibility tree.
+ * The server doesn't know the width, so CSS shows the avatar or PhoneMenu's trigger from the first
+ * paint; the hidden one is `display: none`, out of the tab order and the accessibility tree.
  */
 export function HeaderMenu({ label, avatar, who, pages, current, links = NONE, action, home }: HeaderMenuProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);

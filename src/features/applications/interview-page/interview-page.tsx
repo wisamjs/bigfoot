@@ -13,10 +13,8 @@ import type { CurrentUser } from "@/lib/current-user";
 export const INTERVIEW_NOT_FOUND_TITLE = "Interview not found";
 
 /**
- * The interview page, under "Home / <company>", which leads to its application page.
- * `lookBack` (an upcoming interview's takeaways and They asked last time) and `showsOn` (the
- * interviews its takeaway for next time shows before) are worked out from every application, so
- * only what shows reaches the browser. `editDetails` opens Edit details at once (Add the date).
+ * `lookBack` and `showsOn` are worked out from every application, so only what shows reaches the
+ * browser. `editDetails` opens Edit details at once, for the application page's Add the date.
  */
 export function InterviewPage({
   user,
@@ -51,10 +49,8 @@ export function InterviewPageSkeleton() {
 }
 
 /**
- * Shown for a deleted interview, a malformed id and another job seeker's interview alike; without a `user` it is the loading state.
- * Bigfoot stands right of the title, his feet behind the card's top edge: out of the flow, so
- * nothing moves, and clipped at that edge, so the card draws over his feet. Smaller on a phone, where
- * the title keeps room for him at its right.
+ * Without a `user` it is the loading state. Bigfoot is out of the flow, so nothing moves, and clipped
+ * at the card's top edge, so the card draws over his feet.
  */
 export function InterviewNotFoundPage({ user }: { user?: CurrentUser }) {
   return (

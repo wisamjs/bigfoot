@@ -110,10 +110,8 @@ function components(roots) {
 }
 
 /**
- * What's wrong, one line each: a component with no stories and no entry, and an entry whose
- * component, parent stories or page is gone.
- * @param {{ files: string[], exists: (path: string) => boolean, pages: string[],
- *   shownIn?: Record<string, string>, onPage?: Record<string, string> }} tree
+ * What's wrong, one line each: a component with no stories and no entry, and an entry whose component, parent stories, or page is gone.
+ * @param {{ files: string[], exists: (path: string) => boolean, pages: string[], shownIn?: Record<string, string>, onPage?: Record<string, string> }} tree
  * @returns {string[]}
  */
 export function storyProblems({ files, exists, pages, shownIn = SHOWN_IN, onPage = ON_PAGE }) {

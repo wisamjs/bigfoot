@@ -41,7 +41,6 @@ export const Disabled: Story = { args: { disabled: true } };
 
 export const Invalid: Story = { args: { "aria-invalid": true } };
 
-/** It grows with its text up to the caller's max-h, then scrolls. */
 export const LongText: Story = {
   args: {
     defaultValue:

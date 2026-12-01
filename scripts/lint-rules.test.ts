@@ -71,6 +71,8 @@ describe.each(FILES)("lint rules on for %s", (file) => {
 
   it.each([
     ["a ticket number", "comments/no-ticket", "// Read once (BIG-12).\nexport const a = 1;"],
+    ["quoted copy", "comments/no-quoted-copy", '// Shows "Saved".\nexport const a = 1;'],
+    ["over three lines", "comments/max-lines", "// One.\n// Two.\n// Three.\n// Four.\nexport const a = 1;"],
     ...["TODO", "FIXME", "XXX", "HACK"].map((term) => [`a ${term}`, "no-warning-comments", `// ${term}: later\nexport const a = 1;`]),
   ])("refuse a comment with %s (BIG-330)", async (_, rule, code) => {
     const [result] = await eslint.lintText(code, { filePath: file });

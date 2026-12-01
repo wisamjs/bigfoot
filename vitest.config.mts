@@ -6,17 +6,9 @@ import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mjs";
 
-// Unit tests (*.test.ts) run in Node; component tests (*.test.tsx) in happy-dom, whose focus
-// model is too thin to prove a dialog's focus trap or where focus returns, so `npm run a11y`
-// checks those in Chrome.
-// Unit, component, and extension tests run at a fixed moment, NOW in src/test/clock.ts, never
-// today's date.
-// Async Server Components aren't supported by Vitest: smoke and a11y cover those pages.
-// The storybook project renders every story in Chrome and fails on its play function or an axe
-// violation (.storybook/preview.tsx). `npm run test-storybook` runs it; `npm test` runs the others.
-// Under scripts/snapshots.mjs or the pre-commit hook (SNAPSHOTS_LOG set) it also pictures each Pages story for
-// docs/snapshots/: .storybook/snapshots.ts takes the picture, saveSnapshot stores it. Those runs draw
-// at SNAPSHOT_SCALE pixels per CSS pixel, a retina screen's sharpness; other runs (CI's) at 1.
+// happy-dom's focus model is too thin to prove a focus trap, so `npm run a11y` checks that in
+// Chrome; Vitest can't render async Server Components, so smoke and a11y cover those pages.
+// Snapshot runs draw at SNAPSHOT_SCALE, a retina screen's sharpness; other runs (CI's) at 1.
 
 /** Pixels per CSS pixel in the pictures: they stay on this machine (git-ignored), so size matters little. */
 const SNAPSHOT_SCALE = 2;
@@ -96,11 +88,9 @@ export default defineConfig({
             commands: { saveSnapshot, sizeHost },
             enabled: true,
             headless: true,
-            // The installed Google Chrome (preinstalled on CI's runners), so nothing is downloaded.
-            // Reduced motion: globals.css then skips animations and transitions, so a dialog or
-            // popover is visible on its first render and play functions need no waitFor for it.
-            // The args make Chrome draw the same pixels every run (without them text antialiasing
-            // shifts by a shade from run to run), so docs/snapshots/ changes only when a page does.
+            // The installed Chrome (preinstalled on CI), so nothing downloads. Reduced motion skips
+            // animations, so play functions need no waitFor; the args keep text antialiasing the same
+            // every run, so docs/snapshots/ changes only when a page does.
             provider: playwright({
               launchOptions: { channel: "chrome", args: DETERMINISTIC_RENDERING },
               contextOptions: { reducedMotion: "reduce", deviceScaleFactor: SNAPSHOTS ? SNAPSHOT_SCALE : 1 },

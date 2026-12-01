@@ -1,7 +1,5 @@
-"""POST /me/onboard: records the job seeker, and gives them nothing else.
-
-Bigfoot no longer gives new job seekers sample applications; those who received them keep them as
-they were (GLOSSARY.md, Sample application).
+"""POST /me/onboard: records the job seeker, and gives them nothing else, not even the sample applications earlier job
+seekers kept (GLOSSARY.md, Sample application).
 """
 
 from concurrent.futures import ThreadPoolExecutor

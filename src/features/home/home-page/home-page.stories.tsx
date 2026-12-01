@@ -18,7 +18,7 @@ import { expectHeaderAddOnly } from "@/test/adds";
 import { HomePage, HomePageSkeleton } from "@/features/home/home-page/home-page";
 
 // Home, whole, as /home renders it: every state at a laptop's width and a
-// phone's. "Today" is fixed (src/test/pages.ts), so the Next up card's interview is this afternoon on
+// phone's. Today is fixed (src/test/pages.ts), so the Next up card's interview is this afternoon on
 // every run.
 
 const meta = {
@@ -33,8 +33,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * No visible heading or summary line: the page's one h1, "Home", is for screen readers,
- * and the first thing on screen in main is a card.
+ * No visible heading or summary line: the page's one h1 is for screen readers, and the first
+ * thing on screen in main is a card.
  */
 async function expectNoVisibleHeading(canvasElement: HTMLElement) {
   const headings = within(canvasElement).getAllByRole("heading", { level: 1 });
@@ -50,7 +50,7 @@ async function expectNoApplicationsCard(canvasElement: HTMLElement) {
 
 /**
  * The interviews card: no calendar, a row for each of `names` (the interviews after the next
- * up card's, soonest first), and "View all interviews" to the interviews page.
+ * up card's, soonest first), and a link to the interviews page.
  */
 async function expectInterviewsCard(canvasElement: HTMLElement, names: RegExp[]) {
   const card = within(canvasElement).getByRole("region", { name: "Interviews" });
@@ -164,7 +164,6 @@ const inFlight: Story = {
 };
 export const InFlightDesktop: Story = { ...inFlight, ...DESKTOP };
 export const InFlightMobile: Story = { ...inFlight, ...MOBILE };
-/** The narrowest phone, 320px: nothing scrolls sideways. */
 export const InFlightNarrow: Story = { ...inFlight, ...NARROW };
 
 /** Unscheduled interviews aren't on Home: the interviews page has them under Date TBD. */

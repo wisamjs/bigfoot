@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * shadcn/ui Drawer on vaul, restyled with Candy tokens (modals.md: the surface, line, and card radius;
- * the Dialog's blurred backdrop). A bottom drawer slides up and closes with a swipe down, Escape, or a
- * tap on the backdrop; vaul traps focus and locks the page's scroll. With the phone's keyboard open,
- * it sits on the keyboard and its body scrolls.
+ * shadcn/ui Drawer on vaul, restyled with Candy tokens (modals.md). With the phone's keyboard open, it
+ * sits on the keyboard and its body scrolls.
  */
 
 import * as React from "react";
@@ -16,10 +14,9 @@ import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 const KEYBOARD_TOP_GAP = 16;
 
 /**
- * Focus moves inside when it opens, as a Dialog's does; vaul leaves it on the trigger by default.
- * vaul's own keyboard handling (`repositionInputs`) is off: it raised the drawer by the keyboard's
- * height while iOS Safari also panned the page, so the two stacked, pushing the title off the top
- * and leaving a gap above the keyboard. DrawerContent places it on the keyboard instead.
+ * Focus moves inside when it opens, as a Dialog's does; vaul leaves it on the trigger. vaul's
+ * `repositionInputs` is off: it stacked with iOS Safari's own pan, pushing the title off the top, so
+ * DrawerContent places the drawer on the keyboard instead.
  */
 function Drawer({ autoFocus = true, ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return (

@@ -4,13 +4,8 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * cards.md: the card surface, a 1px rim, the 24px radius, and shadow-xs. It sets no padding or
- * layout, since cards differ in both. `asChild` makes its one child the card, such as a
- * `<section aria-labelledby>` named by its heading, or an `<li>`.
- *
- * `edge` picks the rim: `line` by default, `brand` (--line-brand-subtle) for the cards that
- * carry the brand tint (Home's cards and the next up card), `accent` (--brand) for the one
- * thing on a page that stands out, such as a takeaway, and `danger` for a card about deleting.
+ * cards.md's surface, rim, radius, and shadow, with no padding or layout, since cards differ in both.
+ * `edge`: `brand` for the brand-tinted cards, `accent` for the one thing on a page that stands out.
  */
 const cardVariants = cva("rounded-card border bg-card shadow-xs", {
   variants: {

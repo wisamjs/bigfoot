@@ -6,9 +6,8 @@ import { dayTime, relativeDays } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
- * The journey's next interview: its date tile, "Next interview · Tomorrow", its title at the
- * company, its day and time in the viewer's time zone, and what this kind of interview is, in plain
- * words. Rendered in the browser only (JourneyView), so `now` is the viewer's.
+ * The journey's next interview. Rendered in the browser only (JourneyView), so `now` is the
+ * viewer's and times are in the viewer's time zone.
  */
 export function JourneyNextInterview({ next, now }: { next: DatedJourneyInterview; now: Date }) {
   const { application, interview } = next;

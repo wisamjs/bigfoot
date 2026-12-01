@@ -4,14 +4,9 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * shadcn/ui Empty, restyled with Candy tokens: the frame of an empty state, centred, with media, a
- * title over a description, and content (its actions) below. Bigfoot's own empty states draw it
- * through EmptyState (`@/components/shared`), which puts Bigfoot in the media.
- *
- * `size` sets the spacing and the title's and description's type for every part at once: `card` for
- * an empty list inside a card (type-card-title over type-body), `page` for a page that is only the
- * empty state (type-page-title over type-lead). `ruled` draws a line above it, as under a card's
- * heading or toolbar; `narrow` only below `lg`, where a toolbar sits above it.
+ * shadcn/ui Empty, restyled with Candy tokens. Bigfoot's own empty states draw it through EmptyState
+ * (`@/components/shared`), which puts Bigfoot in the media. `size` sets the spacing and type of every
+ * part at once.
  */
 const emptyVariants = cva("group/empty flex min-w-0 flex-col items-center text-center", {
   variants: {

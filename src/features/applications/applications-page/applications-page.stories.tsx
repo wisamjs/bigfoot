@@ -25,9 +25,8 @@ function at(query: Record<string, string>) {
 }
 
 /**
- * A phone's list: "Sort: Progress" and "Filter: All" on one row, or wrapped left-aligned,
- * each a 44 px touch target; no column headers, so nothing in a head row to tap; and each row's strip
- * with its "2 of 4" inside the card.
+ * A phone's list: the sort and filter menus on one row or wrapped, each a 44 px touch target; no
+ * column headers; and each row's strip with its count inside the card.
  */
 async function expectPhoneList(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
@@ -74,7 +73,6 @@ export const AllMobile: Story = {
     await expectHeaderAddOnly(context.canvasElement);
   },
 };
-/** The narrowest phone, 320px: nothing scrolls sideways. */
 export const AllNarrow: Story = {
   ...all,
   ...NARROW,
@@ -87,7 +85,7 @@ export const AllNarrow: Story = {
   },
 };
 
-/** Filtered to Waiting: "Showing N of M", announced, Clear filter, and the card named for it. */
+/** Filtered to Waiting: the announced count, Clear filter, and the card named for it. */
 const waiting: Story = {
   ...at({ progress: "waiting" }),
   play: async ({ canvas }) => {
@@ -118,7 +116,7 @@ const justAdded: Story = {
 export const JustAddedDesktop: Story = { ...justAdded, ...DESKTOP };
 export const JustAddedMobile: Story = { ...justAdded, ...MOBILE };
 
-/** Filtered to Done: the Done applications, "Showing 2 Done", and no line pointing to them. */
+/** Filtered to Done: only the Done applications, and no line pointing to them. */
 const done: Story = {
   ...at({ progress: "done" }),
   play: async ({ canvas }) => {
@@ -130,7 +128,6 @@ const done: Story = {
 export const DoneDesktop: Story = { ...done, ...DESKTOP };
 export const DoneMobile: Story = { ...done, ...MOBILE };
 
-/** Unscheduled interviews: Next round · date TBD between Interview scheduled and Waiting, in the filter too. */
 export const DateTbdDesktop: Story = {
   ...DESKTOP,
   args: { applications: unscheduledApplications },
@@ -166,7 +163,6 @@ const noMatches: Story = {
 export const NoMatchesDesktop: Story = { ...noMatches, ...DESKTOP };
 export const NoMatchesMobile: Story = { ...noMatches, ...MOBILE };
 
-/** On a phone, the filter's menu, open: All set off first, then each progress value with its count. */
 export const FilterMenuMobile: Story = {
   ...at({ progress: "waiting" }),
   ...MOBILE,
@@ -177,7 +173,6 @@ export const FilterMenuMobile: Story = {
     await expect(within(menu).getByRole("menuitemradio", { name: /^All/ })).toBeVisible();
   },
 };
-/** The menu on the narrowest phone fits on screen. */
 export const FilterMenuNarrow: Story = {
   ...FilterMenuMobile,
   ...NARROW,
@@ -206,7 +201,6 @@ export const LoadingDesktop: Story = {
 };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
-/** Postings have a page of their own: no Postings card here, only the table of applications. */
 export const NoPostingsCard: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();

@@ -4,26 +4,9 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * buttons.md: the look comes from Candy's .btn classes in globals.css (radius, rim, glint); the
- * size table and the danger variant are utilities. Disabled buttons fade and say so on hover.
- * `aria-disabled` looks the same but keeps focus: use it on a submit button while its form is
- * pending, so focus stays in place for the error or result that follows.
- *
- * `link` is a CTA link (buttons.md's Action Hierarchy, typography.md): brand text, medium weight,
- * underlined at rest as phones don't hover, darker under the pointer, and 44px to touch. It takes
- * the size of the text around it, so it has no `size`.
- *
- * `inline` is a link inside a sentence (typography.md): brand text, underlined, the underline gone
- * under the pointer, in the weight and size of the text around it, such as the Privacy Policy's.
- *
- * `muted` is a footer's or banner's link: the colour of the text around it, underlined, and the
- * heading colour under the pointer.
- *
- * Neither adds a touch target, as a link in a sentence can't grow; a link on its own line adds
- * `touch-target`. Like `link`, neither has a `size`.
- *
- * `row` is a full-width row of a menu that fills the screen (the phone menu): large text, a rule
- * under it, and 64px tall. Like `link`, it has no `size`.
+ * Candy's .btn classes (buttons.md). `aria-disabled` keeps focus, for a pending form's submit button.
+ * `link` is underlined at rest, as phones don't hover; `inline` and `muted` add no touch target, as a
+ * link in a sentence can't grow.
  */
 const buttonVariants = cva(
   "disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0",

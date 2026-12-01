@@ -26,7 +26,6 @@ export const Closed: Story = {
   },
 };
 
-/** A plain item, with an icon, which the first focus lands on. */
 export const PlainItem: Story = {
   args: {
     children: (
@@ -42,7 +41,6 @@ export const PlainItem: Story = {
   },
 };
 
-/** A destructive item is red, beneath the others. */
 export const DestructiveItem: Story = {
   args: {
     children: (
@@ -64,7 +62,6 @@ export const DestructiveItem: Story = {
   },
 };
 
-/** A disabled item fades and can't be picked, as Renew does while it renews. */
 export const DisabledItem: Story = {
   args: {
     children: (
@@ -86,7 +83,6 @@ export const DisabledItem: Story = {
   },
 };
 
-/** An item that opens a dialog: when the dialog closes, focus is back on ⋯, not lost with the menu. */
 export const OpensDialog: Story = {
   render: function Render(args) {
     const [deleting, setDeleting] = useState(false);

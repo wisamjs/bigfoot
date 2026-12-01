@@ -7,10 +7,8 @@ import { InterviewGroup, InterviewGroupSkeleton } from "@/components/shared/inte
 import { interviewCount } from "@/lib/format";
 import { MOBILE, on } from "@/test/pages";
 
-// A group of interviews under its heading, as Home's agenda, the interviews page, the
-// journey's "After that", and the application page's interviews card draw it. Midday local time, so
-// the tiles read the same days in every time zone. Its placement props are a union (edge or
-// padded), so each story renders its own group rather than taking args.
+// Midday local time, so the tiles read the same days in every time zone. Its placement props are a
+// union (edge or padded), so each story renders its own group rather than taking args.
 
 const rows = [
   { at: on(7, 12), title: "Technical screen", company: "Birch Labs" },
@@ -53,7 +51,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<Meta>;
 
-/** With a count on the heading's right, as the agenda's groups have. */
 export const WithCount: Story = {
   render: group({}),
   play: async ({ canvas }) => {
@@ -63,7 +60,6 @@ export const WithCount: Story = {
   },
 };
 
-/** Without a count, as the journey's "After that" with nothing else booked. */
 export const WithoutCount: Story = {
   render: group({ title: "After that", count: undefined }),
   play: async ({ canvas }) => {
@@ -71,16 +67,12 @@ export const WithoutCount: Story = {
   },
 };
 
-/** Ruled: a line sets it off from what is above it, as Home's groups are from the calendar. */
 export const Ruled: Story = { render: group({ ruled: true }) };
 
-/** Ruled only from the sm breakpoint up: on a phone the journey's "After that" sits right under its card's header. */
 export const RuledWide: Story = { render: group({ title: "After that", count: interviewCount(2, { more: true }), ruled: "wide" }) };
 
-/** RuledWide on a phone: no line and no space above the heading. */
 export const RuledWidePhone: Story = { ...MOBILE, render: RuledWide.render };
 
-/** Heading level 2, as under the interviews page's h1. */
 export const LevelTwo: Story = {
   render: group({ title: "Coming up", level: 2 }),
   play: async ({ canvas }) => {
@@ -88,7 +80,6 @@ export const LevelTwo: Story = {
   },
 };
 
-/** Heading level 3, as under a card's title. */
 export const LevelThree: Story = {
   render: group({ level: 3 }),
   play: async ({ canvas }) => {
@@ -96,7 +87,6 @@ export const LevelThree: Story = {
   },
 };
 
-/** Padded: in a card that pads its own content, as the application page's Later and Completed, ruled from each other. */
 export const Padded: Story = {
   render: () => (
     <div className="flex flex-col px-5 py-6 sm:px-8 sm:py-7">
@@ -114,7 +104,6 @@ export const Padded: Story = {
   },
 };
 
-/** While it waits for the browser: the heading and count as skeletons, in the same row. */
 export const Loading: Story = {
   render: () => <InterviewGroupSkeleton ruled>{list}</InterviewGroupSkeleton>,
 };

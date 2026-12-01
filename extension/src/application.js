@@ -31,10 +31,8 @@ export function missingFields({ company, title }) {
 }
 
 /**
- * The job's company, title, and posting link, when there is one, as the API takes them. This is a
- * new posting, and the changes that update an application or posting already in Bigfoot: an
- * application keeps its status and applied date, so a Done one isn't reopened. The posting link
- * goes with it unseen: it is how the next visit knows the job is already in Bigfoot.
+ * Leaves out status and applied date, so updating an application already in Bigfoot doesn't reopen
+ * a Done one. The posting link goes unseen: it is how the next visit knows the job is in Bigfoot.
  */
 export function jobDetails({ company, title, postingUrl }) {
   const posting_url = canonicalPostingUrl(postingUrl);

@@ -2,20 +2,15 @@ import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Skeleton } from "@/components/ui";
 
-// A group of interviews under a small heading: Home's agenda and the interviews page
-// ("Next 2 weeks", "Date TBD", "Coming up"), the journey's "After that", and the application page's
-// Later, Completed, and Didn't happen. One heading row, so a change to how a group reads is made once.
+// One heading row for every group of interviews (Home, the interviews page, the journey, and the
+// application page), so a change to how a group reads is made once.
 
 /** A heading's level: 3 under a card's title, 2 under a page's h1. */
 export type InterviewGroupLevel = 2 | 3;
 
 /**
- * How the group is set off from what is above it.
- * - `edge`: the group runs to its card's edges and insets its own heading. `ruled` draws a line
- *   above it; "wide" draws it only from the sm breakpoint up, for a group that sits right under its
- *   card's header on a phone (the journey's "After that", with the month hidden).
- * - `padded`: the group sits in a card that pads its own content (the application page's
- *   interviews card), spaced and ruled from the group before it, with nothing above the first.
+ * How the group is set off from what is above it. `ruled: "wide"` draws the line only from sm up, for
+ * a group right under its card's header on a phone; `padded` sits in a card that pads its content.
  */
 type Placement = { padded?: false; ruled?: boolean | "wide" } | { padded: true; ruled?: never };
 

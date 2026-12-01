@@ -10,10 +10,8 @@ export type StatusChange = { status: Status; outcome: Outcome | null; done_on?: 
 export type StatusChoice = { label: string; change: StatusChange; separated?: boolean };
 
 /**
- * The Change status choices for an application: "Mark <Outcome>" for each outcome it doesn't already
- * have and, once it's Done, "Reopen" after a separator. `today` is the viewer's, as YYYY-MM-DD.
- * Changing the outcome of a Done application keeps its done date; an application applied for after
- * today can't have ended today, so marking it Done gives it no done date.
+ * `today` is the viewer's, as YYYY-MM-DD. Changing a Done application's outcome keeps its done date;
+ * an application applied for after today can't have ended today, so marking it Done gives none.
  */
 export function statusChoices(app: Pick<Application, "status" | "outcome" | "applied_on">, today: string): StatusChoice[] {
   const done = app.status === "done";

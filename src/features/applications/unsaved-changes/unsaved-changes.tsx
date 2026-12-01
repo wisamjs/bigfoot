@@ -68,18 +68,8 @@ function leavingHref(e: MouseEvent): string | null {
 }
 
 /**
- * Guards a page against losing what's typed. While any part of it (see `useUnsavedChanges`) holds
- * unsaved changes, leaving by a link, by Back or by closing the tab doesn't happen straight away:
- * links and Back show "You have unsaved changes. Keep editing / Discard" above the page's content,
- * and closing or reloading the tab gets the browser's own prompt. Keep editing carries on at the
- * first unsaved field; Discard leaves. A save still on its way when the link is clicked (a field
- * blurs, and saves, as it's clicked) is waited for, and then the job seeker simply goes. With
- * nothing unsaved it does nothing at all.
- *
  * The prompt is part of the page, not a dialog, so it never stacks on another one. Inside a dialog,
- * such as Add application's, pass `children` as a function: it gets the prompt to place
- * inside the dialog, and `back`, which closes the dialog by going Back, asking first when anything is
- * unsaved. (Back from the browser itself is caught as above.)
+ * pass `children` as a function: it gets the prompt to place there, and `back` to close the dialog.
  */
 export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Guard) => ReactNode) }) {
   const router = useRouter();

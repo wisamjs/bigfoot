@@ -1,8 +1,6 @@
-// The journey (GLOSSARY.md, docs/adr/0008): what a viewer of a share link sees, as the API's journey
-// endpoint returns it, and the views the journey page works out from it. Nothing here reads the
-// job seeker's own applications: a viewer only ever has this projection.
-//
-// The copy names the job seeker by first name and uses no pronouns.
+// The journey (GLOSSARY.md, docs/adr/0008). Nothing here reads the job seeker's own applications:
+// a viewer only ever has this projection. The copy names the job seeker by first name and uses no
+// pronouns.
 
 import { calendarDaysBetween, parseDay, type ApplicationGroup, type InterviewCategory } from "@/lib/applications";
 
@@ -10,7 +8,7 @@ export type JourneyInterview = {
   category: InterviewCategory;
   /** Interview title, as the job seeker wrote it. */
   title: string;
-  /** ISO timestamp; null when the interview is Unscheduled ("Date TBD", docs/adr/0009). */
+  /** ISO timestamp; null when the interview is Unscheduled (docs/adr/0009). */
   at: string | null;
   /** Derived by the API: the date is in the past. Never for an Unscheduled interview. */
   completed: boolean;
@@ -177,7 +175,7 @@ export function journeyCounts(
   ];
 }
 
-/** "Waiting · 13 days": days since Waiting since, in the viewer's time zone. */
+/** Days since Waiting since, in the viewer's time zone. */
 export function waitingDays(app: Pick<JourneyApplication, "waiting_since">, now: Date): number | null {
   return app.waiting_since ? calendarDaysBetween(parseDay(app.waiting_since), now) : null;
 }

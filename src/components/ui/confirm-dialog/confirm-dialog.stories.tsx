@@ -24,7 +24,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Open, with focus on Cancel, the safe choice. */
 export const Open: Story = {
   play: async () => {
     await screen.findByRole("alertdialog", { name: "Delete application?" });
@@ -32,7 +31,6 @@ export const Open: Story = {
   },
 };
 
-/** While the action runs, the danger button says so and can't be pressed again. */
 export const InProgress: Story = {
   args: { action: fn((): Promise<SaveResult> => new Promise(() => {})) },
   play: async ({ userEvent }) => {
@@ -41,7 +39,6 @@ export const InProgress: Story = {
   },
 };
 
-/** A failure shows under the message, and the dialog stays open to try again or cancel. */
 export const Failed: Story = {
   args: { action: fn(async (): Promise<SaveResult> => ({ ok: false, error: "The application was not deleted. Try again." })) },
   play: async ({ args, userEvent }) => {
@@ -52,7 +49,6 @@ export const Failed: Story = {
   },
 };
 
-/** A long title and message wrap. */
 export const LongText: Story = {
   args: {
     title: "Delete Northern Lights Software Engineering Co-operative of British Columbia?",

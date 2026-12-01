@@ -40,7 +40,7 @@ export function DatePicker({
   ...aria
 }: {
   id: string;
-  /** What the date is, such as "Applied"; the button's accessible name starts with it. */
+  /** What the date is; the button's accessible name starts with it. */
   label: string;
   value: string;
   onChange: (value: string) => void;

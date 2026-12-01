@@ -238,10 +238,9 @@ jobs:
           fi
           cat "$GITHUB_OUTPUT"
 
-  # Holds every PR that needs review until the owner clicks "Review deployments" (the
-  # `manual-review` environment has a required reviewer). When `classify` says `code=false`, this job is
-  # skipped, and a skipped job counts as passing for the required check. Waits for `ci-passed`, so
-  # a red PR never asks for approval. It is skipped on push to main, so merges are never held.
+  # Holds every PR that needs review until the owner approves the deployment (the `manual-review`
+  # environment has a required reviewer). Skipped when `classify` says `code=false` or on a push to
+  # main, and a skipped job counts as passing; waits for `ci-passed`, so a red PR never asks.
   review-gate:
     needs: [classify, ci-passed]
     if: needs.classify.outputs.code == 'true'

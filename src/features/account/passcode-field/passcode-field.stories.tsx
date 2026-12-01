@@ -13,12 +13,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Empty and masked. */
 export const Default: Story = {};
 
 export const WithError: Story = { args: { error: "Use at least 8 characters." } };
 
-/** Suggest fills in a passcode that's easy to say out loud, and shows it. */
 export const Suggest: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Suggest" }));
@@ -29,7 +27,6 @@ export const Suggest: Story = {
   },
 };
 
-/** Show reveals what was typed; pressing it again masks it. */
 export const ShowAndHide: Story = {
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText("Passcode");

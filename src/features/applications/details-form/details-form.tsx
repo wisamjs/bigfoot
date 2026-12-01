@@ -54,17 +54,8 @@ function savedDetails(app: Application | Posting): DetailValues {
 }
 
 /**
- * The application page's Details card, and a posting's, which has no dates. It
- * shows the applied date, once Done when it ended ("Ended": the done date and the outcome), the salary
- * (hidden behind Reveal each time the page opens) and the posting link as text, and its edit button turns every detail, company and
- * title included, and for a Done application the done date and outcome note, into fields. Each field saves by itself when it's left
- * (the applied date and location, when picked), and only if it changed, so every value saved was
- * checked first. A field that fails its check shows why beside it, keeps what was typed, and isn't
- * sent. Done goes back to the text, unless a field still needs fixing: then focus goes there.
- *
- * What's typed and each field's save status live here, not in the fields, so they outlast both a
- * save re-rendering the page and Done. A field only takes the saved value in when it changes
- * elsewhere and nothing was typed over the old one, so a save never resets a field being typed in.
+ * What's typed lives here, not in the fields, so it outlasts a save re-rendering the page. A field
+ * takes a saved value only when nothing was typed over the old one, so a save never resets it.
  */
 export function DetailsCard({ app }: { app: Application | Posting }) {
   const saved = savedDetails(app);
@@ -208,7 +199,7 @@ function Detail({ term, className = "", children }: { term: string; className?: 
   );
 }
 
-/** "Oct 28, 2026 · 26 days ago" (the second part from sm up). */
+/** The applied date, and from sm up how long ago. */
 function AppliedOn({ date }: { date: string }) {
   return (
     <>
@@ -221,7 +212,7 @@ function AppliedOn({ date }: { date: string }) {
   );
 }
 
-/** "Nov 16, 2026 · Rejected": the done date ("Add done date" without one) and the outcome. */
+/** The done date, or a button to add one, and the outcome. */
 function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
   return (
     <>

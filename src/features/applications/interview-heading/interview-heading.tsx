@@ -143,28 +143,8 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
 }
 
 /**
- * The interview page's heading: the company, as a link to its
- * application page, and role, then its round number ("Round 3") beside its interview category, the interview title,
- * and a line with its day and time ("Fri, Nov 13, 2026 · 11:00 AM") and badges for where it stands
- * ("Upcoming · in 2 days", "Completed · 10 days ago") and, once the application is Done, its
- * "Done · Rejected". Under the title, who the job seeker is meeting ("With Dana Lee (Recruiter), Sam (EM)"),
- * or, for an interview from before participants, "Add who you’re meeting", which opens Edit details.
- * On the right, level with that line,
- * Edit details turns the category, the title, the date and the participants into fields in place
- * (EditableHeading); saving needs at least one participant. ⋯ holds
- * Delete interview, which asks first and goes back to the application page. On a phone, Edit details
- * folds into ⋯. Enter, Save, or leaving the fields saves what changed, checked first with the API's
- * rules: the title can't be cleared and no time is assumed. On an In progress application, a Date TBD
- * switch beside the date and time makes the interview Unscheduled ("Date TBD", docs/adr/0009), as for
- * one postponed with no new date: turning it on clears and disables them, and turning it off asks for
- * both. An Unscheduled interview's line reads "Date TBD" and "Upcoming · date TBD". On a Done
- * application the switch is Didn't happen: on, the interview is Abandoned ("Didn't
- * happen"); off, it needs a date in the past, which makes it Completed. `editOnOpen`
- * opens Edit details at once, as the application page's Add the date asks, with Date TBD off and
- * the date ready to pick. The title follows
- * a new category while it is still the old category's name. A problem shows beside
- * its field and sends nothing. Escape and Cancel put back what was saved. Leaving the page with a
- * change not yet saved asks first (UnsavedChanges).
+ * The title follows a new category while it's still the old category's name. The date switch makes
+ * an interview Unscheduled on an In progress application (docs/adr/0009), Abandoned on a Done one.
  */
 export function InterviewHeading({ app, interview, editOnOpen = false }: { app: Application; interview: Interview; editOnOpen?: boolean }) {
   const id = useId();
@@ -423,10 +403,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   );
 }
 
-/**
- * The day and time, "Fri, Nov 13 · 11:00 AM"; "Date TBD" for an Unscheduled
- * interview; "No date" for an Abandoned one, whose badge says it didn't happen.
- */
+/** The day and time, or what stands in for them when the interview has no date. */
 function WhenLine({ app, at }: { app: Application; at: string | null }) {
   const withoutDate = isAbandoned(app, { at }) ? "No date" : DATE_TBD;
   return <p className="m-0 type-lead text-body">{at === null ? withoutDate : <InterviewDayTime at={at} />}</p>;
@@ -492,7 +469,7 @@ function DateField({
   );
 }
 
-/** "With Dana Lee (Recruiter), Sam (EM)", or, when nobody is recorded yet, "Add who you’re meeting". */
+/** Who the job seeker is meeting, or a button to add them when nobody is recorded yet. */
 function Participants({ participants, onAdd }: { participants: Participant[]; onAdd: () => void }) {
   const line = withParticipants(participants);
   if (line) return <p className="m-0 mt-2 type-lead break-words text-body">{line}</p>;
@@ -504,11 +481,7 @@ function Participants({ participants, onAdd }: { participants: Participant[]; on
   );
 }
 
-/**
- * Where the interview stands, as a pill: "Upcoming · in 2 days" (blue), "Completed · 10 days ago"
- * (green, grey once the application is Done), "Upcoming · date TBD" (neutral) for an Unscheduled one,
- * or "Didn't happen" (grey) for an Abandoned one.
- */
+/** Where the interview stands, as a pill coloured by its state. */
 function WhenBadge({ app, at, completed }: { app: Application; at: string | null; completed: boolean }) {
   if (isAbandoned(app, { at })) {
     return (
@@ -541,7 +514,7 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
   );
 }
 
-/** "Done · Rejected" once the application is Done; nothing while it is In progress. */
+/** The application's outcome once it is Done; nothing while it is In progress. */
 function DoneBadge({ app }: { app: Application }) {
   if (!app.outcome) return null;
   return (

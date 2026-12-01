@@ -10,10 +10,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null>>({ current: null });
 
 /**
- * ⋯: a secondary button, named by `label` ("More actions, Acme"), that opens a menu of
- * MoreMenuItems. The menu opens inside the wrapper, so inside whatever landmark holds ⋯, not at the
- * end of <body>. `className` goes on the wrapper (`sm:hidden` for a phone-only menu); `ref` reaches
- * ⋯ itself, for a caller that puts focus back on it after something other than a menu item.
+ * ⋯: a secondary button, named by `label`, that opens a menu of MoreMenuItems inside the wrapper, so
+ * inside whatever landmark holds ⋯, not at the end of <body>. `ref` reaches ⋯, for a caller that puts
+ * focus back on it after something other than a menu item.
  */
 export function MoreMenu({
   label,

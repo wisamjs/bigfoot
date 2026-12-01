@@ -123,7 +123,7 @@ type HtmlLoader = {
 
 /**
  * Loads HTML in notes (other than the `<u>` underline is stored as, which has its own tokenizer) as
- * the text it is, as the read view shows it: "Vec<T>" isn't dropped and "<b>" isn't bold.
+ * the text it is, as the read view shows it: a generic type isn't dropped and a `<b>` isn't bold.
  */
 function loadHtmlAsText(editor: Editor) {
   const manager = editor.markdown as unknown as HtmlLoader;
@@ -136,10 +136,8 @@ function markdownOf(editor: Editor): string {
 }
 
 /**
- * A field that formats as it's written and holds Markdown: a toolbar for titles, bold,
- * italics, underline and lists (one tab stop; arrow keys move along it), Cmd/Ctrl+B, I and U, and
- * "# ", "- " or "1. " at the start of a line. It reports what's written as Markdown on every
- * change, and a `value` changed from outside replaces what's in it.
+ * A field that formats as it's written and holds Markdown. Its toolbar is one tab stop, with arrow
+ * keys to move along it. A `value` changed from outside replaces what's in it.
  */
 export function RichTextEditor({
   id,

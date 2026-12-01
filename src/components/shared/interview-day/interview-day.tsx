@@ -8,10 +8,8 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { DIDNT_HAPPEN } from "@/lib/applications";
 import { DATE_TBD, fullDay } from "@/lib/format";
 
-// Interviews grouped by day: one DateTile per day on the left, that day's interviews
-// stacked beside it. Home's interviews card, the interviews page, the journey's "After that", and
-// the application page's interviews card all list interviews this way, so a change to how a day
-// reads is made once.
+// Interviews grouped by day: every interview list in the app and the journey lists them this way,
+// so a change to how a day reads is made once.
 
 /** The days' list, and its skeleton's, so the two can't drift apart: inset in a card that runs to its edges. */
 const daysClasses = "gap-1 px-1 pb-3 sm:px-3";
@@ -44,20 +42,15 @@ export function InterviewDays({
   );
 }
 
-/**
- * Which day: a date (`at`, any moment of it) with its tile's tone, Unscheduled (`at` null, a "TBD"
- * tile), or Abandoned (a dashed grey tile), which has neither a date nor a tone.
- */
+/** Which day: a date (`at`, any moment of it) with its tile's tone, Unscheduled (`at` null), or Abandoned. */
 type Day =
   | { at: string; tone?: DateTileTone; abandoned?: never }
   | { at: null; tone?: never; abandoned?: never }
   | { abandoned: true; at?: never; tone?: never };
 
 /**
- * One day of interviews: its DateTile, then its rows (InterviewItems without a tile) stacked beside
- * it. Today's tile (`tone="today"`) is blue, with "Today" under it and a blue rail beside its rows.
- * The Unscheduled ones share a "TBD" tile, and a Done application's Abandoned ones a dashed grey
- * one. The tile is for the eye; screen readers hear the day written out before its rows.
+ * One day of interviews: its DateTile, then its rows stacked beside it. The tile is for the eye;
+ * screen readers hear the day written out before its rows.
  */
 export function InterviewDay({ children, ...day }: Day & { children: ReactNode }) {
   const today = day.tone === "today";
@@ -80,7 +73,7 @@ export function InterviewDay({ children, ...day }: Day & { children: ReactNode }
   );
 }
 
-/** The day written out for screen readers ("Wednesday, December 2"), in the viewer's time zone once in the browser. */
+/** The day written out for screen readers, in the viewer's time zone once in the browser. */
 function DayName(day: Day) {
   const isClient = useIsClient();
   if (day.abandoned) return <span className="sr-only">{DIDNT_HAPPEN}</span>;

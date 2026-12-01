@@ -37,7 +37,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An empty list inside a card: the card title's type over body text. */
 export const CardSize: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Nothing here yet" })).toBeVisible();
@@ -45,8 +44,6 @@ export const CardSize: Story = {
   },
 };
 
-/** A page that is only the empty state: the page title's type over the lead. */
 export const PageSize: Story = { args: { size: "page" } };
 
-/** Ruled above, as under a card's heading. */
 export const Ruled: Story = { args: { ruled: true } };

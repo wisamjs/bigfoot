@@ -49,7 +49,6 @@ type Story = StoryObj<typeof meta>;
 
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } };
 
-/** The applications list's row: the company opens the application, and a chevron ends the row. */
 export const Linked: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /^Open Birch Labs/ })).toHaveAttribute("href", href);
@@ -57,7 +56,6 @@ export const Linked: Story = {
 };
 export const LinkedPhone: Story = { ...Linked, ...phone };
 
-/** The journey's row: plain text, no Location or chevron column, and today and tomorrow as a filled badge. */
 export const Plain: Story = {
   args: {
     next: <ApplicationNext upcoming={upcoming} row="plain" />,
@@ -71,7 +69,6 @@ export const Plain: Story = {
 };
 export const PlainPhone: Story = { ...Plain, ...phone };
 
-/** An applications list row with no location: a dash in the Location column, and nothing after the role on a phone. */
 export const NoLocation: Story = {
   args: { list: { id: "birch-labs", location: null, href } },
   play: async ({ canvas }) => {
@@ -80,7 +77,6 @@ export const NoLocation: Story = {
 };
 export const NoLocationPhone: Story = { ...NoLocation, ...phone };
 
-/** A sample application: the Sample badge after the role. */
 export const Sample: Story = {
   args: { sample: true },
   play: async ({ canvas }) => {
@@ -89,7 +85,6 @@ export const Sample: Story = {
 };
 export const SamplePhone: Story = { ...Sample, ...phone };
 
-/** The application just added: a soft brand fill inside a brand-tinted ring. */
 export const JustAdded: Story = {
   args: { list: { id: "birch-labs", location: "Remote", href, marked: true } },
   play: async ({ canvasElement }) => {
@@ -98,7 +93,6 @@ export const JustAdded: Story = {
 };
 export const JustAddedPhone: Story = { ...JustAdded, ...phone };
 
-/** A long company and role wrap rather than pushing the row wider. */
 export const LongText: Story = {
   args: {
     company: "Birch Labs International Holdings and Partners",

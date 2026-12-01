@@ -13,13 +13,8 @@ import { viewerCopy } from "@/lib/journey";
 const IDLE: PasscodeState = { status: "idle" };
 
 /**
- * A share link's passcode page: who shared it, the passcode field with Show, and the
- * button that opens their journey. A wrong passcode says so under the field; 5 wrong ones in 15
- * minutes lock the link (`locked` on load, or the 5th try), and the button stays disabled. A try
- * the firewall turns away says to wait, rather than opening the error page. Bigfoot
- * leans out from behind the card's right edge, one paw on it, where there is room beside
- * the card. Narrower than that, he peeks in from the screen's right edge instead, turned to face the
- * card, over its empty corner beside the initials.
+ * A share link's passcode page. 5 wrong passcodes in 15 minutes lock the link (`locked` on load,
+ * or the 5th try). A try the firewall turns away says to wait, rather than opening the error page.
  */
 export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sharedBy: string | null; locked?: boolean }) {
   const copy = viewerCopy(sharedBy);
@@ -42,9 +37,8 @@ export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sha
     <ShareLinkFrame
       art={
         // Wide: the sprite's straight left edge sits on the card's right border, so only the paw
-        // (inside the card's padding, clear of the field) overlaps the card. Narrow: mirrored, its
-        // straight edge on the screen's right edge (the card is centred, at most 30rem wide), the
-        // top above the card and the rest above the heading.
+        // overlaps the card. Narrow: mirrored, on the screen's right edge (the card is centred, at
+        // most 30rem wide), above the card and the heading.
         <PeekRightBigfoot className="pointer-events-none absolute -top-6 right-[min(-1rem,calc((30rem-100vw)/2))] h-auto w-20 -scale-x-100 md:top-17.5 md:right-auto md:left-[calc(100%-10px)] md:w-32 md:scale-x-100" />
       }
     >

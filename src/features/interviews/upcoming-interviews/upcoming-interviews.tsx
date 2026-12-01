@@ -12,14 +12,9 @@ import type { DatedInterview } from "@/lib/applications";
 export const UPCOMING_SHOWN = 3;
 
 /**
- * Home's interviews card body: what's booked after the next up card, then "View all
- * interviews" for the rest, on the interviews page. `upcoming` is every Scheduled upcoming interview
- * of an In progress application, soonest first (getUpcoming); its first is the next up card's, so the
- * card lists the three after it, by day, as the interviews page draws them. Unscheduled interviews
- * aren't listed here: the interviews page has them under Date TBD.
- *
- * With nothing upcoming, Bigfoot says why, as the interviews page does; with only the next up card's
- * interview, a line says nothing else is booked.
+ * Home's interviews card body: the Scheduled interviews after the next up card's, by day, then a
+ * link to the rest on the interviews page. Unscheduled interviews aren't listed: the interviews
+ * page has them in their own group.
  */
 export function UpcomingInterviews({ upcoming, waiting }: { upcoming: DatedInterview[]; waiting: number }) {
   return (
@@ -57,7 +52,7 @@ function AfterNextUp({ upcoming, waiting }: { upcoming: DatedInterview[]; waitin
   return <AgendaDays items={after} now={now} />;
 }
 
-/** "View all interviews →": a text link to the interviews page, with an arrow so it reads as one at rest. */
+/** A text link to the interviews page, with an arrow so it reads as one at rest. */
 function ViewAllInterviews() {
   return (
     <Button asChild variant="link" className="text-base">

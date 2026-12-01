@@ -21,14 +21,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** At rest: only the words it explains. */
 export const Closed: Story = {
   play: async () => {
     await expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   },
 };
 
-/** Hovered with a mouse. */
 export const Hover: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("button", { name: "Technical screen" }));
@@ -36,7 +34,6 @@ export const Hover: Story = {
   },
 };
 
-/** Reached with the keyboard. */
 export const Focus: Story = {
   play: async ({ userEvent }) => {
     await userEvent.tab();
@@ -44,7 +41,6 @@ export const Focus: Story = {
   },
 };
 
-/** A tap opens it, and a second tap closes it: phones have no hover. */
 export const Tap: Story = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Technical screen" });
@@ -55,7 +51,6 @@ export const Tap: Story = {
   },
 };
 
-/** Several lines, one per interview, within its narrow width. */
 export const LongText: Story = {
   args: { defaultOpen: true },
   render: (args) => (

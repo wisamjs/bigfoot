@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Fails unless a PR names its Linear ticket as the pick-up-ticket skill does: the branch is the ticket's
-// Linear branch name (wisamzaghal/big-n-…), the title ends with (BIG-n), and the body starts
-// with `Closes BIG-n`, all with the same n. Dependabot's PRs have no ticket, so they pass.
-// Run by .github/workflows/pr-naming.yml with PR_AUTHOR, PR_BRANCH, PR_TITLE and PR_BODY set.
+// Fails unless a PR names its Linear ticket as the pick-up-ticket skill does: a Linear branch
+// (wisamzaghal/big-n-…), a title ending (BIG-n), and a body starting `Closes BIG-n`, with one n.
+// Dependabot's PRs have no ticket, so they pass.
 
 /** A Linear branch name for a BIG ticket; group 1 is the ticket number. */
 export const LINEAR_BRANCH = /^wisamzaghal\/big-(\d+)-/;

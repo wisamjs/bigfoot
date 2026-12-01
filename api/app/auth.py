@@ -1,12 +1,6 @@
-"""Who is calling. Two kinds of bearer token name a job seeker (docs/adr/0001, docs/adr/0003):
-
-- a web token: the short-lived JWT the Next.js server signs per request, for a signed-in job seeker;
-- an access token (GLOSSARY.md): a long-lived secret the job seeker created for a script.
-
-Both resolve to the same job seeker id, so routes scope their queries the same way for either.
-
-A third kind names a share link, not a job seeker (docs/adr/0008): a viewer token, which this API
-signs when a viewer types the right passcode. It reads that one link's journey and nothing else.
+"""Who is calling (docs/adr/0001, docs/adr/0003, docs/adr/0008): a web token or an access token names a job seeker, and
+both resolve to the same id, so routes scope their queries the same way for either. A viewer token, signed when a
+viewer types the right passcode, names a share link instead and reads that one link's journey and nothing else.
 """
 
 import hashlib

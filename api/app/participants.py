@@ -11,10 +11,9 @@ PARTICIPANT_NOT_FOUND = "A participant sent by id isn't on this application."
 
 
 def set_participants(conn: Any, application_id: UUID, interview_id: UUID, inputs: list[ParticipantInput]) -> None:
-    """Make `inputs` the interview's participants, in order: existing ones (by id, on this application) take
-    the role and name sent, on every interview they are in, and the rest are added to the application.
-    Then deletes any of the application's participants left in no interview. 422 for an id that isn't the
-    application's."""
+    """Make `inputs` the interview's participants, in order: existing ones (by id, on this application) take the role
+    and name sent on every interview they are in, and the rest are added. Then deletes any of the application's
+    participants left in no interview. 422 for an id that isn't the application's."""
     known = [p.id for p in inputs if p.id is not None]
     if known:
         found = conn.execute(

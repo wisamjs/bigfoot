@@ -1,11 +1,6 @@
-"""Two layers of API tests (CODING_STANDARDS.md, "Which layer an API test goes in"):
-
-- Unit tests: no database. Most tests are these, and `npm run test:api:unit` runs only them.
-- Database tests: a test that asks for `client` or `fresh_schema` gets the database, and is marked
-  `db` for it. They run against a real Postgres, in a throwaway schema (`bigfoot_test`, or
-  TEST_SCHEMA) built from supabase/migrations once per session, and each starts from empty tables.
-
-A test not marked `db` that tries to connect fails, even where .env.local names a database.
+"""Unit tests need no database; a test that asks for `client` or `fresh_schema` is marked `db` and gets a throwaway
+schema built from supabase/migrations (CODING_STANDARDS.md, "Which layer an API test goes in"). A test not marked
+`db` that tries to connect fails, even where .env.local names a database.
 """
 
 import time
@@ -75,13 +70,9 @@ def schema_connection(settings: Settings) -> Iterator[tuple[psycopg.Connection, 
 
 @pytest.fixture
 def fresh_schema(request: pytest.FixtureRequest, settings: Settings, schema_connection) -> Iterator[None]:
-    """The database, for a test that asks for it. It starts from empty tables, in one TRUNCATE round
-    trip. A rollback per test would be as cheap, but the API commits on its own connections, which
-    a rollback can't undo. Truncate also restarts identities, so ids are the same on every run and
-    in any order.
-
-    A test marked `rebuilds_schema` drops and rebuilds the schema itself (it needs a database at
-    an earlier migration), so the schema is rebuilt again after it for the tests that follow."""
+    """The database, emptied by one TRUNCATE: a rollback can't undo the API's commits on its own connections, and
+    truncating restarts identities, so ids match on every run. After a `rebuilds_schema` test (which needs an earlier
+    migration), the schema is rebuilt for the tests that follow."""
     conn, truncate = schema_connection
     conn.execute(truncate)
     yield

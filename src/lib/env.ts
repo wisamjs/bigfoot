@@ -1,7 +1,6 @@
-// The environment variables the Next.js app needs, checked once at startup so a deployment
-// with a gap fails at once and names every problem, instead of one per request and redeploy.
-// The API keeps its own list in api/app/settings.py. Both must match .env.example (env.test.ts).
-// No "server-only" here: next.config.ts imports this file outside the bundler.
+// Checked once at startup, so a deployment with a gap names every problem at once. Must match
+// .env.example, as api/app/settings.py must (env.test.ts). No server-only import here, since
+// next.config.ts imports this file outside the bundler.
 
 /** Variables the Next.js app can't run without. */
 export const REQUIRED_ENV = ["AUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "API_SECRET", "API_URL"] as const;

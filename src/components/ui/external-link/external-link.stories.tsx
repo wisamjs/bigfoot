@@ -25,7 +25,6 @@ export const Default: Story = {
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 export const Focused: Story = { parameters: { pseudo: { focusVisible: true } } };
 
-/** A typed `javascript:` URL renders nothing at all. */
 export const UnsafeUrl: Story = {
   // eslint-disable-next-line no-script-url -- the payload this story proves is dropped
   args: { href: "javascript:alert(1)" },

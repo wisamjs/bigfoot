@@ -63,11 +63,9 @@ def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: A
 def create_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: InterviewCreate
 ) -> Interview:
-    """Add an interview to an application. The category, title, `at`, and at least one participant are
-    required; `at: null` adds an Unscheduled interview (docs/adr/0009). A Done application's new interview needs a
-    date in the past (422).
-    Categories and titles can repeat, and interview notes and prep notes are optional. A participant sent by
-    `id` must be one of the application's (422). The number of interviews per application is capped (409)."""
+    """Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`
+    adds an Unscheduled one (docs/adr/0009), and a Done application's needs a past date (422). A participant sent by
+    `id` must be the application's (422), and the number of interviews per application is capped (409)."""
     with pool(request).connection() as conn, conn.transaction():
         application_status = owned(conn, job_seeker, application_id, lock=True)
         _check_at(application_status, body.at, creating=True)
@@ -108,14 +106,9 @@ def update_interview(
     interview_id: InterviewId,
     body: InterviewPatch,
 ) -> Interview:
-    """Change an interview's category, title, date, interview notes, prep notes, or participants.
-
-    Only the fields sent change; send null for `what_they_asked`, `how_it_went`, `takeaway` or `prep_notes` to
-    clear it. The category and title can't be cleared. `at: null` makes the interview Unscheduled, or, on a Done
-    application, Abandoned (GLOSSARY.md), where a date in the future is refused (422). `participants` replaces
-    the interview's participants: at least one, and a participant left in no interview is deleted. An `id` that
-    isn't one of the application's participants is refused (422).
-    """
+    """Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a
+    Done application's interview can't get a future date (422), a participant left in no interview is deleted, and an
+    `id` that isn't one of the application's participants is refused (422)."""
     changes = body.model_dump(exclude_unset=True, exclude={"participants"})
     assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
     assignments.append(sql.SQL("updated_at = now()"))

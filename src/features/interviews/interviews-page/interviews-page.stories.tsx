@@ -5,10 +5,8 @@ import { getCompleted, getUnscheduled, getUpcoming, interviewsSummary } from "@/
 import { expectHeaderAddOnly } from "@/test/adds";
 import { InterviewsPage, InterviewsPageSkeleton } from "@/features/interviews/interviews-page/interviews-page";
 
-// The interviews page, whole, as /interviews renders it: Coming up and Completed, at a
-// laptop's width and a phone's. "Today" is fixed (src/test/pages.ts), so the calendar opens on
-// November 2026 on every run. The list shown comes from the URL (`?show=completed`), as a story's
-// `query` sets it.
+// The list shown comes from the URL (`?show=completed`), as a story's `query` sets it. Today is
+// fixed (src/test/pages.ts), so the calendar opens on November 2026 on every run.
 
 const meta = {
   title: "Pages/Interviews",
@@ -80,7 +78,7 @@ export const ComingUpDesktop: Story = {
 export const ComingUpMobile: Story = { ...comingUp, ...MOBILE };
 export const ComingUpNarrow: Story = { ...comingUp, ...NARROW };
 
-/** With Unscheduled interviews: a "Date TBD" group after Coming up, each row with its TBD tile. */
+/** With Unscheduled interviews: their group after Coming up, each row with its TBD tile. */
 const withDateTbd: Story = {
   args: { applications: unscheduledApplications },
   play: async ({ canvasElement }) => {
@@ -122,7 +120,6 @@ const empty: Story = {
 export const EmptyDesktop: Story = { ...empty, ...DESKTOP };
 export const EmptyMobile: Story = { ...empty, ...MOBILE };
 
-/** No Completed interviews yet. */
 export const EmptyCompletedDesktop: Story = {
   ...DESKTOP,
   ...at({ show: "completed" }),
@@ -133,6 +130,5 @@ export const EmptyCompletedDesktop: Story = {
   },
 };
 
-/** While the page loads: the heading and the switch's label are real, the rest skeleton shapes. */
 export const LoadingDesktop: Story = { ...DESKTOP, render: () => <InterviewsPageSkeleton /> };
 export const LoadingMobile: Story = { ...MOBILE, render: () => <InterviewsPageSkeleton /> };

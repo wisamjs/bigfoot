@@ -20,16 +20,8 @@ function parseDayKey(key: string | null): Date | null {
 }
 
 /**
- * The interviews page's calendar: a month grid, Monday first, then the picked day's
- * interviews: every interview of an In progress application and every completed one of a Done
- * application, past ones muted. Any day of the month can be picked; today is picked until
- * another day is. The page lists the interviews itself, so the calendar has no agenda; Home had one
- * until its interviews card shortened.
- * On a phone the grid gives way to this week's row of days, with "Show month" for the
- * grid; another month, or a picked day outside this week, shows the grid too.
- * Its month and day are kept in the page's URL. Days and times are the job seeker's own, so the
- * calendar renders only in the browser; the server sends CalendarDaysSkeleton, the same layout in
- * skeleton shapes.
+ * Days and times are the job seeker's own, so the calendar renders only in the browser; the server
+ * sends CalendarDaysSkeleton, the same layout in skeleton shapes.
  */
 export function MonthCalendar({ interviews }: { interviews: DatedInterview[] }) {
   const isClient = useIsClient();
@@ -75,9 +67,8 @@ function CalendarDays({
 }
 
 /**
- * The days to pick from: the month grid under its name and arrows, or on a phone this week's row
- * with "Show month". A phone shows the grid for another month or a picked day outside
- * this week, with "Show this week" to go back.
+ * A phone shows the month grid, not this week's row, for another month or a picked day outside
+ * this week, with a toggle to go back.
  */
 function DayPicker({
   view,
@@ -116,14 +107,14 @@ function DayPicker({
   }
   return (
     <>
-      {/* The phone's calendar until "Show month": this week, Monday first, as one row of the grid's day tiles. */}
+      {/* The phone's calendar until the month toggle: this week, Monday first, as one row of the grid's day tiles. */}
       <DayGrid label="This week" weeks={[week]} {...days} />
       <ViewToggle onClick={() => view.setView(null, view.day, true)}>Show month</ViewToggle>
     </>
   );
 }
 
-/** "Show month" under the phone's week row, or "Show this week" under the grid it opened: underlined at rest, as phones don't hover. */
+/** The toggle between the phone's week row and the month grid: underlined at rest, as phones don't hover. */
 function ViewToggle({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <Button variant="link" onClick={onClick} className="self-start">

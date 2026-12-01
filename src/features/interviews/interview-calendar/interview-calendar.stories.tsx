@@ -7,10 +7,9 @@ import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
 import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
 
-// The interviews page's calendar, for the landing page's sample applications. Dates are set from the
-// Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
-// week and month a date falls in never depends on the day the tests run (near a month's
-// end, "in 2 days" fell in the next month and left the Phone story's week).
+// Dates are set from the Pages stories' fixed today, and every story runs at it, so which week
+// and month a date falls in never depends on the day the tests run (near a month's end, a date
+// two days out fell in the next month and left the Phone story's week).
 
 /**
  * An interview of the sample application `id`, its category and title, `days` from now (negative is
@@ -62,7 +61,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Today picked, and the days with interviews tinted with a dot. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("button", { pressed: true })).toHaveLength(1);
@@ -70,17 +68,12 @@ export const Default: Story = {
   },
 };
 
-/** No interviews: the grid with no dots, and today picked with nothing on it. */
 export const Empty: Story = { args: { interviews: [] } };
 
 // Two interviews two days from now; the picked day goes in the URL with its month.
 const twoDaysOn = new Date(interviews[3].interview.at);
 const pickedDay = { month: monthParam(monthStart(twoDaysOn, 0)), day: dayKey(twoDaysOn) };
 
-/**
- * A picked day lists its interviews under the grid. The view lives in the URL, which Storybook's
- * router doesn't follow, so the story starts with the day in it.
- */
 export const PickedDay: Story = {
   parameters: { nextjs: { navigation: { pathname: "/interviews", query: pickedDay } } },
   play: async ({ canvas }) => {
@@ -92,7 +85,6 @@ export const PickedDay: Story = {
 const inThreeDays = new Date(NOW);
 inThreeDays.setDate(inThreeDays.getDate() + 3);
 
-/** A picked day with nothing on it. */
 export const PickedEmptyDay: Story = {
   parameters: {
     nextjs: {
@@ -112,7 +104,6 @@ const rejected = on("stripe", ["technical", "Rejected Loop"], -3);
 rejected.application = { ...rejected.application, status: "done", outcome: "rejected" };
 const rejectedDay = new Date(rejected.interview.at);
 
-/** A Done application's completed interview stays on its day. */
 export const DoneApplication: Story = {
   args: { interviews: [rejected] },
   parameters: {
@@ -125,14 +116,12 @@ export const DoneApplication: Story = {
   },
 };
 
-/** Next month: that month's interviews, or a line saying it has none. */
 export const NextMonth: Story = {
   parameters: {
     nextjs: { navigation: { pathname: "/interviews", query: { month: monthParam(monthStart(NOW, 1)) } } },
   },
 };
 
-/** Long company names on the picked day's lines wrap within the card. */
 export const LongText: Story = {
   parameters: { nextjs: { navigation: { pathname: "/interviews", query: pickedDay } } },
   args: {
@@ -149,10 +138,6 @@ export const LongText: Story = {
 
 const phone = { viewport: { value: "mobile1", isRotated: false } };
 
-/**
- * On a phone: this week's row of days, Monday first, with "Show month", underlined at rest
- * as phones don't hover.
- */
 export const Phone: Story = {
   globals: phone,
   play: async ({ canvas }) => {
@@ -163,7 +148,6 @@ export const Phone: Story = {
   },
 };
 
-/** On a phone after "Show month": the month grid, with "Show this week" to go back. */
 export const PhoneMonth: Story = {
   globals: phone,
   parameters: { nextjs: { navigation: { pathname: "/interviews", query: { calendar: "month" } } } },
@@ -174,5 +158,4 @@ export const PhoneMonth: Story = {
   },
 };
 
-/** What the server sends until the browser knows the job seeker's time zone. */
 export const Loading: Story = { render: () => <CalendarDaysSkeleton /> };

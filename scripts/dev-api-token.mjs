@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-// Prints a web token (docs/adr/0003: not an access token) for the dev-session test user, signed with API_SECRET, to paste into
-// Authorize on the API docs (http://localhost:8000/docs, with API_DOCS=true):
-//   node scripts/dev-api-token.mjs          # valid for an hour
-//   curl -H "authorization: Bearer $(node scripts/dev-api-token.mjs)" http://localhost:8000/applications
-// Works only against an API using the same API_SECRET (.env.local or the environment).
+// Prints a web token (docs/adr/0003: not an access token) for the dev-session test user, to paste
+// into Authorize on the API docs (http://localhost:8000/docs, with API_DOCS=true). Works only
+// against an API using the same API_SECRET.
 import { readFileSync } from "node:fs";
 import { SignJWT } from "jose";
 import { TEST_JOB_SEEKER_ID } from "./dev-session.mjs";

@@ -10,13 +10,8 @@ import { RememberViewed } from "@/features/applications/recently-viewed/recently
 import { interviewSections, isDone, type Application, type Posting, type PrepLookBack } from "@/lib/applications";
 
 /**
- * The application page under its "← Home" link: the heading (company, role,
- * progress, Mark done… and ⋯ with Delete application), the interviews as a strip, then the next
- * interview's card, a Done application's outcome card and the interviews card beside the Details card on wide screens, Details last
- * on narrow ones. Each interview opens its interview page, where it is edited.
  * Leaving with a detail typed but not saved asks first: the page puts this inside UnsavedChanges.
- * `lookBack` is what the next interview's prep looks back at, worked out by the page from every
- * application.
+ * `lookBack` is worked out by the page from every application, for the next interview's prep.
  */
 export function ApplicationEditor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
   const { next, later, completed, abandoned } = interviewSections(app);
@@ -37,11 +32,7 @@ export function ApplicationEditor({ app, lookBack }: { app: Application; lookBac
   );
 }
 
-/**
- * A posting's page: its heading ("Saved Nov 29", Mark applied, and ⋯ with Delete
- * posting) over its Details card, which has no applied date. It has no interviews, so no strip, next
- * up card, or interviews card; Mark applied turns it into the page above.
- */
+/** A posting's page: an application's without interviews, until Mark applied turns it into one. */
 export function PostingEditor({ posting }: { posting: Posting }) {
   return (
     <div className="flex flex-col gap-6 sm:gap-8">

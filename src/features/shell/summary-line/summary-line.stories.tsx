@@ -18,14 +18,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every count above zero: In progress, Offers in the success colour, and Done. */
 export const AllCounts: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement).toHaveTextContent("12 In progress · 1 Offer · 4 Done");
   },
 };
 
-/** No Offers: the count at zero is left out. */
 export const NoOffers: Story = {
   args: {
     counts: [
@@ -39,10 +37,8 @@ export const NoOffers: Story = {
   },
 };
 
-/** Only applications In progress. */
 export const OnlyInProgress: Story = { args: { counts: [{ id: "in-progress", text: "1 In progress" }] } };
 
-/** Every count at zero: no line. */
 export const AllZero: Story = {
   args: { counts: [] },
   play: async ({ canvasElement }) => {

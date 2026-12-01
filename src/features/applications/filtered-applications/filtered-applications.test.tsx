@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => import("@/test/navigation"));
 afterEach(() => window.history.replaceState(null, "", "/applications"));
 
 // jsdom draws both the wide-screen toggle group and the phone's menu button (CSS hides one), so
-// the tests reach the toggle group through its "Progress" label and the menu through its button.
+// the tests reach the toggle group through its label and the menu through its button.
 
 const booked = interview("booked", { at: "2026-12-02T15:00:00Z", completed: false });
 const scheduled = application("scheduled", { company: "Kestrel", is_waiting: false, waiting_since: null, interviews: [booked] });

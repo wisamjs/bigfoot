@@ -1,6 +1,6 @@
 /**
- * Each typed field's placeholder: a realistic example of what goes in it, never a generic
- * "Type here…" (a rule for the UX guidelines). The label still says what the field is.
+ * A realistic example of what goes in each field, never a generic one (a rule for the UX
+ * guidelines). The label still says what the field is.
  */
 export const PLACEHOLDERS = {
   company: "Northwind Labs",
