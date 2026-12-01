@@ -315,15 +315,22 @@ describe("the interview page heading", () => {
     });
 
     it("saves a picked date and time, staying open while they're picked", async () => {
-      const { user } = addTheDate();
-      await user.click(within(form()).getByRole("button", { name: /^Date, / }));
-      await user.click(within(screen.getByRole("grid")).getByText("15"));
-      await user.type(within(form()).getByLabelText("Time"), "10:00");
-      expect(actions.updateInterviewAction).not.toHaveBeenCalled();
-      await user.click(within(form()).getByRole("button", { name: "Save" }));
-      expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", {
-        at: new Date(2026, 10, 15, 10).toISOString(),
-      });
+      // The picker opens on the current month, so the clock is fixed for the 15th to be in November.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 10, 10, 12));
+      try {
+        const { user } = addTheDate();
+        await user.click(within(form()).getByRole("button", { name: /^Date, / }));
+        await user.click(within(screen.getByRole("grid")).getByText("15"));
+        await user.type(within(form()).getByLabelText("Time"), "10:00");
+        expect(actions.updateInterviewAction).not.toHaveBeenCalled();
+        await user.click(within(form()).getByRole("button", { name: "Save" }));
+        expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", {
+          at: new Date(2026, 10, 15, 10).toISOString(),
+        });
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("asks for a date and time, or Date TBD, on Save with no date, and sends nothing", async () => {
