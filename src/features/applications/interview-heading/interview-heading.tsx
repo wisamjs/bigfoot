@@ -1,16 +1,12 @@
 "use client";
 
-import { Ellipsis, Pencil, Trash2, UserPlus } from "lucide-react";
+import { Pencil, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 import { deleteInterviewAndLeaveAction, updateInterviewAction } from "@/app/applications/actions";
 import {
   Badge,
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   DateTimePicker,
   splitDateTime,
   type DateAndTime,
@@ -20,6 +16,8 @@ import {
   invalidProps,
   Input,
   Label,
+  MoreMenu,
+  MoreMenuItem,
   Select,
   SelectContent,
   SelectItem,
@@ -322,13 +320,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
           <Pencil className="size-4" aria-hidden />
           Edit details
         </Button>
-        <MoreMenu
-          label={`More actions, ${title}`}
-          triggerRef={moreRef}
-          showEdit={!wide}
-          onEdit={() => startEditing()}
-          onDelete={() => setDeleting(interview)}
-        />
+        <InterviewMenu title={title} ref={moreRef} showEdit={!wide} onEdit={() => startEditing()} onDelete={() => setDeleting(interview)} />
       </div>
       <DeleteInterviewDialog
         interview={deleting}
@@ -559,50 +551,35 @@ function DoneBadge({ app }: { app: Application }) {
   );
 }
 
-/** ⋯: Delete interview, and on a phone Edit details above it. */
-function MoreMenu({
-  label,
-  triggerRef,
+/**
+ * ⋯: Delete interview, and on a phone Edit details above it. `ref` reaches ⋯, for focus to go back
+ * there when Edit details, started from it, ends.
+ */
+function InterviewMenu({
+  title,
+  ref,
   showEdit,
   onEdit,
   onDelete,
 }: {
-  label: string;
-  triggerRef: RefObject<HTMLButtonElement | null>;
+  title: string;
+  ref: Ref<HTMLButtonElement>;
   showEdit: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  // The menu opens inside the page's main landmark, not at the end of <body>.
-  const [container, setContainer] = useState<HTMLElement | null>(null);
   return (
-    <div ref={setContainer} className="relative">
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button ref={triggerRef} variant="secondary" className="px-3" aria-label={label}>
-            <Ellipsis className="size-4" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" container={container}>
-          {showEdit && (
-            <DropdownMenuItem onSelect={onEdit}>
-              <Pencil aria-hidden />
-              Edit details
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => {
-              // The dialog returns focus to what had it when it opened: ⋯, not this item, which goes.
-              triggerRef.current?.focus();
-              onDelete();
-            }}
-          >
-            <Trash2 aria-hidden />
-            Delete interview
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <MoreMenu label={`More actions, ${title}`} ref={ref}>
+      {showEdit && (
+        <MoreMenuItem onSelect={onEdit}>
+          <Pencil aria-hidden />
+          Edit details
+        </MoreMenuItem>
+      )}
+      <MoreMenuItem variant="destructive" opensDialog onSelect={onDelete}>
+        <Trash2 aria-hidden />
+        Delete interview
+      </MoreMenuItem>
+    </MoreMenu>
   );
 }
