@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCESSIBILITY_CHANGES, ACCESSIBILITY_EFFECTIVE_DATE } from "./accessibility";
+import { ACCESSIBILITY_CHANGES, ACCESSIBILITY_EFFECTIVE_DATE } from "@/lib/legal/accessibility";
 
 describe("accessibility statement versioning", () => {
   it("takes effect on the date of the newest change", () => {

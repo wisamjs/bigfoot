@@ -2,7 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
-import "./globals.css";
+import "@/app/globals.css";
 
 // Replaces the root layout when it, or a page without its own error boundary, throws while
 // rendering in the browser. Reports the error to Sentry.

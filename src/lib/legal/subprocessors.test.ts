@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SUBPROCESSORS } from "./subprocessors";
+import { SUBPROCESSORS } from "@/lib/legal/subprocessors";
 
 // Providers whose SDK means job seekers' data reaches them. When one of these packages is
 // installed, the provider must be in SUBPROCESSORS, and the Privacy Policy must say what it

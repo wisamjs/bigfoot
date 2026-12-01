@@ -2,7 +2,7 @@ import { updateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signIn, signOut } from "@/auth";
 import { findCurrentUser } from "@/lib/dal";
-import { signInWithGoogle, signOutAction } from "./actions";
+import { signInWithGoogle, signOutAction } from "@/app/actions";
 
 vi.mock("@/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/dal", () => ({ findCurrentUser: vi.fn() }));

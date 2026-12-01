@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, daysInOrder, groupByDay, monthOffset, monthParam, monthStart, monthWeeks, weekOf } from "./calendar";
+import { dayKey, daysInOrder, groupByDay, monthOffset, monthParam, monthStart, monthWeeks, weekOf } from "@/lib/calendar";
 
 describe("monthWeeks", () => {
   it("starts weeks on Monday and pads with neighbouring days", () => {

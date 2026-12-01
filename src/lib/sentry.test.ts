@@ -1,6 +1,6 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 import { describe, expect, it } from "vitest";
-import { jobSeekerTag, scrub, scrubText, sentryEnvironment, tracesSampleRate } from "./sentry";
+import { jobSeekerTag, scrub, scrubText, sentryEnvironment, tracesSampleRate } from "@/lib/sentry";
 
 const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl";
 

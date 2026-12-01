@@ -1,5 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { dialogKeyboardProblems, launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
+import {
+  dialogKeyboardProblems,
+  enterState,
+  launchChrome,
+  openPage,
+  seenText,
+  showsText,
+  skipLinkProblems,
+  stillPageExpression,
+} from "./chrome.mjs";
 
 describe("showsText", () => {
   // smoke reads the HTML and capture innerText, which applies text-transform.
@@ -207,4 +216,46 @@ describe("dialogKeyboardProblems", () => {
   it("fails a dialog Escape never closes, naming how long it waited", async () => {
     expect(await check(dialogPage({ closeMs: null, returnMs: null }))).toEqual(["after Escape, the dialog was still open after 5s"]);
   }, 15_000);
+});
+
+describe("enterState", () => {
+  let chrome: Awaited<ReturnType<typeof launchChrome>>;
+  beforeAll(async () => {
+    chrome = await launchChrome();
+    await chrome.send("Page.enable");
+  }, 30_000);
+  afterAll(() => chrome?.close());
+
+  // A share link's passcode: the right one replaces the form with the journey, whose menu the next
+  // step opens. The passcode's input is gone by then, so there's nothing to type it into again.
+  const passcodePage = `<!doctype html><title>t</title><body>
+    <form><input name="passcode"><button type="submit">See Test</button></form>
+    <script>
+      const hydrated = (el) => (el["__reactProps$test"] = {});
+      document.querySelectorAll("input, button").forEach(hydrated);
+      document.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.body.innerHTML = '<header><button aria-expanded="false">Menu</button></header>';
+        const menu = document.querySelector("header button");
+        hydrated(menu);
+        menu.addEventListener("click", () => document.body.append("Lock"));
+      });
+    </script>`;
+
+  it("goes on past a typed field its submit left behind", async () => {
+    await openPage(chrome, "about:blank", "");
+    const { frameTree } = await chrome.send("Page.getFrameTree");
+    await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html: passcodePage });
+    await expect(
+      enterState(chrome, {
+        name: "share-link-journey-menu",
+        steps: [
+          { fill: 'input[name="passcode"]', value: "maple-river-42" },
+          { click: 'button[type="submit"]', text: "See Test" },
+          { click: "header button[aria-expanded]" },
+        ],
+        expect: "Lock",
+      }),
+    ).resolves.toBeUndefined();
+  }, 30_000);
 });

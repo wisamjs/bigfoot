@@ -21,7 +21,7 @@ import {
   utcLongDate,
   weekdayDay,
   weekdayTime,
-} from "./format";
+} from "@/lib/format";
 
 // Local times: each format writes the viewer's own day, whatever time zone the tests run in.
 const FRI = new Date(2026, 10, 20, 11, 0); // Fri, Nov 20, 2026, 11:00 AM

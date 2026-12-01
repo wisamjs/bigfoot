@@ -1,7 +1,7 @@
 // eslint-disable-next-line testing-library/no-manual-cleanup -- setup.ts runs cleanup after axe; this test must clear the screen first so setup.ts doesn't fail it for the violations it set out to find.
 import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { axeViolations } from "./setup";
+import { axeViolations } from "@/test/setup";
 
 // setup.ts fails every component test whose output breaks an axe rule. These make sure it
 // actually would, and that page-only rules don't fail a lone component.

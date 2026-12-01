@@ -205,7 +205,11 @@ async function runStep(chrome, state, step) {
     if (attempt) await sleep(250);
     if ((await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value) return;
   }
-  throw new Error(`State "${state.name}": nothing matches ${JSON.stringify(step)}`);
+  const shown = await chrome.send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `location.pathname + ": " + document.body.innerText.replace(/\\s+/g, " ").slice(0, 300)`,
+  });
+  throw new Error(`State "${state.name}": nothing matches ${JSON.stringify(step)} on ${shown.result.value}`);
 }
 
 /** Whether the input a `fill` step typed into holds its value in React's own props, so a value the input shows but React's state never took doesn't count. */
@@ -218,6 +222,11 @@ async function holds(chrome, step) {
   return (await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value;
 }
 
+async function onPage(chrome, selector) {
+  const expression = `document.querySelector(${JSON.stringify(selector)}) !== null`;
+  return (await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value;
+}
+
 /** Waits until React holds the value `step` typed; fails the state when it never does. */
 async function expectHeld(chrome, state, step) {
   if (!(await waitFor(() => holds(chrome, step), Boolean)).timedOut) return;
@@ -226,10 +235,13 @@ async function expectHeld(chrome, state, step) {
   );
 }
 
-/** Types each of `filled` again whose input no longer holds its value. */
+/**
+ * Types each of `filled` again whose input no longer holds its value. One that's gone was submitted
+ * and left behind, as the passcode is once the journey opens.
+ */
 async function refillLost(chrome, state, filled) {
   for (const step of filled) {
-    if (await holds(chrome, step)) continue;
+    if (!(await onPage(chrome, step.fill)) || (await holds(chrome, step))) continue;
     await runStep(chrome, state, step);
     await expectHeld(chrome, state, step);
   }
