@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronDown, Ellipsis, Trash2 } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
 import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  MoreMenu,
+  MoreMenuItem,
   SaveStatus,
 } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -71,19 +72,10 @@ export function ApplicationHeader({ app }: { app: Application }) {
           <ProgressBadge app={app} />
           <div className="flex items-center gap-3">
             <MarkDoneMenu app={app} onPick={change} />
-            <MoreMenu
-              company={app.company}
-              phoneItems={(focusMenu) => (
-                <StatusMenuItems
-                  app={app}
-                  onPick={(picked) => {
-                    focusMenu();
-                    change(picked);
-                  }}
-                />
-              )}
-              onDelete={() => setDeleting(true)}
-            />
+            <MoreMenu label={`More actions, ${app.company}`}>
+              <PhoneStatusItems app={app} onPick={change} />
+              <DeleteItem deleting="application" onDelete={() => setDeleting(true)} />
+            </MoreMenu>
           </div>
         </div>
         <SaveStatus status={tracker.status} label="Status" onRetry={tracker.retry} />
@@ -100,26 +92,31 @@ export function ApplicationHeader({ app }: { app: Application }) {
 }
 
 /**
- * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved · Nov
- * 29" where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
- * posting. It has no status choices: Mark applied is the one way on.
+ * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved Nov 29"
+ * where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
+ * posting. It has no status choices: Mark applied is the one way on, to the application's page. On a
+ * phone Mark applied stays out of ⋯, full width under the rest (BIG-305).
  */
 export function PostingHeader({ posting }: { posting: Posting }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <HeadingText app={posting} />
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
-        <StatusPill tone={UNSCHEDULED_PILL}>
-          {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
-          <span>
-            Saved · <ShortDay at={posting.created_at} />
-          </span>
-        </StatusPill>
-        <div className="flex items-center gap-3">
-          <MarkApplied posting={posting} />
-          <MoreMenu company={posting.company} deleting="posting" onDelete={() => setDeleting(true)} />
+      <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+        <div className="max-sm:mr-auto">
+          <StatusPill tone={UNSCHEDULED_PILL}>
+            {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
+            <span>
+              Saved <ShortDay at={posting.created_at} />
+            </span>
+          </StatusPill>
         </div>
+        <div className="max-sm:order-last max-sm:basis-full">
+          <MarkApplied posting={posting} place="page" />
+        </div>
+        <MoreMenu label={`More actions, ${posting.company}`}>
+          <DeleteItem deleting="posting" onDelete={() => setDeleting(true)} />
+        </MoreMenu>
       </div>
       <DeletePostingDialog posting={posting} open={deleting} onClose={() => setDeleting(false)} />
     </div>
@@ -204,54 +201,30 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
   onPick(change);
 }
 
-/**
- * ⋯: Delete application, and on a phone `phoneItems` (the Change status choices) above it, which
- * call `focusMenu` before a pick so focus has somewhere to return when the menu closes.
- */
-function MoreMenu({
-  company,
-  deleting = "application",
-  phoneItems,
-  onDelete,
-}: {
-  company: string;
-  /** What Delete deletes: the application, or a posting (BIG-304). */
-  deleting?: "application" | "posting";
-  phoneItems?: (focusMenu: () => void) => ReactNode;
-  onDelete: () => void;
-}) {
-  const [container, setContainer] = useState<HTMLElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+/** In ⋯ on a phone, the Change status choices, which Mark done… holds on wider screens. */
+function PhoneStatusItems({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
   // Only read while the menu is open, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
+  if (wide) return null;
   return (
-    <div ref={setContainer} className="relative">
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button ref={triggerRef} variant="secondary" className="px-3" aria-label={`More actions, ${company}`}>
-            <Ellipsis className="size-4" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" container={container}>
-          {!wide && phoneItems && (
-            <>
-              {phoneItems(() => triggerRef.current?.focus())}
-              <DropdownMenuSeparator />
-            </>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => {
-              // The dialog returns focus to what had it when it opened: ⋯, not this item, which goes.
-              triggerRef.current?.focus();
-              onDelete();
-            }}
-          >
-            <Trash2 aria-hidden />
-            Delete {deleting}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <>
+      <StatusMenuItems app={app} Item={DialogItem} onPick={onPick} />
+      <DropdownMenuSeparator />
+    </>
+  );
+}
+
+/** A Change status choice in ⋯: Done may open the Mark done dialog. */
+function DialogItem(props: { onSelect: () => void; children: ReactNode }) {
+  return <MoreMenuItem opensDialog {...props} />;
+}
+
+/** ⋯'s Delete application, or Delete posting (BIG-304), which asks first in its dialog. */
+function DeleteItem({ deleting, onDelete }: { deleting: "application" | "posting"; onDelete: () => void }) {
+  return (
+    <MoreMenuItem variant="destructive" opensDialog onSelect={onDelete}>
+      <Trash2 aria-hidden />
+      Delete {deleting}
+    </MoreMenuItem>
   );
 }

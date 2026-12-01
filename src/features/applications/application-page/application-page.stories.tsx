@@ -22,6 +22,7 @@ import {
   ApplicationNotFoundPage,
   ApplicationPage,
   ApplicationPageSkeleton,
+  PostingNotFoundPage,
   PostingPage,
 } from "@/features/applications/application-page/application-page";
 
@@ -147,16 +148,51 @@ const laterDateTbd: Story = {
 export const LaterDateTbdDesktop: Story = { ...laterDateTbd, ...DESKTOP };
 export const LaterDateTbdMobile: Story = { ...laterDateTbd, ...MOBILE };
 
-/** A posting (BIG-304): "Saved · Nov 17", Mark applied, and its details, at the address its application keeps once applied. */
+/**
+ * A posting's page (BIG-305): "← Postings", Postings marked current, "Saved Nov 17", Mark applied, and
+ * its details. On a phone Mark applied stays out of ⋯, full width under the heading.
+ */
 const posting: Story = {
   render: () => <PostingPage user={user} posting={postings[0]} />,
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Saved · Nov 17");
+    const main = canvas.getByRole("heading", { level: 1 }).closest("main")!;
+    await expect(main).toHaveTextContent("Saved Nov 17");
+    await expect(within(main).getByRole("link", { name: "Postings" })).toHaveAttribute("href", "/postings");
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
-export const PostingDesktop: Story = { ...posting, ...DESKTOP };
-export const PostingMobile: Story = { ...posting, ...MOBILE };
-export const PostingNarrow: Story = { ...posting, ...NARROW };
+export const PostingDesktop: Story = {
+  ...posting,
+  ...DESKTOP,
+  play: async (context) => {
+    await posting.play!(context);
+    const nav = context.canvas.getByRole("navigation", { name: "Signed in" });
+    await expect(within(nav).getByRole("link", { name: "Postings" })).toHaveAttribute("aria-current", "page");
+  },
+};
+/** On a phone Mark applied is full width under the heading, out of ⋯. */
+const postingPhone: Story = {
+  ...posting,
+  play: async (context) => {
+    await posting.play!(context);
+    const heading = context.canvas.getByRole("heading", { level: 1 });
+    const markApplied = context.canvas.getByRole("button", { name: /^Mark applied/ }).getBoundingClientRect();
+    await expect(markApplied.top).toBeGreaterThan(heading.getBoundingClientRect().bottom);
+    await expect(markApplied.width).toBeGreaterThan(heading.parentElement!.getBoundingClientRect().width - 1);
+  },
+};
+export const PostingMobile: Story = { ...postingPhone, ...MOBILE };
+export const PostingNarrow: Story = { ...postingPhone, ...NARROW };
+
+/** A deleted posting, a malformed id, and another job seeker's posting: "Posting not found", with Back to postings. */
+const postingNotFound: Story = {
+  render: () => <PostingNotFoundPage user={user} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1, name: "Posting not found" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Back to postings" })).toHaveAttribute("href", "/postings");
+  },
+};
+export const PostingNotFoundDesktop: Story = { ...postingNotFound, ...DESKTOP };
+export const PostingNotFoundMobile: Story = { ...postingNotFound, ...MOBILE };

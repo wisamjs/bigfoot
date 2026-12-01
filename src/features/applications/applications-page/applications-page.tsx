@@ -1,32 +1,22 @@
 import type { ReactNode } from "react";
 import { ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { ApplicationsCard, FilteredApplications } from "@/features/applications/filtered-applications/filtered-applications";
-import { PostingsCard } from "@/features/applications/postings-card/postings-card";
 import { AppFooter, AppHeader, SummaryLine } from "@/features/shell";
 import { Container, LoadingRegion, Skeleton } from "@/components/ui";
-import { applicationsSummary, type Application, type Posting } from "@/lib/applications";
+import { applicationsSummary, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The applications page (/applications, BIG-252): the Postings card (BIG-304), then every application
- * the job seeker has applied to, filtered by progress and sorted, in one table. The route loads them;
- * the Pages/Applications stories pass fixed ones.
+ * The applications page (/applications, BIG-252): every application the job seeker has applied to,
+ * filtered by progress and sorted, in one table. Postings have a page of their own (BIG-305). The route
+ * loads them; the Pages/Applications stories pass fixed ones.
  */
-export function ApplicationsPage({
-  user,
-  applications,
-  postings,
-}: {
-  user: CurrentUser;
-  applications: Application[];
-  postings: Posting[];
-}) {
+export function ApplicationsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   return (
     <ApplicationsLayout
       header={<AppHeader user={user} current="/applications" />}
       summary={<SummaryLine counts={applicationsSummary(applications)} />}
     >
-      <PostingsCard postings={postings} />
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>
   );

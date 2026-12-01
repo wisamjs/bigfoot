@@ -9,8 +9,7 @@
 # count, its first two errors, and its log, .precommit-logs/<check>.log, which holds everything the check printed
 # and ends with one `file:line: message` line per error; read it with grep or tail. Every run rewrites the logs.
 # The story tests also retake the picture of every Pages story, dark and light, in docs/snapshots/ (only the ones
-# whose pixels changed), and a passing run stages that folder, so every commit, and so every PR, carries the
-# pictures of the pages it changes.
+# whose pixels changed). That folder is git-ignored: the pictures stay on this machine.
 # Every commit fails when git tracks a file inside a node_modules folder (scripts/check-node-modules.mjs).
 # A commit of only .md files runs just that and the spelling check, and takes no pictures, as CI skips its code checks for a PR
 # of only .md files (scripts/code-changed.mjs).

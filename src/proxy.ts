@@ -33,5 +33,15 @@ function redirectTo(path: string, request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/sign-in", "/sign-up", "/home", "/applications/:path*", "/interviews/:path*", "/account", "/account/journey-preview"],
+  matcher: [
+    "/",
+    "/sign-in",
+    "/sign-up",
+    "/home",
+    "/postings/:path*",
+    "/applications/:path*",
+    "/interviews/:path*",
+    "/account",
+    "/account/journey-preview",
+  ],
 };

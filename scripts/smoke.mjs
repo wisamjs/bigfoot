@@ -10,7 +10,10 @@
 // checkout, otherwise its own on free ports. A started API reads the test schema
 // (scripts/test-schema.mjs), rebuilt as it starts.
 // Server errors are read from .next/dev/logs/next-development.log, which every dev server writes.
+// Stops after 5 minutes, naming the page it was on, and names other checkouts' running browser
+// checks at the start and under a failure (scripts/check-run.mjs).
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { startCheck } from "./check-run.mjs";
 import { showsText } from "./chrome.mjs";
 import { withTestApplications } from "./dev-applications.mjs";
 import { createTestSession, SESSION_COOKIE } from "./dev-session.mjs";
@@ -18,6 +21,8 @@ import { needsData, pagePath } from "./page-path.mjs";
 import { PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
+let place = "starting the servers";
+startCheck("smoke", () => place);
 const { base, apiBase } = await ensureServers(
   process.env.SMOKE_URL ?? "http://localhost:3300",
   process.env.API_URL ?? "http://localhost:8000",
@@ -123,6 +128,7 @@ async function runCheck(check) {
   const path = check.url ? null : await pagePath(check, DATA_JOB_SEEKER_ID);
   const target = check.url ? check.url() : base + path;
   const label = `${check.url ? target : path} (${check.signedIn ? "signed in" : "signed out"})`;
+  place = label;
   let result;
   try {
     const res = await fetch(target, {
@@ -153,6 +159,7 @@ if (holdsData) await withTestApplications(DATA_JOB_SEEKER_ID, runChecks);
 else await runChecks();
 
 // The dev server validates prerendering after responding; give the log a moment to flush.
+place = "reading the dev server's log";
 await new Promise((r) => setTimeout(r, 1500));
 for (const entry of newLogErrors(logOffset)) {
   console.error(`✗ server error: ${entry.message.split("\n")[0]}`);

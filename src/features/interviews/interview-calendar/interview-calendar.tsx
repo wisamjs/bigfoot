@@ -2,12 +2,11 @@
 
 import type { ReactNode } from "react";
 import { useCalendarView, type CalendarView } from "@/features/interviews/interview-calendar/calendar-view";
-import { InterviewItem } from "@/components/shared";
-import { interviewCount } from "@/features/interviews/agenda/agenda";
+import { interviewDayMarks, InterviewItem } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { Button, DayGrid, ItemGroup, MonthGrid, type DayMark, Skeleton } from "@/components/ui";
+import { Button, DayGrid, ItemGroup, MonthGrid, Skeleton } from "@/components/ui";
 import type { DatedInterview } from "@/lib/applications";
 import { fullDay, time } from "@/lib/format";
 import { dayKey, groupByDay, monthOffset, monthStart, weekOf } from "@/lib/calendar";
@@ -102,7 +101,7 @@ function DayPicker({
   const goTo = (next: number) => view.setView(next === 0 ? null : monthStart(now, next), null);
   const pick = (key: string) => view.setView(offset === 0 ? null : start, key === todayKey ? null : key);
 
-  const days = { marks: dayMarks(byDay, now), today: now, picking: { picked: pickedKey, onPick: pick } };
+  const days = { marks: interviewDayMarks(byDay, now, "bg-tone-blue-fg"), today: now, picking: { picked: pickedKey, onPick: pick } };
 
   const week = weekOf(now);
   const inWeek = week.some((d) => d.key === pickedKey);
@@ -130,19 +129,6 @@ function ViewToggle({ onClick, children }: { onClick: () => void; children: Reac
     <Button variant="link" onClick={onClick} className="self-start">
       {children}
     </Button>
-  );
-}
-
-/** The days' dots: blue while any of a day's interviews is ahead, grey once all are past. */
-function dayMarks(byDay: DayInterviews, now: Date): Map<string, DayMark> {
-  return new Map(
-    [...byDay].map(([key, items]) => [
-      key,
-      {
-        dot: items.every((d) => new Date(d.interview.at) < now) ? "bg-body-subtle" : "bg-tone-blue-fg",
-        label: interviewCount(items.length),
-      },
-    ]),
   );
 }
 

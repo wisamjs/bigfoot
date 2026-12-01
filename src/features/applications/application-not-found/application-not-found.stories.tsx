@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { ApplicationNotFound } from "@/features/applications/application-not-found/application-not-found";
+import { ApplicationNotFound, PostingNotFound } from "@/features/applications/application-not-found/application-not-found";
 
 // The application not found page's body (BIG-174). Recently viewed reads this browser's storage,
 // so each story sets it first.
@@ -37,6 +37,16 @@ export const Default: Story = {
 export const NothingViewed: Story = {
   beforeEach: () => localStorage.removeItem(KEY),
   play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { name: "Recently viewed" })).not.toBeInTheDocument();
+  },
+};
+
+/** A posting's (BIG-305): "Posting not found", with Back to postings, and no Recently viewed. */
+export const Posting: Story = {
+  render: () => <PostingNotFound />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1, name: "Posting not found" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Back to postings" })).toHaveAttribute("href", "/postings");
     await expect(canvas.queryByRole("heading", { name: "Recently viewed" })).not.toBeInTheDocument();
   },
 };

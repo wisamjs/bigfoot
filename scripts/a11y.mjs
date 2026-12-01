@@ -15,10 +15,14 @@
 // (API_URL, default http://localhost:8000) like smoke does. CHROME_PATH picks Chrome.
 // A11Y_SHARD=1/2 checks only the first of two shards of the pages, with their states
 // (scripts/a11y-shard.mjs), as CI's accessibility jobs do; unset, every page is checked.
+// Stops after 5 minutes, naming the page or state it was on, and names other checkouts' running
+// browser checks at the start and under a failure (scripts/check-run.mjs).
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseShard, shardPages } from "./a11y-shard.mjs";
+import { startCheck } from "./check-run.mjs";
 import {
+  currentPlace,
   dialogKeyboardProblems,
   enterState,
   launchChrome,
@@ -34,6 +38,8 @@ import { needsData, pagePath } from "./page-path.mjs";
 import { loadedText, PAGES } from "./pages.mjs";
 import { ensureServers } from "./servers.mjs";
 
+let phase = "starting the servers";
+startCheck("a11y", () => phase ?? currentPlace());
 const { base } = await ensureServers(process.env.A11Y_URL ?? "http://localhost:3300", process.env.API_URL ?? "http://localhost:8000");
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -139,7 +145,9 @@ async function warmUp() {
   );
 }
 
+phase = "compiling the pages";
 await warmUp();
+phase = null;
 const chrome = await launchChrome();
 try {
   await chrome.send("Page.enable");

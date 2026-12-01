@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { HeaderAdd } from "@/features/shell/header-add/header-add";
 
 // The wide screen's + Add (BIG-272), alone; app-header.stories.tsx shows it in the header.
@@ -28,7 +28,7 @@ export const Default: Story = {
   },
 };
 
-/** Open: Add application and Add interview, each with its icon and its page. */
+/** Open: Add application, Save posting, and Add interview, each with its icon and its page. */
 export const Open: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add" }));
@@ -36,8 +36,28 @@ export const Open: Story = {
     const items = within(menu).getAllByRole("menuitem");
     await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
       ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
       ["Add interview", "/interviews/new"],
     ]);
-    await expect(items.map((item) => item.querySelector("svg")?.checkVisibility())).toEqual([true, true]);
+    await expect(items.map((item) => item.querySelector("svg")?.checkVisibility())).toEqual([true, true, true]);
+  },
+};
+
+/**
+ * Picking an item by keyboard puts focus back on the + at once, before the dialog it opens can mount,
+ * so closing that dialog returns focus to the +, not the page.
+ */
+export const PickByKeyboard: Story = {
+  parameters: { nextjs: { appDirectory: true } },
+  play: async ({ canvas }) => {
+    const add = canvas.getByRole("button", { name: "Add" });
+    add.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = await screen.findByRole("menu");
+    await waitFor(() => expect(within(menu).getByRole("menuitem", { name: "Add application" })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await expect(add).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+    await expect(add).toHaveFocus();
   },
 };

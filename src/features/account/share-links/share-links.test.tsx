@@ -243,6 +243,20 @@ describe("ShareLinks", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Stopped sharing with Mom & Dad.");
   });
 
+  it.each([
+    ["Change passcode", "dialog", "Change passcode for Mom & Dad"],
+    ["Stop sharing", "alertdialog", "Stop sharing with Mom & Dad?"],
+  ] as const)("opens %s from ⋯ on a phone, and puts focus back on ⋯ when it closes", async (item, role, name) => {
+    render(<ShareLinks firstName="Wisam" links={[link()]} />);
+    const more = screen.getByRole("button", { name: "More actions, link for Mom & Dad" });
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole("menuitem", { name: item }));
+    const dialog = await screen.findByRole(role, { name });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument());
+    expect(more).toHaveFocus();
+  });
+
   it("keeps the Stop sharing dialog open and says why when stopping fails", async () => {
     vi.mocked(stopSharingAction).mockResolvedValue({ ok: false, error: "The link still works." });
     render(<ShareLinks firstName="Wisam" links={[link()]} />);

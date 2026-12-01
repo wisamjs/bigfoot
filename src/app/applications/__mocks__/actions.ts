@@ -10,7 +10,9 @@ export const createApplicationFromLinkAction = fn<typeof actions.createApplicati
 export const createPostingFromLinkAction = fn<typeof actions.createPostingFromLinkAction>(async () => READ_FROM_LINK);
 export const updatePostingAction = fn<typeof actions.updatePostingAction>(async () => ({ ok: true }));
 export const markAppliedAction = fn<typeof actions.markAppliedAction>(async () => ({ ok: true }));
-// The real one redirects to the applications page instead of returning.
+// The real one redirects to the new application's page instead of returning.
+export const markAppliedAndOpenAction = fn<typeof actions.markAppliedAndOpenAction>(() => new Promise(() => {}));
+// The real one redirects to the postings list instead of returning.
 export const deletePostingAction = fn<typeof actions.deletePostingAction>(() => new Promise(() => {}));
 export const updateApplicationAction = fn<typeof actions.updateApplicationAction>(async () => ({ ok: true }));
 // The real one redirects to Home instead of returning, so the caller never hears back.

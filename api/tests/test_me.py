@@ -19,7 +19,8 @@ def test_returns_only_the_callers_record(client, token):
     me = res.json()
     assert set(me) == {"job_seeker_id", "created_at", "samples_seeded_at", "last_seen_at"}
     assert me["job_seeker_id"] == "alice"
-    assert me["samples_seeded_at"] is not None
+    # Bigfoot no longer gives new job seekers samples (BIG-326).
+    assert me["samples_seeded_at"] is None
 
 
 def test_is_gone_after_deleting_the_account(client, token):

@@ -597,14 +597,14 @@ const alder = posting("alder", {
 });
 
 /**
- * "Saved · Nov 17" where progress would be, Mark applied where Mark done… is, and the Details card
+ * "Saved Nov 17" where progress would be, Mark applied where Mark done… is, and the Details card
  * without an applied date; no strip, next up card, or interviews card.
  */
 export const Posting: Story = {
   render: () => <PostingEditor posting={alder} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Alder & Finch" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Saved · Nov 17");
+    await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Saved Nov 17");
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Mark done/ })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
@@ -614,12 +614,18 @@ export const Posting: Story = {
   },
 };
 
-/** Mark applied from the page: an In progress application, applied today in the viewer's time zone. */
+/**
+ * Mark applied from the page asks when, today unless changed, then goes on to the new application's
+ * page (BIG-305): the action redirects there, so it never hears back.
+ */
 export const PostingMarkApplied: Story = {
   render: () => <PostingEditor posting={alder} />,
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^Mark applied/ }));
-    await waitFor(() => expect(actions.markAppliedAction).toHaveBeenCalledWith("alder", todayLocal()));
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "When did you apply?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Mark applied" }));
+    await waitFor(() => expect(actions.markAppliedAndOpenAction).toHaveBeenCalledWith("alder", todayLocal()));
+    await expect(actions.markAppliedAction).not.toHaveBeenCalled();
   },
 };
 

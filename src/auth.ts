@@ -13,7 +13,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/",
   },
   callbacks: {
-    // Records the job seeker, and the first time gives them sample applications, once per sign-in
+    // Records the job seeker once per sign-in
     // (docs/adr/0006). A failure stops the sign-in, which lands on the landing page to try again,
     // so nobody reaches an empty Home that was never set up. Imported here, not at the top,
     // so the proxy's bundle (which also loads this file) doesn't carry the API client.

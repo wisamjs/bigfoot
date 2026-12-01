@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack, type Application, type PrepLookBack } from "@/lib/applications";
-import { application, interview } from "@/test/applications";
-import { ApplicationEditor } from "@/features/applications/application-editor/application-editor";
+import { application, interview, posting } from "@/test/applications";
+import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import { expectNothingInjected, forgetXss, poisoned, XSS_NOW, XSS_PAIRS, XSS_TEXT, XSS_URLS } from "@/test/xss";
@@ -17,6 +17,7 @@ vi.mock("@/app/applications/actions", () => ({
   createApplicationAction: vi.fn(),
   updateApplicationAction: vi.fn(),
   deleteApplicationAction: vi.fn(),
+  deletePostingAction: vi.fn(),
   createInterviewAction: vi.fn(),
   updateInterviewAction: vi.fn(),
 }));
@@ -149,12 +150,13 @@ describe("deleting an application", () => {
     return { user, confirm: await screen.findByRole("alertdialog", { name: "Delete application?" }) };
   }
 
-  it("asks for confirmation first, and Cancel keeps the application", async () => {
+  it("asks for confirmation first, and Cancel keeps the application and puts focus back on ⋯", async () => {
     const { user, confirm } = await askToDelete();
     expect(confirm).toHaveTextContent("Birch, Engineer will be deleted");
     await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
     expect(actions.deleteApplicationAction).not.toHaveBeenCalled();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "More actions, Birch" })).toHaveFocus();
   });
 
   it("deletes once confirmed (the action then takes the job seeker to Home)", async () => {
@@ -168,6 +170,27 @@ describe("deleting an application", () => {
     const { user, confirm } = await askToDelete();
     await user.click(within(confirm).getByRole("button", { name: "Delete" }));
     expect(await within(confirm).findByRole("alert")).toHaveTextContent("Application not found");
+  });
+});
+
+describe("deleting a posting", () => {
+  it("asks first from ⋯, and Cancel keeps the posting and puts focus back on ⋯", async () => {
+    const user = userEvent.setup();
+    render(
+      <main>
+        <UnsavedChanges>
+          <PostingEditor posting={posting("elm", { company: "Elm", title: "Designer" })} />
+        </UnsavedChanges>
+      </main>,
+    );
+    const more = screen.getByRole("button", { name: "More actions, Elm" });
+    await user.click(more);
+    await user.click(screen.getByRole("menuitem", { name: "Delete posting" }));
+    const confirm = await screen.findByRole("alertdialog", { name: "Delete posting?" });
+    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(actions.deletePostingAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(more).toHaveFocus();
   });
 });
 

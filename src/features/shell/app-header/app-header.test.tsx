@@ -26,11 +26,11 @@ describe("AppHeader", () => {
   it("prefetches the add pages, whose links wait inside the closed + menus (BIG-272)", () => {
     render(<AppHeader user={user} current="/home" />);
     expect(vi.mocked(useRouter().prefetch).mock.calls.map(([href]) => href)).toEqual(
-      expect.arrayContaining(["/applications/new", "/interviews/new"]),
+      expect.arrayContaining(["/applications/new", "/applications/new?save=posting", "/interviews/new"]),
     );
   });
 
-  it("opens the + Add menu in the header: Add application, then Add interview (BIG-272)", async () => {
+  it("opens the + Add menu in the header: Add application, Save posting (BIG-305), then Add interview (BIG-272)", async () => {
     const pointer = userEvent.setup();
     render(<AppHeader user={user} current="/home" />);
     await pointer.click(wideAdd());
@@ -42,6 +42,7 @@ describe("AppHeader", () => {
         .map((item) => [item.textContent, item.getAttribute("href")]),
     ).toEqual([
       ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
       ["Add interview", "/interviews/new"],
     ]);
   });
@@ -93,6 +94,7 @@ describe("AppHeader", () => {
     const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
       ["Home", "/home", null],
+      ["Postings", "/postings", null],
       ["Applications", "/applications", "page"],
       ["Interviews", "/interviews", null],
       ["Account", "/account", null],
@@ -153,6 +155,7 @@ describe("AppHeader's nav (BIG-256)", () => {
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
       ["Home", "/home"],
+      ["Postings", "/postings"],
       ["Applications", "/applications"],
       ["Interviews", "/interviews"],
     ]);

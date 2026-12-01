@@ -122,6 +122,14 @@ export function count(n: number): string {
   return numberFormat.format(n);
 }
 
+/**
+ * "1 interview", "3 interviews", or with `more`, "2 more interviews": how many interviews, as every
+ * group heading, calendar day, and strip of marks writes it (BIG-315).
+ */
+export function interviewCount(n: number, { more = false }: { more?: boolean } = {}): string {
+  return `${n} ${more ? "more " : ""}${n === 1 ? "interview" : "interviews"}`;
+}
+
 /** Text parts joined by " · ", leaving out the empty ones, so no line starts or ends with a dot. */
 export function dotted(parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" · ");

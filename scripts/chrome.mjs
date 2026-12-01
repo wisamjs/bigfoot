@@ -26,6 +26,28 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Long enough for `next dev` to compile a page on first request, which a cold server (CI) does.
 const PAGE_TEXT_TIMEOUT_MS = 15_000;
+// How long a key press or a typed value gets to take effect: a dialog closing, focus moving, React
+// taking the value. Generous for a machine busy with another checkout's checks (BIG-322).
+export const REACTION_TIMEOUT_MS = 5_000;
+
+// Where the browser checks are: the page openPage loaded last, and the state enterState entered on
+// it. A check stopped by its time limit (scripts/check-run.mjs) names it.
+let place = "no page yet";
+export const currentPlace = () => place;
+
+/**
+ * Polls `read` until `done` holds of what it returns, and returns that; after `timeoutMs`, returns
+ * the last value read with `timedOut` true, so the caller can say what it waited for.
+ */
+export async function waitFor(read, done, timeoutMs = REACTION_TIMEOUT_MS) {
+  const deadline = performance.now() + timeoutMs;
+  for (;;) {
+    const value = await read();
+    if (done(value)) return { value, timedOut: false };
+    if (performance.now() >= deadline) return { value, timedOut: true };
+    await sleep(100);
+  }
+}
 
 /**
  * Whether a page's `text` shows `expect`, ignoring case. Smoke reads the HTML and the browser
@@ -41,6 +63,8 @@ export function showsText(text, expect) {
  * captured), its fonts have loaded and nothing is moving. Removes the Next.js dev tools badge.
  */
 export async function openPage(chrome, url, expect) {
+  const { pathname, search } = new URL(url);
+  place = url.startsWith("about:") ? url : pathname + search;
   const loaded = chrome.nextEvent("Page.loadEventFired");
   await chrome.send("Page.navigate", { url });
   await loaded;
@@ -97,11 +121,11 @@ export function seenText(text) {
 
 /** Polls the page's text until it includes `expect`; after `timeoutMs`, fails with the last text seen. */
 async function expectText(chrome, expect, where, timeoutMs = 0) {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = performance.now() + timeoutMs;
   for (;;) {
     const { result } = await chrome.send("Runtime.evaluate", { expression: "document.body?.innerText" });
     if (showsText(result.value, expect)) return;
-    if (Date.now() >= deadline) {
+    if (performance.now() >= deadline) {
       throw new Error(
         `${where} did not show "${expect}"${timeoutMs ? ` within ${timeoutMs / 1000}s` : ""}; ` +
           `it showed ${seenText(result.value)}. See .next/dev/logs/next-development.log`,
@@ -115,10 +139,13 @@ async function expectText(chrome, expect, where, timeoutMs = 0) {
  * Runs a page state's steps (scripts/pages.mjs). A `click` step focuses and clicks the first element
  * matching it whose text includes `text`, once React has hydrated it, as a pointer click in Chrome does, so a dialog it opens
  * knows where to return focus. With `pointer: true` it presses instead of clicking, for a Radix menu,
- * which opens on pointerdown. A `fill` step types `value` into the first element matching it, once React has hydrated it. Then
- * waits for the page to show the state's `expect`, failing if it never does, and for nothing on it to be moving.
+ * which opens on pointerdown. A `fill` step types `value` into the first element matching it, once React has hydrated it.
+ * Each step waits for its effect, not a fixed time: a fill until React holds the value, a click until
+ * the page stops changing, failing when either takes too long. Then waits for the page to show the
+ * state's `expect`, failing if it never does, and for nothing on it to be moving.
  */
 export async function enterState(chrome, state) {
+  place = `${place.split(" state ")[0]} state "${state.name}"`;
   const filled = [];
   for (const step of state.steps) {
     // Before a click (say a submit), the values typed so far must still be React's: one typed while
@@ -126,8 +153,14 @@ export async function enterState(chrome, state) {
     // cold dev server).
     if (!step.fill) await refillLost(chrome, state, filled);
     await runStep(chrome, state, step);
-    if (step.fill) filled.push(step);
-    await sleep(400);
+    if (step.fill) {
+      filled.push(step);
+      await expectHeld(chrome, state, step);
+    } else if (!(await settled(chrome))) {
+      throw new Error(
+        `State "${state.name}": after clicking ${JSON.stringify(step)}, the page was still changing after ${SETTLE_TIMEOUT_MS / 1000}s`,
+      );
+    }
   }
   // Waits, not just checks: some states show text only once client components render, which a cold
   // server (CI) is slow to do.
@@ -175,18 +208,30 @@ async function runStep(chrome, state, step) {
   throw new Error(`State "${state.name}": nothing matches ${JSON.stringify(step)}`);
 }
 
+/** Whether the input a `fill` step typed into holds its value in React's own props, so a value the input shows but React's state never took doesn't count. */
+async function holds(chrome, step) {
+  const expression = `(() => {
+    const el = document.querySelector(${JSON.stringify(step.fill)});
+    const props = el && el[Object.keys(el).find((key) => key.startsWith("__reactProps$"))];
+    return (props && "value" in props ? props.value : el?.value) === ${JSON.stringify(step.value)};
+  })()`;
+  return (await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value;
+}
+
+/** Waits until React holds the value `step` typed; fails the state when it never does. */
+async function expectHeld(chrome, state, step) {
+  if (!(await waitFor(() => holds(chrome, step), Boolean)).timedOut) return;
+  throw new Error(
+    `State "${state.name}": after typing into ${step.fill}, React didn't hold "${step.value}" after ${REACTION_TIMEOUT_MS / 1000}s`,
+  );
+}
+
 /** Types each of `filled` again whose input no longer holds its value. */
 async function refillLost(chrome, state, filled) {
   for (const step of filled) {
-    // React's own props, so a value the input shows but React's state never took counts as lost.
-    const expression = `(() => {
-      const el = document.querySelector(${JSON.stringify(step.fill)});
-      const props = el && el[Object.keys(el).find((key) => key.startsWith("__reactProps$"))];
-      return (props && "value" in props ? props.value : el?.value) === ${JSON.stringify(step.value)};
-    })()`;
-    if ((await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value) continue;
+    if (await holds(chrome, step)) continue;
     await runStep(chrome, state, step);
-    await sleep(400);
+    await expectHeld(chrome, state, step);
   }
 }
 
@@ -247,11 +292,19 @@ export async function dialogKeyboardProblems(chrome) {
   const kept = await keepEditingProblem(chrome, start);
   if (kept) return [...problems, kept];
   await press(chrome, "Escape", 27);
-  await sleep(400);
-  const after = await focus(chrome);
-  if (after.dialogs >= start.dialogs && after.asking) return problems;
-  if (after.dialogs >= start.dialogs) problems.push("Escape leaves the dialog open");
-  else if (!after.onOpener) problems.push(`after Escape, focus is on ${after.name}, not the control that opened the dialog`);
+  // Until the dialog closes, or asks first; then until focus is back on its opener (a dialog hands
+  // focus back as it finishes closing, later on a busy machine).
+  const closed = await waitFor(
+    () => focus(chrome),
+    (now) => now.dialogs < start.dialogs || now.asking,
+  );
+  if (closed.timedOut) return [...problems, `after Escape, the dialog was still open after ${REACTION_TIMEOUT_MS / 1000}s`];
+  if (closed.value.asking) return problems;
+  const back = await waitFor(
+    () => focus(chrome),
+    (now) => now.onOpener,
+  );
+  if (back.timedOut) problems.push(`after Escape, focus is on ${back.value.name}, not the control that opened the dialog`);
   return problems;
 }
 
@@ -271,10 +324,13 @@ async function tabLeak(chrome) {
 async function keepEditingProblem(chrome, start) {
   if (!(await focus(chrome)).asking) return null;
   await press(chrome, "Escape", 27);
-  await sleep(400);
-  const kept = await focus(chrome);
-  if (kept.dialogs >= start.dialogs && kept.inDialog && !kept.asking) return null;
-  return `Escape in the unsaved changes prompt doesn't keep editing: focus is on ${kept.name}`;
+  // Until the prompt has gone with focus back in the dialog.
+  const kept = await waitFor(
+    () => focus(chrome),
+    (now) => now.dialogs >= start.dialogs && now.inDialog && !now.asking,
+  );
+  if (!kept.timedOut) return null;
+  return `Escape in the unsaved changes prompt doesn't keep editing: after ${REACTION_TIMEOUT_MS / 1000}s, focus is on ${kept.value.name}`;
 }
 
 // How long the page must go without changing for settled() to call it ready, and how long to wait for that.
@@ -374,8 +430,12 @@ export async function launchChrome() {
   chrome.stderr.on("data", (d) => (stderr = (stderr + d).slice(-4000)));
   let exitCode = null;
   const exited = new Promise((resolve) => chrome.once("exit", (code) => resolve((exitCode = code))));
+  // A check that exits before closing Chrome (its time limit, scripts/check-run.mjs) stops it too.
+  const killOnExit = () => chrome.kill();
+  process.on("exit", killOnExit);
   // Chrome keeps writing to its profile until it exits, so remove the profile after that.
   const close = async () => {
+    process.off("exit", killOnExit);
     chrome.kill();
     await exited;
     rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
@@ -441,7 +501,14 @@ function followHeaderLinkExpression(label) {
   return `(async () => {
     const hydrated = (el) => el && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
     const named = (els) => [...els].find((el) => el.checkVisibility() && el.textContent.trim() === ${JSON.stringify(label)});
-    const wait = () => new Promise((r) => setTimeout(r, 400));
+    // Until the menu shows the link, not a fixed time (BIG-322).
+    const shown = async () => {
+      for (let waited = 0; waited < ${REACTION_TIMEOUT_MS}; waited += 50) {
+        const found = named(document.querySelectorAll("[role=dialog] a, [role=menu] a"));
+        if (found) return found;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    };
     let link = named(document.querySelectorAll("header nav a"));
     if (!link) {
       // The header's menu, not its + Add (BIG-272), which opens a menu too.
@@ -452,8 +519,7 @@ function followHeaderLinkExpression(label) {
       // A Radix menu opens on pointerdown and ignores the click; a dialog's trigger opens on the click.
       trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
       trigger.click();
-      await wait();
-      link = named(document.querySelectorAll("[role=dialog] a, [role=menu] a"));
+      link = await shown();
     }
     if (!hydrated(link)) return false;
     link.click();

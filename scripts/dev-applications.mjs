@@ -122,6 +122,18 @@ function applications() {
  * interview the same named engineering manager (so an application's second interview offers someone
  * met before) and someone known only by role.
  */
+// Postings (BIG-304), saved to apply to: the postings list and a posting page (BIG-305).
+const POSTINGS = [
+  {
+    company: "Ramp",
+    title: "Senior Frontend Engineer",
+    location: "remote",
+    salary: "$180k–$210k",
+    posting_url: "https://jobs.ashbyhq.com/ramp/senior-frontend-engineer",
+  },
+  { company: "Plaid", title: "Software Engineer, Platform" },
+];
+
 const PARTICIPANTS = {
   recruiter: [{ role: "Recruiter", name: "Dana Lee" }],
   other: [
@@ -159,11 +171,13 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
       for (const p of added.participants) met.set(p.role, p.id);
     }
   }
+  for (const posting of POSTINGS) await call(jobSeekerId, "POST", "/postings", posting);
 }
 
 export async function removeTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
   const existing = await call(jobSeekerId, "GET", "/applications");
   for (const a of existing) await call(jobSeekerId, "DELETE", `/applications/${a.id}`);
+  for (const p of await call(jobSeekerId, "GET", "/postings")) await call(jobSeekerId, "DELETE", `/postings/${p.id}`);
   return existing.length;
 }
 
@@ -185,7 +199,6 @@ async function removeTestShareLinks(jobSeekerId) {
 /**
  * Runs `fn` with `jobSeekerId` holding exactly these applications, one access token and one Share
  * link (so the Account page has one of each to list, change and stop), emptied again afterwards.
- * Filled before their first visit to Home, so onboarding never adds sample applications.
  */
 export async function withTestApplications(jobSeekerId, fn) {
   // Clear anything a crashed run left.
@@ -210,7 +223,7 @@ export async function withTestApplications(jobSeekerId, fn) {
 
 /**
  * Runs `fn` with `jobSeekerId` holding no applications, so Home shows its empty states.
- * Onboarded first, or their first visit to Home would add sample applications.
+ * Onboarded first, so the Account page finds their record.
  */
 export async function withNoApplications(jobSeekerId, fn) {
   await call(jobSeekerId, "POST", "/me/onboard");

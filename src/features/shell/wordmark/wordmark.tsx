@@ -6,14 +6,15 @@ type Mark = "footprint" | "tile" | "bigfoot";
 
 /**
  * Text mark: job hunting is chasing Bigfoot. The footprint is Lucide's; the browser-tab icon is Bigfoot's face (scripts/app-icons.sh).
- * `compact` keeps only the mark on phones, where a busy header has no room for the name;
+ * `compact` keeps only the mark below 768 px, where a busy header has no room for the name beside
+ * its four pills (BIG-305);
  * the link around it must then carry an aria-label.
  */
 export function Wordmark({ compact = false, mark = "footprint" }: { compact?: boolean; mark?: Mark }) {
   return (
     <span className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-heading">
       <WordmarkMark mark={mark} />
-      <span className={compact ? "max-sm:sr-only" : undefined}>Bigfoot</span>
+      <span className={compact ? "max-md:sr-only" : undefined}>Bigfoot</span>
     </span>
   );
 }

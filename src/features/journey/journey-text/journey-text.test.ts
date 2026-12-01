@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
-import { dayDotClasses, journeyNext, journeyStatus, passcodeError, progressLabel } from "@/features/journey/journey-text/journey-text";
+import { journeyNext, journeyStatus, passcodeError, progressLabel } from "@/features/journey/journey-text/journey-text";
 
 // Local times: the tests check the viewer's own day, whatever time zone they run in.
 const NOW = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
@@ -57,16 +57,6 @@ describe("journeyNext", () => {
     const tbd = { category: "people_management" as const, title: "Leadership", at: null, completed: false };
     const panel = interview(on(27), "Panel");
     expect(journeyNext(app({ interviews: [interview(on(20)), panel, tbd] })).upcoming).toEqual([panel, tbd]);
-  });
-});
-
-describe("dayDotClasses", () => {
-  const dated = (at: string) => ({ application: app(), interview: interview(at) });
-
-  it("is the brand colour while any interview that day is ahead, grey once all are done, and none without any", () => {
-    expect(dayDotClasses([dated(on(25, 8)), dated(on(25, 15))], NOW)).toBe("bg-brand");
-    expect(dayDotClasses([dated(on(25, 8))], NOW)).toBe("bg-body-subtle");
-    expect(dayDotClasses([], NOW)).toBe("");
   });
 });
 

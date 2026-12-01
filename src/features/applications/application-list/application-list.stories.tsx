@@ -385,7 +385,7 @@ export const Few: Story = {
 
 export const Empty: Story = { args: { applications: [] } };
 
-/** Sample applications, which a new job seeker starts with, carry a Sample badge. */
+/** Sample applications, which job seekers who signed up before BIG-326 keep, carry a Sample badge. */
 export const Sample: Story = {
   args: {
     applications: previewApplications(NOW).map((a) => ({ ...a, is_sample: true })),

@@ -118,7 +118,7 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | Frontend (Vitest, `npm test`), every file in `src` but stories, tests, and `src/lib/mock-data.ts` | statements 84, branches 84, functions 80, lines 85 | `thresholds` in `vitest.config.mts` |
 | Frontend domain and data access alone, `src/lib` | statements 97, branches 97, functions 98, lines 97 | `"src/lib/**"` in `thresholds` in `vitest.config.mts` |
 | API (pytest-cov, `npm run test:api`), line and branch coverage of `api/app` | 97% | `fail_under` in `api/pyproject.toml` |
-| API unit tests alone (`npm run test:api:unit`), line and branch coverage of the logic modules: `auth`, `domain`, `models`, `monitoring`, `responses`, `samples`, `settings` | 98% | `--cov-fail-under` and the `--cov` list in `test:api:unit` in `package.json`; a new logic module joins the list |
+| API unit tests alone (`npm run test:api:unit`), line and branch coverage of the logic modules: `auth`, `domain`, `models`, `monitoring`, `responses`, `settings` | 98% | `--cov-fail-under` and the `--cov` list in `test:api:unit` in `package.json`; a new logic module joins the list |
 
 ## Where code goes
 

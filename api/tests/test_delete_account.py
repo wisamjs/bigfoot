@@ -9,7 +9,7 @@ from tests.conftest import TEST_SCHEMA
 
 
 def onboard(client, headers):
-    assert client.post("/me/onboard", headers=headers).status_code == 200
+    assert client.post("/me/onboard", headers=headers).status_code == 204
 
 
 def applications(client, headers):
@@ -36,6 +36,8 @@ def test_requires_a_token(client):
 def test_deletes_the_job_seeker_and_all_their_applications(settings, client, token):
     onboard(client, token())
     add(client, token())
+    posting = {"company": "Alder & Finch", "title": "Platform Engineer"}
+    assert client.post("/postings", json=posting, headers=token()).status_code == 201, "a posting goes too (BIG-304)"
     for app in applications(client, token()):
         body = {
             "category": "technical",
@@ -54,7 +56,6 @@ def test_deletes_the_job_seeker_and_all_their_applications(settings, client, tok
     assert query(settings, "select 1 from interview_participants") == []
     assert query(settings, "select 1 from job_seekers where job_seeker_id = 'alice'") == []
     assert query(settings, "select 1 from applications where job_seeker_id = 'alice'") == []
-    # The sample posting goes too (BIG-304).
     assert query(settings, "select 1 from postings where job_seeker_id = 'alice'") == []
 
 
@@ -76,19 +77,15 @@ def test_is_idempotent(client, token):
     assert client.delete("/me", headers=token()).status_code == 204
 
 
-def test_signing_in_again_starts_fresh_with_sample_applications(client, token):
+def test_signing_in_again_starts_fresh(client, token):
     """Decided 2026-11-11 (BIG-11): a deleted job seeker who signs in again is a new one."""
     onboard(client, token())
-    for app in applications(client, token()):
-        client.delete(f"/applications/{app['id']}", headers=token())
     add(client, token(), "Kept")
 
     client.delete("/me", headers=token())
-    res = client.post("/me/onboard", headers=token())
+    onboard(client, token())
 
-    assert res.json() == {"samples_seeded": True}
-    apps = applications(client, token())
-    assert apps and all(a["is_sample"] for a in apps)
+    assert applications(client, token()) == []
 
 
 def test_logs_each_deletion_without_personal_information(settings, client, token):

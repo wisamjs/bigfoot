@@ -18,7 +18,7 @@ import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mj
 // docs/snapshots/: .storybook/snapshots.ts takes the picture, saveSnapshot stores it. Those runs draw
 // at SNAPSHOT_SCALE pixels per CSS pixel, a retina screen's sharpness; other runs (CI's) at 1.
 
-/** Pixels per CSS pixel in the pictures, which every PR commits (.githooks/pre-commit). */
+/** Pixels per CSS pixel in the pictures: they stay on this machine (git-ignored), so size matters little. */
 const SNAPSHOT_SCALE = 2;
 const SNAPSHOTS = Boolean(process.env.SNAPSHOTS_LOG);
 

@@ -14,6 +14,7 @@ import {
   deleteInterviewAndLeaveAction,
   deletePostingAction,
   markAppliedAction,
+  markAppliedAndOpenAction,
   updateApplicationAction,
   updateInterviewAction,
   updatePostingAction,
@@ -267,7 +268,7 @@ describe("postings (BIG-304)", () => {
     expect(api.updatePosting).toHaveBeenCalledOnce();
   });
 
-  it("mark a posting applied on the day given, and refresh the page, now the application's", async () => {
+  it("mark a posting applied on the day given, and refresh the postings list it was on", async () => {
     expect(await markAppliedAction("p-1", "2026-11-30")).toEqual({ ok: true });
     expect(api.markApplied).toHaveBeenCalledWith("seeker-1", "p-1", "2026-11-30");
     expect(refresh).toHaveBeenCalledOnce();
@@ -278,10 +279,19 @@ describe("postings (BIG-304)", () => {
     expect(api.markApplied).toHaveBeenCalledOnce();
   });
 
-  it("delete a posting and go to the applications page, without refreshing the page it was on", async () => {
+  it("mark a posting applied from its page and go to the application's page, without refreshing (BIG-305)", async () => {
+    await markAppliedAndOpenAction("p-1", "2026-11-28");
+    expect(api.markApplied).toHaveBeenCalledWith("seeker-1", "p-1", "2026-11-28");
+    expect(redirect).toHaveBeenCalledWith("/applications/p-1");
+    expect(refresh).not.toHaveBeenCalled();
+    expect(await markAppliedAndOpenAction("p-1", "someday")).toMatchObject({ ok: false });
+    expect(redirect).toHaveBeenCalledOnce();
+  });
+
+  it("delete a posting and go to the postings list, without refreshing the page it was on", async () => {
     await deletePostingAction("p-1");
     expect(api.deletePosting).toHaveBeenCalledWith("seeker-1", "p-1");
-    expect(redirect).toHaveBeenCalledWith("/applications");
+    expect(redirect).toHaveBeenCalledWith("/postings");
     expect(refresh).not.toHaveBeenCalled();
   });
 });
