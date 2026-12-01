@@ -14,6 +14,8 @@ import { DESKTOP, MOBILE, NARROW } from "@/test/pages";
 // Actions are mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const meta = {
   component: AddApplicationDialog,
+  // It reads `?save=posting` (BIG-305) from the URL.
+  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications/new" } } },
 } satisfies Meta<typeof AddApplicationDialog>;
 
 export default meta;
@@ -218,7 +220,7 @@ export const NarrowLinkError: Story = linkError({ reason: "not_found", board: "g
  * button, the form's submit, so Enter saves a posting; Add application is secondary.
  */
 const savesPosting: Story = {
-  args: { saves: "posting" },
+  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications/new", query: { save: "posting" } } } },
   play: async ({ userEvent }) => {
     const panel = await form();
     const save = within(panel).getByRole("button", { name: "Save posting" });
