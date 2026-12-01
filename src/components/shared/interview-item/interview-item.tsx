@@ -14,8 +14,8 @@ type Tile = {
 };
 
 type Common = {
-  /** default: a row on its own (an agenda); divided: rows ruled apart in a card; compact: one short line, no tile. */
-  variant?: "default" | "divided" | "compact";
+  /** default: a row on its own (an agenda); compact: one short line, no tile. */
+  variant?: "default" | "compact";
   tile?: Tile;
   /** Over the title, such as the time in a day's stack. */
   overline?: ReactNode;
@@ -28,8 +28,9 @@ type Common = {
   /** Before the mark at the row's end, such as the time or how far off it is. */
   end?: ReactNode;
   /**
-   * Under the title, above the row's link, so its text can be selected: a completed interview's
-   * notes. An element or null, never `false`, which would leave an empty space under the row.
+   * Under the row, across its full width (under its end too), above the row's link, so its text can
+   * be selected: a completed interview's notes. An element or null, never `false`, which would leave
+   * an empty space under the row.
    */
   children?: ReactElement | null;
 };
@@ -57,12 +58,12 @@ type ReadOnly = Common & { href?: never; name?: never; mark?: never };
  * anywhere on it through ItemLink, and ends in a chevron; a read-only one has neither.
  */
 export function InterviewItem(props: Linked | ReadOnly) {
-  const { variant = "default", tile, end } = props;
+  const { variant = "default", tile, end, children } = props;
   const forEye = textForEye(props);
   const mark = rowMark(props);
   return (
     // group as well as group/item: a mark such as EditMark follows the row's hover through `group`.
-    <Item variant={variant} asChild className="group">
+    <Item variant={variant} asChild className={cn("group", children != null && "flex-wrap")}>
       <li>
         {tile !== undefined && <RowTile tile={tile} hidden={forEye} />}
         <RowContent {...props} />
@@ -72,6 +73,8 @@ export function InterviewItem(props: Linked | ReadOnly) {
             {mark}
           </ItemActions>
         )}
+        {/* Its own line under the row (flex-wrap), spaced by the row's gap. */}
+        {children != null && <div className="relative z-10 min-w-0 basis-full">{children}</div>}
       </li>
     </Item>
   );
@@ -82,25 +85,18 @@ function textForEye(props: Linked | ReadOnly): true | undefined {
   return props.href !== undefined && props.name !== undefined ? true : undefined;
 }
 
-/** The line over the title, the title, the line under it, and anything below (notes). */
+/** The line over the title, the title, and the line under it. */
 function RowContent(props: Linked | ReadOnly) {
-  const { variant = "default", overline, subtitle, children } = props;
-  const divided = variant === "divided";
+  const { overline, subtitle } = props;
   return (
-    // Divided rows space their lines themselves (the subtitle's mt-1).
-    <ItemContent className={divided ? "gap-0" : undefined}>
+    <ItemContent>
       {overline != null && (
         <span aria-hidden={textForEye(props)} className="text-sm font-bold text-body">
           {overline}
         </span>
       )}
       <RowTitle {...props} />
-      {subtitle != null && (
-        <ItemDescription aria-hidden={textForEye(props)} className={divided ? "mt-1" : undefined}>
-          {subtitle}
-        </ItemDescription>
-      )}
-      {children != null && <div className="relative z-10 mt-3">{children}</div>}
+      {subtitle != null && <ItemDescription aria-hidden={textForEye(props)}>{subtitle}</ItemDescription>}
     </ItemContent>
   );
 }
@@ -122,11 +118,7 @@ function RowTile({ tile, hidden }: { tile: Tile; hidden: true | undefined }) {
 /** The title, as the row's link when it has one, with anything beside it. */
 function RowTitle(props: Linked | ReadOnly) {
   const { variant = "default", title, titleAside, past = false } = props;
-  const className = cn(
-    variant === "compact" && "font-normal",
-    past && "text-body",
-    variant === "divided" && props.href !== undefined && "type-card-title group-hover/item:text-fg-brand-strong",
-  );
+  const className = cn(variant === "compact" && "font-normal", past && "text-body");
   const text =
     props.href === undefined ? (
       title

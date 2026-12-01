@@ -73,14 +73,15 @@ export const Unscheduled: Story = {
   },
 };
 
-/** The application page's card: rows ruled apart, the category beside the title, the notes below, selectable. */
-export const Divided: Story = {
+/**
+ * The application page's card, in a day: the time over the title, the category beside it, and the
+ * notes on their own line under the whole row, the edit mark's column included, selectable.
+ */
+export const WithNotes: Story = {
   render: row({
-    variant: "divided",
     href,
-    tile: { at, tone: "muted" },
+    overline: "12:00 PM",
     titleAside: <span className="text-sm text-body">Technical</span>,
-    subtitle: "Wed, Nov 25 · 12:00 PM",
     children: <p className="m-0 type-body text-heading">It went well: we talked through the design of the booking flow.</p>,
   }),
   play: async ({ canvas }) => {
