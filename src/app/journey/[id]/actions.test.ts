@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/lib/api";
 import { VIEWER_COOKIE } from "@/lib/viewer";
-import { lockAction, openJourneyAction } from "./actions";
+import { lockAction, openJourneyAction } from "@/app/journey/[id]/actions";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));

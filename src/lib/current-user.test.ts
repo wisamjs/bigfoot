@@ -1,6 +1,6 @@
 import type { Session } from "next-auth";
 import { describe, expect, it } from "vitest";
-import { toCurrentUser } from "./current-user";
+import { toCurrentUser } from "@/lib/current-user";
 
 function session(user: Partial<Session["user"]>): Session {
   return { user, expires: "2026-12-25T00:00:00Z" } as Session;

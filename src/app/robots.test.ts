@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import robots from "./robots";
-import sitemap from "./sitemap";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 
 describe("robots.txt", () => {
   const { rules, sitemap: sitemapUrl } = robots();

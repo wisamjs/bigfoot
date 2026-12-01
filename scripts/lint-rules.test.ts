@@ -258,6 +258,32 @@ describe("each feature's one index.ts (BIG-281)", () => {
   });
 });
 
+describe("alias imports outside the components and features (BIG-335)", () => {
+  const files = ["src/lib/calendar.test.ts", "src/app/page.tsx", "src/test/pages.ts", "src/proxy.ts"];
+
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: files[0] });
+  }, 60_000);
+
+  async function errors(source: string, filePath: string) {
+    const [result] = await eslint.lintText(`import { x } from "${source}";\nexport { x };\n`, { filePath });
+    return result.messages.filter((m) => m.ruleId === "no-restricted-imports").map((m) => m.message);
+  }
+
+  it.each(files)("stop %s importing by relative path, and let it import by alias", async (filePath) => {
+    for (const source of ["./calendar", "../lib/calendar"]) {
+      expect(await errors(source, filePath)).toEqual([expect.stringContaining("not relative path")]);
+    }
+    expect(await errors("@/lib/calendar", filePath)).toEqual([]);
+  });
+
+  it("still hold a route to the design system's index.ts", async () => {
+    expect(await errors("@/components/ui/button/button", files[1])).toEqual([
+      expect.stringContaining('Import the design system from "@/components/ui"'),
+    ]);
+  });
+});
+
 describe("the design system's components, never their raw elements (BIG-82)", () => {
   const feature = "src/features/auth/auth-card/auth-card.tsx";
   const story = "src/features/journey/link-gone/link-gone.stories.tsx";

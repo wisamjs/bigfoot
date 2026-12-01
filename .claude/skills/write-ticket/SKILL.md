@@ -23,9 +23,11 @@ Each step ends when its **done** line holds. Tickets live in Linear team `BIG`; 
 
    **Done:** every decision the owner made is a checkable criterion, and nothing outside *Agent notes* needs the code to understand.
 
-4. **Scope.** A change the owner scopes as "all" or "everywhere" covers UI, code, tests, scripts, `GLOSSARY.md`, docs, and merged ADRs alike. Make it mechanical: the last criterion is a `git grep -i <term>` that finds nothing (or only a named redirect), and a retired term goes into `cspell.json`'s `flagWords`. Ask the owner only about a redirect for an old URL, since dropping one breaks bookmarks.
+4. **Scope.**
+   - A change the owner scopes as "all" or "everywhere" covers UI, code, tests, scripts, `GLOSSARY.md`, docs, and merged ADRs alike. Make it mechanical: the last criterion is a `git grep -i <term>` that finds nothing (or only a named redirect), and a retired term goes into `cspell.json`'s `flagWords`. Ask the owner only about a redirect for an old URL, since dropping one breaks bookmarks.
+   - A change the owner scopes by a shared component ("they use the same component", "wherever X shows") covers every place that uses it. Find them with `git grep -l <Component> -- src` on `origin/main`. Each place becomes a criterion, or a question to the owner before you file. "Out of scope" lists only places the owner excluded.
 
-   **Done:** an "everywhere" change lists no exceptions beyond a redirect the owner approved.
+   **Done:** an "everywhere" change lists no exceptions beyond a redirect the owner approved, and a change scoped by a shared component has a criterion for every file `git grep -l <Component> -- src` finds, bar those the owner excluded.
 
 5. **File and report.** `save_issue` with the team, title, description, labels, and project, plus `relatedTo` and `blockedBy` for the tickets from step 1. Linear rewrites `_x_` as `*x*` when it saves, so take any later `patch` anchors from the saved text. When the save fails on Linear's free issue limit, tell the owner rather than deleting or archiving tickets. Reply with the ticket link and a short list of the assumptions you made, so the owner can correct them in one message.
 

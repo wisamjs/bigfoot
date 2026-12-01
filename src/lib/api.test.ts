@@ -39,7 +39,7 @@ import {
   updateApplication,
   updateInterview,
   updatePosting,
-} from "./api";
+} from "@/lib/api";
 
 // `use cache` and next/cache's cacheTag/cacheLife only work inside a Next.js build, so these tests
 // check what the cached read does on a miss. That it is kept, tagged per job seeker and expired by

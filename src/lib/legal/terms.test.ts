@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TERMS_CHANGES, TERMS_EFFECTIVE_DATE } from "./terms";
+import { TERMS_CHANGES, TERMS_EFFECTIVE_DATE } from "@/lib/legal/terms";
 
 describe("Terms of Service versioning", () => {
   it("takes effect on the date of the newest change", () => {

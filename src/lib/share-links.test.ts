@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expiry, followingText, lastOpened, shareLinkPath, shortDate, suggestPasscode } from "./share-links";
+import { expiry, followingText, lastOpened, shareLinkPath, shortDate, suggestPasscode } from "@/lib/share-links";
 import { time } from "@/lib/format";
 
 const NOW = new Date(2026, 10, 25, 14, 0);

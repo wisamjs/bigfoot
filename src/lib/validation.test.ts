@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { XSS_TEXT, XSS_URLS } from "@/test/xss";
-import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "./account";
-import { APPLICATION_MAX_LENGTHS, DIDNT_HAPPEN, INTERVIEW_NOTES_MAX_LENGTHS, OFFICE_DAYS } from "./applications";
+import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
+import { APPLICATION_MAX_LENGTHS, DIDNT_HAPPEN, INTERVIEW_NOTES_MAX_LENGTHS, OFFICE_DAYS } from "@/lib/applications";
 import {
   accessTokenNameError,
   applicationErrors,
@@ -16,7 +16,7 @@ import {
   postingErrors,
   shareLinkLabelError,
   summarize,
-} from "./validation";
+} from "@/lib/validation";
 
 const valid = { company: "Birch", title: "Engineer", applied_on: "2026-11-01" };
 

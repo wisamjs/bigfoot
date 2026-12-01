@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Application, Interview } from "./applications";
-import { applicationsCsv, dataExportJson, exportFileName, neutralizeFormula } from "./data-export";
+import type { Application, Interview } from "@/lib/applications";
+import { applicationsCsv, dataExportJson, exportFileName, neutralizeFormula } from "@/lib/data-export";
 import { posting } from "@/test/applications";
 
 const ts = "2026-11-02T15:00:00.000Z";
