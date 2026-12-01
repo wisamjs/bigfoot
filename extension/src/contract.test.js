@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIELD_LENGTH, jobDetails, newApplication } from "./application.js";
 import { POSTING_URL_LENGTH } from "./posting-url.js";
-import { DEFAULTS, TOKEN_PATTERN, originPattern } from "./settings.js";
+import { DEFAULTS, LOCAL_API_HOSTS, TOKEN_PATTERN, originPattern } from "./settings.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const openapi = JSON.parse(read("../../api/openapi.json"));
@@ -78,5 +78,9 @@ describe("access tokens and addresses", () => {
 
   it("has the host permission for the default API", () => {
     expect(manifest.host_permissions).toContain(originPattern(DEFAULTS.apiUrl));
+  });
+
+  it("can ask for a local API, and no other", () => {
+    expect(manifest.optional_host_permissions).toEqual(LOCAL_API_HOSTS.map((host) => originPattern(`http://${host}`)));
   });
 });
