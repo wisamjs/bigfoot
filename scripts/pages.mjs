@@ -15,7 +15,8 @@
 //             redirect a page streams while it renders
 //   states    what a click or typing opens or reveals (a dialog, a toggled column, an error); a11y
 //             checks each one, signed in as a user holding scripts/dev-applications.mjs's
-//             applications and access token, and `npm run capture -- --state <name>` captures one. Each step clicks
+//             applications and access token, from fresh cookies (nothing an earlier state left), and
+//             `npm run capture -- --state <name>` captures one. Each step clicks
 //             the first element matching `click` whose text includes `text` (with `pointer: true` it
 //             presses it first, as a Radix menu opens on pointerdown), or types `value` into
 //             the first element matching `fill`; `expect` is text the state must show.
