@@ -1,5 +1,5 @@
 #!/bin/sh
-# Before every commit, scripts/pre-commit.mjs fixes what it can in the staged files (ESLint's --fix, Prettier,
+# Before every commit, merge commits included (.githooks/pre-merge-commit runs this hook), scripts/pre-commit.mjs fixes what it can in the staged files (ESLint's --fix, Prettier,
 # Ruff's formatter) and stages the fixes, then runs the checks of npm run verify: spelling, formatting, design
 # tokens, stories present, Python lint and format, the API unit tests, the staged OpenAPI schema, types, lint,
 # every Vitest test with the coverage floor, and the story tests in Chrome. Spelling, formatting, lint, and
@@ -11,7 +11,8 @@
 # The story tests also retake the picture of every Pages story, dark and light, in docs/snapshots/ (only the ones
 # whose pixels changed), and a passing run stages that folder, so every commit, and so every PR, carries the
 # pictures of the pages it changes.
-# A commit of only .md files runs just the spelling check, and takes no pictures, as CI skips its code checks for a PR
+# Every commit fails when git tracks a file inside a node_modules folder (scripts/check-node-modules.mjs).
+# A commit of only .md files runs just that and the spelling check, and takes no pictures, as CI skips its code checks for a PR
 # of only .md files (scripts/code-changed.mjs).
 # A worktree without its own node_modules is stopped first: see scripts/check-worktree-packages.mjs.
 # Installed by `npm install` (the "prepare" script) and by the SessionStart hook in .claude/settings.json.

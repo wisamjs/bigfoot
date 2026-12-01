@@ -67,6 +67,7 @@ export const CHECKS = [
     commands: (files) => [[bin("cspell"), "--no-progress", "--no-summary", "--no-must-find-files", ...files]],
     parse: located,
   },
+  { name: "node-modules", scope: "always", commands: () => [npmRun("node-modules")], parse: located },
   {
     name: "format",
     scope: ["app", "extension"],

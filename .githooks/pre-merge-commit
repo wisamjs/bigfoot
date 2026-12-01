@@ -1,0 +1,7 @@
+#!/bin/sh
+# A merge that Git commits itself, with no conflicts, runs this hook and not pre-commit, so without it
+# `git merge origin/main` committed whatever it brought in unchecked (BIG-320 tracked 1,908 files from a stale
+# extension/node_modules that way). It runs the pre-commit checks on the merge's staged files, as Git's own
+# sample hook does; a failing check stops the merge, which then waits, staged, for `git commit` or
+# `git merge --abort`. A merge with conflicts already ends in `git commit`, which runs pre-commit.
+exec .githooks/pre-commit
