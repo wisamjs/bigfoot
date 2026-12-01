@@ -11,8 +11,11 @@ import { DATE_TBD, fullDay } from "@/lib/format";
 // Interviews grouped by day: every interview list in the app and the journey lists them this way,
 // so a change to how a day reads is made once.
 
-/** The days' list, and its skeleton's, so the two can't drift apart: inset in a card that runs to its edges. */
-const daysClasses = "gap-1 px-1 pb-3 sm:px-3";
+/**
+ * The days' list, and its skeleton's, so the two can't drift apart: inset in a card that runs to
+ * its edges. Each day's tile column takes a row's px-3 too, so the tiles line up with the card's heading.
+ */
+const daysClasses = "gap-1 px-1 pb-3 sm:px-3 [&>li]:pl-3";
 
 /** The days' list in a card that pads its own content (the application page's interviews card). */
 const paddedDaysClasses = "gap-1";

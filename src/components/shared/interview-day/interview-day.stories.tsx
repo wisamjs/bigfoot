@@ -148,7 +148,15 @@ export const Padded: Story = {
   ),
 };
 
-export const Phone: Story = { ...MOBILE, render: day(today) };
+export const Phone: Story = {
+  ...MOBILE,
+  render: day(today),
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector("ul")!;
+    const column = list.querySelector(":scope > li > div")!;
+    await expect(column.getBoundingClientRect().left - list.parentElement!.getBoundingClientRect().left).toBe(16);
+  },
+};
 
 export const Loading: Story = {
   render: () => <InterviewDaysSkeleton days={3} />,
