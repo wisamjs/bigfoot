@@ -112,6 +112,9 @@ function report(label, found) {
 }
 
 async function signIn(chrome, jobSeekerId) {
+  // Off the last page first: a request it still had going could set a cookie after the clear, such as
+  // a share link's viewer cookie, and the next state would open on the journey, not the passcode.
+  await openPage(chrome, "about:blank", "");
   await chrome.send("Network.clearBrowserCookies");
   if (jobSeekerId !== null) {
     await chrome.send("Network.setCookie", { name: SESSION_COOKIE, value: await createTestSession(jobSeekerId), url: base });
