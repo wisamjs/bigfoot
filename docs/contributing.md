@@ -43,7 +43,7 @@ The test user gets sample applications on first visit. `node scripts/dev-applica
 ## Pictures
 
 - **`npm run storybook`** shows every component and page story, and the design tokens.
-- **`npm run snapshots`** saves every Pages story, in each state, desktop and phone, dark and light, to `docs/snapshots/`. Every commit retakes the ones that changed and commits them (the pre-commit hook stages the folder), so a PR's diff shows each page it changes, before and after.
+- **`npm run snapshots`** saves every Pages story, in each state, desktop and phone, dark and light, to `docs/snapshots/`, which is git-ignored: the pictures stay on this machine. Every commit retakes the ones that changed.
 - **`npm run screenshots`** retakes the README screenshots, with the dev server and API running.
 
 ## Troubleshooting
