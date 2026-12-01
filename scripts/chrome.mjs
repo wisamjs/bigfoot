@@ -205,7 +205,11 @@ async function runStep(chrome, state, step) {
     if (attempt) await sleep(250);
     if ((await chrome.send("Runtime.evaluate", { returnByValue: true, expression })).result.value) return;
   }
-  throw new Error(`State "${state.name}": nothing matches ${JSON.stringify(step)}`);
+  const shown = await chrome.send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `location.pathname + ": " + document.body.innerText.replace(/\\s+/g, " ").slice(0, 300)`,
+  });
+  throw new Error(`State "${state.name}": nothing matches ${JSON.stringify(step)} on ${shown.result.value}`);
 }
 
 /** Whether the input a `fill` step typed into holds its value in React's own props, so a value the input shows but React's state never took doesn't count. */
