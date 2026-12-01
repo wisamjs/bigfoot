@@ -59,3 +59,4 @@ debug-storybook.log
 
 # The pre-commit hook's logs, one per check (scripts/pre-commit.mjs)
 /.precommit-logs/
+bigfoot-chrome.zip

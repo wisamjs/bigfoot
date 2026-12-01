@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
 import { applications, DESKTOP, MOBILE, NARROW, PAGE, postings, unscheduledApplications, user } from "@/test/pages";
+import { expectHeaderAddOnly } from "@/test/adds";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
 // The applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
@@ -21,30 +22,6 @@ type Story = StoryObj<typeof meta>;
 /** The page opened at `query`, such as `{ progress: "waiting" }`. */
 function at(query: Record<string, string>) {
   return { parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications", query } } } };
-}
-
-/**
- * Add application on the right of the "Applications" heading (BIG-258), a 44 px touch target, and
- * the page's one brand button. On a phone, none: the header's floating + is the one brand button
- * (BIG-271).
- */
-async function expectAddInTheHeadingRow(canvasElement: HTMLElement) {
-  const canvas = within(canvasElement);
-  const brand = [...canvasElement.querySelectorAll<HTMLElement>(".btn-brand")].filter((button) => button.checkVisibility());
-  if (canvasElement.ownerDocument.documentElement.clientWidth < 640) {
-    await expect(within(canvasElement.querySelector("main")!).queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
-    await expect(brand.map((button) => button.getAttribute("aria-label"))).toEqual(["Add"]);
-    return;
-  }
-  const add = canvas.getByRole("link", { name: "Add application" });
-  await expect(add).toHaveClass("btn-brand");
-  const box = add.getBoundingClientRect();
-  const heading = canvas.getByRole("heading", { level: 1, name: "Applications" }).getBoundingClientRect();
-  await expect(box.top).toBeLessThan(heading.bottom);
-  await expect(box.bottom).toBeGreaterThan(heading.top);
-  await expect(box.left).toBeGreaterThan(heading.right);
-  await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-  await expect(brand).toHaveLength(1);
 }
 
 /**
@@ -85,7 +62,7 @@ export const AllDesktop: Story = {
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
     // The header's pill marks the page; on a phone the header's menu does (BIG-262).
     await expect(context.canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectHeaderAddOnly(context.canvasElement);
   },
 };
 export const AllMobile: Story = {
@@ -94,7 +71,7 @@ export const AllMobile: Story = {
   play: async (context) => {
     await all.play!(context);
     await expectPhoneList(context.canvasElement);
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectHeaderAddOnly(context.canvasElement);
   },
 };
 /** The narrowest phone, 320px: nothing scrolls sideways. */
@@ -106,7 +83,7 @@ export const AllNarrow: Story = {
     const doc = context.canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
     await expectPhoneList(context.canvasElement);
-    await expectAddInTheHeadingRow(context.canvasElement);
+    await expectHeaderAddOnly(context.canvasElement);
   },
 };
 
@@ -166,13 +143,13 @@ export const DateTbdDesktop: Story = {
   },
 };
 
-/** No applications at all: Bigfoot and Add your first application, the page's one brand button. */
+/** No applications at all: Bigfoot and Add your first application, main's one brand button. */
 const none: Story = {
   args: { applications: [] },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { name: "Your search starts here" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Add your first application" })).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: "Add application" })).not.toBeInTheDocument();
+    await expectHeaderAddOnly(canvasElement, { empty: true });
   },
 };
 export const NoApplicationsDesktop: Story = { ...none, ...DESKTOP };

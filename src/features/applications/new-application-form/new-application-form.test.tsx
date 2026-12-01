@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { showToast } from "@/components/ui";
-import { AddApplicationLink } from "@/features/applications/add-links/add-links";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { NewApplicationForm } from "@/features/applications/new-application-form/new-application-form";
 import { expectNothingInjected, forgetXss, XSS_NOW, XSS_TEXT } from "@/test/xss";
@@ -40,11 +39,6 @@ function openAdd() {
 }
 
 describe("Add application", () => {
-  it("is a link from Home, which opens over the page it's on", () => {
-    render(<AddApplicationLink place="card" />);
-    expect(screen.getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
-  });
-
   it("asks for a posting link, or the company and title: no applied date, location, or salary", () => {
     const { form } = openAdd();
     expect(within(form).getByLabelText("Posting link")).toHaveValue("");

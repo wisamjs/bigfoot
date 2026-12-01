@@ -41,3 +41,8 @@ face -alpha remove -alpha off -strip -define icon:auto-resize=48,32,16 src/app/f
 art -resize 630x630 -background "$BG" -gravity center -extent 1200x630 \
   -alpha remove -alpha off -strip src/app/opengraph-image.png
 cp src/app/opengraph-image.png src/app/twitter-image.png
+
+# The Chrome extension's toolbar and store icons (extension/manifest.json): the browser-tab face.
+for size in 16 32 48 128; do
+  face -resize "${size}x${size}" -alpha remove -alpha off -strip "extension/icons/icon-$size.png"
+done

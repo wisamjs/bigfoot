@@ -75,7 +75,7 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/add-links/add-links.tsx": "/home",
+  "src/features/applications/empty-add-application-link/empty-add-application-link.tsx": "/home",
   "src/features/applications/deleted-notice/deleted-notice.tsx": "/applications/[id]",
   "src/features/auth/auth-button/auth-button.tsx": "/sign-in",
   "src/features/auth/auth-card/auth-card.tsx": "/sign-in",

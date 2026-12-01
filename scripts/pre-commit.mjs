@@ -6,7 +6,7 @@
 //   stage stays partial; the checks report it instead.
 // - Then every check runs, a few at once, even after one fails. Spelling, Prettier, ESLint, and Ruff
 //   look at the staged files only; the rest (design tokens, stories present, the API unit tests, the
-//   OpenAPI schema, types, the Vitest tests with their coverage floor, the extension's tests, and every
+//   OpenAPI schema, types, the Vitest tests with their coverage floor (the extension's among them), and every
 //   story in Chrome) look at the whole project, as `npm run verify` does, so committing is still the
 //   verify run.
 // - Each check writes everything it printed to .precommit-logs/<check>.log, ending with one
@@ -31,7 +31,7 @@ const JOBS = Number(process.env.PRE_COMMIT_JOBS) || Math.max(1, Math.min(4, Math
 /** The longest error line printed in a failure summary; the log keeps it whole. */
 const SUMMARY_WIDTH = 300;
 
-const PRETTIER_FILES = /\.(ts|tsx|mts|mjs|css)$/;
+const PRETTIER_FILES = /\.(ts|tsx|mts|mjs|js|css|html)$/;
 const ESLINT_FILES = /\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$/;
 const PYTHON_FILES = /^(api|scripts)\/.+\.py$/;
 const CSPELL = JSON.parse(readFileSync(join(ROOT, "cspell.json"), "utf8"));
@@ -54,8 +54,8 @@ export function spelled(path, { files, ignorePaths }) {
 
 /**
  * The checks, in `npm run verify`'s order. `scope` says which commits run it: "always", "extension"
- * for one that touches the Chrome extension, or, left out, "app" for one that touches the app
- * (scripts/code-changed.mjs). `files` picks the staged files a check looks at (one without it looks at
+ * for one that touches the Chrome extension, a list of those, or, left out, "app" for one that touches
+ * the app (scripts/code-changed.mjs). `files` picks the staged files a check looks at (one without it looks at
  * the whole project, and one whose pick is empty is skipped); `commands` builds what it runs from
  * those and a scratch folder; `parse` turns a failing run into one `file:line: message` per error.
  */
@@ -69,11 +69,12 @@ export const CHECKS = [
   },
   {
     name: "format",
+    scope: ["app", "extension"],
     files: (staged) => staged.filter((path) => PRETTIER_FILES.test(path)),
     commands: (files) => [[bin("prettier"), "--list-different", "--ignore-unknown", "--no-error-on-unmatched-pattern", ...files]],
     parse: prettierErrors,
   },
-  { name: "tokens", commands: () => [npmRun("tokens")], parse: located },
+  { name: "tokens", scope: ["app", "extension"], commands: () => [npmRun("tokens")], parse: located },
   { name: "stories", commands: () => [npmRun("stories")], parse: located },
   {
     name: "ruff",
@@ -95,6 +96,7 @@ export const CHECKS = [
   { name: "tsc", commands: () => [npmRun("typecheck", "--pretty", "false")], parse: tscErrors },
   {
     name: "eslint",
+    scope: ["app", "extension"],
     files: (staged) => staged.filter((path) => ESLINT_FILES.test(path)),
     report: "eslint.json",
     commands: (files, tmp) => [
@@ -304,11 +306,11 @@ export function errorsOf({ code, output }, parsed) {
 
 /**
  * Whether a check runs for a commit that touches `touched` (scripts/code-changed.mjs), by its scope.
- * @param {{ scope?: string }} check "always", "app" (the default), or "extension"
+ * @param {{ scope?: string | string[] }} check "always", "app" (the default), "extension", or a list
  * @param {Record<string, boolean>} touched
  */
 export function checkRuns({ scope = "app" }, touched) {
-  return scope === "always" || touched[scope];
+  return scope === "always" || [scope].flat().some((part) => touched[part]);
 }
 
 const ENV = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };

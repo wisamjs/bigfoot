@@ -9,7 +9,7 @@ import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/
  */
 export const ADD_APPLICATION_HREF = "/applications/new";
 
-/** The Add interview page with no application chosen, opened from the header's + (BIG-271). */
+/** The Add interview page with no application chosen, opened from the header's + (BIG-271, BIG-272). */
 export const ADD_INTERVIEW_HREF = "/interviews/new";
 
 /** The applications list's search param for its progress filter (BIG-252): `?progress=waiting`. */
@@ -23,9 +23,11 @@ export function applicationsHref(progress: ProgressFilter = "all") {
 /** The search param that chooses the Add interview page's application. */
 export const APPLICATION_PARAM = "application";
 
-/** The Add interview page, with an application already chosen when `applicationId` is given. */
-export function addInterviewHref(applicationId?: string) {
-  if (!applicationId) return ADD_INTERVIEW_HREF;
+/**
+ * The Add interview page with `applicationId` already chosen, from an application's own Add
+ * interview. The header's + opens `ADD_INTERVIEW_HREF`, with none chosen.
+ */
+export function addInterviewHref(applicationId: string) {
   return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
 }
 

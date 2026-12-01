@@ -1,5 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
-import { AddApplicationLink } from "@/features/applications/add-links/add-links";
+import type { ReactNode } from "react";
 import { ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { ApplicationsCard, FilteredApplications } from "@/features/applications/filtered-applications/filtered-applications";
 import { PostingsCard } from "@/features/applications/postings-card/postings-card";
@@ -26,8 +25,6 @@ export function ApplicationsPage({
     <ApplicationsLayout
       header={<AppHeader user={user} current="/applications" />}
       summary={<SummaryLine counts={applicationsSummary(applications)} />}
-      // With no applications, the empty card's own "Add your first application" is the one brand button.
-      add={applications.length > 0 ? <AddApplicationLink place="page" /> : undefined}
     >
       <PostingsCard postings={postings} />
       <FilteredApplications applications={applications} />
@@ -49,7 +46,6 @@ export function ApplicationsPageSkeleton() {
             <Skeleton className="inline-block h-4 w-56 max-w-full align-middle" />
           </p>
         }
-        add={<Skeleton className="h-11 w-44 max-sm:hidden" />}
       >
         <div className="hidden items-center gap-3 lg:flex">
           <span className="text-sm font-medium text-heading">Progress</span>
@@ -70,31 +66,17 @@ export function ApplicationsPageSkeleton() {
 }
 
 /**
- * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading,
- * with Add application on its right at every width (BIG-258), the summary line, then the filter and
- * the card.
+ * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading, the
+ * summary line, then the filter and the card. No add in the heading: the header's + adds (BIG-272).
  */
-function ApplicationsLayout({
-  header,
-  summary,
-  add,
-  children,
-}: {
-  header: ReactNode;
-  summary: ReactNode;
-  add?: ReactElement;
-  children: ReactNode;
-}) {
+function ApplicationsLayout({ header, summary, children }: { header: ReactNode; summary: ReactNode; children: ReactNode }) {
   return (
     <>
       {header}
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-4">
-              <h1 className="m-0 type-page-title text-heading">Applications</h1>
-              {add}
-            </div>
+            <h1 className="m-0 type-page-title text-heading">Applications</h1>
             {summary}
           </div>
           {children}
