@@ -1,0 +1,78 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { cn } from "cn";
+import { ItemGroup, Skeleton } from "@/components/ui";
+import { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
+import { useIsClient } from "@/hooks/use-is-client";
+import { DATE_TBD, fullDay } from "@/lib/format";
+
+// Interviews grouped by day (BIG-328): one DateTile per day on the left, that day's interviews
+// stacked beside it. Home's interviews card, the interviews page, and the journey's "After that"
+// all list interviews this way, so a change to how a day reads is made once.
+
+/** The days' list, and its skeleton's, so the two can't drift apart. */
+const daysClasses = "gap-1 px-1 pb-3 sm:px-3";
+
+/** A day's tile column: the tile lines up with its first row's title block (the row's py-2.5). */
+const tileColumnClasses = "flex w-14 shrink-0 flex-col items-center gap-2 pt-2.5";
+
+/** A list of days, each an InterviewDay. */
+export function InterviewDays({ children, className }: { children: ReactNode; className?: string }) {
+  return <ItemGroup className={cn(daysClasses, className)}>{children}</ItemGroup>;
+}
+
+/**
+ * One day of interviews: its DateTile, then its rows (InterviewItems without a tile) stacked beside
+ * it. Today's tile (`tone="today"`) is blue, with "Today" under it and a blue rail beside its rows.
+ * `at` is any moment of the day, or null for the interviews page's Date TBD group, whose tile reads
+ * "TBD". The tile is for the eye; screen readers hear the day written out before its rows.
+ */
+export function InterviewDay({ at, tone = "outline", children }: { at: string | null; tone?: DateTileTone; children: ReactNode }) {
+  const today = tone === "today";
+  return (
+    <li className="flex gap-1 sm:gap-2">
+      <div aria-hidden className={tileColumnClasses}>
+        <DateTile at={at} tone={tone} />
+        {today && (
+          <>
+            <span className="type-eyebrow text-tone-blue-fg">Today</span>
+            <span className="min-h-4 w-0.5 flex-1 rounded-full bg-tone-blue-line" />
+          </>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <DayName at={at} />
+        <ItemGroup className="gap-0.5">{children}</ItemGroup>
+      </div>
+    </li>
+  );
+}
+
+/** The day written out for screen readers ("Wednesday, December 2"), in the viewer's time zone once in the browser. */
+function DayName({ at }: { at: string | null }) {
+  const isClient = useIsClient();
+  if (at === null) return <span className="sr-only">{DATE_TBD}</span>;
+  if (!isClient) return null;
+  return <span className="sr-only">{fullDay(new Date(at))}</span>;
+}
+
+/** `days` days of one row each while they wait for the browser, sized like the real ones. */
+export function InterviewDaysSkeleton({ days }: { days: number }) {
+  return (
+    <ul aria-hidden className={cn("m-0 flex list-none flex-col p-0", daysClasses)}>
+      {Array.from({ length: days }, (_, i) => (
+        <li key={i} className="flex gap-1 sm:gap-2">
+          <div className={tileColumnClasses}>
+            <DateTileSkeleton />
+          </div>
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2.5">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3.5 w-44 max-w-full" />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

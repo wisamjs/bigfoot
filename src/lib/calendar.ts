@@ -60,6 +60,21 @@ export function groupByDay<T>(items: T[], at: (item: T) => string): Map<string, 
   return days;
 }
 
+/**
+ * Items grouped by the local day of their timestamp (`at`), keeping the order they come in: a list
+ * soonest first gives its days soonest first, and one newest first gives them newest first (BIG-328).
+ */
+export function daysInOrder<T>(items: T[], at: (item: T) => string): { key: string; items: T[] }[] {
+  const days: { key: string; items: T[] }[] = [];
+  for (const item of items) {
+    const key = dayKey(new Date(at(item)));
+    const last = days.at(-1);
+    if (last?.key === key) last.items.push(item);
+    else days.push({ key, items: [item] });
+  }
+  return days;
+}
+
 /** A month as Home's `month` search param, YYYY-MM. */
 export function monthParam(start: Date): string {
   return dayKey(start).slice(0, 7);
