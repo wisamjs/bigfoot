@@ -43,7 +43,7 @@ describe("which files a check looks at", () => {
   });
 
   it("runs types, tests, and stories on the whole project, whatever is staged", () => {
-    for (const name of ["tokens", "stories", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
+    for (const name of ["node-modules", "tokens", "stories", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
   });
 });
@@ -52,12 +52,12 @@ describe("which checks a commit runs", () => {
   const run = (touched: { app: boolean; extension: boolean }) =>
     CHECKS.filter((check) => checkRuns(check, touched)).map((check) => check.name);
 
-  it("runs only spelling for docs", () => {
-    expect(run({ app: false, extension: false })).toEqual(["spell"]);
+  it("runs only spelling and the tracked node_modules check for docs", () => {
+    expect(run({ app: false, extension: false })).toEqual(["spell", "node-modules"]);
   });
 
   it("runs spelling, formatting, tokens, lint, and the extension's tests for the extension alone, never the app's other checks", () => {
-    expect(run({ app: false, extension: true })).toEqual(["spell", "format", "tokens", "eslint", "extension"]);
+    expect(run({ app: false, extension: true })).toEqual(["spell", "node-modules", "format", "tokens", "eslint", "extension"]);
   });
 
   it("runs the app's checks for the app, and the extension's tests only when it is touched too", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutDomDumps, digest, failedTests } from "./ci-failures.mjs";
+import { asRunLog, cutDomDumps, digest, failedTests, report } from "./ci-failures.mjs";
 
 const line = (job: string, step: string, text: string) => `${job}\t${step}\t2026-11-23T01:28:24.5Z ${text}`;
 
@@ -89,5 +89,63 @@ describe("failedTests", () => {
 describe("cutDomDumps", () => {
   it("leaves a short dump and other lines alone", () => {
     expect(cutDomDumps(["x", "<div>", "</div>", "y"], 4)).toEqual(["x", "<div>", "</div>", "y"]);
+  });
+});
+
+describe("report (BIG-323)", () => {
+  const run = (databaseId: number, status: string, conclusion = "") => ({
+    databaseId,
+    workflowName: "CI",
+    status,
+    conclusion,
+    headSha: "abc",
+  });
+  const job = (databaseId: number, name: string, status: string, conclusion = "") => ({ databaseId, name, status, conclusion });
+  const never = () => {
+    throw new Error("not read");
+  };
+
+  it("reads a failed job of a run still going from its own log, and names the jobs still running", () => {
+    const jobs = () => [
+      job(1, "fast-checks", "completed", "failure"),
+      job(2, "unit-tests", "completed", "success"),
+      job(3, "storybook (1/2)", "in_progress"),
+      job(4, "runtime", "queued"),
+    ];
+    const jobLog = (id: number) =>
+      id === 1 ? "\ufeff2026-12-01T02:10:57.1Z Run npm run spell\n2026-12-01T02:10:58.2Z Error: unknown word" : never();
+    expect(report("b", [run(9, "in_progress")], { failedLog: never, jobs, jobLog })).toEqual([
+      "# CI (run 9, still running)\n== fast-checks\nRun npm run spell\nError: unknown word\n",
+      "still running: storybook (1/2), runtime",
+    ]);
+  });
+
+  it("says nothing has failed yet while jobs run", () => {
+    const jobs = () => [job(1, "fast-checks", "completed", "success"), job(2, "runtime", "in_progress")];
+    expect(report("b", [run(9, "in_progress")], { failedLog: never, jobs, jobLog: never })).toEqual([
+      "nothing has failed yet in the latest runs of b",
+      "still running: runtime",
+    ]);
+  });
+
+  it("reads a finished run's failed jobs with --log-failed, and skips older commits' runs", () => {
+    const runs = [run(9, "completed", "failure"), run(8, "completed", "success"), { ...run(7, "completed", "failure"), headSha: "old" }];
+    const failedLog = (id: number) => (id === 9 ? line("unit-tests", "Run", "FAIL a.test.ts") : never());
+    expect(report("b", runs, { failedLog, jobs: never, jobLog: never })).toEqual([
+      "# CI (run 9)\n== unit-tests\n✗ a.test.ts\n--\nFAIL a.test.ts\n",
+    ]);
+  });
+
+  it("says when nothing failed, and when there are no runs", () => {
+    expect(report("b", [run(9, "completed", "success")], { failedLog: never, jobs: never, jobLog: never })).toEqual([
+      "✓ nothing failed in the latest runs of b",
+    ]);
+    expect(report("b", [], { failedLog: never, jobs: never, jobLog: never })).toEqual(["no runs for b yet"]);
+  });
+});
+
+describe("asRunLog", () => {
+  it("puts the job on each line of a raw log, so digest groups it", () => {
+    expect(asRunLog("a", "one\ntwo")).toBe("a\tlog\tone\na\tlog\ttwo");
   });
 });
