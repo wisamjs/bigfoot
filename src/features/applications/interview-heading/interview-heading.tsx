@@ -111,6 +111,20 @@ function localOf(values: DateAndTime) {
 }
 
 /**
+ * Whether two sets of fields say the same thing, field by field, as they'd be saved: a change typed
+ * and taken back again is no change (BIG-321).
+ */
+function sameValues(a: Values, b: Values) {
+  return (
+    a.category === b.category &&
+    a.title.trim() === b.title.trim() &&
+    a.noDate === b.noDate &&
+    localOf(a) === localOf(b) &&
+    JSON.stringify(participantInputs(a.participants).inputs) === JSON.stringify(participantInputs(b.participants).inputs)
+  );
+}
+
+/**
  * What differs from what's saved. A date without a time is no date: no time is assumed. Turning
  * Date TBD (or Didn't happen) on clears the date (`noDate`); turning it off sends the date given, or
  * no date for validation to ask for (docs/adr/0009).
@@ -197,7 +211,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
     setShown(saved);
   }
 
-  const changed = editing && values !== opened && Object.keys(changesOf(values, shown)).length > 0;
+  const changed = editing && !sameValues(values, opened) && Object.keys(changesOf(values, shown)).length > 0;
   const focusDate = () => document.getElementById(dateId)?.focus();
   const participantsId = `${id}-participants`;
   const focusParticipants = (key?: string) =>

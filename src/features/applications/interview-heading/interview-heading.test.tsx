@@ -362,6 +362,27 @@ describe("the interview page heading", () => {
         window.history.replaceState(null, "", here);
       }
     });
+
+    it("doesn't ask before leaving the page after a change typed and taken back (BIG-321)", async () => {
+      const { user } = addTheDate();
+      const here = window.location.href;
+      try {
+        const title = within(form()).getByRole("textbox", { name: /^Title/ });
+        await user.type(title, "s");
+        await user.type(title, "{Backspace}");
+        await user.click(screen.getByRole("link", { name: "Home" }));
+        expect(screen.queryByRole("button", { name: "Keep editing" })).not.toBeInTheDocument();
+      } finally {
+        window.history.replaceState(null, "", here);
+      }
+    });
+
+    it("asks before leaving the page after a real change (BIG-321)", async () => {
+      const { user } = addTheDate();
+      await user.type(within(form()).getByRole("textbox", { name: /^Title/ }), "s");
+      await user.click(screen.getByRole("link", { name: "Home" }));
+      expect(await screen.findByRole("button", { name: "Keep editing" })).toBeInTheDocument();
+    });
   });
 
   it("stays open on a tap on the disabled date, a label, or the Date TBD label, which flips the switch (BIG-320)", async () => {

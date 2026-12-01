@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, within } from "storybook/test";
+import { expect, fireEvent, screen, within } from "storybook/test";
 import { isAbandoned, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
 import { expectBigfootClear } from "@/test/art";
 import {
@@ -144,7 +144,8 @@ export const DateTbdMobile: Story = { ...withArt(dateTbd, ["writing"]), ...MOBIL
 
 /**
  * Opened from Add the date (BIG-221): Edit details is open with Date TBD off, ready for the date
- * (BIG-320). Tapping the date opens its calendar, and picking a day keeps Edit details open.
+ * (BIG-320). Tapping the date opens its calendar, and picking a day keeps Edit details open. So
+ * does scrolling the page with a finger that starts outside it, on the notes (BIG-321).
  */
 const addTheDate: Story = {
   args: { ...page(harbour, "leadership", unscheduledApplications), editDetails: true },
@@ -154,6 +155,15 @@ const addTheDate: Story = {
     await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
     await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
     await expect(canvas.getByLabelText("Time")).toBeEnabled();
+    // A touch scroll: the browser cancels the press once the finger moves, and no click follows.
+    const outside = canvas.getAllByRole("heading", { level: 2 })[0];
+    fireEvent.pointerDown(outside, { pointerType: "touch" });
+    window.scrollBy(0, 200);
+    fireEvent.pointerCancel(outside, { pointerType: "touch" });
+    window.scrollTo(0, 0);
+    await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
+    // Nothing was saved, so nothing was checked: no problem shows.
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
 export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
