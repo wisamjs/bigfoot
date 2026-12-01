@@ -53,7 +53,8 @@ If you type or change the company or title, it looks again. This tells Greenhous
 - `activeTab` and `scripting`: read the posting on the tab you clicked the button on, only then. On LinkedIn, only the tab's address and title.
 - `storage`: keep the token and addresses.
 - None for Greenhouse, Ashby, and Gem: their job board APIs answer any site.
-- `https://bigfoot-api.vercel.app/*`: call Bigfoot's API. Another API address asks for its own permission when you save it.
+- `https://bigfoot-api.vercel.app/*`: call Bigfoot's API.
+- Optional, `http://localhost/*` and `http://127.0.0.1/*`: call a local Bigfoot API, for development. Chrome asks for it when you save a local API address. Settings refuse any other API address, so the extension reaches no other site.
 
 ## Develop
 

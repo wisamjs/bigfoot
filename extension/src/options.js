@@ -1,7 +1,7 @@
 import { createClient } from "./api.js";
 import { showNotice } from "./dom.js";
 import { isHttpUrl } from "./posting-url.js";
-import { DEFAULTS, TOKEN_PATTERN, loadSettings, originPattern, saveSettings, trimSlash } from "./settings.js";
+import { DEFAULTS, TOKEN_PATTERN, apiKind, loadSettings, originPattern, saveSettings, trimSlash } from "./settings.js";
 
 const form = document.getElementById("form");
 const fields = form.elements;
@@ -23,27 +23,39 @@ async function init() {
 
 fields.appUrl.addEventListener("input", () => setAccountLink(fields.appUrl.value));
 
+/** The first field the settings can't be saved with, and why, or null when they can be. */
+function invalidField({ token, apiUrl, appUrl }) {
+  if (!TOKEN_PATTERN.test(token)) {
+    return { name: "token", text: "That isn’t an access token. It starts with bigfoot_ and is 51 characters long." };
+  }
+  for (const [name, url] of Object.entries({ apiUrl, appUrl })) {
+    if (!isHttpUrl(url)) return { name, text: `${url} isn’t an http(s) address.` };
+  }
+  if (!apiKind(apiUrl)) {
+    return {
+      name: "apiUrl",
+      text: `The extension reaches only Bigfoot’s API, ${DEFAULTS.apiUrl}, or a local one on http://localhost or http://127.0.0.1, not ${apiUrl}.`,
+    };
+  }
+  return null;
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const token = fields.token.value.trim();
   const apiUrl = trimSlash(fields.apiUrl.value) || DEFAULTS.apiUrl;
   const appUrl = trimSlash(fields.appUrl.value) || DEFAULTS.appUrl;
 
-  if (!TOKEN_PATTERN.test(token)) {
-    show("error", "That isn’t an access token. It starts with bigfoot_ and is 51 characters long.");
-    fields.token.focus();
+  const invalid = invalidField({ token, apiUrl, appUrl });
+  if (invalid) {
+    show("error", invalid.text);
+    fields[invalid.name].focus();
     return;
   }
-  for (const url of [apiUrl, appUrl]) {
-    if (!isHttpUrl(url)) {
-      show("error", `${url} isn’t an http(s) address.`);
-      return;
-    }
-  }
 
-  // The default API is in the manifest; any other needs the job seeker's permission. This has to run
+  // Bigfoot's API is in the manifest; a local one needs the job seeker's permission. This has to run
   // in the click's user gesture, before any other await.
-  if (apiUrl !== DEFAULTS.apiUrl) {
+  if (apiKind(apiUrl) === "local") {
     const granted = await chrome.permissions.request({ origins: [originPattern(apiUrl)] });
     if (!granted) {
       show("error", `The extension needs permission to reach ${apiUrl}.`);
