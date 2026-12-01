@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, CircleCheck, Copy, Ellipsis, Eye, EyeOff, Info, KeyRound, Link2, Plus, RefreshCw, Unlink } from "lucide-react";
+import { Check, CircleCheck, Copy, Eye, EyeOff, Info, KeyRound, Link2, Plus, RefreshCw, Unlink } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useId, useRef, useState, useTransition, type ReactElement, type ReactNode } from "react";
+import { useActionState, useId, useState, useTransition, type ReactElement, type ReactNode } from "react";
 import {
   changePasscodeAction,
   createShareLinkAction,
@@ -10,19 +10,7 @@ import {
   stopSharingAction,
   type CreateShareLinkState,
 } from "@/app/account/actions";
-import {
-  Button,
-  ConfirmDialog,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Field,
-  invalidProps,
-  Input,
-  Label,
-  Modal,
-} from "@/components/ui";
+import { Button, ConfirmDialog, Field, invalidProps, Input, Label, Modal, MoreMenu, MoreMenuItem } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
 import { SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
@@ -386,38 +374,21 @@ function LinkMenu({
   onRenew: () => void;
   onStop: () => void;
 }) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  // The menu opens inside the page's main landmark, not at the end of <body>.
-  const [container, setContainer] = useState<HTMLElement | null>(null);
-  // A dialog returns focus to what had it when it opened: ⋯, not the menu item, which goes.
-  const fromTrigger = (then: () => void) => () => {
-    triggerRef.current?.focus();
-    then();
-  };
   return (
-    <div ref={setContainer} className="relative sm:hidden">
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button ref={triggerRef} variant="secondary" className="px-3" aria-label={`More actions, link for ${label}`}>
-            <Ellipsis className="size-4" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" container={container}>
-          <DropdownMenuItem onSelect={fromTrigger(onChangePasscode)}>
-            <KeyRound aria-hidden />
-            Change passcode
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={isRenewing} onSelect={onRenew}>
-            <RefreshCw aria-hidden />
-            {isRenewing ? "Renewing…" : "Renew"}
-          </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onSelect={fromTrigger(onStop)}>
-            <Unlink aria-hidden />
-            Stop sharing
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <MoreMenu label={`More actions, link for ${label}`} className="sm:hidden">
+      <MoreMenuItem opensDialog onSelect={onChangePasscode}>
+        <KeyRound aria-hidden />
+        Change passcode
+      </MoreMenuItem>
+      <MoreMenuItem disabled={isRenewing} onSelect={onRenew}>
+        <RefreshCw aria-hidden />
+        {isRenewing ? "Renewing…" : "Renew"}
+      </MoreMenuItem>
+      <MoreMenuItem variant="destructive" opensDialog onSelect={onStop}>
+        <Unlink aria-hidden />
+        Stop sharing
+      </MoreMenuItem>
+    </MoreMenu>
   );
 }
 

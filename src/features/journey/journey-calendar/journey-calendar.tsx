@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, CardHeader, CardTitle, ItemGroup, MonthGrid, type DayMark } from "@/components/ui";
-import { InterviewItem } from "@/components/shared";
+import { Button, Card, CardHeader, CardTitle, ItemGroup, MonthGrid } from "@/components/ui";
+import { InterviewGroup, interviewDayMarks, InterviewItem } from "@/components/shared";
 import { capitalize } from "@/lib/when-text";
-import { dayDotClasses } from "@/features/journey/journey-text/journey-text";
 import { calendarDaysBetween } from "@/lib/applications";
 import { groupByDay, monthStart } from "@/lib/calendar";
-import { relativeDays, time } from "@/lib/format";
+import { interviewCount, relativeDays, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
@@ -53,7 +52,7 @@ export function JourneyCalendar({
             id="journey-calendar"
             month={start}
             onStep={(step) => setOffset(offset + step)}
-            marks={dayMarks(byDay, now)}
+            marks={interviewDayMarks(byDay, now, "bg-brand")}
             today={now}
           />
           <Legend />
@@ -62,16 +61,6 @@ export function JourneyCalendar({
         <UpcomingList upcoming={upcoming} now={now} />
       </section>
     </Card>
-  );
-}
-
-/** The days' dots: the brand colour while any of a day's interviews is ahead, grey once all are done. */
-function dayMarks(byDay: Map<string, DatedJourneyInterview[]>, now: Date): Map<string, DayMark> {
-  return new Map(
-    [...byDay].map(([key, items]) => [
-      key,
-      { dot: dayDotClasses(items, now), label: `${items.length} ${items.length === 1 ? "interview" : "interviews"}` },
-    ]),
   );
 }
 
@@ -94,17 +83,12 @@ function Legend() {
 /** "After that": each upcoming interview after the next, with how far off it is. */
 function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; now: Date }) {
   return (
-    <section aria-labelledby="journey-after-title" className="border-t border-line max-sm:border-t-0">
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2 max-sm:pt-0 sm:px-6">
-        <h3 id="journey-after-title" className="m-0 type-eyebrow text-body">
-          After that
-        </h3>
-        {upcoming.length > 0 && (
-          <span className="type-meta text-body">
-            {upcoming.length} more {upcoming.length === 1 ? "interview" : "interviews"}
-          </span>
-        )}
-      </div>
+    <InterviewGroup
+      id="journey-after-title"
+      title="After that"
+      count={upcoming.length > 0 ? interviewCount(upcoming.length, { more: true }) : undefined}
+      ruled="wide"
+    >
       {upcoming.length === 0 ? (
         <p className="m-0 px-4 pb-5 text-sm text-body sm:px-6">Nothing else booked yet.</p>
       ) : (
@@ -114,7 +98,7 @@ function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; no
           ))}
         </ItemGroup>
       )}
-    </section>
+    </InterviewGroup>
   );
 }
 

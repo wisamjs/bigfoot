@@ -510,13 +510,15 @@ describe("the interview page heading", () => {
     expect(actions.deleteInterviewAndLeaveAction).toHaveBeenCalledWith("birch", "i1");
   });
 
-  it("keeps the interview when the delete dialog is cancelled", async () => {
+  it("keeps the interview when the delete dialog is cancelled, with focus back on ⋯", async () => {
     const { user } = openPage();
-    await user.click(screen.getByRole("button", { name: "More actions, Technical" }));
+    const more = screen.getByRole("button", { name: "More actions, Technical" });
+    await user.click(more);
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
+    expect(more).toHaveFocus();
   });
 
   it("moves Edit details into ⋯ on a phone", async () => {

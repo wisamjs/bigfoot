@@ -56,11 +56,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
         </div>
 
         {shown === 0 && progress !== "all" ? (
-          <NoMatchingApplications
-            label={label}
-            action={<ClearFilter variant="brand" onClear={() => setProgress("all")} />}
-            className="border-t border-line lg:border-t-0"
-          />
+          <NoMatchingApplications label={label} action={<ClearFilter variant="brand" onClear={() => setProgress("all")} />} />
         ) : (
           <div className="pb-2">
             <ApplicationList applications={applications} shown={progress} linked flush sort={sort} onSort={setSort} marked={added} />

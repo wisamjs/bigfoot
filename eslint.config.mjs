@@ -238,9 +238,10 @@ const eslintConfig = defineConfig([
               // views that Back returns to (BIG-203).
               account: ["shell"],
               applications: ["shell"],
-              // Home's Next up card, its Add links, and its empty state are the application page's
-              // own, built from most of the applications feature; they move to shared with BIG-277
-              // and BIG-241. Home's interviews calendar is the interviews page's, until BIG-309
+              // Home's Next up card is the application page's own, built from most of the
+              // applications feature; it moves to shared with BIG-277 and BIG-241. Home's
+              // NoApplications is the applications page's: the shared EmptyState draws it
+              // (BIG-314), but its Add link is the applications feature's. Home's interviews calendar is the interviews page's, until BIG-309
               // takes it off Home.
               home: ["applications", "interviews", "shell"],
               // The interviews page's Add interview is the applications feature's, as Home's is.
