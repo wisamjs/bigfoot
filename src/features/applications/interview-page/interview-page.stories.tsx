@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, screen, within } from "storybook/test";
 import { isAbandoned, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
 import { expectBigfootClear } from "@/test/art";
 import {
@@ -142,15 +142,23 @@ const dateTbd: Story = {
 export const DateTbdDesktop: Story = { ...withArt(dateTbd, ["writing"]), ...DESKTOP };
 export const DateTbdMobile: Story = { ...withArt(dateTbd, ["writing"]), ...MOBILE };
 
-/** Opened from Add the date (BIG-221): Edit details is open, Date TBD on, ready for the date. */
+/**
+ * Opened from Add the date (BIG-221): Edit details is open with Date TBD off, ready for the date
+ * (BIG-320). Tapping the date opens its calendar, and picking a day keeps Edit details open.
+ */
 const addTheDate: Story = {
   args: { ...page(harbour, "leadership", unscheduledApplications), editDetails: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Date, Pick a date" }));
+    await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
+    await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
+    await expect(canvas.getByLabelText("Time")).toBeEnabled();
   },
 };
 export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
 export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
+export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 
 /** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned (BIG-222). */
 const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };
