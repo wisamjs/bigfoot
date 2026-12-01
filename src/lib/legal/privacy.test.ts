@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPolicyDate, PRIVACY_CHANGES, PRIVACY_EFFECTIVE_DATE } from "./privacy";
+import { formatPolicyDate, PRIVACY_CHANGES, PRIVACY_EFFECTIVE_DATE } from "@/lib/legal/privacy";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -44,7 +44,7 @@ vi.mock("@/lib/api", () => ({
   }),
 }));
 
-const { GET } = await import("./route");
+const { GET } = await import("@/app/account/export/route");
 
 function user(id: string): CurrentUser {
   return { id, name: id, firstName: id, email: `${id}@example.com`, image: null };

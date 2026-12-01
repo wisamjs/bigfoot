@@ -8,7 +8,7 @@ vi.mock("next-auth/providers/google", () => ({ default: "google" }));
 vi.mock("@/lib/api", () => ({ onboard: vi.fn(async () => undefined) }));
 
 const NextAuth = (await import("next-auth")).default;
-await import("./auth");
+await import("@/auth");
 const { onboard } = await import("@/lib/api");
 const config = vi.mocked(NextAuth).mock.calls[0][0] as NextAuthConfig;
 const callbacks = config.callbacks!;

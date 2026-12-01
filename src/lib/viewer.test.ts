@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/lib/api";
-import { sharedPage, VIEWER_COOKIE, viewerCookie } from "./viewer";
+import { sharedPage, VIEWER_COOKIE, viewerCookie } from "@/lib/viewer";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/api", async (importOriginal) => {

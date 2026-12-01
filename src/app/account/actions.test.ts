@@ -11,7 +11,7 @@ import {
   renewShareLinkAction,
   revokeAccessTokenAction,
   stopSharingAction,
-} from "./actions";
+} from "@/app/account/actions";
 
 // The API client is mocked at its module, keeping ApiError real so actions can tell it apart.
 vi.mock("@/lib/api", async () => {

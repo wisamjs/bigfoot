@@ -18,7 +18,7 @@ import {
   updateApplicationAction,
   updateInterviewAction,
   updatePostingAction,
-} from "./actions";
+} from "@/app/applications/actions";
 
 // The API client is mocked at its module, keeping ApiError real so actions can tell it apart.
 vi.mock("@/lib/api", async () => {

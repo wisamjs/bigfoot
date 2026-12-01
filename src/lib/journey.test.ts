@@ -8,7 +8,7 @@ import {
   waitingDays,
   type JourneyApplication,
   type JourneyInterview,
-} from "./journey";
+} from "@/lib/journey";
 
 const NOW = new Date(2026, 10, 18, 12, 0);
 const at = (month: number, day: number, hour = 14) => new Date(2026, month, day, hour).toISOString();

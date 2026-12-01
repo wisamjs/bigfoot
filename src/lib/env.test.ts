@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assertEnv, envProblems, OPTIONAL_ENV, REQUIRED_ENV } from "./env";
+import { assertEnv, envProblems, OPTIONAL_ENV, REQUIRED_ENV } from "@/lib/env";
 
 const COMPLETE = {
   AUTH_SECRET: "secret",

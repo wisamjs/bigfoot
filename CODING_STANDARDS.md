@@ -30,6 +30,12 @@ Read [`docs/guidelines/mobile.md`](docs/guidelines/mobile.md) and
 targets under 44×44px and on text cut off by an ellipsis. A PR that changes UI attaches
 `npm run capture -- <page> --width 375` images (light and dark) for each page or state it touches.
 
+## A date tile is the date
+
+A date tile shows the day, so the text beside it gives only what the tile doesn't, such as the
+time, the round, or the company, and never writes the date or weekday out again ("Wed, Nov 25 ·
+12:00 PM" beside a Nov 25 tile reads as "12:00 PM"). A page heading with no tile may write the full date.
+
 ## Buttons follow importance
 
 Candy's Action Hierarchy (`.claude/skills/typeui-design-system/buttons.md`) and `hierarchy.md`
@@ -134,6 +140,8 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | `src/*.ts` | Next.js's root files, such as `auth.ts`, `proxy.ts`, and `instrumentation.ts`. |
 
 The folders themselves, and which features may import which, are the `boundaries` settings in `eslint.config.mjs`.
+
+Every import in `src/` goes by alias, `@/<folder>/<file>`, never by relative path (`./calendar`), tests, mocks, and routes' sibling files included; `no-restricted-imports` in `eslint.config.mjs` fails a relative one.
 
 Stories (`<name>.stories.tsx`) sit beside the component they show, under the same import rules. Storybook's stand-ins for Server Actions sit in `__mocks__/actions.ts` beside each `actions.ts`, and component tests get them too (`src/test/setup.ts`), since a feature's `index.ts` loads every module it names. A test that checks what an action is sent mocks it in its own file.
 

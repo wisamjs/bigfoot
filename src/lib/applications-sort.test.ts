@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { application, interview } from "@/test/applications";
-import { parseApplicationSort, sortApplications, type Application, type ApplicationSort, type ProgressFilter } from "./applications";
+import { parseApplicationSort, sortApplications, type Application, type ApplicationSort, type ProgressFilter } from "@/lib/applications";
 
 const done = (n: number) => interview(`done-${n}`, { at: `2026-10-0${n}T15:00:00Z` });
 const upcoming = (n: number, at: string) => interview(`next-${n}`, { at, completed: false });

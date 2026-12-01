@@ -7,7 +7,7 @@ import { signInHref } from "@/lib/safe-next";
 // invalid); stand in with a pass-through so the handler can be called with any session.
 vi.mock("@/auth", () => ({ auth: (handler: unknown) => handler }));
 
-const { proxy, config } = await import("./proxy");
+const { proxy, config } = await import("@/proxy");
 type Handler = (request: NextRequest & { auth: Session | null }) => Response | undefined;
 
 const session: Session = {

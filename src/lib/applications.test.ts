@@ -54,7 +54,7 @@ import {
   type Application,
   type Interview,
   type InterviewCategory,
-} from "./applications";
+} from "@/lib/applications";
 
 function interview(id: string, at: string, completed: boolean): Interview {
   return {

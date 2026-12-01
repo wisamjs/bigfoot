@@ -1,7 +1,7 @@
 // Storybook's stand-in for ../actions.ts (sb.mock in .storybook/preview.tsx), which runs on the
 // server. Each action is a spy that succeeds; a story makes one fail with `mocked(action)`.
 import { fn } from "storybook/test";
-import type * as actions from "../actions";
+import type * as actions from "@/app/applications/actions";
 
 export const createApplicationAction = fn<typeof actions.createApplicationAction>(async () => ({ ok: true, id: "new" }));
 export const createPostingAction = fn<typeof actions.createPostingAction>(async () => ({ ok: true, id: "new" }));

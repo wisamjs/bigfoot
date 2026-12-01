@@ -12,7 +12,7 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 const { cacheLife } = await import("next/cache");
 const { redirect } = await import("next/navigation");
 const { auth } = await import("@/auth");
-const { findCurrentUser, getCurrentUser } = await import("./dal");
+const { findCurrentUser, getCurrentUser } = await import("@/lib/dal");
 
 const signedIn = { user: { id: "g-1", name: "Wisam Zaghal", email: "wisam@example.com" }, expires: "2026-12-25T00:00:00Z" };
 

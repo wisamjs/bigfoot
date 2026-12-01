@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext, signInHref } from "./safe-next";
+import { safeNext, signInHref } from "@/lib/safe-next";
 
 describe("safeNext", () => {
   it.each(["/home", "/home?month=2026-12&day=2026-12-04", "/applications/a1/interviews/i1", "/account#tokens"])(
