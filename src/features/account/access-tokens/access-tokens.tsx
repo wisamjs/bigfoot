@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Copy, Plus } from "lucide-react";
-import { useActionState, useId, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useId, useState, type ReactNode } from "react";
 import { createAccessTokenAction, revokeAccessTokenAction } from "@/app/account/actions";
-import { Badge, Button, Input, Label, Modal, TextSkeleton } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, Input, Label, TextSkeleton } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { ACCESS_TOKEN_NAME_MAX } from "@/lib/account";
 import type { AccessToken, NewAccessToken } from "@/lib/api";
@@ -36,18 +36,23 @@ export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl
       <TokenList tokens={tokens} onRevoke={setRevoking} />
       <CreateTokenForm state={state} create={create} isCreating={isCreating} />
 
-      <Modal open={revoking !== null} onClose={() => setRevoking(null)} title="Revoke access token">
-        {revoking && (
-          <RevokeConfirmation
-            token={revoking}
-            onCancel={() => setRevoking(null)}
-            onRevoked={() => {
-              if (revoking.id === state.created?.id) setHidden(revoking.id);
-              setRevoking(null);
-            }}
-          />
-        )}
-      </Modal>
+      {revoking && (
+        <ConfirmDialog
+          open
+          onClose={() => setRevoking(null)}
+          title="Revoke access token"
+          actionLabel="Revoke"
+          pendingLabel="Revoking…"
+          action={() => revokeAccessTokenAction(revoking.id)}
+          onDone={() => {
+            if (revoking.id === state.created?.id) setHidden(revoking.id);
+            setRevoking(null);
+          }}
+        >
+          <span className="font-medium break-words text-heading">{revoking.name}</span> will stop working straight away, and any script
+          using it will be refused. This can’t be undone.
+        </ConfirmDialog>
+      )}
     </div>
   );
 }
@@ -203,46 +208,6 @@ function NewToken({ token, apiUrl, onDone }: { token: NewAccessToken; apiUrl: st
       <div>
         <Button variant="secondary" size="sm" onClick={onDone}>
           I’ve copied it
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function RevokeConfirmation({ token, onCancel, onRevoked }: { token: AccessToken; onCancel: () => void; onRevoked: () => void }) {
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  function revoke() {
-    startTransition(async () => {
-      const result = await revokeAccessTokenAction(token.id);
-      if (result.ok) onRevoked();
-      else setError(result.error);
-    });
-  }
-
-  return (
-    <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">
-        <span className="font-medium break-words text-heading">{token.name}</span> will stop working straight away, and any script using it
-        will be refused. This can’t be undone.
-      </p>
-      {error && (
-        <p role="alert" className="m-0 text-sm text-fg-danger">
-          {error}
-        </p>
-      )}
-      <div className="mt-2 flex justify-end gap-3 border-t border-line pt-4">
-        <Button
-          onClick={onCancel}
-          // eslint-disable-next-line jsx-a11y/no-autofocus -- the revoke dialog moves focus to its safe choice, Cancel, on purpose.
-          autoFocus
-          variant="secondary"
-        >
-          Cancel
-        </Button>
-        <Button onClick={revoke} disabled={isPending} variant="danger">
-          {isPending ? "Revoking…" : "Revoke"}
         </Button>
       </div>
     </div>

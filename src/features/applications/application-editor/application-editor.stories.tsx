@@ -570,7 +570,7 @@ export const DeleteApplication: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "More actions, Lumen Bio" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Delete application" }));
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Delete application?" });
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("alertdialog", { name: "Delete application?" });
     await expect(dialog).toHaveTextContent("Lumen Bio, Engineering Manager, ML Platform will be deleted.");
   },
 };
@@ -650,7 +650,7 @@ export const PostingDelete: Story = {
     const items = await canvas.findAllByRole("menuitem");
     await expect(items.map((item) => item.textContent)).toEqual(["Delete posting"]);
     await userEvent.click(items[0]);
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Delete posting?" });
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("alertdialog", { name: "Delete posting?" });
     await expect(dialog).toHaveTextContent("Alder & Finch, Platform Engineer will be deleted.");
   },
 };

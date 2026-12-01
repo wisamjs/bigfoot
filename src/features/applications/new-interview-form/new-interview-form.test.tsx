@@ -16,9 +16,17 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Server Actions are mocked at their module: what the form sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({ createInterviewAction: vi.fn() }));
 
+/** Today in these tests: the 15th, which they pick, is past, as a Done application's interview must be. */
+const NOW = new Date(2026, 10, 20, 12);
+
 beforeEach(() => {
   push.mockReset();
   vi.mocked(actions.createInterviewAction).mockReset().mockResolvedValue({ ok: true });
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const oak = application("oak", { company: "Oak", title: "Engineer" });
@@ -172,11 +180,10 @@ describe("Add interview", () => {
     await meet(user, form!, " Staff Engineer ", " Sam ");
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
 
-    const now = new Date();
     expect(actions.createInterviewAction).toHaveBeenCalledWith("cedar", {
       category: "technical",
       title: "Technical",
-      at: new Date(now.getFullYear(), now.getMonth(), 15, 14, 30).toISOString(),
+      at: new Date(2026, 10, 15, 14, 30).toISOString(),
       how_it_went: "Went well",
       participants: [{ role: "Staff Engineer", name: "Sam" }],
     });
