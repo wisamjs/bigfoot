@@ -11,9 +11,10 @@
 //   verify run.
 // - Each check writes everything it printed to .precommit-logs/<check>.log, ending with one
 //   `file:line: message` line per error. Every run empties the folder first.
-// - All passing prints `pre-commit: ok (<seconds>s)`, then stages docs/snapshots/, which the story
-//   tests retake (scripts/snapshot-store.mjs). A failure prints, per failing check, its error count, its
-//   first two errors, and its log.
+// - All passing prints `pre-commit: ok (<seconds>s)`. A failure prints, per failing check, its error
+//   count, its first two errors, and its log.
+// - The story tests retake the Pages snapshots in docs/snapshots/ (scripts/snapshot-store.mjs), which is
+//   git-ignored: the pictures stay on this machine.
 // Which checks a commit runs depends on what it touches, as CI's jobs do: each check's `scope` below, and
 // scripts/code-changed.mjs for what counts as docs, the app, and the extension.
 // The package.json scripts stay as they are for CI's jobs: the checks run them, with extra flags for a
@@ -433,8 +434,6 @@ async function main() {
       console.error(failed.map(failureBlock).join("\n"));
       return 1;
     }
-    // -A: a picture whose story is gone was removed, and its removal is staged too.
-    if (touched.app) execFileSync("git", ["add", "-A", "docs/snapshots"], { cwd: ROOT });
     console.log(`pre-commit: ok (${Math.round((Date.now() - started) / 1000)}s)`);
     return 0;
   } finally {
