@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button/button";
 const EDIT_CLASSES = "touch-target px-2.5";
 
 /**
- * A card's Edit (BIG-240): an icon-only tertiary button with a pencil, named by `label`, such as
+ * A card's Edit: an icon-only tertiary button with a pencil, named by `label`, such as
  * "Edit details" or "Edit prep notes". An action for the whole page is a labelled tertiary Button
  * instead.
  */

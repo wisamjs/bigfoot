@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { application, interview } from "@/test/applications";
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 
-// A Done application's outcome card (BIG-182), as its application page shows it above the
+// A Done application's outcome card, as its application page shows it above the
 // interviews card. Dates are fixed: the card only counts days between two dates.
 const screen = interview("screen", {
   application_id: "birch",
@@ -33,7 +33,7 @@ const birch = application("birch", {
   interviews: [screen, manager],
 });
 
-/** The corner art (BIG-227): decorative, so it has an empty alt and no role to query by. */
+/** The corner art: decorative, so it has an empty alt and no role to query by. */
 function art(canvasElement: HTMLElement) {
   return canvasElement.querySelector<HTMLImageElement>("section img");
 }

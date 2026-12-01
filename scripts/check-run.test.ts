@@ -74,7 +74,7 @@ describe("timeLimitMs", () => {
 });
 
 describe("startCheck", () => {
-  // A run that never finishes, as a hung a11y run did on BIG-260, with a short limit.
+  // A run that never finishes, as a hung a11y run once did, with a short limit.
   it("stops a run that goes on past its limit, naming where it was", () => {
     const script = `
       import { startCheck } from "./scripts/check-run.mjs";

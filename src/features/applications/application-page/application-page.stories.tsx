@@ -26,7 +26,7 @@ import {
   PostingPage,
 } from "@/features/applications/application-page/application-page";
 
-// An application's page, whole, as /applications/[id] renders it (BIG-203), at a laptop's width and
+// An application's page, whole, as /applications/[id] renders it, at a laptop's width and
 // a phone's. Server Actions are mocked (src/app/applications/__mocks__/actions.ts); "today" is fixed
 // (src/test/pages.ts). The look back is worked out from every application, as the route does.
 
@@ -62,7 +62,7 @@ const waiting: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Fernway Health" })).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Completed" })).toBeVisible();
-    // "← Applications", back to the applications list (BIG-252).
+    // "← Applications", back to the applications list.
     await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Applications" })).toHaveAttribute("href", "/applications");
   },
 };
@@ -122,7 +122,7 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Through to the next round with no date yet (BIG-221): "Next round · date TBD", the strip ending
+ * Through to the next round with no date yet: "Next round · date TBD", the strip ending
  * in a dashed Date TBD segment, and Next up with a TBD tile and Add the date.
  */
 const dateTbd: Story = {
@@ -137,7 +137,7 @@ const dateTbd: Story = {
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };
 export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
 
-/** A Scheduled interview ahead, then one with no date (BIG-221): still Interview scheduled, Later lists it as Date TBD. */
+/** A Scheduled interview ahead, then one with no date: still Interview scheduled, Later lists it as Date TBD. */
 const laterDateTbd: Story = {
   args: page(northwindWithPanel, unscheduledApplications),
   play: async ({ canvas }) => {
@@ -149,7 +149,7 @@ export const LaterDateTbdDesktop: Story = { ...laterDateTbd, ...DESKTOP };
 export const LaterDateTbdMobile: Story = { ...laterDateTbd, ...MOBILE };
 
 /**
- * A posting's page (BIG-305): "← Postings", Postings marked current, "Saved Nov 17", Mark applied, and
+ * A posting's page: "← Postings", Postings marked current, "Saved Nov 17", Mark applied, and
  * its details. On a phone Mark applied stays out of ⋯, full width under the heading.
  */
 const posting: Story = {

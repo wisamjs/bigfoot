@@ -79,7 +79,7 @@ type Values = Pick<Interview, "category" | "title"> & DateAndTime & { noDate: bo
 const STATUS_LABEL = "Details";
 
 /**
- * The fields as Edit details opens them. `addingDate` (Add the date, BIG-320) opens an Unscheduled
+ * The fields as Edit details opens them. `addingDate` (Add the date) opens an Unscheduled
  * interview with Date TBD off and the date ready to pick, still empty: nothing is assumed.
  */
 function valuesOf(saved: Saved, addingDate = false): Values {
@@ -110,7 +110,7 @@ function localOf(values: DateAndTime) {
 
 /**
  * Whether two sets of fields say the same thing, field by field, as they'd be saved: a change typed
- * and taken back again is no change (BIG-321).
+ * and taken back again is no change.
  */
 function sameValues(a: Values, b: Values) {
   return (
@@ -143,11 +143,11 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
 }
 
 /**
- * The interview page's heading (BIG-178, restyled in BIG-202): the company, as a link to its
- * application page (BIG-257), and role, then its round number ("Round 3", BIG-190) beside its interview category, the interview title,
+ * The interview page's heading: the company, as a link to its
+ * application page, and role, then its round number ("Round 3") beside its interview category, the interview title,
  * and a line with its day and time ("Fri, Nov 13, 2026 · 11:00 AM") and badges for where it stands
  * ("Upcoming · in 2 days", "Completed · 10 days ago") and, once the application is Done, its
- * "Done · Rejected". Under the title, who the job seeker is meeting ("With Dana Lee (Recruiter), Sam (EM)", BIG-191),
+ * "Done · Rejected". Under the title, who the job seeker is meeting ("With Dana Lee (Recruiter), Sam (EM)"),
  * or, for an interview from before participants, "Add who you’re meeting", which opens Edit details.
  * On the right, level with that line,
  * Edit details turns the category, the title, the date and the participants into fields in place
@@ -158,10 +158,10 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
  * switch beside the date and time makes the interview Unscheduled ("Date TBD", docs/adr/0009), as for
  * one postponed with no new date: turning it on clears and disables them, and turning it off asks for
  * both. An Unscheduled interview's line reads "Date TBD" and "Upcoming · date TBD". On a Done
- * application the switch is Didn't happen (BIG-222): on, the interview is Abandoned ("Didn't
+ * application the switch is Didn't happen: on, the interview is Abandoned ("Didn't
  * happen"); off, it needs a date in the past, which makes it Completed. `editOnOpen`
  * opens Edit details at once, as the application page's Add the date asks, with Date TBD off and
- * the date ready to pick (BIG-320). The title follows
+ * the date ready to pick. The title follows
  * a new category while it is still the old category's name. A problem shows beside
  * its field and sends nothing. Escape and Cancel put back what was saved. Leaving the page with a
  * change not yet saved asks first (UnsavedChanges).
@@ -195,7 +195,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   const wide = useMediaQuery("(min-width: 640px)");
   const dateId = `${id}-at`;
   // Date TBD is for an interview still ahead; a Done application's interview either happened, with a
-  // date in the past, or didn't (BIG-222).
+  // date in the past, or didn't.
   const noDateChoice = isDone(app) ? DIDNT_HAPPEN : DATE_TBD;
 
   // Taken in when it changes elsewhere, set during render the way React advises for state that follows a prop.
@@ -285,8 +285,8 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   const title = shown.title;
   const round = roundNumber(app, interview);
   const display = (
-    // A grid, so the actions sit at the top right on a phone and, from sm, centred on the date row
-    // (BIG-238), while staying last in tab order.
+    // A grid, so the actions sit at the top right on a phone and, from sm, centred on the date row,
+    // while staying last in tab order.
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
       <div className="col-start-1 min-w-0">
         <p className="m-0 type-body break-words text-body">
@@ -434,7 +434,7 @@ function WhenLine({ app, at }: { app: Application; at: string | null }) {
 
 /**
  * Edit details' date and time, and beside them the switch that leaves the date out: Date TBD on an
- * In progress application (BIG-221), Didn't happen on a Done one (BIG-222). On, it clears and
+ * In progress application, Didn't happen on a Done one. On, it clears and
  * disables them, as the date picker mounts again empty.
  */
 function DateField({
@@ -507,7 +507,7 @@ function Participants({ participants, onAdd }: { participants: Participant[]; on
 /**
  * Where the interview stands, as a pill: "Upcoming · in 2 days" (blue), "Completed · 10 days ago"
  * (green, grey once the application is Done), "Upcoming · date TBD" (neutral) for an Unscheduled one,
- * or "Didn't happen" (grey) for an Abandoned one (BIG-222).
+ * or "Didn't happen" (grey) for an Abandoned one.
  */
 function WhenBadge({ app, at, completed }: { app: Application; at: string | null; completed: boolean }) {
   if (isAbandoned(app, { at })) {

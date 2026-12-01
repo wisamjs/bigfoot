@@ -30,7 +30,7 @@ export const Dark: Story = { globals: { theme: "dark" } };
 
 export const Light: Story = { globals: { theme: "light" } };
 
-/** A posting just saved from Save posting (BIG-304). */
+/** A posting just saved from Save posting. */
 export const PostingSaved: Story = { args: { title: "Saved Northwind Labs" } };
 
 /** Just a title, with nothing to act on. */

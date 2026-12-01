@@ -23,7 +23,7 @@ export const toneClasses: Record<Tone, string> = {
 
 /**
  * A label in a tone's colours. It wraps in a narrow parent unless `nowrap`; `dot` leads it with a
- * dot in its text colour (as Home's progress labels do, BIG-195).
+ * dot in its text colour (as Home's progress labels do).
  */
 export function Badge({
   tone = "neutral",

@@ -45,12 +45,12 @@ export type HeaderMenuProps = {
 };
 
 /**
- * The header's menu (BIG-173, BIG-329), the same on signed-in pages and the journey. On wide
+ * The header's menu, the same on signed-in pages and the journey. On wide
  * screens, the avatar, which opens a menu (dropdown.md, "With header"): `who`, then `links`, Dark
- * mode (BIG-272), and `action`. Dark mode is a `menuitemcheckbox` with the header toggle's moon, or
+ * mode, and `action`. Dark mode is a `menuitemcheckbox` with the header toggle's moon, or
  * its sun while dark; choosing it keeps the menu open, so the change is seen in place. It opens inside
- * the header, so its items are in the banner landmark. On a phone, the three lines of PhoneMenu
- * (BIG-262), which take over the screen with `pages` too, `current` marked.
+ * the header, so its items are in the banner landmark. On a phone, the three lines of PhoneMenu,
+ * which take over the screen with `pages` too, `current` marked.
  *
  * The server doesn't know the width, so CSS shows one trigger or the other from the first paint; the
  * hidden one is `display: none`, out of the tab order and the accessibility tree.

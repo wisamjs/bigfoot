@@ -35,7 +35,7 @@ function at(days, hour) {
 }
 
 // Interviews are [category, title, days from today, hour]; negative days are completed. Every one is Scheduled, with a
-// date and time (docs/adr/0009), and has its participants (PARTICIPANTS, BIG-191).
+// date and time (docs/adr/0009), and has its participants (PARTICIPANTS).
 function applications() {
   const applied_on = at(-14, 9).slice(0, 10);
   return [
@@ -97,7 +97,7 @@ function applications() {
       outcome: "offer",
       interviews: [["hiring_manager", "Final Onsite", -6, 10]],
     },
-    // Done today (the API dates it), with an outcome note, so its outcome card shows every part (BIG-182).
+    // Done today (the API dates it), with an outcome note, so its outcome card shows every part.
     {
       company: "Vercel",
       title: "Frontend Engineer",
@@ -122,7 +122,7 @@ function applications() {
  * interview the same named engineering manager (so an application's second interview offers someone
  * met before) and someone known only by role.
  */
-// Postings (BIG-304), saved to apply to: the postings list and a posting page (BIG-305).
+// Postings, saved to apply to: the postings list and a posting page.
 const POSTINGS = [
   {
     company: "Ramp",
@@ -164,7 +164,7 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
         body.how_it_went = "Went well. Asked about past projects.";
         body.takeaway = "Have a question ready about the team.";
       }
-      // Technical interviews also have prep notes, so the Before card and the folded prep notes show (BIG-180).
+      // Technical interviews also have prep notes, so the Before card and the folded prep notes show.
       if (category === "technical")
         body.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
       const added = await call(jobSeekerId, "POST", `/applications/${application.id}/interviews`, body);

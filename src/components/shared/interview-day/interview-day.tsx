@@ -7,7 +7,7 @@ import { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shar
 import { useIsClient } from "@/hooks/use-is-client";
 import { DATE_TBD, fullDay } from "@/lib/format";
 
-// Interviews grouped by day (BIG-328): one DateTile per day on the left, that day's interviews
+// Interviews grouped by day: one DateTile per day on the left, that day's interviews
 // stacked beside it. Home's interviews card, the interviews page, and the journey's "After that"
 // all list interviews this way, so a change to how a day reads is made once.
 

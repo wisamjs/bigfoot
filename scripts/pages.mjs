@@ -32,8 +32,8 @@ export function loadedText(page, state) {
 }
 
 /**
- * Opens Add application as a job seeker does, from the header's + (BIG-272): "+ Add", then its menu's
- * Add application on a wide screen; on a phone, the floating +, then its drawer's (BIG-271). Cards
+ * Opens Add application as a job seeker does, from the header's +: "+ Add", then its menu's
+ * Add application on a wide screen; on a phone, the floating +, then its drawer's. Cards
  * and page headings have no adds of their own.
  */
 const OPEN_ADD_APPLICATION = [
@@ -60,13 +60,13 @@ export const PAGES = [
     path: "/home",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: the interviews card's link to the interviews page
-    // (BIG-269), which the skeleton holds the place of.
+    // In the loaded page, not the skeleton: the interviews card's link to the interviews page,
+    // which the skeleton holds the place of.
     expect: "View all interviews",
     states: [
       // No applications: Bigfoot and a way to add the first, in place of the cards.
       { name: "no-applications", applications: "none", steps: [], expect: "Your search starts here" },
-      // The avatar's menu on a laptop, the three-line menu on a phone (BIG-262): whichever is shown.
+      // The avatar's menu on a laptop, the three-line menu on a phone: whichever is shown.
       {
         name: "header-menu",
         steps: [{ click: 'header button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
@@ -74,7 +74,7 @@ export const PAGES = [
       },
     ],
   },
-  // The interviews page (BIG-308): Coming up, or Completed (`?show=completed`), beside the calendar.
+  // The interviews page: Coming up, or Completed (`?show=completed`), beside the calendar.
   { path: "/interviews", signedIn: false, redirect: "/sign-in" },
   {
     path: "/interviews",
@@ -88,7 +88,7 @@ export const PAGES = [
       { name: "interviews-none", applications: "none", steps: [], expect: "All quiet in the woods" },
     ],
   },
-  // The postings list (BIG-305): newest first, each with Mark applied, which asks when.
+  // The postings list: newest first, each with Mark applied, which asks when.
   { path: "/postings", signedIn: false, redirect: "/sign-in" },
   {
     path: "/postings",
@@ -113,7 +113,7 @@ export const PAGES = [
   },
   { path: "/postings/[id]", signedIn: false, params: { id: "unknown" }, redirect: "/sign-in" },
   {
-    // A posting's page (BIG-305): "← Postings", its details, Mark applied, and ⋯ with Delete posting.
+    // A posting's page: "← Postings", its details, Mark applied, and ⋯ with Delete posting.
     path: "/postings/[id]",
     signedIn: true,
     posting: "Ramp",
@@ -135,7 +135,7 @@ export const PAGES = [
   { path: "/applications/[id]", signedIn: true, posting: "Plaid", redirect: true },
   // A deleted posting, a malformed id and another job seeker's posting look the same.
   { path: "/postings/[id]", signedIn: true, params: { id: "not-a-posting" }, expect: "Posting not found" },
-  // The applications list (BIG-252): filtered by progress (`?progress=`) and sorted (`?sort=`).
+  // The applications list: filtered by progress (`?progress=`) and sorted (`?sort=`).
   { path: "/applications", signedIn: false, redirect: "/sign-in" },
   {
     path: "/applications",
@@ -150,13 +150,13 @@ export const PAGES = [
       // checked by its stories instead (applications-page.stories.tsx, FilterMenuMobile).
       { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Done" }], expect: "Showing 2 Done" },
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
-      // Add application opens over the list (BIG-283), from the header's + Add menu (BIG-272): a
+      // Add application opens over the list, from the header's + Add menu: a
       // dialog at a laptop's width; the phone's sheet is checked by its stories
       // (add-application-dialog.stories.tsx).
       { name: "add-application", steps: [...OPEN_ADD_APPLICATION], expect: "From Ashby or Greenhouse" },
       {
         // A careers page that only carries `?gh_jid=` isn't a link Bigfoot reads: the API says so
-        // without fetching anything, and the error takes the link's hint's place (BIG-284).
+        // without fetching anything, and the error takes the link's hint's place.
         name: "add-application-link-error",
         steps: [
           ...OPEN_ADD_APPLICATION,
@@ -167,7 +167,7 @@ export const PAGES = [
       },
       {
         // A company of only spaces is blank once trimmed: the form names the error beside the field
-        // and announces it, before anything is sent (BIG-89).
+        // and announces it, before anything is sent.
         name: "add-application-error",
         steps: [
           ...OPEN_ADD_APPLICATION,
@@ -178,9 +178,9 @@ export const PAGES = [
         expect: "Enter the company.",
       },
       // Adding an application and saving a posting, each checked with its "Added" or "Saved" toast,
-      // are left out until BIG-318: on a cold CI shard their toasts failed to show at random (BIG-307).
+      // are left out for now: on a cold CI shard their toasts failed to show at random.
       {
-        // Closing with a detail typed asks first, in the dialog: Keep editing / Discard (BIG-125). The
+        // Closing with a detail typed asks first, in the dialog: Keep editing / Discard. The
         // backdrop closes both the dialog and a phone's sheet, which has no Close button.
         name: "add-application-unsaved",
         steps: [
@@ -208,7 +208,7 @@ export const PAGES = [
         expect: "Stays hidden while you edit",
       },
       { name: "salary-revealed", steps: [{ click: "button", text: "Reveal" }], expect: "Hide" },
-      // Datadog's Technical is still ahead, so Mark Rejected first asks whether it happened (BIG-222).
+      // Datadog's Technical is still ahead, so Mark Rejected first asks whether it happened.
       {
         name: "mark-done-dialog",
         steps: [
@@ -234,7 +234,7 @@ export const PAGES = [
       },
     ],
   },
-  // A Done application (BIG-182): its outcome card with the outcome note and a takeaway, and Ended in
+  // A Done application: its outcome card with the outcome note and a takeaway, and Ended in
   // Details, whose fields add the done date and outcome note.
   {
     path: "/applications/[id]",
@@ -249,7 +249,7 @@ export const PAGES = [
       },
     ],
   },
-  // An application with no interviews yet: Bigfoot and a first Add interview (BIG-174).
+  // An application with no interviews yet: Bigfoot and a first Add interview.
   { path: "/applications/[id]", signedIn: true, application: "Stripe", expect: "No interviews yet" },
   {
     // A deleted application, a malformed id and another job seeker's application look the same.
@@ -267,7 +267,7 @@ export const PAGES = [
     redirect: "/sign-in",
   },
   {
-    // A Done application's interview (BIG-119): it opens with its status/Outcome badge, and its
+    // A Done application's interview: it opens with its status/Outcome badge, and its
     // completed interview has interview notes.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
@@ -294,7 +294,7 @@ export const PAGES = [
         expect: "with its interview notes and prep notes",
       },
       {
-        // A completed interview's prep notes are folded to their first lines (BIG-180).
+        // A completed interview's prep notes are folded to their first lines.
         name: "interview-prep-notes-open",
         steps: [{ click: "button", text: "Show prep notes" }],
         expect: "Hide prep notes",
@@ -308,12 +308,12 @@ export const PAGES = [
         // What they asked over the limit (typed past the field's maxLength, as a paste could) fails
         // its check and is never sent, so it stays unsaved and leaving asks first. A save that went
         // through would let the job seeker leave before the prompt could be checked. (How it went is
-        // a formatting editor, not a textarea, since BIG-214.)
+        // a formatting editor, not a textarea.)
         name: "interview-unsaved-changes-prompt",
         steps: [
           { click: 'button[aria-label="Edit interview notes"]' },
           { fill: 'textarea[id^="what_they_asked-"]', value: "x".repeat(20_001) },
-          // "← Vercel", back to the interview's application page (BIG-166).
+          // "← Vercel", back to the interview's application page.
           { click: "main a", text: "Vercel" },
         ],
         expect: "You have unsaved changes.",
@@ -322,7 +322,7 @@ export const PAGES = [
   },
   {
     // A completed interview whose takeaway shows on the prep for Figma's next interview and for the
-    // next Technical elsewhere (BIG-181).
+    // next Technical elsewhere.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Figma",
@@ -330,8 +330,8 @@ export const PAGES = [
     expect: "Shows on your next Technical",
   },
   {
-    // An upcoming interview (BIG-180): the Before card with its prep notes, the takeaways that
-    // apply and They asked last time (BIG-181), and interview notes folded until it's over (BIG-260).
+    // An upcoming interview: the Before card with its prep notes, the takeaways that
+    // apply and They asked last time, and interview notes folded until it's over.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Datadog",
@@ -339,8 +339,8 @@ export const PAGES = [
     expect: "Tell me about a past project.",
   },
   {
-    // An upcoming interview with no prep notes: Bigfoot in the empty prep notes card (BIG-228), and
-    // interview notes folded to one line (BIG-260).
+    // An upcoming interview with no prep notes: Bigfoot in the empty prep notes card, and
+    // interview notes folded to one line.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Airtable",
@@ -355,7 +355,7 @@ export const PAGES = [
     expect: "Interview not found",
   },
   { path: "/applications/new", signedIn: false, redirect: "/sign-in" },
-  // Add application has no page of its own (BIG-283): opened directly, it goes to the applications list,
+  // Add application has no page of its own: opened directly, it goes to the applications list,
   // where Add application opens it as a dialog (the /applications states below).
   { path: "/applications/new", signedIn: true, redirect: "/applications" },
   { path: "/interviews/new", signedIn: false, redirect: "/sign-in" },
@@ -405,7 +405,7 @@ export const PAGES = [
         steps: [{ click: "button", text: "Revoke" }],
         expect: "will stop working straight away",
       },
-      // Share links (BIG-196): the test job seeker has one, "Mom & Dad" (scripts/dev-applications.mjs).
+      // Share links: the test job seeker has one, "Mom & Dad" (scripts/dev-applications.mjs).
       {
         name: "share-link-created",
         steps: [
@@ -428,10 +428,10 @@ export const PAGES = [
       },
     ],
   },
-  // The job seeker's own preview of their journey (BIG-198), behind Google sign-in.
+  // The job seeker's own preview of their journey, behind Google sign-in.
   { path: "/account/journey-preview", signedIn: false, redirect: "/sign-in" },
   { path: "/account/journey-preview", signedIn: true, expect: "This is what your viewers see." },
-  // A share link (BIG-197), not behind Google sign-in. An id that was never a link, or a stopped one,
+  // A share link, not behind Google sign-in. An id that was never a link, or a stopped one,
   // shows the same page and names nobody.
   { path: "/journey/[id]", signedIn: false, params: { id: "abcdefghij" }, expect: "This link isn’t active" },
   {
@@ -459,7 +459,7 @@ export const PAGES = [
         ],
         expect: "Where things stand",
       },
-      // The journey's header menu (BIG-329): the avatar's on a laptop, the three lines' on a phone.
+      // The journey's header menu: the avatar's on a laptop, the three lines' on a phone.
       {
         name: "share-link-journey-menu",
         steps: [

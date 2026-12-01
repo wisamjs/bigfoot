@@ -7,7 +7,7 @@ import { shareLinkAppName, sharedPage, VIEWER_COOKIE } from "@/lib/viewer";
 
 // Not behind Google sign-in (src/proxy.ts doesn't match /journey/*). next.config.ts also sends
 // Referrer-Policy: no-referrer and X-Robots-Tag, so the link's id never leaks to another site.
-// Added to a Home Screen, the journey is "Wisam’s Bigfoot" and opens this link (BIG-298): iPhone
+// Added to a Home Screen, the journey is "Wisam’s Bigfoot" and opens this link: iPhone
 // takes the title and this page's URL, Android the link's own manifest.
 export async function generateMetadata({ params }: PageProps<"/journey/[id]">): Promise<Metadata> {
   const { id } = await params;

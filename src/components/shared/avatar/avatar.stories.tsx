@@ -39,7 +39,7 @@ export const OneName: Story = {
   },
 };
 
-/** No name, as on a share link made before Bigfoot stored names (BIG-329): a person icon in place of initials. */
+/** No name, as on a share link made before Bigfoot stored names: a person icon in place of initials. */
 export const NoName: Story = {
   args: { name: null },
   play: async ({ canvasElement }) => {

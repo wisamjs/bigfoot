@@ -1,4 +1,4 @@
-"""Postings (GLOSSARY.md, docs/adr/0012, BIG-304): roles a company advertises that the job seeker saves to apply
+"""Postings (GLOSSARY.md, docs/adr/0012): roles a company advertises that the job seeker saves to apply
 to, and Mark applied, which turns one into an application with the same id."""
 
 from datetime import UTC, datetime, timedelta

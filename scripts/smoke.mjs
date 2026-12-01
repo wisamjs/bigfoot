@@ -44,13 +44,13 @@ const checks = [
           ? (r) => r.body.includes("NEXT_REDIRECT")
           : (r) => r.status === 200 && showsText(r.body, page.expect),
   })),
-  // Share links made before BIG-197 used /s/<id>; next.config.ts redirects them for good.
+  // Share links made before /journey used /s/<id>; next.config.ts redirects them for good.
   {
     path: "/s/abcdefghij",
     signedIn: false,
     expect: (r) => r.status === 308 && new URL(r.location ?? "", base).pathname === "/journey/abcdefghij",
   },
-  // Home Screen manifests (BIG-298): the job seeker's opens the landing page; a share link's opens its
+  // Home Screen manifests: the job seeker's opens the landing page; a share link's opens its
   // journey, named for nobody when no link has that id.
   {
     path: "/manifest.webmanifest",
@@ -80,7 +80,7 @@ const checks = [
       );
     },
   },
-  // Home's old address (BIG-262) redirects for good, with its query string. cspell:ignore dashboard
+  // Home's old address redirects for good, with its query string. cspell:ignore dashboard
   {
     path: "/dashboard?month=2026-12&day=2026-12-04",
     signedIn: true,

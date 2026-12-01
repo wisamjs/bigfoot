@@ -5,8 +5,8 @@ import { getCompleted, getUnscheduled, getUpcoming } from "@/lib/applications";
 import { applications, MOBILE, NOW, on, unscheduledApplications } from "@/test/pages";
 import { AgendaDays, AgendaGroup, AgendaGroupSkeleton, NothingScheduled, UnscheduledDay } from "@/features/interviews/agenda/agenda";
 
-// The agenda's parts (BIG-308), as Home's interviews card and the interviews page list
-// interviews: a group under its heading and count, its days of interviews (BIG-328), and the empty
+// The agenda's parts, as Home's interviews card and the interviews page list
+// interviews: a group under its heading and count, its days of interviews, and the empty
 // states. Every story runs
 // at the Pages stories' fixed today (src/test/pages.ts).
 
@@ -86,7 +86,7 @@ export const UpcomingPhone: Story = {
 
 const unscheduled = getUnscheduled(unscheduledApplications);
 
-/** Unscheduled interviews under Date TBD (BIG-221): one TBD tile, each its title over its company and round number. */
+/** Unscheduled interviews under Date TBD: one TBD tile, each its title over its company and round number. */
 export const DateTbd: Story = {
   args: {
     id: "agenda-tbd",

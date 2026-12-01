@@ -69,6 +69,14 @@ describe.each(FILES)("lint rules on for %s", (file) => {
     expect(result.messages.filter((m) => m.severity === 2).map((m) => m.ruleId)).toContain(rule);
   });
 
+  it.each([
+    ["a ticket number", "comments/no-ticket", "// Read once (BIG-12).\nexport const a = 1;"],
+    ...["TODO", "FIXME", "XXX", "HACK"].map((term) => [`a ${term}`, "no-warning-comments", `// ${term}: later\nexport const a = 1;`]),
+  ])("refuse a comment with %s (BIG-330)", async (_, rule, code) => {
+    const [result] = await eslint.lintText(code, { filePath: file });
+    expect(result.messages.filter((m) => m.severity === 2).map((m) => m.ruleId)).toContain(rule);
+  });
+
   it("report each problem once: no react-hooks rule is on beside its ESLint React copy", async () => {
     const on = new Set(await rulesOn(file));
     const twice = [...on]

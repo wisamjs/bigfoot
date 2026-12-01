@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { expectBigfootClear } from "@/test/art";
 import { LinkGone } from "@/features/journey/link-gone/link-gone";
 
-// A share link that no longer opens (BIG-197).
+// A share link that no longer opens.
 
 const meta = {
   component: LinkGone,
@@ -14,7 +14,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Stopped, or never a link: the same page, naming nobody. On a phone, Bigfoot looks over the card, smaller (BIG-232). */
+/** Stopped, or never a link: the same page, naming nobody. On a phone, Bigfoot looks over the card, smaller. */
 export const NotActive: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
@@ -41,7 +41,7 @@ export const ExpiredNoName: Story = {
   },
 };
 
-/** Bigfoot looks over the card's top edge, right of the wordmark (BIG-229), on a light page. */
+/** Bigfoot looks over the card's top edge, right of the wordmark, on a light page. */
 export const ExpiredLight: Story = {
   args: { kind: "expired", sharedBy: "Wisam Zaghal" },
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },

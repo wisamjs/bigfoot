@@ -11,7 +11,7 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Jobs sized by cost (BIG-158). A job costs about 22s to start (checkout, Node, npm ci), 35s with
+# Jobs sized by cost. A job costs about 22s to start (checkout, Node, npm ci), 35s with
 # Postgres, so a step gets its own job only when it takes longer than that; shorter ones share
 # `fast-checks`, cheapest first. No job waits for another: `ci-passed` gathers them, and it is the
 # check `main` requires. `npm run verify` runs the same steps locally; scripts/ci-steps.test.ts
@@ -41,7 +41,7 @@ jobs:
           uv: "true"
       - run: npm run spell
         if: success() || failure()
-      # A file tracked inside any node_modules folder (BIG-323).
+      # A file tracked inside any node_modules folder.
       - run: npm run node-modules
         if: success() || failure()
       - run: npm run format:check
@@ -78,8 +78,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run test
 
-  # Storybook (BIG-8): builds it, then renders every story in Chrome (the runner's preinstalled
-  # Google Chrome), failing on a play function or an axe violation. Visual diffs are BIG-25's.
+  # Storybook: builds it, then renders every story in Chrome (the runner's preinstalled
+  # Google Chrome), failing on a play function or an axe violation.
   storybook:
     name: "storybook: build, story tests with axe, in two time zones"
     needs: classify
@@ -93,7 +93,7 @@ jobs:
       - run: npm run test-storybook
         if: success() || failure()
       # Again where the day turns over far from UTC (UTC+13 in November), so a story that takes a
-      # UTC date for a local one fails here, not on some PR at the end of a month (BIG-261).
+      # UTC date for a local one fails here, not on some PR at the end of a month.
       - name: npm run test-storybook (TZ=Pacific/Auckland)
         run: npm run test-storybook
         if: success() || failure()

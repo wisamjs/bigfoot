@@ -40,7 +40,7 @@ const subscribe = () => () => {};
 const EMPTY = "[]";
 
 /**
- * "Recently viewed" on the application not found page (BIG-174): the applications this browser
+ * "Recently viewed" on the application not found page: the applications this browser
  * opened last that still exist among `applications`, newest first, each a link to its page. Nothing
  * when there are none, and nothing on the server, which can't see this browser's storage.
  */

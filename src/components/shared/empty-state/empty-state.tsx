@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui";
 
 /**
- * Bigfoot's one empty state (BIG-314): Bigfoot over a heading, a line, and an optional action,
+ * Bigfoot's one empty state: Bigfoot over a heading, a line, and an optional action,
  * centred. `card` (the default) is an empty list inside a card, and every card's empty state shares
  * its spacing and type; `page` is a page that is only the empty state, with its h1. `ruled` draws a
  * line above it, as under a card's heading (`narrow`: only below `lg`, under a phone's toolbar).

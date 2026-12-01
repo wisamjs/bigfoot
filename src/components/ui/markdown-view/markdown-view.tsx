@@ -43,7 +43,7 @@ const LEVEL_3 = components(3);
 const LEVEL_4 = components(4);
 
 /**
- * Notes stored as Markdown (BIG-214), shown formatted: titles, bold, italics, underline, lists, and
+ * Notes stored as Markdown, shown formatted: titles, bold, italics, underline, lists, and
  * each newline as a line break, as plain-text notes read before. Raw HTML other than `<u>` shows as
  * text and links show as their words, so nothing typed runs as markup or goes anywhere.
  */

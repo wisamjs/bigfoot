@@ -275,7 +275,7 @@ describe("dataExportJson", () => {
         samples_received_at: "2026-11-10T12:00:01Z",
         last_seen_at: "2026-11-13T12:00:00Z",
       },
-      // Postings in a section of their own, beside the applications (BIG-304).
+      // Postings in a section of their own, beside the applications.
       postings: [saved],
       applications: [app],
       access_tokens: [

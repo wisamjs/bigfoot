@@ -8,8 +8,8 @@ import { InterviewEditor } from "@/features/applications/interview-editor/interv
 import { on } from "@/test/pages";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
-// The interview page under its "Home / <company>" breadcrumb (BIG-178, BIG-202): the heading, the strip with this
-// interview outlined, the prep notes and interview notes (BIG-180), and links to the Rounds either side. Dates are counted from today. Server Actions are
+// The interview page under its "Home / <company>" breadcrumb: the heading, the strip with this
+// interview outlined, the prep notes and interview notes, and links to the Rounds either side. Dates are counted from today. Server Actions are
 // mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
@@ -89,7 +89,7 @@ const fernway = application("fernway", {
 });
 const everyApplication = [lumen, tilth, fernway];
 const empty = { what_they_asked: null, how_it_went: null, takeaway: null };
-/** Bigfoot in an empty notes card (BIG-228): "notebook" in prep notes, "writing" in interview notes. */
+/** Bigfoot in an empty notes card: "notebook" in prep notes, "writing" in interview notes. */
 const art = (canvasElement: HTMLElement, name: "notebook" | "writing") =>
   canvasElement.querySelector<HTMLImageElement>(`img[src*="bigfoot-${name}"]`);
 
@@ -117,10 +117,10 @@ type Story = StoryObj<typeof meta>;
 export const Completed: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();
-    // Notes written: no Bigfoot (BIG-228).
+    // Notes written: no Bigfoot.
     await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /^Round \d · This interview · / })).toHaveAttribute("aria-current", "page");
-    // The foot links to the Rounds either side (BIG-202).
+    // The foot links to the Rounds either side.
     const rounds = canvas.getByRole("navigation", { name: "Other rounds" });
     await expect(within(rounds).getByRole("link", { name: "Previous: Round 1 · Recruiter Screen" })).toHaveAttribute(
       "href",
@@ -133,14 +133,14 @@ export const Completed: Story = {
     await expect(within(notes).getByText(/Rambled on the roadmap question/)).toBeVisible();
     await expect(within(notes).getAllByRole("listitem")).toHaveLength(3);
     await expect(within(notes).getByRole("list", { name: "They asked" })).toBeVisible();
-    // A card's Edit is the icon-only EditButton (BIG-240): named, with no visible text.
+    // A card's Edit is the icon-only EditButton: named, with no visible text.
     await expect(within(notes).getByRole("button", { name: "Edit interview notes" })).toHaveTextContent("");
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
   },
 };
 
 /**
- * Says where its takeaway shows (BIG-181): on the prep for this application's next interview and
+ * Says where its takeaway shows: on the prep for this application's next interview and
  * for the next Hiring Manager elsewhere, each a link to that interview's page.
  */
 export const TakeawayShowsOnPrep: Story = {
@@ -158,8 +158,8 @@ export const TakeawayShowsOnPrep: Story = {
 
 /**
  * Coming up, with no prep notes: "Upcoming · in 2 days", the Before card offering Add prep notes
- * ("Get ready for <weekday>"), with nothing to look back at and Bigfoot (BIG-228), then interview
- * notes folded to one muted line with no button until it's over (BIG-260).
+ * ("Get ready for <weekday>"), with nothing to look back at and Bigfoot, then interview
+ * notes folded to one muted line with no button until it's over.
  */
 export const Upcoming: Story = {
   args: { interview: upcoming },
@@ -175,7 +175,7 @@ export const Upcoming: Story = {
   },
 };
 
-/** Coming up, on the narrowest phone: the prep notes card's Bigfoot, smaller, beside its button and clear of the words (BIG-232). */
+/** Coming up, on the narrowest phone: the prep notes card's Bigfoot, smaller, beside its button and clear of the words. */
 export const UpcomingPhone: Story = {
   args: { interview: upcoming },
   globals: { viewport: { value: "mobile1", isRotated: false } },
@@ -187,7 +187,7 @@ export const UpcomingPhone: Story = {
 };
 
 /**
- * Coming up, looking back (BIG-181): the Before card shows this application's Hiring Manager
+ * Coming up, looking back: the Before card shows this application's Hiring Manager
  * takeaway, the last Technical Deep-Dive's at Fernway Health (a Done application), and They asked
  * last time.
  */
@@ -289,7 +289,7 @@ export const JustFinished: Story = {
     await expect(canvas.getByText("Just finished · write it down while it’s fresh")).toBeVisible();
     await expect(canvas.getByRole("heading", { level: 2, name: "How did it go?" })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "What they asked" })).toHaveAttribute("placeholder", "One question per line");
-    // How it went formats as it's written (BIG-214): its placeholder sits on its empty first paragraph.
+    // How it went formats as it's written: its placeholder sits on its empty first paragraph.
     await waitFor(() =>
       expect(within(canvas.getByRole("textbox", { name: "How it went" })).getByText("", { selector: "p" })).toHaveAttribute(
         "data-placeholder",
@@ -304,7 +304,7 @@ export const JustFinished: Story = {
   },
 };
 
-/** Done with nothing written: "No interview notes yet." and Add interview notes, with Bigfoot writing beside them (BIG-228). */
+/** Done with nothing written: "No interview notes yet." and Add interview notes, with Bigfoot writing beside them. */
 export const ClosedWithoutNotes: Story = {
   args: { interview: { ...completed, ...empty } },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -330,7 +330,7 @@ export const Editing: Story = {
   },
 };
 
-/** How it went written with titles, bold, italics, underline and lists (BIG-214), read back formatted. */
+/** How it went written with titles, bold, italics, underline and lists, read back formatted. */
 export const FormattedNotes: Story = {
   args: {
     interview: {

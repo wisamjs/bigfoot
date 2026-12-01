@@ -78,7 +78,7 @@ def test_is_idempotent(client, token):
 
 
 def test_signing_in_again_starts_fresh(client, token):
-    """Decided 2026-11-11 (BIG-11): a deleted job seeker who signs in again is a new one."""
+    """Decided 2026-11-11: a deleted job seeker who signs in again is a new one."""
     onboard(client, token())
     add(client, token(), "Kept")
 

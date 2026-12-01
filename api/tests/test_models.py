@@ -509,7 +509,7 @@ def test_a_share_link_label_refuses_control_characters():
     ]
 
 
-# Postings (BIG-304)
+# Postings
 
 
 def test_a_posting_has_company_title_and_details_but_no_applied_date_or_status():

@@ -14,12 +14,12 @@ const SQUARE =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 /**
- * The header's menu on a phone (BIG-262): the three lines open a panel over the whole screen. Its
+ * The header's menu on a phone: the three lines open a panel over the whole screen. Its
  * top bar matches the header's, Bigfoot and an X where the three lines were, so the menu seems to
  * take over from the header. Under it, `who`, then `pages` and `links` as large rows, `current`
- * marked, then Dark mode with its moon or sun (BIG-271), and `action`. On signed-in pages that is
- * the job seeker, Home, postings, applications, interviews, Account, and Sign out; on the journey
- * (BIG-329), its share info and Lock, with no page rows.
+ * marked, then Dark mode with its moon or sun, and `action`. On signed-in pages that is
+ * the job seeker, Home, postings, applications, interviews, Account, and Sign out; on the journey,
+ * its share info and Lock, with no page rows.
  *
  * A Dialog: focus stays inside, the page behind is inert, and Escape or the X closes it, with focus
  * back on the three lines. Following a link closes it too. It closes by itself if the window widens
@@ -75,7 +75,7 @@ export function PhoneMenu({ who, pages = NONE, current, links = NONE, action, ho
               </ul>
             </nav>
           )}
-          {/* The header toggle's icons (BIG-251): a moon in light mode, a sun in dark mode, pressed while dark. */}
+          {/* The header toggle's icons: a moon in light mode, a sun in dark mode, pressed while dark. */}
           <Button variant="row" aria-pressed={dark} onClick={switchMode} className="justify-between gap-4">
             Dark mode
             <Moon className="size-5 dark:hidden" aria-hidden />

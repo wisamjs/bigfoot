@@ -211,7 +211,7 @@
 
 /* @tokens dark */
 /* Dark mode, chosen by data-theme on <html>: src/features/shell/theme.ts sets it before the first
-   paint, from the saved choice or the system setting (BIG-251). */
+   paint, from the saved choice or the system setting. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --surface: var(--mauve-900);
@@ -232,7 +232,7 @@
 
   --line: var(--mauve-800);
   --line-medium: var(--mauve-700);
-  /* A step lighter than --brand-soft, which is too close to --card to see (BIG-195) */
+  /* A step lighter than --brand-soft, which is too close to --card to see */
   --line-brand-subtle: var(--pink-600);
   --line-brand: var(--pink-300);
 
@@ -363,7 +363,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Content widths (BIG-238): max-w-prose for a column of text, max-w-form for a form or settings
+  /* Content widths: max-w-prose for a column of text, max-w-form for a form or settings
      page's column, max-w-narrow for the sign-in and passcode cards. */
   --container-prose: 65ch;
   --container-form: 768px;
@@ -380,7 +380,7 @@
 }
 
 /*
- * Text styles (BIG-238, typography.md): each sets size, weight, line height and tracking, never
+ * Text styles (typography.md): each sets size, weight, line height and tracking, never
  * colour, and steps up once at md (768px) where Candy's responsive scale does. Feature code uses
  * these, not text-[…], leading-[…] or tracking-[…]. Sizes come from Candy's 12/14/16/18/20/24/32/40
  * steps; Candy's 60px desktop h1 is left out: a page title stops at 40px so an interview's title is
@@ -493,7 +493,7 @@ body {
 /*
  * Touch screens: fields are at least 16px. iOS Safari zooms in on a focused field under 16px and
  * stays zoomed when the page changes under it, so a share link's journey opened from its passcode
- * field came up cut off at both edges (BIG-204). Outside any layer so it beats a field's `text-sm`.
+ * field came up cut off at both edges. Outside any layer so it beats a field's `text-sm`.
  */
 @media (pointer: coarse) {
   select,
@@ -564,7 +564,7 @@ body {
       inset var(--glint-highlight) 0 6px 0px -5px,
       8px 8px 20px 0 color-mix(in srgb, var(--pink-800) 35%, transparent);
   }
-  /* Hover darkens the gradient; only a disabled button fades (BIG-240). */
+  /* Hover darkens the gradient; only a disabled button fades. */
   .btn-brand:hover:not(:disabled, [aria-disabled="true"]) {
     filter: brightness(0.88);
   }
@@ -590,7 +590,7 @@ body {
   }
 
   /*
-   * The notes editor's field (rich-text-editor.tsx, BIG-214): Tailwind's reset strips lists, and
+   * The notes editor's field (rich-text-editor.tsx): Tailwind's reset strips lists, and
    * titles are paragraphs marked with their size, so the formats it writes look here as MarkdownView
    * shows them; the placeholder shows in the empty first paragraph.
    */
@@ -645,7 +645,7 @@ body {
   }
 
   /*
-   * Skeleton shape (BIG-73): stands in for content that is still loading. It fades in after a
+   * Skeleton shape: stands in for content that is still loading. It fades in after a
    * short delay, so a fast load never flashes it, then pulses. Its colour reads on the section
    * surface, on cards and on the cards nested in them, in light and dark.
    */

@@ -4,7 +4,7 @@
 // without the colour codes, timestamps and job/step prefixes `gh run view --log-failed` puts on
 // every line, and with each DOM dump cut to a few lines. A run still going is read too: `gh run view
 // --log-failed` refuses until every job ends, so each of its failed jobs is read from the Actions API
-// as soon as that job ends, and the jobs still running are named (BIG-323).
+// as soon as that job ends, and the jobs still running are named.
 //   npm run ci-failures                the current branch's latest runs
 //   npm run ci-failures -- <pr>        PR <pr>'s
 import { execFileSync } from "node:child_process";

@@ -1,5 +1,5 @@
 /**
- * Light or dark mode (BIG-251). `data-theme` on <html> picks the tokens in globals.css. The mode a
+ * Light or dark mode. `data-theme` on <html> picks the tokens in globals.css. The mode a
  * job seeker chooses is kept in this browser's localStorage. With nothing saved, the page follows
  * the system setting, live.
  */

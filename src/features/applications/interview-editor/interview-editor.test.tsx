@@ -153,7 +153,7 @@ describe("the interview page", () => {
 
 describe("Interview notes", () => {
   // Abandoned (a Done application's Unscheduled one), so it starts with Add interview notes rather
-  // than open fields, as a completed one does, or a folded line, as an upcoming one does (BIG-260).
+  // than open fields, as a completed one does, or a folded line, as an upcoming one does.
   const blank = interview("i1", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", completed: false, at: null });
   const oak = application("oak", { company: "Oak", status: "done", interviews: [blank] });
   const upcomingBlank = { ...blank, at: new Date(Date.now() + 2 * 86_400_000).toISOString() };

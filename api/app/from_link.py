@@ -1,4 +1,4 @@
-"""Adding from a posting link (BIG-284): what Add application's Add application and Save posting share. Reads
+"""Adding from a posting link: what Add application's Add application and Save posting share. Reads
 the posting on Ashby or Greenhouse into the details an application or a posting starts with."""
 
 from collections.abc import Callable

@@ -35,7 +35,7 @@ export type InterviewListsProps = {
 
 const SHOWN_LABELS: Record<InterviewsShown, string> = { "coming-up": "Coming up", completed: "Completed" };
 
-/** The interviews page's body (BIG-308): the Show switch, the list it picks, and the month calendar. */
+/** The interviews page's body: the Show switch, the list it picks, and the month calendar. */
 export function InterviewLists(props: InterviewListsProps) {
   const [shown, setShown] = useInterviewsShown();
   const counts: Record<InterviewsShown, number> = {

@@ -10,11 +10,11 @@ import { postingProblemMessage } from "@/lib/posting-links";
 import { AddApplicationDialog } from "@/features/applications/add-application-dialog/add-application-dialog";
 import { DESKTOP, MOBILE, NARROW } from "@/test/pages";
 
-// Add application over a page (BIG-283): a dialog on wide screens, a sheet on a phone. Server
+// Add application over a page: a dialog on wide screens, a sheet on a phone. Server
 // Actions are mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 const meta = {
   component: AddApplicationDialog,
-  // It reads `?save=posting` (BIG-305) from the URL.
+  // It reads `?save=posting` from the URL.
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/applications/new" } } },
 } satisfies Meta<typeof AddApplicationDialog>;
 
@@ -38,7 +38,7 @@ export const Desktop: Story = {
     await expect(within(dialog).getByRole("textbox", { name: /^Title/ })).toBeVisible();
     await expect(within(dialog).queryByText("Applied")).not.toBeInTheDocument();
     await expect(within(dialog).getByRole("button", { name: "Close" })).toBeVisible();
-    // Save posting (BIG-304), secondary, to the left of the brand Add application.
+    // Save posting, secondary, to the left of the brand Add application.
     const add = within(dialog).getByRole("button", { name: "Add application" });
     const save = within(dialog).getByRole("button", { name: "Save posting" });
     await expect(save).toBeVisible();
@@ -48,7 +48,7 @@ export const Desktop: Story = {
 
 export const DesktopLight: Story = { globals: { ...DESKTOP.globals, theme: "light" } };
 
-/** A phone: a sheet from the bottom, with Add application across it, and Save posting under it (BIG-304). */
+/** A phone: a sheet from the bottom, with Add application across it, and Save posting under it. */
 export const Mobile: Story = {
   ...MOBILE,
   play: async () => {
@@ -126,7 +126,7 @@ export const LongTextMobile: Story = {
   },
 };
 
-// The posting link (BIG-284).
+// The posting link.
 
 const LINK = "https://jobs.ashbyhq.com/dundermifflin/2509c10c-7cc6-4675-8c7b-cd32ec81ea8b";
 
@@ -216,7 +216,7 @@ export const PhoneLinkErrorLight: Story = { ...PhoneLinkError, globals: { ...MOB
 export const NarrowLinkError: Story = linkError({ reason: "not_found", board: "greenhouse" }, NARROW);
 
 /**
- * Opened from the postings list, or the header's Save posting (BIG-305): Save posting is the brand
+ * Opened from the postings list, or the header's Save posting: Save posting is the brand
  * button, the form's submit, so Enter saves a posting; Add application is secondary.
  */
 const savesPosting: Story = {
@@ -249,7 +249,7 @@ export const SavesPostingMobile: Story = {
   },
 };
 
-// Save posting (BIG-304): the same link, or company and title, saved as a posting with no applied date.
+// Save posting: the same link, or company and title, saved as a posting with no applied date.
 
 /** The company and title, trimmed, saved as a posting: no applied date. */
 export const SavePosting: Story = {

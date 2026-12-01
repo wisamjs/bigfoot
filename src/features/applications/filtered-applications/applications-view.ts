@@ -7,8 +7,8 @@ import { rememberView, setViewParams, viewSearch } from "@/features/shell";
 import { parseApplicationSort, parseProgressFilter, type ApplicationSort, type ProgressFilter } from "@/lib/applications";
 
 /**
- * The applications list's view (BIG-252), kept in its URL: the progress filter (`progress=waiting`)
- * and the sort (`sort=next`, BIG-209). All and the progress sort leave no param, and an unknown value
+ * The applications list's view, kept in its URL: the progress filter (`progress=waiting`)
+ * and the sort (`sort=next`). All and the progress sort leave no param, and an unknown value
  * reads as the default. A shared link opens the same view, and each change is remembered for the
  * "Applications" link back from an application page.
  */
@@ -19,7 +19,7 @@ const VIEW_PARAMS = [PROGRESS_PARAM, SORT_PARAM];
 export type ApplicationsView = {
   progress: ProgressFilter;
   sort: ApplicationSort;
-  /** The application just added (BIG-283), whose row is marked: `added=<id>`, never remembered as part of the view. */
+  /** The application just added, whose row is marked: `added=<id>`, never remembered as part of the view. */
   added: string | null;
   /** Picks a filter, keeping the sort. Each pick is a history entry, so Back and Forward step through them. */
   setProgress: (progress: ProgressFilter) => void;
@@ -41,8 +41,8 @@ export function useApplicationsView(): ApplicationsView {
 }
 
 /**
- * The application just added (BIG-283), or posting just saved (BIG-304), whose row is marked in the
- * applications list or the postings list (BIG-305): `added=<id>`.
+ * The application just added, or posting just saved, whose row is marked in the
+ * applications list or the postings list: `added=<id>`.
  */
 export function useAddedApplication(): string | null {
   return addedOf(useSearchParams());

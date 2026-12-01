@@ -22,10 +22,10 @@ import type { FieldErrors } from "@/lib/validation";
 import { applicationAddedHref, applicationHref, postingHref, postingSavedHref } from "@/lib/routes";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
-/** What Add application asks for: a posting link (BIG-284), or the details that name an application (BIG-283). */
+/** What Add application asks for: a posting link, or the details that name an application. */
 const ASKED = ["posting_url", "company", "title"] as const;
 
-/** What the form adds: an application (Add application), or a posting (Save posting, BIG-304). */
+/** What the form adds: an application (Add application), or a posting (Save posting). */
 export type Kind = "application" | "posting";
 
 /** Each kind's button: the brand one is the form's submit, so Enter in a field does it too. */
@@ -36,11 +36,11 @@ type Added = { id: string; company: string; title: string; kind: Kind };
 
 /**
  * Add application's form: a posting link on Ashby or Greenhouse, from which Bigfoot reads the
- * company, title, location, and salary (BIG-284), or the company and title (BIG-283). With a link,
+ * company, title, location, and salary, or the company and title. With a link,
  * a typed company and title win over the posting's, and still add it if the link gives no posting.
  * Add application adds an application, applied on the job seeker's today, sent and never shown; Save
- * posting (BIG-304) takes the same and saves a posting instead. `saves` is the brand button, the
- * form's submit; the other kind is secondary (BIG-305). An application goes to the applications list,
+ * posting takes the same and saves a posting instead. `saves` is the brand button, the
+ * form's submit; the other kind is secondary. An application goes to the applications list,
  * and a posting to the postings list, with the new row marked, and a toast says so, whose Open opens
  * its page.
  * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
@@ -153,7 +153,7 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
 }
 
 /**
- * The posting link (BIG-284), with a hint that says which boards Bigfoot reads. Why a link gave no
+ * The posting link, with a hint that says which boards Bigfoot reads. Why a link gave no
  * posting takes the hint's place.
  */
 function PostingLinkField({ details }: { details: Details }) {
@@ -183,7 +183,7 @@ function savingText({ reading, kind }: { reading: boolean; kind: Kind }) {
 }
 
 /**
- * "Added Northwind Labs", or "Saved Northwind Labs" for a posting (BIG-304), the title under it, and
+ * "Added Northwind Labs", or "Saved Northwind Labs" for a posting, the title under it, and
  * Open, which opens its page.
  */
 function announceAdded({ id, company, title, kind }: Added) {

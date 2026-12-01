@@ -5,7 +5,7 @@ import { application, interview } from "@/test/applications";
 import { dayOf, on } from "@/test/pages";
 import { MarkDoneDialog } from "@/features/applications/mark-done-dialog/mark-done-dialog";
 
-// The Mark done dialog (BIG-222), as Mark Rejected opens it on an application page. Dates are
+// The Mark done dialog, as Mark Rejected opens it on an application page. Dates are
 // counted from today, so the interview still ahead is always ahead.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);

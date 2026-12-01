@@ -14,9 +14,9 @@ import {
 import { APPLICATION_SORT_LABELS, APPLICATION_SORTS, parseApplicationSort, type ApplicationSort } from "@/lib/applications";
 
 /**
- * The applications list's "Sort by" menu (BIG-209), on a phone, where the table's column headers
+ * The applications list's "Sort by" menu, on a phone, where the table's column headers
  * are hidden: a menu like Mark done…. Its button reads "Sort: Progress", the current sort after the
- * colon, so it can't be taken for the filter beside it (BIG-259). Its text is its name, as a name
+ * colon, so it can't be taken for the filter beside it. Its text is its name, as a name
  * must hold the text on screen (WCAG 2.5.3).
  */
 export function SortMenu({ sort, onSort }: { sort: ApplicationSort; onSort: (sort: ApplicationSort) => void }) {

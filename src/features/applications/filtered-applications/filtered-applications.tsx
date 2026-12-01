@@ -16,10 +16,10 @@ import { SortMenu } from "@/features/applications/sort-menu/sort-menu";
 import { progressCounts, type Application } from "@/lib/applications";
 
 /**
- * The applications page's list (BIG-252), below its heading: the progress filter (a toggle group
+ * The applications page's list, below its heading: the progress filter (a toggle group
  * over the card on wide screens), then the card with the table. Below `lg` the card opens with a
  * toolbar: Sort by (on a phone, where the column headers are hidden) and the filter's menu button;
- * Add application is in the page's heading row at every width (BIG-258). Filter and sort are in the URL (useApplicationsView). A line under the table says
+ * Add application is in the page's heading row at every width. Filter and sort are in the URL (useApplicationsView). A line under the table says
  * how many Done applications the Done filter would show.
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {

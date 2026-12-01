@@ -49,7 +49,7 @@ describe("import boundaries", () => {
     [IN.applicationsStory, "@/features/home"],
     [IN.ui, "@/auth"],
     [IN.auth, "@/auth"],
-    // Shared components sit under every feature, so they can't reach one, or a route or an action (BIG-282).
+    // Shared components sit under every feature, so they can't reach one, or a route or an action.
     [IN.ui, "@/components/shared"],
     [IN.shared, "@/features/applications"],
     [IN.shared, "@/features/shell"],

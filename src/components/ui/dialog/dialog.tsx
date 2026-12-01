@@ -59,7 +59,7 @@ function InertOutside() {
   useLayoutEffect(() => {
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body && !active.closest(CONTENT)) opener = active;
-    // A dialog that goes without closing, as a dialog route does on Back (Add application, BIG-283),
+    // A dialog that goes without closing, as a dialog route does on Back (Add application),
     // never calls onCloseAutoFocus: focus goes back to its opener here instead, once the page it
     // returns to is shown, unless focus has already gone somewhere that can be seen. (A route's
     // dialog stays in the page, hidden, so focus may still be on it.)

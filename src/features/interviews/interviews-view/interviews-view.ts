@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { setViewParams } from "@/features/shell";
 
-/** The interviews page's lists (BIG-308): those still ahead, or those over. */
+/** The interviews page's lists: those still ahead, or those over. */
 export const INTERVIEWS_SHOWN = ["coming-up", "completed"] as const;
 export type InterviewsShown = (typeof INTERVIEWS_SHOWN)[number];
 

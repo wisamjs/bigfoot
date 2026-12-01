@@ -6,7 +6,7 @@ import { posting } from "@/test/applications";
 import { MOBILE, NARROW, on } from "@/test/pages";
 import { PostingsList } from "@/features/applications/postings-list/postings-list";
 
-// The postings list (BIG-305), the card on the postings page: postings, newest first, each with
+// The postings list, the card on the postings page: postings, newest first, each with
 // Mark applied. Server Actions are mocked (src/app/applications/__mocks__/actions.ts) and
 // succeed unless a story says otherwise.
 

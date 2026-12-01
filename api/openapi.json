@@ -34,7 +34,7 @@
           "Account"
         ],
         "summary": "Onboard the job seeker",
-        "description": "Record the job seeker, and when they were last seen.\n\nBigfoot no longer gives new job seekers sample applications (BIG-326); those who received them\nkeep them as they were, and this never touches their applications or postings.\nIdempotent, and safe to call concurrently: the insert waits on any other transaction inserting\nthe same job seeker.",
+        "description": "Record the job seeker, and when they were last seen.\n\nBigfoot no longer gives new job seekers sample applications; those who received them\nkeep them as they were, and this never touches their applications or postings.\nIdempotent, and safe to call concurrently: the insert waits on any other transaction inserting\nthe same job seeker.",
         "operationId": "onboard_me_onboard_post",
         "responses": {
           "204": {
@@ -3297,7 +3297,7 @@
           "posting_url"
         ],
         "title": "ApplicationFromLink",
-        "description": "A new application from its posting link (BIG-284)."
+        "description": "A new application from its posting link."
       },
       "ApplicationPatch": {
         "properties": {
@@ -4885,7 +4885,7 @@
           "posting_url"
         ],
         "title": "PostingFromLink",
-        "description": "A new posting from its posting link (BIG-304)."
+        "description": "A new posting from its posting link."
       },
       "PostingPatch": {
         "properties": {
@@ -5046,7 +5046,7 @@
           "board"
         ],
         "title": "PostingProblem",
-        "description": "Why a posting link gave no posting to add (BIG-284)."
+        "description": "Why a posting link gave no posting to add."
       },
       "ShareLink": {
         "properties": {

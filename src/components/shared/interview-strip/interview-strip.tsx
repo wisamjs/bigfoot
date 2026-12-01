@@ -8,7 +8,7 @@ export type StripInterview = Pick<Interview, "completed" | "at">;
 /**
  * An application's interviews as a strip of marks, in the order given (by date, then Unscheduled
  * ones), with "2 of 4" beside it: interviews completed, of all, as the application page's "2 of 4
- * interviews completed" (BIG-259). Each mark takes its colour from interviewMark: the next one, the
+ * interviews completed". Each mark takes its colour from interviewMark: the next one, the
  * first not completed of an In progress application, in the brand colour. Screen readers hear "2 of
  * 4 interviews completed". Nothing when there are no interviews.
  */

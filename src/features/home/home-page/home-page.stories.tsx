@@ -17,7 +17,7 @@ import {
 import { expectHeaderAddOnly } from "@/test/adds";
 import { HomePage, HomePageSkeleton } from "@/features/home/home-page/home-page";
 
-// Home, whole, as /home renders it (BIG-203): every state at a laptop's width and a
+// Home, whole, as /home renders it: every state at a laptop's width and a
 // phone's. "Today" is fixed (src/test/pages.ts), so the Next up card's interview is this afternoon on
 // every run.
 
@@ -33,7 +33,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * No visible heading or summary line (BIG-262): the page's one h1, "Home", is for screen readers,
+ * No visible heading or summary line: the page's one h1, "Home", is for screen readers,
  * and the first thing on screen in main is a card.
  */
 async function expectNoVisibleHeading(canvasElement: HTMLElement) {
@@ -43,13 +43,13 @@ async function expectNoVisibleHeading(canvasElement: HTMLElement) {
   await expect(within(canvasElement).queryByText(/to hear back|in the next 2 weeks|awaiting a date/)).not.toBeInTheDocument();
 }
 
-/** Home has no applications card (BIG-269): the applications page holds them. */
+/** Home has no applications card: the applications page holds them. */
 async function expectNoApplicationsCard(canvasElement: HTMLElement) {
   await expect(within(canvasElement).queryByRole("region", { name: "Applications" })).not.toBeInTheDocument();
 }
 
 /**
- * The interviews card (BIG-269): no calendar, a row for each of `names` (the interviews after the next
+ * The interviews card: no calendar, a row for each of `names` (the interviews after the next
  * up card's, soonest first), and "View all interviews" to the interviews page.
  */
 async function expectInterviewsCard(canvasElement: HTMLElement, names: RegExp[]) {
@@ -67,7 +67,7 @@ async function expectInterviewsCard(canvasElement: HTMLElement, names: RegExp[])
 }
 
 /**
- * With no next up card the interviews card takes the whole row (BIG-269), leaving no empty column
+ * With no next up card the interviews card takes the whole row, leaving no empty column
  * beside it, on wide screens as on a phone.
  */
 async function expectFullRow(canvasElement: HTMLElement) {
@@ -130,7 +130,7 @@ const nextUpOnly: Story = {
 export const NextUpOnlyDesktop: Story = { ...nextUpOnly, ...DESKTOP };
 export const NextUpOnlyMobile: Story = { ...nextUpOnly, ...MOBILE };
 
-/** A job seeker who signed up before BIG-326 and kept only their sample applications. */
+/** A job seeker who signed up while onboarding gave samples and kept only their sample applications. */
 const samplesOnly: Story = {
   args: { applications: samples },
   play: async ({ canvas, canvasElement }) => {
@@ -167,7 +167,7 @@ export const InFlightMobile: Story = { ...inFlight, ...MOBILE };
 /** The narrowest phone, 320px: nothing scrolls sideways. */
 export const InFlightNarrow: Story = { ...inFlight, ...NARROW };
 
-/** Unscheduled interviews (BIG-221) aren't on Home: the interviews page has them under Date TBD. */
+/** Unscheduled interviews aren't on Home: the interviews page has them under Date TBD. */
 const dateTbd: Story = {
   args: { applications: unscheduledApplications },
   play: async ({ canvas, canvasElement }) => {

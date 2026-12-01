@@ -4,10 +4,10 @@ import { PeekOverBigfoot } from "@/components/shared";
 import { viewerCopy } from "@/lib/journey";
 
 /**
- * A share link that no longer opens (BIG-197). A stopped link and an id that was never a link both
+ * A share link that no longer opens. A stopped link and an id that was never a link both
  * say "This link isn't active" and name nobody, so the page gives nothing away. An expired link
  * names the job seeker, who can renew it. Bigfoot looks over the card's top edge, right of the
- * wordmark (BIG-229); smaller on a phone, and nearer the card's corner, so he stays clear of it.
+ * wordmark; smaller on a phone, and nearer the card's corner, so he stays clear of it.
  */
 export function LinkGone({ kind, sharedBy = null }: { kind: "not_active" | "expired"; sharedBy?: string | null }) {
   const expired = kind === "expired";

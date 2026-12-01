@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stops a commit from a git worktree that has no node_modules of its own. Node then resolves
 // packages from the main checkout, which were installed for whatever main was then, so the
-// check fails on tests the change never touched (BIG-138). Run by .githooks/pre-commit.
+// check fails on tests the change never touched. Run by .githooks/pre-commit.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";

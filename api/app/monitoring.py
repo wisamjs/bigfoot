@@ -1,4 +1,4 @@
-"""Error reports to Sentry (BIG-14), without job seekers' applications or identity.
+"""Error reports to Sentry, without job seekers' applications or identity.
 
 The SDK collects no user data, cookies, headers, query strings, bodies, SQL parameters or local
 variables, and `scrub` removes emails and tokens from what is left. The job seeker is named only by

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
 
 /**
- * The bar across the top of signed-in pages and the journey (BIG-329): one 72 px line, sticky, on
+ * The bar across the top of signed-in pages and the journey: one 72 px line, sticky, on
  * the card colour with a line under it. What goes in it, left to right, is the page's.
  */
 export function HeaderBar({ children }: { children: ReactNode }) {

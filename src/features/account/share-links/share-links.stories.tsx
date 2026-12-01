@@ -237,7 +237,7 @@ export const LongText: Story = {
 };
 
 /**
- * A phone (BIG-240): each card has Copy link and ⋯, which holds Change passcode, Renew, and Stop
+ * A phone: each card has Copy link and ⋯, which holds Change passcode, Renew, and Stop
  * sharing; Stop sharing still asks first.
  */
 export const OnAPhone: Story = {

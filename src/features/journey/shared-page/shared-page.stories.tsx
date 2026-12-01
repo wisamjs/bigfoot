@@ -4,7 +4,7 @@ import { expectBigfootClear } from "@/test/art";
 import { DESKTOP, journey, MOBILE, NARROW, PAGE, SHARE_LINK_ID, unscheduledJourney, user } from "@/test/pages";
 import { SharedPage, SharedPageSkeleton } from "@/features/journey/shared-page/shared-page";
 
-// A share link's page, whole, as /journey/[id] renders it for a viewer (BIG-203), at a laptop's
+// A share link's page, whole, as /journey/[id] renders it for a viewer, at a laptop's
 // width and a phone's: the journey, the passcode page, or why the link no longer opens. Server
 // Actions are mocked (src/app/journey/[id]/__mocks__/actions.ts); "today" is fixed
 // (src/test/pages.ts). Alex's journey is the job seeker's own search from the other Pages stories.
@@ -20,8 +20,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Each page's Bigfoot (BIG-229): decorative, with an empty alt, and shown on a phone as well as a
- * laptop (BIG-232), smaller or moved where the laptop's place doesn't fit, clear of text and controls.
+ * Each page's Bigfoot: decorative, with an empty alt, and shown on a phone as well as a
+ * laptop, smaller or moved where the laptop's place doesn't fit, clear of text and controls.
  */
 const withBigfoot = (story: Story, sprite: string): Story => ({
   ...story,
@@ -104,7 +104,7 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Unscheduled interviews (BIG-221): Harbour shows "Next round · date TBD", its Next is the title
+ * Unscheduled interviews: Harbour shows "Next round · date TBD", its Next is the title
  * alone (the pill says the date is TBD), and no Unscheduled interview is on the calendar or in the counts.
  */
 const dateTbd: Story = {

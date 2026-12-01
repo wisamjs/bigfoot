@@ -200,6 +200,12 @@ Each doc has one reader. A PR's docs go in the one whose reader needs them, and 
 | `GLOSSARY.md` | Everyone | The product's terms |
 | `AGENTS.md` | Every agent, every turn | Pointers and rules an agent would get wrong otherwise. Grows only when nothing above can hold it |
 
+## Comments
+
+A comment holds the reason the code can't show: a constraint, a workaround, an invariant, a quirk in a library or browser, or a value copied from another system, naming the file it mirrors. One to three lines. When a change leaves a comment stale, delete it, unless it still holds such a reason.
+
+Lint checks a comment's form ("Lint rule groups"); review judges whether it holds a reason.
+
 ## Lint rule groups
 
 `npm run lint` (`eslint.config.mjs`) fails on any warning. It runs in pre-commit (inside
@@ -218,6 +224,7 @@ change to this table, so the table must say the same.
 | `eslint-plugin-boundaries` (`dependencies`, `no-unknown-files`) | `src/**/*.{ts,tsx}` | Imports that cross the layers in "Where code goes": the design system reaching into a feature, the domain, `auth.ts`, or a server action; `lib` importing UI; a feature importing a feature the config doesn't link it to, or a route; production code importing test fixtures. Anything not allowed is an error, and a file in a folder no rule covers is an error too. |
 | `complexity` (ESLint core) and Ruff `C90` (mccabe), maximum 10 | all, including tests and scripts; `api/` and `scripts/*.py` for Ruff | A function with more than 10 independent paths through it (each `if`, loop, `case`, `&&`, `||`, `?:`, and `catch` adds one). Every path needs a test, and a function with many has more bugs and is slower to change. Split it into smaller functions, or into components in React. |
 | `@eslint-community/eslint-comments` `recommended`, plus `require-description`, and unused disables reported | all | An `eslint-disable` with no rule named, no reason after `--`, or nothing left to silence. A disable at the top of a file covers the whole file on purpose, so it needs no `eslint-enable`. |
+| Comments (`comments/no-ticket` from `eslint-rules/comments.mjs`, `no-warning-comments`), `scripts/check-comments.py`, and Ruff `ERA` and `FIX` | all ESLint lints; Python, CSS, SQL, shell, YAML, and TOML for the script, in `npm run lint:api`; `supabase/migrations/` aside | A comment citing a ticket (`BIG-` and digits), which `git blame` and the PR already hold, and TODO, FIXME, XXX, or HACK. `npm run lint -- --fix` drops a `(BIG-n)` parenthetical and a `BIG-n:` prefix; anything else is fixed by hand. Directives (`eslint-*`, `@ts-*`, `@vitest-environment`, `prettier-ignore`, `# noqa`, `# type:`, shebangs) are never checked, and a migration's comments stay as they were when it ran. `comment-rules.json` holds the settings both read. Ruff's `ERA` also refuses commented-out code. |
 | Testing Library (React) and jest-dom | `**/*.test.tsx` | Tests that reach into the DOM instead of querying as a user would, misnamed render results, and assertions with a clearer jest-dom matcher. |
 | Stories at a fixed now (`no-restricted-syntax`) | `**/*.stories.tsx` | A story dated from the real clock (`new Date()` with no arguments, `Date.now()`), which drifts with the day it runs: the interview calendar's story failed on the last two days of every month (BIG-261). Date stories from `NOW` or `on()` in `src/test/pages.ts`; every story runs at `NOW` (`parameters.now` in `.storybook/preview.tsx`). |
 | The design system's components (`no-restricted-syntax`) | `src/{components/shared,features,app}/**/*.tsx`, tests aside | A raw `<button>`, `<input>` (bar `type="hidden"`), `<select>`, `<textarea>`, `<dialog>`, or `<table>`, or the `card` class, where the design system has a component for it ("A new UI need starts in the design system"). A test may render a bare element to probe a helper. |

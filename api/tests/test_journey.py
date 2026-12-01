@@ -194,7 +194,7 @@ def test_other_done_applications_give_only_when_their_completed_interviews_happe
     me = token()
     rejected = application(client, me, "Rejected Co")
     interview(client, me, rejected, PAST, title="Secret Loop")
-    # Booked after the rejection arrived, its date kept when the application was marked Done (BIG-222).
+    # Booked after the rejection arrived, its date kept when the application was marked Done.
     kept = interview(client, me, rejected, SOON, title="Cancelled Loop")
     mark_done(client, me, rejected, "rejected", [{"id": kept["id"], "at": kept["at"]}])
     offer = application(client, me, "Cobalt Genomics", status="done", outcome="offer")
@@ -334,7 +334,7 @@ def test_stopping_a_link_deletes_its_wrong_tries(settings, client, token):
     assert query(settings, "select count(*) from share_link_wrong_tries") == [(0,)]
 
 
-# The job seeker's own preview (BIG-198)
+# The job seeker's own preview
 
 
 def preview(client, headers):

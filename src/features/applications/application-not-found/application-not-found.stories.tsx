@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { ApplicationNotFound, PostingNotFound } from "@/features/applications/application-not-found/application-not-found";
 
-// The application not found page's body (BIG-174). Recently viewed reads this browser's storage,
+// The application not found page's body. Recently viewed reads this browser's storage,
 // so each story sets it first.
 const KEY = "bigfoot:recent-applications";
 const applications = [
@@ -41,7 +41,7 @@ export const NothingViewed: Story = {
   },
 };
 
-/** A posting's (BIG-305): "Posting not found", with Back to postings, and no Recently viewed. */
+/** A posting's: "Posting not found", with Back to postings, and no Recently viewed. */
 export const Posting: Story = {
   render: () => <PostingNotFound />,
   play: async ({ canvas }) => {

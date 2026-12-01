@@ -21,12 +21,12 @@ const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
 };
 
 /**
- * A share link's journey (GLOSSARY.md, BIG-197): the job seeker's search as a viewer sees it. Four
+ * A share link's journey (GLOSSARY.md): the job seeker's search as a viewer sees it. Four
  * counts, the next interview, the interviews calendar, and Where things stand. Times and days are
  * the viewer's own, so it renders in the browser; the server sends JourneySkeleton. `now` is for
- * stories and tests; the page leaves it out. The job seeker's own preview (BIG-198) passes no link
+ * stories and tests; the page leaves it out. The job seeker's own preview passes no link
  * `id`, so there is no Lock, and a `banner` above it all. Right of the heading, a Bigfoot family in a
- * group hug (BIG-229): the people the journey is shared with.
+ * group hug: the people the journey is shared with.
  */
 export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: string; journey: Journey; banner?: ReactNode; now?: Date }) {
   const today = useToday();

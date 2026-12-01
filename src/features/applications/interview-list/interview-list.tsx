@@ -11,9 +11,9 @@ import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/ap
 import { Button, Card } from "@/components/ui";
 
 /**
- * The application page's interviews card (BIG-174): Add interview, then the interviews still ahead
+ * The application page's interviews card: Add interview, then the interviews still ahead
  * after the next one (Later; the next one has its own card above), the completed ones, newest
- * first (Completed), and a Done application's Abandoned ones (Didn't happen, BIG-222). Each row
+ * first (Completed), and a Done application's Abandoned ones (Didn't happen). Each row
  * opens its interview page. With no interviews, Bigfoot and a first Add interview instead.
  */
 export function InterviewList({

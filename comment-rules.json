@@ -1,0 +1,6 @@
+{
+  "ticket": "BIG-\\d+",
+  "warningTerms": ["todo", "fixme", "xxx", "hack"],
+  "directives": ["eslint-", "eslint ", "@ts-", "@vitest-environment", "prettier-ignore", "noqa", "type:", "!"],
+  "ignore": ["supabase/migrations/"]
+}

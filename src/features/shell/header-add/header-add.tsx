@@ -7,10 +7,10 @@ import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMe
 import { ADDS } from "@/features/shell/nav/nav";
 
 /**
- * The wide screen's + (BIG-272), the one way to add there, as the floating + is a phone's: a brand
+ * The wide screen's +, the one way to add there, as the floating + is a phone's: a brand
  * "+ Add ▾" button just left of the avatar, named "Add", on every signed-in page. Adding is the
  * app's main job, so it is brand, and the view below it doesn't count it (buttons.md, Action
- * Hierarchy). It opens a menu (shadcn DropdownMenu) with Add application, Save posting (BIG-305), and
+ * Hierarchy). It opens a menu (shadcn DropdownMenu) with Add application, Save posting, and
  * Add interview. The menu opens inside the header, so its items are in the banner landmark. Not shown
  * on a phone. Picking an item puts focus back on the + at once: the menu would only do so once its
  * exit animation ends, and a dialog the item opens, such as Add application, mounting before then

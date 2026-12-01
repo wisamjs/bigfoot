@@ -249,10 +249,10 @@ type Story = StoryObj<typeof meta>;
 /**
  * A job search a few weeks in: one table, ordered by what each application is waiting on. Progress
  * is a coloured label (Waiting with its days, Interview scheduled, Offer) and a mark per interview:
- * completed in green, the next in the brand colour, later ones muted (BIG-195). It says nothing of
- * interview notes, which the application page shows (BIG-185). Next is the soonest interview's
+ * completed in green, the next in the brand colour, later ones muted. It says nothing of
+ * interview notes, which the application page shows. Next is the soonest interview's
  * title over when it is, in the brand colour today or tomorrow, with "+N later"; while Waiting, "—",
- * as the progress pill already says it (BIG-266).
+ * as the progress pill already says it.
  */
 export const Default: Story = {
   play: async ({ canvasElement, canvas }) => {
@@ -269,9 +269,9 @@ export const Default: Story = {
 };
 
 /**
- * On a phone, each row stacks (BIG-195): the company, "role · Location", the progress pill with its
- * strip and "2 of 4" beside it, then Next on one line, with the chevron on the right. No head row
- * (BIG-259): the Sort menu sorts on a phone, so even a sortable table has no header to tap.
+ * On a phone, each row stacks: the company, "role · Location", the progress pill with its
+ * strip and "2 of 4" beside it, then Next on one line, with the chevron on the right. No head row:
+ * the Sort menu sorts on a phone, so even a sortable table has no header to tap.
  */
 export const Phone: Story = {
   args: { sort: "progress", onSort: fn() },
@@ -304,7 +304,7 @@ export const Done: Story = {
   },
 };
 
-/** An application with `tbd` Unscheduled interviews after its others (BIG-221): through to a round with no date yet. */
+/** An application with `tbd` Unscheduled interviews after its others: through to a round with no date yet. */
 function withDateTbd(application: Application, ...titles: Title[]): Application {
   const unscheduled = titles.map((title, i) => interview(application.id, 20 + i, title, "", false));
   return {
@@ -322,9 +322,9 @@ const northwindTbd = withDateTbd(
 );
 
 /**
- * Unscheduled interviews (BIG-221): Lumen Bio has only one ahead, so "Next round · date TBD" in a
- * neutral pill, sorted after Waiting, with Next just its title, as the pill says the date is TBD
- * (BIG-266). Northwind has a Scheduled
+ * Unscheduled interviews: Lumen Bio has only one ahead, so "Next round · date TBD" in a
+ * neutral pill, sorted after Waiting, with Next just its title, as the pill says the date is TBD.
+ * Northwind has a Scheduled
  * one too, so it stays "Interview scheduled" and the Unscheduled one counts in "+1 later". Both end
  * in a dashed mark in the brand colour.
  */
@@ -358,7 +358,7 @@ export const DateTbdPhone: Story = {
 };
 
 /**
- * An Offer with an interview that never took place (Abandoned, BIG-222): its last mark a dashed grey
+ * An Offer with an interview that never took place (Abandoned): its last mark a dashed grey
  * outline, after the grey completed ones.
  */
 export const DoneWithAnAbandonedInterview: Story = {
@@ -385,7 +385,7 @@ export const Few: Story = {
 
 export const Empty: Story = { args: { applications: [] } };
 
-/** Sample applications, which job seekers who signed up before BIG-326 keep, carry a Sample badge. */
+/** Sample applications, which job seekers who signed up before onboarding stopped giving them keep, carry a Sample badge. */
 export const Sample: Story = {
   args: {
     applications: previewApplications(NOW).map((a) => ({ ...a, is_sample: true })),
@@ -400,7 +400,7 @@ export const RowsOpenTheApplication: Story = {
   },
 };
 
-/** Just after adding Stripe (BIG-283): its row has a soft brand fill and ring. */
+/** Just after adding Stripe: its row has a soft brand fill and ring. */
 export const JustAdded: Story = {
   args: { marked: "stripe" },
   play: async ({ canvasElement }) => {
@@ -421,7 +421,7 @@ function rowCompanies(canvasElement: HTMLElement) {
 }
 
 /**
- * Sorted by progress, Home's default (BIG-209): interviews booked first, the highest Round
+ * Sorted by progress, Home's default: interviews booked first, the highest Round
  * first (Asana and Okta both have Round 7 booked; Asana's is sooner), then Waiting with the most interviews behind it first, then Offers.
  * Each column header sorts by its column; the sorted one shows an arrow.
  */

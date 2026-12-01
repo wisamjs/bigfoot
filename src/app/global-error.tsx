@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import "@/app/globals.css";
 
 // Replaces the root layout when it, or a page without its own error boundary, throws while
-// rendering in the browser. Reports the error to Sentry (BIG-14). Branded error pages are BIG-19.
+// rendering in the browser. Reports the error to Sentry.
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     Sentry.captureException(error);

@@ -35,7 +35,7 @@ export function nextWhen(at: Date, today: Date, short = false): { text: string; 
   return { text: `${capitalize(relative)} · ${format(at)}`, soon };
 }
 
-/** Whether "Get ready for …" names the interview's weekday (within the next 7 days) rather than its date (BIG-180). */
+/** Whether "Get ready for …" names the interview's weekday (within the next 7 days) rather than its date. */
 export function readyByWeekday(at: Date, today: Date): boolean {
   const days = calendarDaysBetween(today, at);
   return days >= 0 && days < 7;

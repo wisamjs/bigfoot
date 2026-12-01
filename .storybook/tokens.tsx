@@ -99,7 +99,7 @@ export function RoleTable() {
 
 const WEIGHTS = [400, 500, 700];
 
-/** The text styles globals.css names with `@utility type-…`, each with the comment above it (BIG-238). */
+/** The text styles globals.css names with `@utility type-…`, each with the comment above it. */
 export const textStyles = [...css.matchAll(/\/\*\s*([^*]+?)\s*\*\/\s*@utility (type-[\w-]+)/g)].map((m) => ({
   name: m[2],
   use: m[1].replace(/\s+/g, " "),

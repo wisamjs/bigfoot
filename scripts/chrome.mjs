@@ -27,7 +27,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Long enough for `next dev` to compile a page on first request, which a cold server (CI) does.
 const PAGE_TEXT_TIMEOUT_MS = 15_000;
 // How long a key press or a typed value gets to take effect: a dialog closing, focus moving, React
-// taking the value. Generous for a machine busy with another checkout's checks (BIG-322).
+// taking the value. Generous for a machine busy with another checkout's checks.
 export const REACTION_TIMEOUT_MS = 5_000;
 
 // Where the browser checks are: the page openPage loaded last, and the state enterState entered on
@@ -184,7 +184,7 @@ function stepExpression(step) {
   return `(() => {
         const matches = [...document.querySelectorAll(${JSON.stringify(step.click)})]
           .filter((e) => e.textContent.includes(${JSON.stringify(step.text ?? "")}));
-        // One that's shown first: the header has a menu trigger for each width, one hidden by CSS (BIG-262).
+        // One that's shown first: the header has a menu trigger for each width, one hidden by CSS.
         const el = matches.find((e) => e.checkVisibility()) ?? matches[0];
         // Not until React has hydrated it: a click before then is lost, as a value typed is.
         if (!el || !Object.keys(el).some((key) => key.startsWith("__reactProps$"))) return false;
@@ -252,8 +252,8 @@ async function focus(chrome) {
     expression: `(() => {
       const el = document.activeElement;
       // The topmost one: a popover such as the date picker's calendar can open over a dialog. Only
-      // those shown: a dialog route Back has left (Add application, BIG-283) stays in the page,
-      // hidden, as Next.js keeps a page it may return to. A confirmation is an alert dialog (BIG-312).
+      // those shown: a dialog route Back has left (Add application) stays in the page,
+      // hidden, as Next.js keeps a page it may return to. A confirmation is an alert dialog.
       const dialogs = [...document.querySelectorAll(":is([role=dialog], [role=alertdialog])[data-state=open]")].filter((d) => d.checkVisibility());
       const dialog = dialogs[dialogs.length - 1];
       const opener = (window.__clicked ?? []).findLast((c) => c.isConnected);
@@ -276,7 +276,7 @@ async function focus(chrome) {
 /**
  * Keyboard use of the topmost open modal dialog, which unit tests can't check (their DOM has no focus
  * model): focus starts inside it, Tab never reaches the page behind it, Escape closes it (or, holding
- * unsaved changes, asks first, with focus on the choices: Add application, BIG-283), and focus returns
+ * unsaved changes, asks first, with focus on the choices: Add application), and focus returns
  * to the control that opened it. Where the Tabs stop depends on how many controls the dialog has: on
  * the prompt's choices, Escape is Keep editing (src/features/applications/unsaved-changes), which must
  * leave the dialog open with focus inside it, and the next Escape is checked as above. Returns one line
@@ -494,14 +494,14 @@ export async function launchChrome() {
 
 /**
  * Follows the header's link named `label` as a job seeker would at the current width: the pill, or
- * in the menu that holds it (the three lines on a phone, the avatar on a wide screen, BIG-262).
+ * in the menu that holds it (the three lines on a phone, the avatar on a wide screen).
  * True once it was clicked; false while nothing matches yet (the page is still hydrating).
  */
 function followHeaderLinkExpression(label) {
   return `(async () => {
     const hydrated = (el) => el && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
     const named = (els) => [...els].find((el) => el.checkVisibility() && el.textContent.trim() === ${JSON.stringify(label)});
-    // Until the menu shows the link, not a fixed time (BIG-322).
+    // Until the menu shows the link, not a fixed time.
     const shown = async () => {
       for (let waited = 0; waited < ${REACTION_TIMEOUT_MS}; waited += 50) {
         const found = named(document.querySelectorAll("[role=dialog] a, [role=menu] a"));
@@ -511,7 +511,7 @@ function followHeaderLinkExpression(label) {
     };
     let link = named(document.querySelectorAll("header nav a"));
     if (!link) {
-      // The header's menu, not its + Add (BIG-272), which opens a menu too.
+      // The header's menu, not its + Add, which opens a menu too.
       const trigger = [...document.querySelectorAll('header button[aria-expanded]:not([aria-label="Add"])')].find((el) =>
         el.checkVisibility(),
       );
@@ -528,7 +528,7 @@ function followHeaderLinkExpression(label) {
 }
 
 /**
- * Following the header's links from a page scrolled to its foot (BIG-268): each page must open at
+ * Following the header's links from a page scrolled to its foot: each page must open at
  * its top. `tour` is the labels to follow in turn, from the page open now; a page Next.js kept from
  * an earlier visit (<Activity>) is scrolled by its router, which `scroll-behavior: smooth` sent to
  * the footer. Returns one line per page that didn't open at its top.

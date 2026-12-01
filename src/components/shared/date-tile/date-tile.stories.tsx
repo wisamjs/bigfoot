@@ -69,7 +69,7 @@ export const Loading: Story = {
   },
 };
 
-/** An Unscheduled interview in a list (BIG-221): "TBD" in a dashed brand outline. */
+/** An Unscheduled interview in a list: "TBD" in a dashed brand outline. */
 export const Unscheduled: Story = {
   args: { at: null },
   play: async ({ canvas }) => {
@@ -80,7 +80,7 @@ export const Unscheduled: Story = {
 /** An Unscheduled interview as the next one (the next up card): brand-soft inside the dashed outline. */
 export const UnscheduledNext: Story = { args: { at: null, tone: "brand" } };
 
-/** An Abandoned interview in a list (BIG-222): a dash in a dashed grey outline, as it never took place. */
+/** An Abandoned interview in a list: a dash in a dashed grey outline, as it never took place. */
 export const Abandoned: Story = {
   args: { at: null, abandoned: true },
   play: async ({ canvas }) => {

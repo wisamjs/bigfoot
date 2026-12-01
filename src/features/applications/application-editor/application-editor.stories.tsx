@@ -7,7 +7,7 @@ import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/
 import { dayOf, on } from "@/test/pages";
 import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
 
-// The application page under its "← Home" link (BIG-174). Dates are counted from today, so
+// The application page under its "← Home" link. Dates are counted from today, so
 // "in 2 days" reads as it would on the page. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
@@ -160,7 +160,7 @@ export const Default: Story = {
   },
 };
 
-/** A completed interview's formatted how it went (BIG-214), inline in Completed: a title, bold and a numbered list. */
+/** A completed interview's formatted how it went, inline in Completed: a title, bold and a numbered list. */
 export const FormattedNotes: Story = {
   args: {
     app: {
@@ -335,7 +335,7 @@ export const NextHasPrepNotes: Story = {
 };
 
 /**
- * A 320 px phone (BIG-258): Add prep notes is the lone button, in full, and Open interview is a CTA
+ * A 320 px phone: Add prep notes is the lone button, in full, and Open interview is a CTA
  * link under it.
  */
 export const NextUpOnAPhone: Story = {
@@ -355,7 +355,7 @@ export const NextUpOnA375Phone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 };
 
-/** An Unscheduled interview (BIG-221): through to the next round, with no date yet. */
+/** An Unscheduled interview: through to the next round, with no date yet. */
 const unscheduledLeadership = interview("leadership", {
   application_id: "lumen",
   category: "people_management",
@@ -366,7 +366,7 @@ const unscheduledLeadership = interview("leadership", {
 });
 
 /**
- * Only an Unscheduled interview ahead (BIG-221): "Next round · date TBD" in a neutral pill, the
+ * Only an Unscheduled interview ahead: "Next round · date TBD" in a neutral pill, the
  * strip ending in a dashed "R3 · Date TBD" segment, and Next up with a "TBD" tile, "Next up · date
  * TBD" and Add the date, which opens its interview page with Edit details open.
  */
@@ -393,7 +393,7 @@ export const NextUpDateTbdOnAPhone: Story = {
 };
 
 /**
- * A Scheduled interview ahead and an Unscheduled one after it (BIG-221): still "Interview
+ * A Scheduled interview ahead and an Unscheduled one after it: still "Interview
  * scheduled", Next up is the Scheduled one, and Later lists the Unscheduled one last, as "Date TBD".
  */
 export const LaterDateTbd: Story = {
@@ -503,7 +503,7 @@ export const MarkDone: Story = {
 };
 
 /**
- * With an interview still ahead and an Unscheduled one (BIG-222), Mark Rejected first asks "Did these
+ * With an interview still ahead and an Unscheduled one, Mark Rejected first asks "Did these
  * interviews happen?"; confirming sends the status, the outcome and each answer in one change.
  */
 export const MarkDoneAsks: Story = {
@@ -543,7 +543,7 @@ export const MarkDoneAsksThenEscape: Story = {
 };
 
 /**
- * Rejected with an interview that never took place (Abandoned, BIG-222): its strip segment a dashed
+ * Rejected with an interview that never took place (Abandoned): its strip segment a dashed
  * grey outline reading "R3 · Didn't happen", its own Didn't happen group in the interviews card, left
  * out of the outcome card's count, and no next up card.
  */
@@ -586,7 +586,7 @@ export const LongText: Story = {
   },
 };
 
-// A posting's page (BIG-304): no applied date, no interviews, Mark applied.
+// A posting's page: no applied date, no interviews, Mark applied.
 const alder = posting("alder", {
   company: "Alder & Finch",
   title: "Platform Engineer",
@@ -616,7 +616,7 @@ export const Posting: Story = {
 
 /**
  * Mark applied from the page asks when, today unless changed, then goes on to the new application's
- * page (BIG-305): the action redirects there, so it never hears back.
+ * page: the action redirects there, so it never hears back.
  */
 export const PostingMarkApplied: Story = {
   render: () => <PostingEditor posting={alder} />,

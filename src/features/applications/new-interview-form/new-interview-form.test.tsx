@@ -327,7 +327,7 @@ describe("typed script (BIG-89): the Add interview form", () => {
     await user.click(screen.getByRole("button", { name: /^Date, / }));
     await user.click(within(screen.getByRole("grid")).getByText("20"));
     await user.type(screen.getByLabelText("Time"), "10:00");
-    // How it went holds Markdown, so the payload typed there is stored escaped (BIG-214).
+    // How it went holds Markdown, so the payload typed there is stored escaped.
     const howItWent = screen.getByRole("textbox", { name: "How it went" });
     await typeRich(howItWent, payload);
     const markdown = await richValue(howItWent);

@@ -69,7 +69,7 @@ export async function createApplicationAction(fields: NewApplication): Promise<C
   return result.ok ? { ok: true, id } : result;
 }
 
-/** Saves the posting (GLOSSARY.md, BIG-304) and gives back its id, so the form can mark its row. */
+/** Saves the posting (GLOSSARY.md) and gives back its id, so the form can mark its row. */
 export async function createPostingAction(fields: NewPosting): Promise<CreateResult> {
   let id = "";
   const result = await run(
@@ -84,7 +84,7 @@ export async function createPostingAction(fields: NewPosting): Promise<CreateRes
 export type AddedFromLinkResult = ActionResult | { ok: true; id: string; company: string; title: string };
 
 /**
- * Reads the posting at an Ashby or Greenhouse link and adds it as an application (BIG-284), giving
+ * Reads the posting at an Ashby or Greenhouse link and adds it as an application, giving
  * back its id, company, and title, which may be the posting's, for the toast. A link that gives no
  * posting fails with why, as the link's field error, unless the company and title were both typed.
  */
@@ -100,7 +100,7 @@ export async function createApplicationFromLinkAction(fields: api.FromLinkFields
   return result.ok && added ? { ok: true, ...added } : result;
 }
 
-/** Reads the posting at a link and saves it (BIG-304), as `createApplicationFromLinkAction` adds one. */
+/** Reads the posting at a link and saves it, as `createApplicationFromLinkAction` adds one. */
 export async function createPostingFromLinkAction(fields: api.FromLinkFields): Promise<AddedFromLinkResult> {
   let added: { id: string; company: string; title: string } | undefined;
   const result = await run(
@@ -129,7 +129,7 @@ export async function markAppliedAction(id: string, appliedOn: string) {
 }
 
 /**
- * Mark applied from the posting page (BIG-305): as markAppliedAction, then on to the new application's
+ * Mark applied from the posting page: as markAppliedAction, then on to the new application's
  * page. The posting page it was pressed on would redirect there once refreshed, so this redirects
  * instead of refreshing.
  */
@@ -143,7 +143,7 @@ export async function markAppliedAndOpenAction(id: string, appliedOn: string) {
   return result;
 }
 
-/** Deletes the posting and goes to the postings list (BIG-305). */
+/** Deletes the posting and goes to the postings list. */
 export async function deletePostingAction(id: string) {
   const result = await run((jobSeekerId) => api.deletePosting(jobSeekerId, id), {}, { refreshes: false });
   if (result.ok) redirect(POSTINGS_HREF);

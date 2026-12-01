@@ -133,7 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 # What a validation error says about each field. Never `input` or `ctx`, which repeat what was sent:
-# a 422 must not echo a request's text back (BIG-88).
+# a 422 must not echo a request's text back.
 VALIDATION_ERROR_KEYS = ("type", "loc", "msg")
 
 

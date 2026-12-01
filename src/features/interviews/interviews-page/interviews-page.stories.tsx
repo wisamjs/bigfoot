@@ -5,7 +5,7 @@ import { getCompleted, getUnscheduled, getUpcoming, interviewsSummary } from "@/
 import { expectHeaderAddOnly } from "@/test/adds";
 import { InterviewsPage, InterviewsPageSkeleton } from "@/features/interviews/interviews-page/interviews-page";
 
-// The interviews page, whole, as /interviews renders it (BIG-308): Coming up and Completed, at a
+// The interviews page, whole, as /interviews renders it: Coming up and Completed, at a
 // laptop's width and a phone's. "Today" is fixed (src/test/pages.ts), so the calendar opens on
 // November 2026 on every run. The list shown comes from the URL (`?show=completed`), as a story's
 // `query` sets it.
@@ -34,7 +34,7 @@ function rows(canvasElement: HTMLElement, label: string) {
 
 /**
  * The page's frame: its heading, the summary line, the Show switch with `shown` picked, the calendar,
- * and no sideways scrolling. No Add interview in the heading: the header's + adds (BIG-272).
+ * and no sideways scrolling. No Add interview in the heading: the header's + adds.
  */
 async function expectFrame(canvasElement: HTMLElement, shown: "Coming up" | "Completed") {
   const canvas = within(canvasElement);
@@ -73,14 +73,14 @@ export const ComingUpDesktop: Story = {
   ...DESKTOP,
   play: async (context) => {
     await comingUp.play!(context);
-    // The header's pill marks the page; on a phone the header's menu does (BIG-262).
+    // The header's pill marks the page; on a phone the header's menu does.
     await expect(context.canvas.getByRole("link", { name: "Interviews" })).toHaveAttribute("aria-current", "page");
   },
 };
 export const ComingUpMobile: Story = { ...comingUp, ...MOBILE };
 export const ComingUpNarrow: Story = { ...comingUp, ...NARROW };
 
-/** With Unscheduled interviews (BIG-221): a "Date TBD" group after Coming up, each row with its TBD tile. */
+/** With Unscheduled interviews: a "Date TBD" group after Coming up, each row with its TBD tile. */
 const withDateTbd: Story = {
   args: { applications: unscheduledApplications },
   play: async ({ canvasElement }) => {

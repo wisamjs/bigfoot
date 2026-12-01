@@ -1,4 +1,4 @@
-"""GET /me: the job seeker's own record, which their data export includes (BIG-12)."""
+"""GET /me: the job seeker's own record, which their data export includes."""
 
 
 def test_requires_a_token(client):
@@ -19,7 +19,7 @@ def test_returns_only_the_callers_record(client, token):
     me = res.json()
     assert set(me) == {"job_seeker_id", "created_at", "samples_seeded_at", "last_seen_at"}
     assert me["job_seeker_id"] == "alice"
-    # Bigfoot no longer gives new job seekers samples (BIG-326).
+    # Bigfoot no longer gives new job seekers samples.
     assert me["samples_seeded_at"] is None
 
 

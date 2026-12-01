@@ -1,4 +1,4 @@
-"""Rate limits (BIG-88, app/rate_limits.py): each limit refuses the request after it with 429 and
+"""Rate limits (app/rate_limits.py): each limit refuses the request after it with 429 and
 Retry-After, counted in Postgres. The limits are lowered here so a test needs only a few requests."""
 
 import time
@@ -122,7 +122,7 @@ def test_counts_name_callers_by_a_keyed_hash_and_idle_ones_are_deleted(settings,
 
 
 def test_a_share_links_viewer_routes_and_health_are_not_counted(settings, client):
-    """Limits per IP address are the Vercel Firewall's (BIG-19)."""
+    """Limits per IP address are the Vercel Firewall's."""
     assert client.get(UNKNOWN_LINK).status_code == 404
     assert client.post(f"{UNKNOWN_LINK}/viewer-token", json={"passcode": "x"}).status_code == 404
     assert client.get("/health").status_code == 200

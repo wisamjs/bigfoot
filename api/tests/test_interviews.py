@@ -375,7 +375,7 @@ def test_a_done_application_refuses_a_new_interview_with_no_date_or_a_future_one
     assert reread(client, token(), app)["interviews"] == []
 
 
-# Abandoned and marking Done (BIG-222)
+# Abandoned and marking Done
 
 
 def mark_done(client, headers, app, **fields):
@@ -570,7 +570,7 @@ def test_an_application_can_have_at_most_50_interviews(settings, client, token):
 
 
 def test_a_posting_cannot_have_interviews(client, token):
-    # BIG-304: a posting isn't an application, so it has nowhere to put one; Mark applied comes first.
+    # a posting isn't an application, so it has nowhere to put one; Mark applied comes first.
     posting = client.post("/postings", json={"company": "Ramp", "title": "Engineer"}, headers=token()).json()
     body = {"category": "recruiter", "title": "Recruiter Screen", "at": None, "participants": RECRUITER}
     res = client.post(f"/applications/{posting['id']}/interviews", json=body, headers=token())

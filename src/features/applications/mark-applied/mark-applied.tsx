@@ -20,7 +20,7 @@ type MarkAppliedPlace = "list" | "page";
 
 /**
  * Mark applied (GLOSSARY.md, posting): asks when the job seeker applied, today (theirs) unless they
- * change it, then turns the posting into an In progress application applied that day (BIG-305). It
+ * change it, then turns the posting into an In progress application applied that day. It
  * never goes back. A failed save stays in the dialog, beside its button. On a phone the button spans
  * its row, under the posting's details.
  */

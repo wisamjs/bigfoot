@@ -1,5 +1,5 @@
-// A job seeker's copy of their data (BIG-12): a CSV of their applications for spreadsheets, and
-// JSON with everything Bigfoot holds about them, their postings included (BIG-304). Served by src/app/account/export/route.ts.
+// A job seeker's copy of their data: a CSV of their applications for spreadsheets, and
+// JSON with everything Bigfoot holds about them, their postings included. Served by src/app/account/export/route.ts.
 
 import {
   locationText,

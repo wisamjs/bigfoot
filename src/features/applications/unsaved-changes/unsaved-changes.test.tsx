@@ -185,7 +185,7 @@ describe("leaving the application page with unsaved changes", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  // BIG-326's CI: on a slow machine, leaving again before the next frame showed the prompt with
+  // Seen in CI: on a slow machine, leaving again before the next frame showed the prompt with
   // focus taken back to the field by Keep editing's late refocus, so Escape no longer reached it.
   it("keeps focus on Keep editing when the prompt comes back before the next frame", async () => {
     const user = openEditor();

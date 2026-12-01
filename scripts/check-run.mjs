@@ -1,4 +1,4 @@
-// What scripts/smoke.mjs and scripts/a11y.mjs share as runs (BIG-322): a time limit, so a hung run
+// What scripts/smoke.mjs and scripts/a11y.mjs share as runs: a time limit, so a hung run
 // can't keep its dev server, API, and Chrome alive, and a line for each other checkout running a
 // browser check, since one competing for the machine can make a check fail that passes alone.
 import { execFileSync } from "node:child_process";

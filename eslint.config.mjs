@@ -10,6 +10,7 @@ import boundaries from "eslint-plugin-boundaries";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import prettier from "eslint-config-prettier/flat";
 import { readdirSync } from "node:fs";
+import { commentsPlugin, settings as commentSettings } from "./eslint-rules/comments.mjs";
 
 // Rule groups and what each guards are listed in CODING_STANDARDS.md ("Lint rule groups").
 
@@ -37,7 +38,7 @@ const noBarrels = {
 
 // A story's dates come from its fixed now, never the real clock: a date built as the file loads is
 // outside fixNow's reach (.storybook/fixed-now.ts), so a story dated that way drifts with the day it
-// runs (BIG-261: the interview calendar failed on the last two days of every month).
+// runs (the interview calendar failed on the last two days of every month).
 const realClockFix = "Date stories from NOW or on() in src/test/pages.ts, not the real clock.";
 const noRealClock = [
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: `new Date() reads the real clock. ${realClockFix}` },
@@ -47,8 +48,8 @@ const noRealClock = [
   },
 ];
 
-// The design system's components, never their raw elements, outside src/components/ui (BIG-82,
-// CODING_STANDARDS.md, "Where code goes"): each element named here has a component that gives it
+// The design system's components, never their raw elements, outside src/components/ui
+// (CODING_STANDARDS.md, "Where code goes"): each element named here has a component that gives it
 // Candy's look, states, and a story. The one element let through is below, with why.
 const DESIGN_SYSTEM_ELEMENTS = {
   button: "Button (variant link for a text link, row for a menu row), EditButton, or TableSortButton",
@@ -107,6 +108,17 @@ const eslintConfig = defineConfig([
       "@eslint-community/eslint-comments/require-description": ["error", { ignore: ["eslint-enable"] }],
       // A disable at the top of a file covers the whole file on purpose.
       "@eslint-community/eslint-comments/disable-enable-pair": ["error", { allowWholeFile: true }],
+    },
+  },
+
+  // Comments: no ticket numbers and no TODOs (CODING_STANDARDS.md, "Comments"). Settings come from
+  // comment-rules.json, which scripts/check-comments.py shares for the files ESLint doesn't lint.
+  {
+    ignores: commentSettings.ignore.map((folder) => `${folder}**`),
+    plugins: { comments: commentsPlugin },
+    rules: {
+      "comments/no-ticket": "error",
+      "no-warning-comments": ["error", { terms: commentSettings.warningTerms, location: "anywhere" }],
     },
   },
 
@@ -188,7 +200,7 @@ const eslintConfig = defineConfig([
         { category: "test", pattern: "src/**/*.test.{ts,tsx}" },
         { category: "story", pattern: "src/**/*.stories.tsx" },
         { category: "action", pattern: "src/app/**/actions.ts" },
-        // How dates read and how months fall, with no domain in them: the design system's calendars use them (BIG-239).
+        // How dates read and how months fall, with no domain in them: the design system's calendars use them.
         { category: "dates", pattern: "src/lib/{format,calendar}.ts" },
       ],
     },
@@ -231,24 +243,24 @@ const eslintConfig = defineConfig([
               ],
             },
             // The only links between features. A component a second feature needs moves to
-            // src/components/shared instead of adding a link (BIG-282); each link left says why it
+            // src/components/shared instead of adding a link; each link left says why it
             // hasn't.
             ...Object.entries({
               // shell is the frame pages sit in: the header, footer, wordmark, theme toggle, and the
-              // views that Back returns to (BIG-203).
+              // views that Back returns to.
               account: ["shell"],
               applications: ["shell"],
               // Home's Next up card is the application page's own, built from most of the
-              // applications feature; it moves to shared with BIG-277 and BIG-241. Home's
-              // NoApplications is the applications page's: the shared EmptyState draws it
-              // (BIG-314), but its Add link is the applications feature's. Home's interviews calendar is the interviews page's, until BIG-309
-              // takes it off Home.
+              // applications feature; a later change moves it to shared. Home's
+              // NoApplications is the applications page's: the shared EmptyState draws it,
+              // but its Add link is the applications feature's. Home's interviews calendar is the interviews page's, until
+              // it comes off Home.
               home: ["applications", "interviews", "shell"],
               // The interviews page's Add interview is the applications feature's, as Home's is.
               interviews: ["applications", "shell"],
               journey: ["shell"],
-              // The landing page draws the applications list as a picture; it moves to shared with
-              // BIG-277. Sign in is the auth feature's.
+              // The landing page draws the applications list as a picture; it moves to shared
+              // later. Sign in is the auth feature's.
               landing: ["applications", "auth", "shell"],
             }).map(([from, to]) => ({
               from: { element: { type: "feature", captured: { feature: from } } },
@@ -371,7 +383,7 @@ const eslintConfig = defineConfig([
     rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock, ...designSystemOnly] },
   },
 
-  // Script injection: nothing a job seeker types may run as code (BIG-89). ESLint React's preset
+  // Script injection: nothing a job seeker types may run as code. ESLint React's preset
   // above already bans dangerouslySetInnerHTML and javascript: URLs in JSX; these close the
   // other ways to turn a string into code.
   {

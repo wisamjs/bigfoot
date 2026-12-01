@@ -4,7 +4,7 @@ import { getCalendarInterviews, getCompleted, getStats, getUnscheduled, getUpcom
 import { DESKTOP, MOBILE, unscheduledApplications } from "@/test/pages";
 import { InterviewLists, InterviewListsSkeleton } from "@/features/interviews/interview-lists/interview-lists";
 
-// The interviews page's body (BIG-308): the Show switch, the list it picks, and the month
+// The interviews page's body: the Show switch, the list it picks, and the month
 // calendar. The Pages/Interviews stories show it in the whole page.
 
 const meta = {

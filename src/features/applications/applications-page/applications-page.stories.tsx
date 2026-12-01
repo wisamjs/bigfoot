@@ -4,7 +4,7 @@ import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, u
 import { expectHeaderAddOnly } from "@/test/adds";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
-// The applications page, whole, as /applications renders it (BIG-252): each filter at a laptop's
+// The applications page, whole, as /applications renders it: each filter at a laptop's
 // width and a phone's. The filter and sort come from the URL (`?progress=waiting`), as a story's
 // `query` sets them.
 
@@ -25,7 +25,7 @@ function at(query: Record<string, string>) {
 }
 
 /**
- * A phone's list (BIG-259): "Sort: Progress" and "Filter: All" on one row, or wrapped left-aligned,
+ * A phone's list: "Sort: Progress" and "Filter: All" on one row, or wrapped left-aligned,
  * each a 44 px touch target; no column headers, so nothing in a head row to tap; and each row's strip
  * with its "2 of 4" inside the card.
  */
@@ -60,7 +60,7 @@ export const AllDesktop: Story = {
     await all.play!(context);
     const filter = context.canvas.getByRole("radiogroup", { name: "Progress" });
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
-    // The header's pill marks the page; on a phone the header's menu does (BIG-262).
+    // The header's pill marks the page; on a phone the header's menu does.
     await expect(context.canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
     await expectHeaderAddOnly(context.canvasElement);
   },
@@ -107,7 +107,7 @@ export const WaitingMobile: Story = {
   },
 };
 
-/** Just after adding Quillon Learning (BIG-283): All, with its row marked. */
+/** Just after adding Quillon Learning: All, with its row marked. */
 const justAdded: Story = {
   ...at({ added: "quillon" }),
   play: async ({ canvasElement, canvas }) => {
@@ -130,7 +130,7 @@ const done: Story = {
 export const DoneDesktop: Story = { ...done, ...DESKTOP };
 export const DoneMobile: Story = { ...done, ...MOBILE };
 
-/** Unscheduled interviews (BIG-221): Next round · date TBD between Interview scheduled and Waiting, in the filter too. */
+/** Unscheduled interviews: Next round · date TBD between Interview scheduled and Waiting, in the filter too. */
 export const DateTbdDesktop: Story = {
   ...DESKTOP,
   args: { applications: unscheduledApplications },
@@ -206,7 +206,7 @@ export const LoadingDesktop: Story = {
 };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
-/** Postings have a page of their own (BIG-305): no Postings card here, only the table of applications. */
+/** Postings have a page of their own: no Postings card here, only the table of applications. */
 export const NoPostingsCard: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
