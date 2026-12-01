@@ -24,7 +24,11 @@ vi.mock("@/app/applications/actions", () => ({
 /** Whether the window is as wide as a tablet or more, as matchMedia answers. */
 let wide = true;
 
+/** Today in these tests: in the month of the fixtures' dates, such as Birch's applied date. */
+const NOW = new Date(2026, 10, 20, 12);
+
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   for (const action of Object.values(actions)) {
     if (typeof action === "function") vi.mocked(action).mockReset().mockResolvedValue({ ok: true });
   }
@@ -39,8 +43,13 @@ beforeEach(() => {
   );
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const DAY = 86_400_000;
-const daysFromNow = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+// From NOW, not the clock: fixtures such as Oak's are built when the file loads, before the clock is frozen.
+const daysFromNow = (days: number) => new Date(NOW.getTime() + days * DAY).toISOString();
 
 /** What the application page puts around the editor. */
 function Editor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
@@ -86,7 +95,7 @@ describe("the heading", () => {
   });
 
   it("says how long a Waiting application has waited", () => {
-    open({ ...birch, waiting_since: new Date(Date.now() - 5 * DAY).toISOString() });
+    open({ ...birch, waiting_since: daysFromNow(-5) });
     expect(screen.getByText(/^Waiting · 5 days$/)).toBeInTheDocument();
   });
 
@@ -397,9 +406,7 @@ describe("the details", () => {
     const { user } = await editBirch();
     await user.click(screen.getByRole("button", { name: /^Applied/ }));
     await user.click(within(screen.getByRole("grid")).getByText("15"));
-    const now = new Date();
-    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-15`;
-    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { applied_on: day });
+    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { applied_on: "2026-11-15" });
   });
 
   it("refuse a Posting link that isn't http or https, and send nothing", async () => {
