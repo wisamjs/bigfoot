@@ -76,7 +76,7 @@ async function expectFullRow(canvasElement: HTMLElement) {
   await expect(card.getBoundingClientRect().width).toBeCloseTo(row.width, 0);
 }
 
-/** A new job seeker who deleted the samples: no applications, so Bigfoot and a way to add the first. */
+/** A new job seeker: no applications, so Bigfoot and a way to add the first. */
 const empty: Story = {
   args: { applications: [] },
   play: async ({ canvas, canvasElement }) => {
@@ -130,7 +130,7 @@ const nextUpOnly: Story = {
 export const NextUpOnlyDesktop: Story = { ...nextUpOnly, ...DESKTOP };
 export const NextUpOnlyMobile: Story = { ...nextUpOnly, ...MOBILE };
 
-/** A new job seeker's first look: only sample applications. */
+/** A job seeker who signed up before BIG-326 and kept only their sample applications. */
 const samplesOnly: Story = {
   args: { applications: samples },
   play: async ({ canvas, canvasElement }) => {

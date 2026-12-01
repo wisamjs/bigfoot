@@ -168,7 +168,7 @@ export type Application = {
   is_waiting: boolean;
   /** While waiting: an ISO timestamp (the last completed interview) or an ISO date (applied). */
   waiting_since: string | null;
-  /** A sample application Bigfoot created for a new job seeker; stays marked after edits. */
+  /** A sample application Bigfoot created for a job seeker before BIG-326; stays marked after edits. */
   is_sample: boolean;
   created_at: string;
   updated_at: string;

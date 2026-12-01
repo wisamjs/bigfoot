@@ -141,7 +141,7 @@ function AccountLayout({
                   <li>your access tokens and share links, which stop working.</li>
                 </ul>
                 <p className="m-0">
-                  You’ll be signed out. If you sign in again later, you start over as a new job seeker, with new sample applications.
+                  You’ll be signed out. If you sign in again later, you start over as a new job seeker, with no applications.
                 </p>
                 {/* Folded so Delete account fits a phone's screen (BIG-240); what goes stays in view above. */}
                 <details className="group rounded-card border border-line bg-surface">

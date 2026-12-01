@@ -63,7 +63,7 @@ An application on a page of its own, at `/applications/[id]`, with an "Applicati
 _Avoid_: panel, side panel, detail view
 
 **Sample application**:
-An application that Bigfoot creates for a new job seeker, to show how Bigfoot works before they add their own. A job seeker receives sample applications once, along with one sample posting. They can be edited or deleted like any other application, and are always marked as samples.
+An application that Bigfoot created for a new job seeker who signed up before BIG-326, to show how Bigfoot works before they added their own, along with one sample posting. Bigfoot no longer creates them. Existing ones stay as they were: they can be edited or deleted like any other application, and are always marked as samples.
 _Avoid_: demo, example, placeholder, seed data
 
 **Location**:

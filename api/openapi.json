@@ -34,18 +34,11 @@
           "Account"
         ],
         "summary": "Onboard the job seeker",
-        "description": "Record the job seeker, and give them sample applications and a sample posting the first time only.\n\nIdempotent, and safe to call concurrently: the insert waits on any other transaction\ninserting the same job seeker, and `for update` serializes the seeding check.",
+        "description": "Record the job seeker, and when they were last seen.\n\nBigfoot no longer gives new job seekers sample applications (BIG-326); those who received them\nkeep them as they were, and this never touches their applications or postings.\nIdempotent, and safe to call concurrently: the insert waits on any other transaction inserting\nthe same job seeker.",
         "operationId": "onboard_me_onboard_post",
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Onboarding"
-                }
-              }
-            }
+          "204": {
+            "description": "Successful Response"
           },
           "401": {
             "description": "The bearer token is missing, expired, or invalid.",
@@ -172,7 +165,7 @@
           "Account"
         ],
         "summary": "Delete the job seeker's account",
-        "description": "Delete the job seeker, all of their postings and applications (with their interviews and participants),\naccess tokens and share links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker, who receives sample applications again.",
+        "description": "Delete the job seeker, all of their postings and applications (with their interviews and participants),\naccess tokens and share links, in one transaction.\n\nIdempotent: deleting an account that is already gone succeeds and logs nothing. Signing\nin again afterwards makes a new job seeker.",
         "operationId": "delete_account_me_delete",
         "responses": {
           "204": {
@@ -4096,7 +4089,7 @@
               }
             ],
             "title": "Samples Seeded At",
-            "description": "When they received their sample applications; null until then."
+            "description": "When they received sample applications; null if they never did. Bigfoot no longer gives them (BIG-326)."
           },
           "last_seen_at": {
             "type": "string",
@@ -4497,20 +4490,6 @@
         ],
         "title": "NewShareLink",
         "description": "A share link as returned when it is created or its passcode changes: the one time the passcode is shown."
-      },
-      "Onboarding": {
-        "properties": {
-          "samples_seeded": {
-            "type": "boolean",
-            "title": "Samples Seeded",
-            "description": "Whether this call gave the job seeker sample applications. True the first time only."
-          }
-        },
-        "type": "object",
-        "required": [
-          "samples_seeded"
-        ],
-        "title": "Onboarding"
       },
       "Participant": {
         "properties": {
