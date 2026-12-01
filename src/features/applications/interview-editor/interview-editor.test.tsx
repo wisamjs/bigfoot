@@ -152,9 +152,11 @@ describe("the interview page", () => {
 });
 
 describe("Interview notes", () => {
-  // Upcoming, so it starts with Add interview notes rather than open fields.
-  const blank = interview("i1", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", completed: false });
-  const oak = application("oak", { company: "Oak", interviews: [blank] });
+  // Abandoned (a Done application's Unscheduled one), so it starts with Add interview notes rather
+  // than open fields, as a completed one does, or a folded line, as an upcoming one does (BIG-260).
+  const blank = interview("i1", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", completed: false, at: null });
+  const oak = application("oak", { company: "Oak", status: "done", interviews: [blank] });
+  const upcomingBlank = { ...blank, at: new Date(Date.now() + 2 * 86_400_000).toISOString() };
 
   // The pause before notes save is a timer; user-event's own delays keep running with the clock.
   beforeEach(() => {
@@ -270,10 +272,21 @@ describe("Interview notes", () => {
 
   it("says there are none, with Add interview notes, which opens the field", async () => {
     const { user } = openPage({ ...oak, interviews: [blank] }, blank);
-    expect(screen.getByText("Nothing yet, that’s expected")).toBeInTheDocument();
+    expect(screen.getByText("No interview notes yet.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit interview notes" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add interview notes" }));
     expect(askedField()).toHaveFocus();
+  });
+
+  it.each([
+    ["a Scheduled", upcomingBlank],
+    ["an Unscheduled", { ...blank, at: null }],
+  ])("folds %s interview's empty notes to one line until it's over, with no button", (_kind, current) => {
+    openPage({ ...oak, status: "in_progress", interviews: [current] }, current);
+    const region = screen.getByRole("region", { name: "Interview notes" });
+    expect(region).toHaveTextContent(/^Interview notes open once it’s over\.$/);
+    expect(within(region).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(region).queryByRole("heading")).not.toBeInTheDocument();
   });
 
   it("reads how it went formatted from its Markdown", () => {
@@ -402,13 +415,15 @@ describe("Prep notes", () => {
   const prepField = () => screen.getByRole("textbox", { name: "Prep notes" });
 
   describe("before the interview", () => {
-    it("shows the Before card first, then the After card waiting for how it went", () => {
+    it("shows the Before card first, then interview notes folded until it's over", () => {
       page({ completed: false, at: inDays(2), prep_notes: "Review caching" });
-      const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-      expect(headings).toEqual(["Prep notes", "Interview notes"]);
+      expect(screen.getAllByRole("region")).toEqual([
+        screen.getByRole("region", { name: "Prep notes" }),
+        screen.getByRole("region", { name: "Interview notes" }),
+      ]);
       expect(screen.getByText("Review caching")).toBeInTheDocument();
-      expect(screen.getByText("Nothing yet, that’s expected")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Add interview notes" })).toBeInTheDocument();
+      expect(screen.getByText("Interview notes open once it’s over.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Add interview notes" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Show prep notes/ })).not.toBeInTheDocument();
     });
 
@@ -461,7 +476,9 @@ describe("Prep notes", () => {
     it("shows interview notes normally once written, in the After card", () => {
       page({ completed: false, at: inDays(2), how_it_went: "Moved up." });
       expect(screen.getByText("Moved up.")).toBeInTheDocument();
-      expect(screen.queryByText("Nothing yet, that’s expected")).not.toBeInTheDocument();
+      expect(screen.getByText("After")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Edit interview notes" })).toBeInTheDocument();
+      expect(screen.queryByText("Interview notes open once it’s over.")).not.toBeInTheDocument();
     });
   });
 
@@ -595,8 +612,9 @@ describe("typed script (BIG-89): the interview notes on the interview page", () 
 
   it.each(XSS_TEXT)("send %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
-    const current = interview("i1", { application_id: "birch", at: new Date(2026, 10, 20, 10, 0).toISOString(), completed: false });
-    render(<InterviewEditor app={application("birch", { company: "Birch", interviews: [current] })} interview={current} />);
+    // Abandoned, so its empty notes offer Add interview notes.
+    const current = interview("i1", { application_id: "birch", at: null, completed: false });
+    render(<InterviewEditor app={application("birch", { company: "Birch", status: "done", interviews: [current] })} interview={current} />);
     await user.click(screen.getByRole("button", { name: "Add interview notes" }));
     await user.paste(payload);
     await user.tab();

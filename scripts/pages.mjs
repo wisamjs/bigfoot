@@ -282,27 +282,21 @@ export const PAGES = [
   },
   {
     // An upcoming interview (BIG-180): the Before card with its prep notes, the takeaways that
-    // apply and They asked last time (BIG-181), and the After card waiting for how it went.
+    // apply and They asked last time (BIG-181), and interview notes folded until it's over (BIG-260).
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Datadog",
     interview: "Technical",
     expect: "Tell me about a past project.",
-    states: [
-      {
-        name: "interview-add-interview-notes",
-        steps: [{ click: "button", text: "Add interview notes" }],
-        expect: "Done",
-      },
-    ],
   },
   {
-    // An upcoming interview with no prep notes: Bigfoot in both empty notes cards (BIG-228).
+    // An upcoming interview with no prep notes: Bigfoot in the empty prep notes card (BIG-228), and
+    // interview notes folded to one line (BIG-260).
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Airtable",
     interview: "Hiring Manager",
-    expect: "Write down how it went",
+    expect: "Interview notes open once it’s over.",
   },
   {
     // A deleted interview, a malformed id and another job seeker's interview look the same.
