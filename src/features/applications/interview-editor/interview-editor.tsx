@@ -13,7 +13,8 @@ import { interviewErrors, isValid } from "@/lib/validation";
  * The interview page under its "← <company>" link (BIG-178): the heading (title, date, badges, Edit
  * details and ⋯ with Delete interview), the application's interviews as a strip with this one
  * outlined, then the notes cards (BIG-179, BIG-180). Before the interview: prep notes, then interview
- * notes (What they asked, how it went and takeaway for next time) waiting for afterwards. Once it
+ * notes (What they asked, how it went and takeaway for next time), folded to one line until it's
+ * over while there are none (BIG-260). Once it
  * is completed: interview notes, then prep notes folded below them. An Abandoned one (BIG-222) keeps
  * the order from before, prep notes first, as nothing happened to write about, though interview
  * notes can still be added. The cards span the page, and
