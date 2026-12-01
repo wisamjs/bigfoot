@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Skeleton } from "@/components/ui";
-import { AgendaItem, AgendaRows, AgendaRowsSkeleton, NothingScheduled, useAgendaClock } from "@/features/interviews/agenda/agenda";
+import { InterviewDaysSkeleton } from "@/components/shared";
+import { AgendaDays, NothingScheduled, useAgendaClock } from "@/features/interviews/agenda/agenda";
 import type { DatedInterview } from "@/lib/applications";
 
 /** How many interviews Home's card lists after the next up card's. */
@@ -14,7 +15,7 @@ export const UPCOMING_SHOWN = 3;
  * Home's interviews card body (BIG-269): what's booked after the next up card, then "View all
  * interviews" for the rest, on the interviews page. `upcoming` is every Scheduled upcoming interview
  * of an In progress application, soonest first (getUpcoming); its first is the next up card's, so the
- * card lists the three after it, each row as the interviews page draws it. Unscheduled interviews
+ * card lists the three after it, by day, as the interviews page draws them (BIG-328). Unscheduled interviews
  * aren't listed here: the interviews page has them under Date TBD.
  *
  * With nothing upcoming, Bigfoot says why, as the interviews page does; with only the next up card's
@@ -28,11 +29,11 @@ export function UpcomingInterviews({ upcoming, waiting }: { upcoming: DatedInter
   );
 }
 
-/** The card's body while Home loads: three rows, and the link's place, in skeleton shapes. */
+/** The card's body while Home loads: three days, and the link's place, in skeleton shapes. */
 export function UpcomingInterviewsSkeleton() {
   return (
     <UpcomingLayout link={<Skeleton className="block h-6 w-44" />}>
-      <AgendaRowsSkeleton rows={UPCOMING_SHOWN} />
+      <InterviewDaysSkeleton days={UPCOMING_SHOWN} />
     </UpcomingLayout>
   );
 }
@@ -48,18 +49,12 @@ function UpcomingLayout({ link, children }: { link: ReactNode; children: ReactNo
 }
 
 function AfterNextUp({ upcoming, waiting }: { upcoming: DatedInterview[]; waiting: number }) {
-  const clock = useAgendaClock();
+  const now = useAgendaClock();
   if (upcoming.length === 0) return <NothingScheduled waiting={waiting} waitingTitle="No upcoming interviews" ruled={false} />;
   const after = upcoming.slice(1, 1 + UPCOMING_SHOWN);
   if (after.length === 0) return <p className="m-0 px-4 pb-5 text-sm text-body sm:px-6">Nothing else booked yet.</p>;
-  if (!clock) return <AgendaRowsSkeleton rows={after.length} />;
-  return (
-    <AgendaRows>
-      {after.map((item) => (
-        <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} />
-      ))}
-    </AgendaRows>
-  );
+  if (!now) return <InterviewDaysSkeleton days={after.length} />;
+  return <AgendaDays items={after} now={now} />;
 }
 
 /** "View all interviews →": a text link to the interviews page, with an arrow so it reads as one at rest. */

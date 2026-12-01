@@ -41,6 +41,7 @@ export {
   WelcomeBigfoot,
   WritingBigfoot,
 } from "@/components/shared/illustrations/illustrations";
+export { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components/shared/interview-day/interview-day";
 export { InterviewGroup, InterviewGroupSkeleton, type InterviewGroupLevel } from "@/components/shared/interview-group/interview-group";
 export { InterviewItem } from "@/components/shared/interview-item/interview-item";
 export { SampleBadge } from "@/components/shared/sample-badge/sample-badge";
