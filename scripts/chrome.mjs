@@ -40,11 +40,11 @@ export const currentPlace = () => place;
  * the last value read with `timedOut` true, so the caller can say what it waited for.
  */
 export async function waitFor(read, done, timeoutMs = REACTION_TIMEOUT_MS) {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = performance.now() + timeoutMs;
   for (;;) {
     const value = await read();
     if (done(value)) return { value, timedOut: false };
-    if (Date.now() >= deadline) return { value, timedOut: true };
+    if (performance.now() >= deadline) return { value, timedOut: true };
     await sleep(100);
   }
 }
@@ -121,11 +121,11 @@ export function seenText(text) {
 
 /** Polls the page's text until it includes `expect`; after `timeoutMs`, fails with the last text seen. */
 async function expectText(chrome, expect, where, timeoutMs = 0) {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = performance.now() + timeoutMs;
   for (;;) {
     const { result } = await chrome.send("Runtime.evaluate", { expression: "document.body?.innerText" });
     if (showsText(result.value, expect)) return;
-    if (Date.now() >= deadline) {
+    if (performance.now() >= deadline) {
       throw new Error(
         `${where} did not show "${expect}"${timeoutMs ? ` within ${timeoutMs / 1000}s` : ""}; ` +
           `it showed ${seenText(result.value)}. See .next/dev/logs/next-development.log`,

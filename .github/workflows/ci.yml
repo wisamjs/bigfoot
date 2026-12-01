@@ -19,14 +19,15 @@ concurrency:
 #
 # A PR runs only the jobs for what it changes: `classify` answers `code`, `app`, and `extension`
 # (scripts/code-changed.mjs says what each covers), and each job below `needs` it and runs unless its
-# answer is `app=false` (the app's jobs) or `extension=false` (the extension's). Spelling and formatting
-# always run. On a push to main `classify` is skipped, its answers are empty, and everything runs.
+# answer is `app=false` (the app's jobs) or `extension=false` (the extension's). Spelling, the tracked
+# node_modules check, and formatting always run. On a push to main `classify` is skipped, its answers
+# are empty, and everything runs.
 # scripts/ci-steps.test.ts fails when a job forgets the gate.
 jobs:
   # Everything without a database, cheapest first. Each step runs even when an earlier one failed,
   # so one red run names every problem. A PR that doesn't change the app stops after formatting.
   fast-checks:
-    name: "fast-checks: spelling, formatting, tokens, Python lint, API unit tests, OpenAPI, types, ESLint, build"
+    name: "fast-checks: spelling, no tracked node_modules, formatting, tokens, Python lint, API unit tests, OpenAPI, types, ESLint, build"
     needs: classify
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -39,6 +40,9 @@ jobs:
         with:
           uv: "true"
       - run: npm run spell
+        if: success() || failure()
+      # A file tracked inside any node_modules folder (BIG-323).
+      - run: npm run node-modules
         if: success() || failure()
       - run: npm run format:check
         if: success() || failure()
