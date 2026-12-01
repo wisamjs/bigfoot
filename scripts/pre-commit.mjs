@@ -68,6 +68,7 @@ export const CHECKS = [
     commands: (files) => [[bin("cspell"), "--no-progress", "--no-summary", "--no-must-find-files", ...files]],
     parse: located,
   },
+  { name: "node-modules", scope: "always", commands: () => [npmRun("node-modules")], parse: located },
   {
     name: "format",
     scope: ["app", "extension"],
@@ -393,7 +394,9 @@ async function fix(files) {
   let { output } = await runAll(fixers, {});
   if (python.length > 0) output += (await runAll([ruff("format", ...python.map(fromApi))], { cwd: join(ROOT, "api") })).output;
   const touched = [...new Set([...linted, ...pretty, ...python])];
-  if (touched.length > 0) execFileSync("git", ["add", "--", ...touched], { cwd: ROOT });
+  // --force: every file here is already staged, and one .gitignore covers (say, in node_modules) would
+  // otherwise stop the hook with git's error instead of the node-modules check's.
+  if (touched.length > 0) execFileSync("git", ["add", "--force", "--", ...touched], { cwd: ROOT });
   return output || "Nothing to fix.\n";
 }
 

@@ -45,7 +45,7 @@ describe("runCommands", () => {
   });
 });
 
-// A PR of only .md files runs spelling and formatting only, and one that changes only the app or only the
+// A PR of only .md files runs spelling, the tracked node_modules check, and formatting only, and one that changes only the app or only the
 // extension runs only its own checks (ci.yml, `classify`). Every other job that runs on a PR must wait for
 // `classify` and run only when it says so, or a new job would run on every docs-only PR again.
 type Step = { run?: string; if?: string };
@@ -56,7 +56,7 @@ const EXTENSION_GATE = "needs.classify.outputs.extension != 'false'";
 /** Jobs that decide or gather, so run whatever `classify` says. */
 const UNGATED = ["classify", "ci-passed", "review-gate"];
 /** The steps a PR that doesn't change the app still runs. */
-const DOCS_STEPS = ["npm run spell", "npm run format:check"];
+const DOCS_STEPS = ["npm run spell", "npm run node-modules", "npm run format:check"];
 
 const needs = (job: Job) => [job.needs ?? []].flat();
 const onPullRequests = (job: Job) => !/github\.event_name == 'push'/.test(job.if ?? "");

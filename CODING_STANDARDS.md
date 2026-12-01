@@ -95,6 +95,8 @@ Each frontend test goes in the cheapest layer that can check it.
 
 New or changed logic in `src/` gets a unit test in the same PR. Review sends back a PR whose new rule is tested only through a component or a story, as it does a component change without its stories.
 
+Unit, component, and extension tests never see today's date: `src/test/clock.ts` stops the clock at its `NOW` before each test. Expect fixed dates built from `NOW` or from a `vi.setSystemTime` of the test's own, never from `new Date()`. Time how long something takes with `performance.now()`, which keeps running.
+
 ## Which layer an API test goes in
 
 An API test is a unit test unless only the database can decide what it checks.
