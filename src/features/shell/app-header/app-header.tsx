@@ -18,7 +18,7 @@ const ADD_HREFS = ADDS.map((add) => add.href);
  * the Account menu with Dark mode (BIG-272) and Sign out. On a phone (BIG-262) the pills, the + Add,
  * and the avatar give way to one menu, the three lines, which names the top-level pages, Account,
  * Dark mode (BIG-271), and Sign out (docs/guidelines/ux.md, Navigation 2), and the floating + adds
- * an application or an interview (BIG-271). `onAddPage` leaves the floating + out on an Add page,
+ * an application, a posting, or an interview (BIG-271, BIG-305). `onAddPage` leaves the floating + out on an Add page,
  * where the form's sticky Save bar sits. `current` marks its page, highlighted and
  * `aria-current="page"`, in the pills and the phone's menu. Without a user (a page's loading state)
  * it is the same header with a shape where the menu goes. A page not in the nav (Account) leaves
@@ -38,7 +38,7 @@ export function AppHeader({ user, current, onAddPage = false }: { user?: Current
                 <Link
                   href={link.href}
                   aria-current={link.href === current ? "page" : undefined}
-                  className="touch-target rounded-control px-3 py-2.5 font-medium text-body transition-colors hover:bg-card-strong hover:text-heading aria-[current=page]:bg-card-strong aria-[current=page]:font-semibold aria-[current=page]:text-heading lg:px-3.5"
+                  className="touch-target rounded-control px-2 py-2.5 font-medium text-body transition-colors hover:bg-card-strong hover:text-heading aria-[current=page]:bg-card-strong aria-[current=page]:font-semibold aria-[current=page]:text-heading md:px-3 lg:px-3.5"
                 >
                   {link.label}
                 </Link>

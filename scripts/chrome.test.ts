@@ -119,9 +119,15 @@ describe("stillPageExpression", () => {
     const html = `${keyframes}<p style="animation: in 600ms">Added</p><script>
       setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<p style="animation: in 400ms">Later</p>'), 500);
     </script>`;
-    const { still, ms } = await settle(html);
+    const { still } = await settle(html);
     expect(still).toBe(true);
-    expect(ms).toBeGreaterThanOrEqual(800);
+    // Asked of the page, not timed from here: the page's clock starts before settle's, by as much as a
+    // busy runner takes to set its content, so a stopwatch here can read short.
+    const { result } = await chrome.send("Runtime.evaluate", {
+      expression: `[document.querySelectorAll("p").length, document.getAnimations().filter((a) => a.playState === "running").length]`,
+      returnByValue: true,
+    });
+    expect(result.value).toEqual([2, 0]);
   });
 
   it("doesn't wait on a spinner, or on a finished animation that holds its last frame", async () => {

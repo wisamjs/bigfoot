@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ApplicationPage, ApplicationPageSkeleton, PostingPage } from "@/features/applications";
-import { prefetchHrefs } from "@/lib/routes";
+import { ApplicationPage, ApplicationPageSkeleton } from "@/features/applications";
+import { postingHref, prefetchHrefs } from "@/lib/routes";
 import { PrefetchRoutes } from "@/features/shell";
 import { getApplications, getPostings } from "@/lib/api";
 import { nextInterview, prepLookBack } from "@/lib/applications";
@@ -22,15 +22,14 @@ export default function Page({ params }: PageProps<"/applications/[id]">) {
 
 async function Application({ params }: Pick<PageProps<"/applications/[id]">, "params">) {
   const user = await getCurrentUser();
-  const [{ id }, applications, postings] = await Promise.all([params, getApplications(user.id), getPostings(user.id)]);
+  const [{ id }, applications] = await Promise.all([params, getApplications(user.id)]);
   // The API has no single-Application read: find it among the job seeker's own. A deleted
   // application, a malformed id and another job seeker's all come up empty, and look the same.
   const app = applications.find((a) => a.id === id);
   if (!app) {
-    // A posting opens here until it has a page of its own (BIG-305); Mark applied keeps its id.
-    const posting = postings.find((p) => p.id === id);
-    if (!posting) notFound();
-    return <PostingPage user={user} posting={posting} />;
+    // A posting has a page of its own (BIG-305): its id, kept once applied to, is one lookup away.
+    if ((await getPostings(user.id)).some((p) => p.id === id)) redirect(postingHref(id));
+    notFound();
   }
   const next = nextInterview(app);
   return (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications";
-import { getApplications, getPostings } from "@/lib/api";
+import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {
@@ -20,6 +20,5 @@ export default function Page() {
 
 async function Applications() {
   const user = await getCurrentUser();
-  const [applications, postings] = await Promise.all([getApplications(user.id), getPostings(user.id)]);
-  return <ApplicationsPage user={user} applications={applications} postings={postings} />;
+  return <ApplicationsPage user={user} applications={await getApplications(user.id)} />;
 }

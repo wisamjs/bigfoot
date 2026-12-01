@@ -100,26 +100,29 @@ export function ApplicationHeader({ app }: { app: Application }) {
 }
 
 /**
- * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved · Nov
- * 29" where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
- * posting. It has no status choices: Mark applied is the one way on.
+ * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved Nov 29"
+ * where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
+ * posting. It has no status choices: Mark applied is the one way on, to the application's page. On a
+ * phone Mark applied stays out of ⋯, full width under the rest (BIG-305).
  */
 export function PostingHeader({ posting }: { posting: Posting }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <HeadingText app={posting} />
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
-        <StatusPill tone={UNSCHEDULED_PILL}>
-          {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
-          <span>
-            Saved · <ShortDay at={posting.created_at} />
-          </span>
-        </StatusPill>
-        <div className="flex items-center gap-3">
-          <MarkApplied posting={posting} />
-          <MoreMenu company={posting.company} deleting="posting" onDelete={() => setDeleting(true)} />
+      <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+        <div className="max-sm:mr-auto">
+          <StatusPill tone={UNSCHEDULED_PILL}>
+            {/* One flex item, so the pill's gap doesn't widen the space before the date. */}
+            <span>
+              Saved <ShortDay at={posting.created_at} />
+            </span>
+          </StatusPill>
         </div>
+        <div className="max-sm:order-last max-sm:basis-full">
+          <MarkApplied posting={posting} place="page" />
+        </div>
+        <MoreMenu company={posting.company} deleting="posting" onDelete={() => setDeleting(true)} />
       </div>
       <DeletePostingDialog posting={posting} open={deleting} onClose={() => setDeleting(false)} />
     </div>

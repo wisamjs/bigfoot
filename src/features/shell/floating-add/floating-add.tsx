@@ -10,7 +10,8 @@ import { ADDS } from "@/features/shell/nav/nav";
 /**
  * A phone's + (BIG-271), the one way to add there, as the header's "+ Add" is wide screens' (BIG-272):
  * Material's floating action button, 56 px, 16 px in from the bottom right, in thumb reach, named
- * "Add". It opens a bottom drawer (shadcn Drawer) with Add application and Add interview as large
+ * "Add". It opens a bottom drawer (shadcn Drawer) with Add application, Save posting (BIG-305), and
+ * Add interview as large
  * rows, the interview's application not yet chosen; a swipe down, Escape, or the backdrop closes
  * it. The brand fill without the brand button's hover, which a tap would leave stuck dark, and a
  * quick press instead of its 0.3 s transitions. Not shown on wide screens, and it closes by itself
@@ -35,7 +36,7 @@ export function FloatingAdd() {
       <DrawerContent>
         <DrawerHeader className="pb-2 text-left">
           <DrawerTitle>Add</DrawerTitle>
-          <DrawerDescription className="sr-only">Add an application or an interview.</DrawerDescription>
+          <DrawerDescription className="sr-only">Add an application, save a posting, or add an interview.</DrawerDescription>
         </DrawerHeader>
         <ul className="m-0 list-none px-4 pb-6">
           {ADDS.map(({ href, label, Icon }) => (

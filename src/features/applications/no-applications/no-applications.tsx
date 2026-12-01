@@ -18,6 +18,19 @@ export function NoApplications() {
   );
 }
 
+/** No postings yet (BIG-305), in the postings list's card: what it holds, and Save posting. */
+export function NoPostings() {
+  return (
+    <EmptyApplications
+      bigfoot={<ClipboardBigfoot className="h-auto w-75 max-w-full" />}
+      heading="No postings yet"
+      action={<EmptyAddApplicationLink saves="posting" />}
+    >
+      Postings you save show up here.
+    </EmptyApplications>
+  );
+}
+
 /**
  * A progress filter that matches nothing (BIG-252), which only a stale URL can pick, as the filter
  * leaves out values with no applications: "No Waiting applications right now", and `action`, Clear

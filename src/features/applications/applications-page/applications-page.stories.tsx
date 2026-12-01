@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
-import { applications, DESKTOP, MOBILE, NARROW, PAGE, postings, unscheduledApplications, user } from "@/test/pages";
+import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
 import { expectHeaderAddOnly } from "@/test/adds";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
@@ -11,7 +11,7 @@ import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applicati
 const meta = {
   title: "Pages/Applications",
   component: ApplicationsPage,
-  args: { user, applications, postings: [] },
+  args: { user, applications },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/applications" } } },
 } satisfies Meta<typeof ApplicationsPage>;
@@ -206,37 +206,11 @@ export const LoadingDesktop: Story = {
 };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
-/**
- * The Postings card (BIG-304) above the table, outside the filter and its counts: the summary line
- * counts only applications.
- */
-const withPostings: Story = {
-  args: { postings },
-  play: async ({ canvas, canvasElement }) => {
-    const card = canvas.getByRole("region", { name: /^Postings/ });
-    const table = canvas.getByRole("region", { name: "All applications" });
-    await expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(table.getBoundingClientRect().top);
-    await expect(within(table).queryByText("Alder & Finch")).not.toBeInTheDocument();
-    await expect(within(card).getAllByRole("button", { name: /^Mark applied/ })).toHaveLength(2);
-    const doc = canvasElement.ownerDocument.documentElement;
-    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+/** Postings have a page of their own (BIG-305): no Postings card here, only the table of applications. */
+export const NoPostingsCard: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: /^Postings/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: /^Mark applied/ })).not.toBeInTheDocument();
   },
 };
-export const PostingsDesktop: Story = { ...withPostings, ...DESKTOP };
-export const PostingsMobile: Story = { ...withPostings, ...MOBILE };
-export const PostingsNarrow: Story = { ...withPostings, ...NARROW };
-
-/** Just after Save posting (BIG-304): the new row marked in the Postings card, as the table marks a row just added. */
-const justSaved: Story = {
-  ...at({ added: "alder" }),
-  args: { postings },
-  play: async ({ canvasElement, canvas }) => {
-    const card = canvas.getByRole("region", { name: /^Postings/ });
-    await expect(card.querySelector('li[data-posting-id="alder"]')).toHaveClass("bg-brand-softer");
-    await expect(card.querySelector('li[data-posting-id="kestrel"]')).not.toHaveClass("bg-brand-softer");
-    const doc = canvasElement.ownerDocument.documentElement;
-    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-  },
-};
-export const JustSavedDesktop: Story = { ...justSaved, ...DESKTOP };
-export const JustSavedMobile: Story = { ...justSaved, ...MOBILE };
