@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { Card } from "@/components/ui";
 import { getCompleted, getUnscheduled, getUpcoming } from "@/lib/applications";
-import { applications, MOBILE, NOW, unscheduledApplications } from "@/test/pages";
-import { AgendaGroup, AgendaGroupSkeleton, AgendaItem, NothingScheduled, UnscheduledItem } from "@/features/interviews/agenda/agenda";
+import { applications, MOBILE, NOW, on, unscheduledApplications } from "@/test/pages";
+import { AgendaDays, AgendaGroup, AgendaGroupSkeleton, NothingScheduled, UnscheduledDay } from "@/features/interviews/agenda/agenda";
 
 // The agenda's parts (BIG-308), as Home's interviews card and the interviews page list
-// interviews: a group under its heading and count, its rows, and the empty states. Every story runs
+// interviews: a group under its heading and count, its days of interviews (BIG-328), and the empty
+// states. Every story runs
 // at the Pages stories' fixed today (src/test/pages.ts).
 
 const meta = {
@@ -26,71 +27,76 @@ type Story = StoryObj<typeof meta>;
 
 const upcoming = getUpcoming(applications).slice(0, 4);
 
-/** Upcoming interviews, the weekday on each tile, as under Home's "Next 2 weeks". */
+/** Three of them moved to today at 12:15 and 4:00, and tomorrow at 11:00. */
+const todayAndTomorrow = [on(0, 12, 15), on(0, 16), on(1, 11)].map((at, n) => ({
+  ...upcoming[n],
+  interview: { ...upcoming[n].interview, at },
+}));
+
+/** Upcoming interviews by day, as the interviews page's Coming up: one tile a day, each row its time, title, and company and role. */
 export const Upcoming: Story = {
   args: {
     id: "agenda-upcoming",
-    title: "Next 2 weeks",
+    title: "Coming up",
     count: upcoming.length,
-    children: upcoming.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} />),
+    ruled: false,
+    level: 2,
+    children: <AgendaDays items={upcoming} now={NOW} />,
   },
   play: async ({ canvas }) => {
-    const group = canvas.getByRole("region", { name: "Next 2 weeks" });
+    const group = canvas.getByRole("region", { name: "Coming up" });
     await expect(within(group).getAllByRole("link")).toHaveLength(upcoming.length);
     await expect(within(group).getByText(`${upcoming.length} interviews`)).toBeVisible();
   },
 };
 
-/** The month on each tile, as the interviews page's lists show it: they run over months. */
-export const MonthOnTiles: Story = {
+/** Two interviews today: one blue tile with "Today" and a rail beside both, their times blue. */
+export const Today: Story = {
   args: {
-    id: "agenda-month",
+    id: "agenda-today",
     title: "Coming up",
-    count: upcoming.length,
+    count: 3,
     ruled: false,
     level: 2,
-    children: upcoming.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} />),
+    children: <AgendaDays items={todayAndTomorrow} now={NOW} />,
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 2, name: "Coming up" })).toBeVisible();
+    await expect(canvas.getByText("Today")).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(3);
   },
 };
 
 const completed = getCompleted(applications).slice(0, 3);
 
-/** Completed interviews: muted tiles and titles. */
+/** Completed interviews, newest first: muted tiles and titles. */
 export const Completed: Story = {
   args: {
     id: "agenda-completed",
     title: "Completed",
     count: completed.length,
-    children: completed.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} />),
+    children: <AgendaDays items={completed} now={NOW} />,
   },
 };
 
-/** On a phone: the time under each tile, and the company alone under the title (BIG-195, BIG-267). */
+/** On a phone: the same days and rows, the title and company and role wrapping under the time. */
 export const UpcomingPhone: Story = {
   ...MOBILE,
-  args: {
-    id: "agenda-phone",
-    title: "Next 2 weeks",
-    count: upcoming.length,
-    children: upcoming.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone />),
-  },
+  args: { ...Upcoming.args, id: "agenda-phone" },
 };
 
 const unscheduled = getUnscheduled(unscheduledApplications);
 
-/** Unscheduled interviews under Date TBD (BIG-221): the TBD tile, the company and round number. */
+/** Unscheduled interviews under Date TBD (BIG-221): one TBD tile, each its title over its company and round number. */
 export const DateTbd: Story = {
   args: {
     id: "agenda-tbd",
     title: "Date TBD",
     count: unscheduled.length,
-    children: unscheduled.map((item) => <UnscheduledItem key={item.interview.id} item={item} />),
+    children: <UnscheduledDay items={unscheduled} />,
   },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")[0]).toHaveAccessibleName(/, Date TBD$/);
+    await expect(canvas.getAllByText("TBD")).toHaveLength(1);
   },
 };
 
@@ -116,5 +122,5 @@ export const NothingScheduledQuiet: Story = {
 /** A group while it waits for the browser. */
 export const Loading: Story = {
   args: Upcoming.args,
-  render: () => <AgendaGroupSkeleton rows={4} />,
+  render: () => <AgendaGroupSkeleton days={4} />,
 };

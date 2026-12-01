@@ -5,8 +5,8 @@ import { ItemGroup } from "@/components/ui";
 import { InterviewItem } from "@/components/shared/interview-item/interview-item";
 import { on } from "@/test/pages";
 
-// One interview in a list, as Home's agenda, the application page's interviews card, and the
-// journey draw it. Midday on the 25th, so the tile reads the 25th in every time zone. Its props are
+// One interview in a list, as a day of Home's agenda, the application page's interviews card, and
+// the calendar's picked day draw it. Midday on the 25th, so the tile reads the 25th in every time zone. Its props are
 // a union (linked or read-only), so each story renders its own row rather than taking args.
 
 const at = on(7, 12);
@@ -57,16 +57,12 @@ export const Today: Story = { render: row({ ...agenda, tile: { at, label: "weekd
 /** Past: the muted tile, and the title steps down to body text. */
 export const Past: Story = { render: row({ ...agenda, tile: { at, label: "weekday", tone: "muted" }, past: true }) };
 
-/** A phone's agenda: the month tile with the time under it, the company alone, no chevron. */
-export const Phone: Story = {
-  render: row({
-    href,
-    name: agenda.name,
-    tile: { at, under: <span className="text-xs font-medium text-body">12:00 PM</span> },
-    subtitle: "Birch Labs",
-    mark: null,
-  }),
-  globals: { viewport: { value: "mobile1", isRotated: false } },
+/** In an InterviewDay (BIG-328): no tile, as the day's tile stands for it, and the time over the title. */
+export const InDay: Story = {
+  render: row({ href, name: agenda.name, overline: "12:00 PM", subtitle: "Birch Labs · Frontend Engineer" }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: `Open interview: ${agenda.name}` })).toBeVisible();
+  },
 };
 
 /** An Unscheduled interview: the TBD tile. */
@@ -100,16 +96,7 @@ export const Compact: Story = {
 
 /** The journey's read-only row: no link, no chevron. */
 export const ReadOnly: Story = {
-  render: row({
-    tile: { at },
-    subtitle: "Birch Labs",
-    end: (
-      <span className="flex flex-col items-end">
-        <span className="text-heading">In 7 days</span>
-        12:00 PM
-      </span>
-    ),
-  }),
+  render: row({ overline: "12:00 PM", subtitle: "Birch Labs · Frontend Engineer" }),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).not.toBeInTheDocument();
   },

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getUpcoming, type DatedInterview } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
@@ -64,37 +64,31 @@ describe("UpcomingInterviews", () => {
   });
 });
 
-describe("UpcomingInterviews on a phone (BIG-195)", () => {
-  beforeEach(() => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) =>
-        ({ matches: !query.includes("min-width"), addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
-    );
+describe("UpcomingInterviews by day (BIG-328)", () => {
+  it("draws one tile a day, the day's interviews beside it, each its time over its title and company and role", () => {
+    // Company 0's (the 20th) is the next up card's: two on the 21st, one on the 25th are listed.
+    render(<UpcomingInterviews upcoming={upcomingOn(20, 21, 21, 25)} waiting={0} />);
+    // The tile is aria-hidden, with no role, so this finds it by its day.
+    expect(screen.getAllByText("21")).toHaveLength(1);
+    expect(screen.getAllByText("25")).toHaveLength(1);
+    // Each day names itself for screen readers, before its rows.
+    expect(screen.getByText("Saturday, November 21")).toHaveClass("sr-only");
+    expect(rows()).toHaveLength(3);
+    expect(screen.getByText("Company 1 · Engineer")).toBeInTheDocument();
+    expect(screen.queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("puts each interview's time under its DateTile, toned as on desktop, and not how far off it is (BIG-267)", () => {
-    render(<UpcomingInterviews upcoming={upcomingOn(20, 21, 25)} waiting={0} />);
-    const items = screen.getAllByRole("listitem");
-    expect(items).toHaveLength(2);
-    for (const item of items) {
-      // The tile is aria-hidden, with no role, so this finds it by its day; its month is beside the day.
-      const day = within(item).getByText(/^2[15]$/);
-      // eslint-disable-next-line testing-library/no-node-access -- see above
-      expect(day.parentElement).toHaveClass("border-line-medium");
-      expect(within(item).getByText("Nov")).toBeInTheDocument();
-      expect(within(item).getByText(/^10:00/)).toBeInTheDocument();
-      expect(within(item).queryByText(/^(Today|Tomorrow|In \d+ days)$/)).not.toBeInTheDocument();
-    }
-    expect(within(items[0]).getByText("Company 1")).toBeInTheDocument();
+  it("colours today's tile blue with Today under it", () => {
+    vi.setSystemTime(new Date(2026, 10, 21, 8, 0));
+    render(<UpcomingInterviews upcoming={upcomingOn(21, 21, 25)} waiting={0} />);
+    expect(screen.getByText("Today")).toBeInTheDocument();
+    // eslint-disable-next-line testing-library/no-node-access -- the tile is aria-hidden, with no role
+    expect(screen.getByText("21").parentElement).toHaveClass("bg-tone-blue");
   });
 });
 
 describe("UpcomingInterviewsSkeleton", () => {
-  it("draws three rows and the link's place, hidden from assistive tech", () => {
+  it("draws three days and the link's place, hidden from assistive tech", () => {
     render(<UpcomingInterviewsSkeleton />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     // Skeleton shapes are aria-hidden, with no role or text, so this checks the DOM itself.

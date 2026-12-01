@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, groupByDay, monthOffset, monthParam, monthStart, monthWeeks, weekOf } from "./calendar";
+import { dayKey, daysInOrder, groupByDay, monthOffset, monthParam, monthStart, monthWeeks, weekOf } from "./calendar";
 
 describe("monthWeeks", () => {
   it("starts weeks on Monday and pads with neighbouring days", () => {
@@ -46,6 +46,27 @@ describe("groupByDay", () => {
     );
     expect([...days.keys()]).toEqual(["2026-11-16", "2026-11-17"]);
     expect(days.get("2026-11-16")?.map((a) => a.id)).toEqual(["early", "late"]);
+  });
+});
+
+describe("daysInOrder", () => {
+  it("groups by local day in the order given, soonest or newest first", () => {
+    const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0).toISOString();
+    const items = [
+      { id: "a", at: at(16, 9) },
+      { id: "b", at: at(16, 23) },
+      { id: "c", at: at(17, 0) },
+    ];
+    const soonest = daysInOrder(items, (item) => item.at);
+    expect(soonest.map((d) => [d.key, d.items.map((i) => i.id)])).toEqual([
+      ["2026-11-16", ["a", "b"]],
+      ["2026-11-17", ["c"]],
+    ]);
+    const newest = daysInOrder(items.toReversed(), (item) => item.at);
+    expect(newest.map((d) => [d.key, d.items.map((i) => i.id)])).toEqual([
+      ["2026-11-17", ["c"]],
+      ["2026-11-16", ["b", "a"]],
+    ]);
   });
 });
 
