@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Alert, Button, Container } from "@/components/ui";
 
 /**
- * Above the job seeker's own preview of their journey (BIG-198): what this page is, and the way
+ * Above the job seeker's own preview of their journey: what this page is, and the way
  * back to the Account page.
  */
 export function PreviewBanner() {

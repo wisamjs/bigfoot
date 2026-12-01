@@ -5,7 +5,7 @@ import { getUpcoming } from "@/lib/applications";
 import { applications, NOW, tilth } from "@/test/pages";
 import { UpcomingInterviews, UpcomingInterviewsSkeleton } from "@/features/interviews/upcoming-interviews/upcoming-interviews";
 
-// Home's interviews card (BIG-269): the interviews booked after the next up card's, then "View all
+// Home's interviews card: the interviews booked after the next up card's, then "View all
 // interviews". Every story runs at the Pages stories' fixed today, so the next up card's interview
 // is this afternoon.
 
@@ -64,7 +64,7 @@ export const Waiting: Story = {
   },
 };
 
-/** On a phone: each interview's time under its tile, toned as on desktop (BIG-267), and the link at the foot. */
+/** On a phone: each interview's time under its tile, toned as on desktop, and the link at the foot. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas }) => {

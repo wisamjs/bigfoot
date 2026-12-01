@@ -9,7 +9,7 @@ import { cn } from "cn";
  * `<section aria-labelledby>` named by its heading, or an `<li>`.
  *
  * `edge` picks the rim: `line` by default, `brand` (--line-brand-subtle) for the cards that
- * carry the brand tint (Home's cards and the next up card, BIG-195), `accent` (--brand) for the one
+ * carry the brand tint (Home's cards and the next up card), `accent` (--brand) for the one
  * thing on a page that stands out, such as a takeaway, and `danger` for a card about deleting.
  */
 const cardVariants = cva("rounded-card border bg-card shadow-xs", {

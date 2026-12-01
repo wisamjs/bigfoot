@@ -1,4 +1,4 @@
-"""What a job seeker or a script sends can't carry a script into anything that shows it (BIG-88).
+"""What a job seeker or a script sends can't carry a script into anything that shows it.
 
 Text is stored as written, and escaped wherever it is shown (each page's component tests check it,
 with the payloads in src/test/xss.ts). The Markdown notes, How it went and Prep notes, lose every
@@ -118,7 +118,7 @@ def test_the_markdown_allowlist_removes_html_and_leaves_the_rest(sent, stored):
     ids=["unclosed comments", "unclosed tags", "angle brackets", "one long unclosed tag"],
 )
 def test_the_markdown_allowlist_stays_fast_on_the_longest_notes(notes):
-    """The pattern is public, so text built to make it backtrack must not tie up the API (BIG-88)."""
+    """The pattern is public, so text built to make it backtrack must not tie up the API."""
     started = time.perf_counter()
     InterviewPatch(prep_notes=notes)
     assert time.perf_counter() - started < 1

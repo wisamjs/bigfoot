@@ -4,7 +4,7 @@ import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/
 // Action and a component agree on them without one importing the other.
 
 /**
- * Add application (BIG-283): followed from a page, it opens as a dialog over that page (a sheet on
+ * Add application: followed from a page, it opens as a dialog over that page (a sheet on
  * a phone), and Back closes it. Opened directly, it redirects to the applications list.
  */
 export const ADD_APPLICATION_HREF = "/applications/new";
@@ -13,18 +13,18 @@ export const ADD_APPLICATION_HREF = "/applications/new";
 export const SAVE_PARAM = "save";
 
 /**
- * Add application with Save posting as its brand button (BIG-305), as the postings list and the
+ * Add application with Save posting as its brand button, as the postings list and the
  * header's Save posting open it. Opened directly, it redirects to the postings list.
  */
 export const SAVE_POSTING_HREF = `${ADD_APPLICATION_HREF}?${new URLSearchParams({ [SAVE_PARAM]: "posting" })}`;
 
-/** The postings list (BIG-305). */
+/** The postings list. */
 export const POSTINGS_HREF = "/postings";
 
-/** The Add interview page with no application chosen, opened from the header's + (BIG-271, BIG-272). */
+/** The Add interview page with no application chosen, opened from the header's +. */
 export const ADD_INTERVIEW_HREF = "/interviews/new";
 
-/** The applications list's search param for its progress filter (BIG-252): `?progress=waiting`. */
+/** The applications list's search param for its progress filter: `?progress=waiting`. */
 export const PROGRESS_PARAM = "progress";
 
 /** The applications list, filtered to one progress value when `progress` names one; All leaves no param. */
@@ -43,7 +43,7 @@ export function addInterviewHref(applicationId: string) {
   return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
 }
 
-/** The applications list's search param that marks the application just added (BIG-283): `?added=<id>`. */
+/** The applications list's search param that marks the application just added: `?added=<id>`. */
 export const ADDED_PARAM = "added";
 
 /** The applications list as it opens just after adding an application: All, with the new one's row marked. */
@@ -51,12 +51,12 @@ export function applicationAddedHref(id: string) {
   return `/applications?${new URLSearchParams({ [ADDED_PARAM]: id })}`;
 }
 
-/** The postings list as it opens just after saving a posting, with the new one's row marked (BIG-305). */
+/** The postings list as it opens just after saving a posting, with the new one's row marked. */
 export function postingSavedHref(id: string) {
   return `${POSTINGS_HREF}?${new URLSearchParams({ [ADDED_PARAM]: id })}`;
 }
 
-/** A posting's own page (BIG-305). Once it is applied to, it redirects to its application's. */
+/** A posting's own page. Once it is applied to, it redirects to its application's. */
 export function postingHref(id: string) {
   return `${POSTINGS_HREF}/${encodeURIComponent(id)}`;
 }
@@ -73,7 +73,7 @@ export function interviewHref(applicationId: string, interviewId: string) {
 
 /**
  * The pages to have ready from an application's page, or with `openInterviewId` from one of its
- * interview pages (BIG-205): its interview pages from the latest Round back to Round 1, leaving out
+ * interview pages: its interview pages from the latest Round back to Round 1, leaving out
  * the one open, then from an interview page the application page it goes back to.
  */
 export function prefetchHrefs(app: Pick<Application, "id" | "interviews">, openInterviewId?: string): string[] {

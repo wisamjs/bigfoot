@@ -98,7 +98,7 @@ def _lines(value: str | None) -> str | None:
 # up to its first `>`: matching on to `-->` would make text of many unclosed `<!--` slow to clean,
 # and what a comment leaves behind is text. A backslash before `<` keeps it text.
 RAW_HTML = re.compile(r"(?<!\\)<[A-Za-z/!?][^>]*>")
-# The only HTML notes' Markdown keeps (BIG-214), as src/components/ui/markdown-view/markdown.ts reads it.
+# The only HTML notes' Markdown keeps, as src/components/ui/markdown-view/markdown.ts reads it.
 UNDERLINE_TAG = re.compile(r"</?u>", re.IGNORECASE)
 
 
@@ -288,7 +288,7 @@ WHAT_THEY_ASKED = (
     "What they asked (GLOSSARY.md, interview notes): the questions the interview asked, one per line, as plain "
     f"text of at most {WHAT_THEY_ASKED_MAX_LENGTH:,} characters. Null when there are none."
 )
-# How it went and prep notes are Markdown (BIG-214); the limit counts the Markdown as stored.
+# How it went and prep notes are Markdown; the limit counts the Markdown as stored.
 NOTES_MARKDOWN = (
     "Markdown: `#` to `###` titles, **bold**, *italics*, <u>underline</u>, `- ` and `1. ` lists, and a newline as a "
     "line break. Any HTML but `<u>` and `</u>` is removed when it is saved."
@@ -378,7 +378,7 @@ PostingLink = Annotated[
 
 
 class FromLink(BaseModel):
-    """What adding from a posting link sends (BIG-284): the link to a posting on Ashby or Greenhouse, and any
+    """What adding from a posting link sends: the link to a posting on Ashby or Greenhouse, and any
     company and title typed, which win over the posting's."""
 
     model_config = ConfigDict(extra="forbid")
@@ -399,7 +399,7 @@ class FromLink(BaseModel):
 
 
 class ApplicationFromLink(FromLink):
-    """A new application from its posting link (BIG-284)."""
+    """A new application from its posting link."""
 
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
@@ -407,11 +407,11 @@ class ApplicationFromLink(FromLink):
 
 
 class PostingFromLink(FromLink):
-    """A new posting from its posting link (BIG-304)."""
+    """A new posting from its posting link."""
 
 
 class PostingProblem(BaseModel):
-    """Why a posting link gave no posting to add (BIG-284)."""
+    """Why a posting link gave no posting to add."""
 
     detail: str = Field(description="What went wrong.", examples=["No posting at that link on Ashby."])
     reason: Reason = Field(

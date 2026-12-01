@@ -15,7 +15,7 @@ export const POSTING_URL_LENGTH = 2048;
 const TRACKING = /^(utm_|gh_src$|ref$|refId$|trackingId$|trk$|source$|src$|lever-source|lever-origin)/i;
 const GREENHOUSE_HOSTS = new Set(["boards.greenhouse.io", "job-boards.greenhouse.io"]);
 const TOKEN = /^[A-Za-z0-9_-]+$/;
-/** An Ashby board is often a company's domain (BIG-296): tokens joined by single dots. */
+/** An Ashby board is often a company's domain: tokens joined by single dots. */
 const ASHBY_BOARD = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
 
 /** The address as a URL when it is http(s), else null. */

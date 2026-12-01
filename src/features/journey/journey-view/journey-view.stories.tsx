@@ -6,7 +6,7 @@ import type { Journey, JourneyApplication, JourneyInterview } from "@/lib/journe
 import { dayOf, on } from "@/test/pages";
 import { JourneySkeleton, JourneyView } from "@/features/journey/journey-view/journey-view";
 
-// A share link's journey (BIG-197), as a viewer sees it. Times are relative to the stories' fixed now
+// A share link's journey, as a viewer sees it. Times are relative to the stories' fixed now
 // (NOW, through `on`), so "Tomorrow" and "In 9 days" never drift; they show in the browser's time zone. Lock is mocked
 // (src/app/journey/[id]/__mocks__/actions.ts).
 
@@ -102,7 +102,7 @@ export const WithOffers: Story = {
     await expect(next.getByText(/a conversation with the person this role reports to/)).toBeVisible();
 
     const where = within(canvas.getByRole("region", { name: "Where things stand" }));
-    // The pills name each row's group, so the groups have no heading rows of their own (BIG-208).
+    // The pills name each row's group, so the groups have no heading rows of their own.
     const headers = where.getAllByRole("columnheader").map((header) => header.textContent);
     await expect(headers).toEqual(["Company", "Progress", "Next"]);
     const pills = ["Offer", "Interviewing", "Waiting · 5 days"];
@@ -110,7 +110,7 @@ export const WithOffers: Story = {
     const once = ["Thinking it over", "2 of 4", "4 of 4", "Waiting · 5 days"];
     await expect(once.map((text) => showing(where.getAllByText(text)).length)).toEqual([1, 1, 1, 1]);
     await expect(showing(where.getAllByText("Nothing booked yet"))).toHaveLength(2);
-    // Tomorrow's interview stands out as a filled badge, not brand-pink words that read as a link (BIG-257).
+    // Tomorrow's interview stands out as a filled badge, not brand-pink words that read as a link.
     const soon = showing(where.getAllByText(/^Tomorrow · /))[0];
     await expect(soon.parentElement).toHaveClass("bg-brand-softer");
 
@@ -119,7 +119,7 @@ export const WithOffers: Story = {
   },
 };
 
-/** The Bigfoot family right of the heading (BIG-229), on a light page. */
+/** The Bigfoot family right of the heading, on a light page. */
 export const BigfootLight: Story = {
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -140,20 +140,20 @@ export const NoPronouns: Story = {
 
 /**
  * On a phone: the next interview first, then the counts, the interviews with Show month and After
- * that (the interviews after the next, so never "Coming up", BIG-208), and Where things stand.
+ * that (the interviews after the next, so never "Coming up"), and Where things stand.
  */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("View only · shared by Wisam Zaghal")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
-    // The Bigfoot family, smaller, right of the heading (BIG-232).
+    // The Bigfoot family, smaller, right of the heading.
     await expectBigfootClear(canvasElement, "bigfoot-family");
     await expect(canvas.getByRole("heading", { name: "Interviews" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "After that" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Coming up" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table", { name: /\d{4}$/ })).not.toBeInTheDocument();
-    // Underlined at rest: phones don't hover (BIG-257).
+    // Underlined at rest: phones don't hover.
     await expect(canvas.getByRole("button", { name: "Show month" })).toHaveClass("underline");
     await userEvent.click(canvas.getByRole("button", { name: "Show month" }));
     await expect(canvas.getByRole("table", { name: /\d{4}$/ })).toBeVisible();
@@ -171,8 +171,8 @@ export const NothingBooked: Story = {
 };
 
 /**
- * Only an Unscheduled interview ahead (BIG-221): "Next round · date TBD" in a neutral pill, a dashed
- * mark, and Next its title alone, as the pill says the date is TBD (BIG-266, as the applications
+ * Only an Unscheduled interview ahead: "Next round · date TBD" in a neutral pill, a dashed
+ * mark, and Next its title alone, as the pill says the date is TBD (as the applications
  * list). There's no Next interview, nothing on the calendar, and no interview in the next 2 weeks.
  */
 export const DateTbd: Story = {
@@ -211,8 +211,8 @@ export const NoApplications: Story = {
 };
 
 /**
- * Applications that ended without an Offer still count their completed interviews this month
- * (BIG-206), and show nothing else: here one, at midnight today.
+ * Applications that ended without an Offer still count their completed interviews this month,
+ * and show nothing else: here one, at midnight today.
  */
 export const DoneApplicationsCounted: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [on(0, 0)] } },

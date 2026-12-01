@@ -26,7 +26,7 @@ const description = "Job hunting can feel like chasing Bigfoot. Track your appli
 // manifest.ts from src/lib/web-app-manifest.ts), and the
 // shared-link preview (opengraph-image.png, twitter-image.png) are files beside this one;
 // scripts/app-icons.sh makes the images from docs/brand/mascot.png. A share link's journey names
-// its Home Screen icon for the job seeker (BIG-298). Every page, a share link's journey included,
+// its Home Screen icon for the job seeker. Every page, a share link's journey included,
 // shares this preview, so it never shows anything about a job seeker.
 export const metadata: Metadata = {
   // Only main deploys (docs/runbooks/vercel.md), so preview images always point at Production.
@@ -40,10 +40,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
-    // The theme script sets data-theme on <html> before React hydrates (BIG-251).
+    // The theme script sets data-theme on <html> before React hydrates.
     // data-scroll-behavior="smooth" has Next.js scroll instantly when the page changes, since
     // globals.css scrolls smoothly for in-page links. Smoothly, a page Next.js kept from an earlier
-    // visit opened scrolled to its footer (BIG-268).
+    // visit opened scrolled to its footer.
     <html lang="en" data-scroll-behavior="smooth" className={`${allo.variable} antialiased`} suppressHydrationWarning>
       <head>
         <ThemeScript />
@@ -54,7 +54,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           <a href="#main">Skip to main content</a>
         </Button>
         {children}
-        {/* A dialog route opened over the page, such as Add application (BIG-283); nothing otherwise. */}
+        {/* A dialog route opened over the page, such as Add application; nothing otherwise. */}
         {modal}
         {/* Where toasts appear, such as Add application's "Added Northwind Labs". */}
         <Toaster />

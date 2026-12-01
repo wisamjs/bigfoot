@@ -17,7 +17,7 @@ class Settings:
     db_schema: str
     # Serve /docs, /redoc and /openapi.json. Off unless API_DOCS=true: they are for developers.
     api_docs: bool = False
-    # Where error reports go (BIG-14). Unset in tests and most local runs: nothing is sent.
+    # Where error reports go. Unset in tests and most local runs: nothing is sent.
     sentry_dsn: str | None = None
 
 

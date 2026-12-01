@@ -27,10 +27,10 @@ export function switchMode() {
 }
 
 /**
- * The header's light and dark mode switch (BIG-251): a moon in light mode, a sun in dark mode, and
+ * The header's light and dark mode switch: a moon in light mode, a sun in dark mode, and
  * pressed while dark. The icon follows `data-theme` through CSS, so it is right from the first
  * paint, before React knows the mode. In every header but the signed-in one, where Dark mode is an
- * item in the avatar's menu (BIG-272) and, on a phone, a row in the three lines' menu (BIG-271).
+ * item in the avatar's menu and, on a phone, a row in the three lines' menu.
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const dark = useDarkMode();

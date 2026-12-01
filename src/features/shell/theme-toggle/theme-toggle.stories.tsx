@@ -3,7 +3,7 @@ import { expect, userEvent } from "storybook/test";
 import { THEME_KEY } from "@/features/shell/theme/theme";
 import { ThemeToggle } from "@/features/shell/theme-toggle/theme-toggle";
 
-// The headers' light and dark mode switch (BIG-251). Storybook's Theme toolbar sets the same
+// The headers' light and dark mode switch. Storybook's Theme toolbar sets the same
 // data-theme the toggle does, so the toolbar picks the starting mode.
 const meta = {
   component: ThemeToggle,

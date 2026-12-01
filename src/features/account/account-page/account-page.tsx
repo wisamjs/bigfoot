@@ -14,7 +14,7 @@ import { EXPORT_CONTENT_TYPES, type ExportFormat } from "@/lib/data-export";
 import { BACKUP_DAYS, SERVER_LOG_RETENTION } from "@/lib/legal/privacy";
 
 /**
- * The account page with skeleton shapes wherever the job seeker's data goes (BIG-73): who is
+ * The account page with skeleton shapes wherever the job seeker's data goes: who is
  * signed in, their share links and access tokens, how many applications deleting removes, and the forms, which
  * mustn't take typing that the loaded page would throw away.
  */
@@ -29,7 +29,7 @@ export function AccountPageSkeleton() {
 /**
  * The account page (/account): who is signed in, their share links and access tokens, how many
  * applications deleting removes. The route loads them, and the Pages/Account stories pass fixed
- * ones (BIG-203). `apiUrl` is the API's address, which the access tokens card shows for scripts.
+ * ones. `apiUrl` is the API's address, which the access tokens card shows for scripts.
  */
 export function AccountPage(props: {
   user: CurrentUser;
@@ -143,7 +143,7 @@ function AccountLayout({
                 <p className="m-0">
                   You’ll be signed out. If you sign in again later, you start over as a new job seeker, with no applications.
                 </p>
-                {/* Folded so Delete account fits a phone's screen (BIG-240); what goes stays in view above. */}
+                {/* Folded so Delete account fits a phone's screen; what goes stays in view above. */}
                 <details className="group rounded-card border border-line bg-surface">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-5 py-3 text-sm font-medium text-heading transition-colors group-open:rounded-b-none group-open:bg-card hover:bg-card focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                     What stays for a while, and your Google account
@@ -182,7 +182,7 @@ function AccountLayout({
 
 const list = "m-0 flex list-disc flex-col gap-2 pl-6";
 
-/** Share your progress: "Preview Alex’s journey" at its top right (BIG-198), then the share links. */
+/** Share your progress: "Preview Alex’s journey" at its top right, then the share links. */
 function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: ShareLink[] }) {
   return (
     <Card asChild>

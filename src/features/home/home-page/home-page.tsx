@@ -9,9 +9,9 @@ import type { CurrentUser } from "@/lib/current-user";
 
 /**
  * Home (/home) for a job seeker's applications: the route loads them, and
- * the Pages/Home stories pass fixed ones (BIG-203).
+ * the Pages/Home stories pass fixed ones.
  *
- * Home is for what's coming next (BIG-269): the next up card, the soonest upcoming interview, beside
+ * Home is for what's coming next: the next up card, the soonest upcoming interview, beside
  * the interviews card, which lists the few after it and links to the interviews page. The
  * applications page holds the applications, so Home has no card of them; with none yet, Home is
  * Bigfoot and a way to add the first.
@@ -52,7 +52,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
 }
 
 /**
- * Home with skeleton shapes wherever the job seeker's data goes (BIG-73), laid out as Home usually
+ * Home with skeleton shapes wherever the job seeker's data goes, laid out as Home usually
  * is: the next up card beside the interviews card. Text that doesn't wait on data, such as the
  * headings, is real.
  */
@@ -69,9 +69,9 @@ export function HomePageSkeleton() {
 }
 
 /**
- * Home's layout (BIG-173), shared by the page and its skeleton so they can't drift apart: a
+ * Home's layout, shared by the page and its skeleton so they can't drift apart: a
  * screen-reader heading, then the next up card beside `children` on wide screens, above it on narrow
- * ones (BIG-269). With no next up card, `children` takes the whole row, leaving no empty column.
+ * ones. With no next up card, `children` takes the whole row, leaving no empty column.
  */
 function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: ReactNode; children: ReactNode }) {
   return (
@@ -79,7 +79,7 @@ function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: R
       {header}
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
-          {/* No visible heading or summary line (BIG-262): Home opens on its cards, and the
+          {/* No visible heading or summary line: Home opens on its cards, and the
               header's current pill names it. The heading stays for screen readers. */}
           <h1 className="sr-only">Home</h1>
           <div className={cn("grid items-start gap-6", nextUp && "lg:grid-cols-[minmax(0,1fr)_23.75rem]")}>
@@ -95,7 +95,7 @@ function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: R
 
 /**
  * The interviews card: its title over `children`, what's booked after the next up card. No add of
- * its own: the header's + adds (BIG-272).
+ * its own: the header's + adds.
  */
 function InterviewsCard({ children }: { children: ReactNode }) {
   return (

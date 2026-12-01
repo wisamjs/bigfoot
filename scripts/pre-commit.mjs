@@ -88,6 +88,15 @@ export const CHECKS = [
     parse: ({ output }) => located({ output, base: "api" }),
   },
   {
+    // scripts/check-comments.py picks the files it checks: those ESLint doesn't lint.
+    name: "comments",
+    scope: ["app", "extension"],
+    files: (staged) => staged,
+    cwd: "api",
+    commands: (files) => [["uv", "run", "-q", "python", "../scripts/check-comments.py", ...files]],
+    parse: located,
+  },
+  {
     name: "pytest",
     report: "pytest.xml",
     commands: (_, tmp) => [npmRun("test:api:unit", `--junitxml=${join(tmp, "pytest.xml")}`, "-o", "junit_family=xunit1")],

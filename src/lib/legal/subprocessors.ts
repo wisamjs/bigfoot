@@ -1,5 +1,5 @@
 // Service providers that process job seekers' personal information for Bigfoot.
-// One list for every legal page: the Privacy Policy imports it, and so will the Terms (BIG-4).
+// One list for every legal page: the Privacy Policy imports it, and so will the Terms.
 // When a provider is added or removed, update this list and add an entry to PRIVACY_CHANGES.
 
 export type Subprocessor = {

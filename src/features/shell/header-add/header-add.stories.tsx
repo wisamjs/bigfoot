@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { HeaderAdd } from "@/features/shell/header-add/header-add";
 
-// The wide screen's + Add (BIG-272), alone; app-header.stories.tsx shows it in the header.
+// The wide screen's + Add, alone; app-header.stories.tsx shows it in the header.
 
 const meta = {
   component: HeaderAdd,

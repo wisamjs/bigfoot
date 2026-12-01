@@ -77,7 +77,7 @@ function leavingHref(e: MouseEvent): string | null {
  * nothing unsaved it does nothing at all.
  *
  * The prompt is part of the page, not a dialog, so it never stacks on another one. Inside a dialog,
- * such as Add application's (BIG-283), pass `children` as a function: it gets the prompt to place
+ * such as Add application's, pass `children` as a function: it gets the prompt to place
  * inside the dialog, and `back`, which closes the dialog by going Back, asking first when anything is
  * unsaved. (Back from the browser itself is caught as above.)
  */
@@ -215,7 +215,7 @@ export function UnsavedChanges({ children }: { children: ReactNode | ((guard: Gu
 
   // Screen readers hear the alert when it appears; focus goes to the safe choice. Escape in it is
   // Keep editing. Once Keep editing has removed it, focus goes to the first unsaved field: here, in
-  // the same commit, never in a later frame that could land after the prompt has come back (BIG-326).
+  // the same commit, never in a later frame that could land after the prompt has come back.
   useEffect(() => {
     const prompt = promptRef.current;
     const refocus = refocusRef.current;

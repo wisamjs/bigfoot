@@ -50,7 +50,7 @@ export async function sharedPage(id: string, viewerToken: string | undefined): P
 }
 
 /**
- * What a viewer's Home Screen names the link (BIG-298): "Wisam’s Bigfoot", the first name the passcode
+ * What a viewer's Home Screen names the link: "Wisam’s Bigfoot", the first name the passcode
  * page already shows. "Bigfoot" for a link made before Bigfoot stored names, and for a stopped or
  * unknown id, which names nobody.
  */

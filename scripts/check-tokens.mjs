@@ -2,9 +2,9 @@
 // Candy design tokens (the colour tokens in .claude/skills/typeui-design-system/). Two checks:
 // - Components use token utilities, never raw colours or ad-hoc radii, and outside
 //   src/components/ui, the named type styles and content widths, never text-[…], leading-[…],
-//   tracking-[…] or max-w-[…] (BIG-238, BIG-261), and the spacing scale, never any other
-//   arbitrary value such as p-[13px] or w-[240px] (BIG-82), and Button's link looks, never a copy of
-//   their underline classes (BIG-311).
+//   tracking-[…] or max-w-[…], and the spacing scale, never any other
+//   arbitrary value such as p-[13px] or w-[240px], and Button's link looks, never a copy of
+//   their underline classes.
 // - src/app/globals.css keeps its two tiers: hex values only in the base block, no base step
 //   repeated, and no token that nothing uses.
 // - The Chrome extension's stylesheet (extension/src/styles.css) copies globals.css's tokens, which
@@ -195,7 +195,7 @@ function typeRule(css) {
   };
 }
 
-// Every other utility with an arbitrary value: p-[13px], w-[240px], h-[72px] (BIG-82). Feature code
+// Every other utility with an arbitrary value: p-[13px], w-[240px], h-[72px]. Feature code
 // uses Tailwind's spacing scale (w-60, h-18) and the tokens instead. A variant with a bracket, such as
 // aria-[current=page]: or @max-[18rem]:, picks when a class applies, not a value, so it isn't one;
 // nor are the type, width, radius and colour values the rules above report.
@@ -206,8 +206,8 @@ const otherRule = {
   fix: "use the spacing scale (w-60 is 240px, h-18 is 72px) or a token; a value none fits goes in ARBITRARY_ALLOWED in scripts/check-tokens.mjs, with why",
 };
 
-// A text link's classes outside the design system: underline, underline-offset-4, hover:no-underline
-// (BIG-311). Feature code draws a link with Button's link looks instead, so every link has the same
+// A text link's classes outside the design system: underline, underline-offset-4, hover:no-underline.
+// Feature code draws a link with Button's link looks instead, so every link has the same
 // hover and focus ring. A story or test may assert the classes a variant draws, so they are let through.
 const LINK_CLASS = /(?<![\w-])(?:no-)?underline(?:-offset-[\w.[\]]+)?(?![\w-])/g;
 const ASSERTS_CLASSES = /\.(?:stories|test)\.tsx?$/;

@@ -4,7 +4,7 @@ import { expectBigfootClear } from "@/test/art";
 import { openJourneyAction } from "@/app/journey/[id]/actions";
 import { PasscodeForm } from "@/features/journey/passcode-form/passcode-form";
 
-// A share link's passcode page (BIG-197). The Server Action is mocked (src/app/journey/[id]/__mocks__/actions.ts):
+// A share link's passcode page. The Server Action is mocked (src/app/journey/[id]/__mocks__/actions.ts):
 // it answers "wrong" unless a story says otherwise. The right passcode reloads the page on the server,
 // which a story can't, so the journey has its own stories.
 
@@ -27,7 +27,7 @@ export const EnterPasscode: Story = {
   },
 };
 
-/** Bigfoot leans out from behind the card's right edge (BIG-229), on a light page wide enough for him. */
+/** Bigfoot leans out from behind the card's right edge, on a light page wide enough for him. */
 export const BigfootLight: Story = {
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -37,7 +37,7 @@ export const BigfootLight: Story = {
   },
 };
 
-/** On a phone there is no room beside the card, so Bigfoot peeks in from the screen's edge, beside the initials (BIG-232). */
+/** On a phone there is no room beside the card, so Bigfoot peeks in from the screen's edge, beside the initials. */
 export const BigfootPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvasElement }) => {
@@ -104,7 +104,7 @@ export const ServerUnreachable: Story = {
   },
 };
 
-/** Too many tries from one network: the firewall answers before the action runs (BIG-19), and the form says to wait. */
+/** Too many tries from one network: the firewall answers before the action runs, and the form says to wait. */
 export const RateLimited: Story = {
   beforeEach: () => {
     mocked(openJourneyAction).mockRejectedValue(new Error("An unexpected response was received from the server."));

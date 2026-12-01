@@ -57,7 +57,7 @@ export const Today: Story = { render: row({ ...agenda, tile: { at, label: "weekd
 /** Past: the muted tile, and the title steps down to body text. */
 export const Past: Story = { render: row({ ...agenda, tile: { at, label: "weekday", tone: "muted" }, past: true }) };
 
-/** In an InterviewDay (BIG-328): no tile, as the day's tile stands for it, and the time over the title. */
+/** In an InterviewDay: no tile, as the day's tile stands for it, and the time over the title. */
 export const InDay: Story = {
   render: row({ href, name: agenda.name, overline: "12:00 PM", subtitle: "Birch Labs · Frontend Engineer" }),
   play: async ({ canvas }) => {

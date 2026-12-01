@@ -42,7 +42,7 @@ function firewallHeaders(): Record<string, string> {
  */
 const PAGE_CACHE_LIFE = { stale: 300, revalidate: 60, expire: 3600 };
 
-/** Why a posting link gave no posting to add (BIG-284); `board` is null for an unsupported link. */
+/** Why a posting link gave no posting to add; `board` is null for an unsupported link. */
 export type PostingProblem = {
   reason: "unsupported" | "not_found" | "unreachable";
   board: "ashby" | "greenhouse" | null;
@@ -84,7 +84,7 @@ async function identify(jobSeekerId: string) {
 
 /**
  * The hash, kept: it never changes for an id. Hashing is async work, and a prefetch stops at async
- * work that isn't cached, so without this no prefetch would carry a page that reads the API (BIG-205).
+ * work that isn't cached, so without this no prefetch would carry a page that reads the API.
  */
 async function sentryUserId(jobSeekerId: string) {
   "use cache";
@@ -183,7 +183,7 @@ export type JobSeekerRecord = {
   job_seeker_id: string;
   /** ISO timestamp: when they first signed in. */
   created_at: string;
-  /** ISO timestamp: when they received sample applications; null if they never did (BIG-326). */
+  /** ISO timestamp: when they received sample applications; null if they never did. */
   samples_seeded_at: string | null;
   last_seen_at: string;
 };
@@ -223,7 +223,7 @@ export function listAccessTokens(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's access tokens, kept like `getApplications` for the Account page (BIG-205). Their
+ * The job seeker's access tokens, kept like `getApplications` for the Account page. Their
  * changes through the Account Server Actions expire them at once; a token's last use by a script
  * shows once the lifetime runs out. `listAccessTokens` always asks the API.
  */
@@ -269,7 +269,7 @@ export function listShareLinks(jobSeekerId: string) {
 }
 
 /**
- * The job seeker's share links, kept like `getApplications` for the Account page (BIG-205). Their
+ * The job seeker's share links, kept like `getApplications` for the Account page. Their
  * changes through the Account Server Actions expire them at once; a viewer opening one shows once the
  * lifetime runs out. `listShareLinks` always asks the API.
  */
@@ -309,7 +309,7 @@ export function stopSharing(jobSeekerId: string, id: string) {
 }
 
 /**
- * The journey every share link of the job seeker shows, for their own preview (BIG-198). The same
+ * The journey every share link of the job seeker shows, for their own preview. The same
  * projection a viewer reads, but it marks no link as opened, and `shared_by` is null.
  */
 export function previewJourney(jobSeekerId: string) {
@@ -380,7 +380,7 @@ export async function getApplications(jobSeekerId: string): Promise<Application[
 }
 
 /**
- * The job seeker's postings (GLOSSARY.md, BIG-304), newest first, kept like `getApplications` and under
+ * The job seeker's postings (GLOSSARY.md), newest first, kept like `getApplications` and under
  * the same tag, since Mark applied moves one into the applications.
  */
 export async function getPostings(jobSeekerId: string): Promise<Posting[]> {
@@ -408,7 +408,7 @@ export function createApplication(jobSeekerId: string, fields: NewApplication) {
   return request<Application>(jobSeekerId, "/applications", { method: "POST", body: fields });
 }
 
-/** What adding from a posting link sends (BIG-284): any company and title typed win over the posting's. */
+/** What adding from a posting link sends: any company and title typed win over the posting's. */
 export type FromLinkFields = { posting_url: string; company?: string; title?: string };
 
 /**

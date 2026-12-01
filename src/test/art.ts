@@ -1,6 +1,6 @@
 import { expect } from "storybook/test";
 
-// Checks for a decorative Bigfoot in a story's play function (BIG-232): shown, with an empty alt,
+// Checks for a decorative Bigfoot in a story's play function: shown, with an empty alt,
 // clear of every word and control on the page, and inside its width.
 
 const overlaps = (a: DOMRect, b: DOMRect) =>
@@ -22,7 +22,7 @@ function coveredText(doc: Document, box: DOMRect) {
 
 /**
  * The names of the visible controls on the page that `box` covers. A fixed control, such as a
- * phone's floating + (BIG-271), floats over whatever scrolls under it, so it isn't counted.
+ * phone's floating +, floats over whatever scrolls under it, so it isn't counted.
  */
 function coveredControls(doc: Document, box: DOMRect) {
   return [...doc.querySelectorAll<HTMLElement>("a, button, input, textarea, select")]

@@ -7,8 +7,8 @@ import { POSTINGS_HREF } from "@/lib/routes";
 
 /**
  * The pages a link can lead back to in the view the job seeker left them in: the applications list
- * (its progress filter and sort, BIG-252). Home had one too, its calendar's month and day, until its
- * interviews card shortened (BIG-269). Each view is kept as a search string, for this tab only. A
+ * (its progress filter and sort). Home had one too, its calendar's month and day, until its
+ * interviews card shortened. Each view is kept as a search string, for this tab only. A
  * convenience: without it, the link opens the page's default view.
  */
 export type RememberedPage = "applications";
@@ -50,7 +50,7 @@ function useRememberedHref(page: RememberedPage, path: string): string {
 }
 
 /**
- * How every way back above a heading looks, the back link and the breadcrumb alike (BIG-256): brand
+ * How every way back above a heading looks, the back link and the breadcrumb alike: brand
  * pink, medium weight, 16px, with its ← or `/`, so it reads as a link at rest, with nothing hovered
  * (hierarchy.md, Signifiers 2).
  */
@@ -67,24 +67,24 @@ export function BackLink({ href, children }: { href: string; children: string })
   );
 }
 
-/** "← Home": Home has one view, so the link is plain (BIG-269). */
+/** "← Home": Home has one view, so the link is plain. */
 export function HomeBackLink() {
   return <BackLink href="/home">Home</BackLink>;
 }
 
-/** "← Postings", back to the postings list (BIG-305), which has one view. */
+/** "← Postings", back to the postings list, which has one view. */
 export function PostingsBackLink() {
   return <BackLink href={POSTINGS_HREF}>Postings</BackLink>;
 }
 
-/** "← Applications", back to the applications list with the filter and sort it was left with (BIG-252). */
+/** "← Applications", back to the applications list with the filter and sort it was left with. */
 export function ApplicationsBackLink() {
   return <BackLink href={useRememberedHref("applications", "/applications")}>Applications</BackLink>;
 }
 
 /**
  * "Applications / <page>", over the heading of a page two steps from the applications list, such as
- * an interview page under its application (BIG-202): both links styled as BackLink is, applications
+ * an interview page under its application: both links styled as BackLink is, applications
  * back to the filter and sort the job seeker left, as ApplicationsBackLink does.
  */
 export function ApplicationsBreadcrumb({ href, children }: { href: string; children: string }) {

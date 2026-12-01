@@ -7,7 +7,7 @@ const linkClasses =
   "touch-target inline-flex min-w-0 items-center gap-1.5 rounded-control text-base font-semibold text-fg-brand transition-colors hover:text-fg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 /**
- * The foot of an interview page (BIG-202): links to the application's interviews either side of this
+ * The foot of an interview page: links to the application's interviews either side of this
  * one by Round, "← Round 1 · Recruiter Screen" on the left and "Round 3 · Technical Deep-Dive →" on
  * the right. A side without an interview stays empty; nothing at all when this is the only one. On a
  * phone they stack and shorten to "R1 · Recruiter Screen".

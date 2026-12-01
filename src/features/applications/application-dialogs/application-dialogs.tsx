@@ -33,7 +33,7 @@ export function DeleteApplicationDialog({
   );
 }
 
-/** The Delete posting? dialog (BIG-304), for a posting the job seeker has given up on. On success the action redirects. */
+/** The Delete posting? dialog, for a posting the job seeker has given up on. On success the action redirects. */
 export function DeletePostingDialog({
   posting,
   open,

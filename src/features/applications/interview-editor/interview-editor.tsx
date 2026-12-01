@@ -10,19 +10,19 @@ import { isAbandoned, type Application, type Interview, type PrepLookBack, type 
 import { interviewErrors, isValid } from "@/lib/validation";
 
 /**
- * The interview page under its "← <company>" link (BIG-178): the heading (title, date, badges, Edit
+ * The interview page under its "← <company>" link: the heading (title, date, badges, Edit
  * details and ⋯ with Delete interview), the application's interviews as a strip with this one
- * outlined, then the notes cards (BIG-179, BIG-180). Before the interview: prep notes, then interview
+ * outlined, then the notes cards. Before the interview: prep notes, then interview
  * notes (What they asked, how it went and takeaway for next time), folded to one line until it's
- * over while there are none (BIG-260). Once it
- * is completed: interview notes, then prep notes folded below them. An Abandoned one (BIG-222) keeps
+ * over while there are none. Once it
+ * is completed: interview notes, then prep notes folded below them. An Abandoned one keeps
  * the order from before, prep notes first, as nothing happened to write about, though interview
  * notes can still be added. The cards span the page, and
- * links to the Rounds either side end it (RoundNav, BIG-202). Each reads as text until edited
+ * links to the Rounds either side end it (RoundNav). Each reads as text until edited
  * and saves by itself with its own save status. Leaving with the category, the title, the date, an interview notes
  * field or prep notes not yet saved asks first: the page puts this inside UnsavedChanges.
  * The page works out, from every application, what an upcoming interview's prep looks back at
- * (`lookBack`) and where a completed one's takeaway shows (`showsOn`) (BIG-181).
+ * (`lookBack`) and where a completed one's takeaway shows (`showsOn`).
  */
 export function InterviewEditor({
   app,

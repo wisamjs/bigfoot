@@ -156,7 +156,7 @@ function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors 
 }
 
 /**
- * The Mark done dialog's answers (BIG-222), as the API checks their shape: only with a change that
+ * The Mark done dialog's answers, as the API checks their shape: only with a change that
  * marks the application Done, each one an interview id and a date and time or null, no interview
  * twice. Whether each id is the application's and each date is in the past is the API's to say.
  */
@@ -203,7 +203,7 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
   return Object.assign(errors, statusErrors(fields, creating));
 }
 
-/** The fields a posting has (GLOSSARY.md, BIG-304): an application's, without applying or ending it. */
+/** The fields a posting has (GLOSSARY.md): an application's, without applying or ending it. */
 const POSTING_FIELDS = ["company", "title", "posting_url", "location", "office_days", "salary"] as const;
 
 /**
@@ -218,10 +218,10 @@ export function postingErrors(input: unknown, { creating }: { creating: boolean 
 }
 
 /**
- * What's wrong with adding from a posting link (BIG-284), as the API checks it: the link, any one
+ * What's wrong with adding from a posting link, as the API checks it: the link, any one
  * line up to the posting link's length (what isn't a posting link is the API's to say), and, when
  * sent, a company and title as Add application checks them. `applying` is Add application, which
- * also sends the applied date; Save posting sends none (BIG-304).
+ * also sends the applied date; Save posting sends none.
  */
 export function fromLinkErrors(input: unknown, { applying }: { applying: boolean }): FieldErrors {
   if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
@@ -269,7 +269,7 @@ const isBlankDate = (at: unknown) => at === undefined || at === null || at === "
 
 /**
  * Where the date can be left out, the choice that leaves it out: Date TBD (Unscheduled), or, for a Done
- * application's interview in Edit details, Didn't happen (Abandoned, BIG-222). Null where neither
+ * application's interview in Edit details, Didn't happen (Abandoned). Null where neither
  * is offered, a new interview of a Done application, so no message points at one.
  */
 export type NoDateChoice = typeof DATE_TBD | typeof DIDNT_HAPPEN | null;
@@ -312,7 +312,7 @@ function missingDateError(creating: boolean, choice: NoDateChoice) {
 }
 
 /**
- * The Mark done dialog's problem with one "Yes, it happened" answer (BIG-222): it needs a date and
+ * The Mark done dialog's problem with one "Yes, it happened" answer: it needs a date and
  * time, in the past (before `now`), and not before the day it was applied for (`appliedOn`,
  * YYYY-MM-DD, compared with the date's day in the viewer's time zone). Null when it's fine.
  */

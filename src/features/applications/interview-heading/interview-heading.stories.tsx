@@ -6,7 +6,7 @@ import { on } from "@/test/pages";
 import { chooseOption } from "@/test/select";
 import { InterviewHeading } from "@/features/applications/interview-heading/interview-heading";
 
-// The interview page's heading (BIG-178). Dates are counted from today, so the badge reads as it
+// The interview page's heading. Dates are counted from today, so the badge reads as it
 // would on the page. Server Actions are mocked (src/app/applications/__mocks__/actions.ts) and
 // succeed unless a story says otherwise.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
@@ -46,8 +46,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Coming up: the company as a link to its application page (BIG-257), "Round 2 · " and its title
- * (its round number, BIG-190), who the job seeker is meeting (BIG-191), its date and time with the
+ * Coming up: the company as a link to its application page, "Round 2 · " and its title
+ * (its round number), who the job seeker is meeting, its date and time with the
  * year, and its category tag beside a blue "Upcoming · in 2 days".
  */
 export const Upcoming: Story = {
@@ -57,7 +57,7 @@ export const Upcoming: Story = {
     await expect(canvas.getByText("With Inés Ortega (Engineering Manager), Staff Engineer")).toBeVisible();
     await expect(canvas.getByText("Project deep-dive")).toBeVisible();
     await expect(await canvas.findByText("Upcoming · in 2 days")).toBeVisible();
-    // An action for the whole page is a labelled tertiary button (BIG-240).
+    // An action for the whole page is a labelled tertiary button.
     await expect(canvas.getByRole("button", { name: "Edit details" })).toHaveClass("btn-tertiary");
   },
 };
@@ -149,7 +149,7 @@ export const SaveCategoryAndTitle: Story = {
   },
 };
 
-/** An Unscheduled interview (BIG-221): no date yet, so the interview the company confirmed but hasn't booked. */
+/** An Unscheduled interview: no date yet, so the interview the company confirmed but hasn't booked. */
 const unscheduled = interview("leadership", {
   application_id: "lumen",
   category: "people_management",
@@ -159,7 +159,7 @@ const unscheduled = interview("leadership", {
   participants: [{ id: "priya", role: "VP Engineering", name: "Priya Nair" }],
 });
 
-/** Unscheduled (BIG-221): "Date TBD" where the date would be, and a neutral "Upcoming · date TBD". */
+/** Unscheduled: "Date TBD" where the date would be, and a neutral "Upcoming · date TBD". */
 export const Unscheduled: Story = {
   args: { app: { ...lumen, interviews: [completed, upcoming, unscheduled] }, interview: unscheduled },
   play: async ({ canvas }) => {
@@ -170,7 +170,7 @@ export const Unscheduled: Story = {
 };
 
 /**
- * Opened from Add the date (BIG-320): Edit details is already open with Date TBD off and the date
+ * Opened from Add the date: Edit details is already open with Date TBD off and the date
  * ready to pick, still empty. Tapping the date opens its calendar, and a date and time save.
  */
 export const AddTheDate: Story = {
@@ -209,7 +209,7 @@ export const DateTbdTurnedOff: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
     await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
     await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
-    // The label is the switch's big tap target: it flips the switch, and Edit details stays open (BIG-320).
+    // The label is the switch's big tap target: it flips the switch, and Edit details stays open.
     await userEvent.click(canvas.getByText("Date TBD", { selector: "label" }));
     await expect(canvas.getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -230,10 +230,10 @@ export const Postpone: Story = {
   },
 };
 
-/** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned (BIG-222). */
+/** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned. */
 const rejected = { ...lumen, status: "done" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
 
-/** Abandoned (BIG-222): "No date" where the date would be, a grey "Didn't happen", and "Done · Rejected". */
+/** Abandoned: "No date" where the date would be, a grey "Didn't happen", and "Done · Rejected". */
 export const Abandoned: Story = {
   args: { app: rejected, interview: unscheduled },
   play: async ({ canvas }) => {

@@ -5,7 +5,7 @@ import { afterEach, vi } from "vitest";
 
 // Server Actions run on the server, so component tests get the spies in each module's __mocks__
 // folder, as stories do (.storybook/preview.tsx). A feature's index.ts loads every module it names,
-// so rendering one component can load another that calls an action it never uses (BIG-281). A test
+// so rendering one component can load another that calls an action it never uses. A test
 // that checks what an action is sent mocks it again in its own file.
 vi.mock("@/app/actions");
 vi.mock("@/app/applications/actions");

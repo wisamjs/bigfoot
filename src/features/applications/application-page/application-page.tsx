@@ -9,10 +9,10 @@ import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 import { POSTINGS_HREF } from "@/lib/routes";
 
-// An application's page (/applications/[id]) and a posting's (/postings/[id], BIG-305), each with its
+// An application's page (/applications/[id]) and a posting's (/postings/[id]), each with its
 // loading state and its not-found page. The routes
 // load the data and work out the next up card's look back; the Pages/Application stories pass
-// fixed ones (BIG-203).
+// fixed ones.
 
 /**
  * The application page. `lookBack` is the
@@ -34,7 +34,7 @@ export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; ap
   );
 }
 
-/** A posting's page (/postings/[id], BIG-305), under "← Postings". Once applied to, its address opens the application's page. */
+/** A posting's page (/postings/[id]), under "← Postings". Once applied to, its address opens the application's page. */
 export function PostingPage({ user, posting }: { user: CurrentUser; posting: Posting }) {
   return (
     <FormPage
@@ -76,7 +76,7 @@ export function ApplicationNotFoundPage({
 }
 
 /**
- * Shown for a deleted posting, a malformed id and another job seeker's posting alike (BIG-305); without
+ * Shown for a deleted posting, a malformed id and another job seeker's posting alike; without
  * a `user` it is the loading state.
  */
 export function PostingNotFoundPage({ user }: { user?: CurrentUser }) {

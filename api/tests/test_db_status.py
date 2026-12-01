@@ -1,5 +1,5 @@
 """The `bigfoot-api` Vercel build applies migrations to prod before deploying, and fails when it
-can't (BIG-71). scripts/db-status.py --deploy is that build step."""
+can't. scripts/db-status.py --deploy is that build step."""
 
 import importlib.util
 import tomllib

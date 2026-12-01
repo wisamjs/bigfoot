@@ -3,8 +3,8 @@ import { ADD_APPLICATION_HREF, ADD_INTERVIEW_HREF, POSTINGS_HREF, SAVE_POSTING_H
 
 /**
  * The top-level signed-in pages, in order (docs/guidelines/ux.md, Navigation 2): pills in the header
- * on wide screens, and the first items of the header's menu on phones (BIG-262). Postings come
- * before applications, as they do in a search (BIG-305).
+ * on wide screens, and the first items of the header's menu on phones. Postings come
+ * before applications, as they do in a search.
  */
 export const NAV_LINKS = [
   { href: "/home", label: "Home" },
@@ -18,8 +18,8 @@ export type CurrentPage = (typeof NAV_LINKS)[number]["href"];
 
 /**
  * What the header's + adds, in order, each with its page and icon: the wide screen's "+ Add" menu
- * (BIG-272) and the phone's floating + (BIG-271) list the same. Save posting opens Add application
- * with Save posting as its brand button (BIG-305). The interview's application is not yet chosen.
+ * and the phone's floating + list the same. Save posting opens Add application
+ * with Save posting as its brand button. The interview's application is not yet chosen.
  */
 export const ADDS = [
   { href: ADD_APPLICATION_HREF, label: "Add application", Icon: BriefcaseBusiness },

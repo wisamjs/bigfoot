@@ -21,15 +21,15 @@ import type { CurrentUser } from "@/lib/dal";
 
 // The Account page's link is inside a closed menu at every width, so no <Link> prefetches it until
 // the menu opens. Prefetched with every signed-in page instead, Account shows at once from its kept
-// reads (BIG-205).
+// reads.
 const ACCOUNT_HREFS = ["/account"];
 
 /**
  * The header's menu. On wide screens, the avatar, which opens a menu (dropdown.md, "With header"):
- * who is signed in, Account, Dark mode (BIG-272), and Sign out (BIG-173). Dark mode is a
+ * who is signed in, Account, Dark mode, and Sign out. Dark mode is a
  * `menuitemcheckbox` with the header toggle's moon, or its sun while dark; choosing it keeps the menu
  * open, so the change is seen in place. It opens inside the header, so its items are in the banner
- * landmark. On a phone, the three lines of PhoneMenu (BIG-262), which take over the
+ * landmark. On a phone, the three lines of PhoneMenu, which take over the
  * screen with the pages too, `current` marked.
  *
  * The server doesn't know the width, so CSS shows one trigger or the other from the first paint; the

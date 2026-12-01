@@ -15,7 +15,7 @@ import { HomeBackLink } from "@/features/shell/back-links/back-links";
  * A `heading` replaces the title, subtitle and badge, for a page that edits them in place. A
  * `guard` (UnsavedChanges) wraps the heading and the content together, so leaving with something
  * typed in either asks first; the page passes it, as shell code can't import from a feature.
- * A `wide` page, such as an application's (BIG-174), lays out its own heading and cards: it uses
+ * A `wide` page, such as an application's, lays out its own heading and cards: it uses
  * the container's full width, and its content, once loaded, replaces the heading and the card.
  */
 export function FormPage({

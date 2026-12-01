@@ -17,7 +17,7 @@ import {
 } from "@/test/pages";
 import { InterviewNotFoundPage, InterviewPage, InterviewPageSkeleton } from "@/features/applications/interview-page/interview-page";
 
-// An interview's page, whole, as /applications/[id]/interviews/[interviewId] renders it (BIG-203),
+// An interview's page, whole, as /applications/[id]/interviews/[interviewId] renders it,
 // at a laptop's width and a phone's. Server Actions are mocked
 // (src/app/applications/__mocks__/actions.ts); "today" is fixed (src/test/pages.ts). The look back
 // and where a takeaway shows are worked out from every application, as the route does.
@@ -33,13 +33,13 @@ function page(app: Application, id: string, all = applications) {
   };
 }
 
-/** Bigfoot (BIG-228): "question-sign" on interview not found, "notebook" and "writing" in the empty notes cards. */
+/** Bigfoot: "question-sign" on interview not found, "notebook" and "writing" in the empty notes cards. */
 type Art = "question-sign" | "notebook" | "writing";
 const ART: Art[] = ["question-sign", "notebook", "writing"];
 
 /**
  * `story`, also checking that the `shown` art is visible, clear of text and controls, and the rest is
- * absent (listed in ART's order). A phone shows the same art as a laptop, smaller (BIG-232).
+ * absent (listed in ART's order). A phone shows the same art as a laptop, smaller.
  */
 const withArt = (story: Story, shown: Art[]): Story => ({
   ...story,
@@ -65,7 +65,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Before it's over, interview notes are one muted line with no button (BIG-260), unless some are
+ * Before it's over, interview notes are one muted line with no button, unless some are
  * written already. Checks the line is visible and fits the page.
  */
 async function expectNotesFolded(canvas: ReturnType<typeof within>, canvasElement: HTMLElement) {
@@ -81,7 +81,7 @@ async function expectNotesFolded(canvas: ReturnType<typeof within>, canvasElemen
 const upcoming: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectNotesFolded(canvas, canvasElement);
-    // "Applications / Lumen Bio" (BIG-252).
+    // "Applications / Lumen Bio".
     const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
     await expect(within(breadcrumb).getByRole("link", { name: "Lumen Bio" })).toBeVisible();
     await expect(within(breadcrumb).getByRole("link", { name: "Applications" })).toHaveAttribute("href", "/applications");
@@ -94,7 +94,7 @@ export const UpcomingNarrow: Story = { ...withArt(upcoming, []), ...NARROW };
 
 /**
  * Upcoming, with nothing written yet and nothing to look back on: Bigfoot in the prep notes card,
- * smaller on a phone, and interview notes folded to one line (BIG-260).
+ * smaller on a phone, and interview notes folded to one line.
  */
 const upcomingEmpty: Story = {
   args: page(northwind, "onsite"),
@@ -151,7 +151,7 @@ export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
- * Unscheduled (BIG-221): "Date TBD" where the date would be, "Upcoming · date TBD", the strip's
+ * Unscheduled: "Date TBD" where the date would be, "Upcoming · date TBD", the strip's
  * dashed segment ("Round 3 of 3 · Date TBD" on a phone), prep notes headed "Get ready", and interview
  * notes folded, as it hasn't happened yet.
  */
@@ -168,9 +168,9 @@ export const DateTbdMobile: Story = { ...withArt(dateTbd, []), ...MOBILE };
 export const DateTbdNarrow: Story = { ...withArt(dateTbd, []), ...NARROW };
 
 /**
- * Opened from Add the date (BIG-221): Edit details is open with Date TBD off, ready for the date
- * (BIG-320). Tapping the date opens its calendar, and picking a day keeps Edit details open. So
- * does scrolling the page with a finger that starts outside it, on the notes (BIG-321).
+ * Opened from Add the date: Edit details is open with Date TBD off, ready for the date.
+ * Tapping the date opens its calendar, and picking a day keeps Edit details open. So
+ * does scrolling the page with a finger that starts outside it, on the notes.
  */
 const addTheDate: Story = {
   args: { ...page(harbour, "leadership", unscheduledApplications), editDetails: true },
@@ -195,11 +195,11 @@ export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
 export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
 export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 
-/** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned (BIG-222). */
+/** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned. */
 const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };
 
 /**
- * Abandoned (BIG-222): "Didn't happen" in a grey badge, "No date", the strip's dashed grey segment
+ * Abandoned: "Didn't happen" in a grey badge, "No date", the strip's dashed grey segment
  * ("Round 3 of 3 · Didn't happen" on a phone), prep notes first without "Get ready", and interview
  * notes that can still be added, with nothing asking how it went.
  */

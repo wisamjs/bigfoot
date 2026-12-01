@@ -6,9 +6,9 @@ import { Button } from "@/components/ui";
 /**
  * An empty state's Add application ("Add your first application"): a brand button with its full
  * label at every width, as adding is the empty view's main job. Cards and page headings have no
- * adds of their own; the header's + adds everywhere else (BIG-271, BIG-272). `saves="posting"` is the
+ * adds of their own; the header's + adds everywhere else. `saves="posting"` is the
  * empty postings list's Save posting, which opens Add application with Save posting as its brand
- * button (BIG-305).
+ * button.
  */
 export function EmptyAddApplicationLink({
   saves = "application",

@@ -35,9 +35,9 @@ type NextProps = {
 const DASH = <span className="text-sm text-body-subtle">—</span>;
 
 /**
- * Next, on a wide screen (BIG-195): the soonest upcoming interview's title, then its when and "+1
+ * Next, on a wide screen: the soonest upcoming interview's title, then its when and "+1
  * later" when more are ahead. An Unscheduled one has no when, as the progress pill says the date
- * is TBD (BIG-266). A Done application shows its `outcome`, and one with neither shows `empty`
+ * is TBD. A Done application shows its `outcome`, and one with neither shows `empty`
  * ("—" unless given). Each upcoming interview's title, category, and date show in a Tooltip on
  * hover, focus, or a tap, and are read to screen readers.
  */

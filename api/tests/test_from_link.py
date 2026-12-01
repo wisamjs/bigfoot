@@ -1,4 +1,4 @@
-"""Adding an application (BIG-284) or saving a posting (BIG-304) from its posting link. Postings on the boards are
+"""Adding an application or saving a posting from its posting link. Postings on the boards are
 read from saved fixtures, never the network: the routes' reader is swapped for one that fetches from them."""
 
 import json
@@ -52,7 +52,7 @@ def test_adds_an_ashby_posting_with_its_details(client, token, boards):
 
 
 def test_adds_an_ashby_posting_whose_board_has_a_dot(client, token, boards):
-    """BIG-296: a board named for a company's domain, such as `dundermifflin.com`, is read like any other."""
+    """a board named for a company's domain, such as `dundermifflin.com`, is read like any other."""
     res = add(client, token, posting_url=DOTTED_ASHBY_LINK)
     assert res.status_code == 201, res.text
     application = res.json()
@@ -206,7 +206,7 @@ def test_a_posting_bigfoot_cant_store_is_one_it_could_not_read(client, token, bo
         {},
         {"posting_url": "   "},
         {"posting_url": "x" * 2_049},
-        # Add application adds it In progress; a posting is saved from its own route (BIG-304).
+        # Add application adds it In progress; a posting is saved from its own route.
         {"posting_url": ASHBY_LINK, "status": "in_progress"},
     ],
 )

@@ -7,8 +7,8 @@ import { applicationsSummary, type Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The applications page (/applications, BIG-252): every application the job seeker has applied to,
- * filtered by progress and sorted, in one table. Postings have a page of their own (BIG-305). The route
+ * The applications page (/applications): every application the job seeker has applied to,
+ * filtered by progress and sorted, in one table. Postings have a page of their own. The route
  * loads them; the Pages/Applications stories pass fixed ones.
  */
 export function ApplicationsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
@@ -57,7 +57,7 @@ export function ApplicationsPageSkeleton() {
 
 /**
  * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading, the
- * summary line, then the filter and the card. No add in the heading: the header's + adds (BIG-272).
+ * summary line, then the filter and the card. No add in the heading: the header's + adds.
  */
 function ApplicationsLayout({ header, summary, children }: { header: ReactNode; summary: ReactNode; children: ReactNode }) {
   return (

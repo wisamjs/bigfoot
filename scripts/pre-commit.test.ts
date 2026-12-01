@@ -42,6 +42,10 @@ describe("which files a check looks at", () => {
     expect(pick("ruff", staged)).toEqual(["api/app/main.py", "scripts/openapi.py"]);
   });
 
+  it("passes every staged file to the comment check, which picks those ESLint doesn't lint", () => {
+    expect(pick("comments", ["src/app/globals.css", "README.md"])).toEqual(["src/app/globals.css", "README.md"]);
+  });
+
   it("runs types, tests, and stories on the whole project, whatever is staged", () => {
     for (const name of ["tokens", "stories", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
@@ -57,7 +61,7 @@ describe("which checks a commit runs", () => {
   });
 
   it("runs spelling, formatting, tokens, lint, and the extension's tests for the extension alone, never the app's other checks", () => {
-    expect(run({ app: false, extension: true })).toEqual(["spell", "format", "tokens", "eslint", "extension"]);
+    expect(run({ app: false, extension: true })).toEqual(["spell", "format", "tokens", "comments", "eslint", "extension"]);
   });
 
   it("runs the app's checks for the app, and the extension's tests only when it is touched too", () => {

@@ -38,7 +38,7 @@ type Pill = { pill: string; dot: string };
 /** The progress badge's colours: its dot and its pill. */
 const PROGRESS_TONE: Record<Progress["id"], Pill> = {
   waiting: { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" },
-  // Next round · date TBD (BIG-221): neutral, neither warning nor blue.
+  // Next round · date TBD: neutral, neither warning nor blue.
   unscheduled: UNSCHEDULED_PILL,
   scheduled: { pill: "border-tone-blue-line bg-tone-blue text-tone-blue-fg", dot: "bg-tone-blue-fg" },
   offer: { pill: "border-line-success-subtle bg-success-soft text-fg-success-strong", dot: "bg-fg-success-strong" },
@@ -46,11 +46,11 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
 };
 
 /**
- * The application page's heading (BIG-174): the company, its role and location, and on the right
+ * The application page's heading: the company, its role and location, and on the right
  * where it stands (its progress badge), Mark done… (the Change status choices) and ⋯, which holds
  * Delete application. On a phone, Mark done… folds into ⋯. Marking an In progress application Done
  * with Unscheduled interviews, or ones dated after now, first asks whether each happened (the Mark
- * done dialog, BIG-222); otherwise the pick saves at once.
+ * done dialog); otherwise the pick saves at once.
  */
 export function ApplicationHeader({ app }: { app: Application }) {
   const tracker = useSaveStatus();
@@ -92,10 +92,10 @@ export function ApplicationHeader({ app }: { app: Application }) {
 }
 
 /**
- * A posting's heading (BIG-304): the company, its role and location, and on the right "Saved Nov 29"
+ * A posting's heading: the company, its role and location, and on the right "Saved Nov 29"
  * where an application's progress would be, Mark applied where Mark done… is, and ⋯ with Delete
  * posting. It has no status choices: Mark applied is the one way on, to the application's page. On a
- * phone Mark applied stays out of ⋯, full width under the rest (BIG-305).
+ * phone Mark applied stays out of ⋯, full width under the rest.
  */
 export function PostingHeader({ posting }: { posting: Posting }) {
   const [deleting, setDeleting] = useState(false);
@@ -219,7 +219,7 @@ function DialogItem(props: { onSelect: () => void; children: ReactNode }) {
   return <MoreMenuItem opensDialog {...props} />;
 }
 
-/** ⋯'s Delete application, or Delete posting (BIG-304), which asks first in its dialog. */
+/** ⋯'s Delete application, or Delete posting, which asks first in its dialog. */
 function DeleteItem({ deleting, onDelete }: { deleting: "application" | "posting"; onDelete: () => void }) {
   return (
     <MoreMenuItem variant="destructive" opensDialog onSelect={onDelete}>

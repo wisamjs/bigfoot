@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 // What every web app manifest shares: how Bigfoot looks on a Home Screen. scripts/app-icons.sh makes
 // the icons from docs/brand/mascot.png; the colours are --mauve-50 (--surface) in src/app/globals.css.
-// The job seeker's manifest is src/app/manifest.ts; each share link has its own (BIG-298).
+// The job seeker's manifest is src/app/manifest.ts; each share link has its own.
 
 const APPEARANCE = {
   display: "standalone",

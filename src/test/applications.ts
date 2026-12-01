@@ -22,7 +22,7 @@ export function interview(id: string, overrides: Partial<Interview> = {}): Inter
   };
 }
 
-/** A posting (BIG-304): a role saved to apply to, with no applied date, status, or interviews. */
+/** A posting: a role saved to apply to, with no applied date, status, or interviews. */
 export function posting(id: string, overrides: Partial<Omit<Posting, "id">> = {}): Posting {
   return {
     id,

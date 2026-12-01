@@ -1,5 +1,5 @@
 // Every date, time, and count the frontend writes, in one fixed locale, so a given kind of date
-// reads the same on every page (BIG-239). Each function is named for one format; add a new format
+// reads the same on every page. Each function is named for one format; add a new format
 // here rather than an Intl formatter in a component.
 //
 // Dates and times are written in the time zone of the machine that runs the code, so call these in
@@ -124,7 +124,7 @@ export function count(n: number): string {
 
 /**
  * "1 interview", "3 interviews", or with `more`, "2 more interviews": how many interviews, as every
- * group heading, calendar day, and strip of marks writes it (BIG-315).
+ * group heading, calendar day, and strip of marks writes it.
  */
 export function interviewCount(n: number, { more = false }: { more?: boolean } = {}): string {
   return `${n} ${more ? "more " : ""}${n === 1 ? "interview" : "interviews"}`;

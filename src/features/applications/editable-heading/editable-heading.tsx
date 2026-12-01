@@ -30,9 +30,9 @@ function staysInForm(form: HTMLElement, next: EventTarget | null) {
  * it is shown, or, while `editing`, the fields passed as `children` with Save and Cancel. The
  * caller's buttons start the edit; Enter, Save, or leaving the form saves (`onSave`); Escape and
  * Cancel put back what was saved (`onCancel`). Leaving is a tap outside the form, once it lands, or
- * focus moving to something outside it, as Tab does; a scroll that starts outside isn't (BIG-321).
+ * focus moving to something outside it, as Tab does; a scroll that starts outside isn't.
  * A tap inside it that lands on no field (a label, a disabled field, blank space) drops focus to the
- * page, but isn't leaving (BIG-320). Nor is moving into a popover one of its fields opened, such as
+ * page, but isn't leaving. Nor is moving into a popover one of its fields opened, such as
  * a date picker's calendar, or a press outside one, which only closes it; Escape there only closes
  * the popover too. A popover opened from elsewhere on the page doesn't count. When editing
  * ends, `returnFocus` puts focus back on the button that started it. The caller owns the values,
@@ -85,7 +85,7 @@ export function EditableHeading({
 
   // A tap outside the form leaves it once it lands (its click), even on something that takes no
   // focus, so no blur says so. A press that only closes a popover a field opened isn't leaving, and
-  // nor is a scroll, which ends in pointercancel with no click (BIG-321).
+  // nor is a scroll, which ends in pointercancel with no click.
   useEffect(() => {
     if (!editing) return;
     const press = (e: PointerEvent) => {

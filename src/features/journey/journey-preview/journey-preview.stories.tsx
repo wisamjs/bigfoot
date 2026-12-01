@@ -4,8 +4,8 @@ import { expectBigfootClear } from "@/test/art";
 import { DESKTOP, journey, MOBILE, NOW, PAGE, user } from "@/test/pages";
 import { JourneyPreview } from "@/features/journey/journey-preview/journey-preview";
 
-// The job seeker's own preview of their journey, whole, as /account/journey-preview renders it
-// (BIG-198), at a laptop's width and a phone's: a viewer's page under the preview banner, no Lock.
+// The job seeker's own preview of their journey, whole, as /account/journey-preview renders it,
+// at a laptop's width and a phone's: a viewer's page under the preview banner, no Lock.
 // "Today" is fixed (src/test/pages.ts).
 
 const meta = {
@@ -18,7 +18,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Bigfoot family right of the heading, as a viewer sees it (BIG-229), smaller on a phone (BIG-232). */
+/** The Bigfoot family right of the heading, as a viewer sees it, smaller on a phone. */
 const withBigfoot = (story: Story): Story => ({
   ...story,
   play: async (context) => {

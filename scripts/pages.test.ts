@@ -13,7 +13,7 @@ function route(file: string) {
 }
 
 /**
- * A slot's pages (`src/app/@modal/…`, BIG-283) aren't pages of their own: they draw over the page
+ * A slot's pages (`src/app/@modal/…`) aren't pages of their own: they draw over the page
  * whose address they share, such as Add application's dialog over the page it was opened from, and
  * that page's entry and states check them.
  */

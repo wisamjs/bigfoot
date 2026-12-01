@@ -1,4 +1,4 @@
-// Security headers (BIG-19) that next.config.ts sends on every response.
+// Security headers that next.config.ts sends on every response.
 // No "@/" imports: next.config.ts imports this file outside the bundler.
 
 type Env = { dev: boolean; sentryDsn?: string; sentryEnvironment?: string };

@@ -54,7 +54,7 @@ function savedDetails(app: Application | Posting): DetailValues {
 }
 
 /**
- * The application page's Details card (BIG-174), and a posting's (BIG-304), which has no dates. It
+ * The application page's Details card, and a posting's, which has no dates. It
  * shows the applied date, once Done when it ended ("Ended": the done date and the outcome), the salary
  * (hidden behind Reveal each time the page opens) and the posting link as text, and its edit button turns every detail, company and
  * title included, and for a Done application the done date and outcome note, into fields. Each field saves by itself when it's left
@@ -118,7 +118,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
     // The done date stays between the applied date and today, in the viewer's time zone.
-    // A posting has neither date to edit (BIG-304).
+    // A posting has neither date to edit.
     const order =
       !isPosting(app) && (name === "applied_on" || name === "done_on")
         ? dateOrderError({ [name]: next as string | null }, app, todayLocal())

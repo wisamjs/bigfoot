@@ -8,12 +8,12 @@ import type { CurrentUser } from "@/lib/current-user";
 
 // An interview's page (/applications/[id]/interviews/[interviewId]), its loading state and its
 // not-found page. The routes load the data and work out the look back and where its takeaway
-// shows; the Pages/Interview stories pass fixed ones (BIG-203).
+// shows; the Pages/Interview stories pass fixed ones.
 
 export const INTERVIEW_NOT_FOUND_TITLE = "Interview not found";
 
 /**
- * The interview page, under "Home / <company>", which leads to its application page (BIG-202).
+ * The interview page, under "Home / <company>", which leads to its application page.
  * `lookBack` (an upcoming interview's takeaways and They asked last time) and `showsOn` (the
  * interviews its takeaway for next time shows before) are worked out from every application, so
  * only what shows reaches the browser. `editDetails` opens Edit details at once (Add the date).
@@ -52,7 +52,7 @@ export function InterviewPageSkeleton() {
 
 /**
  * Shown for a deleted interview, a malformed id and another job seeker's interview alike; without a `user` it is the loading state.
- * Bigfoot stands right of the title, his feet behind the card's top edge (BIG-228): out of the flow, so
+ * Bigfoot stands right of the title, his feet behind the card's top edge: out of the flow, so
  * nothing moves, and clipped at that edge, so the card draws over his feet. Smaller on a phone, where
  * the title keeps room for him at its right.
  */

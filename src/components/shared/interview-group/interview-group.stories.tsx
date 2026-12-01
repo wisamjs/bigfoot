@@ -7,7 +7,7 @@ import { InterviewGroup, InterviewGroupSkeleton } from "@/components/shared/inte
 import { interviewCount } from "@/lib/format";
 import { MOBILE, on } from "@/test/pages";
 
-// A group of interviews under its heading (BIG-315), as Home's agenda, the interviews page, the
+// A group of interviews under its heading, as Home's agenda, the interviews page, the
 // journey's "After that", and the application page's interviews card draw it. Midday local time, so
 // the tiles read the same days in every time zone. Its placement props are a union (edge or
 // padded), so each story renders its own group rather than taking args.

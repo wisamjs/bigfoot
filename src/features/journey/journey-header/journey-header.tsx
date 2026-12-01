@@ -4,9 +4,9 @@ import { Button, Container } from "@/components/ui";
 import { ThemeToggle, Wordmark } from "@/features/shell";
 
 /**
- * The journey's header (BIG-197): Bigfoot, "View only", who shared it, the light and dark mode toggle, and Lock, which forgets the
+ * The journey's header: Bigfoot, "View only", who shared it, the light and dark mode toggle, and Lock, which forgets the
  * viewer's cookie and goes back to the passcode page. On a phone, "View only · shared by …" moves to
- * a band under the bar. The job seeker's own preview (BIG-198) has no link `id`, so no Lock.
+ * a band under the bar. The job seeker's own preview has no link `id`, so no Lock.
  */
 export function JourneyHeader({ id, sharedBy }: { id?: string; sharedBy: string | null }) {
   const sharedByText = sharedBy ? `Shared by ${sharedBy}` : null;

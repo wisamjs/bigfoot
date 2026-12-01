@@ -70,7 +70,7 @@ const preview: Preview = {
     nextjs: { appDirectory: true },
     // Storybook's own, plus the 375 px phone every UI change is checked at (mobile1 is 320 px), and
     // the narrowest wide screen, 640 px (`sm`), and a large laptop, 1440 px, that the header is
-    // checked at (BIG-272).
+    // checked at.
     viewport: {
       options: {
         ...MINIMAL_VIEWPORTS,

@@ -276,7 +276,7 @@ def test_the_api_has_no_stage_or_rounds(client, token):
     assert not {"stage", "previous_round", "next_round", "next_round_at"} & app.keys()
 
 
-# Done date and outcome note (BIG-182)
+# Done date and outcome note
 
 
 def utc_today():
@@ -379,7 +379,7 @@ def test_the_database_keeps_the_done_date_and_outcome_note_to_done_applications(
         conn.execute(f"insert into applications (job_seeker_id, company, title, {columns})")
 
 
-# A posting isn't an application (BIG-304, docs/adr/0012)
+# A posting isn't an application (docs/adr/0012)
 
 
 @pytest.mark.parametrize("path", ["/applications", "/applications/from-link"])

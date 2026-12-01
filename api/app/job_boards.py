@@ -1,4 +1,4 @@
-"""Reading a posting from its link on Ashby or Greenhouse (BIG-284): the company, title, location,
+"""Reading a posting from its link on Ashby or Greenhouse: the company, title, location,
 and salary that Add application fills in from a pasted link.
 
 The readers are adapted from job-prep's `ashby.py` and `greenhouse.py`
@@ -6,8 +6,8 @@ The readers are adapted from job-prep's `ashby.py` and `greenhouse.py`
 imported: Bigfoot needs nothing outside this repo.
 
 Safety: the pasted link is never fetched as given. `parse` accepts only the hosts below and a board and
-job id of `[A-Za-z0-9_-]+` (an Ashby board may also have single dots inside it, as in `acme.io`,
-BIG-296; a Greenhouse job id, digits only), and every request URL is built from those parts. `fetch`
+job id of `[A-Za-z0-9_-]+` (an Ashby board may also have single dots inside it, as in `acme.io`;
+a Greenhouse job id, digits only), and every request URL is built from those parts. `fetch`
 follows no redirects, gives up after `TIMEOUT` seconds, and reads at most `MAX_BYTES`.
 """
 
@@ -35,7 +35,7 @@ USER_AGENT = "Bigfoot (+https://github.com/wisamjs/bigfoot)"
 ASHBY_HOST = "jobs.ashbyhq.com"
 GREENHOUSE_HOSTS = frozenset({"boards.greenhouse.io", "job-boards.greenhouse.io"})
 TOKEN = re.compile(r"[A-Za-z0-9_-]+")
-# An Ashby board is often a company's domain (BIG-296): tokens joined by single dots, so never `.` or `..`.
+# An Ashby board is often a company's domain: tokens joined by single dots, so never `.` or `..`.
 ASHBY_BOARD = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*")
 DIGITS = re.compile(r"[0-9]+")
 

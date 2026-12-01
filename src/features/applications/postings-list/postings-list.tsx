@@ -22,7 +22,7 @@ import { locationText, postingHost, type Posting } from "@/lib/applications";
 import { postingHref } from "@/lib/routes";
 
 /**
- * The postings list (GLOSSARY.md, BIG-305), the card on the postings page: the job seeker's postings,
+ * The postings list (GLOSSARY.md), the card on the postings page: the job seeker's postings,
  * newest first, each with its company and role, location, when it was saved, its posting link, and
  * Mark applied, which takes it off the list. A row opens its posting page from anywhere on it; the
  * posting link and Mark applied sit above that link. On a phone each row stacks, Mark applied last

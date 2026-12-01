@@ -25,7 +25,7 @@ type DaysProps = {
 };
 
 /**
- * A month as a calendar (BIG-239): its name between the previous and next arrows, read out as it
+ * A month as a calendar: its name between the previous and next arrows, read out as it
  * changes, then its weeks, Monday first, under their weekdays. Home's and the journey's
  * interviews calendars draw their months with it, and keep only what they put in a day (`marks`).
  * Today is outlined. With `picking`, each day of the month is a button and the picked one is filled
@@ -68,7 +68,7 @@ export function MonthGrid({
 
 /**
  * Weeks of day tiles under their weekdays: the body of MonthGrid, or on its own a single week, as
- * Home's phone row of this week (BIG-195). Named by `label`, or by the element `labelledBy`.
+ * Home's phone row of this week. Named by `label`, or by the element `labelledBy`.
  */
 export function DayGrid({
   weeks,

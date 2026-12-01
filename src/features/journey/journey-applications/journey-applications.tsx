@@ -13,10 +13,10 @@ import { shortDay } from "@/lib/format";
 import { journeyGroups, type JourneyApplication, type JourneyGroup } from "@/lib/journey";
 
 /**
- * Where things stand (BIG-197): the journey's applications, Offers first, then Interviewing, then
+ * Where things stand: the journey's applications, Offers first, then Interviewing, then
  * Waiting to hear back. Each row has the company and role, progress (ApplicationProgress, as the
  * applications list draws it: its group as a pill, with "Waiting · 13 days", and its InterviewStrip)
- * and Next (ApplicationNext, as the applications list draws it). The pill names the group, so the groups have no heading rows (BIG-208). Each
+ * and Next (ApplicationNext, as the applications list draws it). The pill names the group, so the groups have no heading rows. Each
  * row is the applications list's (ApplicationTableRow) without its Location and chevron columns, so
  * on a phone it stacks into one column. Rendered in the browser only (JourneyView), so `now` is the viewer's.
  */

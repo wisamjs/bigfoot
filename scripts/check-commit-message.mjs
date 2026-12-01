@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stops a commit whose message links a Claude Code session: the repo is public and the session
-// is private. Cloud sessions add a `Claude-Session: https://claude.ai/code/session_…` trailer
-// (BIG-157). Run by .githooks/commit-msg, which passes the message file's path.
+// is private. Cloud sessions add a `Claude-Session: https://claude.ai/code/session_…` trailer.
+// Run by .githooks/commit-msg, which passes the message file's path.
 import { readFileSync } from "node:fs";
 import { SESSION_LINK } from "./check-pr-naming.mjs";
 

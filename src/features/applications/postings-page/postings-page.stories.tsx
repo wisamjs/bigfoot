@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { DESKTOP, MOBILE, NARROW, PAGE, postings, user } from "@/test/pages";
 import { PostingsPage, PostingsPageSkeleton } from "@/features/applications/postings-page/postings-page";
 
-// The postings page, whole, as /postings renders it (BIG-305): at a laptop's width and a phone's.
+// The postings page, whole, as /postings renders it: at a laptop's width and a phone's.
 
 const meta = {
   title: "Pages/Postings",

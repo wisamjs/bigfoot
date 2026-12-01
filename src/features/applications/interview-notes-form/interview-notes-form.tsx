@@ -54,17 +54,17 @@ export function notesFieldId(interviewId: string, field: NotesFieldName) {
 }
 
 /**
- * An interview's notes on its interview page (BIG-178, BIG-179): what they asked, how it went and
+ * An interview's notes on its interview page: what they asked, how it went and
  * takeaway for next time, written, read and cleared here. They read as text until edited: the
- * takeaway in its own card above, then how it went (Markdown, formatted: BIG-214) and They asked,
+ * takeaway in its own card above, then how it went (Markdown, formatted) and They asked,
  * one question per line, with Edit at the top right (Add interview notes while there are none).
  * A completed interview with none opens straight into the three empty fields under "How did it go?";
- * an upcoming one with none is folded to one muted line until it is over (BIG-260), and one with
- * notes already (added with How it went, or moved) shows them under "After" (BIG-180). The
- * takeaway's card says which upcoming interviews' prep it shows on (BIG-181).
+ * an upcoming one with none is folded to one muted line until it is over, and one with
+ * notes already (added with How it went, or moved) shows them under "After". The
+ * takeaway's card says which upcoming interviews' prep it shows on.
  * Edit turns them into fields, as the Details card does its details, and Done goes back to the
  * text, unless a save has failed or a field is over its limit: then focus goes to that field.
- * While there are none to read, Bigfoot writes in the card's empty right side (BIG-228).
+ * While there are none to read, Bigfoot writes in the card's empty right side.
  *
  * Each field saves by itself, as a draft, with its own save status: about a second after typing in
  * it stops, and when it's left. Each save replaces that field's last one, so what's stored is
@@ -81,7 +81,7 @@ export function InterviewNotesForm({
 }: {
   interview: Interview;
   /**
-   * Still ahead: neither completed nor Abandoned (BIG-222). Only then is an empty card folded until
+   * Still ahead: neither completed nor Abandoned. Only then is an empty card folded until
    * it's over; an Abandoned one never took place, so nothing is expected and nothing asks how it went.
    */
   upcoming: boolean;
@@ -140,7 +140,7 @@ export function InterviewNotesForm({
   >;
   const any = hasInterviewNotes(shown);
   const empty = !any && !editing;
-  // Nothing to write before it's over: an upcoming interview with none is one folded line (BIG-260).
+  // Nothing to write before it's over: an upcoming interview with none is one folded line.
   if (empty && upcoming) return <FoldedNotesCard />;
 
   return (
@@ -176,7 +176,7 @@ export function InterviewNotesForm({
 }
 
 /**
- * An upcoming interview's interview notes while it has none (BIG-260): one muted line in a dashed
+ * An upcoming interview's interview notes while it has none: one muted line in a dashed
  * card, with no button, since there is nothing to write until it's over.
  */
 function FoldedNotesCard() {
@@ -191,7 +191,7 @@ function FoldedNotesCard() {
 
 /**
  * A notes card: outlined while editing, and, while `empty`,
- * holding Bigfoot (`Art`) at its bottom right (BIG-228), with room kept for him so nothing runs
+ * holding Bigfoot (`Art`) at its bottom right, with room kept for him so nothing runs
  * under him. He is out of the flow, so the card keeps its size, and as tall as the card allows up
  * to 150px; on a phone, smaller and lower, beside the card's last row. Decorative.
  */
@@ -400,7 +400,7 @@ function useNotesDraft<Field extends NotesFieldName>(
 
 /**
  * One field while editing: its label and save status, the field, and its character count near the
- * limit. How it went formats as it's written (BIG-214); They asked stays a plain list, one per line.
+ * limit. How it went formats as it's written; They asked stays a plain list, one per line.
  */
 function NotesField({
   id,
@@ -532,13 +532,13 @@ export function TheyAsked({ questions: asked, className = "" }: { questions: str
 }
 
 /**
- * An interview's prep notes card (BIG-180): what the job seeker writes to get ready for it, kept
+ * An interview's prep notes card: what the job seeker writes to get ready for it, kept
  * apart from the interview notes about how it went. Before the interview it is the first card
  * ("Get ready for Wednesday"); afterwards it folds under the interview notes, as their first lines
  * until opened, and is left out while empty. It reads, edits and saves like the interview notes:
  * as text until Edit, saving by itself with its own save status. Before the interview, the
- * takeaways that apply and They asked last time show under its heading (BIG-181). Empty before
- * the interview, Bigfoot holds a blank notebook in its right side (BIG-228).
+ * takeaways that apply and They asked last time show under its heading. Empty before
+ * the interview, Bigfoot holds a blank notebook in its right side.
  */
 export function PrepNotesForm({
   interview,
@@ -550,7 +550,7 @@ export function PrepNotesForm({
   interview: Interview;
   /**
    * Still ahead: neither completed nor Abandoned. Only then is there "Get ready" and a look back; an
-   * Abandoned one's notes stay open, as before it, with nothing ahead to get ready for (BIG-222).
+   * Abandoned one's notes stay open, as before it, with nothing ahead to get ready for.
    */
   upcoming: boolean;
   /** The takeaways and They asked last time this interview's prep looks back at (prepLookBack). */

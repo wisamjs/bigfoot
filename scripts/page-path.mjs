@@ -33,7 +33,7 @@ export async function pagePath(page, jobSeekerId) {
  * The route's path for `page` as `jobSeekerId`, who holds the applications when `page.application` is
  * set. `page.interview` is the title of one of that application's interviews, for `[interviewId]`.
  * `page.shareLink` is the label of one of their share links, for `/journey/[id]`. `page.posting` is the
- * company of one of their postings, for its `[id]` (BIG-305).
+ * company of one of their postings, for its `[id]`.
  */
 async function routePath(page, jobSeekerId) {
   if (page.shareLink) {

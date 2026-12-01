@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Metadata goes in <head> for every browser, never streamed into <body>. A share link's journey is
-  // the one page whose metadata waits on the API (BIG-298), and Chrome reads a web app manifest link
+  // the one page whose metadata waits on the API, and Chrome reads a web app manifest link
   // only from <head>; every other page's metadata is static, so nothing else waits.
   htmlLimitedBots: /.*/,
   experimental: {
@@ -21,16 +21,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Share links made before BIG-197 pointed at /s/<id>; those already sent keep working.
+      // Share links made before /journey pointed at /s/<id>; those already sent keep working.
       { source: "/s/:id", destination: "/journey/:id", permanent: true },
-      // Home's old address (BIG-262), for bookmarks and old links. The query string, such as the
+      // Home's old address, for bookmarks and old links. The query string, such as the
       // calendar's month and day, goes along. cspell:ignore dashboard
       { source: "/dashboard", destination: "/home", permanent: true },
     ];
   },
   async headers() {
     return [
-      // Every response (BIG-19). Violations of the Content Security Policy are reported to Sentry.
+      // Every response. Violations of the Content Security Policy are reported to Sentry.
       {
         source: "/:path*",
         headers: securityHeaders({
@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
           sentryEnvironment: sentryEnvironment(process.env),
         }),
       },
-      // A share link's pages (BIG-197) and its manifest (BIG-298): its id is half of what opens a journey, so no Referer carries
+      // A share link's pages and its manifest: its id is half of what opens a journey, so no Referer carries
       // it to another site, and search engines don't index it. Listed last, so its Referrer-Policy
       // replaces the one above.
       {

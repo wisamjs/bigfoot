@@ -2,7 +2,7 @@
 // endpoint returns it, and the views the journey page works out from it. Nothing here reads the
 // job seeker's own applications: a viewer only ever has this projection.
 //
-// The copy names the job seeker by first name and uses no pronouns (BIG-197).
+// The copy names the job seeker by first name and uses no pronouns.
 
 import { calendarDaysBetween, parseDay, type ApplicationGroup, type InterviewCategory } from "@/lib/applications";
 
@@ -42,7 +42,7 @@ export type Journey = {
   /**
    * ISO timestamps, oldest first: when each completed interview of the other Done applications
    * happened, those without an Offer. Only "completed this month" counts them; nothing else of
-   * those applications reaches a viewer (BIG-206).
+   * those applications reaches a viewer.
    */
   other_completed_interviews: string[];
 };
@@ -77,7 +77,7 @@ export function viewerCopy(sharedBy: string | null) {
       : "That passcode didn’t match. Check the message with the link and try again.",
     expired: first ? `Ask ${first} to renew it.` : "Ask the person who sent it to renew it.",
     heading: first ? `${first}’s journey` : "A shared journey",
-    /** What the viewer's Home Screen names the journey (BIG-298). */
+    /** What the viewer's Home Screen names the journey. */
     appName: first ? `${first}’s Bigfoot` : "Bigfoot",
     footer: `${first ?? "The job seeker"} shared this view-only page with you. Notes and prep stay private.`,
   };
@@ -108,7 +108,7 @@ function hasScheduledAhead(app: JourneyApplication): boolean {
 /**
  * Where things stand's order: Offers, Interviewing (something booked), Next round · date TBD (only
  * Unscheduled interviews ahead), then Waiting to hear back. Each row's pill names its group, so the
- * groups have no headings of their own (BIG-208). Empty groups are left out.
+ * groups have no headings of their own. Empty groups are left out.
  */
 export function journeyGroups(apps: JourneyApplication[]): JourneyGroup[] {
   const open = apps.filter((a) => !a.offer);
@@ -145,7 +145,7 @@ export type JourneyCount = { id: "offers" | "upcoming" | "completed" | "waiting"
 
 /**
  * The four counts over the journey, in the viewer's time zone: Offers to decide, interviews in the
- * next 2 weeks, interviews completed this month (the other Done applications' too, BIG-206) and
+ * next 2 weeks, interviews completed this month (the other Done applications' too) and
  * applications waiting to hear back.
  */
 export function journeyCounts(

@@ -31,7 +31,7 @@ type Answer = { happened: boolean; when: DateAndTime };
 const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
 
 /**
- * The Mark done dialog (BIG-222), "Did these interviews happen?": picking "Mark <Outcome>" on an In
+ * The Mark done dialog, "Did these interviews happen?": picking "Mark <Outcome>" on an In
  * progress application with Unscheduled interviews, or ones dated after now, asks about each before
  * saving, one row per interview by its round number and title. An Unscheduled one is Yes or No, Yes
  * asking when it happened (in the past, not before the applied date); one still ahead is Didn't

@@ -1,7 +1,7 @@
-"""Migrations that change what job seekers already recorded: interviews (BIG-38), locations, requiring an
-interview's date (BIG-139) and allowing Unscheduled ones again (BIG-221), splitting interview notes (BIG-179),
-the done date and outcome note (BIG-182), interview category and title (BIG-189), Shortlisted (BIG-285), and
-moving Shortlisted applications to postings (BIG-304)."""
+"""Migrations that change what job seekers already recorded: interviews, locations, requiring an
+interview's date and allowing Unscheduled ones again, splitting interview notes,
+the done date and outcome note, interview category and title, Shortlisted, and
+moving Shortlisted applications to postings."""
 
 from datetime import UTC
 
@@ -241,7 +241,7 @@ def test_the_done_date_migration_leaves_existing_done_applications_without_one(s
 
 CATEGORY = "20261127000000_replace_interview_kind_with_category_and_title.sql"
 
-# The project's mapping table (BIG-189): every old kind, its label as the title, and its category.
+# The project's mapping table: every old kind, its label as the title, and its category.
 KIND_TO_CATEGORY_AND_TITLE = {
     "informal_chat": ("recruiter", "Informal Chat"),
     "recruiter_screen": ("recruiter", "Recruiter Screen"),

@@ -20,12 +20,12 @@ function parseDayKey(key: string | null): Date | null {
 }
 
 /**
- * The interviews page's calendar (BIG-36, BIG-308): a month grid, Monday first, then the picked day's
+ * The interviews page's calendar: a month grid, Monday first, then the picked day's
  * interviews: every interview of an In progress application and every completed one of a Done
- * application (BIG-206), past ones muted. Any day of the month can be picked; today is picked until
+ * application, past ones muted. Any day of the month can be picked; today is picked until
  * another day is. The page lists the interviews itself, so the calendar has no agenda; Home had one
- * until its interviews card shortened (BIG-269).
- * On a phone (BIG-195) the grid gives way to this week's row of days, with "Show month" for the
+ * until its interviews card shortened.
+ * On a phone the grid gives way to this week's row of days, with "Show month" for the
  * grid; another month, or a picked day outside this week, shows the grid too.
  * Its month and day are kept in the page's URL. Days and times are the job seeker's own, so the
  * calendar renders only in the browser; the server sends CalendarDaysSkeleton, the same layout in
@@ -43,7 +43,7 @@ export function MonthCalendar({ interviews }: { interviews: DatedInterview[] }) 
   return <CalendarDays {...calendarDays(interviews, view, now)} view={view} wide={wide} now={now} />;
 }
 
-/** From a phone's width up, the calendar shows the month grid rather than this week's row (BIG-195). */
+/** From a phone's width up, the calendar shows the month grid rather than this week's row. */
 const WIDE = "(min-width: 640px)";
 
 /** The month the view shows (`offset` from this one), the interviews by day, and the picked day: today until another is picked. */
@@ -76,7 +76,7 @@ function CalendarDays({
 
 /**
  * The days to pick from: the month grid under its name and arrows, or on a phone this week's row
- * with "Show month" (BIG-195). A phone shows the grid for another month or a picked day outside
+ * with "Show month". A phone shows the grid for another month or a picked day outside
  * this week, with "Show this week" to go back.
  */
 function DayPicker({
@@ -116,7 +116,7 @@ function DayPicker({
   }
   return (
     <>
-      {/* The phone's calendar until "Show month" (BIG-195): this week, Monday first, as one row of the grid's day tiles. */}
+      {/* The phone's calendar until "Show month": this week, Monday first, as one row of the grid's day tiles. */}
       <DayGrid label="This week" weeks={[week]} {...days} />
       <ViewToggle onClick={() => view.setView(null, view.day, true)}>Show month</ViewToggle>
     </>

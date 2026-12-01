@@ -3,7 +3,7 @@ import { EmptyAddApplicationLink } from "@/features/applications/empty-add-appli
 import { ClipboardBigfoot, EmptyState, MagnifierBigfoot } from "@/components/shared";
 
 /**
- * No applications yet, in the applications page's card and in Home's place of its cards (BIG-269):
+ * No applications yet, in the applications page's card and in Home's place of its cards:
  * what the list is for, and a way to add the first one.
  */
 export function NoApplications() {
@@ -19,7 +19,7 @@ export function NoApplications() {
   );
 }
 
-/** No postings yet (BIG-305), in the postings list's card: what it holds, and Save posting. */
+/** No postings yet, in the postings list's card: what it holds, and Save posting. */
 export function NoPostings() {
   return (
     <EmptyState
@@ -34,7 +34,7 @@ export function NoPostings() {
 }
 
 /**
- * A progress filter that matches nothing (BIG-252), which only a stale URL can pick, as the filter
+ * A progress filter that matches nothing, which only a stale URL can pick, as the filter
  * leaves out values with no applications: "No Waiting applications right now", and `action`, Clear
  * filter. Ruled below `lg`, under the card's toolbar.
  */

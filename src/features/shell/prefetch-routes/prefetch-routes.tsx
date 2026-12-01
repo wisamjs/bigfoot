@@ -12,7 +12,7 @@ const FULL = "full" as PrefetchOptions["kind"];
 
 /**
  * Prefetches each of `hrefs`, in order, once the page is in the browser, and again whenever Next.js
- * says a prefetch went stale (a Server Action that expires its data, BIG-205), so the next click
+ * says a prefetch went stale (a Server Action that expires its data), so the next click
  * shows the page at once. Draws nothing. A `<Link>` prefetches only once it scrolls into view, in
  * the order links appear; this is for pages that should be ready whether or not their link is on
  * screen, in an order of our choosing.

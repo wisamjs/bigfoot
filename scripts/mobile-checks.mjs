@@ -93,7 +93,7 @@ export async function touchTargetProblems(chrome) {
   return result.value;
 }
 
-/** Under this, iOS Safari zooms in on a focused field and stays zoomed (BIG-204). */
+/** Under this, iOS Safari zooms in on a focused field and stays zoomed. */
 export const FIELD_FONT_SIZE = 16;
 
 /** One line per visible text field whose font is under 16px, so a phone would zoom in on it. */
