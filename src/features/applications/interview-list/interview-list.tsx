@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { InterviewRow } from "@/features/applications/interview-row/interview-row";
 import { addInterviewHref } from "@/lib/routes";
-import { InterviewGroup, PonderingCalendarBigfoot } from "@/components/shared";
+import { EmptyState, InterviewGroup, PonderingCalendarBigfoot } from "@/components/shared";
 import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
 import { Button, Card } from "@/components/ui";
 
@@ -90,24 +90,24 @@ function Group({
 /** No interviews yet: Bigfoot, how long since applying, what adding one does, and Add interview. */
 function NoInterviews({ app }: { app: Application }) {
   return (
-    <div className="flex flex-col items-center gap-4 pt-6 pb-4 text-center">
-      <PonderingCalendarBigfoot className="h-auto w-85 max-w-full" />
-      <div className="flex max-w-prose flex-col gap-2">
-        <h3 className="m-0 type-card-title text-heading">No interviews yet</h3>
-        <p className="m-0 type-body text-body">
-          <Applied on={app.applied_on} />{" "}
-          {isDone(app)
-            ? "You can still add one to keep a record of how it went."
-            : "When an interview gets booked, add it here and this moves to Interview scheduled."}
-        </p>
-      </div>
-      <Button asChild size="lg">
-        <Link href={addInterviewHref(app.id)}>
-          <Plus className="size-4" aria-hidden />
-          Add interview
-        </Link>
-      </Button>
-    </div>
+    <EmptyState
+      illustration={<PonderingCalendarBigfoot className="h-auto w-85 max-w-full" />}
+      heading="No interviews yet"
+      level={3}
+      action={
+        <Button asChild size="lg">
+          <Link href={addInterviewHref(app.id)}>
+            <Plus className="size-4" aria-hidden />
+            Add interview
+          </Link>
+        </Button>
+      }
+    >
+      <Applied on={app.applied_on} />{" "}
+      {isDone(app)
+        ? "You can still add one to keep a record of how it went."
+        : "When an interview gets booked, add it here and this moves to Interview scheduled."}
+    </EmptyState>
   );
 }
 

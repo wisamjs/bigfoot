@@ -19,6 +19,7 @@ export {
 export { Avatar, initials } from "@/components/shared/avatar/avatar";
 export { interviewDayMarks, type AheadDot } from "@/components/shared/day-marks/day-marks";
 export { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
+export { EmptyState } from "@/components/shared/empty-state/empty-state";
 export {
   CalendarBigfoot,
   CalendarSurprisedBigfoot,

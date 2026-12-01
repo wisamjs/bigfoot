@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { cn } from "cn";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   CalendarBigfoot,
   ClockBigfoot,
   DateTileSkeleton,
+  EmptyState,
   InterviewGroup,
   InterviewGroupSkeleton,
   InterviewItem,
@@ -131,43 +131,20 @@ export function NothingScheduled({
   if (waiting > 0) {
     const one = waiting === 1;
     return (
-      <EmptyAgenda illustration={<ClockBigfoot className="h-auto w-50 max-w-full" />} title={waitingTitle} ruled={ruled} level={level}>
+      <EmptyState illustration={<ClockBigfoot className="h-auto w-50 max-w-full" />} heading={waitingTitle} ruled={ruled} level={level}>
         {waiting} {one ? "application is" : "applications are"} waiting to hear back. When an interview is booked, add it here.
-      </EmptyAgenda>
+      </EmptyState>
     );
   }
   return (
-    <EmptyAgenda
+    <EmptyState
       illustration={<CalendarBigfoot className="h-auto w-50 max-w-full" />}
-      title="All quiet in the woods"
+      heading="All quiet in the woods"
       ruled={ruled}
       level={level}
     >
       Interviews you add show up here and on the calendar.
-    </EmptyAgenda>
-  );
-}
-
-function EmptyAgenda({
-  illustration,
-  title,
-  ruled,
-  level,
-  children,
-}: {
-  illustration: ReactNode;
-  title: string;
-  ruled: boolean;
-  level: InterviewGroupLevel;
-  children: ReactNode;
-}) {
-  const Heading = level === 2 ? "h2" : "h3";
-  return (
-    <div className={cn("flex flex-col items-center gap-3 px-6 pt-6 pb-8 text-center", ruled && "border-t border-line")}>
-      {illustration}
-      <Heading className="m-0 type-card-title text-heading">{title}</Heading>
-      <p className="m-0 max-w-xs type-meta text-body">{children}</p>
-    </div>
+    </EmptyState>
   );
 }
 

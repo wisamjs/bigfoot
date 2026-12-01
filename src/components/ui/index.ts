@@ -72,6 +72,7 @@ export {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu/dropdown-menu";
 export { EditButton, EditMark } from "@/components/ui/edit-button/edit-button";
+export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty/empty";
 export { ExternalLink, safeHref } from "@/components/ui/external-link/external-link";
 export { FieldError, hintedProps, invalidProps } from "@/components/ui/field/field-error";
 export { Field, GroupLabel, RequiredMark, RequiredNote } from "@/components/ui/field/field";
