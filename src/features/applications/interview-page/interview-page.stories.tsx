@@ -53,9 +53,6 @@ const withArt = (story: Story, shown: Art[]): Story => ({
 });
 /** The same story in the light theme. */
 const LIGHT = { globals: { ...DESKTOP.globals, theme: "light" } } satisfies Story;
-/** On phones, 375px and 320px, in the light theme. */
-const MOBILE_LIGHT = { globals: { ...MOBILE.globals, theme: "light" } } satisfies Story;
-const NARROW_LIGHT = { globals: { ...NARROW.globals, theme: "light" } } satisfies Story;
 
 const meta = {
   title: "Pages/Interview",
@@ -93,9 +90,7 @@ const upcoming: Story = {
 };
 export const UpcomingDesktop: Story = { ...withArt(upcoming, []), ...DESKTOP };
 export const UpcomingMobile: Story = { ...withArt(upcoming, []), ...MOBILE };
-export const UpcomingMobileLight: Story = { ...withArt(upcoming, []), ...MOBILE_LIGHT };
 export const UpcomingNarrow: Story = { ...withArt(upcoming, []), ...NARROW };
-export const UpcomingNarrowLight: Story = { ...withArt(upcoming, []), ...NARROW_LIGHT };
 
 /**
  * Upcoming, with nothing written yet and nothing to look back on: Bigfoot in the prep notes card,
@@ -130,9 +125,7 @@ const noNotes: Story = {
 };
 export const NoNotesDesktop: Story = { ...withArt(noNotes, []), ...DESKTOP };
 export const NoNotesMobile: Story = { ...withArt(noNotes, []), ...MOBILE };
-export const NoNotesMobileLight: Story = { ...withArt(noNotes, []), ...MOBILE_LIGHT };
 export const NoNotesNarrow: Story = { ...withArt(noNotes, []), ...NARROW };
-export const NoNotesNarrowLight: Story = { ...withArt(noNotes, []), ...NARROW_LIGHT };
 
 /** An interview of a Done (Rejected) Application. */
 const ofDone: Story = { args: page(brightwater, "deep-dive") };
@@ -172,9 +165,7 @@ const dateTbd: Story = {
 };
 export const DateTbdDesktop: Story = { ...withArt(dateTbd, []), ...DESKTOP };
 export const DateTbdMobile: Story = { ...withArt(dateTbd, []), ...MOBILE };
-export const DateTbdMobileLight: Story = { ...withArt(dateTbd, []), ...MOBILE_LIGHT };
 export const DateTbdNarrow: Story = { ...withArt(dateTbd, []), ...NARROW };
-export const DateTbdNarrowLight: Story = { ...withArt(dateTbd, []), ...NARROW_LIGHT };
 
 /**
  * Opened from Add the date (BIG-221): Edit details is open with Date TBD off, ready for the date
