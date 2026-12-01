@@ -103,13 +103,13 @@ describe("stillPageExpression", () => {
     await chrome.send("Page.navigate", { url: "about:blank" });
     const { frameTree } = await chrome.send("Page.getFrameTree");
     await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html });
-    const started = Date.now();
+    const started = performance.now();
     const { result } = await chrome.send("Runtime.evaluate", {
       expression: stillPageExpression(timeoutMs),
       awaitPromise: true,
       returnByValue: true,
     });
-    return { still: result.value, ms: Date.now() - started };
+    return { still: result.value, ms: performance.now() - started };
   }
 
   const keyframes = "<style>@keyframes in { from { opacity: 0 } to { opacity: 1 } } .spin { animation: in 1s infinite }</style>";
