@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { DESKTOP, MOBILE, PAGE } from "@/test/pages";
 import { LandingPage } from "@/features/landing/landing-page/landing-page";
 
-// The landing page, signed out, as / renders it (BIG-231), at a laptop's width and a phone's: Bigfoot in
+// The landing page, signed out, as / renders it, at a laptop's width and a phone's: Bigfoot in
 // the hero, peeking over the applications preview, on each feature card and cheering in the closing
 // call. Every Bigfoot shows on a phone too. "Today" is fixed (src/test/pages.ts).
 
@@ -57,7 +57,7 @@ export const Mobile: Story = {
     const button = within(hero).getByRole("link", { name: "Find your Bigfoot" }).getBoundingClientRect();
     await expect(button.height).toBeGreaterThanOrEqual(44);
     await expect(button.width).toBeGreaterThan(doc.clientWidth - 64);
-    // The dark mode toggle stays in the bar beside the menu button, not inside the menu (BIG-251).
+    // The dark mode toggle stays in the bar beside the menu button, not inside the menu.
     const banner = canvas.getByRole("banner");
     await expect(within(banner).getByRole("button", { name: "Dark mode" })).toBeVisible();
     await expect(within(banner).getByRole("button", { name: "Open menu" })).toBeVisible();

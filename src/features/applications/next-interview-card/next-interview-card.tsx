@@ -10,19 +10,19 @@ import { addDateHref, interviewHref } from "@/lib/routes";
 import { roundNumber, roundTitle, type Application, type Interview, type PrepLookBack as LookBack } from "@/lib/applications";
 
 /**
- * The application's next interview, first on its page (BIG-174): when it is, its title after its
- * round number ("Round 3 · Retrospective System Design", BIG-190) and its category, and Open
- * interview. Under them, what its prep looks back at (BIG-181): up to two takeaways and They
+ * The application's next interview, first on its page: when it is, its title after its
+ * round number ("Round 3 · Retrospective System Design") and its category, and Open
+ * interview. Under them, what its prep looks back at: up to two takeaways and They
  * asked last time, as on its interview page. Then its prep notes, or Add prep notes to start them
- * on its interview page: the card is there to get ready, and interview notes come after (BIG-187).
+ * on its interview page: the card is there to get ready, and interview notes come after.
  *
  * On a phone, its date tile has the time under it, so the day and time beside the category are
- * left to screen readers rather than said twice (BIG-263).
+ * left to screen readers rather than said twice.
  *
- * An Unscheduled interview (BIG-221), next when nothing is Scheduled, has a "TBD" tile, "Next up ·
+ * An Unscheduled interview, next when nothing is Scheduled, has a "TBD" tile, "Next up ·
  * date TBD", and Add the date, which opens its interview page with Edit details open.
  *
- * On Home (`on="home"`, BIG-183), the job seeker's soonest upcoming interview: the
+ * On Home (`on="home"`), the job seeker's soonest upcoming interview: the
  * line under its title names the company and role too.
  */
 export function NextInterviewCard({
@@ -87,7 +87,7 @@ export function NextInterviewCard({
 }
 
 /**
- * The card while Home loads (BIG-269): its tile, eyebrow, title, and line, and a button, in skeleton
+ * The card while Home loads: its tile, eyebrow, title, and line, and a button, in skeleton
  * shapes, so Home keeps its two columns as it fills in.
  */
 export function NextInterviewCardSkeleton() {
@@ -106,7 +106,7 @@ export function NextInterviewCardSkeleton() {
   );
 }
 
-/** How far off the interview is, "in 2 days", or "date TBD" for an Unscheduled one (BIG-221). */
+/** How far off the interview is, "in 2 days", or "date TBD" for an Unscheduled one. */
 function WhenOff({ at }: { at: string | null }) {
   return at === null ? <>date TBD</> : <DaysFromToday date={at} />;
 }
@@ -148,13 +148,13 @@ function OpenInterviewLink({ href, className }: { href: string; className: strin
 }
 
 /**
- * The card's buttons: Add the date for an Unscheduled interview (`addDateHref`, BIG-221), which
+ * The card's buttons: Add the date for an Unscheduled interview (`addDateHref`), which
  * opens Edit details on its page, and Add prep notes while it has none; then on a phone, Open
- * interview as a CTA link under them (BIG-258). One brand button per view (BIG-240): Add the date is
+ * interview as a CTA link under them. One brand button per view: Add the date is
  * brand on the application page, but Home has none, so there it is secondary, and Add
  * prep notes always is.
  *
- * On a phone two buttons share one row, splitting it equally (BIG-254), and their icons give way to
+ * On a phone two buttons share one row, splitting it equally, and their icons give way to
  * the label; a lone one keeps its own width and its full label. Only a pair shortens, where half the
  * row is too narrow for a full label (`ButtonLabel`).
  */
@@ -216,7 +216,7 @@ function ActionButton({
 
 /**
  * The label of a button in a pair sharing a phone's row: the full one, or the short one where half
- * the row is too narrow for it (BIG-254). Under 18rem, as on a 320 px phone, "Add prep notes"
+ * the row is too narrow for it. Under 18rem, as on a 320 px phone, "Add prep notes"
  * (101 px) no longer fits its half, and both halves shorten together. The button's `aria-label`
  * keeps the full name either way.
  */

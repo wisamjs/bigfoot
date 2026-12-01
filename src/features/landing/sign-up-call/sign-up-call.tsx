@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button, Container, Card } from "@/components/ui";
 import { DoubleThumbsUpBigfoot } from "@/components/shared";
 
-/** The landing page's last word before the footer: Bigfoot cheers the job seeker on to sign up (BIG-231). */
+/** The landing page's last word before the footer: Bigfoot cheers the job seeker on to sign up. */
 export function SignUpCall() {
   return (
     <section aria-labelledby="sign-up-call-title" className="py-16 md:py-24">

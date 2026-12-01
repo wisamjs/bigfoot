@@ -10,7 +10,7 @@ import { VIEWER_COOKIE, viewerCookie } from "@/lib/viewer";
 /**
  * The passcode form's result: nothing yet, a wrong passcode, the link locked, or the server
  * unreachable. `busy` never comes from here: the form sets it when a try never reached this action,
- * as when the firewall's rate limit turned it away (BIG-19).
+ * as when the firewall's rate limit turned it away.
  */
 export type PasscodeState = { status: "idle" | "wrong" | "locked" | "error" | "busy" };
 

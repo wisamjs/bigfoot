@@ -39,7 +39,7 @@ export const MissingFields: Story = {
   },
 };
 
-/** Adding with no date asks for a date and time, or Date TBD: nothing is assumed (BIG-221). */
+/** Adding with no date asks for a date and time, or Date TBD: nothing is assumed. */
 export const NoDateChosen: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {
@@ -52,7 +52,7 @@ export const NoDateChosen: Story = {
   },
 };
 
-/** Date TBD ticked (BIG-221): the date and time clear and disable, and the interview is added Unscheduled. */
+/** Date TBD ticked: the date and time clear and disable, and the interview is added Unscheduled. */
 export const DateTbd: Story = {
   args: { applicationId: "datadog" },
   play: async ({ canvas, userEvent }) => {

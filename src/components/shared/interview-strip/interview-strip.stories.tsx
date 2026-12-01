@@ -36,7 +36,7 @@ export const InProgress: Story = {
   },
 };
 
-/** The next round has no date yet (BIG-221): its mark is dashed in the brand colour. */
+/** The next round has no date yet: its mark is dashed in the brand colour. */
 export const NextRoundDateTbd: Story = {
   args: { interviews: [done, tbd] },
   play: async ({ canvas, canvasElement }) => {
@@ -45,7 +45,7 @@ export const NextRoundDateTbd: Story = {
   },
 };
 
-/** A Done application, an Offer among them: completed marks grey, and one that never took place a dashed outline (BIG-222). */
+/** A Done application, an Offer among them: completed marks grey, and one that never took place a dashed outline. */
 export const Done: Story = {
   args: { interviews: [done, done, tbd], status: "done" },
   play: async ({ canvasElement }) => {

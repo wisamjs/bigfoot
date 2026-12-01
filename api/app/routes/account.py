@@ -21,7 +21,7 @@ def job_seeker_hash(job_seeker: str) -> str:
 def onboard(request: Request, job_seeker: SignedInJobSeekerId) -> None:
     """Record the job seeker, and when they were last seen.
 
-    Bigfoot no longer gives new job seekers sample applications (BIG-326); those who received them
+    Bigfoot no longer gives new job seekers sample applications; those who received them
     keep them as they were, and this never touches their applications or postings.
     Idempotent, and safe to call concurrently: the insert waits on any other transaction inserting
     the same job seeker.

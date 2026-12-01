@@ -39,7 +39,7 @@ export function monthWeeks(start: Date): CalendarDay[][] {
   return weeks;
 }
 
-/** The week, Monday first, that holds `date`, any day of it can be picked (the phone's week row, BIG-195). */
+/** The week, Monday first, that holds `date`, any day of it can be picked (the phone's week row). */
 export function weekOf(date: Date): CalendarDay[] {
   const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => {
@@ -62,7 +62,7 @@ export function groupByDay<T>(items: T[], at: (item: T) => string): Map<string, 
 
 /**
  * Items grouped by the local day of their timestamp (`at`), keeping the order they come in: a list
- * soonest first gives its days soonest first, and one newest first gives them newest first (BIG-328).
+ * soonest first gives its days soonest first, and one newest first gives them newest first.
  */
 export function daysInOrder<T>(items: T[], at: (item: T) => string): { key: string; items: T[] }[] {
   const days: { key: string; items: T[] }[] = [];

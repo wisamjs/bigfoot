@@ -21,8 +21,8 @@ type Group = Pick<ApplicationGroup, "id" | "label">;
  * company and role, progress (its group as a coloured pill and its InterviewStrip, "2 of 4"), Next
  * (the soonest upcoming interview and when, nothing while Waiting, or its outcome once Done) and
  * location. A `link` row opens its application page and ends in a chevron saying so; a `picture`
- * (the landing page's decorative list) holds no control. A `marked` row, the application just added
- * (BIG-283), has a soft brand fill and ring until the job seeker leaves the list.
+ * (the landing page's decorative list) holds no control. A `marked` row, the application just added,
+ * has a soft brand fill and ring until the job seeker leaves the list.
  */
 export function ApplicationRow({
   job,

@@ -136,7 +136,7 @@ function markdownOf(editor: Editor): string {
 }
 
 /**
- * A field that formats as it's written and holds Markdown (BIG-214): a toolbar for titles, bold,
+ * A field that formats as it's written and holds Markdown: a toolbar for titles, bold,
  * italics, underline and lists (one tab stop; arrow keys move along it), Cmd/Ctrl+B, I and U, and
  * "# ", "- " or "1. " at the start of a line. It reports what's written as Markdown on every
  * change, and a `value` changed from outside replaces what's in it.

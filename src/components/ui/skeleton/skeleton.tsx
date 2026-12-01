@@ -11,7 +11,7 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 /**
- * A Skeleton in a line of text, holding the place of words that come later (BIG-239): a date that
+ * A Skeleton in a line of text, holding the place of words that come later: a date that
  * waits for the viewer's time zone, say. One line high; give it the width of the words it holds.
  */
 export function TextSkeleton({ className }: { className?: string }) {

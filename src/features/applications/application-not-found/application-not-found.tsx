@@ -11,7 +11,7 @@ export const POSTING_NOT_FOUND_TITLE = "Posting not found";
 
 /**
  * What the application page shows for a deleted application, a malformed id and another job
- * seeker's application alike (BIG-174): Bigfoot with an empty folder, why it may be missing, Back
+ * seeker's application alike: Bigfoot with an empty folder, why it may be missing, Back
  * to Home, and the applications this browser opened recently that still exist.
  */
 export function ApplicationNotFound({ applications }: { applications: ViewedApplication[] }) {
@@ -28,7 +28,7 @@ export function ApplicationNotFound({ applications }: { applications: ViewedAppl
 
 /**
  * What the posting page shows for a deleted posting, a malformed id and another job seeker's posting
- * alike (BIG-305): as an application's, with Back to postings.
+ * alike: as an application's, with Back to postings.
  */
 export function PostingNotFound() {
   return (

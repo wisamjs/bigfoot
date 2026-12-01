@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/shared/empty-state/empty-state";
 import { CalendarBigfoot, ClipboardBigfoot, MagnifierBigfoot } from "@/components/shared/illustrations/illustrations";
 import { Button, Card } from "@/components/ui";
 
-// Bigfoot's one empty state (BIG-314): in a card for an empty list, or a page of its own. Its props
+// Bigfoot's one empty state: in a card for an empty list, or a page of its own. Its props
 // are a union (level 1 only in the page size), so each story renders it rather than taking args.
 const meta = {
   component: EmptyState,

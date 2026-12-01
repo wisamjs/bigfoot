@@ -81,7 +81,7 @@ const form = (
 );
 
 /**
- * With the keyboard open (BIG-297), the sheet sits on it with its title in view, the field being
+ * With the keyboard open, the sheet sits on it with its title in view, the field being
  * typed in shows above it, and the rest of the form scrolls inside the sheet.
  */
 async function sitsOnTheKeyboard(keyboard: number) {

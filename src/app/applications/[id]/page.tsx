@@ -27,7 +27,7 @@ async function Application({ params }: Pick<PageProps<"/applications/[id]">, "pa
   // application, a malformed id and another job seeker's all come up empty, and look the same.
   const app = applications.find((a) => a.id === id);
   if (!app) {
-    // A posting has a page of its own (BIG-305): its id, kept once applied to, is one lookup away.
+    // A posting has a page of its own: its id, kept once applied to, is one lookup away.
     if ((await getPostings(user.id)).some((p) => p.id === id)) redirect(postingHref(id));
     notFound();
   }

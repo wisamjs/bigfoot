@@ -8,7 +8,7 @@ import type { SharedPage as Page } from "@/lib/viewer";
 /**
  * A share link's page (/journey/[id], GLOSSARY.md, docs/adr/0008) for what the route found out
  * about link `id`: the journey when the viewer's cookie still opens it; otherwise the passcode page,
- * or why the link no longer opens. The Pages/Journey stories pass each `page` (BIG-203).
+ * or why the link no longer opens. The Pages/Journey stories pass each `page`.
  */
 export function SharedPage({ id, page }: { id: string; page: Page }) {
   switch (page.kind) {

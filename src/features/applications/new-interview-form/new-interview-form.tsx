@@ -173,7 +173,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
     if (!applicationId) errors.application = "Choose the application this interview belongs to.";
-    // A Done application's new interview took place already: a date in the past (BIG-222).
+    // A Done application's new interview took place already: a date in the past.
     const api = interviewErrors(fields, {
       creating: true,
       noDateChoice: canBeUnscheduled ? DATE_TBD : null,
@@ -357,7 +357,7 @@ function offersDateTbd(applications: Application[], applicationId: string): bool
   return applications.find((app) => app.id === applicationId)?.status !== "done";
 }
 
-/** `at` and `noDate` as the form sends them: the date and time, or Date TBD's null (BIG-221). */
+/** `at` and `noDate` as the form sends them: the date and time, or Date TBD's null. */
 function whenOf(at: DateAndTime, unscheduled: boolean): { at: string | null; noDate?: true } {
   if (unscheduled) return { at: null, noDate: true };
   return { at: at.date && at.time ? fromLocalInput(`${at.date}T${at.time}`) : null };
@@ -376,7 +376,7 @@ function dateErrors(at: DateAndTime, problem: string | undefined): FieldErrors<"
 
 /**
  * The date and time, two controls under one label, so a fieldset; each names itself "Date" and
- * "Time". Under them, Date TBD (BIG-221) unless the application is Done: a native checkbox whose label
+ * "Time". Under them, Date TBD unless the application is Done: a native checkbox whose label
  * is its 44px touch target. Ticking it clears and disables the
  * date and time, as the picker mounts again empty.
  */

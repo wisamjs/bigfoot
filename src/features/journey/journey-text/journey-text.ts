@@ -7,7 +7,7 @@ import { LOCKED_MESSAGE, viewerCopy, waitingDays, type JourneyApplication, type 
 
 /**
  * Where things stand's badge: "Offer", "Interviewing", "Next round · date TBD" (only Unscheduled
- * interviews ahead, BIG-221), or "Waiting · 13 days" ("Waiting" with no date to count from).
+ * interviews ahead), or "Waiting · 13 days" ("Waiting" with no date to count from).
  */
 export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, group: JourneyGroup["id"], now: Date): string {
   if (group === "offer") return "Offer";

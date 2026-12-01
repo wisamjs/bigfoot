@@ -14,7 +14,7 @@ import {
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * The interviews page (/interviews, BIG-308): every interview still ahead, or every one over, beside
+ * The interviews page (/interviews): every interview still ahead, or every one over, beside
  * the month calendar. The route loads the applications; the Pages/Interviews stories pass fixed ones.
  */
 export function InterviewsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
@@ -58,7 +58,7 @@ export function InterviewsPageSkeleton() {
 /**
  * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading, the
  * summary line, then the lists, as the applications page is laid out. No add in the heading: the
- * header's + adds (BIG-272).
+ * header's + adds.
  */
 function InterviewsLayout({ header, summary, children }: { header: ReactNode; summary: ReactNode; children: ReactNode }) {
   return (

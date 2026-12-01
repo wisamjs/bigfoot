@@ -8,7 +8,7 @@ import {
   type ParticipantsProblem,
 } from "@/features/applications/participants-field/participants-field";
 
-// Who the job seeker meets in an interview (BIG-191), as Add interview and Edit details show it.
+// Who the job seeker meets in an interview, as Add interview and Edit details show it.
 // The field holds its rows itself here, as those forms do; `onChange` is a spy.
 const dana = { id: "dana", role: "Recruiter", name: "Dana Lee" };
 const sam = { id: "sam", role: "Engineering Manager", name: "Sam Okafor" };

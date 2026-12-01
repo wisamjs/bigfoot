@@ -295,7 +295,7 @@ async function main() {
       const { saved, title } = await save(client);
       form.hidden = true;
       showMessage({ kind: "success", title, text: `${saved.company} · ${saved.title}` });
-      // A posting opens on the application page's address too, until it has a page of its own (BIG-305).
+      // A posting opens on the application page's address too, until it has a page of its own.
       $("open-application").href = applicationUrl(saved.id);
       $("open-application").textContent = state.choice === "posting" ? "Open posting" : "Open application";
       $("done").hidden = false;

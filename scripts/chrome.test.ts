@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { dialogKeyboardProblems, launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
 
 describe("showsText", () => {
-  // BIG-261: smoke reads the HTML and capture innerText, which applies text-transform.
+  // smoke reads the HTML and capture innerText, which applies text-transform.
   it("matches a label in an uppercase style however it was read", () => {
     expect(showsText('<p class="type-eyebrow">Coming up</p>', "Coming up")).toBe(true);
     expect(showsText("COMING UP", "Coming up")).toBe(true);
@@ -79,7 +79,7 @@ describe("skipLinkProblems", () => {
     ]);
   });
 
-  // BIG-215: the journey sends a skeleton with nothing to focus and swaps in its controls once the
+  // the journey sends a skeleton with nothing to focus and swaps in its controls once the
   // browser knows the viewer's time zone. The check judged whatever <main> held at that moment, so a
   // slow machine could judge the skeleton and a fast one the controls. Judged before the content
   // arrives, this page would pass.
@@ -114,7 +114,7 @@ describe("stillPageExpression", () => {
 
   const keyframes = "<style>@keyframes in { from { opacity: 0 } to { opacity: 1 } } .spin { animation: in 1s infinite }</style>";
 
-  // BIG-261: a notice animating in covered a link and failed target-size on /applications/new.
+  // a notice animating in covered a link and failed target-size on /applications/new.
   it("waits for an animation to end, and one that starts later", async () => {
     const html = `${keyframes}<p style="animation: in 600ms">Added</p><script>
       setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<p style="animation: in 400ms">Later</p>'), 500);
@@ -188,7 +188,7 @@ describe("dialogKeyboardProblems", () => {
     expect(await check(dialogPage({ returnMs: 0 }))).toEqual([]);
   });
 
-  // BIG-322: the check read focus a fixed 400 ms after Escape, so on a machine busy with another
+  // the check read focus a fixed 400 ms after Escape, so on a machine busy with another
   // checkout's checks it reported focus on <body> before the dialog had handed it back.
   it("waits for a dialog that returns focus to its opener 1 s after Escape", async () => {
     expect(await check(dialogPage({ returnMs: 1000 }))).toEqual([]);

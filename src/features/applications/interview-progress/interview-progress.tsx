@@ -10,15 +10,15 @@ import { DATE_TBD, shortDay } from "@/lib/format";
 import { Button, TextSkeleton } from "@/components/ui";
 
 /**
- * The application's interviews as a strip of segments, by date (BIG-174): one for each completed
- * interview, green while the application is In progress and grey once it is Done (BIG-177), the
+ * The application's interviews as a strip of segments, by date: one for each completed
+ * interview, green while the application is In progress and grey once it is Done, the
  * brand colour for the next, a light line for the rest, and a dashed one in the brand colour, last,
- * for each Unscheduled interview (BIG-221), a dashed grey outline for each Abandoned one of a Done
- * application ("R4 · Didn't happen", BIG-222), each with "R3 · Nov 25 · In 2 days" or "R4 · Date TBD"
- * (its round number, BIG-190) and its title under it (BIG-202). Each segment opens its interview page. On a phone, the segments
+ * for each Unscheduled interview, a dashed grey outline for each Abandoned one of a Done
+ * application ("R4 · Didn't happen"), each with "R3 · Nov 25 · In 2 days" or "R4 · Date TBD"
+ * (its round number) and its title under it. Each segment opens its interview page. On a phone, the segments
  * alone and "2 of 4 interviews completed". Nothing when there are no interviews.
  *
- * On an interview page (`current` is that interview's id, BIG-178), its segment is outlined and
+ * On an interview page (`current` is that interview's id), its segment is outlined and
  * labelled "This interview · Nov 13", and a phone's line reads "Round 2 of 4" with a link to
  * "R3 · <title> →", or "Round 4 of 4 · Date TBD" for an Unscheduled interview ("· Didn't happen"
  * for an Abandoned one).

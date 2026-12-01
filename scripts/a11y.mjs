@@ -10,7 +10,7 @@
 // seeker holding the applications from scripts/dev-applications.mjs, emptied again afterwards
 // (or, for states with `applications: "none"`, as one holding none). The shard that checks Home
 // also follows the header's links from page to page, on a phone, at 320px and on a laptop, and
-// fails a page that doesn't open at its top (BIG-268).
+// fails a page that doesn't open at its top.
 // Uses this checkout's dev server (A11Y_URL, default http://localhost:3300) and API
 // (API_URL, default http://localhost:8000) like smoke does. CHROME_PATH picks Chrome.
 // A11Y_SHARD=1/2 checks only the first of two shards of the pages, with their states
@@ -193,7 +193,7 @@ try {
         if (!states.length) continue;
         for (const state of states) {
           // Fresh cookies for each state, so none starts from what the one before left, such as a share
-          // link's viewer cookie (BIG-329).
+          // link's viewer cookie.
           await signIn(chrome, page.signedIn ? jobSeekerId : null);
           await openPage(chrome, `${base}${await pagePath(page, jobSeekerId)}`, loadedText(page, state));
           await enterState(chrome, state);
@@ -251,7 +251,7 @@ try {
   /**
    * Follows the header's links, applications and back, Account and back, from pages scrolled to
    * their foot, so the second visit to Home is to a page Next.js kept: on a phone and at 320px by
-   * the three-line menu, on a laptop by the pills and the avatar's menu (BIG-268).
+   * the three-line menu, on a laptop by the pills and the avatar's menu.
    */
   async function checkNavigationScroll(jobSeekerId) {
     const tour = ["Applications", "Home", "Account", "Home"];

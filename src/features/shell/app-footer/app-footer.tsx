@@ -10,7 +10,7 @@ const links = [
 
 export function AppFooter() {
   return (
-    // On a phone, room under the links for the header's floating + (BIG-271), so it never covers them.
+    // On a phone, room under the links for the header's floating +, so it never covers them.
     <footer className="border-t border-line py-6 max-sm:pb-24">
       <Container>
         <ul className="m-0 flex list-none flex-wrap justify-end gap-6 p-0 type-meta text-body">

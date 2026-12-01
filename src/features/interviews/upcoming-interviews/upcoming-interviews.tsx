@@ -12,10 +12,10 @@ import type { DatedInterview } from "@/lib/applications";
 export const UPCOMING_SHOWN = 3;
 
 /**
- * Home's interviews card body (BIG-269): what's booked after the next up card, then "View all
+ * Home's interviews card body: what's booked after the next up card, then "View all
  * interviews" for the rest, on the interviews page. `upcoming` is every Scheduled upcoming interview
  * of an In progress application, soonest first (getUpcoming); its first is the next up card's, so the
- * card lists the three after it, by day, as the interviews page draws them (BIG-328). Unscheduled interviews
+ * card lists the three after it, by day, as the interviews page draws them. Unscheduled interviews
  * aren't listed here: the interviews page has them under Date TBD.
  *
  * With nothing upcoming, Bigfoot says why, as the interviews page does; with only the next up card's

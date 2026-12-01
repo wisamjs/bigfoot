@@ -99,7 +99,7 @@ describe("ApplicationList", () => {
     expect(next).toContain("bg-brand");
     expect(later).toContain("bg-line-medium");
     expect(within(cell("Birch", 1)).getByText("1 of 3 interviews completed")).toHaveClass("sr-only");
-    // Beside the strip, "1 of 3", as the application page counts them (BIG-259).
+    // Beside the strip, "1 of 3", as the application page counts them.
     expect(within(cell("Birch", 1)).getByText("1 of 3")).toBeInTheDocument();
     // The phone's stacked copy marks them the same way.
     expect(marks(cell("Birch", 0))).toEqual([completed, next, later]);

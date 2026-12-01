@@ -17,7 +17,7 @@ export async function expectLabelsFit(buttons: HTMLElement[]) {
 
 /**
  * On a phone, a card's buttons share one row, splitting it equally (CODING_STANDARDS.md, "Buttons
- * follow importance", BIG-254): the two named links sit side by side, the same width, together
+ * follow importance"): the two named links sit side by side, the same width, together
  * filling their row, with labels that fit.
  */
 export async function expectButtonsShareARow(region: HTMLElement, [first, second]: [string, string]) {
@@ -31,7 +31,7 @@ export async function expectButtonsShareARow(region: HTMLElement, [first, second
 }
 
 /**
- * A CTA link, the lightest action in its group (buttons.md, Action Hierarchy, BIG-258): underlined
+ * A CTA link, the lightest action in its group (buttons.md, Action Hierarchy): underlined
  * at rest, not a bordered button, a touch target (44 px on a touch screen), below every button in `region`.
  */
 export async function expectCtaLinkBelowButtons(region: HTMLElement, name: string) {

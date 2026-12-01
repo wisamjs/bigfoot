@@ -20,7 +20,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 export async function findCurrentUser(): Promise<CurrentUser | null> {
   // Private: the result stays in this browser, never in a server cache. With a lifetime, a prefetch
   // can carry the pages that read the session, which connection() kept out of every prefetch, so
-  // they show at once (BIG-205). 5 minutes, as long as the reads below it (docs/adr/0006). A
+  // they show at once. 5 minutes, as long as the reads below it (docs/adr/0006). A
   // private scope runs at request time, so Auth.js's crypto.getRandomValues() never meets prerender.
   "use cache: private";
   cacheLife({ stale: 300 });

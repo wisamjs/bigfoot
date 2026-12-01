@@ -35,7 +35,7 @@ function useShareUrl() {
 }
 
 /**
- * "Preview Wisam’s journey" (BIG-198): opens the job seeker's journey as their viewers see it, from
+ * "Preview Wisam’s journey": opens the job seeker's journey as their viewers see it, from
  * the Share your progress card and the Link ready dialog. `firstName` is the job seeker's.
  */
 export function PreviewJourneyLink({ firstName }: { firstName: string }) {
@@ -358,7 +358,7 @@ function ShareLinkCard({
 }
 
 /**
- * On a phone, ⋯ beside Copy link (BIG-240): Change passcode, Renew, and Stop sharing, which the card
+ * On a phone, ⋯ beside Copy link: Change passcode, Renew, and Stop sharing, which the card
  * shows as buttons on wider screens. Stop sharing still asks first, in its dialog.
  */
 function LinkMenu({

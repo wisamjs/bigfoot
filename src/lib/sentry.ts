@@ -1,4 +1,4 @@
-// Sentry options shared by the browser, Node.js and edge SDKs (BIG-14). Error reports must not
+// Sentry options shared by the browser, Node.js and edge SDKs. Error reports must not
 // carry job seekers' applications or identity to Sentry: the SDK collects no user data, cookies,
 // headers, query strings or bodies, and `scrub` removes emails and tokens from what is left.
 // The job seeker is named only by a hash of their job seeker id (see `jobSeekerTag`).

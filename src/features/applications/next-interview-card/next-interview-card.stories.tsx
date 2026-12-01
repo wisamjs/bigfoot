@@ -7,7 +7,7 @@ import { on } from "@/test/pages";
 import { NextInterviewCard } from "@/features/applications/next-interview-card/next-interview-card";
 
 // The next up card. On the application page it is shown through application-editor.stories.tsx;
-// these stories are Home's (BIG-183): the job seeker's soonest upcoming interview, with
+// these stories are Home's: the job seeker's soonest upcoming interview, with
 // the takeaways that apply (prepTakeaways) and its prep notes. Dates are counted from today.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
@@ -88,7 +88,7 @@ export const WithTakeawaysAndPrepNotes: Story = {
 
 /**
  * No takeaways apply and no prep notes yet: Add prep notes opens its interview page. It is
- * secondary, as Add application is Home's one brand button (BIG-240).
+ * secondary, as Add application is Home's one brand button.
  */
 export const WithoutTakeawaysOrPrepNotes: Story = {
   args: {
@@ -113,7 +113,7 @@ export const TakeawaysWithoutPrepNotes: Story = {
   args: { app: lumen, interview: deepDive },
 };
 
-/** Formatted prep notes (BIG-214): a title sits one level under the card's "Prep notes" heading, then bold and a list. */
+/** Formatted prep notes: a title sits one level under the card's "Prep notes" heading, then bold and a list. */
 export const FormattedPrepNotes: Story = {
   args: {
     interview: { ...deepDive, prep_notes: "# Review\n\nThe **feature store** migration:\n\n1. Why we moved\n2. What broke" },
@@ -133,7 +133,7 @@ export const PrepNotesWithoutTakeaways: Story = {
 };
 
 /**
- * An Unscheduled interview as the application page's Next up (BIG-221), when nothing ahead is
+ * An Unscheduled interview as the application page's Next up, when nothing ahead is
  * Scheduled: a "TBD" tile, "Next up · date TBD" and Add the date, which opens Edit details. The
  * Home's Next up is only ever a Scheduled one.
  */
@@ -164,7 +164,7 @@ export const DateTbdWithoutPrepNotes: Story = {
   play: async ({ canvas }) => {
     const date = canvas.getByRole("link", { name: "Add the date" });
     await expect(date.compareDocumentPosition(canvas.getByRole("link", { name: "Add prep notes" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    // The application page's one brand button (BIG-240).
+    // The application page's one brand button.
     await expect(canvas.getByRole("link", { name: "Add the date" })).toHaveClass("btn-brand");
   },
 };
@@ -182,7 +182,7 @@ const onAPhone = (value: "mobile1" | "phone") => ({
 });
 
 /**
- * A 375 px phone (BIG-258): Add prep notes is the lone button, keeping its own width and its full
+ * A 375 px phone: Add prep notes is the lone button, keeping its own width and its full
  * label, and Open interview is a CTA link under it.
  */
 export const ButtonsOnAPhone: Story = {
@@ -227,7 +227,7 @@ export const ButtonsOnANarrowPhone: Story = {
 };
 
 /**
- * Two buttons on a 320 px phone, for an Unscheduled interview with no prep notes (BIG-254): Add the
+ * Two buttons on a 320 px phone, for an Unscheduled interview with no prep notes: Add the
  * date and Add prep notes share a row, shortened to fit their halves, and Open interview is a CTA
  * link under them.
  */

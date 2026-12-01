@@ -18,7 +18,7 @@ import {
 
 type Props = {
   applications: Application[];
-  /** Which applications show (BIG-252): In progress ones and Offers by default. */
+  /** Which applications show: In progress ones and Offers by default. */
   shown?: ProgressFilter;
   /** Makes each row a link to its application's page. */
   linked?: boolean;
@@ -27,13 +27,13 @@ type Props = {
   /** Draw the table edge to edge inside a card (the applications page's) instead of in a frame of its own. */
   flush?: boolean;
   /**
-   * Sorts the rows (BIG-209), and with `onSort` makes each column header (from `sm` up) a button
+   * Sorts the rows, and with `onSort` makes each column header (from `sm` up) a button
    * that sorts by it. Without one, rows are in their progress groups (Interview scheduled, Next round · date TBD,
    * Waiting, Offer, then Done), as the landing page shows them.
    */
   sort?: ApplicationSort;
   onSort?: (sort: ApplicationSort) => void;
-  /** The id of the application just added (BIG-283), whose row is marked. */
+  /** The id of the application just added, whose row is marked. */
   marked?: string | null;
 };
 
@@ -88,7 +88,7 @@ type SortProps = { sort?: ApplicationSort; onSort?: (sort: ApplicationSort) => v
 
 /**
  * The column headers, from `sm` up. On a phone each row stacks into its first cell, so the head row
- * isn't shown and has nothing to focus: sorting there is the Sort menu's job (BIG-259).
+ * isn't shown and has nothing to focus: sorting there is the Sort menu's job.
  */
 function ColumnHeads({ sort, onSort }: SortProps) {
   return (

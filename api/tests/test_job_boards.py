@@ -1,4 +1,4 @@
-"""Reading a job posting from its Ashby or Greenhouse link (BIG-284), from saved fixtures, never the network.
+"""Reading a job posting from its Ashby or Greenhouse link, from saved fixtures, never the network.
 `fetch`'s limits are checked against a server on this machine."""
 
 import json
@@ -17,7 +17,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "postings"
 ASHBY_JOB = "2509c10c-7cc6-4675-8c7b-cd32ec81ea8b"
 ASHBY_LINK = f"https://jobs.ashbyhq.com/dundermifflin/{ASHBY_JOB}"
 GREENHOUSE_LINK = "https://job-boards.greenhouse.io/dundermifflin/jobs/4012345678"
-# An Ashby board named for a company's domain (BIG-296).
+# An Ashby board named for a company's domain.
 DOTTED_ASHBY_LINK = "https://jobs.ashbyhq.com/dundermifflin.com/7c1e4b2a-9d3f-4e6a-8b5c-2f0a1d9e3b47"
 
 

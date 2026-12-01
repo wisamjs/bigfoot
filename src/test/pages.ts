@@ -6,7 +6,7 @@ import type { Journey } from "@/lib/journey";
 import { previewApplications } from "@/lib/mock-data";
 import { application, interview, posting } from "@/test/applications";
 
-// The Pages stories' data (BIG-203): one job seeker's search, seen on every page at one fixed
+// The Pages stories' data: one job seeker's search, seen on every page at one fixed
 // "today", Wednesday 18 November 2026 at 9:30 in the viewer's time zone. Every story runs at that
 // time (`parameters.now` in .storybook/preview.tsx, and .storybook/fixed-now.ts), so "Today",
 // "Tomorrow" and the calendar's month never drift. The companies are the ones the feature stories use.
@@ -259,7 +259,7 @@ export const plinth = done("plinth", "withdrawn", 8, {
 /** Everything at once: Waiting, Interviewing, an Offer, and Done ones. */
 export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, brightwater, plinth];
 
-/** Postings (BIG-304), newest first: one with its posting link and location, one without either. */
+/** Postings, newest first: one with its posting link and location, one without either. */
 export const postings = [
   posting("alder", {
     company: "Alder & Finch",
@@ -271,15 +271,15 @@ export const postings = [
   posting("kestrel", { company: "Kestrel Analytics", title: "Senior Frontend Engineer", created_at: on(-6, 12) }),
 ];
 
-/** Sample applications, as onboarding gave them to job seekers who signed up before BIG-326. */
+/** Sample applications, as onboarding gave them to job seekers who signed up before it stopped. */
 export const samples = previewApplications(NOW).map((sample) => ({ ...sample, is_sample: true }));
 
-/** An Unscheduled interview of `app` ("Date TBD", BIG-221), added `daysAgo`: the order added sets its round number. */
+/** An Unscheduled interview of `app` ("Date TBD"), added `daysAgo`: the order added sets its round number. */
 function unscheduledRound(app: string, id: string, fields: Partial<Interview> & Pick<Interview, "category" | "title">, daysAgo: number) {
   return interview(`${app}-${id}`, { application_id: app, at: null, completed: false, created_at: on(-daysAgo, 12), ...fields });
 }
 
-/** Through to the next round with no date yet (BIG-221): only an Unscheduled interview ahead, so "Next round · date TBD". */
+/** Through to the next round with no date yet: only an Unscheduled interview ahead, so "Next round · date TBD". */
 export const harbour = inProgress("harbour", {
   company: "Harbour Analytics",
   title: "Senior Engineering Manager",
@@ -321,7 +321,7 @@ export const northwindWithPanel: Application = {
   interviews: [...northwind.interviews, unscheduledRound("northwind", "panel", { category: "decision_maker", title: "Final Panel" }, 1)],
 };
 
-/** The search with Unscheduled interviews (BIG-221): Harbour has only one ahead, Northwind has one after a Scheduled one. */
+/** The search with Unscheduled interviews: Harbour has only one ahead, Northwind has one after a Scheduled one. */
 export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernway, harbour, cobalt, brightwater, plinth];
 
 /** The journey a viewer sees of `apps`: In progress applications and Offers, and when the other Done applications' interviews happened. */
@@ -340,7 +340,7 @@ function journeyOf(apps: Application[]): Journey {
         waiting_since: a.waiting_since,
         interviews: a.interviews.map(({ category, title, at, completed }) => ({ category, title, at, completed })),
       })),
-    // The other Done applications give only when their completed interviews happened (BIG-206).
+    // The other Done applications give only when their completed interviews happened.
     other_completed_interviews: apps
       .filter((a) => isDone(a) && a.outcome !== "offer")
       .flatMap((a) => a.interviews.flatMap((i) => (i.completed && i.at !== null ? [i.at] : [])))
@@ -354,7 +354,7 @@ function journeyOf(apps: Application[]): Journey {
  */
 export const journey: Journey = journeyOf(applications);
 
-/** The journey with Unscheduled interviews (BIG-221): Harbour's "Next round · date TBD", and none on the calendar. */
+/** The journey with Unscheduled interviews: Harbour's "Next round · date TBD", and none on the calendar. */
 export const unscheduledJourney: Journey = journeyOf(unscheduledApplications);
 
 export const SHARE_LINK_ID = "k7Qm2x9PaB";

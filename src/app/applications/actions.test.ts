@@ -213,7 +213,7 @@ describe("createApplicationFromLinkAction (BIG-284)", () => {
       ok: false,
       fieldErrors: { applied_on: "Enter the date you applied." },
     });
-    // Add application adds it In progress: no status to send (BIG-304).
+    // Add application adds it In progress: no status to send.
     expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30", status: "done" } as never)).toMatchObject({
       ok: false,
       fieldErrors: { status: "This isn’t a field Bigfoot stores." },

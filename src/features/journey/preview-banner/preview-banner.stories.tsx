@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { PreviewBanner } from "@/features/journey/preview-banner/preview-banner";
 
-// Above the job seeker's own preview of their journey (BIG-198).
+// Above the job seeker's own preview of their journey.
 
 const meta = {
   component: PreviewBanner,

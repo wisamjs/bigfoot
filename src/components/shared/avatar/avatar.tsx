@@ -13,7 +13,7 @@ export function initials(name: string): string {
 /**
  * The job seeker's avatar, on the design system's Avatar (avatars.md): Google's photo, cover-fit in a
  * circle, or their initials on the brand's soft fill while it loads or when there is none. With no
- * name, as on a share link made before Bigfoot stored names, a person icon in their place (BIG-329).
+ * name, as on a share link made before Bigfoot stored names, a person icon in their place.
  * Decorative: the name is written beside it.
  */
 export function Avatar({ name, image, size = "sm" }: { name: string | null; image?: string | null; size?: "sm" | "md" }) {

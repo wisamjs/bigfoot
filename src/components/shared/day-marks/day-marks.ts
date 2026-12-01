@@ -8,7 +8,7 @@ import { interviewCount } from "@/lib/format";
 export type AheadDot = "bg-tone-blue-fg" | "bg-brand";
 
 /**
- * The month grid's marks for the days that have interviews (BIG-315): `ahead` while any of a day's
+ * The month grid's marks for the days that have interviews: `ahead` while any of a day's
  * interviews is still to come, grey once all are past, each labelled with how many interviews the
  * day holds. Both the app's calendar and the journey's build their marks here.
  */

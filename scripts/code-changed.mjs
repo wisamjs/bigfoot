@@ -5,7 +5,7 @@
 //   node_modules check. Nothing but spelling reads a `.md` file, so nothing else can fail on one.
 // - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
 //   check of `npm run verify`, the extension's tests among them (`npm test`).
-// - `extension`: code under `extension/`, the Chrome extension (BIG-306), the CI workflow that tests
+// - `extension`: code under `extension/`, the Chrome extension, the CI workflow that tests
 //   it, or the API files its contract tests read (extension/src/contract.test.js). Runs the
 //   extension's lint, token, and test checks. A change only under `extension/` skips the app's checks, and Vercel's builds
 //   (docs/runbooks/vercel.md).

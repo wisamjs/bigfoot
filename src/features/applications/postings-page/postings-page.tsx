@@ -9,7 +9,7 @@ import type { CurrentUser } from "@/lib/current-user";
 import { POSTINGS_HREF, SAVE_POSTING_HREF } from "@/lib/routes";
 
 /**
- * The postings page (/postings, BIG-305): the postings list under its heading, with Save posting on
+ * The postings page (/postings): the postings list under its heading, with Save posting on
  * the heading's right on wide screens; on a phone the header's floating + has it. There is no filter,
  * sort, or count line. The route loads the postings; the Pages/Postings stories pass fixed ones.
  */

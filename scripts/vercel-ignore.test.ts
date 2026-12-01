@@ -1,4 +1,4 @@
-// Vercel's ignored build step (vercel.json's `ignoreCommand`, BIG-306): a push to main whose changes are all
+// Vercel's ignored build step (vercel.json's `ignoreCommand`): a push to main whose changes are all
 // under extension/, the Chrome extension, deploys neither the app nor the API. The command exits 0 to skip
 // the build and anything else to build, and runs in the project's root directory: the repo's for the app,
 // api/ for the API. Run here against a scratch repo.

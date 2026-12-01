@@ -232,7 +232,7 @@ function fieldProps(details: Details, name: DetailField, status?: (name: DetailF
 
 /**
  * Company and Title: the details that name an application, and the first two of `DetailsFields`,
- * where both are required. Add application asks for them or a posting link (BIG-284), so there
+ * where both are required. Add application asks for them or a posting link, so there
  * they aren't (`required={false}`).
  */
 export function IdentityFields({
@@ -301,7 +301,7 @@ export function FormAlert({ message }: { message: string | null }) {
 }
 
 /**
- * When it was applied for (none for a posting, BIG-304) and, once Done, when it ended and the
+ * When it was applied for (none for a posting) and, once Done, when it ended and the
  * outcome note.
  */
 function WhenFields({

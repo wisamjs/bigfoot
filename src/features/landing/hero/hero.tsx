@@ -5,7 +5,7 @@ import { PeekOverBigfoot, WelcomeBigfoot } from "@/components/shared";
 
 /**
  * The landing page's first screen. On a phone Bigfoot stands above the heading, so the first thing a
- * job seeker sees on a shared link is him; from lg he stands beside it (BIG-231). Bigfoot peeks over
+ * job seeker sees on a shared link is him; from lg he stands beside it. Bigfoot peeks over
  * the applications preview at every width: at its right edge, and from lg at its left, so he isn't
  * stacked under the one beside the heading.
  */

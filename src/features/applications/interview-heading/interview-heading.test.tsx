@@ -66,7 +66,7 @@ describe("the interview page heading", () => {
   it("shows the company and role, the title with its category, and the date and time", () => {
     openPage();
     expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Birch · Senior Engineer")).toBeInTheDocument();
-    // Brand pink only where it's a link (BIG-257): the company opens its application page; the Round is heading colour.
+    // Brand pink only where it's a link: the company opens its application page; the Round is heading colour.
     expect(screen.getByRole("link", { name: "Birch" })).toHaveAttribute("href", `/applications/${birch.id}`);
     expect(screen.getByText("Round 1", { selector: "p > span" })).toHaveClass("text-heading");
     expect(screen.getByRole("heading", { level: 1, name: "Round 1 · Technical" })).toBeInTheDocument();

@@ -6,14 +6,14 @@ import { TableCell, TableRow } from "@/components/ui";
 import { SampleBadge } from "@/components/shared/sample-badge/sample-badge";
 
 /**
- * On a phone, each row stacks everything in its first cell (BIG-195), so progress and Next have no
+ * On a phone, each row stacks everything in its first cell, so progress and Next have no
  * column; location gives way on a narrow screen until md. The tables' column headers use these too.
  */
 export const locationCellClasses = "hidden md:table-cell";
 export const progressCellClasses = "hidden sm:table-cell";
 export const nextCellClasses = "hidden sm:table-cell";
 
-/** The look of the row just added (BIG-283), here and in the postings list (BIG-305): a soft brand fill inside a brand-tinted ring. */
+/** The look of the row just added, here and in the postings list: a soft brand fill inside a brand-tinted ring. */
 export const MARKED_ROW_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
 
 /** The applications list's own columns, which the journey's Where things stand doesn't have. */
@@ -24,7 +24,7 @@ type ListColumns = {
   location: string | null;
   /** The application's page: the company becomes a link whose area covers the row, and a chevron ends it. */
   href?: string;
-  /** The application just added (BIG-283): a soft brand fill and ring. */
+  /** The application just added: a soft brand fill and ring. */
   marked?: boolean;
 };
 
@@ -46,8 +46,8 @@ type Props = {
 /**
  * One application in a table, as the applications list and the journey's Where things stand draw
  * it: the company over the role, then progress and Next. On a phone the row stacks into its first
- * cell: company, role, progress, then Next (BIG-195); from `sm` up, progress and Next have columns.
- * The company is the row's heaviest text (BIG-259). Only the applications list's rows (`list`) have
+ * cell: company, role, progress, then Next; from `sm` up, progress and Next have columns.
+ * The company is the row's heaviest text. Only the applications list's rows (`list`) have
  * a location, can open their application, and can be the one just added, so neither a plain row
  * with a chevron nor a marked journey row can be described.
  */
@@ -111,7 +111,7 @@ function RowLink({ href, company, title }: { href: string; company: string; titl
   return (
     <Link
       href={href}
-      // The application page depends on the URL, so only a link that asks is prefetched (BIG-161).
+      // The application page depends on the URL, so only a link that asks is prefetched.
       prefetch
       className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
     >

@@ -9,15 +9,15 @@ import type { CurrentUser } from "@/lib/dal";
 
 // The Account page's link is inside a closed menu at every width, so no <Link> prefetches it until
 // the menu opens. Prefetched with every signed-in page instead, Account shows at once from its kept
-// reads (BIG-205).
+// reads.
 const ACCOUNT_HREFS = ["/account"];
 
 const LINKS: readonly HeaderMenuLink[] = [{ href: "/account", label: "Account", Icon: UserRound }];
 const SIGN_OUT: HeaderMenuAction = { label: "Sign out", Icon: LogOut, run: signOutAction };
 
 /**
- * The signed-in header's menu (BIG-173): HeaderMenu for the job seeker, with their name and email,
- * Account, and Sign out, and on a phone the top-level pages too (BIG-262), `current` marked.
+ * The signed-in header's menu: HeaderMenu for the job seeker, with their name and email,
+ * Account, and Sign out, and on a phone the top-level pages too, `current` marked.
  */
 export function AccountMenu({ user, current }: { user: CurrentUser; current?: CurrentPage }) {
   return (

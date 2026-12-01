@@ -1,7 +1,7 @@
 import type { Html, Parent, PhrasingContent, Root, RootContent } from "mdast";
 
 /**
- * The Markdown that notes are stored as (BIG-214): paragraphs, titles (`#` to `###`), **bold**,
+ * The Markdown that notes are stored as: paragraphs, titles (`#` to `###`), **bold**,
  * *italics*, <u>underline</u>, bulleted and numbered lists, and a single newline as a line break.
  * The editor (`rich-text-editor.tsx`) writes it and the read view (`markdown-view.tsx`) shows it;
  * these are the rules they share.
@@ -13,7 +13,7 @@ const LIST_LINE = /^(?:[-*+]|\d{1,9}[.)])\s/;
 const HARD_BREAK_END = / {2,}$|\\$/;
 
 /**
- * Notes as Markdown reads them, keeping how plain-text notes written before BIG-214 read: a line
+ * Notes as Markdown reads them, keeping how plain-text notes written before the formatting editor read: a line
  * straight after a "- " list line was a paragraph of its own, where Markdown would carry it into the
  * list item. A list line the editor ended with a line break keeps the next line in its item.
  */

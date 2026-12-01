@@ -89,7 +89,7 @@ export const Sample: Story = {
 };
 export const SamplePhone: Story = { ...Sample, ...phone };
 
-/** The application just added (BIG-283): a soft brand fill inside a brand-tinted ring. */
+/** The application just added: a soft brand fill inside a brand-tinted ring. */
 export const JustAdded: Story = {
   args: { list: { id: "birch-labs", location: "Remote", href, marked: true } },
   play: async ({ canvasElement }) => {

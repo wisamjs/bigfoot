@@ -1,4 +1,4 @@
-"""POST /me/onboard: records the job seeker, and gives them nothing else (BIG-326).
+"""POST /me/onboard: records the job seeker, and gives them nothing else.
 
 Bigfoot no longer gives new job seekers sample applications; those who received them keep them as
 they were (GLOSSARY.md, Sample application).
@@ -40,7 +40,7 @@ def test_first_time_records_the_job_seeker_and_nothing_else(settings, client, to
 
 
 def test_existing_samples_stay_exactly_as_they_were(settings, client, token):
-    """A job seeker who received samples before BIG-326 keeps them, edits and all."""
+    """A job seeker who received samples before onboarding stopped giving them keeps them, edits and all."""
     execute(
         settings,
         "insert into job_seekers (job_seeker_id, samples_seeded_at, last_seen_at)"

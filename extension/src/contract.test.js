@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The extension and Bigfoot's API in step (BIG-306): what the extension sends and reads, checked against
+// The extension and Bigfoot's API in step: what the extension sends and reads, checked against
 // the API's own schema (api/openapi.json) and access token format (api/app/auth.py), so an API change
 // that would break the extension fails in the same PR. CI's `extension` job runs when either file
 // changes (scripts/code-changed.mjs).

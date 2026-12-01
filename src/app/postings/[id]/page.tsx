@@ -25,7 +25,7 @@ async function Posting({ params }: Pick<PageProps<"/postings/[id]">, "params">) 
   // a malformed id and another job seeker's all come up empty, and look the same.
   const posting = postings.find((p) => p.id === id);
   if (posting) return <PostingPage user={user} posting={posting} />;
-  // Mark applied keeps the id (BIG-304), so a posting applied to opens as its application.
+  // Mark applied keeps the id, so a posting applied to opens as its application.
   if ((await getApplications(user.id)).some((a) => a.id === id)) redirect(applicationHref(id));
   notFound();
 }

@@ -4,7 +4,7 @@ import { InterviewItem } from "@/components/shared/interview-item/interview-item
 import { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components/shared/interview-day/interview-day";
 import { MOBILE, on } from "@/test/pages";
 
-// A day of interviews (BIG-328), as Home's interviews card, the interviews page, and the journey's
+// A day of interviews, as Home's interviews card, the interviews page, and the journey's
 // "After that" list them: one DateTile per day, that day's interviews stacked beside it. Midday, so
 // each tile reads the same day in every time zone.
 

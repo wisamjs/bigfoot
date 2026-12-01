@@ -23,7 +23,7 @@ const LABELS = { month: shortMonth, weekday: shortWeekday };
 /** The tile's shape, shared by every state and the skeleton, so none can drift. */
 const SHAPE = "flex size-14 shrink-0 items-center justify-center rounded-control";
 
-/** An Unscheduled interview's tile (BIG-221): "TBD" inside a dashed brand border, filled brand-soft as the next one. */
+/** An Unscheduled interview's tile: "TBD" inside a dashed brand border, filled brand-soft as the next one. */
 const TBD_TONES: Record<DateTileTone, string> = {
   brand: "border-2 border-dashed border-line-brand bg-brand-soft text-fg-brand",
   outline: "border-2 border-dashed border-line-brand text-fg-brand",
@@ -31,13 +31,13 @@ const TBD_TONES: Record<DateTileTone, string> = {
   today: "border-2 border-dashed border-line-brand text-fg-brand",
 };
 
-/** An Abandoned interview's tile (BIG-222): a dash inside a dashed grey border, as its mark on the strip. */
+/** An Abandoned interview's tile: a dash inside a dashed grey border, as its mark on the strip. */
 const ABANDONED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
 
 /**
  * An interview's month and day as a small calendar tile ("NOV / 25"), or its weekday and day
  * ("WED / 25", `label="weekday"`, where a month heads the list), in the viewer's time zone
- * (skeleton shapes in their place until hydration, BIG-239),
+ * (skeleton shapes in their place until hydration),
  * "TBD" for an Unscheduled interview (`at` null), or a dash for an Abandoned one (`abandoned`).
  * Decorative: the date, "Date TBD" or "Didn't happen" is always written out beside it, so screen
  * readers skip the tile.

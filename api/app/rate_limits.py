@@ -1,11 +1,11 @@
-"""The API's rate limits (BIG-88): how many requests a job seeker and each of their access tokens can
+"""The API's rate limits: how many requests a job seeker and each of their access tokens can
 make a minute. Every limit is set here, and the OpenAPI description lists them from LIMITS.
 
 A job seeker's requests count against their own limits, for reads and writes separately. A request
 with an access token also counts against that token's limits, which are lower, so one script can't
 spend its job seeker's whole budget, and several can't add up to more than it.
 
-Limits per IP address are the Vercel Firewall's (BIG-19), at the edge, where the caller's own
+Limits per IP address are the Vercel Firewall's, at the edge, where the caller's own
 address is known: a viewer's requests reach this API from the Next.js server. So a share link's
 routes, which no job seeker signs, and `/health` aren't limited here.
 

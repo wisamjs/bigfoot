@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The job seeker's own journey as their viewers see it (BIG-198), with no passcode and no Share
+ * The job seeker's own journey as their viewers see it, with no passcode and no Share
  * link needed. Behind Google sign-in (src/proxy.ts); opening it marks no link as opened.
  */
 export default function Page() {

@@ -17,7 +17,7 @@ type Common = {
   /** default: a row on its own (an agenda); divided: rows ruled apart in a card; compact: one short line, no tile. */
   variant?: "default" | "divided" | "compact";
   tile?: Tile;
-  /** Over the title, such as the time in a day's stack (BIG-328). */
+  /** Over the title, such as the time in a day's stack. */
   overline?: ReactNode;
   title: ReactNode;
   /** Beside the title, such as its category and Completed. */

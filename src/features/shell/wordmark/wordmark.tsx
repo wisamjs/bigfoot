@@ -2,13 +2,13 @@ import { Footprints } from "lucide-react";
 import Link from "next/link";
 import { HeaderBigfoot } from "@/components/shared";
 
-/** What sits before the name: a bare footprint, or Bigfoot (the headers and share link pages, BIG-329). */
+/** What sits before the name: a bare footprint, or Bigfoot (the headers and share link pages). */
 type Mark = "footprint" | "bigfoot";
 
 /**
  * Text mark: job hunting is chasing Bigfoot. The footprint is Lucide's; the browser-tab icon is Bigfoot's face (scripts/app-icons.sh).
  * `compact` keeps only the mark below 768 px, where a busy header has no room for the name beside
- * its four pills (BIG-305);
+ * its four pills;
  * the link around it must then carry an aria-label.
  */
 export function Wordmark({ compact = false, mark = "footprint" }: { compact?: boolean; mark?: Mark }) {
@@ -21,14 +21,14 @@ export function Wordmark({ compact = false, mark = "footprint" }: { compact?: bo
 }
 
 function WordmarkMark({ mark }: { mark: Mark }) {
-  // Smaller on a phone, where the signed-in header holds two pills beside it (BIG-256).
+  // Smaller on a phone, where the signed-in header holds two pills beside it.
   if (mark === "bigfoot") return <HeaderBigfoot className="h-10 w-auto sm:h-12" />;
   return <Footprints className="size-5 text-fg-brand" aria-hidden />;
 }
 
 /**
- * Bigfoot standing at a header's left, in the signed-in header, the phone's menu, and the journey
- * (BIG-329). With `home`, a link there ("Bigfoot home"); without, as for a viewer, who has no Home,
+ * Bigfoot standing at a header's left, in the signed-in header, the phone's menu, and the journey.
+ * With `home`, a link there ("Bigfoot home"); without, as for a viewer, who has no Home,
  * just the mark. `onClick` closes the phone's menu when the link is followed.
  */
 export function HeaderMark({ home, onClick }: { home?: string; onClick?: () => void }) {

@@ -7,9 +7,9 @@ import { previewApplications } from "@/lib/mock-data";
 import { NOW } from "@/test/pages";
 import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
 
-// The interviews page's calendar (BIG-308), for the landing page's sample applications. Dates are set from the
+// The interviews page's calendar, for the landing page's sample applications. Dates are set from the
 // Pages stories' fixed today (Wednesday 18 November 2026), and every story runs at it, so which
-// week and month a date falls in never depends on the day the tests run (BIG-238: near a month's
+// week and month a date falls in never depends on the day the tests run (near a month's
 // end, "in 2 days" fell in the next month and left the Phone story's week).
 
 /**
@@ -107,12 +107,12 @@ export const PickedEmptyDay: Story = {
   },
 };
 
-// A rejected application's interview 3 days ago: the calendar keeps it once the application is Done (BIG-206).
+// A rejected application's interview 3 days ago: the calendar keeps it once the application is Done.
 const rejected = on("stripe", ["technical", "Rejected Loop"], -3);
 rejected.application = { ...rejected.application, status: "done", outcome: "rejected" };
 const rejectedDay = new Date(rejected.interview.at);
 
-/** A Done application's completed interview stays on its day (BIG-206). */
+/** A Done application's completed interview stays on its day. */
 export const DoneApplication: Story = {
   args: { interviews: [rejected] },
   parameters: {
@@ -150,8 +150,8 @@ export const LongText: Story = {
 const phone = { viewport: { value: "mobile1", isRotated: false } };
 
 /**
- * On a phone (BIG-195): this week's row of days, Monday first, with "Show month", underlined at rest
- * as phones don't hover (BIG-257).
+ * On a phone: this week's row of days, Monday first, with "Show month", underlined at rest
+ * as phones don't hover.
  */
 export const Phone: Story = {
   globals: phone,

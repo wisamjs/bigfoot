@@ -18,9 +18,9 @@ import { dayKey, daysInOrder } from "@/lib/calendar";
 import { DATE_TBD, fullDay, interviewCount, time } from "@/lib/format";
 import { interviewHref } from "@/lib/routes";
 
-// The agenda's parts: its groups of interviews under a heading and count, its days of interviews
-// (BIG-328), and its empty states. Home's interviews card (upcoming-interviews) and the interviews
-// page (BIG-308) both list interviews with them.
+// The agenda's parts: its groups of interviews under a heading and count, its days of interviews,
+// and its empty states. Home's interviews card (upcoming-interviews) and the interviews
+// page both list interviews with them.
 
 /**
  * A group of interviews: its heading ("Coming up", "Date TBD") and count over its days. `ruled`
@@ -104,7 +104,7 @@ function AgendaItem({ item: { application, interview }, now }: { item: DatedInte
 }
 
 /**
- * The Unscheduled interviews of In progress applications (BIG-221) as one day: a dashed "TBD"
+ * The Unscheduled interviews of In progress applications as one day: a dashed "TBD"
  * tile, and beside it each one's title over its company and round number, linking to its interview
  * page.
  */
@@ -133,7 +133,7 @@ function UnscheduledItem({ item: { application, interview } }: { item: DatedInte
 }
 
 /**
- * No upcoming interview to list (BIG-97, BIG-173): with applications waiting to hear back, Bigfoot
+ * No upcoming interview to list: with applications waiting to hear back, Bigfoot
  * checks the time, under `waitingTitle`; otherwise all is quiet.
  */
 export function NothingScheduled({

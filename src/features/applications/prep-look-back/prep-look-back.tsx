@@ -8,7 +8,7 @@ import { interviewHref } from "@/lib/routes";
 import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";
 
 /**
- * What an upcoming interview's prep looks back at (BIG-181), on its interview page's prep notes
+ * What an upcoming interview's prep looks back at, on its interview page's prep notes
  * card and its application page's next up card: up to two takeaways, each in a box with a
  * lightbulb and where it came from ("Takeaway from Hiring Manager · Nov 13", "From your last
  * Hiring Manager · Lumen Bio"), then They asked last time. Nothing when there is neither.
@@ -96,10 +96,10 @@ function TheyAskedLastTime({ questions }: { questions: string[] }) {
 }
 
 /**
- * Where a completed interview's takeaway for next time shows (BIG-181), one link per upcoming
+ * Where a completed interview's takeaway for next time shows, one link per upcoming
  * interview, to its page: "Shows on Round 3 · Technical Deep-Dive, in 2 days →" (the next
  * interview of this application) and "Shows on your next Hiring manager: Tilth Agritech,
- * tomorrow →" (the next of the same category elsewhere, BIG-202). Nothing when neither exists yet.
+ * tomorrow →" (the next of the same category elsewhere). Nothing when neither exists yet.
  */
 export function TakeawayShowsOn({ showsOn }: { showsOn: PrepTakeaway[] }) {
   if (showsOn.length === 0) return null;

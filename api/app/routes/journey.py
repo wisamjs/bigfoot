@@ -1,7 +1,7 @@
 """A viewer's side of a share link (GLOSSARY.md, docs/adr/0008): the passcode page's status, the
 passcode check that issues a viewer token, and the journey that token reads. No job seeker signs
 these requests; the link id and the passcode are the only way in. Also the job seeker's own preview
-of the same journey (BIG-198), which they sign."""
+of the same journey, which they sign."""
 
 from datetime import UTC, date, datetime
 from typing import Any

@@ -43,7 +43,7 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * The room the on-screen keyboard leaves (BIG-297), kept up to date as it opens, closes, or the page
+ * The room the on-screen keyboard leaves, kept up to date as it opens, closes, or the page
  * pans under it; null with no keyboard, on the server, and before hydration. A bottom sheet sits on
  * the keyboard with it, so its title and the field being typed in stay in view.
  */

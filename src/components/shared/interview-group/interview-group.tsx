@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Skeleton } from "@/components/ui";
 
-// A group of interviews under a small heading (BIG-315): Home's agenda and the interviews page
+// A group of interviews under a small heading: Home's agenda and the interviews page
 // ("Next 2 weeks", "Date TBD", "Coming up"), the journey's "After that", and the application page's
 // Later, Completed, and Didn't happen. One heading row, so a change to how a group reads is made once.
 

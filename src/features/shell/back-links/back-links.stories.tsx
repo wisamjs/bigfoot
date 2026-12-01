@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { ApplicationsBreadcrumb, BackLink } from "@/features/shell/back-links/back-links";
 
-// The way back over a signed-in page's heading (BIG-256): a back link, or the breadcrumb two steps
+// The way back over a signed-in page's heading: a back link, or the breadcrumb two steps
 // from the applications list, both in one style that reads as a link with nothing hovered.
 
 const meta = {

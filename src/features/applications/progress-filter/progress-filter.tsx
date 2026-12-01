@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { parseProgressFilter, PROGRESS_LABELS, PROGRESS_VALUES, type ProgressFilter } from "@/lib/applications";
 
-// The applications page's progress filter (BIG-252): a toggle group on wide screens, a menu button in
+// The applications page's progress filter: a toggle group on wide screens, a menu button in
 // the card's toolbar below `lg`. Both offer All and each progress value that has applications, with
 // its count.
 
@@ -85,7 +85,7 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant="secondary"
-            // Its text is its name, "Filter: All", as the Sort menu's button beside it reads "Sort: Progress" (BIG-259).
+            // Its text is its name, "Filter: All", as the Sort menu's button beside it reads "Sort: Progress".
             className={filtered ? "border-line-brand bg-brand-soft text-fg-brand-strong hover:bg-brand-soft" : undefined}
           >
             <Funnel className="size-4" aria-hidden />

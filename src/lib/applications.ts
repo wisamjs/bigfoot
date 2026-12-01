@@ -168,7 +168,7 @@ export type Application = {
   is_waiting: boolean;
   /** While waiting: an ISO timestamp (the last completed interview) or an ISO date (applied). */
   waiting_since: string | null;
-  /** A sample application Bigfoot created for a job seeker before BIG-326; stays marked after edits. */
+  /** A sample application Bigfoot created for a job seeker when onboarding still did; stays marked after edits. */
   is_sample: boolean;
   created_at: string;
   updated_at: string;
@@ -210,7 +210,7 @@ export type ApplicationFields = Omit<
  */
 export type NewApplication = Pick<ApplicationFields, "company" | "title" | "applied_on">;
 
-/** A new posting from Add application's Save posting: just its company and title (BIG-304). */
+/** A new posting from Add application's Save posting: just its company and title. */
 export type NewPosting = Pick<PostingFields, "company" | "title">;
 
 /**
@@ -299,7 +299,7 @@ export const INTERVIEW_CATEGORY_OPTIONS: Record<InterviewCategory, Option> = {
 };
 
 /**
- * "What this is:" on a journey's next interview (BIG-197): each interview category in plain words
+ * "What this is:" on a journey's next interview: each interview category in plain words
  * for a viewer who doesn't know hiring jargon. Fixed text, without pronouns.
  */
 export const INTERVIEW_CATEGORY_EXPLAINED: Record<InterviewCategory, string> = {
@@ -322,7 +322,7 @@ export function categoryLabel(category: InterviewCategory): string {
 
 /**
  * The title after the category changes from `from` to `to`: it follows the category while it is
- * still the category's name, in any case as titles from before BIG-270 read "Hiring Manager", or blank,
+ * still the category's name, in any case as older titles read "Hiring Manager", or blank,
  * and stays as the job seeker wrote it once they've edited it.
  */
 export function titleForCategory(title: string, from: InterviewCategory, to: InterviewCategory): string {
@@ -382,8 +382,8 @@ export function nextInterview(app: Pick<Application, "interviews" | "status">): 
 }
 
 /**
- * The interviews the Mark done dialog asks about, when an In progress application is marked Done
- * (BIG-222): its Unscheduled ones, and its Scheduled ones dated after `now`, in Round order. Empty for
+ * The interviews the Mark done dialog asks about, when an In progress application is marked Done:
+ * its Unscheduled ones, and its Scheduled ones dated after `now`, in Round order. Empty for
  * a Done application, whose outcome can change without asking again.
  */
 export function interviewsToAsk(app: Pick<Application, "interviews" | "status">, now: Date): Interview[] {
@@ -410,7 +410,7 @@ export function roundNumber(app: Pick<Application, "interviews">, interview: Pic
 
 /**
  * An application's interviews from the latest Round to Round 1, so Unscheduled ones come first: the
- * order its interview pages are prefetched in (BIG-205).
+ * order its interview pages are prefetched in.
  */
 export function interviewsLatestFirst(app: Pick<Application, "interviews">): Interview[] {
   return app.interviews.toSorted(byInterviewOrder).toReversed();
@@ -479,7 +479,7 @@ export function getUnscheduled(apps: Application[]): DatedInterview<Interview>[]
 
 /**
  * The interviews calendar's interviews, by date: every Scheduled one of open applications, and the
- * completed ones of Done applications (BIG-206). A Done application's interviews still to come never
+ * completed ones of Done applications. A Done application's interviews still to come never
  * happen, and an Unscheduled interview has no day to show on.
  */
 export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
@@ -489,7 +489,7 @@ export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
 }
 
 /**
- * The interviews page's Completed list (BIG-308): every Completed interview, of In progress and Done
+ * The interviews page's Completed list: every Completed interview, of In progress and Done
  * applications alike, newest first. Unscheduled and Abandoned interviews have no date, so are never
  * Completed.
  */
@@ -500,7 +500,7 @@ export function getCompleted(apps: Application[]): DatedInterview[] {
     .toReversed();
 }
 
-/** The interviews page's summary line (BIG-308), the counts that aren't zero: "4 coming up · 2 Date TBD · 9 completed". */
+/** The interviews page's summary line, the counts that aren't zero: "4 coming up · 2 Date TBD · 9 completed". */
 export function interviewsSummary(apps: Application[]): SummaryCount[] {
   const counts: [SummaryCount["id"], number, string][] = [
     ["coming-up", getUpcoming(apps).length, "coming up"],
@@ -548,7 +548,7 @@ export function getApplicationGroups(apps: Application[], { shown = "all" }: { s
 }
 
 /**
- * What the applications list shows (BIG-252): All (In progress applications and Offers, the
+ * What the applications list shows: All (In progress applications and Offers, the
  * default) or one progress value, Done included. In the URL as `?progress=waiting`.
  */
 export type ProgressFilter = "all" | ApplicationGroup["id"];
@@ -588,7 +588,7 @@ export function progressCounts(apps: Application[]): Record<ProgressFilter, numb
 }
 
 /**
- * The line under the applications page's heading (BIG-252): "12 In progress · 1 Offer · 4 Done", the
+ * The line under the applications page's heading: "12 In progress · 1 Offer · 4 Done", the
  * counts that aren't zero. Done counts the Done applications that aren't Offers.
  */
 export function applicationsSummary(apps: Application[]): SummaryCount[] {
@@ -602,7 +602,7 @@ export function applicationsSummary(apps: Application[]): SummaryCount[] {
 }
 
 /**
- * The orders the applications list can be sorted in (BIG-209), one per column. Progress,
+ * The orders the applications list can be sorted in, one per column. Progress,
  * the default, puts the applications furthest along first.
  */
 export const APPLICATION_SORTS = ["progress", "application", "next", "location"] as const;
@@ -726,8 +726,8 @@ const COMPARE: Record<ApplicationSort, Compare> = {
 };
 
 /**
- * The applications list's rows in `sort` order (BIG-209), those `shown` (BIG-252): by default In
- * progress applications and Offers, all in the one order (BIG-249). Progress and Next put the Done
+ * The applications list's rows in `sort` order, those `shown`: by default In
+ * progress applications and Offers, all in the one order. Progress and Next put the Done
  * ones last, as they have no interview ahead; ties fall back to company order.
  */
 export function sortApplications(
@@ -757,8 +757,8 @@ export function applicationsTag(jobSeekerId: string) {
 }
 
 /**
- * The application page's interviews (BIG-174): the next one, the others still ahead, the completed
- * ones, newest first, and a Done application's Abandoned ones, in Round order (BIG-222).
+ * The application page's interviews: the next one, the others still ahead, the completed
+ * ones, newest first, and a Done application's Abandoned ones, in Round order.
  */
 export type InterviewSections = { next: Interview | null; later: Interview[]; completed: Interview[]; abandoned: Interview[] };
 
@@ -781,7 +781,7 @@ export function paragraphs(notes: string | null): string[] {
 }
 
 /**
- * A takeaway for next time shown on an upcoming interview's prep (BIG-181), or, read the other way,
+ * A takeaway for next time shown on an upcoming interview's prep, or, read the other way,
  * an upcoming interview a completed one's takeaway shows on. `rule` says which rule linked them:
  * `same_application`, or `same_category`, the same interview category at another application.
  */
@@ -789,7 +789,7 @@ export type PrepTakeaway = {
   rule: "same_application" | "same_category";
   application: Pick<Application, "id" | "company">;
   interview: Interview;
-  /** The interview's round number in its application, for "Shows on Round 3 · …" (BIG-202). */
+  /** The interview's round number in its application, for "Shows on Round 3 · …". */
   round: number;
 };
 
@@ -801,7 +801,7 @@ export type PrepLookBack = {
 };
 
 /**
- * Whether an interview can be a source of takeaways: it is over, completed or Abandoned (BIG-222). A
+ * Whether an interview can be a source of takeaways: it is over, completed or Abandoned. A
  * lesson written for an interview that never took place still carries over.
  */
 function isOver(app: Application, interview: Interview): boolean {
@@ -879,9 +879,9 @@ function findTakeaways(apps: Application[], app: Application, interview: Intervi
 }
 
 /**
- * The takeaways an upcoming interview's prep shows (BIG-181), at most two, nothing stored about
+ * The takeaways an upcoming interview's prep shows, at most two, nothing stored about
  * where a takeaway goes: first, from the latest interview of the same application that is over
- * (completed, or Abandoned, BIG-222) and has a takeaway for next time; then, from the job seeker's
+ * (completed, or Abandoned) and has a takeaway for next time; then, from the job seeker's
  * latest such interview of the same category at another application, Done ones included (a lesson from a rejected application is still a
  * lesson). The two rules never pick the same interview, as the second looks only at other
  * applications, so each takeaway shows once.
@@ -901,7 +901,7 @@ export function prepLookBack(apps: Application[], app: Application, interview: I
 }
 
 /**
- * Where a completed or Abandoned interview's takeaway for next time shows (BIG-181), prepTakeaways read the
+ * Where a completed or Abandoned interview's takeaway for next time shows, prepTakeaways read the
  * other way, as if it has one: the soonest upcoming interview of its application whose prep shows
  * it, and the soonest upcoming interview of the same category at another In progress application whose
  * prep shows it. Empty for an upcoming interview, and when neither exists yet or a later
