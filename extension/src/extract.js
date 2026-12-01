@@ -17,9 +17,9 @@
  */
 export function extractJob(doc = document, href = location.href) {
   const clean = (text) =>
-    (text || '')
-      .replace(/\s+/g, ' ')
-      .replace(/^[\s|·•\-–—]+|[\s|·•\-–—]+$/g, '')
+    (text || "")
+      .replace(/\s+/g, " ")
+      .replace(/^[\s|·•\-–—]+|[\s|·•\-–—]+$/g, "")
       .trim();
 
   const text = (...selectors) => {
@@ -29,110 +29,107 @@ export function extractJob(doc = document, href = location.href) {
         if (value) return value;
       }
     }
-    return '';
+    return "";
   };
 
   const meta = (...names) => {
     for (const name of names) {
       const el = doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`);
-      const value = clean(el && el.getAttribute('content'));
+      const value = clean(el && el.getAttribute("content"));
       if (value) return value;
     }
-    return '';
+    return "";
   };
 
-  let url;
-  try {
-    url = new URL(href);
-  } catch {
-    url = null;
-  }
+  // The tab's address, and the page's own for the posting: its canonical link, or the tab's. The
+  // popup puts it in the form Bigfoot saves (posting-url.js), which this function can't import.
+  const parse = () => {
+    try {
+      return new URL(href);
+    } catch {
+      return null;
+    }
+  };
+  const address = (url) => {
+    const canonical = doc.querySelector('link[rel="canonical"]')?.href ?? "";
+    return {
+      host: url?.hostname ?? "",
+      parts: (url?.pathname ?? "").split("/").filter(Boolean),
+      pageUrl: /^https?:/i.test(canonical) ? canonical : (url?.href ?? ""),
+    };
+  };
+  const { host, parts, pageUrl } = address(parse());
 
-  // The page's own address for the posting: its canonical link, or the tab's. The popup puts it in the
-  // form Bigfoot saves (posting-url.js), which this function can't import.
-  const canonical = doc.querySelector('link[rel="canonical"]');
-  const pageUrl = canonical && /^https?:/i.test(canonical.href || '') ? canonical.href : (url?.href ?? '');
-
-  const result = { company: '', title: '', posting_url: pageUrl, source: 'page' };
+  const result = { company: "", title: "", posting_url: pageUrl, source: "page" };
   const fill = (fields, source) => {
     let used = false;
-    for (const key of ['company', 'title']) {
+    for (const key of ["company", "title"]) {
       if (!result[key] && fields[key]) {
         result[key] = fields[key];
         used = true;
       }
     }
-    if (used && result.source === 'page') result.source = source;
+    if (used && result.source === "page") result.source = source;
   };
 
   // JSON-LD JobPosting, possibly nested in an @graph or an array.
-  const postings = [];
-  const collect = (node) => {
-    if (!node || typeof node !== 'object') return;
-    if (Array.isArray(node)) return node.forEach(collect);
-    const type = node['@type'];
-    if (type === 'JobPosting' || (Array.isArray(type) && type.includes('JobPosting'))) postings.push(node);
-    if (node['@graph']) collect(node['@graph']);
-  };
-  for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
-    try {
-      collect(JSON.parse(script.textContent));
-    } catch {
-      // A malformed block on someone else's page isn't ours to fix.
+  const jsonLdJob = () => {
+    const postings = [];
+    const collect = (node) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) return node.forEach(collect);
+      const type = node["@type"];
+      if (type === "JobPosting" || (Array.isArray(type) && type.includes("JobPosting"))) postings.push(node);
+      if (node["@graph"]) collect(node["@graph"]);
+    };
+    for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        collect(JSON.parse(script.textContent));
+      } catch {
+        // A malformed block on someone else's page isn't ours to fix.
+      }
     }
-  }
-  if (postings.length) {
-    const job = postings[0];
+    const [job] = postings;
+    if (!job) return {};
     const org = job.hiringOrganization;
-    const company = clean(typeof org === 'string' ? org : org && org.name);
-    fill({ title: clean(job.title), company }, 'json-ld');
-  }
+    return { title: clean(job.title), company: clean(typeof org === "string" ? org : org?.name) };
+  };
+  fill(jsonLdJob(), "json-ld");
 
   // ATS layouts without (or with partial) JSON-LD.
-  const host = url ? url.hostname : '';
-  const pathPart = (i) => (url ? decodeURIComponent(url.pathname.split('/').filter(Boolean)[i] || '') : '');
-  const fromSlug = (slug) => clean(slug.replace(/[-_]+/g, ' ')).replace(/\b\w/g, (c) => c.toUpperCase());
-  if (/greenhouse\.io$/.test(host)) {
-    fill(
-      {
-        title: text('.job__title h1', '.app-title', 'h1'),
-        company: text('.company-name').replace(/^at\s+/i, '') || fromSlug(pathPart(0)),
-      },
-      'greenhouse',
-    );
-  } else if (/lever\.co$/.test(host)) {
-    fill(
-      {
-        title: text('.posting-headline h2', 'h2'),
-        company: fromSlug(pathPart(0)),
-      },
-      'lever',
-    );
-  } else if (/(^|\.)gem\.com$/.test(host)) {
+  const pathPart = (i) => decodeURIComponent(parts[i] ?? "");
+  const fromSlug = (slug) => clean(slug.replace(/[-_]+/g, " ")).replace(/\b\w/g, (c) => c.toUpperCase());
+  // Each layout: its host, and how to read its title and company.
+  const layouts = [
+    {
+      host: /greenhouse\.io$/,
+      source: "greenhouse",
+      read: () => ({
+        title: text(".job__title h1", ".app-title", "h1"),
+        company: text(".company-name").replace(/^at\s+/i, "") || fromSlug(pathPart(0)),
+      }),
+    },
+    { host: /lever\.co$/, source: "lever", read: () => ({ title: text(".posting-headline h2", "h2"), company: fromSlug(pathPart(0)) }) },
     // jobs.gem.com/<company>/<job>: no JSON-LD, the title is the page's.
-    fill({ title: text('h1') || meta('og:title'), company: fromSlug(pathPart(0)) }, 'gem');
-  } else if (/ashbyhq\.com$/.test(host)) {
-    fill({ title: text('h1'), company: fromSlug(pathPart(0)) }, 'ashby');
-  } else if (/myworkdayjobs\.com$/.test(host)) {
-    fill(
-      {
-        title: text('[data-automation-id="jobPostingHeader"]', 'h2', 'h1'),
-        company: fromSlug(host.split('.')[0]),
-      },
-      'workday',
-    );
-  }
+    { host: /(^|\.)gem\.com$/, source: "gem", read: () => ({ title: text("h1") || meta("og:title"), company: fromSlug(pathPart(0)) }) },
+    { host: /ashbyhq\.com$/, source: "ashby", read: () => ({ title: text("h1"), company: fromSlug(pathPart(0)) }) },
+    {
+      host: /myworkdayjobs\.com$/,
+      source: "workday",
+      read: () => ({ title: text('[data-automation-id="jobPostingHeader"]', "h2", "h1"), company: fromSlug(host.split(".")[0]) }),
+    },
+  ];
+  const layout = layouts.find((candidate) => candidate.host.test(host));
+  if (layout) fill(layout.read(), layout.source);
 
   // Last resort: Open Graph and the page title, "Title at Company" or "Title - Company".
-  const pageTitle = meta('og:title', 'twitter:title') || clean(doc.title);
-  const split = pageTitle.match(/^(.+?)\s+(?:at|@)\s+(.+?)(?:\s+[|\-–—]\s+.*)?$/i) || pageTitle.match(/^(.+?)\s+[|\-–—]\s+(.+?)(?:\s+[|\-–—]\s+.*)?$/);
-  fill(
-    {
-      title: split ? clean(split[1]) : '',
-      company: split ? clean(split[2]) : meta('og:site_name'),
-    },
-    'page',
-  );
-  if (!result.title) result.title = pageTitle;
+  const pageTitleJob = () => {
+    const pageTitle = meta("og:title", "twitter:title") || clean(doc.title);
+    const split =
+      pageTitle.match(/^(.+?)\s+(?:at|@)\s+(.+?)(?:\s+[|\-–—]\s+.*)?$/i) ||
+      pageTitle.match(/^(.+?)\s+[|\-–—]\s+(.+?)(?:\s+[|\-–—]\s+.*)?$/);
+    return split ? { title: clean(split[1]), company: clean(split[2]) } : { title: pageTitle, company: meta("og:site_name") };
+  };
+  fill(pageTitleJob(), "page");
   return result;
 }

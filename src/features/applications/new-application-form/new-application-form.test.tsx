@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { showToast } from "@/components/ui";
-import { AddApplicationLink } from "@/features/applications/add-links/add-links";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { NewApplicationForm } from "@/features/applications/new-application-form/new-application-form";
 import { expectNothingInjected, forgetXss, XSS_NOW, XSS_TEXT } from "@/test/xss";
@@ -33,18 +32,13 @@ beforeEach(() => {
   vi.mocked(actions.createPostingFromLinkAction).mockReset().mockResolvedValue(FROM_LINK);
 });
 
-function openAdd() {
+function openAdd(saves?: "posting") {
   const user = userEvent.setup();
-  render(<NewApplicationForm />);
+  render(<NewApplicationForm saves={saves} />);
   return { user, form: screen.getByRole("form", { name: "New application" }) };
 }
 
 describe("Add application", () => {
-  it("is a link from Home, which opens over the page it's on", () => {
-    render(<AddApplicationLink place="card" />);
-    expect(screen.getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
-  });
-
   it("asks for a posting link, or the company and title: no applied date, location, or salary", () => {
     const { form } = openAdd();
     expect(within(form).getByLabelText("Posting link")).toHaveValue("");
@@ -227,7 +221,21 @@ describe("Save posting (BIG-304)", () => {
     expect(actions.createPostingAction).not.toHaveBeenCalled();
   });
 
-  it("saves the typed company and title as a posting, goes to the list with it marked, and says so", async () => {
+  it("is the brand button, the form's submit, when opened to save a posting (BIG-305), so Enter saves it", async () => {
+    const { user, form } = openAdd("posting");
+    const buttons = within(form).getAllByRole("button");
+    expect(buttons.map((button) => button.textContent)).toEqual(["Save posting", "Add application"]);
+    expect(buttons[0]).toHaveAttribute("type", "submit");
+    expect(buttons[1]).toHaveAttribute("type", "button");
+    await user.type(within(form).getByLabelText("Company"), "Birch");
+    await user.type(within(form).getByLabelText("Title"), "Engineer{Enter}");
+    expect(actions.createPostingAction).toHaveBeenCalledExactlyOnceWith({ company: "Birch", title: "Engineer" });
+    expect(actions.createApplicationAction).not.toHaveBeenCalled();
+    await user.click(within(form).getByRole("button", { name: "Add application" }));
+    expect(actions.createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ company: "Birch", applied_on: todayLocal() }));
+  });
+
+  it("saves the typed company and title as a posting, goes to the postings list with it marked, and says so", async () => {
     const { user, form } = openAdd();
     await user.type(within(form).getByLabelText("Company"), " Birch ");
     await user.type(within(form).getByLabelText("Title"), "Engineer");
@@ -235,10 +243,10 @@ describe("Save posting (BIG-304)", () => {
 
     expect(actions.createPostingAction).toHaveBeenCalledExactlyOnceWith({ company: "Birch", title: "Engineer" });
     expect(actions.createApplicationAction).not.toHaveBeenCalled();
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/postings?added=new-id"));
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Saved Birch", description: "Engineer" }));
     render(vi.mocked(showToast).mock.calls[0][0].action);
-    expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/applications/new-id");
+    expect(screen.getByRole("link", { name: "Open Birch" })).toHaveAttribute("href", "/postings/new-id");
   });
 
   it("saves from a link alone, named as the posting does, and says “Reading the posting…” meanwhile", async () => {
@@ -258,7 +266,7 @@ describe("Save posting (BIG-304)", () => {
     expect(actions.createPostingFromLinkAction).toHaveBeenCalledOnce();
 
     finish(FROM_LINK);
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/postings?added=new-id"));
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Saved Dunder Mifflin", description: "Engineering Manager, Enterprise" }),
     );

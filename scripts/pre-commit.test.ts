@@ -56,8 +56,8 @@ describe("which checks a commit runs", () => {
     expect(run({ app: false, extension: false })).toEqual(["spell"]);
   });
 
-  it("runs spelling and the extension's tests for the extension alone, never the app's checks", () => {
-    expect(run({ app: false, extension: true })).toEqual(["spell", "extension"]);
+  it("runs spelling, formatting, tokens, lint, and the extension's tests for the extension alone, never the app's other checks", () => {
+    expect(run({ app: false, extension: true })).toEqual(["spell", "format", "tokens", "eslint", "extension"]);
   });
 
   it("runs the app's checks for the app, and the extension's tests only when it is touched too", () => {

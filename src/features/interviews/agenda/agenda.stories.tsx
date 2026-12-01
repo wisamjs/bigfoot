@@ -49,7 +49,7 @@ export const MonthOnTiles: Story = {
     count: upcoming.length,
     ruled: false,
     level: 2,
-    children: upcoming.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} wideLabel="month" />),
+    children: upcoming.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} />),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Coming up" })).toBeVisible();
@@ -64,7 +64,7 @@ export const Completed: Story = {
     id: "agenda-completed",
     title: "Completed",
     count: completed.length,
-    children: completed.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} wideLabel="month" />),
+    children: completed.map((item) => <AgendaItem key={item.interview.id} item={item} now={NOW} phone={false} />),
   },
 };
 

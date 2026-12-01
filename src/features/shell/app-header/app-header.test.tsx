@@ -12,12 +12,57 @@ import { initials } from "@/components/shared";
 vi.mock("@/app/actions", () => ({ signInWithGoogle: vi.fn(), signOutAction: vi.fn() }));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
+/** The wide screen's + Add, which opens a menu; the phone's floating + opens a drawer. */
+const wideAdd = () => screen.getAllByRole("button", { name: "Add" }).find((button) => button.getAttribute("aria-haspopup") === "menu")!;
+
 const user = { id: "u1", name: "Wisam Zaghal", firstName: "Wisam", email: "w@example.test", image: null };
 
 describe("AppHeader", () => {
   it("prefetches the Account page, whose one link waits inside the closed menu (BIG-205)", () => {
     render(<AppHeader user={user} current="/home" />);
     expect(vi.mocked(useRouter().prefetch).mock.calls.map(([href]) => href)).toContain("/account");
+  });
+
+  it("prefetches the add pages, whose links wait inside the closed + menus (BIG-272)", () => {
+    render(<AppHeader user={user} current="/home" />);
+    expect(vi.mocked(useRouter().prefetch).mock.calls.map(([href]) => href)).toEqual(
+      expect.arrayContaining(["/applications/new", "/applications/new?save=posting", "/interviews/new"]),
+    );
+  });
+
+  it("opens the + Add menu in the header: Add application, Save posting (BIG-305), then Add interview (BIG-272)", async () => {
+    const pointer = userEvent.setup();
+    render(<AppHeader user={user} current="/home" />);
+    await pointer.click(wideAdd());
+    const menu = screen.getByRole("menu");
+    expect(screen.getByRole("banner")).toContainElement(menu);
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => [item.textContent, item.getAttribute("href")]),
+    ).toEqual([
+      ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
+      ["Add interview", "/interviews/new"],
+    ]);
+  });
+
+  it("has no dark mode toggle of its own, and Dark mode in the avatar's menu keeps it open (BIG-272)", async () => {
+    const pointer = userEvent.setup();
+    render(<AppHeader user={user} current="/home" />);
+    expect(screen.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
+    await pointer.click(screen.getByRole("button", { name: "Account menu, Wisam Zaghal" }));
+    const items = [...screen.getByRole("menu").querySelectorAll('[role^="menuitem"]')];
+    expect(items.map((item) => item.textContent)).toEqual(["Account", "Dark mode", "Sign out"]);
+    const dark = items[1];
+    expect(dark).toHaveAttribute("role", "menuitemcheckbox");
+    expect(dark).toHaveAttribute("aria-checked", "false");
+    await pointer.click(dark);
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(dark).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await pointer.click(dark);
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
   });
 
   it("opens the avatar's menu: who is signed in, Account and Sign out", async () => {
@@ -49,6 +94,7 @@ describe("AppHeader", () => {
     const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
       ["Home", "/home", null],
+      ["Postings", "/postings", null],
       ["Applications", "/applications", "page"],
       ["Interviews", "/interviews", null],
       ["Account", "/account", null],
@@ -87,8 +133,9 @@ describe("AppHeader", () => {
 });
 
 describe("AppHeader without a user", () => {
-  it("keeps the real nav, without Account, with a shape where the avatar goes", () => {
+  it("keeps the real nav and + Add, without Account, with a shape where the avatar goes", () => {
     render(<AppHeader current="/home" />);
+    expect(wideAdd()).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Signed in" });
     expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
@@ -108,6 +155,7 @@ describe("AppHeader's nav (BIG-256)", () => {
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
       ["Home", "/home"],
+      ["Postings", "/postings"],
       ["Applications", "/applications"],
       ["Interviews", "/interviews"],
     ]);

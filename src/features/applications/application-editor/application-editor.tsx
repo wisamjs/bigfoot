@@ -38,14 +38,13 @@ export function ApplicationEditor({ app, lookBack }: { app: Application; lookBac
 }
 
 /**
- * A posting's page (BIG-304): its heading ("Saved · Nov 29", Mark applied, and ⋯ with Delete posting)
- * over its Details card, which has no applied date. It has no interviews, so no strip, next up card,
- * or interviews card; Mark applied turns it into the page above.
+ * A posting's page (BIG-304, BIG-305): its heading ("Saved Nov 29", Mark applied, and ⋯ with Delete
+ * posting) over its Details card, which has no applied date. It has no interviews, so no strip, next
+ * up card, or interviews card; Mark applied turns it into the page above.
  */
 export function PostingEditor({ posting }: { posting: Posting }) {
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <RememberViewed id={posting.id} />
       <PostingHeader posting={posting} />
       <div className="max-w-2xl">
         <DetailsCard app={posting} />

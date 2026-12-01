@@ -1,38 +1,107 @@
-/* Bigfoot's Candy tokens (src/app/globals.css in the Bigfoot repo), the few the extension needs. */
+/*
+ * The popup's and settings page's styles: Bigfoot's Candy design system, written out because Chrome
+ * loads this file without a build. The token blocks copy src/app/globals.css's, name for name and
+ * value for value, and `npm run tokens` fails when they drift apart; copy a changed value from there.
+ * The classes below follow the app's Button, Input, ToggleGroup, and Alert.
+ */
+
+/* @tokens base */
 :root {
-  --brand: #4f1135;
-  --brand-soft: #f2d2e2;
-  --brand-softer: #fbeaf2;
-  --on-brand: #ffffff;
-  --fg: #2a0a1d;
-  --fg-muted: #6e4258;
-  --bg: #ffffff;
-  --card: #faebf1;
-  --line: #e3aec9;
-  --focus: #d9659f;
-  --success-bg: #e1f3dc;
-  --success-fg: #2f6b23;
-  --danger-bg: #fdecec;
-  --danger-fg: #9b1c1c;
+  --mauve-50: #faebf1;
+  --mauve-100: #f5d6e3;
+  --mauve-200: #efc9dc;
+  --mauve-300: #e3c6d7;
+  --mauve-400: #c99fb8;
+  --mauve-500: #8a6275;
+  --mauve-600: #6e4258;
+  --mauve-700: #4a1632;
+  --mauve-800: #3a0f28;
+  --mauve-900: #2a0a1d;
+  --mauve-950: #1f0714;
+  --pink-50: #fbeaf2;
+  --pink-100: #f2d2e2;
+  --pink-200: #e3aec9;
+  --pink-300: #e59cc4;
+  --pink-400: #d9659f;
+  --pink-500: #b5538c;
+  --pink-600: #6e2a55;
+  --pink-800: #4f1135;
+  --pink-900: #3a0b27;
+  --white: #ffffff;
+  --green-50: #e1f3dc;
+  --green-200: #bfe3b4;
+  --green-700: #2f6b23;
+  --green-800: #065f46;
+  --green-950: #15301a;
+  --red-50: #fdecec;
+  --red-200: #f5c2c2;
+  --red-300: #fca5a5;
+  --red-700: #9b1c1c;
+  --red-800: #7f1d1d;
+  --red-950: #3b0d0d;
+}
+
+/* @tokens roles */
+:root {
+  --surface: var(--mauve-50);
+  --surface-white: var(--white);
+  --card: var(--mauve-100);
+  --card-strong: var(--mauve-200);
+  --brand: var(--pink-800);
+  --brand-soft: var(--pink-100);
+  --brand-softer: var(--pink-50);
+  --on-brand: var(--white);
+  --heading: var(--pink-900);
+  --body: var(--mauve-600);
+  --body-subtle: var(--mauve-500);
+  --fg-brand: var(--pink-800);
+  --fg-brand-strong: var(--pink-900);
+  --line: var(--mauve-300);
+  --line-medium: var(--mauve-400);
+  --line-brand-subtle: var(--pink-200);
+  --line-brand: var(--pink-800);
+  --success-soft: var(--green-50);
+  --fg-success-strong: var(--green-800);
+  --line-success-subtle: var(--green-200);
+  --danger-soft: var(--red-50);
+  --fg-danger: var(--red-700);
+  --line-danger-subtle: var(--red-200);
+  --glint-highlight: color-mix(in srgb, var(--white) 30%, transparent);
+  --glint-shadow: color-mix(in srgb, var(--pink-800) 18%, transparent);
+  --shadow-xs:
+    color-mix(in srgb, var(--pink-800) 10%, transparent) 0px 4px 6px -1px,
+    color-mix(in srgb, var(--pink-800) 6%, transparent) 0px 2px 4px -1px;
   color-scheme: light dark;
 }
 
+/* @tokens dark */
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand: #d9659f;
-    --brand-soft: #4f1135;
-    --brand-softer: #2a0a1d;
-    --on-brand: #2a0a1d;
-    --fg: #fbeaf2;
-    --fg-muted: #e3aec9;
-    --bg: #1f0714;
-    --card: #2a0a1d;
-    --line: #6e2a55;
-    --focus: #e59cc4;
-    --success-bg: #15301a;
-    --success-fg: #bfe3b4;
-    --danger-bg: #3b0d0d;
-    --danger-fg: #fca5a5;
+    --surface: var(--mauve-900);
+    --surface-white: var(--mauve-950);
+    --card: var(--mauve-800);
+    --card-strong: var(--mauve-700);
+    --brand: var(--pink-400);
+    --brand-soft: var(--pink-800);
+    --brand-softer: var(--mauve-900);
+    --on-brand: var(--mauve-900);
+    --heading: var(--mauve-50);
+    --body: var(--mauve-300);
+    --body-subtle: var(--mauve-400);
+    --fg-brand: var(--pink-300);
+    --fg-brand-strong: var(--pink-100);
+    --line: var(--mauve-800);
+    --line-medium: var(--mauve-700);
+    --line-brand-subtle: var(--pink-600);
+    --line-brand: var(--pink-300);
+    --success-soft: var(--green-950);
+    --fg-success-strong: var(--green-200);
+    --line-success-subtle: var(--green-700);
+    --danger-soft: var(--red-950);
+    --fg-danger: var(--red-300);
+    --line-danger-subtle: var(--red-800);
+    --glint-highlight: color-mix(in srgb, var(--white) 14%, transparent);
+    --glint-shadow: color-mix(in srgb, var(--mauve-950) 30%, transparent);
   }
 }
 
@@ -42,18 +111,66 @@
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--surface);
+  color: var(--body);
+  font:
+    14px/1.6 ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+
+/* The popup, at the width Chrome gives it, and the settings page. */
+.popup {
+  width: 340px;
+  padding: 14px 16px 16px;
+}
+
+.options {
+  max-width: 520px;
+  padding: 16px;
+}
+
+.options details {
+  margin-top: 14px;
+}
+
+.options summary {
+  color: var(--heading);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.options .actions {
+  display: flex;
+  gap: 8px;
 }
 
 h1 {
-  font-size: 16px;
   margin: 0;
+  color: var(--heading);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 a {
-  color: var(--brand);
+  color: var(--fg-brand);
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--fg-brand-strong);
+}
+
+a:focus-visible,
+.link-button:focus-visible,
+.icon-button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .header {
@@ -66,6 +183,7 @@ a {
 .header img {
   width: 28px;
   height: 28px;
+  border-radius: 8px;
 }
 
 .header .spacer {
@@ -73,64 +191,99 @@ a {
 }
 
 .icon-button {
-  background: none;
-  border: none;
-  color: var(--fg-muted);
-  cursor: pointer;
   padding: 4px;
-  border-radius: 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--body-subtle);
   font-size: 16px;
   line-height: 1;
+  cursor: pointer;
 }
 
 .icon-button:hover {
   background: var(--brand-softer);
+  color: var(--heading);
 }
 
+/* Label: the app's Label. */
 label,
 .label {
   display: block;
-  font-weight: 600;
-  font-size: 12px;
-  margin: 10px 0 4px;
+  margin: 12px 0 6px;
+  color: var(--heading);
+  font-size: 14px;
+  font-weight: 500;
 }
 
-input[type='text'],
-input[type='url'],
-input[type='date'],
-input[type='password'] {
+/* Input: 8px radius, a medium line, the brand ring on focus. */
+input[type="text"],
+input[type="url"],
+input[type="password"] {
   width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border: 1px solid var(--line-medium);
   border-radius: 8px;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--surface-white);
+  color: var(--heading);
   font: inherit;
+  box-shadow: var(--shadow-xs);
+  outline: none;
+  transition: all 0.2s;
 }
 
-input:focus-visible,
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
+input[type="text"]:hover,
+input[type="url"]:hover,
+input[type="password"]:hover {
+  border-color: var(--line-brand-subtle);
 }
 
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="password"]:focus {
+  border-color: var(--line-brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+input[type="radio"] {
+  accent-color: var(--brand);
+}
+
+/* Button: Candy's .btn and .btn-brand, the md size, full width. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  margin-top: 14px;
-  padding: 9px 12px;
-  border: 1px solid var(--brand);
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--on-brand);
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--white);
   font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  font-weight: 500;
+  line-height: 20px;
   text-decoration: none;
+  text-shadow: 1px 1px 1px color-mix(in srgb, var(--mauve-900) 25%, transparent);
+  background:
+    linear-gradient(140deg, var(--pink-500) 15%, var(--pink-800) 115%) padding-box,
+    linear-gradient(142deg, var(--pink-300) 9%, var(--pink-900) 89%) border-box;
+  box-shadow:
+    inset var(--glint-highlight) 0 6px 0px -5px,
+    8px 8px 20px 0 color-mix(in srgb, var(--pink-800) 35%, transparent);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.88);
+}
+
+.button:focus-visible {
+  outline: 4px solid var(--line-brand-subtle);
+  outline-offset: 0;
 }
 
 .button:disabled {
@@ -138,41 +291,56 @@ a:focus-visible {
   cursor: progress;
 }
 
+/* Candy's .btn-secondary. */
 .button.secondary {
-  background: transparent;
-  color: var(--brand);
+  border-color: var(--line-medium);
+  background: var(--card);
+  color: var(--body);
+  text-shadow: none;
+  box-shadow:
+    var(--shadow-xs),
+    inset var(--glint-highlight) 0 6px 0px -5px,
+    var(--glint-shadow) 0 4px 10px -5px;
 }
 
+.button.secondary:hover:not(:disabled) {
+  background: var(--card-strong);
+  color: var(--heading);
+  filter: none;
+}
+
+/* Alert, inset: 8px radius, a 1px border, a variant's colours. */
 .notice {
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin: 0 0 10px;
-  background: var(--card);
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-brand-subtle);
+  border-radius: 8px;
+  background: var(--brand-softer);
+  color: var(--fg-brand-strong);
   white-space: pre-line;
 }
 
 .notice.success {
-  background: var(--success-bg);
-  color: var(--success-fg);
+  border-color: var(--line-success-subtle);
+  background: var(--success-soft);
+  color: var(--fg-success-strong);
 }
 
 .notice.error {
-  background: var(--danger-bg);
-  color: var(--danger-fg);
+  border-color: var(--line-danger-subtle);
+  background: var(--danger-soft);
+  color: var(--fg-danger);
 }
 
 .notice strong {
   display: block;
+  font-weight: 600;
 }
 
 .hint {
-  color: var(--fg-muted);
+  margin: 6px 0 0;
+  color: var(--body-subtle);
   font-size: 12px;
-  margin: 4px 0 0;
-}
-
-[hidden] {
-  display: none !important;
 }
 
 .posting {
@@ -185,29 +353,39 @@ a:focus-visible {
 }
 
 .posting-found {
-  color: var(--success-fg);
+  color: var(--fg-success-strong);
 }
 
+/* Button's link variant, at the text's size. */
 .link-button {
-  background: none;
-  border: none;
   padding: 0;
-  color: var(--brand);
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg-brand);
   font: inherit;
+  font-weight: 500;
   text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--fg-brand-strong);
 }
 
 .choices {
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border: 1px solid var(--line-medium);
   border-radius: 8px;
+  background: var(--surface-white);
 }
 
 .choices legend {
   padding: 0 4px;
-  font-weight: 600;
+  color: var(--heading);
+  font-weight: 500;
 }
 
 .choice {
@@ -215,40 +393,63 @@ a:focus-visible {
   align-items: baseline;
   gap: 6px;
   margin: 4px 0 0;
-  font-weight: 400;
+  color: var(--body);
   font-size: 12px;
+  font-weight: 400;
 }
 
 .choice span {
   flex: 1;
 }
 
+/* ToggleGroup: joined items on a medium line; the one on in brand-soft. */
 .toggle-group {
   display: flex;
-  border: 1px solid var(--line);
   border-radius: 8px;
-  overflow: hidden;
+  box-shadow: var(--shadow-xs);
 }
 
 .toggle-group button {
+  position: relative;
   flex: 1;
-  border: none;
-  border-left: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--fg);
-  padding: 6px 4px;
+  min-height: 44px;
+  margin-left: -1px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-medium);
+  background: var(--surface-white);
+  color: var(--heading);
   font: inherit;
-  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s;
 }
 
 .toggle-group button:first-child {
-  border-left: none;
+  margin-left: 0;
+  border-radius: 8px 0 0 8px;
 }
 
-.toggle-group button[aria-checked='true'] {
+.toggle-group button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.toggle-group button:hover {
+  z-index: 1;
+  border-color: var(--line-brand-subtle);
+  background: var(--brand-softer);
+}
+
+.toggle-group button[aria-checked="true"] {
+  z-index: 1;
+  border-color: var(--line-brand);
   background: var(--brand-soft);
-  font-weight: 600;
+  color: var(--fg-brand-strong);
+}
+
+.toggle-group button:focus-visible {
+  z-index: 2;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--brand);
 }
 
 /* Three choices don't fit side by side in the popup: stack them. */
@@ -257,12 +458,16 @@ a:focus-visible {
 }
 
 .toggle-group.stacked button {
-  border-left: none;
-  border-top: 1px solid var(--line);
+  margin: -1px 0 0;
+  border-radius: 0;
   text-align: left;
-  padding: 7px 10px;
 }
 
 .toggle-group.stacked button:first-child {
-  border-top: none;
+  margin-top: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.toggle-group.stacked button:last-child {
+  border-radius: 0 0 8px 8px;
 }

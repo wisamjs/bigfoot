@@ -16,7 +16,7 @@ describe("robots.txt", () => {
   it("keeps crawlers out of every signed-in page, a share link's pages, and the API", () => {
     // cspell:ignore dashboard
     expect(disallow).toEqual(
-      expect.arrayContaining(["/home", "/dashboard", "/applications", "/interviews", "/account", "/journey", "/s/", "/api"]),
+      expect.arrayContaining(["/home", "/dashboard", "/postings", "/applications", "/interviews", "/account", "/journey", "/s/", "/api"]),
     );
   });
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
+import { dialogKeyboardProblems, launchChrome, openPage, seenText, showsText, skipLinkProblems, stillPageExpression } from "./chrome.mjs";
 
 describe("showsText", () => {
   // BIG-261: smoke reads the HTML and capture innerText, which applies text-transform.
@@ -119,9 +119,15 @@ describe("stillPageExpression", () => {
     const html = `${keyframes}<p style="animation: in 600ms">Added</p><script>
       setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<p style="animation: in 400ms">Later</p>'), 500);
     </script>`;
-    const { still, ms } = await settle(html);
+    const { still } = await settle(html);
     expect(still).toBe(true);
-    expect(ms).toBeGreaterThanOrEqual(800);
+    // Asked of the page, not timed from here: the page's clock starts before settle's, by as much as a
+    // busy runner takes to set its content, so a stopwatch here can read short.
+    const { result } = await chrome.send("Runtime.evaluate", {
+      expression: `[document.querySelectorAll("p").length, document.getAnimations().filter((a) => a.playState === "running").length]`,
+      returnByValue: true,
+    });
+    expect(result.value).toEqual([2, 0]);
   });
 
   it("doesn't wait on a spinner, or on a finished animation that holds its last frame", async () => {
@@ -133,4 +139,72 @@ describe("stillPageExpression", () => {
   it("gives up after its timeout", async () => {
     expect(await settle(`${keyframes}<p style="animation: in 5s">Slow</p>`, 300)).toMatchObject({ still: false });
   });
+});
+
+/**
+ * An open dialog over the control that opened it, with focus inside and Tab kept there. Escape
+ * closes it after `closeMs` (never, when null) and moves focus back to the opener after `returnMs`
+ * more (never, when null), as a dialog finishing its close on a busy machine does.
+ */
+function dialogPage({ closeMs = 0, returnMs }: { closeMs?: number | null; returnMs: number | null }) {
+  return `<!doctype html><title>t</title><body>
+    <button id="opener">Open</button>
+    <div role="dialog" data-state="open"><button id="close">Close</button></div>
+    <script>
+      const opener = document.getElementById("opener");
+      const close = document.getElementById("close");
+      window.__clicked = [opener];
+      close.focus();
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          close.focus();
+        }
+        if (event.key !== "Escape" || ${closeMs === null}) return;
+        setTimeout(() => {
+          document.querySelector("[role=dialog]").remove();
+          if (${returnMs !== null}) setTimeout(() => opener.focus(), ${returnMs ?? 0});
+        }, ${closeMs ?? 0});
+      });
+    </script>`;
+}
+
+describe("dialogKeyboardProblems", () => {
+  let chrome: Awaited<ReturnType<typeof launchChrome>>;
+  beforeAll(async () => {
+    chrome = await launchChrome();
+    await chrome.send("Page.enable");
+  }, 30_000);
+  afterAll(() => chrome?.close());
+
+  async function check(html: string) {
+    await openPage(chrome, "about:blank", "");
+    const { frameTree } = await chrome.send("Page.getFrameTree");
+    await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html });
+    return dialogKeyboardProblems(chrome);
+  }
+
+  it("passes a dialog that returns focus to its opener at once", async () => {
+    expect(await check(dialogPage({ returnMs: 0 }))).toEqual([]);
+  });
+
+  // BIG-322: the check read focus a fixed 400 ms after Escape, so on a machine busy with another
+  // checkout's checks it reported focus on <body> before the dialog had handed it back.
+  it("waits for a dialog that returns focus to its opener 1 s after Escape", async () => {
+    expect(await check(dialogPage({ returnMs: 1000 }))).toEqual([]);
+  });
+
+  it("waits for a dialog that takes 1 s to close", async () => {
+    expect(await check(dialogPage({ closeMs: 1000, returnMs: 0 }))).toEqual([]);
+  });
+
+  it("fails a dialog that never returns focus", async () => {
+    expect(await check(dialogPage({ returnMs: null }))).toEqual([
+      "after Escape, focus is on <body>, not the control that opened the dialog",
+    ]);
+  }, 15_000);
+
+  it("fails a dialog Escape never closes, naming how long it waited", async () => {
+    expect(await check(dialogPage({ closeMs: null, returnMs: null }))).toEqual(["after Escape, the dialog was still open after 5s"]);
+  }, 15_000);
 });

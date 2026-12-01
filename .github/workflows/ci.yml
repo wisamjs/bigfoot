@@ -161,23 +161,23 @@ jobs:
           A11Y_SHARD: ${{ matrix.shard }}
           CHROME_PATH: /usr/bin/google-chrome
 
-  # The Chrome extension's tests (extension/, BIG-306): its own package and lockfile, so this job
-  # installs only those, not the app's.
+  # The Chrome extension (extension/): its lint, its copy of the design tokens, and its tests, for a
+  # PR that changes it. A PR that changes the app gets these from the app's jobs too.
   extension:
-    name: "extension: Chrome extension tests"
+    name: "extension: Chrome extension lint, tokens, and tests"
     needs: classify
     if: ${{ !cancelled() && needs.classify.outputs.extension != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: extension/package-lock.json
-      - run: npm ci --prefix extension
+      - uses: ./.github/actions/setup
+      - run: npm run lint -- extension
+        if: success() || failure()
+      - run: npm run tokens
+        if: success() || failure()
       - run: npm run test:extension
+        if: success() || failure()
 
   # The one check `main` requires. Fails when any job above failed or was cancelled; passes when
   # they succeeded or were skipped. `classify` is among them, so a classifier that fails can't

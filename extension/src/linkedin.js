@@ -21,10 +21,10 @@ export function isLinkedIn(href) {
  * '' for anything else.
  */
 export function linkedInJobLink(href) {
-  if (!isLinkedIn(href)) return '';
+  if (!isLinkedIn(href)) return "";
   const url = new URL(href);
-  const id = url.searchParams.get('currentJobId') || (url.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d+)/) || [])[1];
-  return id ? `https://www.linkedin.com/jobs/view/${id}/` : '';
+  const id = url.searchParams.get("currentJobId") || (url.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d+)/) || [])[1];
+  return id ? `https://www.linkedin.com/jobs/view/${id}/` : "";
 }
 
 /**
@@ -32,34 +32,34 @@ export function linkedInJobLink(href) {
  * @param {string} tabTitle the tab's title
  * @returns {{ company: string, title: string, posting_url: string, source: 'linkedin', hint: string }}
  */
-export function fromLinkedInTab(href, tabTitle = '') {
+export function fromLinkedInTab(href, tabTitle = "") {
   const url = new URL(href);
   const result = {
-    company: '',
-    title: '',
+    company: "",
+    title: "",
     posting_url: linkedInJobLink(href),
-    source: 'linkedin',
-    hint: '',
+    source: "linkedin",
+    hint: "",
   };
 
   // "(3) " is LinkedIn's unread notification count.
-  const title = (tabTitle || '').replace(/^\(\d+\+?\)\s*/, '').trim();
+  const title = (tabTitle || "").replace(/^\(\d+\+?\)\s*/, "").trim();
   const onJobPage = /\/jobs\/view\//.test(url.pathname);
   const hiring = title.match(/^(.+?) hiring (.+?)(?: in .+?)? \| LinkedIn$/);
-  const parts = title.split(' | ').map((p) => p.trim());
+  const parts = title.split(" | ").map((p) => p.trim());
   if (hiring) {
     result.company = hiring[1];
     result.title = hiring[2];
-  } else if (onJobPage && parts.length >= 3 && parts.at(-1) === 'LinkedIn') {
+  } else if (onJobPage && parts.length >= 3 && parts.at(-1) === "LinkedIn") {
     // Counted from the end: a job's own title can hold " | " too ("Engineering Manager | Canada | Remote").
     result.company = parts.at(-2);
-    result.title = parts.slice(0, -2).join(' | ');
+    result.title = parts.slice(0, -2).join(" | ");
   }
 
   if (!result.posting_url) {
-    result.hint = 'Open a LinkedIn job to add it, or fill in the details yourself.';
+    result.hint = "Open a LinkedIn job to add it, or fill in the details yourself.";
   } else if (!result.title || !result.company) {
-    result.hint = 'To fill these in for you, open the job on its own page (click its title), then try again.';
+    result.hint = "To fill these in for you, open the job on its own page (click its title), then try again.";
   }
   return result;
 }

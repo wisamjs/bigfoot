@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, fireEvent, screen, within } from "storybook/test";
 import { isAbandoned, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
 import { expectBigfootClear } from "@/test/art";
 import {
@@ -64,9 +64,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In two days: prep notes, the takeaways that apply, and They asked last time. */
+/**
+ * Before it's over, interview notes are one muted line with no button (BIG-260), unless some are
+ * written already. Checks the line is visible and fits the page.
+ */
+async function expectNotesFolded(canvas: ReturnType<typeof within>, canvasElement: HTMLElement) {
+  const notes = canvas.getByRole("region", { name: "Interview notes" });
+  await expect(within(notes).getByText("Interview notes open once it’s over.")).toBeVisible();
+  await expect(within(notes).queryByRole("button")).not.toBeInTheDocument();
+  await expect(canvasElement.ownerDocument.documentElement.scrollWidth).toBeLessThanOrEqual(
+    canvasElement.ownerDocument.documentElement.clientWidth,
+  );
+}
+
+/** In two days: prep notes, the takeaways that apply, and They asked last time, then interview notes folded. */
 const upcoming: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
+    await expectNotesFolded(canvas, canvasElement);
     // "Applications / Lumen Bio" (BIG-252).
     const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
     await expect(within(breadcrumb).getByRole("link", { name: "Lumen Bio" })).toBeVisible();
@@ -74,16 +88,23 @@ const upcoming: Story = {
     await expect(canvas.getByText("Draw the system before talking through it.")).toBeVisible();
   },
 };
-export const UpcomingDesktop: Story = { ...withArt(upcoming, ["writing"]), ...DESKTOP };
-export const UpcomingMobile: Story = { ...withArt(upcoming, ["writing"]), ...MOBILE };
+export const UpcomingDesktop: Story = { ...withArt(upcoming, []), ...DESKTOP };
+export const UpcomingMobile: Story = { ...withArt(upcoming, []), ...MOBILE };
+export const UpcomingNarrow: Story = { ...withArt(upcoming, []), ...NARROW };
 
-/** Upcoming, with nothing written yet and nothing to look back on: Bigfoot in both cards, smaller on a phone. */
-const upcomingEmpty: Story = { args: page(northwind, "onsite") };
-export const UpcomingEmptyDesktop: Story = { ...withArt(upcomingEmpty, ["notebook", "writing"]), ...DESKTOP };
-export const UpcomingEmptyLight: Story = { ...withArt(upcomingEmpty, ["notebook", "writing"]), ...LIGHT };
-export const UpcomingEmptyMobile: Story = { ...withArt(upcomingEmpty, ["notebook", "writing"]), ...MOBILE };
-/** The narrowest phone, 320px: each Bigfoot beside its card's button. */
-export const UpcomingEmptyNarrow: Story = { ...withArt(upcomingEmpty, ["notebook", "writing"]), ...NARROW };
+/**
+ * Upcoming, with nothing written yet and nothing to look back on: Bigfoot in the prep notes card,
+ * smaller on a phone, and interview notes folded to one line (BIG-260).
+ */
+const upcomingEmpty: Story = {
+  args: page(northwind, "onsite"),
+  play: async ({ canvas, canvasElement }) => expectNotesFolded(canvas, canvasElement),
+};
+export const UpcomingEmptyDesktop: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...DESKTOP };
+export const UpcomingEmptyLight: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...LIGHT };
+export const UpcomingEmptyMobile: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...MOBILE };
+/** The narrowest phone, 320px: Bigfoot beside the prep notes card's button. */
+export const UpcomingEmptyNarrow: Story = { ...withArt(upcomingEmpty, ["notebook"]), ...NARROW };
 
 /** Completed, with interview notes and a takeaway for next time, and where that takeaway shows. */
 const completed: Story = {
@@ -104,6 +125,7 @@ const noNotes: Story = {
 };
 export const NoNotesDesktop: Story = { ...withArt(noNotes, []), ...DESKTOP };
 export const NoNotesMobile: Story = { ...withArt(noNotes, []), ...MOBILE };
+export const NoNotesNarrow: Story = { ...withArt(noNotes, []), ...NARROW };
 
 /** An interview of a Done (Rejected) Application. */
 const ofDone: Story = { args: page(brightwater, "deep-dive") };
@@ -130,27 +152,48 @@ export const LoadingMobile: Story = { ...loading, ...MOBILE };
 
 /**
  * Unscheduled (BIG-221): "Date TBD" where the date would be, "Upcoming · date TBD", the strip's
- * dashed segment ("Round 3 of 3 · Date TBD" on a phone), and prep notes headed "Get ready".
+ * dashed segment ("Round 3 of 3 · Date TBD" on a phone), prep notes headed "Get ready", and interview
+ * notes folded, as it hasn't happened yet.
  */
 const dateTbd: Story = {
   args: page(harbour, "leadership", unscheduledApplications),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Upcoming · date TBD")).toBeVisible();
     await expect(canvas.getByText("Get ready")).toBeVisible();
+    await expectNotesFolded(canvas, canvasElement);
   },
 };
-export const DateTbdDesktop: Story = { ...withArt(dateTbd, ["writing"]), ...DESKTOP };
-export const DateTbdMobile: Story = { ...withArt(dateTbd, ["writing"]), ...MOBILE };
+export const DateTbdDesktop: Story = { ...withArt(dateTbd, []), ...DESKTOP };
+export const DateTbdMobile: Story = { ...withArt(dateTbd, []), ...MOBILE };
+export const DateTbdNarrow: Story = { ...withArt(dateTbd, []), ...NARROW };
 
-/** Opened from Add the date (BIG-221): Edit details is open, Date TBD on, ready for the date. */
+/**
+ * Opened from Add the date (BIG-221): Edit details is open with Date TBD off, ready for the date
+ * (BIG-320). Tapping the date opens its calendar, and picking a day keeps Edit details open. So
+ * does scrolling the page with a finger that starts outside it, on the notes (BIG-321).
+ */
 const addTheDate: Story = {
   args: { ...page(harbour, "leadership", unscheduledApplications), editDetails: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Date, Pick a date" }));
+    await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
+    await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
+    await expect(canvas.getByLabelText("Time")).toBeEnabled();
+    // A touch scroll: the browser cancels the press once the finger moves, and no click follows.
+    const outside = canvas.getAllByRole("heading", { level: 2 })[0];
+    fireEvent.pointerDown(outside, { pointerType: "touch" });
+    window.scrollBy(0, 200);
+    fireEvent.pointerCancel(outside, { pointerType: "touch" });
+    window.scrollTo(0, 0);
+    await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
+    // Nothing was saved, so nothing was checked: no problem shows.
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
 export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
 export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
+export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 
 /** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned (BIG-222). */
 const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };

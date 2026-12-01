@@ -59,8 +59,9 @@ export function notesFieldId(interviewId: string, field: NotesFieldName) {
  * takeaway in its own card above, then how it went (Markdown, formatted: BIG-214) and They asked,
  * one question per line, with Edit at the top right (Add interview notes while there are none).
  * A completed interview with none opens straight into the three empty fields under "How did it go?";
- * an upcoming one is the "After" card, dashed with "Nothing yet, that's expected" until written
- * (BIG-180). The takeaway's card says which upcoming interviews' prep it shows on (BIG-181).
+ * an upcoming one with none is folded to one muted line until it is over (BIG-260), and one with
+ * notes already (added with How it went, or moved) shows them under "After" (BIG-180). The
+ * takeaway's card says which upcoming interviews' prep it shows on (BIG-181).
  * Edit turns them into fields, as the Details card does its details, and Done goes back to the
  * text, unless a save has failed or a field is over its limit: then focus goes to that field.
  * While there are none to read, Bigfoot writes in the card's empty right side (BIG-228).
@@ -80,8 +81,8 @@ export function InterviewNotesForm({
 }: {
   interview: Interview;
   /**
-   * Still ahead: neither completed nor Abandoned (BIG-222). Only then does an empty card wait for
-   * afterwards; an Abandoned one never took place, so nothing is expected and nothing asks how it went.
+   * Still ahead: neither completed nor Abandoned (BIG-222). Only then is an empty card folded until
+   * it's over; an Abandoned one never took place, so nothing is expected and nothing asks how it went.
    */
   upcoming: boolean;
   /** The upcoming interviews whose prep shows this one's takeaway (takeawayShowsOn). */
@@ -138,16 +139,16 @@ export function InterviewNotesForm({
     string | null
   >;
   const any = hasInterviewNotes(shown);
-  // An upcoming interview with nothing written yet waits for afterwards.
   const empty = !any && !editing;
-  const waiting = empty && upcoming;
+  // Nothing to write before it's over: an upcoming interview with none is one folded line (BIG-260).
+  if (empty && upcoming) return <FoldedNotesCard />;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {!editing && shown.takeaway && <TakeawayCard takeaway={shown.takeaway} showsOn={showsOn} />}
-      <NotesCard labelledBy={headingId} editing={editing} waiting={waiting} empty={empty} Art={WritingBigfoot}>
+      <NotesCard labelledBy={headingId} editing={editing} empty={empty} Art={WritingBigfoot}>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <NotesHeading id={headingId} justFinished={editing && fresh && !asked} after={upcoming} />
+          <NotesHeading id={headingId} editing={editing} fresh={fresh} asked={asked} after={upcoming} />
           {!editing && <NotesStatuses trackers={trackers} canEdit={any} editRef={editRef} onEdit={edit} />}
         </div>
         {editing ? (
@@ -167,7 +168,7 @@ export function InterviewNotesForm({
             </Button>
           </>
         ) : (
-          <NotesRead notes={shown} waiting={waiting} editRef={editRef} onAdd={edit} />
+          <NotesRead notes={shown} editRef={editRef} onAdd={edit} />
         )}
       </NotesCard>
     </div>
@@ -175,7 +176,21 @@ export function InterviewNotesForm({
 }
 
 /**
- * A notes card: outlined while editing, dashed while waiting for afterwards, and, while `empty`,
+ * An upcoming interview's interview notes while it has none (BIG-260): one muted line in a dashed
+ * card, with no button, since there is nothing to write until it's over.
+ */
+function FoldedNotesCard() {
+  return (
+    <Card asChild>
+      <section aria-label="Interview notes" className="min-w-0 border-dashed p-5 sm:px-7">
+        <p className="m-0 text-base text-body">Interview notes open once it’s over.</p>
+      </section>
+    </Card>
+  );
+}
+
+/**
+ * A notes card: outlined while editing, and, while `empty`,
  * holding Bigfoot (`Art`) at its bottom right (BIG-228), with room kept for him so nothing runs
  * under him. He is out of the flow, so the card keeps its size, and as tall as the card allows up
  * to 150px; on a phone, smaller and lower, beside the card's last row. Decorative.
@@ -183,14 +198,12 @@ export function InterviewNotesForm({
 function NotesCard({
   labelledBy,
   editing,
-  waiting = false,
   empty,
   Art,
   children,
 }: {
   labelledBy: string;
   editing: boolean;
-  waiting?: boolean;
   empty: boolean;
   Art: ComponentType<{ className?: string }>;
   children: ReactNode;
@@ -198,10 +211,7 @@ function NotesCard({
   return (
     <Card edge={editing ? "brand" : "line"} asChild>
       {/* An empty one keeps room at its right for Bigfoot. */}
-      <section
-        aria-labelledby={labelledBy}
-        className={`flex min-w-0 flex-col gap-4 p-5 sm:p-7 ${waiting ? "border-dashed" : ""} ${empty ? "relative sm:pr-48" : ""}`}
-      >
+      <section aria-labelledby={labelledBy} className={`flex min-w-0 flex-col gap-4 p-5 sm:p-7 ${empty ? "relative sm:pr-48" : ""}`}>
         {children}
         {empty && (
           <Art className="pointer-events-none absolute right-3 bottom-2.5 h-17 w-auto sm:right-8 sm:h-[min(150px,calc(100%-1.25rem))]" />
@@ -236,27 +246,17 @@ function NotesStatuses({
 /** The notes read as text, or, with none, says so with Add interview notes. */
 function NotesRead({
   notes,
-  waiting,
   editRef,
   onAdd,
 }: {
   notes: Record<InterviewNotesField, string | null>;
-  /** An upcoming interview with none: dashed "Nothing yet" instead of "No interview notes yet." */
-  waiting: boolean;
   editRef: RefObject<HTMLButtonElement | null>;
   onAdd: () => void;
 }) {
   if (hasInterviewNotes(notes)) return <NotesText howItWent={notes.how_it_went} whatTheyAsked={notes.what_they_asked} />;
   return (
     <div className="flex flex-col items-start gap-3">
-      {waiting ? (
-        <div className="flex flex-col gap-1">
-          <p className="m-0 text-base font-medium text-heading">Nothing yet, that’s expected</p>
-          <p className="m-0 text-base text-body">Write down how it went once it’s over.</p>
-        </div>
-      ) : (
-        <p className="m-0 text-base text-body">No interview notes yet.</p>
-      )}
+      <p className="m-0 text-base text-body">No interview notes yet.</p>
       <Button ref={editRef} variant="secondary" onClick={onAdd}>
         Add interview notes
       </Button>
@@ -266,9 +266,22 @@ function NotesRead({
 
 /**
  * The card's heading: "Interview notes" (under "After" before the interview), or "How did it go?"
- * for a completed interview just opened with none.
+ * for a completed interview just opened with none (`fresh`), until Edit or Add is pressed (`asked`).
  */
-function NotesHeading({ id, justFinished, after }: { id: string; justFinished: boolean; after: boolean }) {
+function NotesHeading({
+  id,
+  editing,
+  fresh,
+  asked,
+  after,
+}: {
+  id: string;
+  editing: boolean;
+  fresh: boolean;
+  asked: boolean;
+  after: boolean;
+}) {
+  const justFinished = editing && fresh && !asked;
   if (!justFinished) {
     return (
       <div className="flex flex-col gap-1">
@@ -285,7 +298,7 @@ function NotesHeading({ id, justFinished, after }: { id: string; justFinished: b
       <h2 id={id} className="m-0 type-section text-heading">
         How did it go?
       </h2>
-      <p className="m-0 text-sm text-body">Two minutes now beats twenty from memory. Every field is optional.</p>
+      <p className="m-0 text-sm text-body">Two minutes now beats twenty from memory.</p>
     </div>
   );
 }

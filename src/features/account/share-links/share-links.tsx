@@ -12,6 +12,7 @@ import {
 } from "@/app/account/actions";
 import {
   Button,
+  ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -27,6 +28,7 @@ import { useToday } from "@/hooks/use-today";
 import { SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
 import type { NewShareLink, ShareLink } from "@/lib/api";
 import { expiry, followingText, JOURNEY_PREVIEW_PATH, lastOpened, shareLinkPath, shortDate } from "@/lib/share-links";
+import { siteOrigin } from "@/lib/site-origin";
 import { passcodeError, shareLinkLabelError } from "@/lib/validation";
 import { PasscodeField } from "@/features/account/passcode-field/passcode-field";
 
@@ -41,7 +43,7 @@ const STAYS_PRIVATE = ["Your prep notes and interview notes", "Salary and job li
 /** The link a viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
   const isClient = useIsClient();
-  return (id: string) => (isClient ? `${window.location.origin}${shareLinkPath(id)}` : shareLinkPath(id));
+  return (id: string) => (isClient ? `${siteOrigin()}${shareLinkPath(id)}` : shareLinkPath(id));
 }
 
 /**
@@ -604,10 +606,19 @@ function StopSharingDialog({
   onClose: () => void;
   onStopped: (link: ShareLink) => void;
 }) {
+  if (!link) return null;
   return (
-    <Modal open={link !== null} onClose={onClose} title={link ? `Stop sharing with ${link.label}?` : "Stop sharing"}>
-      {link && <StopSharingConfirmation link={link} onCancel={onClose} onStopped={() => onStopped(link)} />}
-    </Modal>
+    <ConfirmDialog
+      open
+      onClose={onClose}
+      title={`Stop sharing with ${link.label}?`}
+      actionLabel="Stop sharing"
+      pendingLabel="Stopping…"
+      action={() => stopSharingAction(link.id)}
+      onDone={() => onStopped(link)}
+    >
+      The link stops working straight away. You can’t undo this.
+    </ConfirmDialog>
   );
 }
 
@@ -682,42 +693,5 @@ function ChangePasscodeForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-function StopSharingConfirmation({ link, onCancel, onStopped }: { link: ShareLink; onCancel: () => void; onStopped: () => void }) {
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  function stop() {
-    startTransition(async () => {
-      const result = await stopSharingAction(link.id);
-      if (result.ok) onStopped();
-      else setError(result.error);
-    });
-  }
-
-  return (
-    <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">The link stops working straight away. You can’t undo this.</p>
-      {error && (
-        <p role="alert" className="m-0 text-sm text-fg-danger">
-          {error}
-        </p>
-      )}
-      <div className="mt-2 flex justify-end gap-3 border-t border-line pt-4">
-        <Button
-          onClick={onCancel}
-          // eslint-disable-next-line jsx-a11y/no-autofocus -- the stop sharing dialog moves focus to its safe choice, Cancel, on purpose.
-          autoFocus
-          variant="secondary"
-        >
-          Cancel
-        </Button>
-        <Button onClick={stop} disabled={isPending} variant="danger">
-          {isPending ? "Stopping…" : "Stop sharing"}
-        </Button>
-      </div>
-    </div>
   );
 }

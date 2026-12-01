@@ -11,7 +11,6 @@ import {
   fullDayWithYear,
   interviewCount,
   longWeekday,
-  monthName,
   monthYear,
   relativeDays,
   shortDay,
@@ -38,7 +37,6 @@ describe("dates", () => {
 
   it("writes months and weekdays", () => {
     expect(monthYear(FRI)).toBe("November 2026");
-    expect(monthName(FRI)).toBe("November");
     expect(shortMonth(FRI)).toBe("Nov");
     expect(shortWeekday(FRI)).toBe("Fri");
     expect(longWeekday(FRI)).toBe("Friday");

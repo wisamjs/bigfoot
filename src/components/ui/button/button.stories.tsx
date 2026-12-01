@@ -140,12 +140,12 @@ export const AsLink: Story = {
  */
 export const Link: Story = { args: { variant: "link", children: "Show month" } };
 
-/** A link-styled Next.js <Link>, with an arrow as it goes somewhere: Home's View all. */
+/** A link-styled Next.js <Link>, with an arrow as it goes somewhere: Home's View all interviews. */
 export const LinkAsLink: Story = {
   render: () => (
     <Button asChild variant="link" className="text-base">
-      <a href="#applications">
-        View all 13
+      <a href="#interviews">
+        View all interviews
         <ArrowRight aria-hidden className="size-4" />
       </a>
     </Button>

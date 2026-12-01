@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, waitFor } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { application, interview } from "@/test/applications";
 import { on } from "@/test/pages";
@@ -169,21 +169,49 @@ export const Unscheduled: Story = {
   },
 };
 
-/** Opened from Add the date: Edit details is already open, with Date TBD on and the date and time disabled. */
+/**
+ * Opened from Add the date (BIG-320): Edit details is already open with Date TBD off and the date
+ * ready to pick, still empty. Tapping the date opens its calendar, and a date and time save.
+ */
 export const AddTheDate: Story = {
   args: { ...Unscheduled.args, editOnOpen: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
-    await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
-    await expect(canvas.getByLabelText("Time")).toBeDisabled();
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
+    const date = canvas.getByRole("button", { name: "Date, Pick a date" });
+    await expect(date).toBeEnabled();
+    await expect(canvas.getByLabelText("Time")).toHaveValue("");
+    await userEvent.click(date);
+    await userEvent.click(within(await screen.findByRole("grid")).getByText("15"));
+    await userEvent.type(canvas.getByLabelText("Time"), "10:00");
+    await expect(canvas.getByRole("form", { name: "Edit details" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(actions.updateInterviewAction).toHaveBeenCalledWith("lumen", unscheduled.id, { at: expect.stringMatching(/T/) }),
+    );
+    await expect(actions.updateInterviewAction).toHaveBeenCalledTimes(1);
   },
 };
 
-/** Date TBD turned off with no date: it asks for both, and sends nothing. */
-export const DateTbdTurnedOff: Story = {
+/** Add the date saved with no date: it asks for a date and time, or Date TBD, and sends nothing. */
+export const AddTheDateWithNoDate: Story = {
   args: AddTheDate.args,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("switch", { name: "Date TBD" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("Enter the date and time, or turn on Date TBD.");
+    await expect(actions.updateInterviewAction).not.toHaveBeenCalled();
+  },
+};
+
+/** Date TBD turned off with no date from Edit details: it asks for both, and sends nothing. */
+export const DateTbdTurnedOff: Story = {
+  args: Unscheduled.args,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
+    await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
+    // The label is the switch's big tap target: it flips the switch, and Edit details stays open (BIG-320).
+    await userEvent.click(canvas.getByText("Date TBD", { selector: "label" }));
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Enter the date and time, or turn on Date TBD.");
     await expect(actions.updateInterviewAction).not.toHaveBeenCalled();
@@ -243,7 +271,7 @@ export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete interview" }));
-    await expect(await screen.findByRole("dialog", { name: "Delete interview?" })).toBeVisible();
+    await expect(await screen.findByRole("alertdialog", { name: "Delete interview?" })).toBeVisible();
     await expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   },
 };

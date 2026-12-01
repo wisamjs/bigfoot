@@ -1,22 +1,32 @@
 import type { ReactNode } from "react";
-import { EmptyAddApplicationLink } from "@/features/applications/add-links/add-links";
+import { EmptyAddApplicationLink } from "@/features/applications/empty-add-application-link/empty-add-application-link";
 import { ClipboardBigfoot, MagnifierBigfoot } from "@/components/shared";
 
 /**
- * No applications yet, in the applications page's card and Home's: what the list is for,
- * and a way to add the first one. `className` draws a rule above it, under a card's heading, and
- * `level` follows the headings above it: 2 on the applications page, 3 under a Home card's h2.
+ * No applications yet, in the applications page's card and in Home's place of its cards (BIG-269):
+ * what the list is for, and a way to add the first one.
  */
-export function NoApplications({ className, level = 2 }: { className?: string; level?: HeadingLevel }) {
+export function NoApplications() {
   return (
     <EmptyApplications
-      className={className}
-      level={level}
       bigfoot={<ClipboardBigfoot className="h-auto w-75 max-w-full" />}
       heading="Your search starts here"
       action={<EmptyAddApplicationLink>Add your first application</EmptyAddApplicationLink>}
     >
       Add each role as you apply. Bigfoot keeps every application and what’s next for it in one place, until you find yours.
+    </EmptyApplications>
+  );
+}
+
+/** No postings yet (BIG-305), in the postings list's card: what it holds, and Save posting. */
+export function NoPostings() {
+  return (
+    <EmptyApplications
+      bigfoot={<ClipboardBigfoot className="h-auto w-75 max-w-full" />}
+      heading="No postings yet"
+      action={<EmptyAddApplicationLink saves="posting" />}
+    >
+      Postings you save show up here.
     </EmptyApplications>
   );
 }
@@ -39,33 +49,28 @@ export function NoMatchingApplications({ label, action, className }: { label: st
   );
 }
 
-type HeadingLevel = 2 | 3;
-
 /**
  * An empty list in its card: Bigfoot, a heading, a line, and one call to action, centred where the
- * table would be; also Home's applications card with every application Done (BIG-253).
+ * table would be. `className` draws a rule above it, under the card's toolbar.
  */
-export function EmptyApplications({
+function EmptyApplications({
   bigfoot,
   heading,
   action,
   className = "",
-  level = 2,
   children,
 }: {
   className?: string;
-  level?: HeadingLevel;
   bigfoot: ReactNode;
   heading: string;
   action: ReactNode;
   children: ReactNode;
 }) {
-  const Heading = level === 2 ? "h2" : "h3";
   return (
     <div className={`flex flex-col items-center gap-4 px-6 pt-10 pb-14 text-center ${className}`}>
       {bigfoot}
       <div className="flex max-w-prose flex-col gap-2">
-        <Heading className="m-0 type-section text-heading">{heading}</Heading>
+        <h2 className="m-0 type-section text-heading">{heading}</h2>
         <p className="m-0 type-body text-body">{children}</p>
       </div>
       {action}

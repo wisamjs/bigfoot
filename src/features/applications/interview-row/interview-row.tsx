@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
-import { Button, buttonVariants, Collapsible, CollapsibleContent, CollapsibleTrigger, EditMark, MarkdownView } from "@/components/ui";
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, EditMark, MarkdownView } from "@/components/ui";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
 import { InterviewItem } from "@/components/shared";
@@ -9,14 +9,13 @@ import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
-import { cn } from "cn";
 
 /** Notes longer than this fold on a phone, behind Show all notes. */
 const FOLD_LENGTH = 140;
 
 /**
  * One interview in the application page's interviews card (BIG-174): a date tile, its title with its
- * category beside it, its day and time. One still ahead says how far off it is, and Add interview notes while it has none; a
+ * category beside it, its day and time. One still ahead says how far off it is; a
  * still ahead with no date (Unscheduled, BIG-221) has a "TBD" tile and reads "Date TBD"; a
  * Done application's Abandoned one (`abandoned`, BIG-222) has a dashed grey tile and reads "Didn't
  * happen", with its interview notes like a completed one's; a
@@ -55,7 +54,7 @@ export function InterviewRow({
         </>
       }
       subtitle={<When interview={interview} abandoned={abandoned} />}
-      mark={<RowEnd over={over} hasNotes={hasInterviewNotes(interview)} />}
+      mark={<RowEnd over={over} />}
     >
       {over && hasInterviewNotes(interview) ? <Notes interview={interview} /> : null}
     </InterviewItem>
@@ -81,21 +80,13 @@ function When({ interview, abandoned }: { interview: Interview; abandoned: boole
 
 /**
  * The row's right edge, for the eye: what opening it is for. The link says it all to screen readers.
- * One that is over, completed or Abandoned, shows Edit's look (BIG-240); one still ahead with no
- * notes shows Add interview notes as the secondary button the interview page has, on wider screens.
+ * One that is over, completed or Abandoned, shows Edit's look (BIG-240); one still ahead, a chevron,
+ * as its interview notes wait until it's over (BIG-260).
  */
-function RowEnd({ over, hasNotes }: { over: boolean; hasNotes: boolean }) {
+function RowEnd({ over }: { over: boolean }) {
   if (over) return <EditMark className="shrink-0 self-center" />;
-  return (
-    <span aria-hidden className="flex shrink-0 items-center self-center">
-      {!hasNotes && <span className={`${ADD_NOTES_LOOK} hidden sm:inline-flex`}>Add interview notes</span>}
-      <ChevronRight className={`size-5 text-body ${hasNotes ? "" : "sm:hidden"}`} />
-    </span>
-  );
+  return <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-body" />;
 }
-
-/** The interview page's secondary Add interview notes button, followed by the row's hover. */
-const ADD_NOTES_LOOK = cn(buttonVariants({ variant: "secondary" }), "group-hover:bg-card-strong group-hover:text-heading");
 
 /**
  * A completed interview's notes: how it went paragraph by paragraph, They asked as a list, then the

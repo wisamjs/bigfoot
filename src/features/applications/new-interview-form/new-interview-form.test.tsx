@@ -6,7 +6,6 @@ import type { Application } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
 import { chooseOption } from "@/test/select";
 import { richValue, typeRich } from "@/test/rich-text";
-import { AddInterviewLink } from "@/features/applications/add-links/add-links";
 import { NewInterviewForm } from "@/features/applications/new-interview-form/new-interview-form";
 import { MarkdownView } from "@/components/ui";
 import { expectNothingInjected, forgetXss, poisoned, XSS_NOW, XSS_PAIRS, XSS_TEXT } from "@/test/xss";
@@ -17,9 +16,17 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Server Actions are mocked at their module: what the form sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({ createInterviewAction: vi.fn() }));
 
+/** Today in these tests: the 15th, which they pick, is past, as a Done application's interview must be. */
+const NOW = new Date(2026, 10, 20, 12);
+
 beforeEach(() => {
   push.mockReset();
   vi.mocked(actions.createInterviewAction).mockReset().mockResolvedValue({ ok: true });
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const oak = application("oak", { company: "Oak", title: "Engineer" });
@@ -46,11 +53,6 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 }
 
 describe("Add interview", () => {
-  it("is a link from Home to its own page", () => {
-    render(<AddInterviewLink place="card" />);
-    expect(screen.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new");
-  });
-
   it("offers each application as “company · role”, In progress ones first, then Done ones under their own heading", async () => {
     const { user, form } = openAdd();
     const picker = within(form!).getByLabelText("Application");
@@ -178,11 +180,10 @@ describe("Add interview", () => {
     await meet(user, form!, " Staff Engineer ", " Sam ");
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
 
-    const now = new Date();
     expect(actions.createInterviewAction).toHaveBeenCalledWith("cedar", {
       category: "technical",
       title: "Technical",
-      at: new Date(now.getFullYear(), now.getMonth(), 15, 14, 30).toISOString(),
+      at: new Date(2026, 10, 15, 14, 30).toISOString(),
       how_it_went: "Went well",
       participants: [{ role: "Staff Engineer", name: "Sam" }],
     });

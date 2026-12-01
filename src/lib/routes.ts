@@ -9,7 +9,19 @@ import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/
  */
 export const ADD_APPLICATION_HREF = "/applications/new";
 
-/** The Add interview page with no application chosen, opened from the header's + (BIG-271). */
+/** Add application's search param that makes Save posting its brand button: `?save=posting`. */
+export const SAVE_PARAM = "save";
+
+/**
+ * Add application with Save posting as its brand button (BIG-305), as the postings list and the
+ * header's Save posting open it. Opened directly, it redirects to the postings list.
+ */
+export const SAVE_POSTING_HREF = `${ADD_APPLICATION_HREF}?${new URLSearchParams({ [SAVE_PARAM]: "posting" })}`;
+
+/** The postings list (BIG-305). */
+export const POSTINGS_HREF = "/postings";
+
+/** The Add interview page with no application chosen, opened from the header's + (BIG-271, BIG-272). */
 export const ADD_INTERVIEW_HREF = "/interviews/new";
 
 /** The applications list's search param for its progress filter (BIG-252): `?progress=waiting`. */
@@ -23,9 +35,11 @@ export function applicationsHref(progress: ProgressFilter = "all") {
 /** The search param that chooses the Add interview page's application. */
 export const APPLICATION_PARAM = "application";
 
-/** The Add interview page, with an application already chosen when `applicationId` is given. */
-export function addInterviewHref(applicationId?: string) {
-  if (!applicationId) return ADD_INTERVIEW_HREF;
+/**
+ * The Add interview page with `applicationId` already chosen, from an application's own Add
+ * interview. The header's + opens `ADD_INTERVIEW_HREF`, with none chosen.
+ */
+export function addInterviewHref(applicationId: string) {
   return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;
 }
 
@@ -35,6 +49,16 @@ export const ADDED_PARAM = "added";
 /** The applications list as it opens just after adding an application: All, with the new one's row marked. */
 export function applicationAddedHref(id: string) {
   return `/applications?${new URLSearchParams({ [ADDED_PARAM]: id })}`;
+}
+
+/** The postings list as it opens just after saving a posting, with the new one's row marked (BIG-305). */
+export function postingSavedHref(id: string) {
+  return `${POSTINGS_HREF}?${new URLSearchParams({ [ADDED_PARAM]: id })}`;
+}
+
+/** A posting's own page (BIG-305). Once it is applied to, it redirects to its application's. */
+export function postingHref(id: string) {
+  return `${POSTINGS_HREF}/${encodeURIComponent(id)}`;
 }
 
 /** An application's own page. */

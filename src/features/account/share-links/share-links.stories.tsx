@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, screen, spyOn, waitFor, within } from "storybook/test";
 import { changePasscodeAction, createShareLinkAction, renewShareLinkAction, stopSharingAction } from "@/app/account/actions";
 import type { ShareLink } from "@/lib/api";
+import { SITE_URL } from "@/lib/site-url";
 import { NOW, on } from "@/test/pages";
 import { ShareLinks } from "@/features/account/share-links/share-links";
 
@@ -161,7 +162,7 @@ export const CopyLink: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy link: Link for Mom & Dad" }));
-    await expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/journey/k7Qm2x9PaB`);
+    await expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${SITE_URL}/journey/k7Qm2x9PaB`);
     await expect(await canvas.findByRole("button", { name: "Copied: Link for Mom & Dad" })).toBeVisible();
   },
 };
@@ -208,7 +209,7 @@ export const ChangePasscode: Story = {
 export const StopSharing: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Stop sharing with Mom & Dad" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop sharing with Mom & Dad?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Stop sharing with Mom & Dad?" });
     await expect(within(dialog).getByText("The link stops working straight away. You can’t undo this.")).toBeVisible();
     await expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
@@ -223,7 +224,7 @@ export const StopSharingFails: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Stop sharing with Mom & Dad" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop sharing with Mom & Dad?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Stop sharing with Mom & Dad?" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
     await expect(await within(dialog).findByText(/The link still works/)).toBeVisible();
   },
@@ -249,7 +250,7 @@ export const OnAPhone: Story = {
     const items = await screen.findAllByRole("menuitem");
     await expect(items.map((item) => item.textContent)).toEqual(["Change passcode", "Renew", "Stop sharing"]);
     await userEvent.click(screen.getByRole("menuitem", { name: "Stop sharing" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop sharing with Mom & Dad?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Stop sharing with Mom & Dad?" });
     await expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await expect(canvas.getByRole("button", { name: "More actions, link for Mom & Dad" })).toHaveFocus();

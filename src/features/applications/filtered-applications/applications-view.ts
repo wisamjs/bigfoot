@@ -42,7 +42,7 @@ export function useApplicationsView(): ApplicationsView {
 
 /**
  * The application just added (BIG-283), or posting just saved (BIG-304), whose row is marked in the
- * applications table or the Postings card: `added=<id>`.
+ * applications list or the postings list (BIG-305): `added=<id>`.
  */
 export function useAddedApplication(): string | null {
   return addedOf(useSearchParams());

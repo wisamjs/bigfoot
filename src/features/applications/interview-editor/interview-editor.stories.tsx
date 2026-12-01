@@ -158,32 +158,31 @@ export const TakeawayShowsOnPrep: Story = {
 
 /**
  * Coming up, with no prep notes: "Upcoming · in 2 days", the Before card offering Add prep notes
- * ("Get ready for <weekday>"), with nothing to look back at, and the After card waiting for how it went, which Add interview
- * notes opens into the three fields. Each empty card holds Bigfoot (BIG-228); the open fields don't.
+ * ("Get ready for <weekday>"), with nothing to look back at and Bigfoot (BIG-228), then interview
+ * notes folded to one muted line with no button until it's over (BIG-260).
  */
 export const Upcoming: Story = {
   args: { interview: upcoming },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText("Upcoming · in 2 days")).toBeVisible();
     await expect(canvas.getByText(/^Get ready for /)).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Add prep notes" })).toBeVisible();
-    await expect(canvas.getByText("Nothing yet, that’s expected")).toBeVisible();
+    const notes = canvas.getByRole("region", { name: "Interview notes" });
+    await expect(within(notes).getByText("Interview notes open once it’s over.")).toBeVisible();
+    await expect(within(notes).queryByRole("button")).not.toBeInTheDocument();
     await expect(art(canvasElement, "notebook")).toBeInTheDocument();
-    await expect(art(canvasElement, "writing")).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Add interview notes" }));
-    await expect(canvas.getByRole("textbox", { name: "What they asked" })).toHaveFocus();
     await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
   },
 };
 
-/** Coming up, on the narrowest phone: each empty card's Bigfoot, smaller, beside its button and clear of the words (BIG-232). */
+/** Coming up, on the narrowest phone: the prep notes card's Bigfoot, smaller, beside its button and clear of the words (BIG-232). */
 export const UpcomingPhone: Story = {
   args: { interview: upcoming },
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText("Upcoming · in 2 days")).toBeVisible();
+    await expect(canvas.getByText("Interview notes open once it’s over.")).toBeVisible();
     await expectBigfootClear(canvasElement, "bigfoot-notebook");
-    await expectBigfootClear(canvasElement, "bigfoot-writing");
   },
 };
 
@@ -206,16 +205,17 @@ export const UpcomingWithTakeaways: Story = {
   },
 };
 
-/** Coming up with prep notes written: they show first, with Edit, above the After card, and without Bigfoot. */
+/** Coming up with prep notes written: they show first, with Edit, above the folded interview notes, and without Bigfoot. */
 export const UpcomingWithPrepNotes: Story = {
   args: {
     interview: { ...upcoming, prep_notes: "Review the caching chapter.\n\n- Draw the diagram first\n- Ask about the on-call rotation" },
   },
   play: async ({ canvas, canvasElement }) => {
     await expect(art(canvasElement, "notebook")).not.toBeInTheDocument();
-    await expect(art(canvasElement, "writing")).toBeInTheDocument();
+    await expect(art(canvasElement, "writing")).not.toBeInTheDocument();
     const headings = canvas.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    await expect(headings).toEqual(["Prep notes", "Interview notes"]);
+    await expect(headings).toEqual(["Prep notes"]);
+    await expect(canvas.getByText("Interview notes open once it’s over.")).toBeVisible();
     await expect(within(canvas.getByRole("region", { name: "Prep notes" })).getAllByRole("listitem")).toHaveLength(2);
     await expect(canvas.getByRole("button", { name: "Edit prep notes" })).toBeVisible();
   },
@@ -439,7 +439,7 @@ export const Delete: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^More actions/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete interview" }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   },

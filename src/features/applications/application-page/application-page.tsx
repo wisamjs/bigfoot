@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
 import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
-import { ApplicationNotFound } from "@/features/applications/application-not-found/application-not-found";
+import { ApplicationNotFound, PostingNotFound } from "@/features/applications/application-not-found/application-not-found";
 import { DeletedNotice } from "@/features/applications/deleted-notice/deleted-notice";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
-import { AppFooter, AppHeader, ApplicationsBackLink, FormPage } from "@/features/shell";
+import { AppFooter, AppHeader, ApplicationsBackLink, FormPage, PostingsBackLink } from "@/features/shell";
 import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
+import { POSTINGS_HREF } from "@/lib/routes";
 
-// An application's page (/applications/[id]), its loading state and its not-found page. The routes
+// An application's page (/applications/[id]) and a posting's (/postings/[id], BIG-305), each with its
+// loading state and its not-found page. The routes
 // load the data and work out the next up card's look back; the Pages/Application stories pass
 // fixed ones (BIG-203).
 
@@ -32,19 +34,23 @@ export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; ap
   );
 }
 
-/** A posting's page (BIG-304), at the address its application keeps once it is applied to. */
+/** A posting's page (/postings/[id], BIG-305), under "← Postings". Once applied to, its address opens the application's page. */
 export function PostingPage({ user, posting }: { user: CurrentUser; posting: Posting }) {
   return (
     <FormPage
-      header={<AppHeader user={user} current="/applications" />}
+      header={<AppHeader user={user} current={POSTINGS_HREF} />}
       title={posting.company}
-      back={<ApplicationsBackLink />}
+      back={<PostingsBackLink />}
       guard={UnsavedChanges}
       wide
     >
       <PostingEditor posting={posting} />
     </FormPage>
   );
+}
+
+export function PostingPageSkeleton() {
+  return <FormPage header={<AppHeader current={POSTINGS_HREF} />} title="Posting" back={<PostingsBackLink />} wide />;
 }
 
 export function ApplicationPageSkeleton() {
@@ -65,6 +71,18 @@ export function ApplicationNotFoundPage({
   return (
     <NotFoundLayout header={<AppHeader user={user} current="/applications" />}>
       <ApplicationNotFound applications={applications} />
+    </NotFoundLayout>
+  );
+}
+
+/**
+ * Shown for a deleted posting, a malformed id and another job seeker's posting alike (BIG-305); without
+ * a `user` it is the loading state.
+ */
+export function PostingNotFoundPage({ user }: { user?: CurrentUser }) {
+  return (
+    <NotFoundLayout header={<AppHeader user={user} current={POSTINGS_HREF} />}>
+      <PostingNotFound />
     </NotFoundLayout>
   );
 }

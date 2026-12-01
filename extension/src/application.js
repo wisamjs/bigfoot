@@ -1,9 +1,9 @@
 /**
  * What the popup sends Bigfoot, as plain functions of what the job seeker answered: no DOM, no
  * Chrome, so the tests cover every rule. Fields are the API's (api/openapi.json,
- * test/contract.test.js); application and posting are Bigfoot's GLOSSARY.md terms.
+ * contract.test.js); application and posting are Bigfoot's GLOSSARY.md terms.
  */
-import { canonicalPostingUrl, samePosting } from './posting-url.js';
+import { canonicalPostingUrl, samePosting } from "./posting-url.js";
 
 /** The longest company and title the API takes (ApplicationCreate and PostingCreate in api/openapi.json). */
 export const FIELD_LENGTH = 200;
@@ -17,8 +17,8 @@ export function today(now = new Date()) {
 export function cleanJob(job) {
   return {
     ...job,
-    company: (job.company || '').slice(0, FIELD_LENGTH),
-    title: (job.title || '').slice(0, FIELD_LENGTH),
+    company: (job.company || "").slice(0, FIELD_LENGTH),
+    title: (job.title || "").slice(0, FIELD_LENGTH),
     posting_url: canonicalPostingUrl(job.posting_url),
   };
 }
@@ -46,7 +46,11 @@ export function newApplication(answer) {
   return { ...jobDetails(answer), applied_on: answer.on };
 }
 
-const words = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const words = (s) =>
+  (s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /**
  * An application or posting already in Bigfoot for this job: the same posting link, or the same

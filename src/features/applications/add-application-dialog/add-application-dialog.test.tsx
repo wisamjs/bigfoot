@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddApplicationDialog } from "@/features/applications/add-application-dialog/add-application-dialog";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/applications/actions", () => ({ createApplicationAction: vi.fn() }));
 
 const PROMPT = "You have unsaved changes. Leaving now throws them away.";
