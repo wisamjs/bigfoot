@@ -68,13 +68,11 @@ export const Unscheduled: Story = {
   },
 };
 
-export const Divided: Story = {
+export const WithNotes: Story = {
   render: row({
-    variant: "divided",
     href,
-    tile: { at, tone: "muted" },
+    overline: "12:00 PM",
     titleAside: <span className="text-sm text-body">Technical</span>,
-    subtitle: "Wed, Nov 25 · 12:00 PM",
     children: <p className="m-0 type-body text-heading">It went well: we talked through the design of the booking flow.</p>,
   }),
   play: async ({ canvas }) => {

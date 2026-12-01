@@ -364,8 +364,64 @@ export const LaterDateTbd: Story = {
     await expect(canvas.getByText("Interview scheduled")).toBeVisible();
     await expect(canvas.getByRole("heading", { level: 2, name: "Round 3 · Technical Deep-Dive" })).toBeVisible();
     const later = canvas.getByRole("list", { name: "Later" });
-    await expect(within(later).getByText("Date TBD")).toBeVisible();
+    await expect(within(later).getByText("TBD")).toBeVisible();
+    await expect(within(later).getByText("Date TBD")).toHaveClass("sr-only");
   },
+};
+
+/** Lumen Bio with two interviews today (the next one, then another), one more ahead, and an Unscheduled one. */
+const byDay = {
+  ...lumen,
+  interviews: [
+    ...lumen.interviews.filter((i) => i.completed),
+    interview("today-early", {
+      application_id: "lumen",
+      category: "project_deep_dive",
+      title: "Technical Deep-Dive",
+      at: daysFromNow(0, 11),
+      completed: false,
+    }),
+    interview("today-late", {
+      application_id: "lumen",
+      category: "people_management",
+      title: "Leadership with the Director of Platform and the VP of Engineering",
+      at: daysFromNow(0, 16),
+      completed: false,
+    }),
+    interview("panel", { application_id: "lumen", category: "technical", title: "Panel", at: daysFromNow(4, 10), completed: false }),
+    unscheduledLeadership,
+  ],
+};
+
+export const InterviewsByDay: Story = {
+  args: { app: byDay },
+  play: async ({ canvas }) => {
+    const later = canvas.getByRole("list", { name: "Later" });
+    await expect(within(later).getByText("Today")).toBeVisible();
+    await expect(within(later).getByText("4:00 PM")).toBeVisible();
+    await expect(within(later).getByText("TBD")).toBeVisible();
+    await expect(later).not.toHaveTextContent(/in \d+ days/);
+    const completed = canvas.getByRole("list", { name: "Completed" });
+    await expect(within(completed).getByText(/Band lines up with what I asked for/)).toBeVisible();
+  },
+};
+
+export const InterviewsByDayOnA375Phone: Story = {
+  args: { app: byDay },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Interviews" });
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    const rights = within(card)
+      .getAllByRole("link", { name: /^Open interview: / })
+      .map((row) => row.getBoundingClientRect().right);
+    await expect(Math.max(...rights)).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+  },
+};
+
+export const InterviewsByDayOnAPhone: Story = {
+  ...InterviewsByDayOnA375Phone,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
 export const RevealSalary: Story = {

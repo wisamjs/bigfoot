@@ -1,14 +1,13 @@
 "use client";
 
-import { Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, EditMark, MarkdownView } from "@/components/ui";
-import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
+import { InterviewTime } from "@/features/applications/application-when/application-when";
 import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
 import { InterviewItem } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";
-import { DIDNT_HAPPEN, INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
-import { DATE_TBD } from "@/lib/format";
+import { INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
 
 /** Notes longer than this fold on a phone, behind Show all notes. */
 const FOLD_LENGTH = 140;
@@ -21,19 +20,20 @@ export function InterviewRow({
   applicationId,
   interview,
   abandoned = false,
+  today = false,
 }: {
   applicationId: string;
   interview: Interview;
   abandoned?: boolean;
+  today?: boolean;
 }) {
   const completed = interview.completed;
   // Over either way: it took place, or never will.
   const over = completed || abandoned;
   return (
     <InterviewItem
-      variant="divided"
       href={interviewHref(applicationId, interview.id)}
-      tile={{ at: interview.at, tone: completed ? "muted" : "outline", abandoned }}
+      overline={interview.at === null || abandoned ? undefined : <Time at={interview.at} today={today} />}
       title={interview.title}
       titleAside={
         <>
@@ -46,39 +46,17 @@ export function InterviewRow({
           )}
         </>
       }
-      subtitle={<When interview={interview} abandoned={abandoned} />}
-      mark={<RowEnd over={over} />}
+      // Its notes wait until it's over, so one that is over opens to edit them.
+      mark={over ? <EditMark className="shrink-0 self-center" /> : undefined}
     >
       {over && hasInterviewNotes(interview) ? <Notes interview={interview} /> : null}
     </InterviewItem>
   );
 }
 
-/** The day and time, with how far off while still ahead, or a stand-in when there's no date. */
-function When({ interview, abandoned }: { interview: Interview; abandoned: boolean }) {
-  if (abandoned) return <span className="font-medium">{DIDNT_HAPPEN}</span>;
-  if (interview.at === null) return <span className="font-medium text-fg-brand">{DATE_TBD}</span>;
-  return (
-    <>
-      <InterviewDayTime at={interview.at} />
-      {!interview.completed && (
-        <>
-          {" · "}
-          <DaysFromToday date={interview.at} />
-        </>
-      )}
-    </>
-  );
-}
-
-/**
- * The row's right edge, for the eye: what opening it is for. The link says it all to screen readers.
- * One that is over, completed or Abandoned, shows Edit's look; one still ahead, a chevron,
- * as its interview notes wait until it's over.
- */
-function RowEnd({ over }: { over: boolean }) {
-  if (over) return <EditMark className="shrink-0 self-center" />;
-  return <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-body" />;
+/** The row's time, blue today. */
+function Time({ at, today }: { at: string; today: boolean }) {
+  return <InterviewTime at={at} className={today ? "text-tone-blue-fg" : undefined} />;
 }
 
 /**

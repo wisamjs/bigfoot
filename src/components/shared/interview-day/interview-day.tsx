@@ -5,32 +5,59 @@ import { cn } from "cn";
 import { ItemGroup, Skeleton } from "@/components/ui";
 import { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
 import { useIsClient } from "@/hooks/use-is-client";
+import { DIDNT_HAPPEN } from "@/lib/applications";
 import { DATE_TBD, fullDay } from "@/lib/format";
 
-// Interviews grouped by day: Home's interviews card, the interviews page, and the journey all list
-// interviews this way, so a change to how a day reads is made once.
+// Interviews grouped by day: every interview list in the app and the journey lists them this way,
+// so a change to how a day reads is made once.
 
-/** The days' list, and its skeleton's, so the two can't drift apart. */
+/** The days' list, and its skeleton's, so the two can't drift apart: inset in a card that runs to its edges. */
 const daysClasses = "gap-1 px-1 pb-3 sm:px-3";
+
+/** The days' list in a card that pads its own content (the application page's interviews card). */
+const paddedDaysClasses = "gap-1";
 
 /** A day's tile column: the tile lines up with its first row's title block (the row's py-2.5). */
 const tileColumnClasses = "flex w-14 shrink-0 flex-col items-center gap-2 pt-2.5";
 
-/** A list of days, each an InterviewDay. */
-export function InterviewDays({ children, className }: { children: ReactNode; className?: string }) {
-  return <ItemGroup className={cn(daysClasses, className)}>{children}</ItemGroup>;
+/**
+ * A list of days, each an InterviewDay. `padded`: it sits in a card that pads its own content.
+ * `aria-labelledby`: the heading of the group it lists.
+ */
+export function InterviewDays({
+  padded = false,
+  children,
+  className,
+  "aria-labelledby": labelledBy,
+}: {
+  padded?: boolean;
+  children: ReactNode;
+  className?: string;
+  "aria-labelledby"?: string;
+}) {
+  return (
+    <ItemGroup aria-labelledby={labelledBy} className={cn(padded ? paddedDaysClasses : daysClasses, className)}>
+      {children}
+    </ItemGroup>
+  );
 }
 
+/** Which day: a date (`at`, any moment of it) with its tile's tone, Unscheduled (`at` null), or Abandoned. */
+type Day =
+  | { at: string; tone?: DateTileTone; abandoned?: never }
+  | { at: null; tone?: never; abandoned?: never }
+  | { abandoned: true; at?: never; tone?: never };
+
 /**
- * One day of interviews: its DateTile, then its rows stacked beside it. `at` is any moment of the day,
- * or null for the undated group. The tile is for the eye; screen readers hear the day written out.
+ * One day of interviews: its DateTile, then its rows stacked beside it. The tile is for the eye;
+ * screen readers hear the day written out before its rows.
  */
-export function InterviewDay({ at, tone = "outline", children }: { at: string | null; tone?: DateTileTone; children: ReactNode }) {
-  const today = tone === "today";
+export function InterviewDay({ children, ...day }: Day & { children: ReactNode }) {
+  const today = day.tone === "today";
   return (
     <li className="flex gap-1 sm:gap-2">
       <div aria-hidden className={tileColumnClasses}>
-        <DateTile at={at} tone={tone} />
+        <DateTile at={day.at ?? null} tone={day.tone} abandoned={day.abandoned} />
         {today && (
           <>
             <span className="type-eyebrow text-tone-blue-fg">Today</span>
@@ -39,7 +66,7 @@ export function InterviewDay({ at, tone = "outline", children }: { at: string | 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <DayName at={at} />
+        <DayName {...day} />
         <ItemGroup className="gap-0.5">{children}</ItemGroup>
       </div>
     </li>
@@ -47,11 +74,12 @@ export function InterviewDay({ at, tone = "outline", children }: { at: string | 
 }
 
 /** The day written out for screen readers, in the viewer's time zone once in the browser. */
-function DayName({ at }: { at: string | null }) {
+function DayName(day: Day) {
   const isClient = useIsClient();
-  if (at === null) return <span className="sr-only">{DATE_TBD}</span>;
+  if (day.abandoned) return <span className="sr-only">{DIDNT_HAPPEN}</span>;
+  if (day.at === null) return <span className="sr-only">{DATE_TBD}</span>;
   if (!isClient) return null;
-  return <span className="sr-only">{fullDay(new Date(at))}</span>;
+  return <span className="sr-only">{fullDay(new Date(day.at))}</span>;
 }
 
 /** `days` days of one row each while they wait for the browser, sized like the real ones. */

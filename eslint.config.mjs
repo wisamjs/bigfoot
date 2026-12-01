@@ -295,9 +295,9 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // One entry point each for the design system, the shared components, and every feature (CODING_STANDARDS.md,
-  // "Where code goes"): code outside imports its index.ts; code inside imports the file itself by alias, since its
-  // own index.ts makes an import cycle. Everywhere else in src imports by alias too.
+  // One entry point each for the design system, the shared components, and every feature
+  // (CODING_STANDARDS.md, "Where code goes"): code outside imports its index.ts; code inside imports the file
+  // itself by alias, since its own index.ts makes an import cycle. Everywhere else in src imports by alias too.
   {
     files: typeScriptFiles,
     ignores: ["src/components/ui/**", "src/components/shared/**", "src/features/**"],

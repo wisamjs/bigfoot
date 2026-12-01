@@ -271,10 +271,79 @@ describe("the interviews", () => {
 
   it("lists the rest under Later, then the completed ones under Completed, newest first", () => {
     open(oak);
-    expect(within(screen.getByRole("list", { name: "Later" })).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(screen.getByRole("list", { name: "Completed" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(screen.getByRole("list", { name: "Later" })).getAllByRole("link")).toHaveLength(1);
+    expect(within(screen.getByRole("list", { name: "Completed" })).getAllByRole("link")).toHaveLength(2);
     expect(screen.queryByRole("list", { name: "Done" })).not.toBeInTheDocument();
     expect(rows()).toEqual(["Open interview: Leadership", "Open interview: Hiring Manager", "Open interview: Recruiter Screen"]);
+  });
+
+  /** The days a group lists: the items holding a list of their own, the day's rows. */
+  const days = (name: string) =>
+    within(screen.getByRole("list", { name }))
+      .getAllByRole("listitem")
+      .filter((item) => within(item).queryByRole("list") !== null);
+
+  it("groups a day's interviews under one tile, each its time over its title, with no day written out", () => {
+    const sameDay = new Date(daysFromNow(9));
+    sameDay.setHours(sameDay.getHours() + 2);
+    open({
+      ...oak,
+      interviews: [
+        ...oak.interviews,
+        interview("team", { application_id: "oak", title: "Team Fit", at: sameDay.toISOString(), completed: false }),
+      ],
+    });
+    expect(days("Later")).toHaveLength(1);
+    expect(within(days("Later")[0]).getAllByRole("link")).toHaveLength(2);
+    expect(within(days("Later")[0]).getByText("2:00 PM")).toBeInTheDocument();
+    expect(screen.queryByText(/in 9 days/)).not.toBeInTheDocument();
+    // One tile per day in Completed too: the two completed interviews are on different days.
+    expect(days("Completed")).toHaveLength(2);
+  });
+
+  it("marks today's day with Today, its times blue", () => {
+    const today = (hour: number) => new Date(2026, 10, 20, hour).toISOString();
+    open({
+      ...oak,
+      interviews: [
+        interview("early", { application_id: "oak", title: "Early Chat", at: today(14), completed: false }),
+        interview("late", { application_id: "oak", title: "Late Chat", at: today(16), completed: false }),
+      ],
+    });
+    const later = screen.getByRole("list", { name: "Later" });
+    expect(within(later).getByText("Today")).toBeInTheDocument();
+    expect(within(later).getByText("4:00 PM")).toHaveClass("text-tone-blue-fg");
+  });
+
+  it("puts the Unscheduled ones under one TBD tile, with no time", () => {
+    open({
+      ...oak,
+      interviews: [
+        ...oak.interviews,
+        interview("final", { application_id: "oak", title: "Final", at: null, completed: false }),
+        interview("offer", { application_id: "oak", title: "Offer Chat", at: null, completed: false }),
+      ],
+    });
+    const tbd = days("Later").at(-1)!;
+    expect(within(tbd).getByText("TBD")).toBeInTheDocument();
+    expect(within(tbd).getAllByRole("link")).toHaveLength(2);
+    expect(within(tbd).queryByText(/AM|PM/)).not.toBeInTheDocument();
+  });
+
+  it("puts a Done application's Abandoned ones under one dashed grey tile, with their interview notes", () => {
+    open({
+      ...oak,
+      status: "done",
+      outcome: "rejected",
+      interviews: [
+        ...oak.interviews.filter((i) => i.completed),
+        interview("onsite", { application_id: "oak", title: "Onsite", at: null, completed: false, how_it_went: "Cancelled on the day." }),
+        interview("exec", { application_id: "oak", title: "Executive Chat", at: null, completed: false }),
+      ],
+    });
+    expect(days("Didn’t happen")).toHaveLength(1);
+    expect(within(days("Didn’t happen")[0]).getAllByRole("link")).toHaveLength(2);
+    expect(screen.getByText("Cancelled on the day.")).toBeInTheDocument();
   });
 
   it("shows a completed interview's notes in full", () => {
