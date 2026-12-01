@@ -2,7 +2,9 @@
 // Prints what failed in a PR's latest CI runs, small enough to read in one go: for each failed job,
 // each failed test's name with its first error line, then the tail of its failed steps' logs,
 // without the colour codes, timestamps and job/step prefixes `gh run view --log-failed` puts on
-// every line, and with each DOM dump cut to a few lines.
+// every line, and with each DOM dump cut to a few lines. A run still going is read too: `gh run view
+// --log-failed` refuses until every job ends, so each of its failed jobs is read from the Actions API
+// as soon as that job ends, and the jobs still running are named.
 //   npm run ci-failures                the current branch's latest runs
 //   npm run ci-failures -- <pr>        PR <pr>'s
 import { execFileSync } from "node:child_process";
@@ -106,6 +108,50 @@ function section(lines, tail) {
   return (tests.length ? [...tests, "--", ...log] : log).join("\n");
 }
 
+/**
+ * A job's raw log, as the Actions API serves it (no job or step on each line), in the
+ * `<job>\t<step>\t<text>` form `digest` reads.
+ */
+export function asRunLog(job, raw) {
+  return raw
+    .split("\n")
+    .map((text) => `${job}\tlog\t${text}`)
+    .join("\n");
+}
+
+/**
+ * What to print for a branch's latest runs: each finished run's failed jobs, from `failedLog`; each
+ * failed job of a run still going, from `jobLog`; then the jobs still running.
+ * @param {string} branch
+ * @param {{ databaseId: number, workflowName: string, status: string, conclusion: string, headSha: string }[]} runs newest first
+ * @param {{ failedLog: (run: number) => string, jobs: (run: number) => { databaseId: number, name: string, status: string, conclusion: string }[], jobLog: (job: number) => string }} read
+ */
+export function report(branch, runs, { failedLog, jobs, jobLog }) {
+  const latest = runs.filter((r) => r.headSha === runs[0]?.headSha);
+  if (!latest.length) return [`no runs for ${branch} yet`];
+  const out = [];
+  const running = [];
+  for (const r of latest) {
+    if (r.status === "completed") {
+      if (r.conclusion === "failure") out.push(`# ${r.workflowName} (run ${r.databaseId})\n${digest(failedLog(r.databaseId))}\n`);
+      continue;
+    }
+    const all = jobs(r.databaseId);
+    running.push(...all.filter((job) => job.status !== "completed").map((job) => job.name));
+    const failed = all.filter((job) => job.conclusion === "failure");
+    if (failed.length) {
+      const logs = failed.map((job) => digest(asRunLog(job.name, jobLog(job.databaseId)))).join("\n\n");
+      out.push(`# ${r.workflowName} (run ${r.databaseId}, still running)\n${logs}\n`);
+    }
+  }
+  if (!out.length)
+    out.push(
+      running.length ? `nothing has failed yet in the latest runs of ${branch}` : `✓ nothing failed in the latest runs of ${branch}`,
+    );
+  if (running.length) out.push(`still running: ${running.join(", ")}`);
+  return out;
+}
+
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -113,13 +159,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const branch = pr
     ? JSON.parse(gh("pr", "view", pr, "--json", "headRefName")).headRefName
     : execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim();
-  const runs = JSON.parse(gh("run", "list", "--branch", branch, "--limit", "10", "--json", "databaseId,workflowName,conclusion,headSha"));
-  const latest = runs.filter((r) => r.headSha === runs[0]?.headSha);
-  const failed = latest.filter((r) => r.conclusion === "failure");
-  if (!failed.length) {
-    console.log(latest.length ? `✓ nothing failed in the latest runs of ${branch}` : `no runs for ${branch} yet`);
-  }
-  for (const r of failed) {
-    console.log(`# ${r.workflowName} (run ${r.databaseId})\n${digest(gh("run", "view", String(r.databaseId), "--log-failed"))}\n`);
-  }
+  const runs = JSON.parse(
+    gh("run", "list", "--branch", branch, "--limit", "10", "--json", "databaseId,workflowName,status,conclusion,headSha"),
+  );
+  const lines = report(branch, runs, {
+    failedLog: (run) => gh("run", "view", String(run), "--log-failed"),
+    jobs: (run) => JSON.parse(gh("run", "view", String(run), "--json", "jobs")).jobs,
+    jobLog: (job) => gh("api", `repos/{owner}/{repo}/actions/jobs/${job}/logs`),
+  });
+  console.log(lines.join("\n"));
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Says what a change touches, the one definition CI and the pre-commit hook share:
 // - `code`: anything but `.md` files (and an empty list). A docs-only change skips CI's code checks and
-//   the owner's review gate, and a docs-only commit runs only the spelling check. Nothing but spelling
-//   reads a `.md` file, so nothing else can fail on one.
+//   the owner's review gate, and a docs-only commit runs only the spelling check and the tracked
+//   node_modules check. Nothing but spelling reads a `.md` file, so nothing else can fail on one.
 // - `app`: code outside `extension/`: the Bigfoot app and API, and the repo's tooling. Runs every
 //   check of `npm run verify`, the extension's tests among them (`npm test`).
 // - `extension`: code under `extension/`, the Chrome extension, the CI workflow that tests

@@ -9,6 +9,8 @@ import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mj
 // Unit tests (*.test.ts) run in Node; component tests (*.test.tsx) in happy-dom, whose focus
 // model is too thin to prove a dialog's focus trap or where focus returns, so `npm run a11y`
 // checks those in Chrome.
+// Unit, component, and extension tests run at a fixed moment, NOW in src/test/clock.ts, never
+// today's date.
 // Async Server Components aren't supported by Vitest: smoke and a11y cover those pages.
 // The storybook project renders every story in Chrome and fails on its play function or an axe
 // violation (.storybook/preview.tsx). `npm run test-storybook` runs it; `npm test` runs the others.
@@ -57,11 +59,23 @@ export default defineConfig({
     projects: [
       {
         resolve,
-        test: { name: "unit", environment: "node", include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts"] },
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts"],
+          setupFiles: ["./src/test/clock.ts"],
+        },
       },
       // The Chrome extension's plain JavaScript, in Node; a test that needs a DOM asks for
       // happy-dom in its first line. No alias: Chrome loads the files without a bundler.
-      { test: { name: "extension", environment: "node", include: ["extension/src/**/*.test.js"] } },
+      {
+        test: {
+          name: "extension",
+          environment: "node",
+          include: ["extension/src/**/*.test.js"],
+          setupFiles: ["./src/test/clock.ts"],
+        },
+      },
       {
         plugins: [react()],
         resolve,
@@ -69,7 +83,7 @@ export default defineConfig({
           name: "components",
           environment: "happy-dom",
           include: ["src/**/*.test.tsx"],
-          setupFiles: ["./src/test/setup.ts"],
+          setupFiles: ["./src/test/clock.ts", "./src/test/setup.ts"],
         },
       },
       {
