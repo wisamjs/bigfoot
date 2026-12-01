@@ -951,12 +951,6 @@ class Journey(BaseModel):
     )
 
 
-class Onboarding(BaseModel):
-    samples_seeded: bool = Field(
-        description="Whether this call gave the job seeker sample applications. True the first time only."
-    )
-
-
 class Health(BaseModel):
     status: Literal["ok"]
 
@@ -967,6 +961,8 @@ class JobSeeker(BaseModel):
     job_seeker_id: str = Field(description="The Google account id.")
     created_at: datetime = Field(description="When they first signed in: their account's created date.")
     samples_seeded_at: datetime | None = Field(
-        description="When they received their sample applications; null until then."
+        description=(
+            "When they received sample applications; null if they never did. Bigfoot no longer gives them (BIG-326)."
+        )
     )
     last_seen_at: datetime = Field(description="When they last signed in.")

@@ -38,7 +38,7 @@ Coverage floors live in [`vitest.config.mts`](../vitest.config.mts) and the `tes
 
 You need only `AUTH_SECRET`, the database and the API. `node scripts/dev-session.mjs` prints a session cookie for a test user: in your browser's developer tools, add it as `authjs.session-token` for `localhost`, then open [localhost:3300/home](http://localhost:3300/home).
 
-The test user gets sample applications on first visit. `node scripts/dev-applications.mjs remove`, then `add`, gives them a fuller Home (`remove` again empties it).
+The test user starts with an empty Home. `node scripts/dev-applications.mjs add` gives them a fuller one, and `remove` empties it again.
 
 ## Pictures
 
