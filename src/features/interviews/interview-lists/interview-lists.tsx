@@ -3,11 +3,11 @@
 import { useId, type ReactNode } from "react";
 import { Card, Skeleton, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import {
+  AgendaDays,
   AgendaGroup,
   AgendaGroupSkeleton,
-  AgendaItem,
   NothingScheduled,
-  UnscheduledItem,
+  UnscheduledDay,
   useAgendaClock,
 } from "@/features/interviews/agenda/agenda";
 import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
@@ -53,7 +53,7 @@ export function InterviewLists(props: InterviewListsProps) {
   );
 }
 
-/** The body while the page loads: the switch's label, the calendar, and four rows, in skeleton shapes. */
+/** The body while the page loads: the switch's label, the calendar, and four days, in skeleton shapes. */
 export function InterviewListsSkeleton() {
   return (
     <ListsLayout
@@ -66,7 +66,7 @@ export function InterviewListsSkeleton() {
       calendar={<CalendarDaysSkeleton />}
       listLabel="Interviews"
     >
-      <AgendaGroupSkeleton rows={4} ruled={false} />
+      <AgendaGroupSkeleton days={4} ruled={false} />
     </ListsLayout>
   );
 }
@@ -147,8 +147,8 @@ function ShowSwitch({
  * their Unscheduled ones under Date TBD. With neither, Bigfoot says why, as on Home.
  */
 function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
-  const clock = useAgendaClock();
-  if (!clock) return <AgendaGroupSkeleton rows={4} ruled={false} />;
+  const now = useAgendaClock();
+  if (!now) return <AgendaGroupSkeleton days={4} ruled={false} />;
   if (upcoming.length === 0 && unscheduled.length === 0) {
     return <NothingScheduled waiting={waiting} waitingTitle="No upcoming interviews" ruled={false} level={2} />;
   }
@@ -156,16 +156,12 @@ function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
     <>
       {upcoming.length > 0 && (
         <AgendaGroup id="interviews-coming-up" title="Coming up" count={upcoming.length} ruled={false} level={2}>
-          {upcoming.map((item) => (
-            <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} />
-          ))}
+          <AgendaDays items={upcoming} now={now} />
         </AgendaGroup>
       )}
       {unscheduled.length > 0 && (
         <AgendaGroup id="interviews-date-tbd" title={DATE_TBD} count={unscheduled.length} ruled={upcoming.length > 0} level={2}>
-          {unscheduled.map((item) => (
-            <UnscheduledItem key={item.interview.id} item={item} />
-          ))}
+          <UnscheduledDay items={unscheduled} />
         </AgendaGroup>
       )}
     </>
@@ -174,16 +170,14 @@ function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {
 
 /** Completed: every Completed interview, newest first, muted; or a line saying where they will show. */
 function CompletedList({ items }: { items: DatedInterview[] }) {
-  const clock = useAgendaClock();
-  if (!clock) return <AgendaGroupSkeleton rows={4} ruled={false} />;
+  const now = useAgendaClock();
+  if (!now) return <AgendaGroupSkeleton days={4} ruled={false} />;
   if (items.length === 0) {
     return <p className="m-0 px-4 py-5 text-sm text-body sm:px-6">Interviews show up here once they’re over.</p>;
   }
   return (
     <AgendaGroup id="interviews-completed" title="Completed" count={items.length} ruled={false} level={2}>
-      {items.map((item) => (
-        <AgendaItem key={item.interview.id} item={item} now={clock.now} phone={clock.phone} />
-      ))}
+      <AgendaDays items={items} now={now} />
     </AgendaGroup>
   );
 }

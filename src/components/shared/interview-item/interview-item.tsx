@@ -11,14 +11,14 @@ type Tile = {
   tone?: DateTileTone;
   label?: "month" | "weekday";
   abandoned?: boolean;
-  /** Under the tile, such as the phone agenda's time. */
-  under?: ReactNode;
 };
 
 type Common = {
   /** default: a row on its own (an agenda); divided: rows ruled apart in a card; compact: one short line, no tile. */
   variant?: "default" | "divided" | "compact";
   tile?: Tile;
+  /** Over the title, such as the time in a day's stack (BIG-328). */
+  overline?: ReactNode;
   title: ReactNode;
   /** Beside the title, such as its category and Completed. */
   titleAside?: ReactNode;
@@ -51,7 +51,8 @@ type Linked = Common & {
 type ReadOnly = Common & { href?: never; name?: never; mark?: never };
 
 /**
- * One interview in a list, wherever Bigfoot lists them: its DateTile, its title (with anything
+ * One interview in a list, wherever Bigfoot lists them: its DateTile (or none, in an
+ * InterviewDay, whose tile stands for the day), a line over its title, its title (with anything
  * beside it), a line under it, and its end. A linked row (`href`) opens the interview page from
  * anywhere on it through ItemLink, and ends in a chevron; a read-only one has neither.
  */
@@ -81,13 +82,18 @@ function textForEye(props: Linked | ReadOnly): true | undefined {
   return props.href !== undefined && props.name !== undefined ? true : undefined;
 }
 
-/** The title, the line under it, and anything below (notes). */
+/** The line over the title, the title, the line under it, and anything below (notes). */
 function RowContent(props: Linked | ReadOnly) {
-  const { variant = "default", subtitle, children } = props;
+  const { variant = "default", overline, subtitle, children } = props;
   const divided = variant === "divided";
   return (
     // Divided rows space their lines themselves (the subtitle's mt-1).
     <ItemContent className={divided ? "gap-0" : undefined}>
+      {overline != null && (
+        <span aria-hidden={textForEye(props)} className="text-sm font-bold text-body">
+          {overline}
+        </span>
+      )}
       <RowTitle {...props} />
       {subtitle != null && (
         <ItemDescription aria-hidden={textForEye(props)} className={divided ? "mt-1" : undefined}>
@@ -107,9 +113,8 @@ function rowMark(props: Linked | ReadOnly): ReactNode {
 
 function RowTile({ tile, hidden }: { tile: Tile; hidden: true | undefined }) {
   return (
-    <ItemMedia aria-hidden={hidden} className={tile.under == null ? undefined : "w-16"}>
+    <ItemMedia aria-hidden={hidden}>
       <DateTile at={tile.at} tone={tile.tone} label={tile.label} abandoned={tile.abandoned} />
-      {tile.under}
     </ItemMedia>
   );
 }

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, CardHeader, CardTitle, ItemGroup, MonthGrid } from "@/components/ui";
-import { InterviewGroup, interviewDayMarks, InterviewItem } from "@/components/shared";
-import { capitalize } from "@/lib/when-text";
-import { calendarDaysBetween } from "@/lib/applications";
-import { groupByDay, monthStart } from "@/lib/calendar";
-import { interviewCount, relativeDays, time } from "@/lib/format";
+import { Button, Card, CardHeader, CardTitle, MonthGrid } from "@/components/ui";
+import { InterviewDay, InterviewDays, InterviewGroup, interviewDayMarks, InterviewItem } from "@/components/shared";
+import { dayKey, daysInOrder, groupByDay, monthStart } from "@/lib/calendar";
+import { interviewCount, time } from "@/lib/format";
 import type { DatedJourneyInterview } from "@/lib/journey";
 
 /**
@@ -80,7 +78,7 @@ function Legend() {
   );
 }
 
-/** "After that": each upcoming interview after the next, with how far off it is. */
+/** "After that": each upcoming interview after the next, by day (BIG-328). */
 function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; now: Date }) {
   return (
     <InterviewGroup
@@ -92,31 +90,37 @@ function UpcomingList({ upcoming, now }: { upcoming: DatedJourneyInterview[]; no
       {upcoming.length === 0 ? (
         <p className="m-0 px-4 pb-5 text-sm text-body sm:px-6">Nothing else booked yet.</p>
       ) : (
-        <ItemGroup className="gap-1 px-1 pb-3 sm:px-3">
-          {upcoming.map((d) => (
-            <UpcomingItem key={`${d.interview.at}-${d.application.company}-${d.interview.title}`} item={d} now={now} />
-          ))}
-        </ItemGroup>
+        <InterviewDays>
+          {daysInOrder(upcoming, (d) => d.interview.at).map((day) => {
+            const today = day.key === dayKey(now);
+            return (
+              <InterviewDay key={day.key} at={day.items[0].interview.at} tone={today ? "today" : "outline"}>
+                {day.items.map((d) => (
+                  <UpcomingItem key={`${d.interview.at}-${d.application.company}-${d.interview.title}`} item={d} today={today} />
+                ))}
+              </InterviewDay>
+            );
+          })}
+        </InterviewDays>
       )}
     </InterviewGroup>
   );
 }
 
-/** One interview after the next, read-only: its DateTile, title, and company, then how far off it is over its time. */
-function UpcomingItem({ item: { application, interview }, now }: { item: DatedJourneyInterview; now: Date }) {
-  const at = new Date(interview.at);
-  const relative = relativeDays(calendarDaysBetween(now, at));
+/**
+ * One interview after the next, read-only: its time (blue today), title, and company and role. The
+ * day's tile gives the day, so it no longer says how far off it is (as BIG-267 did for the agenda).
+ */
+function UpcomingItem({ item: { application, interview }, today }: { item: DatedJourneyInterview; today: boolean }) {
   return (
     <InterviewItem
-      tile={{ at: interview.at }}
-      title={interview.title}
-      subtitle={application.company}
-      end={
-        <span className="flex flex-col items-end gap-px whitespace-nowrap">
-          <span className="text-heading">{capitalize(relative)}</span>
-          <time dateTime={interview.at}>{time(at)}</time>
-        </span>
+      overline={
+        <time dateTime={interview.at} className={today ? "text-tone-blue-fg" : undefined}>
+          {time(new Date(interview.at))}
+        </time>
       }
+      title={interview.title}
+      subtitle={`${application.company} · ${application.title}`}
     />
   );
 }

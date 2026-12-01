@@ -79,7 +79,7 @@ describe("ConfirmDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The application was not deleted.");
     expect(screen.getByRole("alertdialog")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Delete" })).toBeEnabled();
     expect(onDone).not.toHaveBeenCalled();
   });
 });
