@@ -12,6 +12,7 @@ import {
 } from "@/app/account/actions";
 import {
   Button,
+  ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -605,10 +606,19 @@ function StopSharingDialog({
   onClose: () => void;
   onStopped: (link: ShareLink) => void;
 }) {
+  if (!link) return null;
   return (
-    <Modal open={link !== null} onClose={onClose} title={link ? `Stop sharing with ${link.label}?` : "Stop sharing"}>
-      {link && <StopSharingConfirmation link={link} onCancel={onClose} onStopped={() => onStopped(link)} />}
-    </Modal>
+    <ConfirmDialog
+      open
+      onClose={onClose}
+      title={`Stop sharing with ${link.label}?`}
+      actionLabel="Stop sharing"
+      pendingLabel="Stopping…"
+      action={() => stopSharingAction(link.id)}
+      onDone={() => onStopped(link)}
+    >
+      The link stops working straight away. You can’t undo this.
+    </ConfirmDialog>
   );
 }
 
@@ -683,42 +693,5 @@ function ChangePasscodeForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-function StopSharingConfirmation({ link, onCancel, onStopped }: { link: ShareLink; onCancel: () => void; onStopped: () => void }) {
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  function stop() {
-    startTransition(async () => {
-      const result = await stopSharingAction(link.id);
-      if (result.ok) onStopped();
-      else setError(result.error);
-    });
-  }
-
-  return (
-    <div className="flex flex-col gap-4 pt-6">
-      <p className="m-0 type-body text-body">The link stops working straight away. You can’t undo this.</p>
-      {error && (
-        <p role="alert" className="m-0 text-sm text-fg-danger">
-          {error}
-        </p>
-      )}
-      <div className="mt-2 flex justify-end gap-3 border-t border-line pt-4">
-        <Button
-          onClick={onCancel}
-          // eslint-disable-next-line jsx-a11y/no-autofocus -- the stop sharing dialog moves focus to its safe choice, Cancel, on purpose.
-          autoFocus
-          variant="secondary"
-        >
-          Cancel
-        </Button>
-        <Button onClick={stop} disabled={isPending} variant="danger">
-          {isPending ? "Stopping…" : "Stop sharing"}
-        </Button>
-      </div>
-    </div>
   );
 }

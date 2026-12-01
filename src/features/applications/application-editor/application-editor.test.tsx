@@ -24,7 +24,11 @@ vi.mock("@/app/applications/actions", () => ({
 /** Whether the window is as wide as a tablet or more, as matchMedia answers. */
 let wide = true;
 
+/** Today in these tests: in the month of the fixtures' dates, such as Birch's applied date. */
+const NOW = new Date(2026, 10, 20, 12);
+
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   for (const action of Object.values(actions)) {
     if (typeof action === "function") vi.mocked(action).mockReset().mockResolvedValue({ ok: true });
   }
@@ -39,8 +43,13 @@ beforeEach(() => {
   );
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const DAY = 86_400_000;
-const daysFromNow = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+// From NOW, not the clock: fixtures such as Oak's are built when the file loads, before the clock is frozen.
+const daysFromNow = (days: number) => new Date(NOW.getTime() + days * DAY).toISOString();
 
 /** What the application page puts around the editor. */
 function Editor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
@@ -86,7 +95,7 @@ describe("the heading", () => {
   });
 
   it("says how long a Waiting application has waited", () => {
-    open({ ...birch, waiting_since: new Date(Date.now() - 5 * DAY).toISOString() });
+    open({ ...birch, waiting_since: daysFromNow(-5) });
     expect(screen.getByText(/^Waiting · 5 days$/)).toBeInTheDocument();
   });
 
@@ -137,7 +146,7 @@ describe("deleting an application", () => {
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
     expect(screen.queryByRole("menuitem", { name: /^Mark/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Delete application" }));
-    return { user, confirm: await screen.findByRole("dialog", { name: "Delete application?" }) };
+    return { user, confirm: await screen.findByRole("alertdialog", { name: "Delete application?" }) };
   }
 
   it("asks for confirmation first, and Cancel keeps the application", async () => {
@@ -145,7 +154,7 @@ describe("deleting an application", () => {
     expect(confirm).toHaveTextContent("Birch, Engineer will be deleted");
     await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
     expect(actions.deleteApplicationAction).not.toHaveBeenCalled();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("deletes once confirmed (the action then takes the job seeker to Home)", async () => {
@@ -397,9 +406,7 @@ describe("the details", () => {
     const { user } = await editBirch();
     await user.click(screen.getByRole("button", { name: /^Applied/ }));
     await user.click(within(screen.getByRole("grid")).getByText("15"));
-    const now = new Date();
-    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-15`;
-    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { applied_on: day });
+    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { applied_on: "2026-11-15" });
   });
 
   it("refuse a Posting link that isn't http or https, and send nothing", async () => {

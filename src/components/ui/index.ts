@@ -3,12 +3,27 @@
 // other by alias path to the file, never through here.
 
 export { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert/alert";
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogCloseButton,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog/alert-dialog";
 export { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar/avatar";
 export { Badge, toneClasses, type Tone } from "@/components/ui/badge/badge";
 export { Button, buttonVariants } from "@/components/ui/button/button";
 export { Calendar, CalendarDayButton } from "@/components/ui/calendar/calendar";
 export { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card/card";
 export { Checkbox } from "@/components/ui/checkbox/checkbox";
+export { ConfirmDialog } from "@/components/ui/confirm-dialog/confirm-dialog";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible/collapsible";
 export { Container } from "@/components/ui/container/container";
 export { DatePicker } from "@/components/ui/date-picker/date-picker";

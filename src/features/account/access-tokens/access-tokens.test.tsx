@@ -119,13 +119,13 @@ describe("AccessTokens", () => {
     render(<AccessTokens tokens={[token()]} apiUrl={API} />);
     await userEvent.click(screen.getByRole("button", { name: "Revoke Calendar cron job" }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Revoke access token" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Revoke access token" });
     expect(dialog).toHaveTextContent("Calendar cron job will stop working straight away");
     expect(revokeAccessTokenAction).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
     expect(revokeAccessTokenAction).toHaveBeenCalledWith("t1");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   });
 
   it("keeps the token when the job seeker cancels", async () => {
@@ -133,15 +133,15 @@ describe("AccessTokens", () => {
     await userEvent.click(screen.getByRole("button", { name: "Revoke Calendar cron job" }));
     await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
     expect(revokeAccessTokenAction).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   });
 
   it("keeps the dialog open and says why when revoking fails", async () => {
     vi.mocked(revokeAccessTokenAction).mockResolvedValue({ ok: false, error: "The token was not revoked." });
     render(<AccessTokens tokens={[token()]} apiUrl={API} />);
     await userEvent.click(screen.getByRole("button", { name: "Revoke Calendar cron job" }));
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Revoke" }));
-    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("The token was not revoked.");
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Revoke" }));
+    expect(await within(screen.getByRole("alertdialog")).findByRole("alert")).toHaveTextContent("The token was not revoked.");
   });
 
   it("stops showing a new token's secret when that token is revoked", async () => {
@@ -150,7 +150,7 @@ describe("AccessTokens", () => {
     expect(await screen.findByText(SECRET)).toBeVisible();
 
     await userEvent.click(screen.getByRole("button", { name: "Revoke Laptop script" }));
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Revoke" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Revoke" }));
 
     await waitFor(() => expect(screen.queryByText(SECRET)).not.toBeInTheDocument());
   });
@@ -210,7 +210,7 @@ describe("the new token's name", () => {
     expect(sent.get("name")).toBe(payload);
     await waitFor(() => expect(screen.getAllByText(payload, { exact: false }).length).toBeGreaterThan(1));
     await userEvent.click(screen.getByRole("button", { name: `Revoke ${payload}` }));
-    expect(within(await screen.findByRole("dialog")).getByText(payload)).toBeVisible();
+    expect(within(await screen.findByRole("alertdialog")).getByText(payload)).toBeVisible();
     // eslint-disable-next-line testing-library/no-node-access -- injected tags have no role or text to query by.
     expect(document.body.querySelectorAll(INJECTED_ELEMENTS)).toHaveLength(0);
   });

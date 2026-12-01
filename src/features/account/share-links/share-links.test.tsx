@@ -233,13 +233,13 @@ describe("ShareLinks", () => {
   it("asks before stopping sharing, with Cancel focused, then stops it", async () => {
     render(<ShareLinks firstName="Wisam" links={[link()]} />);
     await userEvent.click(screen.getByRole("button", { name: "Stop sharing with Mom & Dad" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop sharing with Mom & Dad?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Stop sharing with Mom & Dad?" });
     expect(within(dialog).getByText("The link stops working straight away. You can’t undo this.")).toBeVisible();
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
     expect(stopSharingAction).toHaveBeenCalledWith("k7Qm2x9PaB");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(screen.getByRole("status")).toHaveTextContent("Stopped sharing with Mom & Dad.");
   });
 
@@ -247,7 +247,7 @@ describe("ShareLinks", () => {
     vi.mocked(stopSharingAction).mockResolvedValue({ ok: false, error: "The link still works." });
     render(<ShareLinks firstName="Wisam" links={[link()]} />);
     await userEvent.click(screen.getByRole("button", { name: "Stop sharing with Mom & Dad" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop sharing with Mom & Dad?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Stop sharing with Mom & Dad?" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Stop sharing" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("The link still works.");
   });

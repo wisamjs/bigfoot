@@ -10,7 +10,8 @@ import { useInertOutside } from "@/hooks/use-inert-outside";
  * shadcn/ui Dialog on Radix, styled per modals.md. Radix traps focus, closes on Escape and on a
  * backdrop click, and locks the page's scroll. InertOutside makes the page inert, and
  * returnFocusToOpener sends focus back to the control that opened the dialog.
- * src/components/modal.tsx builds Bigfoot's two dialogs from these.
+ * Modal (modal.tsx) builds Bigfoot's information dialogs from these; ConfirmDialog builds on
+ * AlertDialog instead.
  */
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -75,15 +76,27 @@ function InertOutside() {
   return <div ref={ref} hidden />;
 }
 
-/** modals.md backdrop: black at 50%, slightly blurred. */
+/**
+ * modals.md's look, shared with AlertDialog (alert-dialog.tsx) so Bigfoot's two kinds of dialog
+ * look alike: the backdrop, the container, the title row, its title, and its close button.
+ */
+const dialogClasses = {
+  /** Black at 50%, slightly blurred. */
+  overlay: "fixed inset-0 z-40 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0",
+  /** Centred. */
+  content:
+    "fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface-white p-5 text-body shadow-2xl duration-200 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+  /** The title, with the close button on its right, over a rule. */
+  header: "flex items-center justify-between gap-4 border-b border-line pb-4",
+  /** 20px, bold, heading colour. */
+  title: "m-0 text-xl leading-[1.25] font-bold text-heading",
+  /** Ghost, 6px padding. */
+  close: "rounded-control p-1.5 text-body transition-colors hover:bg-card hover:text-heading",
+};
+
+/** modals.md backdrop. */
 function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrimitive.Overlay>) {
-  return (
-    <DialogPrimitive.Overlay
-      data-slot="dialog-overlay"
-      className={cn("fixed inset-0 z-40 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0", className)}
-      {...props}
-    />
-  );
+  return <DialogPrimitive.Overlay data-slot="dialog-overlay" className={cn(dialogClasses.overlay, className)} {...props} />;
 }
 
 /** modals.md container, centred. Pass `overlayClassName` to change the backdrop. */
@@ -100,10 +113,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         onCloseAutoFocus={returnFocusToOpener}
-        className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface-white p-5 text-body shadow-2xl duration-200 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          className,
-        )}
+        className={cn(dialogClasses.content, className)}
         {...props}
       >
         <InertOutside />
@@ -117,12 +127,7 @@ function DialogContent({
 /** modals.md close button: ghost, 6px padding, an X labelled Close. */
 function DialogCloseButton({ className, ...props }: ComponentProps<typeof DialogPrimitive.Close>) {
   return (
-    <DialogPrimitive.Close
-      data-slot="dialog-close"
-      aria-label="Close"
-      className={cn("rounded-control p-1.5 text-body transition-colors hover:bg-card hover:text-heading", className)}
-      {...props}
-    >
+    <DialogPrimitive.Close data-slot="dialog-close" aria-label="Close" className={cn(dialogClasses.close, className)} {...props}>
       <X className="size-5" aria-hidden />
     </DialogPrimitive.Close>
   );
@@ -130,13 +135,7 @@ function DialogCloseButton({ className, ...props }: ComponentProps<typeof Dialog
 
 /** modals.md title: 20px, bold, heading colour. */
 function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn("m-0 text-xl leading-[1.25] font-bold text-heading", className)}
-      {...props}
-    />
-  );
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn(dialogClasses.title, className)} {...props} />;
 }
 
 function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
@@ -146,6 +145,7 @@ function DialogDescription({ className, ...props }: ComponentProps<typeof Dialog
 }
 
 export {
+  dialogClasses,
   Dialog,
   DialogClose,
   DialogCloseButton,

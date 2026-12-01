@@ -94,7 +94,7 @@ describe("the interview page", () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Delete interview?" });
     expect(dialog).toHaveTextContent("will be deleted, with its interview notes");
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
 
@@ -107,7 +107,7 @@ describe("the interview page", () => {
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(actions.deleteInterviewAndLeaveAction).not.toHaveBeenCalled();
   });
 
@@ -115,7 +115,7 @@ describe("the interview page", () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Delete interview?" });
     expect(dialog).toHaveTextContent(/Technical on Nov \d+ will be deleted, with its interview notes\. This can’t be undone\./);
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
   });
@@ -126,7 +126,7 @@ describe("the interview page", () => {
     const { user } = openPage(application("birch", { company: "Birch", interviews: [bare] }), bare);
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent(/Technical on \w+ \d+ will be deleted\. This can’t be undone\./);
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(/Technical on \w+ \d+ will be deleted\. This can’t be undone\./);
   });
 
   it("stays open and says why when deleting fails", async () => {
@@ -134,7 +134,7 @@ describe("the interview page", () => {
     const { user } = openPage();
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    const dialog = screen.getByRole("dialog", { name: "Delete interview?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Delete interview?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Interview not found");
   });
@@ -505,14 +505,16 @@ describe("Prep notes", () => {
     const { user } = page({ how_it_went: "Went well.", prep_notes: "Review caching" });
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its interview notes and prep notes. This can’t be undone.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "will be deleted, with its interview notes and prep notes. This can’t be undone.",
+    );
   });
 
   it("is named alone in the delete warning when it is all there is", async () => {
     const { user } = page({ prep_notes: "Review caching" });
     await user.click(screen.getByRole("button", { name: /^More actions/ }));
     await user.click(screen.getByRole("menuitem", { name: "Delete interview" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("will be deleted, with its prep notes. This can’t be undone.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("will be deleted, with its prep notes. This can’t be undone.");
   });
 });
 
