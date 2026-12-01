@@ -213,6 +213,40 @@ export const PhoneLinkErrorLight: Story = { ...PhoneLinkError, globals: { ...MOB
 /** The narrowest phone, 320px, with the longest error. */
 export const NarrowLinkError: Story = linkError({ reason: "not_found", board: "greenhouse" }, NARROW);
 
+/**
+ * Opened from the postings list, or the header's Save posting (BIG-305): Save posting is the brand
+ * button, the form's submit, so Enter saves a posting; Add application is secondary.
+ */
+const savesPosting: Story = {
+  args: { saves: "posting" },
+  play: async ({ userEvent }) => {
+    const panel = await form();
+    const save = within(panel).getByRole("button", { name: "Save posting" });
+    const add = within(panel).getByRole("button", { name: "Add application" });
+    await expect(save).toHaveClass("btn-brand");
+    await expect(add).not.toHaveClass("btn-brand");
+    await expect(save).toHaveAttribute("type", "submit");
+    await userEvent.type(within(panel).getByRole("textbox", { name: /^Company/ }), "Shopify");
+    await userEvent.type(within(panel).getByRole("textbox", { name: /^Title/ }), "Senior Developer{Enter}");
+    await waitFor(() => expect(createPostingAction).toHaveBeenCalledWith({ company: "Shopify", title: "Senior Developer" }));
+    await expect(createApplicationAction).not.toHaveBeenCalled();
+  },
+};
+export const SavesPostingDesktop: Story = { ...savesPosting, ...DESKTOP };
+/** On a phone the brand Save posting spans the sheet, over Add application. */
+export const SavesPostingMobile: Story = {
+  ...savesPosting,
+  ...MOBILE,
+  play: async (context) => {
+    const panel = await form();
+    const save = within(panel).getByRole("button", { name: "Save posting" }).getBoundingClientRect();
+    const add = within(panel).getByRole("button", { name: "Add application" }).getBoundingClientRect();
+    await expect(save.bottom).toBeLessThanOrEqual(add.top);
+    await expect(save.width).toBe(add.width);
+    await savesPosting.play!(context);
+  },
+};
+
 // Save posting (BIG-304): the same link, or company and title, saved as a posting with no applied date.
 
 /** The company and title, trimmed, saved as a posting: no applied date. */

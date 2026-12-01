@@ -45,6 +45,7 @@ export const Default: Story = {
 const WIDE_LINE: [role: "link" | "button", name: string][] = [
   ["link", "Bigfoot home"],
   ["link", "Home"],
+  ["link", "Postings"],
   ["link", "Applications"],
   ["link", "Interviews"],
   ["button", "Add"],
@@ -75,7 +76,7 @@ export const NarrowWideLight: Story = { ...NarrowWide, globals: { ...NARROW_WIDE
 
 /**
  * The + Add opened (BIG-272): a menu inside the header, so in the banner landmark, with Add
- * application and Add interview, each with its icon, the interview's application not yet chosen.
+ * application, Save posting, and Add interview, each with its icon, the interview's application not yet chosen.
  */
 export const AddOpen: Story = {
   play: async ({ canvas, canvasElement }) => {
@@ -85,9 +86,10 @@ export const AddOpen: Story = {
     const items = within(menu).getAllByRole("menuitem");
     await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
       ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
       ["Add interview", "/interviews/new"],
     ]);
-    await expect(items.map((item) => item.querySelectorAll("svg").length)).toEqual([1, 1]);
+    await expect(items.map((item) => item.querySelectorAll("svg").length)).toEqual([1, 1, 1]);
   },
 };
 
@@ -102,6 +104,15 @@ export const AddByKeyboard: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
+  },
+};
+
+/** On the postings list or a posting page (BIG-305): its pill is current, between Home and Applications. */
+export const Postings: Story = {
+  args: { current: "/postings" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Postings" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
   },
 };
 
@@ -169,7 +180,7 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
  * interviews (BIG-308), and Account as large rows with `current` marked, Dark mode (BIG-271), and Sign out, each at least
  * 44 px tall.
  */
-async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Applications" | "Interviews" | null) {
+async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Postings" | "Applications" | "Interviews" | null) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
   const menu = await screen.findByRole("dialog", { name: "Menu" });
   const doc = canvasElement.ownerDocument.documentElement;
@@ -184,6 +195,7 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Ap
   const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
     ["Home", "/home"],
+    ["Postings", "/postings"],
     ["Applications", "/applications"],
     ["Interviews", "/interviews"],
     ["Account", "/account"],
@@ -223,6 +235,15 @@ export const PhoneNarrow: Story = {
   play: async ({ canvasElement }) => {
     await expectPhoneHeader(canvasElement);
     await expectPhoneMenu(canvasElement, "Applications");
+  },
+};
+
+/** On the postings list, on a 375 px phone (BIG-305): Postings is marked in the menu, between Home and Applications. */
+export const PhonePostings: Story = {
+  ...PHONE,
+  args: { current: "/postings" },
+  play: async ({ canvasElement }) => {
+    await expectPhoneMenu(canvasElement, "Postings");
   },
 };
 
@@ -286,6 +307,7 @@ export const PhoneAddOpen: Story = {
     const links = within(drawer).getAllByRole("link");
     await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
       ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
       ["Add interview", "/interviews/new"],
     ]);
     await expect(Math.min(...links.map((link) => link.getBoundingClientRect().height))).toBeGreaterThanOrEqual(64);

@@ -1,9 +1,7 @@
 "use client";
 
-import { useId } from "react";
 import Link from "next/link";
 import {
-  Badge,
   Button,
   Card,
   ExternalLink,
@@ -19,45 +17,39 @@ import { MARKED_ROW_CLASSES, SampleBadge } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import { useAddedApplication } from "@/features/applications/filtered-applications/applications-view";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
+import { NoPostings } from "@/features/applications/no-applications/no-applications";
 import { locationText, postingHost, type Posting } from "@/lib/applications";
-import { applicationHref } from "@/lib/routes";
+import { postingHref } from "@/lib/routes";
 
 /**
- * The Postings card (GLOSSARY.md, BIG-304), above the applications table until postings get a tab of
- * their own (BIG-305): the job seeker's postings, newest first, each with its company and role,
- * location, when it was saved, its posting link, and Mark applied. A row opens its page from anywhere
- * on it; the posting link and Mark applied sit above that link. On a phone each row stacks, Mark
- * applied last. Outside the table's progress filter, sort, and counts, and not shown at all while
- * there are none. The row just saved from Save posting is marked, as the table marks the row just added.
+ * The postings list (GLOSSARY.md, BIG-305), the card on the postings page: the job seeker's postings,
+ * newest first, each with its company and role, location, when it was saved, its posting link, and
+ * Mark applied, which takes it off the list. A row opens its posting page from anywhere on it; the
+ * posting link and Mark applied sit above that link. On a phone each row stacks, Mark applied last
+ * and full width. The row just saved from Save posting is marked, as the applications list marks the
+ * row just added. With none, Bigfoot and Save posting.
  */
-export function PostingsCard({ postings }: { postings: Posting[] }) {
-  const headingId = useId();
+export function PostingsList({ postings }: { postings: Posting[] }) {
   const added = useAddedApplication();
-  if (postings.length === 0) return null;
   return (
     <Card edge="line" asChild>
-      <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-1 p-5 sm:p-7">
-        <div className="flex items-center gap-2.5">
-          <h2 id={headingId} className="m-0 type-section text-heading">
-            Postings
-          </h2>
-          <Badge tone="neutral">
-            {postings.length}
-            <span className="sr-only"> {postings.length === 1 ? "role" : "roles"} to apply to</span>
-          </Badge>
-        </div>
-        <ItemGroup>
-          {postings.map((posting) => (
-            <PostingRow key={posting.id} posting={posting} marked={posting.id === added} />
-          ))}
-        </ItemGroup>
+      <section aria-label="Postings" className="flex min-w-0 flex-col px-5 py-1 sm:px-7">
+        {postings.length === 0 ? (
+          <NoPostings />
+        ) : (
+          <ItemGroup>
+            {postings.map((posting) => (
+              <PostingRow key={posting.id} posting={posting} marked={posting.id === added} />
+            ))}
+          </ItemGroup>
+        )}
       </section>
     </Card>
   );
 }
 
 /** A marked row's fill reaches past the card's text, so the row's content keeps its place. */
-const MARKED_POSTING_ROW = `-mx-3 rounded-control px-3 first:pt-5 ${MARKED_ROW_CLASSES}`;
+const MARKED_POSTING_ROW = `-mx-3 rounded-control px-3 ${MARKED_ROW_CLASSES}`;
 
 function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolean }) {
   const location = locationText(app);
@@ -69,7 +61,7 @@ function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolea
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <ItemTitle className="type-card-title group-hover/item:text-fg-brand-strong">
               <ItemLink asChild>
-                <Link href={applicationHref(app.id)} prefetch>
+                <Link href={postingHref(app.id)} prefetch>
                   <span className="sr-only">Open </span>
                   {app.company}
                   <span className="sr-only">, {app.title}</span>
@@ -100,8 +92,8 @@ function PostingRow({ posting: app, marked }: { posting: Posting; marked: boolea
             )}
           </p>
         </ItemContent>
-        <ItemActions className="relative z-10 self-start sm:self-center">
-          <MarkApplied posting={app} />
+        <ItemActions className="relative z-10 self-start max-sm:w-full sm:self-center">
+          <MarkApplied posting={app} place="list" />
         </ItemActions>
       </li>
     </Item>

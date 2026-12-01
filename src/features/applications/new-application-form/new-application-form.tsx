@@ -19,14 +19,17 @@ import { todayLocal } from "@/features/applications/local-datetime/local-datetim
 import { APPLICATION_MAX_LENGTHS } from "@/lib/applications";
 import { LINK_OR_DETAILS } from "@/lib/posting-links";
 import type { FieldErrors } from "@/lib/validation";
-import { applicationAddedHref, applicationHref } from "@/lib/routes";
+import { applicationAddedHref, applicationHref, postingHref, postingSavedHref } from "@/lib/routes";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 
 /** What Add application asks for: a posting link (BIG-284), or the details that name an application (BIG-283). */
 const ASKED = ["posting_url", "company", "title"] as const;
 
 /** What the form adds: an application (Add application), or a posting (Save posting, BIG-304). */
-type Kind = "application" | "posting";
+export type Kind = "application" | "posting";
+
+/** Each kind's button: the brand one is the form's submit, so Enter in a field does it too. */
+const BUTTON_TEXT: Record<Kind, string> = { application: "Add application", posting: "Save posting" };
 
 /** What was added, for the toast: its company and title may be the posting's. */
 type Added = { id: string; company: string; title: string; kind: Kind };
@@ -36,12 +39,13 @@ type Added = { id: string; company: string; title: string; kind: Kind };
  * company, title, location, and salary (BIG-284), or the company and title (BIG-283). With a link,
  * a typed company and title win over the posting's, and still add it if the link gives no posting.
  * Add application adds an application, applied on the job seeker's today, sent and never shown; Save
- * posting (BIG-304) takes the same and saves a posting instead. Either goes to the applications page
- * with the new row marked, in the table or the Postings card, and says so in a toast whose Open opens
+ * posting (BIG-304) takes the same and saves a posting instead. `saves` is the brand button, the
+ * form's submit; the other kind is secondary (BIG-305). An application goes to the applications list,
+ * and a posting to the postings list, with the new row marked, and a toast says so, whose Open opens
  * its page.
  * Leaving with anything typed asks first, through the nearest `UnsavedChanges` (AddApplicationDialog's).
  */
-export function NewApplicationForm() {
+export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) {
   const router = useRouter();
   const tracker = useSaveStatus();
   const details = useDetails({
@@ -59,6 +63,7 @@ export function NewApplicationForm() {
   const [adding, setAdding] = useState<{ reading: boolean; kind: Kind }>({ reading: false, kind: "application" });
   // Once it's added, the form is on its way out: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
+  const otherKind: Kind = saves === "posting" ? "application" : "posting";
   const filledIn = ASKED.find((name) => details.values[name] !== "");
   useUnsavedChanges(!added && filledIn !== undefined, () => {
     if (filledIn) document.getElementById(`${details.id}-${filledIn}`)?.focus();
@@ -66,7 +71,7 @@ export function NewApplicationForm() {
 
   function done(result: Added) {
     setAdded(true);
-    router.push(applicationAddedHref(result.id));
+    router.push(result.kind === "posting" ? postingSavedHref(result.id) : applicationAddedHref(result.id));
     announceAdded(result);
   }
 
@@ -82,7 +87,7 @@ export function NewApplicationForm() {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    add("application");
+    add(saves);
   }
 
   /** Adds an application applied today (Add application), or saves a posting (Save posting). */
@@ -137,8 +142,8 @@ export function NewApplicationForm() {
       <AddFormActions
         tracker={tracker}
         label="New application"
-        submitText="Add application"
-        otherAdd={{ text: "Save posting", onClick: () => add("posting") }}
+        submitText={BUTTON_TEXT[saves]}
+        otherAdd={{ text: BUTTON_TEXT[otherKind], onClick: () => add(otherKind) }}
         place="dialog"
         savingText={savingText(adding)}
         failureShown={Boolean(details.fieldErrors.posting_url)}
@@ -187,7 +192,7 @@ function announceAdded({ id, company, title, kind }: Added) {
     description: title,
     action: (
       <Button asChild variant="secondary" size="sm">
-        <Link href={applicationHref(id)}>
+        <Link href={kind === "posting" ? postingHref(id) : applicationHref(id)}>
           Open<span className="sr-only"> {company}</span>
         </Link>
       </Button>

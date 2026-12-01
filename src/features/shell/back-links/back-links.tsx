@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { POSTINGS_HREF } from "@/lib/routes";
 
 /**
  * The pages a link can lead back to in the view the job seeker left them in: the applications list
@@ -69,6 +70,11 @@ export function BackLink({ href, children }: { href: string; children: string })
 /** "← Home": Home has one view, so the link is plain (BIG-269). */
 export function HomeBackLink() {
   return <BackLink href="/home">Home</BackLink>;
+}
+
+/** "← Postings", back to the postings list (BIG-305), which has one view. */
+export function PostingsBackLink() {
+  return <BackLink href={POSTINGS_HREF}>Postings</BackLink>;
 }
 
 /** "← Applications", back to the applications list with the filter and sort it was left with (BIG-252). */

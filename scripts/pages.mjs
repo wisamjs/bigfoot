@@ -5,10 +5,11 @@
 //   holdsApplications
 //             opens the page as the job seeker holding scripts/dev-applications.mjs's applications,
 //             as `application` does, for a page that lists them
-//   params, application, interview
+//   params, application, posting, interview
 //             what fills a dynamic route's [id] and [interviewId] (scripts/page-path.mjs); a page
-//             with `application` is opened by a job seeker holding scripts/dev-applications.mjs's
-//             applications, and `interview` names the title of one of that application's interviews
+//             with `application` or `posting` is opened by a job seeker holding
+//             scripts/dev-applications.mjs's applications and postings, and `interview` names the
+//             title of one of that application's interviews
 //   redirect  the page must redirect instead (a11y skips it): a path means an HTTP redirect there
 //             (src/proxy.ts: signed-out visitors go to /sign-in with `next`); true allows the
 //             redirect a page streams while it renders
@@ -86,6 +87,53 @@ export const PAGES = [
       { name: "interviews-none", applications: "none", steps: [], expect: "All quiet in the woods" },
     ],
   },
+  // The postings list (BIG-305): newest first, each with Mark applied, which asks when.
+  { path: "/postings", signedIn: false, redirect: "/sign-in" },
+  {
+    path: "/postings",
+    signedIn: true,
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: a posting's row.
+    expect: "Senior Frontend Engineer",
+    states: [
+      { name: "postings-none", applications: "none", steps: [], expect: "Postings you save show up here." },
+      {
+        name: "postings-mark-applied",
+        steps: [{ click: "main button", text: "Mark applied" }],
+        expect: "When did you apply?",
+      },
+      // Save posting in the heading opens Add application with Save posting as its brand button.
+      {
+        name: "postings-save-posting",
+        steps: [{ click: "main a", text: "Save posting" }],
+        expect: "From Ashby or Greenhouse",
+      },
+    ],
+  },
+  { path: "/postings/[id]", signedIn: false, params: { id: "unknown" }, redirect: "/sign-in" },
+  {
+    // A posting's page (BIG-305): "← Postings", its details, Mark applied, and ⋯ with Delete posting.
+    path: "/postings/[id]",
+    signedIn: true,
+    posting: "Ramp",
+    expect: "Reveal",
+    states: [
+      { name: "posting-mark-applied", steps: [{ click: "main button", text: "Mark applied" }], expect: "When did you apply?" },
+      {
+        name: "posting-delete-confirmation",
+        steps: [
+          { click: 'button[aria-label^="More actions"]', pointer: true },
+          { click: '[role="menuitem"]', text: "Delete posting" },
+        ],
+        expect: "will be deleted",
+      },
+    ],
+  },
+  // An application's id at a posting's address opens the application's page, and the other way round.
+  { path: "/postings/[id]", signedIn: true, application: "Datadog", redirect: true },
+  { path: "/applications/[id]", signedIn: true, posting: "Plaid", redirect: true },
+  // A deleted posting, a malformed id and another job seeker's posting look the same.
+  { path: "/postings/[id]", signedIn: true, params: { id: "not-a-posting" }, expect: "Posting not found" },
   // The applications list (BIG-252): filtered by progress (`?progress=`) and sorted (`?sort=`).
   { path: "/applications", signedIn: false, redirect: "/sign-in" },
   {

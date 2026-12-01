@@ -29,6 +29,7 @@ describe("proxy", () => {
       "/sign-in",
       "/sign-up",
       "/home",
+      "/postings/:path*",
       "/applications/:path*",
       "/interviews/:path*",
       "/account",
@@ -69,7 +70,7 @@ describe("proxy", () => {
     expect(run("/sign-in", session, "POST")).toBeUndefined();
   });
 
-  it.each(["/home?month=2026-12&day=2026-12-04", "/applications/a1/interviews/i1", "/account", "/account/journey-preview"])(
+  it.each(["/home?month=2026-12&day=2026-12-04", "/postings/p1", "/applications/a1/interviews/i1", "/account", "/account/journey-preview"])(
     "sends a signed-out visitor from %s to /sign-in, with the page as next",
     (path) => {
       const response = run(path, null);

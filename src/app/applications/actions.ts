@@ -2,7 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { interviewDeletedHref } from "@/lib/routes";
+import { applicationHref, interviewDeletedHref, POSTINGS_HREF } from "@/lib/routes";
 import * as api from "@/lib/api";
 import {
   applicationsTag,
@@ -119,7 +119,7 @@ export async function updatePostingAction(id: string, changes: Partial<PostingFi
 
 /**
  * Mark applied (GLOSSARY.md, posting): the posting becomes an In progress application, applied on
- * `appliedOn` (the job seeker's today), with the same id, so its page re-renders as the application's.
+ * `appliedOn`, with the same id. The postings list it was pressed on re-renders without it.
  */
 export async function markAppliedAction(id: string, appliedOn: string) {
   return run(
@@ -128,10 +128,25 @@ export async function markAppliedAction(id: string, appliedOn: string) {
   );
 }
 
-/** Deletes the posting and goes to the applications page, where postings are listed for now (BIG-305). */
+/**
+ * Mark applied from the posting page (BIG-305): as markAppliedAction, then on to the new application's
+ * page. The posting page it was pressed on would redirect there once refreshed, so this redirects
+ * instead of refreshing.
+ */
+export async function markAppliedAndOpenAction(id: string, appliedOn: string) {
+  const result = await run(
+    (jobSeekerId) => api.markApplied(jobSeekerId, id, appliedOn),
+    applicationErrors({ applied_on: appliedOn }, { creating: false }),
+    { refreshes: false },
+  );
+  if (result.ok) redirect(applicationHref(id));
+  return result;
+}
+
+/** Deletes the posting and goes to the postings list (BIG-305). */
 export async function deletePostingAction(id: string) {
   const result = await run((jobSeekerId) => api.deletePosting(jobSeekerId, id), {}, { refreshes: false });
-  if (result.ok) redirect("/applications");
+  if (result.ok) redirect(POSTINGS_HREF);
   return result;
 }
 

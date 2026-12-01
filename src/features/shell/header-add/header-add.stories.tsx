@@ -36,8 +36,9 @@ export const Open: Story = {
     const items = within(menu).getAllByRole("menuitem");
     await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
       ["Add application", "/applications/new"],
+      ["Save posting", "/applications/new?save=posting"],
       ["Add interview", "/interviews/new"],
     ]);
-    await expect(items.map((item) => item.querySelector("svg")?.checkVisibility())).toEqual([true, true]);
+    await expect(items.map((item) => item.querySelector("svg")?.checkVisibility())).toEqual([true, true, true]);
   },
 };

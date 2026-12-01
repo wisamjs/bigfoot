@@ -13,7 +13,7 @@ export const locationCellClasses = "hidden md:table-cell";
 export const progressCellClasses = "hidden sm:table-cell";
 export const nextCellClasses = "hidden sm:table-cell";
 
-/** The look of the row just added (BIG-283), here and in the Postings card (BIG-304): a soft brand fill inside a brand-tinted ring. */
+/** The look of the row just added (BIG-283), here and in the postings list (BIG-305): a soft brand fill inside a brand-tinted ring. */
 export const MARKED_ROW_CLASSES = "bg-brand-softer ring-2 ring-line-brand-subtle ring-inset";
 
 /** The applications list's own columns, which the journey's Where things stand doesn't have. */

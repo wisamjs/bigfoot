@@ -13,12 +13,12 @@ export function fillParams(path, params = {}) {
 }
 
 /**
- * Whether opening `page` needs scripts/dev-applications.mjs's data: an application, its
+ * Whether opening `page` needs scripts/dev-applications.mjs's data: an application or a posting, its
  * applications (`holdsApplications`), or the test share link (`shareLink`, its label), whose id is
  * made fresh each run.
  */
 export function needsData(page) {
-  return Boolean(page.application || page.holdsApplications || page.shareLink);
+  return Boolean(page.application || page.posting || page.holdsApplications || page.shareLink);
 }
 
 /**
@@ -32,7 +32,8 @@ export async function pagePath(page, jobSeekerId) {
 /**
  * The route's path for `page` as `jobSeekerId`, who holds the applications when `page.application` is
  * set. `page.interview` is the title of one of that application's interviews, for `[interviewId]`.
- * `page.shareLink` is the label of one of their share links, for `/journey/[id]`.
+ * `page.shareLink` is the label of one of their share links, for `/journey/[id]`. `page.posting` is the
+ * company of one of their postings, for its `[id]` (BIG-305).
  */
 async function routePath(page, jobSeekerId) {
   if (page.shareLink) {
@@ -40,6 +41,12 @@ async function routePath(page, jobSeekerId) {
     const link = links.find((l) => l.label === page.shareLink);
     if (!link) throw new Error(`${page.path}: no ${page.shareLink} share link for ${jobSeekerId}`);
     return fillParams(page.path, { id: link.id });
+  }
+  if (page.posting) {
+    const postings = await call(jobSeekerId, "GET", "/postings");
+    const found = postings.find((p) => p.company === page.posting);
+    if (!found) throw new Error(`${page.path}: no ${page.posting} posting for ${jobSeekerId}`);
+    return fillParams(page.path, { id: found.id });
   }
   if (!page.application) return fillParams(page.path, page.params);
   const applications = await call(jobSeekerId, "GET", "/applications");
