@@ -3,12 +3,12 @@ import { expect, waitFor } from "storybook/test";
 import { Avatar } from "@/components/shared/avatar/avatar";
 import { user } from "@/test/pages";
 
-// The job seeker's avatar, as the header's account menu and the Account page draw it, on the design
+// The job seeker's avatar, as the header's menus and the Account page draw it, on the design
 // system's Avatar: Google's photo, or their initials on the brand's soft fill while it loads or when
 // there is none. Decorative either way.
 const meta = {
   component: Avatar,
-  args: { user, size: "sm" },
+  args: { name: user.name, size: "sm" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md"] } },
   decorators: [(Story) => <div className="inline-flex rounded-card bg-card p-5">{Story()}</div>],
 } satisfies Meta<typeof Avatar>;
@@ -33,15 +33,23 @@ export const Medium: Story = {
 
 /** One name only: one letter. */
 export const OneName: Story = {
-  args: { user: { ...user, name: "Cher", firstName: "Cher" } },
+  args: { name: "Cher" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("C")).toBeVisible();
   },
 };
 
+/** No name, as on a share link made before Bigfoot stored names (BIG-329): a person icon in place of initials. */
+export const NoName: Story = {
+  args: { name: null },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("[data-slot=avatar] svg")).toBeVisible();
+  },
+};
+
 /** A photo: cover-fit in a circle, with an empty alt, as the name is written beside it. The initials show until it loads. */
 export const Photo: Story = {
-  args: { user: { ...user, image: "/icon-192.png" } },
+  args: { image: "/icon-192.png" },
   play: async ({ canvasElement }) => {
     const image = await waitFor(() => {
       const found = canvasElement.querySelector("img");
