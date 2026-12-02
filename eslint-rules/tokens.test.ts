@@ -1,5 +1,5 @@
 import { ESLint, RuleTester } from "eslint";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { tokensPlugin } from "./tokens.mjs";
 
 RuleTester.describe = describe;
@@ -101,16 +101,16 @@ const BUTTON = "src/components/ui/button/button.tsx";
 const SHARED = "src/components/shared/application-next/application-next.tsx";
 
 describe("eslint.config.mjs runs the token rules", () => {
-  const eslint = new ESLint();
+  // Only the token rules, without the TypeScript project service the type-checked rules need:
+  // starting it took over 60s on a loaded CI runner.
+  const eslint = new ESLint({
+    ruleFilter: ({ ruleId }) => ruleId.startsWith("tokens/"),
+    overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+  });
   const ruleIds = async (code: string, filePath: string) => {
     const [result] = await eslint.lintText(code, { filePath });
     return result.messages.map((m) => m.ruleId).filter((id) => id?.startsWith("tokens/"));
   };
-
-  // The first lint starts the TypeScript project service, which is slow on a cold CI runner.
-  beforeAll(async () => {
-    await eslint.lintText("", { filePath: BUTTON });
-  }, 60_000);
 
   it("on raw colours, radii and shadows everywhere in component code, the design system included", async () => {
     const code = 'export const a = "#fff rounded-[3px] shadow-sm";\n';

@@ -1,11 +1,16 @@
 // Without this, a typo in eslint.config.mjs's import boundaries could quietly allow everything:
 // each case lints one import as if it were a whole file in the folder under test.
 import { ESLint } from "eslint";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-const eslint = new ESLint();
+// Only the boundaries rule, without the TypeScript project service the type-checked rules need:
+// starting it took over 60s on a loaded CI runner.
+const eslint = new ESLint({
+  ruleFilter: ({ ruleId }) => ruleId.startsWith("boundaries/"),
+  overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+});
 
-// Real files, so the TypeScript project service can parse them; only their text is replaced.
+// Real files, so the config's rules for each folder apply; only their text is replaced.
 const IN = {
   ui: "src/components/ui/badge/badge.tsx",
   shared: "src/components/shared/date-tile/date-tile.tsx",
@@ -29,12 +34,6 @@ async function blocked(from: string, source: string) {
 }
 
 describe("import boundaries", () => {
-  // The first lint starts the TypeScript project service, which takes over 10s on a cold CI
-  // runner; after that each case takes about 100ms.
-  beforeAll(async () => {
-    await eslint.lintText("", { filePath: IN.ui });
-  }, 60_000);
-
   it.each([
     [IN.ui, "@/lib/applications"],
     [IN.ui, "@/features/auth"],
