@@ -35,9 +35,9 @@ const meta = {
         <DropdownMenuItem disabled>Archive (coming soon)</DropdownMenuItem>
         <DropdownMenuItem>Move the application to another stage of the search</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup value="in_progress">
-          <DropdownMenuRadioItem value="in_progress">In progress</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="done">Done</DropdownMenuRadioItem>
+        <DropdownMenuRadioGroup value="active">
+          <DropdownMenuRadioItem value="active">Active</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="closed">Closed</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">

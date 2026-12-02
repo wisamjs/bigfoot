@@ -65,10 +65,10 @@ export const Completed: Story = {
   },
 };
 
-export const DoneApplication: Story = {
-  args: { app: { ...lumen, status: "done", outcome: "rejected" }, interview: completed },
+export const ClosedApplication: Story = {
+  args: { app: { ...lumen, status: "closed", outcome: "rejected" }, interview: completed },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Done · Rejected")).toBeVisible();
+    await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
     await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();
   },
 };
@@ -211,14 +211,14 @@ export const Postpone: Story = {
 };
 
 /** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned. */
-const rejected = { ...lumen, status: "done" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
+const rejected = { ...lumen, status: "closed" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
 
 export const Abandoned: Story = {
   args: { app: rejected, interview: unscheduled },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No date")).toBeVisible();
     await expect(canvas.getByText("Didn’t happen")).toBeVisible();
-    await expect(canvas.getByText("Done · Rejected")).toBeVisible();
+    await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
   },
 };
 

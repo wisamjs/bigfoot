@@ -4,10 +4,10 @@
 
 import { DATE_TBD } from "@/lib/format";
 
-export const STATUSES = ["in_progress", "done"] as const;
+export const STATUSES = ["active", "closed"] as const;
 export type Status = (typeof STATUSES)[number];
 
-/** Required when an application is Done, and only then. */
+/** Required when an application is Closed, and only then. */
 export const OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
@@ -119,7 +119,7 @@ export type Interview = {
   category: InterviewCategory;
   /** Interview title: the job seeker's own name for it, never blank. */
   title: string;
-  /** ISO timestamp; null when the interview is Unscheduled (docs/adr/0009), or Abandoned once its application is Done. */
+  /** ISO timestamp; null when the interview is Unscheduled (docs/adr/0009), or Abandoned once its application is Closed. */
   at: string | null;
   /** Interview notes, what they asked: the questions, one per line; null when there are none. */
   what_they_asked: string | null;
@@ -150,18 +150,18 @@ export type Application = {
   /** ISO date, YYYY-MM-DD */
   applied_on: string;
   status: Status;
-  /** Set exactly when the status is done. */
+  /** Set exactly when the status is closed. */
   outcome: Outcome | null;
   /**
-   * Done date: ISO date (YYYY-MM-DD) the application was marked Done, set then and cleared on
-   * Reopen; null while In progress and for one marked Done before Bigfoot recorded it.
+   * Closed date: ISO date (YYYY-MM-DD) the application was closed, set then and cleared on
+   * Reopen; null while Active and for one closed before Bigfoot recorded it.
    */
-  done_on: string | null;
-  /** Outcome note: what the company said when it ended; only while Done, and null when there is none. */
+  closed_on: string | null;
+  /** Outcome note: what the company said when it ended; only while Closed, and null when there is none. */
   outcome_note: string | null;
   /** Ordered by date, then Unscheduled interviews in the order added. */
   interviews: Interview[];
-  /** Derived by the API: In progress with no upcoming interview, Scheduled or Unscheduled, including a new application. */
+  /** Derived by the API: Active with no upcoming interview, Scheduled or Unscheduled, including a new application. */
   is_waiting: boolean;
   /** While waiting: an ISO timestamp (the last completed interview) or an ISO date (applied). */
   waiting_since: string | null;
@@ -211,17 +211,17 @@ export type NewApplication = Pick<ApplicationFields, "company" | "title" | "appl
 export type NewPosting = Pick<PostingFields, "company" | "title">;
 
 /**
- * Whether one interview happened, as the Mark done dialog answers it (GLOSSARY.md, Abandoned): the
+ * Whether one interview happened, as the Close dialog answers it (GLOSSARY.md, Abandoned): the
  * date it took place, the date it already has (kept), or null when it didn't happen.
  */
 export type InterviewAnswer = { id: string; at: string | null };
 
-/** A change to an application: its fields, and when marking it Done, the Mark done dialog's answers. */
+/** A change to an application: its fields, and when closing it, the Close dialog's answers. */
 export type ApplicationChanges = Partial<ApplicationFields> & { interviews?: InterviewAnswer[] };
 
 /**
  * What a form sends: `at` is null while no date and time has been given. Validation refuses that
- * unless `noDate` is set: the job seeker chose no date (Date TBD, or Didn't happen on a Done
+ * unless `noDate` is set: the job seeker chose no date (Date TBD, or Didn't happen on a Closed
  * application), so null is sent and the interview is Unscheduled, or Abandoned.
  */
 export type InterviewFields = Pick<Interview, "category" | "title" | InterviewNotesField | "prep_notes"> & {
@@ -247,8 +247,8 @@ export function questions(whatTheyAsked: string | null): string[] {
 type Option = { label: string };
 
 export const STATUS_OPTIONS: Record<Status, Option> = {
-  in_progress: { label: "In progress" },
-  done: { label: "Done" },
+  active: { label: "Active" },
+  closed: { label: "Closed" },
 };
 
 export const LOCATION_OPTIONS: Record<Location, Option> = {
@@ -321,8 +321,8 @@ export function titleForCategory(title: string, from: InterviewCategory, to: Int
   return title.trim() === "" || title.toLowerCase() === categoryLabel(from).toLowerCase() ? categoryLabel(to) : title;
 }
 
-export function isDone(app: Application) {
-  return app.status === "done";
+export function isClosed(app: Application) {
+  return app.status === "closed";
 }
 
 /** Unscheduled (GLOSSARY.md, docs/adr/0009): an upcoming interview with no date and time yet. */
@@ -334,12 +334,12 @@ export function isUnscheduled(interview: Pick<Interview, "at">): boolean {
 export const DIDNT_HAPPEN = "Didn’t happen";
 
 /**
- * Abandoned (GLOSSARY.md, docs/adr/0009): an interview with no date on a Done application. It never
+ * Abandoned (GLOSSARY.md, docs/adr/0009): an interview with no date on a Closed application. It never
  * took place because the application ended first. Worked out, never stored, so Reopen makes it
  * Unscheduled again.
  */
 export function isAbandoned(app: Pick<Application, "status">, interview: Pick<Interview, "at">): boolean {
-  return app.status === "done" && interview.at === null;
+  return app.status === "closed" && interview.at === null;
 }
 
 /** An interview known to have a date: a Scheduled one. */
@@ -374,12 +374,12 @@ export function nextInterview(app: Pick<Application, "interviews" | "status">): 
 }
 
 /**
- * The interviews the Mark done dialog asks about, when an In progress application is marked Done:
+ * The interviews the Close dialog asks about, when an Active application is closed:
  * its Unscheduled ones, and its Scheduled ones dated after `now`, in Round order. Empty for
- * a Done application, whose outcome can change without asking again.
+ * a Closed application, whose outcome can change without asking again.
  */
 export function interviewsToAsk(app: Pick<Application, "interviews" | "status">, now: Date): Interview[] {
-  if (app.status === "done") return [];
+  if (app.status === "closed") return [];
   return app.interviews.filter((i) => i.at === null || Date.parse(i.at) > now.getTime()).toSorted(byInterviewOrder);
 }
 
@@ -415,12 +415,12 @@ export function lastCompletedInterview(app: Application): Interview | null {
   return app.interviews.findLast((i) => i.completed) ?? null;
 }
 
-/** Home's counts: In progress applications, Offers, upcoming interviews, and applications waiting to hear back. */
+/** Home's counts: Active applications, Offers, upcoming interviews, and applications waiting to hear back. */
 export function getStats(apps: Application[]) {
-  const open = apps.filter((a) => !isDone(a));
+  const open = apps.filter((a) => !isClosed(a));
   return {
-    inProgress: open.length,
-    offers: apps.filter((a) => isDone(a) && a.outcome === "offer").length,
+    active: open.length,
+    offers: apps.filter((a) => isClosed(a) && a.outcome === "offer").length,
     upcoming: getUpcoming(apps).length,
     waiting: open.filter((a) => a.is_waiting).length,
   };
@@ -434,9 +434,9 @@ function count(n: number, one: string, many: string) {
  * One count in a page's summary line: the applications page's (applicationsSummary), where `offers`
  * shows in the success colour, or the interviews page's (interviewsSummary).
  */
-export type SummaryCount = { id: "in-progress" | "offers" | "done" | "coming-up" | "date-tbd" | "completed"; text: string };
+export type SummaryCount = { id: "active" | "offers" | "closed" | "coming-up" | "date-tbd" | "completed"; text: string };
 
-/** Home's Next up: the soonest Scheduled upcoming interview of an In progress application, if any. */
+/** Home's Next up: the soonest Scheduled upcoming interview of an Active application, if any. */
 export function nextUp(apps: Application[]): DatedInterview | null {
   return getUpcoming(apps)[0] ?? null;
 }
@@ -453,7 +453,7 @@ const byDate = (a: DatedInterview, b: DatedInterview) => a.interview.at.localeCo
 /** Scheduled upcoming interviews of open applications, soonest first. Unscheduled ones are getUnscheduled's. */
 export function getUpcoming(apps: Application[]): DatedInterview[] {
   return apps
-    .filter((a) => !isDone(a))
+    .filter((a) => !isClosed(a))
     .flatMap((a) => dated(a, upcomingInterviews(a).filter(isScheduled)))
     .toSorted(byDate);
 }
@@ -463,22 +463,22 @@ export function getUpcoming(apps: Application[]): DatedInterview[] {
  * order of the applications, then each one's order added.
  */
 export function getUnscheduled(apps: Application[]): DatedInterview<Interview>[] {
-  return apps.filter((a) => !isDone(a)).flatMap((a) => dated(a, upcomingInterviews(a).filter(isUnscheduled)));
+  return apps.filter((a) => !isClosed(a)).flatMap((a) => dated(a, upcomingInterviews(a).filter(isUnscheduled)));
 }
 
 /**
  * The interviews calendar's interviews, by date: every Scheduled one of open applications, and the
- * completed ones of Done applications. A Done application's interviews still to come never
+ * completed ones of Closed applications. A Closed application's interviews still to come never
  * happen, and an Unscheduled interview has no day to show on.
  */
 export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
   return apps
-    .flatMap((a) => dated(a, (isDone(a) ? a.interviews.filter((i) => i.completed) : a.interviews).filter(isScheduled)))
+    .flatMap((a) => dated(a, (isClosed(a) ? a.interviews.filter((i) => i.completed) : a.interviews).filter(isScheduled)))
     .toSorted(byDate);
 }
 
 /**
- * The interviews page's Completed list: every Completed interview, of In progress and Done
+ * The interviews page's Completed list: every Completed interview, of Active and Closed
  * applications alike, newest first. Unscheduled and Abandoned interviews have no date, so are never
  * Completed.
  */
@@ -500,22 +500,22 @@ export function interviewsSummary(apps: Application[]): SummaryCount[] {
 }
 
 export type ApplicationGroup = {
-  id: "waiting" | "unscheduled" | "scheduled" | "offer" | "done";
+  id: "waiting" | "unscheduled" | "scheduled" | "offer" | "closed";
   label: string;
   applications: Application[];
 };
 
-/** Done applications that ended without an Offer: the applications list's optional Done group. */
-export function doneWithoutOffer(apps: Application[]): Application[] {
-  return apps.filter((a) => isDone(a) && a.outcome !== "offer");
+/** Closed applications that ended without an Offer: the applications list's optional Closed group. */
+export function closedWithoutOffer(apps: Application[]): Application[] {
+  return apps.filter((a) => isClosed(a) && a.outcome !== "offer");
 }
 
-/** The progress of an In progress application whose upcoming interviews are all Unscheduled. */
+/** The progress of an Active application whose upcoming interviews are all Unscheduled. */
 export const UNSCHEDULED_PROGRESS_LABEL = "Next round · date TBD";
 
 /** The applications list's groups, furthest along first; only the groups `shown` are kept, and empty ones are left out. */
 export function getApplicationGroups(apps: Application[], { shown = "all" }: { shown?: ProgressFilter } = {}): ApplicationGroup[] {
-  const open = apps.filter((a) => !isDone(a));
+  const open = apps.filter((a) => !isClosed(a));
   const groups: ApplicationGroup[] = [
     { id: "scheduled", label: "Interview scheduled", applications: open.filter((a) => nextScheduledInterview(a)) },
     {
@@ -524,25 +524,25 @@ export function getApplicationGroups(apps: Application[], { shown = "all" }: { s
       applications: open.filter((a) => !a.is_waiting && !nextScheduledInterview(a)),
     },
     { id: "waiting", label: "Waiting", applications: open.filter((a) => a.is_waiting) },
-    { id: "offer", label: "Offer", applications: apps.filter((a) => isDone(a) && a.outcome === "offer") },
-    { id: "done", label: "Done", applications: doneWithoutOffer(apps) },
+    { id: "offer", label: "Offer", applications: apps.filter((a) => isClosed(a) && a.outcome === "offer") },
+    { id: "closed", label: "Closed", applications: closedWithoutOffer(apps) },
   ];
   return groups.filter((g) => g.applications.length > 0 && shows(shown, g.id));
 }
 
 /**
- * What the applications list shows: All (In progress applications and Offers, the
- * default) or one progress value, Done included. In the URL as `?progress=waiting`.
+ * What the applications list shows: All (Active applications and Offers, the
+ * default) or one progress value, Closed included. In the URL as `?progress=waiting`.
  */
 export type ProgressFilter = "all" | ApplicationGroup["id"];
 
-/** The progress values, in progress order: the filter's choices after All. */
+/** The progress values, in order of progress: the filter's choices after All. */
 export const PROGRESS_VALUES = [
   "scheduled",
   "unscheduled",
   "waiting",
   "offer",
-  "done",
+  "closed",
 ] as const satisfies readonly ApplicationGroup["id"][];
 
 /** A progress value named in the URL, or All for anything else. */
@@ -551,16 +551,16 @@ export function parseProgressFilter(value: string | null | undefined): ProgressF
 }
 
 function shows(shown: ProgressFilter, group: ApplicationGroup["id"]): boolean {
-  if (shown === "all") return group !== "done";
+  if (shown === "all") return group !== "closed";
   return group === shown;
 }
 
 /**
  * How many applications each choice of the progress filter shows: All, then each progress value.
- * Applications in no group (In progress, not Waiting, nothing ahead) count for none.
+ * Applications in no group (Active, not Waiting, nothing ahead) count for none.
  */
 export function progressCounts(apps: Application[]): Record<ProgressFilter, number> {
-  const counts: Record<ProgressFilter, number> = { all: 0, scheduled: 0, unscheduled: 0, waiting: 0, offer: 0, done: 0 };
+  const counts: Record<ProgressFilter, number> = { all: 0, scheduled: 0, unscheduled: 0, waiting: 0, offer: 0, closed: 0 };
   for (const app of apps) {
     const group = groupOf(app);
     if (group === null) continue;
@@ -571,15 +571,15 @@ export function progressCounts(apps: Application[]): Record<ProgressFilter, numb
 }
 
 /**
- * The line under the applications page's heading: "12 In progress · 1 Offer · 4 Done", the
- * counts that aren't zero. Done counts the Done applications that aren't Offers.
+ * The line under the applications page's heading: "12 Active · 1 Offer · 4 Closed", the
+ * counts that aren't zero. Closed counts the Closed applications that aren't Offers.
  */
 export function applicationsSummary(apps: Application[]): SummaryCount[] {
-  const offers = apps.filter((a) => isDone(a) && a.outcome === "offer").length;
+  const offers = apps.filter((a) => isClosed(a) && a.outcome === "offer").length;
   const counts: [SummaryCount["id"], number, string, string][] = [
-    ["in-progress", apps.filter((a) => !isDone(a)).length, "In progress", "In progress"],
+    ["active", apps.filter((a) => !isClosed(a)).length, "Active", "Active"],
     ["offers", offers, "Offer", "Offers"],
-    ["done", doneWithoutOffer(apps).length, "Done", "Done"],
+    ["closed", closedWithoutOffer(apps).length, "Closed", "Closed"],
   ];
   return counts.filter(([, n]) => n > 0).map(([id, n, one, many]) => ({ id, text: count(n, one, many) }));
 }
@@ -612,12 +612,12 @@ export const PROGRESS_LABELS: Record<ApplicationGroup["id"], string> = {
   unscheduled: UNSCHEDULED_PROGRESS_LABEL,
   waiting: "Waiting",
   offer: "Offer",
-  done: "Done",
+  closed: "Closed",
 };
 
 /** The group an application is in, as getApplicationGroups places it; null for one in none. */
 function groupOf(app: Application): ApplicationGroup["id"] | null {
-  if (isDone(app)) return app.outcome === "offer" ? "offer" : "done";
+  if (isClosed(app)) return app.outcome === "offer" ? "offer" : "closed";
   if (app.is_waiting) return "waiting";
   if (nextScheduledInterview(app)) return "scheduled";
   return nextInterview(app) ? "unscheduled" : null;
@@ -685,7 +685,7 @@ const COMPARE: Record<ApplicationSort, Compare> = {
   // Furthest along first: Offers, then the highest Round booked, then the highest Round awaiting
   // a date, then the most interviews behind a Waiting one.
   progress: inTurn(
-    byGroup(["offer", "scheduled", "unscheduled", "waiting", "done"]),
+    byGroup(["offer", "scheduled", "unscheduled", "waiting", "closed"]),
     within("scheduled", (a, b) => nextRound(b) - nextRound(a)),
     within("scheduled", byTime(nextAt)),
     within("unscheduled", (a, b) => nextRound(b) - nextRound(a)),
@@ -696,7 +696,7 @@ const COMPARE: Record<ApplicationSort, Compare> = {
   application: byCompany,
   // Soonest interview first, then those whose next date is TBD, then the longest wait, then Offers.
   next: inTurn(
-    byGroup(["scheduled", "unscheduled", "waiting", "offer", "done"]),
+    byGroup(["scheduled", "unscheduled", "waiting", "offer", "closed"]),
     within("scheduled", byTime(nextAt)),
     within("waiting", byTime(waitingSince)),
     byCompany,
@@ -711,7 +711,7 @@ const COMPARE: Record<ApplicationSort, Compare> = {
 /**
  * The applications list's rows in `sort` order, those `shown`: by default In
  * progress applications and Offers, all in the one order. Progress puts Offers first; Progress
- * and Next put the Done ones last, as they have no interview ahead; ties fall back to company order.
+ * and Next put the Closed ones last, as they have no interview ahead; ties fall back to company order.
  */
 export function sortApplications(
   apps: Application[],
@@ -740,7 +740,7 @@ export function applicationsTag(jobSeekerId: string) {
 
 /**
  * The application page's interviews: the next one, the others still ahead, the completed
- * ones, newest first, and a Done application's Abandoned ones, in Round order.
+ * ones, newest first, and a Closed application's Abandoned ones, in Round order.
  */
 export type InterviewSections = { next: Interview | null; later: Interview[]; completed: Interview[]; abandoned: Interview[] };
 
@@ -799,12 +799,12 @@ const DAY_MS = 86_400_000;
 
 /**
  * When a source of takeaways counts as from, to find the latest one. An Abandoned interview has no
- * date, so it takes the end of its application's done date, or, for one Done before Bigfoot kept
+ * date, so it takes the end of its application's closed date, or, for one Closed before Bigfoot kept
  * that date, its last dated interview or the day it was applied for.
  */
 function overAt({ application, interview }: DatedInterview<Interview>): number {
   if (interview.at !== null) return Date.parse(interview.at);
-  if (application.done_on) return parseDay(application.done_on).getTime() + DAY_MS - 1;
+  if (application.closed_on) return parseDay(application.closed_on).getTime() + DAY_MS - 1;
   const dates = application.interviews.flatMap((i) => (i.at === null ? [] : [Date.parse(i.at)]));
   return Math.max(parseDay(application.applied_on).getTime(), ...dates);
 }
@@ -861,7 +861,7 @@ function findTakeaways(apps: Application[], app: Application, interview: Intervi
 
 /**
  * At most two: the same application's latest, then the latest of the same category at another
- * application, Done ones included, since a lesson from a rejected application is still a lesson.
+ * application, Closed ones included, since a lesson from a rejected application is still a lesson.
  * The second rule looks only at other applications, so each takeaway shows once.
  */
 export function prepTakeaways(apps: Application[], app: Application, interview: Interview): PrepTakeaway[] {
@@ -894,7 +894,7 @@ export function takeawayShowsOn(apps: Application[], app: Application, interview
   return linked(own, elsewhere);
 }
 
-/** The Takeaways for next time of an application's interviews, newest interview first: what a Done one's outcome card lists. */
+/** The Takeaways for next time of an application's interviews, newest interview first: what a Closed one's outcome card lists. */
 export function takeaways(app: Application): { from: Interview; text: string }[] {
   return app.interviews
     .filter((i) => i.takeaway?.trim())
@@ -902,12 +902,12 @@ export function takeaways(app: Application): { from: Interview; text: string }[]
     .toReversed();
 }
 
-/** How a Done application got there, for its outcome card: completed interviews, and days if it has a done date. */
-export function outcomeSummary(app: Pick<Application, "interviews" | "applied_on" | "done_on">): string {
+/** How a Closed application got there, for its outcome card: completed interviews, and days if it has a closed date. */
+export function outcomeSummary(app: Pick<Application, "interviews" | "applied_on" | "closed_on">): string {
   const completed = app.interviews.filter((i) => i.completed).length;
   const after = completed === 0 ? "Before any interview" : `After ${count(completed, "interview", "interviews")}`;
-  if (!app.done_on) return `${after}.`;
-  const days = calendarDaysBetween(parseDay(app.applied_on), parseDay(app.done_on));
+  if (!app.closed_on) return `${after}.`;
+  const days = calendarDaysBetween(parseDay(app.applied_on), parseDay(app.closed_on));
   return days === 0 ? `${after}, on the day you applied.` : `${after}, ${count(days, "day", "days")} from applying.`;
 }
 
@@ -925,11 +925,11 @@ export function parseDay(value: string): Date {
 
 export type Progress = { id: ApplicationGroup["id"]; label: string };
 
-/** Where an application stands, as the applications list groups it; a Done one's label carries its outcome. */
+/** Where an application stands, as the applications list groups it; a Closed one's label carries its outcome. */
 export function applicationProgress(app: Application): Progress {
-  if (isDone(app)) {
+  if (isClosed(app)) {
     if (app.outcome === "offer") return { id: "offer", label: "Offer" };
-    return { id: "done", label: app.outcome ? `Done · ${OUTCOME_OPTIONS[app.outcome].label}` : "Done" };
+    return { id: "closed", label: app.outcome ? `Closed · ${OUTCOME_OPTIONS[app.outcome].label}` : "Closed" };
   }
   if (nextScheduledInterview(app)) return { id: "scheduled", label: "Interview scheduled" };
   return nextInterview(app) ? { id: "unscheduled", label: UNSCHEDULED_PROGRESS_LABEL } : { id: "waiting", label: "Waiting" };

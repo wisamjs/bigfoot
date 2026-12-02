@@ -117,7 +117,7 @@ export const UnscheduledOnAPhone: Story = {
 };
 
 export const DidntHappen: Story = {
-  args: { app: { ...lumen, status: "done", outcome: "rejected", interviews: [screen, manager, leadership] } },
+  args: { app: { ...lumen, status: "closed", outcome: "rejected", interviews: [screen, manager, leadership] } },
   play: async ({ canvas }) => {
     await expect(segments(canvas)[2]).toHaveAccessibleName(/^Round 3 · Didn’t happen.*Leadership$/);
   },

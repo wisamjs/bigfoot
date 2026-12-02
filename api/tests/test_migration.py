@@ -1,5 +1,6 @@
 """Migrations that change what job seekers already recorded: interviews, locations, interview dates, interview notes,
-the done date and outcome note, interview category and title, and Shortlisted applications moving to postings."""
+the date an application ended and its outcome note, interview category and title, Shortlisted applications moving
+to postings, and statuses renamed to Active and Closed."""
 
 from datetime import UTC
 
@@ -388,3 +389,51 @@ def test_every_shortlisted_application_becomes_a_posting_with_its_id_fields_and_
 
     assert postings == sorted(shortlisted, key=lambda row: row[2])
     assert applications == [("Ended", "done", "2026-11-01"), ("Going", "in_progress", "2026-11-02")]
+
+
+ACTIVE_AND_CLOSED = "20261205000000_rename_statuses_to_active_and_closed.sql"
+
+
+@pytest.mark.rebuilds_schema
+def test_the_rename_keeps_every_application_and_names_its_status_active_or_closed(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < ACTIVE_AND_CLOSED]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        # The values before the rename: these rows are what the migration finds.
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on, status, outcome, done_on,"
+            " outcome_note) values"
+            " ('alice', 'Going', 't', '2026-11-01', 'in_progress', null, null, null),"
+            " ('alice', 'Dated', 't', '2026-11-02', 'done', 'rejected', '2026-11-20', 'Not now.'),"
+            " ('alice', 'Undated', 't', '2026-11-03', 'done', 'offer', null, null)"
+        )
+
+        conn.execute((MIGRATIONS / ACTIVE_AND_CLOSED).read_text())
+
+        rows = conn.execute(
+            "select company, status, outcome, closed_on::text, outcome_note from applications order by company"
+        ).fetchall()
+        default = conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on) values ('alice', 'New', 't',"
+            " '2026-11-04') returning status"
+        ).fetchone()
+        # The old values and the rules on the date and note hold under the new names.
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set status = 'done' where company = 'Dated'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set closed_on = '2026-11-05' where company = 'Going'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set closed_on = '2026-10-01' where company = 'Dated'")
+
+    assert rows == [
+        ("Dated", "closed", "rejected", "2026-11-20", "Not now."),
+        ("Going", "active", None, None, None),
+        ("Undated", "closed", "offer", None, None),
+    ]
+    assert default == ("active",)

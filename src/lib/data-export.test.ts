@@ -15,9 +15,9 @@ function application(overrides: Partial<Application> = {}): Application {
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
-    status: "in_progress",
+    status: "active",
     outcome: null,
-    done_on: null,
+    closed_on: null,
     outcome_note: null,
     interviews: [],
     is_waiting: true,
@@ -75,9 +75,9 @@ describe("applicationsCsv", () => {
       applicationsCsv([
         application({
           company: "Café, Inc.",
-          status: "done",
+          status: "closed",
           outcome: "not_the_right_fit",
-          done_on: "2026-11-16",
+          closed_on: "2026-11-16",
           outcome_note: "They went with an internal candidate.",
           is_sample: true,
           interviews: [
@@ -144,9 +144,9 @@ describe("applicationsCsv", () => {
       Location: "",
       Salary: "",
       "Applied date": "2026-11-01",
-      Status: "Done",
+      Status: "Closed",
       Outcome: "Not the right fit",
-      "Done date": "2026-11-16",
+      "Closed date": "2026-11-16",
       "Outcome note": "They went with an internal candidate.",
       Interviews:
         "Recruiter Screen (Recruiter, 2026-11-02T15:00:00Z); Technical (Technical, 2026-11-02T15:00:00Z); " +
@@ -232,7 +232,7 @@ describe("dataExportJson", () => {
     expired: false,
   };
 
-  it("holds the profile, every application field (is_sample, the done date, the outcome note, participants, interview notes and prep notes included) Access token names and dates, and share link labels and dates", () => {
+  it("holds the profile, every application field (is_sample, the closed date, the outcome note, participants, interview notes and prep notes included) Access token names and dates, and share link labels and dates", () => {
     const noted: Interview = {
       id: "i1",
       application_id: "a1",
@@ -250,9 +250,9 @@ describe("dataExportJson", () => {
     };
     const app = application({
       is_sample: true,
-      status: "done",
+      status: "closed",
       outcome: "rejected",
-      done_on: "2026-11-16",
+      closed_on: "2026-11-16",
       outcome_note: "They went with an internal candidate.",
       interviews: [noted],
     });
@@ -296,7 +296,7 @@ describe("dataExportJson", () => {
         },
       ],
     });
-    expect(data.applications[0]).toMatchObject({ done_on: "2026-11-16", outcome_note: "They went with an internal candidate." });
+    expect(data.applications[0]).toMatchObject({ closed_on: "2026-11-16", outcome_note: "They went with an internal candidate." });
     expect(data.applications[0].interviews[0]).toMatchObject({
       category: "technical",
       title: "Pair Programming",

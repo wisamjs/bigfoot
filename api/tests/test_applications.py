@@ -57,7 +57,7 @@ def test_rejects_tokens_signed_with_another_secret(client):
 
 def test_create_applies_defaults(client, token):
     app = create(client, token())
-    assert app["status"] == "in_progress" and app["outcome"] is None
+    assert app["status"] == "active" and app["outcome"] is None
     # The UI always sends the job seeker's local date; this server default is the UTC date.
     assert app["applied_on"] == datetime.now(UTC).date().isoformat()
     assert app["interviews"] == []
@@ -78,18 +78,18 @@ def test_create_trims_text_and_blanks_become_null(client, token):
         {"posting_url": "ramp.com/jobs"},
         {"posting_url": "javascript:alert(1)"},
         {"status": "saved"},
-        {"status": "done"},  # an outcome is required when Done
-        {"status": "done", "outcome": "waiting"},  # Waiting is derived, never an outcome
-        {"outcome": "offer"},  # an outcome only goes with Done
+        {"status": "closed"},  # an outcome is required when Closed
+        {"status": "closed", "outcome": "waiting"},  # Waiting is derived, never an outcome
+        {"outcome": "offer"},  # an outcome only goes with Closed
         {"location": "Toronto"},  # a location is a choice, not free text
         {"location": "remote", "office_days": 2},  # office days only go with Hybrid
         {"location": "hybrid", "office_days": 5},
         {"location": "hybrid", "office_days": 0},
         {"office_days": 3},
-        {"done_on": "2026-11-16"},  # a done date only goes with Done
+        {"closed_on": "2026-11-16"},  # a closed date only goes with Closed
         {"outcome_note": "They went with an internal candidate."},  # and so does an outcome note
-        {"status": "done", "outcome": "rejected", "applied_on": "2026-11-10", "done_on": "2026-11-09"},
-        {"status": "done", "outcome": "rejected", "outcome_note": "x" * 2001},
+        {"status": "closed", "outcome": "rejected", "applied_on": "2026-11-10", "closed_on": "2026-11-09"},
+        {"status": "closed", "outcome": "rejected", "outcome_note": "x" * 2001},
         {"stage": "offer"},  # replaced by status and outcome
         {"next_round": "technical"},  # replaced by interviews
         {"job_seeker_id": "mallory"},
@@ -156,10 +156,10 @@ def test_create_accepts_every_field(client, token):
         location="hybrid",
         office_days=3,
         applied_on="2026-10-02",
-        status="done",
+        status="closed",
         outcome="position_filled",
     )
-    assert (app["status"], app["outcome"]) == ("done", "position_filled")
+    assert (app["status"], app["outcome"]) == ("closed", "position_filled")
     assert (app["location"], app["office_days"]) == ("hybrid", 3)
     assert app["is_waiting"] is False and app["waiting_since"] is None
 
@@ -225,19 +225,19 @@ def test_the_database_refuses_office_days_without_hybrid(settings):
 def test_patch_finishes_and_reopens_an_application(client, token):
     app = create(client, token())
     url = f"/applications/{app['id']}"
-    done = client.patch(url, json={"status": "done", "outcome": "withdrawn"}, headers=token()).json()
-    assert (done["status"], done["outcome"]) == ("done", "withdrawn")
-    # The outcome alone can change while Done.
+    closed = client.patch(url, json={"status": "closed", "outcome": "withdrawn"}, headers=token()).json()
+    assert (closed["status"], closed["outcome"]) == ("closed", "withdrawn")
+    # The outcome alone can change while Closed.
     assert client.patch(url, json={"outcome": "offer"}, headers=token()).json()["outcome"] == "offer"
     # Reopening clears the outcome.
-    reopened = client.patch(url, json={"status": "in_progress"}, headers=token()).json()
-    assert (reopened["status"], reopened["outcome"]) == ("in_progress", None)
+    reopened = client.patch(url, json={"status": "active"}, headers=token()).json()
+    assert (reopened["status"], reopened["outcome"]) == ("active", None)
 
 
 @pytest.mark.parametrize(
-    "changes", [{"status": "done"}, {"outcome": "offer"}, {"status": "in_progress", "outcome": "offer"}]
+    "changes", [{"status": "closed"}, {"outcome": "offer"}, {"status": "active", "outcome": "offer"}]
 )
-def test_patch_needs_an_outcome_exactly_when_done(client, token, changes):
+def test_patch_needs_an_outcome_exactly_when_closed(client, token, changes):
     app = create(client, token())
     assert client.patch(f"/applications/{app['id']}", json=changes, headers=token()).status_code == 422
 
@@ -276,105 +276,116 @@ def test_the_api_has_no_stage_or_rounds(client, token):
     assert not {"stage", "previous_round", "next_round", "next_round_at"} & app.keys()
 
 
-# Done date and outcome note
+# Closed date and outcome note
 
 
 def utc_today():
     return datetime.now(UTC).date()
 
 
-def test_create_done_dates_it_today_unless_a_done_date_is_sent(client, token):
-    done = create(client, token(), status="done", outcome="rejected")
-    assert done["done_on"] == utc_today().isoformat()
+def test_create_closed_dates_it_today_unless_a_closed_date_is_sent(client, token):
+    closed = create(client, token(), status="closed", outcome="rejected")
+    assert closed["closed_on"] == utc_today().isoformat()
     dated = create(
         client,
         token(),
         applied_on="2026-10-20",
-        status="done",
+        status="closed",
         outcome="rejected",
-        done_on="2026-11-16",
+        closed_on="2026-11-16",
         outcome_note="  They went with an internal candidate.  ",
     )
-    assert (dated["done_on"], dated["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
-    # Applied for after today (in UTC), so today can't be its done date: it gets none.
+    assert (dated["closed_on"], dated["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
+    # Applied for after today (in UTC), so today can't be its closed date: it gets none.
     ahead = create(
-        client, token(), applied_on=(utc_today() + timedelta(days=1)).isoformat(), status="done", outcome="offer"
+        client, token(), applied_on=(utc_today() + timedelta(days=1)).isoformat(), status="closed", outcome="offer"
     )
-    assert ahead["done_on"] is None
-    assert create(client, token())["done_on"] is None
+    assert ahead["closed_on"] is None
+    assert create(client, token())["closed_on"] is None
 
 
-def test_marking_done_sets_the_done_date_and_reopening_clears_it_with_the_outcome_note(client, token):
+def test_closing_sets_the_closed_date_and_reopening_clears_it_with_the_outcome_note(client, token):
     app = create(client, token(), applied_on="2026-10-20")
     url = f"/applications/{app['id']}"
-    done = client.patch(url, json={"status": "done", "outcome": "rejected"}, headers=token()).json()
-    assert done["done_on"] == utc_today().isoformat()
+    closed = client.patch(url, json={"status": "closed", "outcome": "rejected"}, headers=token()).json()
+    assert closed["closed_on"] == utc_today().isoformat()
     noted = client.patch(
-        url, json={"done_on": "2026-11-16", "outcome_note": "They went with an internal candidate."}, headers=token()
+        url, json={"closed_on": "2026-11-16", "outcome_note": "They went with an internal candidate."}, headers=token()
     ).json()
-    assert (noted["done_on"], noted["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
-    # Changing the outcome while Done keeps the done date.
-    assert client.patch(url, json={"outcome": "withdrawn"}, headers=token()).json()["done_on"] == "2026-11-16"
-    reopened = client.patch(url, json={"status": "in_progress"}, headers=token()).json()
-    assert (reopened["outcome"], reopened["done_on"], reopened["outcome_note"]) == (None, None, None)
+    assert (noted["closed_on"], noted["outcome_note"]) == ("2026-11-16", "They went with an internal candidate.")
+    # Changing the outcome while Closed keeps the closed date.
+    assert client.patch(url, json={"outcome": "withdrawn"}, headers=token()).json()["closed_on"] == "2026-11-16"
+    reopened = client.patch(url, json={"status": "active"}, headers=token()).json()
+    assert (reopened["outcome"], reopened["closed_on"], reopened["outcome_note"]) == (None, None, None)
 
 
-def test_marking_done_keeps_a_done_date_sent_with_it(client, token):
+def test_closing_keeps_a_closed_date_sent_with_it(client, token):
     app = create(client, token(), applied_on="2026-10-20")
     res = client.patch(
         f"/applications/{app['id']}",
-        json={"status": "done", "outcome": "offer", "done_on": "2026-11-02"},
+        json={"status": "closed", "outcome": "offer", "closed_on": "2026-11-02"},
         headers=token(),
     )
-    assert res.json()["done_on"] == "2026-11-02"
+    assert res.json()["closed_on"] == "2026-11-02"
 
 
-def test_the_done_date_can_be_cleared_and_the_outcome_note_blanked(client, token):
-    app = create(client, token(), status="done", outcome="rejected", outcome_note="Not now.")
+def test_the_closed_date_can_be_cleared_and_the_outcome_note_blanked(client, token):
+    app = create(client, token(), status="closed", outcome="rejected", outcome_note="Not now.")
     url = f"/applications/{app['id']}"
-    cleared = client.patch(url, json={"done_on": None, "outcome_note": "   "}, headers=token()).json()
-    assert (cleared["done_on"], cleared["outcome_note"]) == (None, None)
+    cleared = client.patch(url, json={"closed_on": None, "outcome_note": "   "}, headers=token()).json()
+    assert (cleared["closed_on"], cleared["outcome_note"]) == (None, None)
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"done_on": "2026-10-19"},  # before applying
-        {"done_on": (datetime.now(UTC).date() + timedelta(days=2)).isoformat()},  # in the future everywhere
+        {"closed_on": "2026-10-19"},  # before applying
+        {"closed_on": (datetime.now(UTC).date() + timedelta(days=2)).isoformat()},  # in the future everywhere
         {"applied_on": "2026-11-17"},  # applying after it ended
         {"outcome_note": "x" * 2001},
     ],
 )
-def test_patch_keeps_the_done_date_between_applying_and_today(client, token, changes):
-    app = create(client, token(), applied_on="2026-10-20", status="done", outcome="rejected", done_on="2026-11-16")
+def test_patch_keeps_the_closed_date_between_applying_and_today(client, token, changes):
+    app = create(client, token(), applied_on="2026-10-20", status="closed", outcome="rejected", closed_on="2026-11-16")
     res = client.patch(f"/applications/{app['id']}", json=changes, headers=token())
     assert res.status_code == 422
 
 
-def test_tomorrow_in_utc_is_a_done_date_for_time_zones_ahead_of_it(client, token):
-    app = create(client, token(), status="done", outcome="rejected")
+def test_tomorrow_in_utc_is_a_closed_date_for_time_zones_ahead_of_it(client, token):
+    app = create(client, token(), status="closed", outcome="rejected")
     tomorrow = (utc_today() + timedelta(days=1)).isoformat()
-    assert client.patch(f"/applications/{app['id']}", json={"done_on": tomorrow}, headers=token()).status_code == 200
+    assert client.patch(f"/applications/{app['id']}", json={"closed_on": tomorrow}, headers=token()).status_code == 200
 
 
-@pytest.mark.parametrize("changes", [{"done_on": "2026-11-16"}, {"outcome_note": "Not now."}])
-def test_patch_refuses_a_done_date_or_outcome_note_on_an_in_progress_application(client, token, changes):
+@pytest.mark.parametrize("changes", [{"closed_on": "2026-11-16"}, {"outcome_note": "Not now."}])
+def test_patch_refuses_a_closed_date_or_outcome_note_on_an_active_application(client, token, changes):
     app = create(client, token(), applied_on="2026-10-20")
     res = client.patch(f"/applications/{app['id']}", json=changes, headers=token())
     assert res.status_code == 422
-    assert "only for a done application" in res.json()["detail"]
+    assert "only for a closed application" in res.json()["detail"]
+
+
+def test_a_script_sending_the_old_status_or_date_names_gets_a_422_naming_the_new_one(client, token):
+    app = create(client, token())
+    sent = client.post("/applications", json={"company": "c", "title": "t", "status": "in_progress"}, headers=token())
+    assert sent.status_code == 422
+    assert sent.json()["detail"][0]["msg"] == "Value error, status in_progress is now active"
+    patched = client.patch(f"/applications/{app['id']}", json={"done_on": "2026-11-16"}, headers=token())
+    assert patched.status_code == 422
+    assert patched.json()["detail"][0]["msg"] == "Value error, done_on is now closed_on"
 
 
 @pytest.mark.usefixtures("fresh_schema")
 @pytest.mark.parametrize(
     "columns",
     [
-        "status, done_on) values ('alice', 'c', 't', 'in_progress', '2026-11-16'",
-        "status, outcome_note) values ('alice', 'c', 't', 'in_progress', 'Not now.'",
-        "applied_on, status, outcome, done_on) values ('alice', 'c', 't', '2026-11-10', 'done', 'offer', '2026-11-09'",
+        "status, closed_on) values ('alice', 'c', 't', 'active', '2026-11-16'",
+        "status, outcome_note) values ('alice', 'c', 't', 'active', 'Not now.'",
+        "applied_on, status, outcome, closed_on)"
+        " values ('alice', 'c', 't', '2026-11-10', 'closed', 'offer', '2026-11-09'",
     ],
 )
-def test_the_database_keeps_the_done_date_and_outcome_note_to_done_applications(settings, columns):
+def test_the_database_keeps_the_closed_date_and_outcome_note_to_closed_applications(settings, columns):
     with connect(settings) as conn, pytest.raises(psycopg.errors.CheckViolation):
         conn.execute(f"insert into applications (job_seeker_id, company, title, {columns})")
 

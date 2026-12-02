@@ -60,8 +60,8 @@ def interview(client, headers, app, at, title="Hiring Manager", category="hiring
     return res.json()
 
 
-def mark_done(client, headers, app, outcome, interviews=None):
-    body = {"status": "done", "outcome": outcome, **({} if interviews is None else {"interviews": interviews})}
+def close(client, headers, app, outcome, interviews=None):
+    body = {"status": "closed", "outcome": outcome, **({} if interviews is None else {"interviews": interviews})}
     res = client.patch(f"/applications/{app['id']}", json=body, headers=headers)
     assert res.status_code == 200, res.text
 
@@ -155,15 +155,15 @@ def test_an_expired_link_says_so_and_takes_no_passcode(settings, client, token):
 # The journey
 
 
-def test_the_journey_has_only_in_progress_applications_and_offers_with_exactly_these_keys(client, token):
+def test_the_journey_has_only_active_applications_and_offers_with_exactly_these_keys(client, token):
     me = token()
     interviewing = application(client, me, "Tilth Agritech", applied_on="2026-11-01")
     interview(client, me, interviewing, PAST, title="Recruiter", category="recruiter")
     interview(client, me, interviewing, SOON)
-    application(client, me, "Cobalt Genomics", status="done", outcome="offer", outcome_note="Private note")
+    application(client, me, "Cobalt Genomics", status="closed", outcome="offer", outcome_note="Private note")
     application(client, me, "Fernway Health", applied_on="2026-11-18")
-    application(client, me, "Rejected Co", status="done", outcome="rejected", outcome_note="Private note")
-    application(client, me, "Withdrawn Co", status="done", outcome="withdrawn")
+    application(client, me, "Rejected Co", status="closed", outcome="rejected", outcome_note="Private note")
+    application(client, me, "Withdrawn Co", status="closed", outcome="withdrawn")
     assert client.post("/postings", json={"company": "Saved Co", "title": "Engineer"}, headers=me).status_code == 201
     link = create(client, me)
 
@@ -190,14 +190,14 @@ def test_the_journey_has_only_in_progress_applications_and_offers_with_exactly_t
     assert (fernway["offer"], fernway["is_waiting"], fernway["waiting_since"]) == (False, True, "2026-11-18")
 
 
-def test_other_done_applications_give_only_when_their_completed_interviews_happened(client, token):
+def test_other_closed_applications_give_only_when_their_completed_interviews_happened(client, token):
     me = token()
     rejected = application(client, me, "Rejected Co")
     interview(client, me, rejected, PAST, title="Secret Loop")
-    # Booked after the rejection arrived, its date kept when the application was marked Done.
+    # Booked after the rejection arrived, its date kept when the application was closed.
     kept = interview(client, me, rejected, SOON, title="Cancelled Loop")
-    mark_done(client, me, rejected, "rejected", [{"id": kept["id"], "at": kept["at"]}])
-    offer = application(client, me, "Cobalt Genomics", status="done", outcome="offer")
+    close(client, me, rejected, "rejected", [{"id": kept["id"], "at": kept["at"]}])
+    offer = application(client, me, "Cobalt Genomics", status="closed", outcome="offer")
     interview(client, me, offer, PAST)
     open_app = application(client, me, "Tilth Agritech")
     interview(client, me, open_app, PAST)
@@ -241,7 +241,7 @@ def test_an_offers_abandoned_interviews_are_left_out(client, token):
     offer = application(client, me, "Cobalt Genomics")
     interview(client, me, offer, PAST)
     interview(client, me, offer, None, title="Never Booked", category="decision_maker")
-    mark_done(client, me, offer, "offer")
+    close(client, me, offer, "offer")
     link = create(client, me)
     res = journey(client, link["id"], viewer_headers(client, link["id"]))
     [cobalt] = res.json()["applications"]
@@ -346,8 +346,8 @@ def test_the_preview_is_the_journey_a_viewer_reads_without_the_name(client, toke
     interviewing = application(client, me, "Tilth Agritech")
     interview(client, me, interviewing, PAST)
     interview(client, me, interviewing, SOON)
-    application(client, me, "Cobalt Genomics", status="done", outcome="offer")
-    rejected = application(client, me, "Rejected Co", status="done", outcome="rejected")
+    application(client, me, "Cobalt Genomics", status="closed", outcome="offer")
+    rejected = application(client, me, "Rejected Co", status="closed", outcome="rejected")
     interview(client, me, rejected, PAST)
     link = create(client, me)
 

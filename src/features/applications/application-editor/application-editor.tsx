@@ -8,7 +8,7 @@ import { InterviewProgress } from "@/features/applications/interview-progress/in
 import { NextInterviewCard } from "@/features/applications/next-interview-card/next-interview-card";
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 import { RememberViewed } from "@/features/applications/recently-viewed/recently-viewed";
-import { interviewSections, isDone, type Application, type Posting, type PrepLookBack } from "@/lib/applications";
+import { interviewSections, isClosed, type Application, type Posting, type PrepLookBack } from "@/lib/applications";
 import { prefetchHrefs } from "@/lib/routes";
 
 /**
@@ -27,7 +27,7 @@ export function ApplicationEditor({ app, lookBack }: { app: Application; lookBac
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {next && <NextInterviewCard app={app} interview={next} lookBack={lookBack} />}
-          {isDone(app) && <OutcomeCard app={app} />}
+          {isClosed(app) && <OutcomeCard app={app} />}
           <InterviewList app={app} later={later} completed={completed} abandoned={abandoned} />
         </div>
         <DetailsCard app={app} />

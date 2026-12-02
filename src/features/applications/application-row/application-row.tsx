@@ -82,7 +82,7 @@ function WaitingFor({ job }: { job: Application }) {
   );
 }
 
-/** Next for this row: the outcome of a Done application other than an Offer, or the interviews ahead. */
+/** Next for this row: the outcome of a Closed application other than an Offer, or the interviews ahead. */
 function nextProps(job: Application, row: NextRow) {
   return { upcoming: upcomingInterviews(job), outcome: job.outcome === "offer" ? null : job.outcome, row };
 }

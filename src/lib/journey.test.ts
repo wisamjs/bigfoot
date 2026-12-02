@@ -86,7 +86,7 @@ describe("journeyCounts", () => {
     ]);
   });
 
-  it("counts the other Done applications' interviews completed this month too", () => {
+  it("counts the other Closed applications' interviews completed this month too", () => {
     const journey = {
       applications: [app({ interviews: [interview(at(10, 10))] })],
       other_completed_interviews: [at(9, 28), at(10, 4), at(10, 12)],
@@ -109,7 +109,7 @@ describe("journeyCounts", () => {
 });
 
 describe("upcomingJourneyInterviews", () => {
-  it("lists In progress applications' upcoming interviews soonest first, not an Offer's", () => {
+  it("lists Active applications' upcoming interviews soonest first, not an Offer's", () => {
     const later = app({ company: "Lumen", interviews: [interview(at(10, 25), "Leadership")] });
     const sooner = app({ company: "Tilth", interviews: [interview(at(10, 10)), interview(at(10, 19), "Hiring Manager")] });
     const offer = app({ offer: true, interviews: [interview(at(10, 20), "Paperwork")] });

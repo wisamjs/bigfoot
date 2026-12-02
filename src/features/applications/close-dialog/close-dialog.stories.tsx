@@ -3,9 +3,9 @@ import { expect, fn, screen, within } from "storybook/test";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { application, interview } from "@/test/applications";
 import { dayOf, on } from "@/test/pages";
-import { MarkDoneDialog } from "@/features/applications/mark-done-dialog/mark-done-dialog";
+import { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
 
-// The Mark done dialog, as Mark Rejected opens it on an application page. Dates are
+// The Close dialog, as Mark Rejected opens it on an application page. Dates are
 // counted from today, so the interview still ahead is always ahead.
 /** `days` from the stories' fixed today (NOW) at `hour`:00 local time; negative is past. */
 const daysFromNow = (days: number, hour = 15) => on(days, hour);
@@ -38,14 +38,14 @@ const lumen = application("lumen", {
 });
 
 const meta = {
-  component: MarkDoneDialog,
+  component: CloseDialog,
   args: {
     app: lumen,
-    asking: { change: { status: "done", outcome: "rejected", done_on: dayOf(0) }, interviews: [deepDive, leadership] },
+    asking: { change: { status: "closed", outcome: "rejected", closed_on: dayOf(0) }, interviews: [deepDive, leadership] },
     onConfirm: fn(async (): Promise<SaveResult> => ({ ok: true })),
     onClose: fn(),
   },
-} satisfies Meta<typeof MarkDoneDialog>;
+} satisfies Meta<typeof CloseDialog>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -98,7 +98,7 @@ export const HappenedNeedsADate: Story = {
 };
 
 export const OnlyUnscheduled: Story = {
-  args: { asking: { change: { status: "done", outcome: "withdrawn", done_on: null }, interviews: [leadership] } },
+  args: { asking: { change: { status: "closed", outcome: "withdrawn", closed_on: null }, interviews: [leadership] } },
   play: async () => {
     const open = await dialog();
     await expect(within(open).getByRole("button", { name: "Mark Withdrawn" })).toBeVisible();
@@ -123,7 +123,7 @@ export const OnAPhone: Story = {
 export const LongText: Story = {
   args: {
     asking: {
-      change: { status: "done", outcome: "rejected", done_on: null },
+      change: { status: "closed", outcome: "rejected", closed_on: null },
       interviews: [
         { ...leadership, title: "Leadership and cross-functional collaboration with the VP of Product and the Director of Design" },
       ],

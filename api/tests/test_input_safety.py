@@ -64,7 +64,7 @@ def test_plain_text_is_stored_as_written(client, token, payload):
     """Plain text is escaped where it's shown, so it keeps what the job seeker typed, tags and all."""
     created = client.post(
         "/applications",
-        json={"company": payload, "title": payload, "salary": payload, "status": "done", "outcome": "rejected"}
+        json={"company": payload, "title": payload, "salary": payload, "status": "closed", "outcome": "rejected"}
         | {"outcome_note": payload},
         headers=token(),
     ).json()
@@ -151,7 +151,7 @@ def test_notes_keep_line_breaks_and_tabs_and_lose_other_control_characters(field
 
 
 def test_an_outcome_note_keeps_line_breaks_and_loses_other_control_characters():
-    sent = APPLICATION | {"status": "done", "outcome": "rejected", "outcome_note": "We\x08 went\r\nelsewhere"}
+    sent = APPLICATION | {"status": "closed", "outcome": "rejected", "outcome_note": "We\x08 went\r\nelsewhere"}
     assert ApplicationCreate.model_validate(sent).outcome_note == "We went\nelsewhere"
 
 

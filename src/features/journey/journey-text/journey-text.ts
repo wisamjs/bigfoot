@@ -17,9 +17,9 @@ export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, gr
   return days === null ? "Waiting" : `Waiting · ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** An application's status as the journey knows it: an Offer is Done, anything else In progress. */
+/** An application's status as the journey knows it: an Offer is Closed, anything else Active. */
 export function journeyStatus(app: Pick<JourneyApplication, "offer">): Status {
-  return app.offer ? "done" : "in_progress";
+  return app.offer ? "closed" : "active";
 }
 
 /** What an Offer shows under Next in Where things stand, and what one with nothing ahead shows. */

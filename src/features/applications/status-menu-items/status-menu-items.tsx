@@ -12,8 +12,8 @@ export type { StatusChange };
 type MenuItem = ComponentType<{ onSelect: () => void; children: ReactNode }>;
 
 /**
- * The Change status choices (statusChoices), for a menu that holds them (the application page's Mark
- * done… and ⋯), each drawn as that menu's `Item`. Picking one hands its change to `onPick`, which
+ * The status choices (statusChoices), for a menu that holds them (the application page's Close… or
+ * Edit outcome…, and ⋯), each drawn as that menu's `Item`. Picking one hands its change to `onPick`, which
  * saves it.
  */
 export function StatusMenuItems({

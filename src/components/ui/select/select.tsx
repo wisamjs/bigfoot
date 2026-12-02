@@ -83,7 +83,7 @@ function InertOutside() {
   return <div ref={ref} hidden />;
 }
 
-/** A group's heading, such as In progress or Done. */
+/** A group's heading, such as Active or Closed. */
 function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label

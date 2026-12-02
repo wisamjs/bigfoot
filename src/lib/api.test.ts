@@ -223,7 +223,7 @@ describe("a job seeker's requests", () => {
   });
 
   const changes = { company: "Maple" };
-  const newApplication = { company: "Maple", title: "Engineer", status: "in_progress", applied_on: "2026-11-30" } as const;
+  const newApplication = { company: "Maple", title: "Engineer", status: "active", applied_on: "2026-11-30" } as const;
   it.each<[string, () => Promise<unknown>, string, string, unknown]>([
     ["onboard", () => onboard("s"), "POST", "/me/onboard", undefined],
     ["deleteAccount", () => deleteAccount("s"), "DELETE", "/me", undefined],

@@ -19,15 +19,15 @@ export const DETAIL_FIELDS = [
   "company",
   "title",
   "applied_on",
-  "done_on",
+  "closed_on",
   "outcome_note",
   "location",
   "office_days",
   "salary",
   "posting_url",
 ] as const;
-/** The details only a Done application has, which Add application never sends. */
-export const DONE_FIELDS: ReadonlySet<DetailField> = new Set(["done_on", "outcome_note"]);
+/** The details only a Closed application has, which Add application never sends. */
+export const DONE_FIELDS: ReadonlySet<DetailField> = new Set(["closed_on", "outcome_note"]);
 export type DetailField = (typeof DETAIL_FIELDS)[number];
 /** Each detail as the form holds it: text, with "" for none (office days as "1" to "4"). */
 export type DetailValues = Record<DetailField, string>;
@@ -294,7 +294,7 @@ export function FormAlert({ message }: { message: string | null }) {
 }
 
 /**
- * When it was applied for (none for a posting) and, once Done, when it ended and the
+ * When it was applied for (none for a posting) and, once Closed, when it ended and the
  * outcome note.
  */
 function WhenFields({
@@ -325,20 +325,20 @@ function WhenFields({
           />
         </Field>
       )}
-      {app && !isPosting(app) && app.status === "done" && (
+      {app && !isPosting(app) && app.status === "closed" && (
         <>
-          <Field label="Done date" {...field("done_on")}>
+          <Field label="Closed date" {...field("closed_on")}>
             <DatePicker
-              id={`${id}-done_on`}
-              label="Done date"
-              value={values.done_on}
+              id={`${id}-closed_on`}
+              label="Closed date"
+              value={values.closed_on}
               clearable
               placeholder="Not added"
               onChange={(value) => {
-                set("done_on", value);
-                onCommit?.("done_on", value);
+                set("closed_on", value);
+                onCommit?.("closed_on", value);
               }}
-              {...invalidProps(`${id}-done_on-error`, fieldErrors.done_on)}
+              {...invalidProps(`${id}-closed_on-error`, fieldErrors.closed_on)}
             />
           </Field>
           <Field label="Outcome note" {...field("outcome_note")}>

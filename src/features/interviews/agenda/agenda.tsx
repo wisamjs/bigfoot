@@ -104,7 +104,7 @@ function AgendaItem({ item: { application, interview }, now }: { item: DatedInte
 }
 
 /**
- * The Unscheduled interviews of In progress applications as one day: a dashed "TBD"
+ * The Unscheduled interviews of Active applications as one day: a dashed "TBD"
  * tile, and beside it each one's title over its company and round number, linking to its interview
  * page.
  */

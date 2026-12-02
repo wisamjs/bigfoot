@@ -21,7 +21,7 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
   {
     date: "2026-11-27",
     summary:
-      "Someone you give a share link and its passcode can now open it and see your journey: your name, your In progress applications and Offers, and their interviews’ titles, categories, and times, never salaries, job postings, locations, or notes. We now store your name with each share link you make, when a link was last opened, and the time of each wrong passcode typed for it (deleted after 15 minutes). Opening a link sets a cookie in that person’s browser for that link only.",
+      "Someone you give a share link and its passcode can now open it and see your journey: your name, your Active applications and Offers, and their interviews’ titles, categories, and times, never salaries, job postings, locations, or notes. We now store your name with each share link you make, when a link was last opened, and the time of each wrong passcode typed for it (deleted after 15 minutes). Opening a link sets a cookie in that person’s browser for that link only.",
   },
   {
     date: "2026-11-26",
@@ -36,7 +36,7 @@ export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
   {
     date: "2026-11-23",
     summary:
-      "You can also write prep notes on each interview, to get ready for it. We store what you write there as we do interview notes: it is included in your data download, and deleted with the interview or your account. When you mark an application Done, we also store the date it ended (its done date) and, if you write one, an outcome note: what the company said. Both are included in your data download, cleared when you reopen the application, and deleted with it or your account.",
+      "You can also write prep notes on each interview, to get ready for it. We store what you write there as we do interview notes: it is included in your data download, and deleted with the interview or your account. When you close an application, we also store the date it ended (its closed date) and, if you write one, an outcome note: what the company said. Both are included in your data download, cleared when you reopen the application, and deleted with it or your account.",
   },
   {
     date: "2026-11-21",

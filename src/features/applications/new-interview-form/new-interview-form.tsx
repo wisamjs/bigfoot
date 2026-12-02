@@ -69,7 +69,7 @@ const FIRST_CATEGORY: InterviewCategory = "recruiter";
 
 /**
  * The title fills in from the category until the job seeker edits it. Date TBD (Unscheduled,
- * docs/adr/0009) isn't offered for a Done application, and no time is assumed.
+ * docs/adr/0009) isn't offered for a Closed application, and no time is assumed.
  */
 export function NewInterviewForm(props: {
   applications: Application[];
@@ -132,12 +132,12 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     );
   }
 
-  // Date TBD is for an interview still ahead, so a Done application's interviews always have a date.
+  // Date TBD is for an interview still ahead, so a Closed application's interviews always have a date.
   const canBeUnscheduled = offersDateTbd(applications, applicationId);
   const unscheduled = dateTbd && canBeUnscheduled;
   const byCompany = applications.toSorted((a, b) => a.company.localeCompare(b.company, "en-CA"));
-  const inProgress = byCompany.filter((app) => app.status === "in_progress");
-  const done = byCompany.filter((app) => app.status !== "in_progress");
+  const active = byCompany.filter((app) => app.status === "active");
+  const closed = byCompany.filter((app) => app.status !== "active");
 
   /** Focus on a control; for participants, the row with the problem, or else the first row or Add someone. */
   function focusControl(name: Control, rowKey?: string) {
@@ -167,7 +167,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
     if (!applicationId) errors.application = "Choose the application this interview belongs to.";
-    // A Done application's new interview took place already: a date in the past.
+    // A Closed application's new interview took place already: a date in the past.
     const api = interviewErrors(fields, {
       creating: true,
       noDateChoice: canBeUnscheduled ? DATE_TBD : null,
@@ -246,19 +246,19 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
             <SelectValue placeholder="Choose an application" />
           </SelectTrigger>
           <SelectContent>
-            {done.length > 0 ? (
+            {closed.length > 0 ? (
               <>
                 <SelectGroup>
-                  <SelectLabel>In progress</SelectLabel>
-                  {inProgress.map(option)}
+                  <SelectLabel>Active</SelectLabel>
+                  {active.map(option)}
                 </SelectGroup>
                 <SelectGroup>
-                  <SelectLabel>Done</SelectLabel>
-                  {done.map(option)}
+                  <SelectLabel>Closed</SelectLabel>
+                  {closed.map(option)}
                 </SelectGroup>
               </>
             ) : (
-              inProgress.map(option)
+              active.map(option)
             )}
           </SelectContent>
         </Select>
@@ -346,9 +346,9 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   );
 }
 
-/** Whether Date TBD is offered: not for a Done application, whose interviews always have a date. */
+/** Whether Date TBD is offered: not for a Closed application, whose interviews always have a date. */
 function offersDateTbd(applications: Application[], applicationId: string): boolean {
-  return applications.find((app) => app.id === applicationId)?.status !== "done";
+  return applications.find((app) => app.id === applicationId)?.status !== "closed";
 }
 
 /** `at` and `noDate` as the form sends them: the date and time, or Date TBD's null. */

@@ -48,7 +48,7 @@ def test_saves_a_posting_with_every_field(client, token):
         {"posting_url": "jobs.example.com"},
         {"location": "remote", "office_days": 2},
         {"applied_on": "2026-11-02"},
-        {"status": "in_progress"},
+        {"status": "active"},
     ],
 )
 def test_save_checks_the_body(client, token, fields):
@@ -127,7 +127,7 @@ def test_mark_applied_turns_it_into_an_application_with_the_same_id_and_every_fi
     application = res.json()
     assert application["id"] == posting["id"]
     assert {key: application[key] for key in EVERY_FIELD} == EVERY_FIELD
-    assert (application["status"], application["applied_on"]) == ("in_progress", utc_today().isoformat())
+    assert (application["status"], application["applied_on"]) == ("active", utc_today().isoformat())
     assert (application["is_waiting"], application["interviews"]) == (True, [])
     # It is no longer a posting, and its old address says so.
     assert client.get("/postings", headers=token()).json() == []

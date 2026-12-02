@@ -26,7 +26,7 @@ export function JourneyApplications({ applications, now }: { applications: Journ
           <CardTitle id="journey-where-title">Where things stand</CardTitle>
         </CardHeader>
         {groups.length === 0 ? (
-          <p className="m-0 px-4 pb-6 text-body sm:px-6">No applications in progress right now.</p>
+          <p className="m-0 px-4 pb-6 text-body sm:px-6">No applications active right now.</p>
         ) : (
           <Table flush>
             <TableHeader className="max-sm:sr-only">

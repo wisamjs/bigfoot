@@ -5,7 +5,7 @@ import { FIELD_LENGTH, cleanJob, findExisting, jobDetails, missingFields, newApp
 const answer = { company: "Acme", title: "Staff Engineer", on: "2026-11-30" };
 
 describe("newApplication", () => {
-  it("adds an applied one In progress, applied today, with its job posting", () => {
+  it("adds an applied one as Active, applied today, with its job posting", () => {
     expect(newApplication({ ...answer, postingUrl: "https://boards.greenhouse.io/acme/jobs/1" })).toEqual({
       company: "Acme",
       title: "Staff Engineer",

@@ -38,9 +38,9 @@ describe("progressLabel", () => {
 });
 
 describe("journeyStatus", () => {
-  it("is Done for an Offer, so its strip is marked as the applications list marks an Offer's, and In progress otherwise", () => {
-    expect(journeyStatus(app({ offer: true }))).toBe("done");
-    expect(journeyStatus(app())).toBe("in_progress");
+  it("is Closed for an Offer, so its strip is marked as the applications list marks an Offer's, and Active otherwise", () => {
+    expect(journeyStatus(app({ offer: true }))).toBe("closed");
+    expect(journeyStatus(app())).toBe("active");
   });
 });
 

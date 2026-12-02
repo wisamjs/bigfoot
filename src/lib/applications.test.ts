@@ -84,9 +84,9 @@ function application(id: string, overrides: Partial<Application>): Application {
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
-    status: "in_progress",
+    status: "active",
     outcome: null,
-    done_on: null,
+    closed_on: null,
     outcome_note: null,
     interviews: [],
     is_waiting: true,
@@ -103,9 +103,9 @@ const scheduled = application("scheduled", {
   is_waiting: false,
   interviews: [interview("past", "2026-11-02T15:00:00Z", true), interview("next", "2026-12-01T15:00:00Z", false)],
 });
-const offer = application("offer", { status: "done", outcome: "offer", is_waiting: false });
+const offer = application("offer", { status: "closed", outcome: "offer", is_waiting: false });
 const rejected = application("rejected", {
-  status: "done",
+  status: "closed",
   outcome: "rejected",
   is_waiting: false,
   interviews: [interview("old", "2026-11-03T15:00:00Z", true)],
@@ -163,8 +163,8 @@ describe("roundNumber", () => {
     expect(roundNumber(afterDelete, third)).toBe(2);
   });
 
-  it("counts a Done application's interviews the same way", () => {
-    const app = application("a", { status: "done", outcome: "rejected", is_waiting: false, interviews: [first, second, third] });
+  it("counts a Closed application's interviews the same way", () => {
+    const app = application("a", { status: "closed", outcome: "rejected", is_waiting: false, interviews: [first, second, third] });
     expect(roundNumber(app, second)).toBe(2);
   });
 
@@ -194,36 +194,36 @@ describe("roundNumber", () => {
 describe("the progress filter (BIG-252)", () => {
   it("reads a progress value from the URL, and anything else as All", () => {
     expect(parseProgressFilter("waiting")).toBe("waiting");
-    expect(parseProgressFilter("done")).toBe("done");
+    expect(parseProgressFilter("closed")).toBe("closed");
     expect(parseProgressFilter("all")).toBe("all");
     expect(parseProgressFilter("everything")).toBe("all");
     expect(parseProgressFilter(null)).toBe("all");
   });
 
-  it("counts each choice: All is In progress applications and Offers, Done the other Done ones", () => {
+  it("counts each choice: All is Active applications and Offers, Closed the other Closed ones", () => {
     expect(progressCounts([waiting, scheduled, offer, rejected])).toEqual({
       all: 3,
       scheduled: 1,
       unscheduled: 0,
       waiting: 1,
       offer: 1,
-      done: 1,
+      closed: 1,
     });
   });
 
-  it("sums up the page as In progress, Offers and Done, leaving out counts at zero", () => {
+  it("sums up the page as Active, Offers and Closed, leaving out counts at zero", () => {
     expect(applicationsSummary([waiting, scheduled, offer, rejected])).toEqual([
-      { id: "in-progress", text: "2 In progress" },
+      { id: "active", text: "2 Active" },
       { id: "offers", text: "1 Offer" },
-      { id: "done", text: "1 Done" },
+      { id: "closed", text: "1 Closed" },
     ]);
-    expect(applicationsSummary([waiting])).toEqual([{ id: "in-progress", text: "1 In progress" }]);
+    expect(applicationsSummary([waiting])).toEqual([{ id: "active", text: "1 Active" }]);
     expect(applicationsSummary([])).toEqual([]);
   });
 });
 
 describe("getApplicationGroups", () => {
-  it("has Interview scheduled, Waiting and Offer, in progress order, and leaves other Done applications off", () => {
+  it("has Interview scheduled, Waiting and Offer, in order of progress, and leaves other Closed applications off", () => {
     const columns = getApplicationGroups([waiting, scheduled, offer, rejected]);
     expect(columns.map((c) => [c.label, c.applications.map((a) => a.id)])).toEqual([
       ["Interview scheduled", ["scheduled"]],
@@ -233,7 +233,7 @@ describe("getApplicationGroups", () => {
   });
 
   it("keeps only the group a progress filter picks (BIG-252)", () => {
-    expect(getApplicationGroups([waiting, scheduled, offer, rejected], { shown: "done" }).map((c) => c.id)).toEqual(["done"]);
+    expect(getApplicationGroups([waiting, scheduled, offer, rejected], { shown: "closed" }).map((c) => c.id)).toEqual(["closed"]);
     expect(getApplicationGroups([waiting, scheduled], { shown: "offer" })).toEqual([]);
   });
 
@@ -244,34 +244,34 @@ describe("getApplicationGroups", () => {
 });
 
 describe("getCalendarInterviews", () => {
-  it("keeps past and upcoming interviews of In progress applications and completed ones of Done applications, by date", () => {
+  it("keeps past and upcoming interviews of Active applications and completed ones of Closed applications, by date", () => {
     const result = getCalendarInterviews([scheduled, rejected]);
     expect(result.map((d) => d.interview.id)).toEqual(["past", "old", "next"]);
   });
 
-  it("leaves out a Done application's interviews that were still to come", () => {
+  it("leaves out a Closed application's interviews that were still to come", () => {
     const withdrawn = application("withdrawn", {
-      status: "done",
+      status: "closed",
       outcome: "withdrawn",
-      interviews: [interview("done", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
+      interviews: [interview("closed", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
     });
-    expect(getCalendarInterviews([withdrawn]).map((d) => d.interview.id)).toEqual(["done"]);
+    expect(getCalendarInterviews([withdrawn]).map((d) => d.interview.id)).toEqual(["closed"]);
   });
 });
 
 describe("getCompleted (BIG-308)", () => {
-  it("keeps every completed interview, of In progress and Done applications alike, newest first", () => {
+  it("keeps every completed interview, of Active and Closed applications alike, newest first", () => {
     expect(getCompleted([scheduled, rejected]).map((d) => d.interview.id)).toEqual(["old", "past"]);
   });
 
   it("leaves out interviews still to come and ones with no date", () => {
     const withdrawn = application("withdrawn", {
-      status: "done",
+      status: "closed",
       outcome: "withdrawn",
-      interviews: [interview("done", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
+      interviews: [interview("closed", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
     });
     const tbd = application("tbd", { interviews: [{ ...interview("tbd", "2026-11-01T15:00:00Z", false), at: null }] });
-    expect(getCompleted([withdrawn, tbd]).map((d) => d.interview.id)).toEqual(["done"]);
+    expect(getCompleted([withdrawn, tbd]).map((d) => d.interview.id)).toEqual(["closed"]);
   });
 });
 
@@ -305,13 +305,13 @@ describe("nextInterview and lastCompletedInterview", () => {
 });
 
 describe("getStats", () => {
-  it("counts In progress, Offers, upcoming interviews and applications waiting to hear back", () => {
+  it("counts Active, Offers, upcoming interviews and applications waiting to hear back", () => {
     const sooner = application("sooner", {
       is_waiting: false,
       interviews: [interview("soon", "2026-11-20T15:00:00Z", false)],
     });
     const stats = getStats([waiting, scheduled, sooner, offer, rejected]);
-    expect(stats.inProgress).toBe(3);
+    expect(stats.active).toBe(3);
     expect(stats.offers).toBe(1);
     expect(stats.upcoming).toBe(getUpcoming([waiting, scheduled, sooner]).length);
     expect(stats.waiting).toBe(1);
@@ -319,11 +319,15 @@ describe("getStats", () => {
 });
 
 describe("nextUp", () => {
-  it("is the soonest upcoming interview of an In progress application", () => {
+  it("is the soonest upcoming interview of an Active application", () => {
     const sooner = application("sooner", { is_waiting: false, interviews: [interview("soon", "2026-11-20T15:00:00Z", false)] });
-    const done = application("done", { status: "done", outcome: "withdrawn", interviews: [interview("d", "2026-11-19T15:00:00Z", false)] });
-    expect(nextUp([scheduled, sooner, done])?.interview.id).toBe("soon");
-    expect(nextUp([scheduled, sooner, done])?.application.id).toBe("sooner");
+    const closed = application("closed", {
+      status: "closed",
+      outcome: "withdrawn",
+      interviews: [interview("d", "2026-11-19T15:00:00Z", false)],
+    });
+    expect(nextUp([scheduled, sooner, closed])?.interview.id).toBe("soon");
+    expect(nextUp([scheduled, sooner, closed])?.application.id).toBe("sooner");
   });
 
   it("is null when nothing is upcoming", () => {
@@ -332,13 +336,13 @@ describe("nextUp", () => {
 });
 
 describe("getUpcoming", () => {
-  it("lists upcoming interviews of In progress applications, soonest first, leaving past and Done ones out", () => {
+  it("lists upcoming interviews of Active applications, soonest first, leaving past and Closed ones out", () => {
     const later = application("later", {
       is_waiting: false,
       interviews: [interview("in-2027", "2027-01-05T15:00:00Z", false), interview("in-dec", "2026-12-10T15:00:00Z", false)],
     });
-    const doneWithUpcoming = application("done", {
-      status: "done",
+    const doneWithUpcoming = application("closed", {
+      status: "closed",
       outcome: "withdrawn",
       is_waiting: false,
       interviews: [interview("cancelled", "2026-11-30T15:00:00Z", false)],
@@ -528,8 +532,8 @@ describe("prepTakeaways", () => {
     expect(summary(prepTakeaways([quiet, other], quiet, retro))).toEqual([["same_category", "Other", "fe"]]);
   });
 
-  it("counts an interview whose own application is Done", () => {
-    const rejected = { ...fernway, status: "done" as const, outcome: "rejected" as const };
+  it("counts an interview whose own application is Closed", () => {
+    const rejected = { ...fernway, status: "closed" as const, outcome: "rejected" as const };
     const quiet = application("quiet", { interviews: [deepDive] });
     expect(summary(prepTakeaways([rejected, quiet], quiet, deepDive))).toEqual([["same_category", "Fernway Health", "new-dive"]]);
   });
@@ -600,8 +604,8 @@ describe("takeawayShowsOn", () => {
     expect(targets(takeawayShowsOn([superseded, tilth, other], superseded, manager))).toEqual([]);
   });
 
-  it("skips upcoming interviews of Done applications, and an upcoming interview shows nothing", () => {
-    const doneTilth = { ...tilth, status: "done" as const, outcome: "withdrawn" as const };
+  it("skips upcoming interviews of Closed applications, and an upcoming interview shows nothing", () => {
+    const doneTilth = { ...tilth, status: "closed" as const, outcome: "withdrawn" as const };
     expect(targets(takeawayShowsOn([lumen, doneTilth], lumen, manager))).toEqual([["same_application", "Lumen Bio", "deep-dive"]]);
     expect(takeawayShowsOn([lumen, tilth], lumen, lumen.interviews[1])).toEqual([]);
   });
@@ -621,14 +625,14 @@ describe("calendar days", () => {
 });
 
 describe("applicationProgress", () => {
-  it("is Waiting, Interview scheduled, Offer, or Done with its outcome", () => {
+  it("is Waiting, Interview scheduled, Offer, or Closed with its outcome", () => {
     expect(applicationProgress(application("a", {})).label).toBe("Waiting");
     expect(applicationProgress(application("a", { interviews: [interview("n", "2099-01-01T00:00:00Z", false)] })).label).toBe(
       "Interview scheduled",
     );
-    expect(applicationProgress(application("a", { status: "done", outcome: "offer" })).label).toBe("Offer");
-    expect(applicationProgress(application("a", { status: "done", outcome: "withdrawn" })).label).toBe("Done · Withdrawn");
-    expect(applicationProgress(application("a", { status: "done", outcome: null })).label).toBe("Done");
+    expect(applicationProgress(application("a", { status: "closed", outcome: "offer" })).label).toBe("Offer");
+    expect(applicationProgress(application("a", { status: "closed", outcome: "withdrawn" })).label).toBe("Closed · Withdrawn");
+    expect(applicationProgress(application("a", { status: "closed", outcome: null })).label).toBe("Closed");
   });
 });
 
@@ -637,10 +641,10 @@ describe("Outcome card (BIG-182)", () => {
   const manager = { ...interview("manager", "2026-11-12T15:00:00Z", true), takeaway: " Lead with the decision. " };
   const blank = { ...interview("blank", "2026-11-14T15:00:00Z", true), takeaway: "   " };
   const ended = application("ended", {
-    status: "done",
+    status: "closed",
     outcome: "rejected",
     applied_on: "2026-10-20",
-    done_on: "2026-11-16",
+    closed_on: "2026-11-16",
     interviews: [screen, manager, blank],
   });
 
@@ -652,17 +656,17 @@ describe("Outcome card (BIG-182)", () => {
     expect(takeaways(application("none", {}))).toEqual([]);
   });
 
-  it("counts the completed interviews and the days from applying to the done date", () => {
+  it("counts the completed interviews and the days from applying to the closed date", () => {
     expect(outcomeSummary(ended)).toBe("After 3 interviews, 27 days from applying.");
     const upcoming = interview("later", "2026-12-01T15:00:00Z", false);
-    expect(outcomeSummary({ ...ended, done_on: "2026-10-21", interviews: [screen, upcoming] })).toBe(
+    expect(outcomeSummary({ ...ended, closed_on: "2026-10-21", interviews: [screen, upcoming] })).toBe(
       "After 1 interview, 1 day from applying.",
     );
   });
 
-  it("leaves out the days without a done date, and says when it ended before any interview or the same day", () => {
-    expect(outcomeSummary({ ...ended, done_on: null })).toBe("After 3 interviews.");
-    expect(outcomeSummary({ ...ended, done_on: "2026-10-20", interviews: [] })).toBe("Before any interview, on the day you applied.");
+  it("leaves out the days without a closed date, and says when it ended before any interview or the same day", () => {
+    expect(outcomeSummary({ ...ended, closed_on: null })).toBe("After 3 interviews.");
+    expect(outcomeSummary({ ...ended, closed_on: "2026-10-20", interviews: [] })).toBe("Before any interview, on the day you applied.");
   });
 });
 
@@ -736,12 +740,12 @@ describe("Unscheduled interviews (BIG-221)", () => {
     expect(getUpcoming([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["ahead"]);
     expect(nextUp([onlyTbd])).toBeNull();
     expect(
-      getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "done", status: "done", outcome: "rejected" }]).map((d) => d.interview.id),
+      getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "closed", status: "closed", outcome: "rejected" }]).map((d) => d.interview.id),
     ).toEqual(["first", "first", "second"]);
   });
 
-  it("are never completed, so a Done application's outcome leaves them out", () => {
-    expect(outcomeSummary({ interviews: [past, first], applied_on: "2026-11-01", done_on: null })).toBe("After 1 interview.");
+  it("are never completed, so a Closed application's outcome leaves them out", () => {
+    expect(outcomeSummary({ interviews: [past, first], applied_on: "2026-11-01", closed_on: null })).toBe("After 1 interview.");
   });
 
   it("get the takeaways that apply, and a completed interview's takeaway shows on one", () => {
@@ -762,43 +766,43 @@ describe("Abandoned interviews (BIG-222)", () => {
   const ahead = { ...interview("ahead", "2026-12-01T15:00:00Z", false), created_at: "2026-11-03T10:00:00Z" };
   const never = tbd("never", "2026-11-04T10:00:00Z");
   const open = application("open", { is_waiting: false, interviews: [past, ahead, never] });
-  const done = { ...open, status: "done" as const, outcome: "rejected" as const, done_on: "2026-11-10", interviews: [past, never] };
+  const closed = { ...open, status: "closed" as const, outcome: "rejected" as const, closed_on: "2026-11-10", interviews: [past, never] };
   const now = new Date("2026-11-20T12:00:00Z");
 
-  it("are the interviews with no date on a Done application, and Unscheduled again once it's reopened", () => {
-    expect(isAbandoned(done, never)).toBe(true);
-    expect(isAbandoned(done, past)).toBe(false);
+  it("are the interviews with no date on a Closed application, and Unscheduled again once it's reopened", () => {
+    expect(isAbandoned(closed, never)).toBe(true);
+    expect(isAbandoned(closed, past)).toBe(false);
     expect(isAbandoned(open, never)).toBe(false);
-    const reopened = { ...done, status: "in_progress" as const, outcome: null, done_on: null };
+    const reopened = { ...closed, status: "active" as const, outcome: null, closed_on: null };
     expect(isAbandoned(reopened, never)).toBe(false);
     expect(nextInterview(reopened)?.id).toBe("never");
     expect(applicationProgress(reopened)).toEqual({ id: "unscheduled", label: "Next round · date TBD" });
   });
 
   it("are never ahead, keep their round number, and have their own section on the application page", () => {
-    expect(upcomingInterviews(done)).toEqual([]);
-    expect(nextInterview(done)).toBeNull();
-    expect(roundNumber(done, never)).toBe(2);
-    expect(interviewSections(done)).toEqual({ next: null, later: [], completed: [past], abandoned: [never] });
+    expect(upcomingInterviews(closed)).toEqual([]);
+    expect(nextInterview(closed)).toBeNull();
+    expect(roundNumber(closed, never)).toBe(2);
+    expect(interviewSections(closed)).toEqual({ next: null, later: [], completed: [past], abandoned: [never] });
     expect(interviewSections(open).abandoned).toEqual([]);
   });
 
   it("are left out of the outcome's count, the calendar and the Date TBD group", () => {
-    expect(outcomeSummary(done)).toBe("After 1 interview, 9 days from applying.");
-    expect(getCalendarInterviews([done]).map((d) => d.interview.id)).toEqual(["past"]);
-    expect(getUnscheduled([done])).toEqual([]);
+    expect(outcomeSummary(closed)).toBe("After 1 interview, 9 days from applying.");
+    expect(getCalendarInterviews([closed]).map((d) => d.interview.id)).toEqual(["past"]);
+    expect(getUnscheduled([closed])).toEqual([]);
   });
 
-  it("are asked about, with interviews dated after now, when an In progress application is marked Done", () => {
+  it("are asked about, with interviews dated after now, when an Active application is closed", () => {
     expect(interviewsToAsk(open, now).map((i) => i.id)).toEqual(["ahead", "never"]);
     expect(interviewsToAsk(application("past-only", { interviews: [past] }), now)).toEqual([]);
-    expect(interviewsToAsk(done, now)).toEqual([]);
+    expect(interviewsToAsk(closed, now)).toEqual([]);
   });
 
   it("still carry their takeaway for next time over to later prep, as from the day the application ended", () => {
     const lesson = { ...never, category: "hiring_manager" as const, takeaway: "Ask about the team first." };
     const older = { ...interview("older", "2026-11-09T15:00:00Z", true), category: "hiring_manager" as const, takeaway: "Older." };
-    const ended = { ...done, interviews: [past, lesson] };
+    const ended = { ...closed, interviews: [past, lesson] };
     const elsewhere = application("elsewhere", { interviews: [older] });
     const upcoming = { ...interview("upcoming", "2026-12-02T15:00:00Z", false), category: "hiring_manager" as const };
     const next = application("next", { interviews: [upcoming] });

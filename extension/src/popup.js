@@ -19,7 +19,7 @@ const showMessage = (notice) => showNotice($("message"), notice);
 for (const input of [fields.company, fields.title]) input.maxLength = FIELD_LENGTH;
 
 /**
- * Already applied? Yes adds an application, In progress, applied today; No saves a posting. When the
+ * Already applied? Yes adds an application, Active, applied today; No saves a posting. When the
  * job is already in Bigfoot, Yes splits in two: a new application, or updating the one there, which
  * marks a posting applied. The last Yes or No is remembered.
  */

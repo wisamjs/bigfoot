@@ -13,8 +13,8 @@ import {
 // which colour a value shows is a presentation choice, so it lives here.
 
 export const STATUS_TONE: Record<Status, Tone> = {
-  in_progress: "brand",
-  done: "gray",
+  active: "brand",
+  closed: "gray",
 };
 
 export const OUTCOME_TONE: Record<Outcome, Tone> = {
@@ -42,24 +42,24 @@ export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {
 
 /**
  * The colour of a completed interview's mark, on the strip and in Home's progress: green
- * while its application is In progress, grey once it is Done and the hiring process is over.
+ * while its application is Active, grey once it is Closed and the hiring process is over.
  */
 export const COMPLETED_MARK: Record<Status, string> = {
-  in_progress: "bg-fg-success-strong",
-  done: "bg-tone-gray-fg",
+  active: "bg-fg-success-strong",
+  closed: "bg-tone-gray-fg",
 };
 
 /**
  * The colour of each progress group's pill, in the applications list, on Home, and in the
  * journey's Where things stand: Waiting in the warning colour, Next round · date TBD neutral,
- * Interview scheduled (the journey's Interviewing) blue, Offer the success colour, Done grey.
+ * Interview scheduled (the journey's Interviewing) blue, Offer the success colour, Closed grey.
  */
 export const GROUP_TONE: Record<ApplicationGroup["id"], Tone> = {
   waiting: "warning",
   unscheduled: "neutral",
   scheduled: "blue",
   offer: "success",
-  done: "gray",
+  closed: "gray",
 };
 
 /** An Unscheduled interview's mark: a dashed line in the brand colour. */
@@ -71,7 +71,7 @@ export const UNSCHEDULED_PILL = { pill: "border-line-medium bg-card-strong text-
 /** An Abandoned interview's mark: a dashed grey outline, empty inside, as it never took place. */
 export const ABANDONED_MARK = "border border-dashed border-tone-gray-fg";
 
-/** The grey pill of an Abandoned interview's page, as a Done application's Completed ones. */
+/** The grey pill of an Abandoned interview's page, as a Closed application's Completed ones. */
 export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
 
 /**

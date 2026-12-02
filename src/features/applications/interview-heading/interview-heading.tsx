@@ -52,7 +52,7 @@ import {
   INTERVIEW_CATEGORIES,
   INTERVIEW_TITLE_MAX_LENGTH,
   isAbandoned,
-  isDone,
+  isClosed,
   OUTCOME_OPTIONS,
   roundNumber,
   STATUS_OPTIONS,
@@ -70,8 +70,8 @@ import { interviewErrors, isValid, participantsError, type FieldErrors } from "@
 
 type Saved = Pick<Interview, "category" | "title" | "at" | "participants">;
 /**
- * `noDate` is the switch beside the date: Date TBD on an In progress application, Didn't happen on a
- * Done one. On, the date and time are cleared and the interview is Unscheduled, or Abandoned.
+ * `noDate` is the switch beside the date: Date TBD on an Active application, Didn't happen on a
+ * Closed one. On, the date and time are cleared and the interview is Unscheduled, or Abandoned.
  */
 type Values = Pick<Interview, "category" | "title"> & DateAndTime & { noDate: boolean; participants: ParticipantDraft[] };
 
@@ -144,7 +144,7 @@ function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
 
 /**
  * The title follows a new category while it's still the old category's name. The date switch makes
- * an interview Unscheduled on an In progress application (docs/adr/0009), Abandoned on a Done one.
+ * an interview Unscheduled on an Active application (docs/adr/0009), Abandoned on a Closed one.
  */
 export function InterviewHeading({ app, interview, editOnOpen = false }: { app: Application; interview: Interview; editOnOpen?: boolean }) {
   const id = useId();
@@ -158,8 +158,8 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   const [seen, setSeen] = useState(saved);
   // Add the date on the application page opens this page with Edit details already open.
   const [editing, setEditing] = useState(editOnOpen);
-  // Add the date is only for an In progress application's Unscheduled interview; a Done one's opens as saved.
-  const [values, setValues] = useState(() => valuesOf(saved, editOnOpen && !isDone(app)));
+  // Add the date is only for an Active application's Unscheduled interview; a Closed one's opens as saved.
+  const [values, setValues] = useState(() => valuesOf(saved, editOnOpen && !isClosed(app)));
   // What Edit details opened with, so Add the date's Date TBD off isn't a change to ask about on leaving.
   const [opened, setOpened] = useState(values);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -174,9 +174,9 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   // Only read while the menu is open and when editing ends, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
   const dateId = `${id}-at`;
-  // Date TBD is for an interview still ahead; a Done application's interview either happened, with a
+  // Date TBD is for an interview still ahead; a Closed application's interview either happened, with a
   // date in the past, or didn't.
-  const noDateChoice = isDone(app) ? DIDNT_HAPPEN : DATE_TBD;
+  const noDateChoice = isClosed(app) ? DIDNT_HAPPEN : DATE_TBD;
 
   // Taken in when it changes elsewhere, set during render the way React advises for state that follows a prop.
   if (
@@ -235,7 +235,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
       stopEditing();
       return;
     }
-    const problems = interviewErrors(changes, { noDateChoice, latest: isDone(app) ? new Date() : undefined });
+    const problems = interviewErrors(changes, { noDateChoice, latest: isClosed(app) ? new Date() : undefined });
     if (people) problems.participants = people.message;
     setErrors(problems);
     setParticipantsKey(people?.key);
@@ -290,7 +290,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
       <div className="col-start-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <WhenLine app={app} at={shown.at} />
         <WhenBadge app={app} at={shown.at} completed={interview.completed} />
-        <DoneBadge app={app} />
+        <ClosedBadge app={app} />
       </div>
       <div className="col-start-1">
         <SaveStatus status={tracker.status} label={STATUS_LABEL} onRetry={tracker.retry} />
@@ -411,7 +411,7 @@ function WhenLine({ app, at }: { app: Application; at: string | null }) {
 
 /**
  * Edit details' date and time, and beside them the switch that leaves the date out: Date TBD on an
- * In progress application, Didn't happen on a Done one. On, it clears and
+ * Active application, Didn't happen on a Closed one. On, it clears and
  * disables them, as the date picker mounts again empty.
  */
 function DateField({
@@ -500,7 +500,7 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
     );
   }
   const tone = completed
-    ? app.status === "done"
+    ? app.status === "closed"
       ? { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" }
       : { pill: "border-line-success-subtle bg-success-soft text-fg-success-strong", dot: "bg-fg-success-strong" }
     : { pill: "border-tone-blue-line bg-tone-blue text-tone-blue-fg", dot: "bg-tone-blue-fg" };
@@ -514,8 +514,8 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
   );
 }
 
-/** The application's outcome once it is Done; nothing while it is In progress. */
-function DoneBadge({ app }: { app: Application }) {
+/** The application's outcome once it is Closed; nothing while it is Active. */
+function ClosedBadge({ app }: { app: Application }) {
   if (!app.outcome) return null;
   return (
     <Badge tone={OUTCOME_TONE[app.outcome]} pill>

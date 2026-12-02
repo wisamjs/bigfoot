@@ -22,9 +22,9 @@ export type JourneyApplication = {
   title: string;
   /** ISO date, YYYY-MM-DD. */
   applied_on: string;
-  /** Done with an Offer; otherwise In progress. */
+  /** Closed with an Offer; otherwise Active. */
   offer: boolean;
-  /** In progress with no upcoming interview, Scheduled or Unscheduled. */
+  /** Active with no upcoming interview, Scheduled or Unscheduled. */
   is_waiting: boolean;
   /** While waiting: an ISO timestamp (the last completed interview) or an ISO date (applied). */
   waiting_since: string | null;
@@ -35,10 +35,10 @@ export type JourneyApplication = {
 export type Journey = {
   /** The job seeker's name; null for a share link made before Bigfoot stored it. */
   shared_by: string | null;
-  /** In progress applications and Offers, oldest applied first. */
+  /** Active applications and Offers, oldest applied first. */
   applications: JourneyApplication[];
   /**
-   * ISO timestamps, oldest first: when each completed interview of the other Done applications
+   * ISO timestamps, oldest first: when each completed interview of the other Closed applications
    * happened, those without an Offer. Only "completed this month" counts them; nothing else of
    * those applications reaches a viewer.
    */
@@ -86,10 +86,10 @@ export const LOCKED_MESSAGE = "Too many tries. Try again in 15 minutes.";
 
 /**
  * A group of Where things stand, named as the applications list's groups so both take their pill's
- * colour from one map (GROUP_TONE): "scheduled" is the journey's Interviewing. Done ones never reach a viewer.
+ * colour from one map (GROUP_TONE): "scheduled" is the journey's Interviewing. Closed ones never reach a viewer.
  */
 export type JourneyGroup = {
-  id: Exclude<ApplicationGroup["id"], "done">;
+  id: Exclude<ApplicationGroup["id"], "closed">;
   applications: JourneyApplication[];
 };
 
@@ -98,7 +98,7 @@ export function isScheduledJourneyInterview(interview: JourneyInterview): interv
   return interview.at !== null;
 }
 
-/** Whether an In progress application has a Scheduled interview still ahead. */
+/** Whether an Active application has a Scheduled interview still ahead. */
 function hasScheduledAhead(app: JourneyApplication): boolean {
   return app.interviews.some((i) => !i.completed && isScheduledJourneyInterview(i));
 }
@@ -131,7 +131,7 @@ export function journeyInterviews(apps: JourneyApplication[]): DatedJourneyInter
     .toSorted((a, b) => a.interview.at.localeCompare(b.interview.at));
 }
 
-/** Upcoming interviews of In progress applications, soonest first: an Offer's search there is over. */
+/** Upcoming interviews of Active applications, soonest first: an Offer's search there is over. */
 export function upcomingJourneyInterviews(apps: JourneyApplication[], now: Date): DatedJourneyInterview[] {
   return journeyInterviews(apps.filter((a) => !a.offer)).filter(({ interview }) => new Date(interview.at) > now);
 }
@@ -143,7 +143,7 @@ export type JourneyCount = { id: "offers" | "upcoming" | "completed" | "waiting"
 
 /**
  * The four counts over the journey, in the viewer's time zone: Offers to decide, interviews in the
- * next 2 weeks, interviews completed this month (the other Done applications' too) and
+ * next 2 weeks, interviews completed this month (the other Closed applications' too) and
  * applications waiting to hear back.
  */
 export function journeyCounts(

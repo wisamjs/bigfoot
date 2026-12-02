@@ -31,7 +31,7 @@ export function progressLabel(progress: ProgressFilter): string {
   return progress === "all" ? "All" : PROGRESS_LABELS[progress];
 }
 
-/** All, then each progress value with applications, in progress order. */
+/** All, then each progress value with applications, in order of progress. */
 function choices(counts: Record<ProgressFilter, number>): ProgressFilter[] {
   return ["all", ...PROGRESS_VALUES.filter((progress) => counts[progress] > 0)];
 }
@@ -110,11 +110,11 @@ export function ProgressMenu({ progress, counts, onProgress }: FilterProps) {
 }
 
 /**
- * Done is counted on its own, as All doesn't count it. The live region stays in place while
+ * Closed is counted on its own, as All doesn't count it. The live region stays in place while
  * unfiltered, empty, so the first filter is announced too.
  */
 export function FilterStatus({ progress, shown, counts, onProgress, className = "" }: FilterProps & { shown: number; className?: string }) {
-  const text = progress === "all" ? "" : progress === "done" ? `Showing ${shown} Done` : `Showing ${shown} of ${counts.all}`;
+  const text = progress === "all" ? "" : progress === "closed" ? `Showing ${shown} Closed` : `Showing ${shown} of ${counts.all}`;
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       <p aria-live="polite" className="m-0 text-sm text-body">

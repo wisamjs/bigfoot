@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Brand: Story = {};
 export const Secondary: Story = { args: { variant: "secondary", children: "Cancel" } };
-export const Tertiary: Story = { args: { variant: "tertiary", children: "Show done" } };
+export const Tertiary: Story = { args: { variant: "tertiary", children: "Show closed" } };
 
 export const Row: Story = {
   args: { variant: "row", children: "Sign out" },

@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SaveResult } from "@/hooks/use-save-status";
 import type { Application, ApplicationChanges } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
+import { CloseDialog, type CloseAsking } from "@/features/applications/close-dialog/close-dialog";
 
 // The clock is fixed so "the 15th of the shown month" is in the past and after the applied date.
 const NOW = new Date(2026, 10, 28, 12);
-const REJECT = { status: "done" as const, outcome: "rejected" as const, done_on: "2026-11-28" };
+const REJECT = { status: "closed" as const, outcome: "rejected" as const, closed_on: "2026-11-28" };
 
 const screenRound = interview("screen", { title: "Recruiter Screen", at: "2026-11-03T15:00:00Z" });
 const ahead = interview("ahead", { title: "Technical", at: "2026-12-04T15:00:00Z", completed: false });
@@ -30,8 +30,8 @@ function open(
 ) {
   const user = userEvent.setup();
   const onClose = vi.fn();
-  const asking: MarkDoneAsking = { change: REJECT, interviews: [ahead, tbd] };
-  render(<MarkDoneDialog app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />);
+  const asking: CloseAsking = { change: REJECT, interviews: [ahead, tbd] };
+  render(<CloseDialog app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />);
   return { user, onConfirm, onClose, dialog: screen.getByRole("dialog", { name: "Did these interviews happen?" }) };
 }
 
@@ -45,7 +45,7 @@ async function pickDate(user: ReturnType<typeof userEvent.setup>, row: HTMLEleme
 /** An interview's row: its list item, named by its title. */
 const row = (dialog: HTMLElement, name: string) => within(dialog).getByRole("listitem", { name });
 
-describe("Mark done dialog (BIG-222)", () => {
+describe("Close dialog (BIG-222)", () => {
   it("asks about each interview by its Round, every row starting on No / Didn't happen, and confirms in one click", async () => {
     const { user, dialog, onConfirm, onClose } = open();
     const technical = within(dialog).getByRole("radiogroup", { name: "Round 2 · Technical" });

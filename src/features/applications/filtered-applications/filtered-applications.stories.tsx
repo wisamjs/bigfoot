@@ -27,7 +27,7 @@ export const All: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
     await expect(filter(canvasElement).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
-    await expect(canvas.getByText("2 Done applications aren’t shown. Pick Done to see them.")).toBeVisible();
+    await expect(canvas.getByText("2 Closed applications aren’t shown. Pick Closed to see them.")).toBeVisible();
   },
 };
 export const AllPhone: Story = {
@@ -58,11 +58,11 @@ export const WaitingPhone: Story = {
   },
 };
 
-export const Done: Story = {
-  ...at({ progress: "done" }),
+export const Closed: Story = {
+  ...at({ progress: "closed" }),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("region", { name: "Done applications" })).toBeVisible();
-    await expect(canvas.getAllByText("Showing 2 Done")[0]).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Closed applications" })).toBeVisible();
+    await expect(canvas.getAllByText("Showing 2 Closed")[0]).toBeVisible();
     await expect(canvas.queryByText(/aren’t shown/)).not.toBeInTheDocument();
   },
 };

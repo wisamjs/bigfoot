@@ -43,7 +43,7 @@ export const Phone: Story = {
 export const Empty: Story = {
   args: { applications: [] },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications active right now.")).toBeVisible();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
   },
 };

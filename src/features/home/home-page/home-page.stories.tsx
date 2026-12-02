@@ -89,7 +89,7 @@ export const EmptyDesktop: Story = { ...empty, ...DESKTOP };
 export const EmptyMobile: Story = { ...empty, ...MOBILE };
 
 /**
- * Nothing upcoming, here with every application Done: no next up card, and the interviews card,
+ * Nothing upcoming, here with every application Closed: no next up card, and the interviews card,
  * all quiet, across the whole row.
  */
 const nothingUpcoming: Story = {

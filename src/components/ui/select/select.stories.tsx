@@ -45,11 +45,11 @@ function Controlled({ options = CATEGORIES, value: initial = "", placeholder, di
           {grouped ? (
             <>
               <SelectGroup>
-                <SelectLabel>In progress</SelectLabel>
+                <SelectLabel>Active</SelectLabel>
                 {items(options.slice(0, 3))}
               </SelectGroup>
               <SelectGroup>
-                <SelectLabel>Done</SelectLabel>
+                <SelectLabel>Closed</SelectLabel>
                 {items(options.slice(3))}
               </SelectGroup>
             </>
@@ -105,7 +105,7 @@ export const Grouped: Story = {
   args: { grouped: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Category" }));
-    await expect(await screen.findByText("Done")).toBeVisible();
+    await expect(await screen.findByText("Closed")).toBeVisible();
   },
 };
 

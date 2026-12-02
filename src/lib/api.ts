@@ -126,7 +126,7 @@ const FIELD_LABELS: Record<string, string> = {
   applied_on: "Applied date",
   status: "Status",
   outcome: "Outcome",
-  done_on: "Done date",
+  closed_on: "Closed date",
   outcome_note: "Outcome note",
   category: "Interview category",
   at: "Interview date",
@@ -430,7 +430,7 @@ export function updatePosting(jobSeekerId: string, id: string, changes: Partial<
   return request<Posting>(jobSeekerId, `/postings/${encodeURIComponent(id)}`, { method: "PATCH", body: changes });
 }
 
-/** Mark applied (GLOSSARY.md, posting): the posting becomes an In progress application with the same id. */
+/** Mark applied (GLOSSARY.md, posting): the posting becomes an Active application with the same id. */
 export function markApplied(jobSeekerId: string, id: string, appliedOn: string) {
   return request<Application>(jobSeekerId, `/postings/${encodeURIComponent(id)}/apply`, {
     method: "POST",
@@ -459,7 +459,7 @@ export function listInterviews(jobSeekerId: string, applicationId: string) {
 
 /**
  * The API's body for some interview fields: `noDate` is the forms' choice of no date (Date TBD, or
- * Didn't happen on a Done application), which the API reads as `at: null` (docs/adr/0009), so it
+ * Didn't happen on a Closed application), which the API reads as `at: null` (docs/adr/0009), so it
  * becomes that and isn't sent itself.
  */
 export function interviewBody({ noDate, ...fields }: Partial<InterviewFields>): Partial<InterviewFields> {

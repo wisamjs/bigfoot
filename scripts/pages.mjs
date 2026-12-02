@@ -133,14 +133,14 @@ export const PAGES = [
     path: "/applications",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: the line under the table pointing to the Done filter. The
+    // In the loaded page, not the skeleton: the line under the table pointing to the Closed filter. The
     // skeleton has the heading and the filter's label.
-    expect: "Pick Done to see",
+    expect: "Pick Closed to see",
     states: [
       { name: "applications-sorted-by-location", steps: [{ click: "button", text: "Location" }], expect: "Remote" },
       // The wide-screen toggle group: states open at a laptop's width, so the phone's filter menu is
       // checked by its stories instead (applications-page.stories.tsx, FilterMenuMobile).
-      { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Done" }], expect: "Showing 2 Done" },
+      { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Closed" }], expect: "Showing 2 Closed" },
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
       // Add application opens over the list, from the sidebar's + Add menu: a
       // dialog at a laptop's width; the phone's sheet is checked by its stories
@@ -203,15 +203,15 @@ export const PAGES = [
       { name: "salary-revealed", steps: [{ click: "button", text: "Reveal" }], expect: "Hide" },
       // Datadog's Technical is still ahead, so Mark Rejected first asks whether it happened.
       {
-        name: "mark-done-dialog",
+        name: "close-dialog",
         steps: [
-          { click: "button", text: "Mark done…" },
+          { click: "button", text: "Close…" },
           { click: '[role="menuitem"]', text: "Mark Rejected" },
         ],
         expect: "Did these interviews happen?",
       },
-      // ⋯ holds Delete application, and on a phone the Change status choices too. Mark done…, the
-      // wide-screen menu, is checked by its story (application-editor.stories.tsx, MarkDone).
+      // ⋯ holds Delete application, and on a phone the Edit outcome choices too. Close…, the
+      // wide-screen menu, is checked by its story (application-editor.stories.tsx, Close).
       {
         name: "more-menu",
         steps: [{ click: 'button[aria-label^="More actions"]' }],
@@ -224,8 +224,8 @@ export const PAGES = [
       },
     ],
   },
-  // A Done application: its outcome card with the outcome note and a takeaway, and Ended in
-  // Details, whose fields add the done date and outcome note.
+  // A Closed application: its outcome card with the outcome note and a takeaway, and Ended in
+  // Details, whose fields add the closed date and outcome note.
   {
     path: "/applications/[id]",
     signedIn: true,
@@ -233,7 +233,7 @@ export const PAGES = [
     expect: "They went with an internal candidate.",
     states: [
       {
-        name: "done-details-editing",
+        name: "closed-details-editing",
         steps: [{ click: 'button[aria-label="Edit details"]' }],
         expect: "Outcome note",
       },
@@ -257,13 +257,13 @@ export const PAGES = [
     redirect: "/sign-in",
   },
   {
-    // A Done application's interview: it opens with its status/Outcome badge, and its
+    // A Closed application's interview: it opens with its status/Outcome badge, and its
     // completed interview has interview notes.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Vercel",
     interview: "Technical",
-    expect: "Done · Rejected",
+    expect: "Closed · Rejected",
     states: [
       {
         name: "interview-heading-editing",
@@ -289,7 +289,7 @@ export const PAGES = [
       {
         name: "interview-prep-notes-editing",
         steps: [{ click: "button", text: "Show prep notes" }, { click: 'button[aria-label="Edit prep notes"]' }],
-        expect: "Done",
+        expect: "Closed",
       },
       {
         // Over-limit text (typed past maxLength, as a paste could) fails its check and is never sent,

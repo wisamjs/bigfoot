@@ -8,9 +8,9 @@ const meta = {
   component: SummaryLine,
   args: {
     counts: [
-      { id: "in-progress", text: "12 In progress" },
+      { id: "active", text: "12 Active" },
       { id: "offers", text: "1 Offer" },
-      { id: "done", text: "4 Done" },
+      { id: "closed", text: "4 Closed" },
     ],
   },
 } satisfies Meta<typeof SummaryLine>;
@@ -20,24 +20,24 @@ type Story = StoryObj<typeof meta>;
 
 export const AllCounts: Story = {
   play: async ({ canvasElement }) => {
-    await expect(canvasElement).toHaveTextContent("12 In progress · 1 Offer · 4 Done");
+    await expect(canvasElement).toHaveTextContent("12 Active · 1 Offer · 4 Closed");
   },
 };
 
 export const NoOffers: Story = {
   args: {
     counts: [
-      { id: "in-progress", text: "3 In progress" },
-      { id: "done", text: "1 Done" },
+      { id: "active", text: "3 Active" },
+      { id: "closed", text: "1 Closed" },
     ],
   },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement).toHaveTextContent("3 In progress · 1 Done");
+    await expect(canvasElement).toHaveTextContent("3 Active · 1 Closed");
     await expect(canvasElement).not.toHaveTextContent("Offer");
   },
 };
 
-export const OnlyInProgress: Story = { args: { counts: [{ id: "in-progress", text: "1 In progress" }] } };
+export const OnlyActive: Story = { args: { counts: [{ id: "active", text: "1 Active" }] } };
 
 export const AllZero: Story = {
   args: { counts: [] },

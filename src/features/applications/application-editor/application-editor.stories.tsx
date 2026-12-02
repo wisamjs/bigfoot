@@ -64,16 +64,16 @@ const lumen = application("lumen", {
 /** Lumen Bio, Rejected the day before yesterday: its two completed interviews, the screen with a takeaway too. */
 const rejected = {
   ...lumen,
-  status: "done" as const,
+  status: "closed" as const,
   outcome: "rejected" as const,
-  done_on: appliedDaysAgo(2),
+  closed_on: appliedDaysAgo(2),
   outcome_note: "They went with an internal candidate.",
   interviews: lumen.interviews
     .filter((i) => i.completed)
     .map((i) => (i.id === "screen" ? { ...i, takeaway: "Ask the recruiter about internal candidates early." } : i)),
 };
 
-/** Today in the viewer's time zone, as the done date a pick of Mark <Outcome> sends. */
+/** Today in the viewer's time zone, as the closed date a pick of Mark <Outcome> sends. */
 const todayLocal = () => dayOf(0);
 
 const quillon = application("quillon", {
@@ -89,7 +89,7 @@ const quillon = application("quillon", {
 // Another application with a Technical Deep-Dive behind it, for the next up card's second takeaway.
 const fernway = application("fernway", {
   company: "Fernway Health",
-  status: "done",
+  status: "closed",
   outcome: "rejected",
   is_waiting: false,
   interviews: [
@@ -104,7 +104,7 @@ const fernway = application("fernway", {
 });
 const lookBack = prepLookBack([lumen, fernway], lumen, lumen.interviews[2]);
 
-/** The strip's segments drawn in a colour: a completed interview's is green, or grey once Done. */
+/** The strip's segments drawn in a colour: a completed interview's is green, or grey once Closed. */
 function completedBars(canvas: ReturnType<typeof within>, colour: string) {
   return within(canvas.getByRole("list", { name: "Interviews by date" }))
     .getAllByRole("listitem")
@@ -142,7 +142,7 @@ export const Default: Story = {
     await expect(within(completed).getByRole("list", { name: "They asked" })).toBeVisible();
     await expect(within(completed).getByText(/Lead with the decision, then the trade-off, then what I would measure/)).toBeVisible();
     await expect(canvas.queryByText("$210k–$240k")).not.toBeInTheDocument();
-    // In progress: no outcome card, and no Ended in the Details card.
+    // Active: no outcome card, and no Ended in the Details card.
     await expect(canvas.queryByRole("heading", { name: "Rejected" })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Ended")).not.toBeInTheDocument();
     const rows = canvas.getAllByRole("link", { name: /^Open interview: / });
@@ -184,7 +184,7 @@ export const Offer: Story = {
   args: {
     app: {
       ...lumen,
-      status: "done",
+      status: "closed",
       outcome: "offer",
       is_waiting: false,
       interviews: lumen.interviews.map((i) => ({ ...i, at: i.completed ? i.at : daysFromNow(-3), completed: true })),
@@ -195,11 +195,11 @@ export const Offer: Story = {
     await expect(completedBars(canvas, "bg-fg-success-strong")).toHaveLength(0);
     await expect(canvas.getByRole("heading", { level: 2, name: "Offer" })).toBeVisible();
     await expect(canvas.getByText("After 4 interviews.")).toBeVisible();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add done date · Offer");
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add closed date · Offer");
   },
 };
 
-export const Done: Story = {
+export const Closed: Story = {
   args: { app: rejected },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Rejected" })).toBeVisible();
@@ -209,7 +209,7 @@ export const Done: Story = {
     await expect(canvas.getByText("From Hiring Manager", { exact: false })).toBeVisible();
     const ended = canvas.getByText("Ended").nextElementSibling;
     await expect(ended).toHaveTextContent(/ · Rejected$/);
-    await expect(ended).not.toHaveTextContent("Add done date");
+    await expect(ended).not.toHaveTextContent("Add closed date");
     // The outcome card comes before the interviews card.
     const outcome = canvas.getByRole("region", { name: "Rejected" });
     const interviews = canvas.getByRole("region", { name: "Interviews" });
@@ -217,11 +217,11 @@ export const Done: Story = {
   },
 };
 
-export const DoneWithNothingAdded: Story = {
+export const ClosedWithNothingAdded: Story = {
   args: {
     app: {
       ...rejected,
-      done_on: null,
+      closed_on: null,
       outcome_note: null,
       interviews: rejected.interviews.map((i) => ({ ...i, takeaway: null })),
     },
@@ -229,15 +229,15 @@ export const DoneWithNothingAdded: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("After 2 interviews.")).toBeVisible();
     await expect(canvas.queryByText("What you’re taking from it")).not.toBeInTheDocument();
-    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add done date · Rejected");
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Add closed date · Rejected");
   },
 };
 
-export const EditDoneDetails: Story = {
+export const EditClosedDetails: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
-    await expect(canvas.getByRole("button", { name: /^Done date, / })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Closed date, / })).toBeVisible();
     const note = canvas.getByRole("textbox", { name: /^Outcome note/ });
     await expect(note).toHaveValue("They went with an internal candidate.");
     await userEvent.clear(note);
@@ -247,14 +247,14 @@ export const EditDoneDetails: Story = {
   },
 };
 
-export const DoneDateBeforeApplied: Story = {
-  args: { app: { ...rejected, done_on: rejected.applied_on } },
+export const ClosedDateBeforeApplied: Story = {
+  args: { app: { ...rejected, closed_on: rejected.applied_on } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
-    await userEvent.click(canvas.getByRole("button", { name: /^Done date, / }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Closed date, / }));
     // The calendar opens on the picked day: pick the day before it.
     await userEvent.keyboard("{ArrowLeft}{Enter}");
-    await expect((await canvas.findAllByText("The done date can’t be before the applied date."))[0]).toBeVisible();
+    await expect((await canvas.findAllByText("The closed date can’t be before the applied date."))[0]).toBeVisible();
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };
@@ -262,13 +262,13 @@ export const DoneDateBeforeApplied: Story = {
 export const Reopen: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Change status…" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit outcome…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Reopen" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", {
-        status: "in_progress",
+        status: "active",
         outcome: null,
-        done_on: null,
+        closed_on: null,
         outcome_note: null,
       }),
     );
@@ -278,10 +278,10 @@ export const Reopen: Story = {
 export const ChangeOutcome: Story = {
   args: { app: rejected },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Change status…" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit outcome…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Position filled" }));
     await waitFor(() =>
-      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { status: "done", outcome: "position_filled" }),
+      expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { status: "closed", outcome: "position_filled" }),
     );
   },
 };
@@ -492,34 +492,34 @@ export const SaveFails: Story = {
   },
 };
 
-export const MarkDone: Story = {
+export const Close: Story = {
   args: { app: { ...lumen, is_waiting: true, interviews: lumen.interviews.filter((i) => i.completed) } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Mark done…" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", {
-        status: "done",
+        status: "closed",
         outcome: "rejected",
-        done_on: todayLocal(),
+        closed_on: todayLocal(),
       }),
     );
   },
 };
 
-export const MarkDoneAsks: Story = {
+export const CloseAsks: Story = {
   args: { app: { ...lumen, interviews: [...lumen.interviews.filter((i) => i.id !== "leadership"), unscheduledLeadership] } },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Mark done…" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these interviews happen?" });
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", {
-        status: "done",
+        status: "closed",
         outcome: "rejected",
-        done_on: todayLocal(),
+        closed_on: todayLocal(),
         interviews: [
           { id: "deep-dive", at: null },
           { id: "leadership", at: null },
@@ -529,20 +529,20 @@ export const MarkDoneAsks: Story = {
   },
 };
 
-export const MarkDoneAsksThenEscape: Story = {
-  args: MarkDoneAsks.args,
+export const CloseAsksThenEscape: Story = {
+  args: CloseAsks.args,
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const markDone = canvas.getByRole("button", { name: "Mark done…" });
-    await userEvent.click(markDone);
+    const closeButton = canvas.getByRole("button", { name: "Close…" });
+    await userEvent.click(closeButton);
     await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
     await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these interviews happen?" });
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(markDone).toHaveFocus());
+    await waitFor(() => expect(closeButton).toHaveFocus());
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };
 
-export const DoneWithAnAbandonedInterview: Story = {
+export const ClosedWithAnAbandonedInterview: Story = {
   args: { app: { ...rejected, interviews: [...rejected.interviews, { ...unscheduledLeadership, takeaway: "Ask who decides." }] } },
   play: async ({ canvas }) => {
     const segments = within(canvas.getByRole("list", { name: "Interviews by date" })).getAllByRole("link");
@@ -554,8 +554,8 @@ export const DoneWithAnAbandonedInterview: Story = {
   },
 };
 
-export const DoneWithAnAbandonedInterviewOnAPhone: Story = {
-  ...DoneWithAnAbandonedInterview,
+export const ClosedWithAnAbandonedInterviewOnAPhone: Story = {
+  ...ClosedWithAnAbandonedInterview,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 
@@ -595,7 +595,7 @@ export const Posting: Story = {
     await expect(canvas.getByRole("heading", { level: 1, name: "Alder & Finch" })).toBeVisible();
     await expect(canvas.getByRole("heading", { level: 1 }).closest("main")).toHaveTextContent("Saved Nov 17");
     await expect(canvas.getByRole("button", { name: /^Mark applied/ })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: /Mark done/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: /^Close…$/ })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("heading", { name: "Interviews" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("heading", { name: "Details" })).toBeVisible();

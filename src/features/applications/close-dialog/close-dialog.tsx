@@ -19,8 +19,8 @@ import {
 import { DATE_TBD } from "@/lib/format";
 import { happenedError } from "@/lib/validation";
 
-/** What marking it Done asks about (interviewsToAsk), with the change it saves; null while closed. */
-export type MarkDoneAsking = { change: StatusChange; interviews: Interview[] };
+/** What closing it asks about (interviewsToAsk), with the change it saves; null while the dialog is shut. */
+export type CloseAsking = { change: StatusChange; interviews: Interview[] };
 
 /**
  * One row's answer. An Unscheduled interview happened (with when) or didn't; one still dated
@@ -34,14 +34,14 @@ const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
  * Every row starts on the answer that it didn't happen, so one click confirms. The status, the
  * outcome, and every answer save together, in one request; an interview left undated is Abandoned.
  */
-export function MarkDoneDialog({
+export function CloseDialog({
   app,
   asking,
   onConfirm,
   onClose,
 }: {
   app: Application;
-  asking: MarkDoneAsking | null;
+  asking: CloseAsking | null;
   onConfirm: (changes: ApplicationChanges) => Promise<SaveResult>;
   onClose: () => void;
 }) {
@@ -62,7 +62,7 @@ function Questions({
   onClose,
 }: {
   app: Application;
-  asking: MarkDoneAsking;
+  asking: CloseAsking;
   onConfirm: (changes: ApplicationChanges) => Promise<SaveResult>;
   onClose: () => void;
 }) {
@@ -71,7 +71,7 @@ function Questions({
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const label = change.outcome ? `Mark ${OUTCOME_OPTIONS[change.outcome].label}` : "Mark done";
+  const label = change.outcome ? `Mark ${OUTCOME_OPTIONS[change.outcome].label}` : "Close application";
   const answerOf = (interview: Interview) => answers[interview.id] ?? NOT_YET;
 
   function answer(interview: Interview, next: Partial<Answer>) {

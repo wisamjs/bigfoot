@@ -1,6 +1,6 @@
 # An application holds a list of interviews, not one round
 
-An application used to hold one Previous round, one Next round, one Next round date, and a seven-value Stage. That could not say that a job seeker had done three interviews, or had two booked. We replaced it with a status (In progress or Done), an outcome (required when Done), and any number of interviews, each with a kind and an optional date. Kinds can repeat, interviews have no title, and their order is by date, undated first.
+An application used to hold one Previous round, one Next round, one Next round date, and a seven-value Stage. That could not say that a job seeker had done three interviews, or had two booked. We replaced it with a status (Active or Closed), an outcome (required when Closed), and any number of interviews, each with a kind and an optional date. Kinds can repeat, interviews have no title, and their order is by date, undated first.
 
 Whether an interview is completed, and whether an application is Waiting, are derived from the dates and the clock, never stored. That drops "advancing a round": Bigfoot no longer rewrites applications when it reads them, so a read has no side effects and nothing can drift out of date. The cost is that the API works out Waiting on every read, and an undated interview counts as completed, so a job seeker who wants an interview to count as upcoming must give it a date.
 

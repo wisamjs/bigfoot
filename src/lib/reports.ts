@@ -55,11 +55,11 @@ function dayOf(value: string): string {
 }
 
 /**
- * Heard back (GLOSSARY.md): the company has answered. It has an interview, or it is Done with any
+ * Heard back (GLOSSARY.md): the company has answered. It has an interview, or it is Closed with any
  * outcome but Withdrawn.
  */
 export function heardBack(app: Application): boolean {
-  return app.interviews.length > 0 || (app.status === "done" && app.outcome !== "withdrawn");
+  return app.interviews.length > 0 || (app.status === "closed" && app.outcome !== "withdrawn");
 }
 
 function completedInterviews(app: Application): Interview[] {
@@ -89,7 +89,7 @@ export type Reports = {
   weeks: Week[];
   funnel: Bar[];
   replies: Reply[];
-  /** Applications in the period with no answer yet, In progress, and their days since applying, longest first. */
+  /** Applications in the period with no answer yet, Active, and their days since applying, longest first. */
   waitingOnReply: Reply[];
   categories: { category: InterviewCategory; count: number }[];
   standings: Standing[];
@@ -130,7 +130,7 @@ function totals(applications: Application[], sent: Application[], interviews: Co
     interviews: interviews.length,
     interviewedApplications: new Set(interviews.map(({ app }) => app.id)).size,
     offers: applications
-      .filter((app) => app.outcome === "offer" && inRange(app.done_on ?? app.applied_on, range))
+      .filter((app) => app.outcome === "offer" && inRange(app.closed_on ?? app.applied_on, range))
       .map((app) => ({ company: app.company, rounds: completedInterviews(app).length })),
   };
 }
@@ -184,7 +184,7 @@ function funnel(sent: Application[], postings: Posting[], range: Range): Bar[] {
 }
 
 /**
- * Days from applying to the first answer: the first interview added, or the done date of one that
+ * Days from applying to the first answer: the first interview added, or the closed date of one that
  * ended without an interview. Shortest first.
  */
 function replies(sent: Application[]): Reply[] {
@@ -203,12 +203,12 @@ function firstAnswer(app: Application): string | null {
     .map((i) => i.created_at)
     .filter(Boolean)
     .toSorted()[0];
-  return added ?? app.done_on;
+  return added ?? app.closed_on;
 }
 
 function waitingOnReply(sent: Application[], today: Date): Reply[] {
   return sent
-    .filter((app) => app.status === "in_progress" && !heardBack(app))
+    .filter((app) => app.status === "active" && !heardBack(app))
     .map((app) => ({ company: app.company, days: Math.max(0, calendarDaysBetween(parseDay(app.applied_on), today)) }))
     .toSorted((a, b) => b.days - a.days || a.company.localeCompare(b.company));
 }
@@ -226,12 +226,12 @@ function categories(interviews: Interview[]): Reports["categories"] {
     .toSorted((a, b) => b.count - a.count);
 }
 
-/** Where every application sent in the period stands: one row per progress, a Done one per outcome, in progress order. */
+/** Where every application sent in the period stands: one row per progress, a Closed one per outcome, in order of progress. */
 function standings(sent: Application[]): Standing[] {
   const rows = new Map<string, Standing>();
   for (const app of sent) {
     const progress = applicationProgress(app);
-    const id = progress.id === "done" ? `done-${app.outcome ?? "none"}` : progress.id;
+    const id = progress.id === "closed" ? `closed-${app.outcome ?? "none"}` : progress.id;
     const row = rows.get(id) ?? { id, label: progress.label, progress: progress.id, count: 0 };
     rows.set(id, { ...row, count: row.count + 1 });
   }
@@ -239,7 +239,7 @@ function standings(sent: Application[]): Standing[] {
 }
 
 function standingOrder({ id, progress }: Standing): number {
-  const outcome = OUTCOMES.findIndex((o) => `done-${o}` === id);
+  const outcome = OUTCOMES.findIndex((o) => `closed-${o}` === id);
   return PROGRESS_VALUES.indexOf(progress) * 10 + (outcome === -1 ? 9 : outcome);
 }
 

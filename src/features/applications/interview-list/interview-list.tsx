@@ -8,7 +8,7 @@ import { InterviewRow } from "@/features/applications/interview-row/interview-ro
 import { addInterviewHref } from "@/lib/routes";
 import { EmptyState, InterviewDay, InterviewDays, InterviewGroup, PonderingCalendarBigfoot, type DateTileTone } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
-import { DIDNT_HAPPEN, isDone, type Application, type Interview } from "@/lib/applications";
+import { DIDNT_HAPPEN, isClosed, type Application, type Interview } from "@/lib/applications";
 import { dayKey, daysInOrder } from "@/lib/calendar";
 import { Button, Card } from "@/components/ui";
 
@@ -139,7 +139,7 @@ function NoInterviews({ app }: { app: Application }) {
       }
     >
       <Applied on={app.applied_on} />{" "}
-      {isDone(app)
+      {isClosed(app)
         ? "You can still add one to keep a record of how it went."
         : "When an interview gets booked, add it here and this moves to Interview scheduled."}
     </EmptyState>

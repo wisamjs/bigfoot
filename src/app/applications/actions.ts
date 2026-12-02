@@ -118,7 +118,7 @@ export async function updatePostingAction(id: string, changes: Partial<PostingFi
 }
 
 /**
- * Mark applied (GLOSSARY.md, posting): the posting becomes an In progress application, applied on
+ * Mark applied (GLOSSARY.md, posting): the posting becomes an Active application, applied on
  * `appliedOn`, with the same id. The postings list it was pressed on re-renders without it.
  */
 export async function markAppliedAction(id: string, appliedOn: string) {

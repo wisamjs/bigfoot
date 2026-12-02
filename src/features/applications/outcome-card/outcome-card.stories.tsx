@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import { application, interview } from "@/test/applications";
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 
-// A Done application's outcome card, as its application page shows it above the
+// A Closed application's outcome card, as its application page shows it above the
 // interviews card. Dates are fixed: the card only counts days between two dates.
 const screen = interview("screen", {
   application_id: "birch",
@@ -24,9 +24,9 @@ const birch = application("birch", {
   company: "Birch Labs",
   title: "Engineering Manager, Platform",
   applied_on: "2026-10-20",
-  status: "done",
+  status: "closed",
   outcome: "rejected",
-  done_on: "2026-11-16",
+  closed_on: "2026-11-16",
   outcome_note: "They went with an internal candidate.",
   is_waiting: false,
   waiting_since: null,
@@ -89,8 +89,8 @@ export const Default: Story = {
   },
 };
 
-export const WithoutDoneDate: Story = {
-  args: { app: { ...birch, done_on: null } },
+export const WithoutClosedDate: Story = {
+  args: { app: { ...birch, closed_on: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/^Outcome/)).toHaveTextContent(/^Outcome$/);
     await expect(canvas.getByText(/^After 2 interviews\./)).toBeVisible();
@@ -141,7 +141,7 @@ export const OfferLight: Story = {
 };
 
 export const SameDay: Story = {
-  args: { app: { ...birch, outcome: "withdrawn", done_on: "2026-10-20", outcome_note: null, interviews: [] } },
+  args: { app: { ...birch, outcome: "withdrawn", closed_on: "2026-10-20", outcome_note: null, interviews: [] } },
   play: async ({ canvas, canvasElement }) => {
     await expect(art(canvasElement)).toBeNull();
     await expect(canvas.getByRole("heading", { level: 2, name: "Withdrawn" })).toBeVisible();
@@ -150,7 +150,7 @@ export const SameDay: Story = {
 };
 
 export const OneOfEach: Story = {
-  args: { app: { ...birch, outcome: "offer", done_on: "2026-10-21", outcome_note: null, interviews: [manager] } },
+  args: { app: { ...birch, outcome: "offer", closed_on: "2026-10-21", outcome_note: null, interviews: [manager] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("After 1 interview, 1 day from applying.")).toBeVisible();
   },

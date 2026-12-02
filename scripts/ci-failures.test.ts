@@ -109,20 +109,20 @@ describe("report (BIG-323)", () => {
     const jobs = () => [
       job(1, "fast-checks", "completed", "failure"),
       job(2, "unit-tests", "completed", "success"),
-      job(3, "storybook (1/2)", "in_progress"),
+      job(3, "storybook (1/2)", "waiting"),
       job(4, "runtime", "queued"),
     ];
     const jobLog = (id: number) =>
       id === 1 ? "\ufeff2026-12-01T02:10:57.1Z Run npm run spell\n2026-12-01T02:10:58.2Z Error: unknown word" : never();
-    expect(report("b", [run(9, "in_progress")], { failedLog: never, jobs, jobLog })).toEqual([
+    expect(report("b", [run(9, "waiting")], { failedLog: never, jobs, jobLog })).toEqual([
       "# CI (run 9, still running)\n== fast-checks\nRun npm run spell\nError: unknown word\n",
       "still running: storybook (1/2), runtime",
     ]);
   });
 
   it("says nothing has failed yet while jobs run", () => {
-    const jobs = () => [job(1, "fast-checks", "completed", "success"), job(2, "runtime", "in_progress")];
-    expect(report("b", [run(9, "in_progress")], { failedLog: never, jobs, jobLog: never })).toEqual([
+    const jobs = () => [job(1, "fast-checks", "completed", "success"), job(2, "runtime", "waiting")];
+    expect(report("b", [run(9, "waiting")], { failedLog: never, jobs, jobLog: never })).toEqual([
       "nothing has failed yet in the latest runs of b",
       "still running: runtime",
     ]);

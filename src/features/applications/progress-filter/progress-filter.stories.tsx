@@ -8,8 +8,8 @@ import { FilterStatus, ProgressMenu, ProgressToggleGroup } from "@/features/appl
 // them, and the menu button the card's toolbar holds below `lg`. Picking a value here only changes
 // the story's state; the page keeps it in the URL.
 
-/** A search with every progress value: All counts the In progress applications and Offers. */
-const COUNTS: Record<ProgressFilter, number> = { all: 6, scheduled: 2, unscheduled: 1, waiting: 2, offer: 1, done: 3 };
+/** A search with every progress value: All counts the Active applications and Offers. */
+const COUNTS: Record<ProgressFilter, number> = { all: 6, scheduled: 2, unscheduled: 1, waiting: 2, offer: 1, closed: 3 };
 
 function Filter({ progress: initial, counts }: { progress: ProgressFilter; counts: Record<ProgressFilter, number> }) {
   const [progress, setProgress] = useState(initial);
@@ -44,7 +44,7 @@ export const All: Story = {
       "Next round · date TBD 1",
       "Waiting 2",
       "Offer 1",
-      "Done 3",
+      "Closed 3",
     ]);
     await expect(toggles(canvasElement).getByRole("radio", { name: "All 6" })).toBeChecked();
     await expect(canvas.getByRole("button", { name: "Filter: All" })).toBeVisible();
@@ -89,18 +89,18 @@ export const Offer: Story = {
   },
 };
 
-export const Done: Story = {
-  args: { progress: "done" },
+export const Closed: Story = {
+  args: { progress: "closed" },
   play: async ({ canvas, canvasElement }) => {
-    await expect(toggles(canvasElement).getByRole("radio", { name: "Done 3" })).toBeChecked();
-    // All doesn't count Done, so it is counted on its own.
-    await expect(canvas.getByText("Showing 3 Done")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Filter: Done" })).toBeVisible();
+    await expect(toggles(canvasElement).getByRole("radio", { name: "Closed 3" })).toBeChecked();
+    // All doesn't count Closed, so it is counted on its own.
+    await expect(canvas.getByText("Showing 3 Closed")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Filter: Closed" })).toBeVisible();
   },
 };
 
 export const GroupWithNoApplications: Story = {
-  args: { counts: { ...COUNTS, all: 5, unscheduled: 0, done: 0 } },
+  args: { counts: { ...COUNTS, all: 5, unscheduled: 0, closed: 0 } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const items = toggles(canvasElement).getAllByRole("radio");
     await expect(items.map((item) => item.textContent)).toEqual(["All 5", "Interview scheduled 2", "Waiting 2", "Offer 1"]);

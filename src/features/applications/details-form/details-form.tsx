@@ -26,7 +26,7 @@ const LABELS: Record<DetailField, string> = {
   company: "Company",
   title: "Title",
   applied_on: "Applied date",
-  done_on: "Done date",
+  closed_on: "Closed date",
   outcome_note: "Outcome note",
   location: "Location",
   office_days: "Days in office",
@@ -35,9 +35,9 @@ const LABELS: Record<DetailField, string> = {
 };
 
 /** An application's dates and outcome note as saved; none for a posting, which has neither. */
-function savedEnding(app: Application | Posting): Pick<DetailValues, "applied_on" | "done_on" | "outcome_note"> {
-  if (isPosting(app)) return { applied_on: "", done_on: "", outcome_note: "" };
-  return { applied_on: app.applied_on, done_on: app.done_on ?? "", outcome_note: app.outcome_note ?? "" };
+function savedEnding(app: Application | Posting): Pick<DetailValues, "applied_on" | "closed_on" | "outcome_note"> {
+  if (isPosting(app)) return { applied_on: "", closed_on: "", outcome_note: "" };
+  return { applied_on: app.applied_on, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
 }
 
 /** The details as the application or posting has them saved: what each field is compared with when it's left. */
@@ -69,7 +69,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
     company: useSaveStatus(),
     title: useSaveStatus(),
     applied_on: useSaveStatus(),
-    done_on: useSaveStatus(),
+    closed_on: useSaveStatus(),
     outcome_note: useSaveStatus(),
     location: useSaveStatus(),
     office_days: useSaveStatus(),
@@ -108,10 +108,10 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
   function commit(name: DetailField, value: string) {
     if (value.trim() === saved[name]) return;
     const next = apiValue(name, value);
-    // The done date stays between the applied date and today, in the viewer's time zone.
+    // The closed date stays between the applied date and today, in the viewer's time zone.
     // A posting has neither date to edit.
     const order =
-      !isPosting(app) && (name === "applied_on" || name === "done_on")
+      !isPosting(app) && (name === "applied_on" || name === "closed_on")
         ? dateOrderError({ [name]: next as string | null }, app, todayLocal())
         : null;
     if (!details.checkField(name, next, order)) return;
@@ -163,7 +163,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
 }
 
 /**
- * The details as text: the applied date and how long ago (none for a posting), when a Done application ended, the salary
+ * The details as text: the applied date and how long ago (none for a posting), when a Closed application ended, the salary
  * behind Reveal, and the posting link. A detail not added yet is an add link (hierarchy.md,
  * Hierarchy 5), which `onAdd` opens the fields at.
  */
@@ -175,9 +175,9 @@ function DetailsText({ app, onAdd }: { app: Application | Posting; onAdd: (name:
           <AppliedOn date={app.applied_on} />
         </Detail>
       )}
-      {!isPosting(app) && app.status === "done" && (
+      {!isPosting(app) && app.status === "closed" && (
         <Detail term="Ended">
-          <Ended app={app} onAdd={() => onAdd("done_on")} />
+          <Ended app={app} onAdd={() => onAdd("closed_on")} />
         </Detail>
       )}
       <Detail term="Salary" className="order-last col-span-2 xl:order-none xl:col-span-1">
@@ -212,14 +212,14 @@ function AppliedOn({ date }: { date: string }) {
   );
 }
 
-/** The done date, or a button to add one, and the outcome. */
+/** The closed date, or a button to add one, and the outcome. */
 function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
   return (
     <>
-      {app.done_on ? (
-        <time dateTime={app.done_on}>{dayWithYear(parseDay(app.done_on))}</time>
+      {app.closed_on ? (
+        <time dateTime={app.closed_on}>{dayWithYear(parseDay(app.closed_on))}</time>
       ) : (
-        <AddDetail label="done date" onClick={onAdd} />
+        <AddDetail label="closed date" onClick={onAdd} />
       )}
       {app.outcome && ` · ${OUTCOME_OPTIONS[app.outcome].label}`}
     </>

@@ -17,9 +17,9 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";
 import { DeleteApplicationDialog, DeletePostingDialog } from "@/features/applications/application-dialogs/application-dialogs";
-import { StatusMenuItems, type StatusChange } from "@/features/applications/change-status-menu/change-status-menu";
+import { StatusMenuItems, type StatusChange } from "@/features/applications/status-menu-items/status-menu-items";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
-import { MarkDoneDialog, type MarkDoneAsking } from "@/features/applications/mark-done-dialog/mark-done-dialog";
+import { CloseDialog, type CloseAsking } from "@/features/applications/close-dialog/close-dialog";
 import { SampleBadge, UNSCHEDULED_PILL } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import {
@@ -42,21 +42,21 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
   unscheduled: UNSCHEDULED_PILL,
   scheduled: { pill: "border-tone-blue-line bg-tone-blue text-tone-blue-fg", dot: "bg-tone-blue-fg" },
   offer: { pill: "border-line-success-subtle bg-success-soft text-fg-success-strong", dot: "bg-fg-success-strong" },
-  done: { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" },
+  closed: { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" },
 };
 
 /**
- * On a phone, Mark done… folds into ⋯. Marking an In progress application Done with Unscheduled
- * interviews, or ones dated after now, first asks whether each happened (the Mark done dialog).
+ * On a phone, Close… folds into ⋯. Closing an Active application with Unscheduled
+ * interviews, or ones dated after now, first asks whether each happened (the Close dialog).
  */
 export function ApplicationHeader({ app }: { app: Application }) {
   const tracker = useSaveStatus();
   const [deleting, setDeleting] = useState(false);
-  const [asking, setAsking] = useState<MarkDoneAsking | null>(null);
+  const [asking, setAsking] = useState<CloseAsking | null>(null);
 
   function change(picked: StatusChange) {
     // Which interviews are dated after now is worked out at the pick; the server checks it again.
-    const interviews = picked.status === "done" ? interviewsToAsk(app, new Date()) : [];
+    const interviews = picked.status === "closed" ? interviewsToAsk(app, new Date()) : [];
     if (interviews.length > 0) setAsking({ change: picked, interviews });
     else void tracker.run(() => updateApplicationAction(app.id, picked));
   }
@@ -68,7 +68,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
           <ProgressBadge app={app} />
           <div className="flex items-center gap-3">
-            <MarkDoneMenu app={app} onPick={change} />
+            <StatusMenu app={app} onPick={change} />
             <MoreMenu label={`More actions, ${app.company}`}>
               <PhoneStatusItems app={app} onPick={change} />
               <DeleteItem deleting="application" onDelete={() => setDeleting(true)} />
@@ -78,7 +78,7 @@ export function ApplicationHeader({ app }: { app: Application }) {
         <SaveStatus status={tracker.status} label="Status" onRetry={tracker.retry} />
       </div>
       <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
-      <MarkDoneDialog
+      <CloseDialog
         app={app}
         asking={asking}
         onConfirm={(changes) => tracker.run(() => updateApplicationAction(app.id, changes))}
@@ -165,8 +165,8 @@ function WaitingDays({ since }: { since: string | null }) {
   return <> · {days === 1 ? "1 day" : `${days} days`}</>;
 }
 
-/** The Change status choices, on wide screens. */
-function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
+/** The status choices, under Close… or Edit outcome…, on wide screens. */
+function StatusMenu({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
   // The menu opens inside the page's main landmark, not at the end of <body>.
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -175,7 +175,7 @@ function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: Stat
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button ref={triggerRef} variant="secondary">
-            {app.status === "done" ? "Change status…" : "Mark done…"}
+            {app.status === "closed" ? "Edit outcome…" : "Close…"}
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -188,7 +188,7 @@ function MarkDoneMenu({ app, onPick }: { app: Application; onPick: (change: Stat
 }
 
 /**
- * Hands a pick on, with focus first on the menu's button: a pick that opens the Mark done dialog
+ * Hands a pick on, with focus first on the menu's button: a pick that opens the Close dialog
  * returns focus there when it closes, not to the menu item, which goes.
  */
 function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: StatusChange, onPick: (change: StatusChange) => void) {
@@ -196,7 +196,7 @@ function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: Statu
   onPick(change);
 }
 
-/** In ⋯ on a phone, the Change status choices, which Mark done… holds on wider screens. */
+/** In ⋯ on a phone, the status choices, which Close… or Edit outcome… holds on wider screens. */
 function PhoneStatusItems({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
   // Only read while the menu is open, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
@@ -209,7 +209,7 @@ function PhoneStatusItems({ app, onPick }: { app: Application; onPick: (change: 
   );
 }
 
-/** A Change status choice in ⋯: Done may open the Mark done dialog. */
+/** A status choice in ⋯: closing may open the Close dialog. */
 function DialogItem(props: { onSelect: () => void; children: ReactNode }) {
   return <MoreMenuItem opensDialog {...props} />;
 }
