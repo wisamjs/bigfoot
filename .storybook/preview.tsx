@@ -80,7 +80,7 @@ const preview: Preview = {
     a11y: {
       // Violations fail `npm run test-storybook` and CI, not only the panel.
       test: "error",
-      // The same WCAG 2.2 AA and best-practice tags as scripts/a11y.mjs and src/test/setup.ts.
+      // The same WCAG 2.2 AA and best-practice tags as e2e/a11y-checks.mts and src/test/setup.ts.
       options: {
         runOnly: {
           type: "tag",

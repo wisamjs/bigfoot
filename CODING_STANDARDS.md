@@ -199,7 +199,9 @@ A new automated check goes in the first of these that can hold it:
 2. A maintained plugin for one of those tools.
 3. A rule in `eslint-rules/`, for a pattern in code ESLint reads.
 4. A Vitest test, for a fact about the repo's files or config.
-5. A script in `scripts/`, and the PR says why none of the above can hold it.
+5. A Playwright test in `e2e/`, for one that needs the running app in a browser, as `npm run smoke`
+   and `npm run a11y` do ([ADR 0013](docs/adr/0013-playwright-drives-the-browser-checks.md)).
+6. A script in `scripts/`, and the PR says why none of the above can hold it.
 
 A check that changes an existing script extends that script rather than starting a new one. Review
 judges whether the PR's reason holds.

@@ -87,7 +87,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts", "eslint-rules/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
           setupFiles: ["./src/test/clock.ts"],
         },
       },

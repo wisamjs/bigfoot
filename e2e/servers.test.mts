@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { setupProblems } from "./servers.mjs";
+import { setupProblems } from "./servers.mts";
 
 describe("setupProblems", () => {
   let root: string;

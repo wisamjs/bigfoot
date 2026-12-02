@@ -137,9 +137,16 @@ jobs:
       - run: npm run smoke
         if: success() || failure()
         timeout-minutes: 2
+      # A failed check's Playwright trace: npx playwright show-trace <its trace.zip>.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-traces
+          path: .next/playwright/
+          if-no-files-found: ignore
 
-  # axe-core in the runner's preinstalled Chrome, light and dark, half of the pages on each runner
-  # (scripts/a11y-shard.mjs). Each shard starts its own servers cold.
+  # axe-core in the runner's preinstalled Chrome, light and dark, half of the checks on each runner
+  # (Playwright's shards, playwright.config.mts). Each shard starts its own servers cold.
   accessibility:
     name: "accessibility: WCAG 2.2 AA, shard ${{ matrix.shard }}"
     needs: classify
@@ -163,7 +170,12 @@ jobs:
         timeout-minutes: 5
         env:
           A11Y_SHARD: ${{ matrix.shard }}
-          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: a11y-traces-shard-${{ strategy.job-index }}
+          path: .next/playwright/
+          if-no-files-found: ignore
 
   # The Chrome extension (extension/): its lint, its copy of the design tokens, and its tests, for a
   # PR that changes it. A PR that changes the app gets these from the app's jobs too.
