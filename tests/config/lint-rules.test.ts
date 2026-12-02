@@ -1,6 +1,6 @@
 // The lint rules that are on, as a snapshot: a change to eslint.config.mjs or a plugin upgrade
 // that turns rules on or off shows up in review, next to CODING_STANDARDS.md ("Lint rule groups").
-// After a deliberate change, update it with `npx vitest run scripts/lint-rules.test.ts -u`.
+// After a deliberate change, update it with `npx vitest run tests/config/lint-rules.test.ts -u`.
 import { ESLint } from "eslint";
 import { beforeAll, describe, expect, it } from "vitest";
 
