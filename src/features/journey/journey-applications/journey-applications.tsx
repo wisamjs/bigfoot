@@ -21,7 +21,7 @@ export function JourneyApplications({ applications, now }: { applications: Journ
   const groups = journeyGroups(applications);
   return (
     <Card edge="brand" asChild>
-      <section aria-labelledby="journey-where-title" className="flex min-w-0 flex-col overflow-hidden">
+      <section aria-labelledby="journey-where-title" className="flex flex-col overflow-hidden">
         <CardHeader>
           <CardTitle id="journey-where-title">Where things stand</CardTitle>
         </CardHeader>

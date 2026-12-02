@@ -167,7 +167,7 @@ export function InterviewNotesForm({
 function FoldedNotesCard() {
   return (
     <Card asChild>
-      <section aria-label="Interview notes" className="min-w-0 border-dashed p-5 sm:px-7">
+      <section aria-label="Interview notes" className="border-dashed p-5 sm:px-7">
         <p className="m-0 text-base text-body">Interview notes open once it’s over.</p>
       </section>
     </Card>
@@ -465,7 +465,7 @@ function TakeawayCard({ takeaway, showsOn }: { takeaway: string; showsOn: PrepTa
   const headingId = useId();
   return (
     <Card edge="accent" asChild>
-      <section aria-labelledby={headingId} className="flex min-w-0 gap-3 p-5 sm:p-6">
+      <section aria-labelledby={headingId} className="flex gap-3 p-5 sm:p-6">
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
         <div className="min-w-0">
           <h2 id={headingId} className="m-0 type-eyebrow text-fg-brand">

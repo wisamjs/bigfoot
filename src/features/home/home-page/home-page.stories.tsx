@@ -130,6 +130,22 @@ const nextUpOnly: Story = {
 export const NextUpOnlyDesktop: Story = { ...nextUpOnly, ...DESKTOP };
 export const NextUpOnlyMobile: Story = { ...nextUpOnly, ...MOBILE };
 
+const LINK = "https://autobook.example.com/candidate/availability/0f3a1b2c-4236-4e3c-aa51-59be2e073353";
+
+/** Prep notes holding a link too long for one line: it wraps in the card, and the page never scrolls sideways. */
+const longLink: Story = {
+  args: {
+    applications: [{ ...tilth, interviews: tilth.interviews.map((i) => ({ ...i, prep_notes: `Book via ${LINK} once it's confirmed.` })) }],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(LINK, { exact: false })).toBeVisible();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const LongLinkMobile: Story = { ...longLink, ...MOBILE };
+export const LongLinkNarrow: Story = { ...longLink, ...NARROW };
+
 /** A job seeker who signed up while onboarding gave samples and kept only their sample applications. */
 const samplesOnly: Story = {
   args: { applications: samples },

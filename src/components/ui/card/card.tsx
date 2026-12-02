@@ -4,10 +4,11 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 
 /**
- * cards.md's surface, rim, radius, and shadow, with no padding or layout, since cards differ in both.
+ * cards.md's surface, rim, radius, and shadow, with no padding or layout, since cards differ in both. It
+ * shrinks to its column, so a long word such as a link wraps rather than widening the page.
  * `edge`: `brand` for the brand-tinted cards, `accent` for the one thing on a page that stands out.
  */
-const cardVariants = cva("rounded-card border bg-card shadow-xs", {
+const cardVariants = cva("min-w-0 rounded-card border bg-card shadow-xs", {
   variants: {
     edge: {
       line: "border-line",

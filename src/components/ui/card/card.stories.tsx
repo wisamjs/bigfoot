@@ -51,3 +51,20 @@ export const WithHeaderOnPhone: Story = {
   ...WithHeader,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
+
+export const LongWord: Story = {
+  args: {
+    className: "p-6 break-words",
+    children: "https://autobook.example.com/candidate/availability/0f3a1b2c-4236-4e3c-aa51-59be2e073353",
+  },
+  render: (args) => (
+    <div className="grid w-60 gap-4">
+      <Card {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector(".grid")!;
+    const card = grid.firstElementChild!;
+    await expect(card.getBoundingClientRect().width).toBeLessThanOrEqual(grid.getBoundingClientRect().width);
+  },
+};

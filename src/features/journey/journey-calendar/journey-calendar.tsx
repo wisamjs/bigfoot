@@ -30,7 +30,7 @@ export function JourneyCalendar({
 
   return (
     <Card edge="brand" asChild>
-      <section aria-labelledby="journey-interviews-title" className="flex min-w-0 flex-col">
+      <section aria-labelledby="journey-interviews-title" className="flex flex-col">
         <CardHeader>
           <CardTitle id="journey-interviews-title">Interviews</CardTitle>
           <Button

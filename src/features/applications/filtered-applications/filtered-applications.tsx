@@ -72,7 +72,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
 export function ApplicationsCard({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Card edge="brand" asChild>
-      <section aria-label={label} className="flex min-w-0 flex-col lg:overflow-hidden lg:[&_thead_th]:border-t-0">
+      <section aria-label={label} className="flex flex-col lg:overflow-hidden lg:[&_thead_th]:border-t-0">
         {children}
       </section>
     </Card>
