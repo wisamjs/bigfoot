@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { acquireLock, lockPath, waitingLine } from "./commit-lock.mjs";
+import { acquireLock, lockPath, removeStale, waitingLine } from "./commit-lock.mjs";
 
 const MODULE = join(import.meta.dirname, "commit-lock.mjs");
 
@@ -97,5 +97,48 @@ describe("acquireLock", () => {
     const release = await acquireLock(lock, { worktree: main });
     release();
     expect(existsSync(lock)).toBe(false);
+  });
+});
+
+/** A pid no process has any more. */
+async function deadPid() {
+  const child = spawn(process.execPath, ["-e", ""]);
+  await new Promise((resolve) => child.once("exit", resolve));
+  return child.pid!;
+}
+
+describe("removeStale", () => {
+  let draft: string;
+  beforeEach(() => {
+    draft = `${lock}.${process.pid}`;
+    writeFileSync(draft, JSON.stringify({ pid: process.pid, worktree: main }));
+  });
+
+  it("deletes a dead holder's lock, and lets its guard go", async () => {
+    writeFileSync(lock, JSON.stringify({ pid: await deadPid(), worktree: main }));
+    removeStale(lock, draft);
+    expect(existsSync(lock)).toBe(false);
+    expect(existsSync(`${lock}.takeover`)).toBe(false);
+  });
+
+  // Another waiter found the same dead holder first, took over, and holds the lock by now.
+  it("leaves a lock that a live commit took after this waiter found it stale", () => {
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, worktree: main }));
+    removeStale(lock, draft);
+    expect(existsSync(lock)).toBe(true);
+  });
+
+  it("leaves the lock alone while another waiter holds the guard", async () => {
+    writeFileSync(lock, JSON.stringify({ pid: await deadPid(), worktree: main }));
+    writeFileSync(`${lock}.takeover`, JSON.stringify({ pid: process.pid, worktree: main }));
+    removeStale(lock, draft);
+    expect(existsSync(lock)).toBe(true);
+    expect(existsSync(`${lock}.takeover`)).toBe(true);
+  });
+
+  it("clears a guard left by a waiter that was killed while taking over", async () => {
+    writeFileSync(`${lock}.takeover`, JSON.stringify({ pid: await deadPid(), worktree: main }));
+    removeStale(lock, draft);
+    expect(existsSync(`${lock}.takeover`)).toBe(false);
   });
 });

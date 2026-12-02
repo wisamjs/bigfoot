@@ -44,6 +44,35 @@ function holderOf(path) {
   }
 }
 
+/** Whether nobody holds the lock at `path`: no file, one that can't be read, or a holder that has exited. */
+function isStale(path) {
+  const holder = holderOf(path);
+  return !holder || !isAlive(holder.pid);
+}
+
+/**
+ * Deletes the lock at `path` if it's stale, deciding under the `<path>.takeover` guard: unguarded,
+ * two waiters could find one dead holder, and the second would delete the lock the first just took.
+ * @param {string} path
+ * @param {string} draft the waiter's own lock file, already written
+ */
+export function removeStale(path, draft) {
+  const guard = `${path}.takeover`;
+  try {
+    linkSync(draft, guard);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    // A guard is held for a moment, so one whose holder has exited was left by a waiter killed in it.
+    if (isStale(guard)) rmSync(guard, { force: true });
+    return;
+  }
+  try {
+    if (isStale(path)) rmSync(path, { force: true });
+  } finally {
+    rmSync(guard, { force: true });
+  }
+}
+
 /**
  * Takes the lock at `path` for `worktree`, waiting while a live process holds it. A lock whose
  * holder has exited (a crashed or killed commit) is taken over. Calls `onWait` once, with the
@@ -68,7 +97,7 @@ export async function acquireLock(path, { worktree, pid = process.pid, onWait = 
       }
       const holder = holderOf(path);
       if (!holder || !isAlive(holder.pid)) {
-        rmSync(path, { force: true });
+        removeStale(path, draft);
         continue;
       }
       if (!told) onWait(waitingLine(holder.worktree, path));

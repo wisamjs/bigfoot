@@ -62,15 +62,18 @@ const DETERMINISTIC_RENDERING = [
 ];
 
 /**
- * Vitest's order, slowest file first by the last run's times, but across projects: by default every
- * unit file waits behind the component files, so the slowest unit files start late and end last.
+ * Vitest's order, the files that failed last time first and then the slowest by the last run's times,
+ * but across projects: by default every unit file waits behind the component files, so the slowest
+ * unit files start late and end last. A file with no last run counts as the slowest.
  */
 class SlowestFirst extends BaseSequencer {
   async sort(files: TestSpecification[]) {
-    const ms = (spec: TestSpecification) =>
-      this.ctx.cache.getFileTestResults(`${spec.project.name}:${relative(this.ctx.config.root, spec.moduleId)}`)?.duration ??
-      Number.POSITIVE_INFINITY;
-    return (await super.sort(files)).toSorted((a, b) => ms(b) - ms(a) || 0);
+    const last = (spec: TestSpecification) =>
+      this.ctx.cache.getFileTestResults(`${spec.project.name}:${relative(this.ctx.config.root, spec.moduleId)}`);
+    const failed = (spec: TestSpecification) => Number(last(spec)?.failed ?? false);
+    const ms = (spec: TestSpecification) => last(spec)?.duration ?? Number.POSITIVE_INFINITY;
+    // Two files with no last run give Infinity − Infinity, NaN, which `|| 0` counts as a tie.
+    return (await super.sort(files)).toSorted((a, b) => failed(b) - failed(a) || ms(b) - ms(a) || 0);
   }
 }
 
