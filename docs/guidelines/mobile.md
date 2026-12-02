@@ -30,5 +30,5 @@ Other guidelines (BIG-78) are added to this folder beside this file.
 
 ## Exceptions
 
-A control that can't reach 44px goes in `TOUCH_TARGET_EXCEPTIONS` in `scripts/mobile-checks.mjs`
+A control that can't reach 44px goes in `TOUCH_TARGET_EXCEPTIONS` in `e2e/a11y-checks.mts`
 with its reason. There are none today.

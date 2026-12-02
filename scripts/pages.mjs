@@ -1,6 +1,6 @@
-// Every page route, signed out and signed in, for smoke.mjs and a11y.mjs; pages.test.ts fails when
-// a page.tsx has no entry for either state. page-path.mjs fills a dynamic route, and chrome.mjs's
-// enterState runs a state's steps.
+// Every page route, signed out and signed in, for npm run smoke, a11y, and capture; pages.test.ts
+// fails when a page.tsx has no entry for either state. page-path.mjs fills a dynamic route, and
+// e2e/browser.mts's enterState runs a state's steps: a click on the first shown match, or a fill.
 /**
  * The text that says `page` has loaded when opened for `state`: an empty state (`applications:
  * "none"`, no steps) is the page as it loads for a job seeker with no applications, so its own
@@ -16,8 +16,7 @@ export function loadedText(page, state) {
  * and page headings have no adds of their own.
  */
 const OPEN_ADD_APPLICATION = [
-  // A Radix menu opens on pointerdown; the phone's drawer opens on the click.
-  { click: ':is(header, [data-slot="sidebar"]) button[aria-label="Add"]', pointer: true },
+  { click: ':is(header, [data-slot="sidebar"]) button[aria-label="Add"]' },
   { click: '[role="menuitem"], [role="dialog"] a', text: "Add application" },
 ];
 
@@ -48,7 +47,7 @@ export const PAGES = [
       // The sidebar's account menu on a laptop, the header's three-line menu on a phone: whichever is shown.
       {
         name: "header-menu",
-        steps: [{ click: ':is(header, [data-slot="sidebar"]) button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
+        steps: [{ click: ':is(header, [data-slot="sidebar"]) button[aria-expanded]:not([aria-label="Add"])' }],
         expect: "Sign out",
       },
     ],
@@ -118,10 +117,7 @@ export const PAGES = [
       { name: "posting-mark-applied", steps: [{ click: "main button", text: "Mark applied" }], expect: "When did you apply?" },
       {
         name: "posting-delete-confirmation",
-        steps: [
-          { click: 'button[aria-label^="More actions"]', pointer: true },
-          { click: '[role="menuitem"]', text: "Delete posting" },
-        ],
+        steps: [{ click: 'button[aria-label^="More actions"]' }, { click: '[role="menuitem"]', text: "Delete posting" }],
         expect: "will be deleted",
       },
     ],
@@ -182,7 +178,8 @@ export const PAGES = [
         steps: [
           ...OPEN_ADD_APPLICATION,
           { fill: 'input[id$="-company"]', value: "Acme" },
-          { click: '[data-slot$="-overlay"]', pointer: true },
+          // Its corner, which the dialog doesn't cover.
+          { click: '[data-slot$="-overlay"]', position: { x: 8, y: 8 } },
         ],
         expect: "You have unsaved changes.",
       },
@@ -208,7 +205,7 @@ export const PAGES = [
       {
         name: "mark-done-dialog",
         steps: [
-          { click: "button", text: "Mark done…", pointer: true },
+          { click: "button", text: "Mark done…" },
           { click: '[role="menuitem"]', text: "Mark Rejected" },
         ],
         expect: "Did these interviews happen?",
@@ -217,15 +214,12 @@ export const PAGES = [
       // wide-screen menu, is checked by its story (application-editor.stories.tsx, MarkDone).
       {
         name: "more-menu",
-        steps: [{ click: 'button[aria-label^="More actions"]', pointer: true }],
+        steps: [{ click: 'button[aria-label^="More actions"]' }],
         expect: "Delete application",
       },
       {
         name: "delete-confirmation",
-        steps: [
-          { click: 'button[aria-label^="More actions"]', pointer: true },
-          { click: '[role="menuitem"]', text: "Delete application" },
-        ],
+        steps: [{ click: 'button[aria-label^="More actions"]' }, { click: '[role="menuitem"]', text: "Delete application" }],
         expect: "This can’t be undone",
       },
     ],
@@ -283,10 +277,7 @@ export const PAGES = [
       },
       {
         name: "delete-interview-page-confirmation",
-        steps: [
-          { click: 'button[aria-label^="More actions"]', pointer: true },
-          { click: '[role="menuitem"]', text: "Delete interview" },
-        ],
+        steps: [{ click: 'button[aria-label^="More actions"]' }, { click: '[role="menuitem"]', text: "Delete interview" }],
         expect: "with its interview notes and prep notes",
       },
       {
@@ -460,7 +451,7 @@ export const PAGES = [
         steps: [
           { fill: 'input[name="passcode"]', value: "maple-river-42" },
           { click: 'button[type="submit"]', text: "See Test" },
-          { click: "header button[aria-expanded]", pointer: true },
+          { click: "header button[aria-expanded]" },
         ],
         expect: "Lock",
       },
