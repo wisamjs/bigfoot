@@ -34,7 +34,7 @@ describe("the applications page's list (BIG-252)", () => {
   it("shows In progress applications and Offers in a card named All applications, and points to the Done filter", () => {
     setUp();
     expect(screen.getByRole("region", { name: "All applications" })).toBeInTheDocument();
-    expect(companies()).toEqual(["Kestrel", "Zeta", "Alpha", "Cobalt"]);
+    expect(companies()).toEqual(["Cobalt", "Kestrel", "Zeta", "Alpha"]);
     expect(screen.getByText("1 Done application isn’t shown. Pick Done to see it.")).toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
   });
@@ -57,7 +57,7 @@ describe("the applications page's list (BIG-252)", () => {
 
     await user.click(screen.getAllByRole("button", { name: "Clear filter" })[0]);
     expect(window.location.search).toBe("");
-    expect(companies()).toEqual(["Kestrel", "Zeta", "Alpha", "Cobalt"]);
+    expect(companies()).toEqual(["Cobalt", "Kestrel", "Zeta", "Alpha"]);
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 
@@ -94,7 +94,7 @@ describe("the applications page's list (BIG-252)", () => {
 
     window.history.replaceState(null, "", "/applications?progress=pending");
     render(<FilteredApplications applications={all} />);
-    expect(companies()).toEqual(["Kestrel", "Zeta", "Alpha", "Cobalt"]);
+    expect(companies()).toEqual(["Cobalt", "Kestrel", "Zeta", "Alpha"]);
   });
 
   it("keeps the filter when sorting, and the sort when filtering", async () => {

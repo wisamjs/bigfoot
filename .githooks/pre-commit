@@ -8,6 +8,13 @@
 # It prints one line, `pre-commit: ok (<seconds>s)`, when every check passes. A failing check prints its error
 # count, its first two errors, and its log, .precommit-logs/<check>.log, which holds everything the check printed
 # and ends with one `file:line: message` line per error; read it with grep or tail. Every run rewrites the logs.
+# .precommit-logs/summary.log gives each check that ran its time and peak memory, counting every process it
+# started (Vitest's workers, Chrome, what npm and uv start), and its last line the commit's total.
+# The unit tests and the story tests, gigabytes each, run one after the other while the cheaper checks run beside
+# them, and only one checkout at a time runs them: a commit in a second worktree waits, printing
+# `pre-commit: waiting for the commit in <worktree> to finish its tests`, for the lock in git's shared folder,
+# .git/bigfoot-precommit.lock (scripts/commit-lock.mjs). A lock whose commit crashed or was killed is taken over.
+# CI takes no lock: each of its jobs has a machine to itself.
 # The story tests also retake the picture of every Pages story, dark and light, in docs/snapshots/ (only the ones
 # whose pixels changed). That folder is git-ignored: the pictures stay on this machine.
 # Every commit fails when git tracks a file inside a node_modules folder (scripts/check-node-modules.mjs).
