@@ -11,7 +11,7 @@ const IN = {
   shared: "src/components/shared/date-tile/date-tile.tsx",
   lib: "src/lib/calendar.ts",
   app: "src/app/page.tsx",
-  applications: "src/features/applications/category-badge/category-badge.tsx",
+  applications: "src/features/applications/interview-row/interview-row.tsx",
   auth: "src/features/auth/auth-card/auth-card.tsx",
   home: "src/features/home/home-page/home-page.tsx",
   journey: "src/features/journey/link-gone/link-gone.tsx",

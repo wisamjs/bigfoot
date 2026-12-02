@@ -408,3 +408,19 @@ export const accessTokens: AccessToken[] = [
 ];
 
 export const API_URL = "https://api.bigfoot.example";
+
+/**
+ * The search with one takeaway for next time written twice, in different case: Reports' takeaways
+ * card lists it, naming Lumen Bio's Hiring Manager, the later of the two.
+ */
+export const reportsApplications: Application[] = applications.map((app) =>
+  app.id === "fernway"
+    ? {
+        ...app,
+        interviews: app.interviews.map((i) => ({
+          ...i,
+          takeaway: "lead with the decision, then the trade-off, then what I would measure.",
+        })),
+      }
+    : app,
+);

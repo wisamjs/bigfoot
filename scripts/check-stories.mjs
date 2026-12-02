@@ -23,8 +23,6 @@ export const SHOWN_IN = {
   "src/features/applications/details-form/details-form.tsx": "src/features/applications/application-editor/application-editor.stories.tsx",
   "src/features/applications/new-application-form/new-application-form.tsx":
     "src/features/applications/add-application-dialog/add-application-dialog.stories.tsx",
-  "src/features/applications/category-badge/category-badge.tsx":
-    "src/features/applications/interview-heading/interview-heading.stories.tsx",
   "src/features/applications/change-status-menu/change-status-menu.tsx":
     "src/features/applications/application-editor/application-editor.stories.tsx",
   "src/features/applications/filtered-applications/filtered-applications.tsx":
@@ -77,7 +75,7 @@ export const SHOWN_IN = {
  * (scripts/pages.mjs). A component with states of its own belongs in SHOWN_IN or gets stories.
  */
 export const ON_PAGE = {
-  "src/features/applications/empty-add-application-link/empty-add-application-link.tsx": "/home",
+  "src/components/shared/empty-add-application-link/empty-add-application-link.tsx": "/home",
   "src/features/applications/deleted-notice/deleted-notice.tsx": "/applications/[id]",
   "src/features/auth/auth-button/auth-button.tsx": "/sign-in",
   "src/features/auth/auth-card/auth-card.tsx": "/sign-in",

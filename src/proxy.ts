@@ -37,6 +37,7 @@ export const config = {
     "/postings/:path*",
     "/applications/:path*",
     "/interviews/:path*",
+    "/reports",
     "/account",
     "/account/journey-preview",
   ],

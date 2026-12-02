@@ -215,7 +215,7 @@ describe("the shared components' one index.ts (BIG-282)", () => {
 describe("each feature's one index.ts (BIG-281)", () => {
   const index = "src/features/shell/index.ts";
   const inShell = "src/features/shell/app-header/app-header.tsx";
-  const inApplications = "src/features/applications/category-badge/category-badge.tsx";
+  const inApplications = "src/features/applications/interview-row/interview-row.tsx";
   const route = "src/app/page.tsx";
 
   beforeAll(async () => {
