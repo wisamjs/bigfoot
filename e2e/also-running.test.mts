@@ -1,15 +1,14 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { alsoRunningLines, duration, parseChecks, parseDirectories, timeLimitMs } from "./check-run.mjs";
+import { alsoRunningLines, parseChecks, parseDirectories } from "./also-running.mts";
 
 const PS = `  PID STARTED                          COMMAND
   101 Mon Nov 30 20:26:01 2026     npm run a11y
-  102 Mon Nov 30 20:26:02 2026     sh -c node scripts/a11y.mjs
-  103 Mon Nov 30 20:26:02 2026     node scripts/a11y.mjs
-  201 Mon Nov 30 21:02:10 2026     node scripts/smoke.mjs
-  301 Mon Nov 30 21:05:00 2026     node scripts/capture.mjs /home --width 375
-  401 Mon Nov 30 21:06:00 2026     node scripts/a11y-shard.mjs
-  501 Mon Nov 30 21:07:00 2026     vim scripts/a11y.mjs
+  102 Mon Nov 30 20:26:02 2026     sh -c playwright test --project=a11y
+  103 Mon Nov 30 20:26:02 2026     node /repo/.claude/worktrees/big-305/node_modules/.bin/playwright test --project=a11y
+  201 Mon Nov 30 21:02:10 2026     node /repo/node_modules/.bin/playwright test --project=smoke
+  301 Mon Nov 30 21:05:00 2026     node /repo/node_modules/.bin/playwright test --project=capture
+  401 Mon Nov 30 21:06:00 2026     node /repo/node_modules/.bin/playwright test --project=snapshots
+  501 Mon Nov 30 21:07:00 2026     vim e2e/a11y.spec.mts
 `;
 
 describe("parseChecks", () => {
@@ -61,35 +60,5 @@ describe("alsoRunningLines", () => {
 
   it("prints nothing when only this checkout runs checks", () => {
     expect(alsoRunningLines(parseChecks(PS), new Map([["201", "/repo"]]), { self: "/repo", mainCheckout: "/repo" })).toEqual([]);
-  });
-});
-
-describe("timeLimitMs", () => {
-  it("is 5 minutes unless CHECK_TIME_LIMIT_MS sets it", () => {
-    expect(timeLimitMs({})).toBe(300_000);
-    expect(timeLimitMs({ CHECK_TIME_LIMIT_MS: "300" })).toBe(300);
-    expect(duration(300_000)).toBe("5 min");
-    expect(duration(300)).toBe("0.3s");
-  });
-});
-
-describe("startCheck", () => {
-  // A run that never finishes, as a hung a11y run once did, with a short limit.
-  it("stops a run that goes on past its limit, naming where it was", () => {
-    const script = `
-      import { startCheck } from "./scripts/check-run.mjs";
-      startCheck("a11y", () => '/home state "header-menu"');
-      process.on("exit", () => console.log("cleaned up"));
-      await new Promise(() => {});
-    `;
-    const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-      env: { ...process.env, CHECK_TIME_LIMIT_MS: "300" },
-      encoding: "utf8",
-      timeout: 10_000,
-    });
-    expect(run.status).toBe(1);
-    expect(run.stderr).toContain('✗ npm run a11y stopped after 0.3s, on /home state "header-menu"');
-    // Exit handlers run, as the one in scripts/servers.mjs that stops the servers a run started.
-    expect(run.stdout).toContain("cleaned up");
   });
 });

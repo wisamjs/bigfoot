@@ -30,7 +30,7 @@ export function dayOf(days: number) {
 
 /**
  * Full-page stories at the fixed today, without the docs page. A page has its landmarks and one
- * <h1>, so axe checks those too, as scripts/a11y.mjs does on the running app.
+ * <h1>, so axe checks those too, as npm run a11y does on the running app.
  */
 export const PAGE = {
   parameters: {
