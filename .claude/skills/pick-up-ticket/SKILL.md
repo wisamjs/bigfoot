@@ -28,6 +28,7 @@ Each step ends when its **done** line holds.
    - Merge what the branch lacks, after your last change: `git fetch origin`, then `git merge origin/<gitBranchName>` when another session pushed to it, then `git merge origin/main`. CI tests the merge with `main`. A merge commit runs the pre-commit checks (`.githooks/pre-merge-commit`), so a merge that lands has passed `verify`; when one stops the merge, fix it and `git commit`. Run `npm run smoke` again after any merge that brings changes.
    - Write the PR body into a file starting with `Closes BIG-n`, with each acceptance criterion mapped to its change, then `npm run pr-check -- --body-file <file> --title "<title> (BIG-n)"`. It runs the naming check and the behind-`main` check.
    - Push and `gh pr create --body-file <file>`, named as `scripts/check-pr-naming.mjs` requires. Later commits go to the same branch, which updates the PR; after any edit to the title or body, `npm run pr-check` again. When CI fails, `npm run ci-failures` shows why.
+   - Need a real deployment to try the PR on, a phone say? Add the `preview` label (`docs/runbooks/vercel.md`); it costs two deployments a push, so leave it off otherwise.
    - End your reply with the PR URL and any step the user must do by hand.
 
    **Done:** a pushed PR that meets every acceptance criterion, or names the manual steps that remain, and its URL given to the user.

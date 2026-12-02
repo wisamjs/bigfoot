@@ -4,7 +4,7 @@ Bigfoot has two Supabase projects, in two organizations:
 
 | Project | Ref | Organization | Plan | Used by |
 | --- | --- | --- | --- | --- |
-| `Bigfoot` | `vhinumtqipwettgqtrob` | the Free one | Free (pauses after a week idle, no backups) | local dev (`public` schema, through `.env.local`) and CI's `migrations-applied` job (the `DATABASE_URL` repository secret). CI's tests use a Postgres container instead. |
+| `Bigfoot` | `vhinumtqipwettgqtrob` | the Free one | Free (pauses after a week idle, no backups) | local dev (`public` schema, through `.env.local`), CI's `migrations-applied` job (the `DATABASE_URL` repository secret), and Previews (a `preview_pr_<n>` schema each; see "Preview data"). CI's tests use a Postgres container instead. |
 | `bigfoot-prod` | `bvgfhfuofzfmjmqyraee` | the Pro one | Pro (daily backups kept 7 days, never pauses) | production only |
 
 Both are in `us-east-1`, next to Vercel's `iad1` region. The Privacy Policy says applications are stored in the United States.
@@ -66,7 +66,21 @@ Only when the build can't, for example while `MIGRATIONS_DATABASE_URL` is being 
 
 Once, in Vercel → `bigfoot-api` → Settings → Environment Variables: add `MIGRATIONS_DATABASE_URL` for **Production**, with the prod session pooler URI (Supabase → `bigfoot-prod` → Connect → Session pooler, user `postgres.bvgfhfuofzfmjmqyraee`, host `aws-1-us-east-1.pooler.supabase.com:5432`). Mark it Sensitive. Update it whenever the database password changes, together with `DATABASE_URL`.
 
-Preview builds apply nothing unless Preview has its own `MIGRATIONS_DATABASE_URL`. Set one, to the **dev** database only, to test the build step with a CLI preview deployment (`vercel deploy` from the repo root, linked to `bigfoot-api`), and remove it afterwards.
+Preview builds apply nothing unless Preview has its own `MIGRATIONS_DATABASE_URL`, and never to a URL holding `bigfoot-prod`'s ref. The `preview` label's deploys don't use it: they apply to their own schema before deploying (see "Preview data"). Set one, to the **dev** database only, to test the build step with a CLI preview deployment (`vercel deploy` from the repo root, linked to `bigfoot-api`), and remove it afterwards.
+
+## Preview data
+
+A PR labelled `preview` (`docs/runbooks/vercel.md`) gets its own schema, `preview_pr_<PR number>`, in the dev project `Bigfoot`, never in `bigfoot-prod` and never in `public`. So two labelled PRs never see each other's Applications, and neither touches local development's data.
+
+- **Created and migrated** on each deploy, before the API: `npm run db:status -- --schema preview_pr_<n> --apply`. The schema keeps its own record of applied migrations, in `preview_pr_<n>.schema_migrations`, not in `supabase_migrations`.
+- **Deleted** when the label comes off or the PR closes or merges: `npm run db:status -- --schema preview_pr_<n> --drop`. The Preview's last deployments stay up but can no longer read or write anything. Adding the label again starts from empty data.
+- **Editing a migration** the PR already applied to its Preview doesn't re-run it, since migrations are compared by name. Remove and re-add the label to start over.
+
+`scripts/db-status.py` accepts only `preview_pr_<n>` with `--schema`, and refuses any URL holding `bigfoot-prod`'s ref, as does the API's settings check in a Vercel Preview. So nothing a PR does can reach Production.
+
+The dev project pauses after a week without use, and then a Preview deploy fails at its migrations step. Wake it in Supabase → `Bigfoot` → Restore project, then re-run the failed job, or push again.
+
+To list the Preview schemas left behind (a cleanup run that failed, say), run `select nspname from pg_namespace where nspname like 'preview_pr_%';` in the dev project, and drop any whose PR is closed with the command above.
 
 ## Restoring from a backup
 

@@ -1,0 +1,133 @@
+name: Preview
+
+# A full Vercel Preview for a PR labelled `preview` (docs/runbooks/vercel.md): its own data, the API
+# and the app from its head commit, and Google sign-in. scripts/preview.mjs decides what each event
+# asks for. Never pull_request_target: a fork's runs get no secrets, and scripts/preview.mjs skips them.
+on:
+  pull_request:
+    # cspell:ignore labeled unlabeled -- GitHub's own event names.
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  # Runs only for events about a labelled PR or about the label itself, so other PRs start nothing.
+  decide:
+    if: contains(github.event.pull_request.labels.*.name, 'preview') || github.event.label.name == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      schema: ${{ steps.decide.outputs.schema }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - id: decide
+        run: node scripts/preview.mjs decide
+      - if: steps.decide.outputs.action == 'no-app'
+        run: node scripts/preview.mjs comment no-app
+
+  # Data first, then the API on it, then the app calling that API: a migration is in place before
+  # the API that needs it goes live. Two deployments against Vercel's 100 a day.
+  deploy:
+    needs: decide
+    if: needs.decide.outputs.action == 'deploy'
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      SCHEMA: ${{ needs.decide.outputs.schema }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      # The dev database's session pooler, the one CI's migrations-applied job uses: never Production.
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      API_SECRET: ${{ secrets.PREVIEW_API_SECRET }}
+      AUTH_PROXY: https://bigfoot-preview-auth.vercel.app/api/auth
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          working-directory: api
+      - run: npm run db:status -- --schema "$SCHEMA" --apply
+      - run: npm install --global vercel@66.6.0
+      # From the repo root: the project's Root Directory (api) applies, and the build can reach scripts/.
+      - name: Deploy the API
+        id: api
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
+        run: |
+          url=$(vercel deploy --yes --token "$VERCEL_TOKEN" \
+            --env DATABASE_URL="$DATABASE_URL" --env DB_SCHEMA="$SCHEMA" --env API_SECRET="$API_SECRET")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Deploy the app
+        id: app
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_APP }}
+          API_URL: ${{ steps.api.outputs.url }}
+          AUTH_SECRET: ${{ secrets.PREVIEW_AUTH_SECRET }}
+          AUTH_GOOGLE_ID: ${{ secrets.PREVIEW_AUTH_GOOGLE_ID }}
+          AUTH_GOOGLE_SECRET: ${{ secrets.PREVIEW_AUTH_GOOGLE_SECRET }}
+        run: |
+          url=$(vercel deploy --yes --token "$VERCEL_TOKEN" \
+            --build-env API_URL="$API_URL" --env API_URL="$API_URL" --env API_SECRET="$API_SECRET" \
+            --env AUTH_SECRET="$AUTH_SECRET" --env AUTH_GOOGLE_ID="$AUTH_GOOGLE_ID" \
+            --env AUTH_GOOGLE_SECRET="$AUTH_GOOGLE_SECRET" --env AUTH_REDIRECT_PROXY_URL="$AUTH_PROXY")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      # Every Preview shares AUTH_SECRET, so the newest can relay Google's callback to any of them.
+      # An alias is not a deployment, so this costs nothing against the limit.
+      - name: Point the sign-in proxy at the newest Preview
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_APP }}
+        run: vercel alias set "${{ steps.app.outputs.url }}" bigfoot-preview-auth.vercel.app --token "$VERCEL_TOKEN"
+      - run: node scripts/preview.mjs comment deployed
+        env:
+          PREVIEW_URL: ${{ steps.app.outputs.url }}
+          PREVIEW_API_URL: ${{ steps.api.outputs.url }}
+      - if: failure()
+        run: node scripts/preview.mjs comment failed
+
+  # Drops the PR's data, so its last deployments can no longer read or write anything.
+  cleanup:
+    needs: decide
+    if: needs.decide.outputs.action == 'cleanup'
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: astral-sh/setup-uv@v6
+        with:
+          working-directory: api
+      - run: npm run db:status -- --schema "${{ needs.decide.outputs.schema }}" --drop
+      - run: node scripts/preview.mjs comment deleted
