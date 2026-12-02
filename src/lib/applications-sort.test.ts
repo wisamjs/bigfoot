@@ -54,16 +54,27 @@ function order(sort: ApplicationSort, apps: Application[] = all, shown: Progress
 }
 
 describe("sortApplications", () => {
-  it("sorts by progress by default: the highest Round booked first, then the most interviews behind a Waiting one", () => {
+  it("sorts by progress by default: Offers first, then the highest Round booked, then the most interviews behind a Waiting one", () => {
     expect(sortApplications(all).map((row) => row.application.id)).toEqual([
+      "offer",
       "round3-sooner", // Round 3, sooner than round3
       "round3",
       "round1",
       "waiting-two", // two interviews completed
       "waiting-none", // none, the longest wait
       "waiting-new",
-      "offer",
     ]);
+  });
+
+  it("sorts Offers among themselves by company A–Z", () => {
+    const offerAlpha = application("offer-alpha", {
+      company: "Alpha",
+      status: "done",
+      outcome: "offer",
+      is_waiting: false,
+      waiting_since: null,
+    });
+    expect(order("progress", [...all, offerAlpha]).slice(0, 3)).toEqual(["offer-alpha", "offer", "round3-sooner"]);
   });
 
   it("sorts by application: company A–Z, then role, ignoring case and accents", () => {
