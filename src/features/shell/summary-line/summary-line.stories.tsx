@@ -37,7 +37,7 @@ export const NoOffers: Story = {
   },
 };
 
-export const OnlyInProgress: Story = { args: { counts: [{ id: "active", text: "1 Active" }] } };
+export const OnlyActive: Story = { args: { counts: [{ id: "active", text: "1 Active" }] } };
 
 export const AllZero: Story = {
   args: { counts: [] },

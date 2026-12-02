@@ -47,8 +47,8 @@ const nothing: Story = {
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
-export const NothingInProgressDesktop: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...DESKTOP };
-export const NothingInProgressMobile: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...MOBILE };
+export const NothingActiveDesktop: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...DESKTOP };
+export const NothingActiveMobile: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...MOBILE };
 
 /** The passcode page, before the viewer has typed it. */
 const passcode: Story = {

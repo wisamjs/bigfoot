@@ -66,7 +66,7 @@ function round(app: string, id: string, fields: Partial<Interview> & Pick<Interv
 }
 
 /** An Active application; Waiting when nothing is ahead. */
-function inProgress(id: string, fields: Partial<Application> & Pick<Application, "company" | "title">): Application {
+function active(id: string, fields: Partial<Application> & Pick<Application, "company" | "title">): Application {
   const interviews = fields.interviews ?? [];
   const waiting = interviews.every((i) => i.completed);
   return application(id, {
@@ -97,7 +97,7 @@ function done(
 }
 
 /** Rounds ahead, rounds behind, prep notes, interview notes and a takeaway: the application page's fullest. */
-export const lumen = inProgress("lumen", {
+export const lumen = active("lumen", {
   company: "Lumen Bio",
   title: "Engineering Manager, ML Platform",
   location: "hybrid",
@@ -150,7 +150,7 @@ export const lumen = inProgress("lumen", {
 });
 
 /** An interview this afternoon: Home's Next up. */
-export const tilth = inProgress("tilth", {
+export const tilth = active("tilth", {
   company: "Tilth Agritech",
   title: "Head of Engineering",
   location: "remote",
@@ -159,7 +159,7 @@ export const tilth = inProgress("tilth", {
 });
 
 /** A Round behind with no notes, and one ahead with nothing written yet. */
-export const northwind = inProgress("northwind", {
+export const northwind = active("northwind", {
   company: "Northwind Labs",
   title: "Engineering Manager, Data Products",
   location: "in_office",
@@ -171,7 +171,7 @@ export const northwind = inProgress("northwind", {
 });
 
 /** Waiting to hear back since its one interview. */
-export const fernway = inProgress("fernway", {
+export const fernway = active("fernway", {
   company: "Fernway Health",
   title: "Engineering Manager, Platform",
   applied_on: dayOf(-21),
@@ -191,7 +191,7 @@ export const fernway = inProgress("fernway", {
 });
 
 /** Applied this week, no interview yet. */
-export const quillon = inProgress("quillon", {
+export const quillon = active("quillon", {
   company: "Quillon Learning",
   title: "Senior Engineering Manager",
   location: "remote",
@@ -279,7 +279,7 @@ function unscheduledRound(app: string, id: string, fields: Partial<Interview> & 
 }
 
 /** Through to the next round with no date yet: only an Unscheduled interview ahead. */
-export const harbour = inProgress("harbour", {
+export const harbour = active("harbour", {
   company: "Harbour Analytics",
   title: "Senior Engineering Manager",
   location: "hybrid",

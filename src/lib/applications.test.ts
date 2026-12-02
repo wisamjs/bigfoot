@@ -311,7 +311,7 @@ describe("getStats", () => {
       interviews: [interview("soon", "2026-11-20T15:00:00Z", false)],
     });
     const stats = getStats([waiting, scheduled, sooner, offer, rejected]);
-    expect(stats.inProgress).toBe(3);
+    expect(stats.active).toBe(3);
     expect(stats.offers).toBe(1);
     expect(stats.upcoming).toBe(getUpcoming([waiting, scheduled, sooner]).length);
     expect(stats.waiting).toBe(1);

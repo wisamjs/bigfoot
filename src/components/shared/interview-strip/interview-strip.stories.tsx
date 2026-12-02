@@ -23,7 +23,7 @@ function marks(canvasElement: HTMLElement) {
   return [...canvasElement.querySelectorAll("[data-mark]")].map((mark) => mark.className);
 }
 
-export const InProgress: Story = {
+export const Active: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("2 of 4")).toBeVisible();
     await expect(canvas.getByText("2 of 4 interviews completed")).toHaveClass("sr-only");

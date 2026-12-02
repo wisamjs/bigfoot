@@ -54,5 +54,5 @@ const nothing: Story = {
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
-export const NothingInProgressDesktop: Story = { ...withBigfoot(nothing), ...DESKTOP };
-export const NothingInProgressMobile: Story = { ...withBigfoot(nothing), ...MOBILE };
+export const NothingActiveDesktop: Story = { ...withBigfoot(nothing), ...DESKTOP };
+export const NothingActiveMobile: Story = { ...withBigfoot(nothing), ...MOBILE };

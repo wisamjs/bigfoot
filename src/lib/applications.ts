@@ -419,7 +419,7 @@ export function lastCompletedInterview(app: Application): Interview | null {
 export function getStats(apps: Application[]) {
   const open = apps.filter((a) => !isClosed(a));
   return {
-    inProgress: open.length,
+    active: open.length,
     offers: apps.filter((a) => isClosed(a) && a.outcome === "offer").length,
     upcoming: getUpcoming(apps).length,
     waiting: open.filter((a) => a.is_waiting).length,

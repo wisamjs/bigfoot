@@ -52,7 +52,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const InProgress: Story = {
+export const Active: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Lumen Bio" })).toBeVisible();
     await expect(canvas.getByText("Engineering Manager, ML Platform · Hybrid - 3x a week")).toBeVisible();

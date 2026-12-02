@@ -136,8 +136,8 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   const canBeUnscheduled = offersDateTbd(applications, applicationId);
   const unscheduled = dateTbd && canBeUnscheduled;
   const byCompany = applications.toSorted((a, b) => a.company.localeCompare(b.company, "en-CA"));
-  const inProgress = byCompany.filter((app) => app.status === "active");
-  const done = byCompany.filter((app) => app.status !== "active");
+  const active = byCompany.filter((app) => app.status === "active");
+  const closed = byCompany.filter((app) => app.status !== "active");
 
   /** Focus on a control; for participants, the row with the problem, or else the first row or Add someone. */
   function focusControl(name: Control, rowKey?: string) {
@@ -246,19 +246,19 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
             <SelectValue placeholder="Choose an application" />
           </SelectTrigger>
           <SelectContent>
-            {done.length > 0 ? (
+            {closed.length > 0 ? (
               <>
                 <SelectGroup>
                   <SelectLabel>Active</SelectLabel>
-                  {inProgress.map(option)}
+                  {active.map(option)}
                 </SelectGroup>
                 <SelectGroup>
                   <SelectLabel>Closed</SelectLabel>
-                  {done.map(option)}
+                  {closed.map(option)}
                 </SelectGroup>
               </>
             ) : (
-              inProgress.map(option)
+              active.map(option)
             )}
           </SelectContent>
         </Select>
