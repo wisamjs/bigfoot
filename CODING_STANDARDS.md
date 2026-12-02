@@ -188,6 +188,20 @@ the feature uses it. Lint and `npm run tokens` hold feature code, shared compone
   tokens. A value none fits, such as a page's grid tracks, goes in `ARBITRARY_ALLOWED` in
   `scripts/check-tokens.mjs` with why. A variant with a bracket, such as `aria-[current=page]:`, isn't a value.
 
+### Where a check goes
+
+A new automated check goes in the first of these that can hold it:
+
+1. A setting in a tool the repo already runs: `eslint.config.mjs`, Ruff in `api/pyproject.toml`,
+   `cspell.json`, `tsconfig.json`, or a Vitest config.
+2. A maintained plugin for one of those tools.
+3. A rule in `eslint-rules/`, for a pattern in code ESLint reads.
+4. A Vitest test, for a fact about the repo's files or config.
+5. A script in `scripts/`, and the PR says why none of the above can hold it.
+
+A check that changes an existing script extends that script rather than starting a new one. Review
+judges whether the PR's reason holds.
+
 ## Where docs go
 
 Each doc has one reader. A PR's docs go in the one whose reader needs them, and the README is rarely it.
