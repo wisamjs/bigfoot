@@ -4,7 +4,7 @@
 # tokens, stories present, Python lint and format, the API unit tests, the staged OpenAPI schema, types, lint,
 # every Vitest test with the coverage floor, and the story tests in Chrome. Spelling, formatting, lint, and
 # Python lint look at the staged files only. Every check runs even after one fails; a failing check blocks the commit.
-# Committing is the verify run: AGENTS.md, docs/contributing.md, and the pick-up-ticket skill rely on it.
+# Committing is the verify run: AGENTS.md and the pick-up-ticket skill rely on it.
 # It prints one line, `pre-commit: ok (<seconds>s)`, when every check passes. A failing check prints its error
 # count, its first two errors, and its log, .precommit-logs/<check>.log, which holds everything the check printed
 # and ends with one `file:line: message` line per error; read it with grep or tail. Every run rewrites the logs.

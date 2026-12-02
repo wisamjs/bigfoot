@@ -206,10 +206,11 @@ judges whether the PR's reason holds.
 
 Each doc has one reader. A PR's docs go in the one whose reader needs them, and the README is rarely it.
 
+There is no contributor guide for now. A PR doesn't start one, or move notes for contributors into the README or AGENTS.md instead: what a check or script does belongs in its code and `package.json`.
+
 | Doc | Reader | Holds |
 | --- | --- | --- |
 | `README.md` | A visitor, a job seeker with a script, someone running Bigfoot for the first time | What Bigfoot is, the API from a terminal, the tech stack, running it locally, links to the rest |
-| `docs/contributing.md` | A contributor | Checks, CI, test data, the local API docs, pictures. Says when to reach for a script, not what `package.json` already says |
 | `docs/runbooks/` | Whoever operates production | Databases, deployments, restores |
 | `docs/adr/` | Someone asking why | One decision each |
 | `GLOSSARY.md` | Everyone | The product's terms |

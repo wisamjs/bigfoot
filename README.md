@@ -62,7 +62,7 @@ You need Node.js 24, [uv](https://docs.astral.sh/uv/getting-started/installation
 
 2. Fill in `.env.local`:
    - `AUTH_SECRET` and `API_SECRET`: each from `openssl rand -base64 33`.
-   - `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`: create an **OAuth client ID** of type **Web application** in [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), with `http://localhost:3300/api/auth/callback/google` as a redirect URI. To skip Google, see [Contributing](docs/contributing.md#skip-google-sign-in).
+   - `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`: create an **OAuth client ID** of type **Web application** in [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials), with `http://localhost:3300/api/auth/callback/google` as a redirect URI.
    - `DATABASE_URL`: in Supabase, **Connect → Session pooler**, with your database password. Apply [`supabase/migrations`](supabase/migrations) to the project (SQL editor or `supabase db push`).
 
 3. Start the API and the dev server in two terminals, then open [http://localhost:3300](http://localhost:3300):
@@ -74,7 +74,6 @@ You need Node.js 24, [uv](https://docs.astral.sh/uv/getting-started/installation
 
 ## More
 
-- [Contributing](docs/contributing.md): checks, CI, test data, the local API docs, the Chrome extension
 - Runbooks: [database](docs/runbooks/database.md) (the two Supabase projects, migrations, backups), [Vercel](docs/runbooks/vercel.md) (only `main` deploys), and [firewall](docs/runbooks/firewall.md) (rate limits per IP address, and Attack Mode)
 - [`GLOSSARY.md`](GLOSSARY.md): the product's terms
 - [`docs/adr/`](docs/adr): design decisions
