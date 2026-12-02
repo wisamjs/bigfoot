@@ -9,7 +9,9 @@ import {
   calendarDaysBetween,
   locationText,
   parseDay,
+  PROGRESS_LABELS,
   upcomingInterviews,
+  waitLabel,
   type Application,
   type ApplicationGroup,
 } from "@/lib/applications";
@@ -54,7 +56,7 @@ function Progress({ job, group, inline = false }: { job: Application; group: Gro
   return (
     <ApplicationProgress
       group={group.id}
-      label={group.id === "waiting" ? <WaitingFor job={job} /> : group.label}
+      label={group.id === "waiting" || group.id === "applied" ? <WaitFor job={job} group={group.id} /> : group.label}
       // In Round order, whatever order the list arrived in, so the next one is the first not completed.
       interviews={job.interviews.toSorted(byInterviewOrder)}
       status={job.status}
@@ -63,23 +65,18 @@ function Progress({ job, group, inline = false }: { job: Application; group: Gro
   );
 }
 
-/** The days spent Waiting hold their place until hydration: the server can't know the viewer's day. */
-function WaitingFor({ job }: { job: Application }) {
+/** The Applied or Waiting label with its days, which hold their place until hydration: the server can't know the viewer's day. */
+function WaitFor({ job, group }: { job: Application; group: "waiting" | "applied" }) {
   const today = useToday();
-  if (!job.waiting_since) return <>Waiting</>;
+  if (!job.waiting_since) return <>{PROGRESS_LABELS[group]}</>;
   if (!today) {
     return (
       <>
-        Waiting · <TextSkeleton className="w-14" />
+        {PROGRESS_LABELS[group]} · <TextSkeleton className="w-14" />
       </>
     );
   }
-  const days = calendarDaysBetween(parseDay(job.waiting_since), today);
-  return (
-    <>
-      Waiting · {days} {days === 1 ? "day" : "days"}
-    </>
-  );
+  return <>{waitLabel(group, calendarDaysBetween(parseDay(job.waiting_since), today))}</>;
 }
 
 /** Next for this row: the outcome of a Closed application other than an Offer, or the interviews ahead. */

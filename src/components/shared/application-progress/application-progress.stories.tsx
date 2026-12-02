@@ -34,8 +34,16 @@ export const Waiting: Story = {
   },
 };
 
+export const Applied: Story = {
+  args: { group: "applied", label: "Applied · 7 days", interviews: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Applied · 7 days")).toBeVisible();
+    await expect(canvas.getByText("Applied · 7 days")).not.toHaveClass("text-fg-warning");
+  },
+};
+
 export const NoInterviews: Story = {
-  args: { group: "waiting", label: "Waiting", interviews: [], noInterviews: <p className="m-0 text-sm text-body">Applied Nov 18</p> },
+  args: { group: "applied", label: "Applied", interviews: [], noInterviews: <p className="m-0 text-sm text-body">Applied Nov 18</p> },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Applied Nov 18")).toBeVisible();
   },

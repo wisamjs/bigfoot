@@ -57,16 +57,19 @@ describe("viewerCopy", () => {
 });
 
 describe("journeyGroups", () => {
-  it("groups Offers, Interviewing and Waiting to hear back, leaving out empty groups", () => {
+  it("groups Offers, Interviewing, Waiting and Applied, leaving out empty groups", () => {
     const offer = app({ company: "Cobalt", offer: true });
     const booked = app({ company: "Tilth", interviews: [interview(at(10, 19))] });
-    const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: "2026-11-05" });
-    expect(journeyGroups([waiting, booked, offer]).map((g) => [g.id, g.applications])).toEqual([
+    const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: at(10, 5), interviews: [interview(at(10, 5))] });
+    const applied = app({ company: "Quillon", is_waiting: true, waiting_since: "2026-11-11" });
+    expect(journeyGroups([applied, waiting, booked, offer]).map((g) => [g.id, g.applications])).toEqual([
       ["offer", [offer]],
       ["scheduled", [booked]],
       ["waiting", [waiting]],
+      ["applied", [applied]],
     ]);
     expect(journeyGroups([waiting]).map((g) => g.id)).toEqual(["waiting"]);
+    expect(journeyGroups([applied]).map((g) => g.id)).toEqual(["applied"]);
     expect(journeyGroups([])).toEqual([]);
   });
 });
@@ -84,6 +87,14 @@ describe("journeyCounts", () => {
       [2, "Interviews completed this month"],
       [1, "waiting to hear back"],
     ]);
+  });
+
+  it("counts both Applied and Waiting applications as waiting to hear back (BIG-364)", () => {
+    const applied = app({ is_waiting: true, waiting_since: "2026-11-02" });
+    const waiting = app({ is_waiting: true, waiting_since: at(9, 15), interviews: [interview(at(9, 15))] });
+    const counts = journeyCounts({ applications: [applied, waiting], other_completed_interviews: [] }, NOW);
+    expect(counts.at(-1)).toEqual({ id: "waiting", value: 2, label: "waiting to hear back" });
+    expect(journeyGroups([applied, waiting]).map((g) => g.id)).toEqual(["waiting", "applied"]);
   });
 
   it("counts the other Closed applications' interviews completed this month too", () => {
@@ -131,7 +142,7 @@ describe("Unscheduled interviews on the journey (BIG-221)", () => {
   const northwind = app({ company: "Northwind", interviews: [interview(at(10, 29), "Onsite Loop"), tbd] });
 
   it("put an application with only Unscheduled ones ahead in its own group, after Interviewing", () => {
-    const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: "2026-11-05" });
+    const waiting = app({ company: "Fernway", is_waiting: true, waiting_since: at(10, 5), interviews: [interview(at(10, 5))] });
     expect(journeyGroups([waiting, lumen, northwind]).map((g) => [g.id, g.applications.map((a) => a.company)])).toEqual([
       ["scheduled", ["Northwind"]],
       ["unscheduled", ["Lumen Bio"]],

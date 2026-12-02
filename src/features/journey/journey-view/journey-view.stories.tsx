@@ -101,10 +101,11 @@ export const WithOffers: Story = {
     // The pills name each row's group, so the groups have no heading rows of their own.
     const headers = where.getAllByRole("columnheader").map((header) => header.textContent);
     await expect(headers).toEqual(["Company", "Progress", "Next"]);
-    const pills = ["Offer", "Interviewing", "Waiting · 5 days"];
-    await expect(pills.map((text) => showing(where.getAllByText(text)).length > 0)).toEqual([true, true, true]);
-    const once = ["Thinking it over", "2 of 4", "4 of 4", "Waiting · 5 days"];
-    await expect(once.map((text) => showing(where.getAllByText(text)).length)).toEqual([1, 1, 1, 1]);
+    // Fernway has had an interview, so it's Waiting; Quillon has had none, so it's Applied.
+    const pills = ["Offer", "Interviewing", "Waiting · 13 days", "Applied · 5 days"];
+    await expect(pills.map((text) => showing(where.getAllByText(text)).length > 0)).toEqual([true, true, true, true]);
+    const once = ["Thinking it over", "2 of 4", "4 of 4", "Waiting · 13 days", "Applied · 5 days"];
+    await expect(once.map((text) => showing(where.getAllByText(text)).length)).toEqual([1, 1, 1, 1, 1]);
     await expect(showing(where.getAllByText("Nothing booked yet"))).toHaveLength(2);
     // Tomorrow's interview stands out as a filled badge, not brand-pink words that read as a link.
     const soon = showing(where.getAllByText(/^Tomorrow · /))[0];

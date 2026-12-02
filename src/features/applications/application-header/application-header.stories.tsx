@@ -75,6 +75,23 @@ export const WaitingOneDay: Story = {
   },
 };
 
+export const Applied: Story = {
+  args: { app: { ...lumen, interviews: [], is_waiting: true, applied_on: dayOf(-7), waiting_since: dayOf(-7) } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Applied · 7 days")).toBeVisible();
+    await expect(canvas.queryByText(/Waiting/)).not.toBeInTheDocument();
+  },
+};
+
+export const AppliedToday: Story = {
+  args: { app: { ...lumen, interviews: [], is_waiting: true, applied_on: dayOf(0), waiting_since: dayOf(0) } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Applied · today")).toBeVisible();
+  },
+};
+
+export const AppliedPhone: Story = { ...Applied, globals: { viewport: { value: "mobile1", isRotated: false } } };
+
 export const Unscheduled: Story = {
   args: { app: { ...lumen, interviews: [lumen.interviews[0], { ...lumen.interviews[1], at: null }] } },
   play: async ({ canvas }) => {

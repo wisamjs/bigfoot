@@ -46,12 +46,13 @@ export const Waiting: Story = {
 };
 export const WaitingPhone: Story = { ...Waiting, ...phone };
 
-export const WaitingSinceApplying: Story = {
-  args: { job: quillon, group: group("waiting") },
+export const Applied: Story = {
+  args: { job: quillon, group: group("applied") },
   play: async ({ canvas }) => {
-    await expect((await canvas.findAllByText("Waiting · 5 days"))[0]).toBeInTheDocument();
+    await expect((await canvas.findAllByText("Applied · 5 days"))[0]).toBeInTheDocument();
   },
 };
+export const AppliedPhone: Story = { ...Applied, ...phone };
 
 export const Unscheduled: Story = {
   args: { job: harbour, group: group("unscheduled") },

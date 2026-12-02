@@ -51,11 +51,12 @@ export const COMPLETED_MARK: Record<Status, string> = {
 
 /**
  * The colour of each progress group's pill, in the applications list, on Home, and in the
- * journey's Where things stand: Waiting in the warning colour, Next round · date TBD neutral,
+ * journey's Where things stand: Waiting in the warning colour, Next round · date TBD and Applied neutral,
  * Interview scheduled (the journey's Interviewing) blue, Offer the success colour, Closed grey.
  */
 export const GROUP_TONE: Record<ApplicationGroup["id"], Tone> = {
   waiting: "warning",
+  applied: "neutral",
   unscheduled: "neutral",
   scheduled: "blue",
   offer: "success",
