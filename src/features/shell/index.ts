@@ -3,7 +3,7 @@
 // file, never through here.
 
 export { AppFooter } from "@/features/shell/app-footer/app-footer";
-export { AppHeader } from "@/features/shell/app-header/app-header";
+export { AppShell, type ShellProps } from "@/features/shell/app-shell/app-shell";
 export { ApplicationsBackLink, ApplicationsBreadcrumb, PostingsBackLink, rememberView } from "@/features/shell/back-links/back-links";
 export { FormPage, TitleBlock } from "@/features/shell/form-page/form-page";
 export { HeaderBar } from "@/features/shell/header-bar/header-bar";

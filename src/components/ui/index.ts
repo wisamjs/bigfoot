@@ -109,6 +109,17 @@ export {
   SelectValue,
 } from "@/components/ui/select/select";
 export { Separator } from "@/components/ui/separator/separator";
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar/sidebar";
 export { LoadingRegion, Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
 export { Switch } from "@/components/ui/switch/switch";
 export { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableSortButton } from "@/components/ui/table/table";

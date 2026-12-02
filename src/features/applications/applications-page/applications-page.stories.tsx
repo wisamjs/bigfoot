@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, within } from "storybook/test";
 import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
-import { expectHeaderAddOnly } from "@/test/adds";
+import { expectShellAddOnly } from "@/test/adds";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
 // The applications page, whole, as /applications renders it: each filter at a laptop's
@@ -61,7 +61,7 @@ export const AllDesktop: Story = {
     await expect(within(filter).getByRole("radio", { name: /^All \d+$/ })).toBeChecked();
     // The header's pill marks the page; on a phone the header's menu does.
     await expect(context.canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    await expectHeaderAddOnly(context.canvasElement);
+    await expectShellAddOnly(context.canvasElement);
   },
 };
 export const AllMobile: Story = {
@@ -70,7 +70,7 @@ export const AllMobile: Story = {
   play: async (context) => {
     await all.play!(context);
     await expectPhoneList(context.canvasElement);
-    await expectHeaderAddOnly(context.canvasElement);
+    await expectShellAddOnly(context.canvasElement);
   },
 };
 export const AllNarrow: Story = {
@@ -81,7 +81,7 @@ export const AllNarrow: Story = {
     const doc = context.canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
     await expectPhoneList(context.canvasElement);
-    await expectHeaderAddOnly(context.canvasElement);
+    await expectShellAddOnly(context.canvasElement);
   },
 };
 
@@ -146,7 +146,7 @@ const none: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { name: "Your search starts here" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Add your first application" })).toBeVisible();
-    await expectHeaderAddOnly(canvasElement, { empty: true });
+    await expectShellAddOnly(canvasElement, { empty: true });
   },
 };
 export const NoApplicationsDesktop: Story = { ...none, ...DESKTOP };

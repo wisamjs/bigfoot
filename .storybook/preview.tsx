@@ -63,13 +63,15 @@ const preview: Preview = {
     docs: { theme: themes.dark },
     nextjs: { appDirectory: true },
     // Storybook's own, plus the 375 px phone every UI change is checked at (mobile1 is 320 px), and
-    // the narrowest wide screen, 640 px (`sm`), and a large laptop, 1440 px, that the header is
+    // 640 px (`sm`), 1023 px, the sidebar's 1024 px, and a large laptop, 1440 px, that the shell is
     // checked at.
     viewport: {
       options: {
         ...MINIMAL_VIEWPORTS,
         phone: { name: "Phone (375 px)", styles: { width: "375px", height: "667px" }, type: "mobile" },
         narrowWide: { name: "Narrowest wide screen (640 px)", styles: { width: "640px", height: "800px" }, type: "tablet" },
+        belowSidebar: { name: "Widest header (1023 px)", styles: { width: "1023px", height: "800px" }, type: "tablet" },
+        sidebar: { name: "Narrowest sidebar (1024 px)", styles: { width: "1024px", height: "800px" }, type: "desktop" },
         wide: { name: "Large laptop (1440 px)", styles: { width: "1440px", height: "900px" }, type: "desktop" },
       },
     },

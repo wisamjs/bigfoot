@@ -2,7 +2,7 @@ import { InterviewEditor } from "@/features/applications/interview-editor/interv
 import { applicationHref } from "@/lib/routes";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import { QuestionSignBigfoot } from "@/components/shared";
-import { AppHeader, ApplicationsBreadcrumb, FormPage, TitleBlock } from "@/features/shell";
+import { ApplicationsBreadcrumb, FormPage, TitleBlock } from "@/features/shell";
 import type { Application, Interview, PrepLookBack, PrepTakeaway } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
@@ -34,7 +34,8 @@ export function InterviewPage({
   return (
     <FormPage
       wide
-      header={<AppHeader user={user} current="/applications" />}
+      user={user}
+      current="/applications"
       title={app.company}
       back={<ApplicationsBreadcrumb href={applicationHref(app.id)}>{app.company}</ApplicationsBreadcrumb>}
       guard={UnsavedChanges}
@@ -45,7 +46,7 @@ export function InterviewPage({
 }
 
 export function InterviewPageSkeleton() {
-  return <FormPage header={<AppHeader current="/applications" />} title="Interview" />;
+  return <FormPage current="/applications" title="Interview" />;
 }
 
 /**
@@ -55,7 +56,8 @@ export function InterviewPageSkeleton() {
 export function InterviewNotFoundPage({ user }: { user?: CurrentUser }) {
   return (
     <FormPage
-      header={<AppHeader user={user} current="/applications" />}
+      user={user}
+      current="/applications"
       title={INTERVIEW_NOT_FOUND_TITLE}
       heading={<TitleBlock title={INTERVIEW_NOT_FOUND_TITLE} className="max-sm:pr-26" />}
     >

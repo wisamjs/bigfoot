@@ -493,8 +493,8 @@ export async function launchChrome() {
 }
 
 /**
- * Follows the header's link named `label` as a job seeker would at the current width: the pill, or
- * in the menu that holds it (the three lines on a phone, the avatar on a wide screen).
+ * Follows the link named `label` as a job seeker would at the current width: the sidebar's, or in
+ * the menu that holds it (the header's three lines under 1024 px, the sidebar's account menu).
  * True once it was clicked; false while nothing matches yet (the page is still hydrating).
  */
 function followHeaderLinkExpression(label) {
@@ -509,10 +509,10 @@ function followHeaderLinkExpression(label) {
         await new Promise((r) => setTimeout(r, 50));
       }
     };
-    let link = named(document.querySelectorAll("header nav a"));
+    let link = named(document.querySelectorAll('[data-slot="sidebar"] a'));
     if (!link) {
-      // The header's menu, not its + Add, which opens a menu too.
-      const trigger = [...document.querySelectorAll('header button[aria-expanded]:not([aria-label="Add"])')].find((el) =>
+      // The header's or the sidebar's account menu, not + Add, which opens a menu too.
+      const trigger = [...document.querySelectorAll(':is(header, [data-slot="sidebar"]) button[aria-expanded]:not([aria-label="Add"])')].find((el) =>
         el.checkVisibility(),
       );
       if (!hydrated(trigger)) return false;

@@ -89,8 +89,8 @@ function ListsLayout({
   return (
     <>
       {show}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23.75rem]">
-        <Card asChild className="pt-4 lg:col-start-2 lg:row-start-1">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
+        <Card asChild className="pt-4 xl:col-start-2 xl:row-start-1">
           <section aria-labelledby="interviews-calendar-title" className="flex min-w-0 flex-col">
             <h2 id="interviews-calendar-title" className="sr-only">
               Calendar
@@ -98,7 +98,7 @@ function ListsLayout({
             {calendar}
           </section>
         </Card>
-        <Card asChild className="overflow-hidden lg:col-start-1 lg:row-start-1">
+        <Card asChild className="overflow-hidden xl:col-start-1 xl:row-start-1">
           <section aria-label={listLabel} className="min-w-0 pb-1">
             {children}
           </section>

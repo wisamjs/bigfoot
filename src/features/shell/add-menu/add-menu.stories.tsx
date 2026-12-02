@@ -1,19 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
-import { HeaderAdd } from "@/features/shell/header-add/header-add";
+import { AddMenu } from "@/features/shell/add-menu/add-menu";
 
-// The wide screen's + Add, alone; app-header.stories.tsx shows it in the header.
+// The sidebar's + Add, alone, at the sidebar's width; app-sidebar.stories.tsx shows it in the sidebar.
 
 const meta = {
-  component: HeaderAdd,
+  component: AddMenu,
   decorators: [
     (Story) => (
-      <div className="flex justify-end">
+      <div className="w-55">
         <Story />
       </div>
     ),
   ],
-} satisfies Meta<typeof HeaderAdd>;
+} satisfies Meta<typeof AddMenu>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -24,6 +24,7 @@ export const Default: Story = {
     await expect(add).toHaveClass("btn-brand");
     await expect(add).toHaveAttribute("aria-haspopup", "menu");
     await expect(add.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await expect(add.getBoundingClientRect().width).toBe(220);
   },
 };
 

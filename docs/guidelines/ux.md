@@ -13,8 +13,8 @@ To see a page the way a phone does: `npm run capture -- <page> --width 375`.
    where the way back was small grey text. Source: NN/g heuristic 3, user control and freedom; the
    NHS design system's "Back to [parent]" link on mobile. *Checked by human review with
    `npm run capture`.*
-2. **Each top-level page (Home, applications, and interviews) is named in the header on wide screens and in
-   the header's menu on phones, with the current one marked.** The wordmark also opens Home, but
+2. **Each top-level page is named in the sidebar from 1024 px and in the header's menu below it, with
+   the current one marked.** The wordmark also opens Home, but
    isn't the only way: testers didn't think to tap it. Source: NN/g heuristic 6, recognition rather
    than recall. *Checked by human review.*
 3. **A page's name appears once in its body: its heading.** The header marks the page; no column

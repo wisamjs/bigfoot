@@ -8,13 +8,13 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { ADDS } from "@/features/shell/nav/nav";
 
 /**
- * A phone's +: the brand fill without the brand button's hover, which a tap would leave stuck
- * dark, and a quick press instead of its 0.3 s transitions. It closes by itself if the window
- * widens past a phone's.
+ * The header's + under 1024 px: the brand fill without the brand button's hover, which a tap would leave stuck
+ * dark, and a quick press instead of its 0.3 s transitions. It closes by itself once the window
+ * widens to the sidebar's 1024 px.
  */
 export function FloatingAdd() {
   const [open, setOpen] = useState(false);
-  if (useMediaQuery("(min-width: 640px)") && open) setOpen(false);
+  if (useMediaQuery("(min-width: 1024px)") && open) setOpen(false);
   // Not DrawerClose around each link: Next.js's <Link> prevents the click's default, which stops it.
   const close = () => setOpen(false);
 
@@ -23,7 +23,7 @@ export function FloatingAdd() {
       <DrawerTrigger asChild>
         <Button
           aria-label="Add"
-          className="fixed right-4 bottom-4 z-40 size-14 cursor-pointer rounded-full p-0 filter-none transition-transform duration-100 active:scale-95 sm:hidden"
+          className="fixed right-4 bottom-4 z-40 size-14 cursor-pointer rounded-full p-0 filter-none transition-transform duration-100 active:scale-95 lg:hidden"
         >
           <Plus className="size-6" aria-hidden />
         </Button>

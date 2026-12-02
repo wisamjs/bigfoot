@@ -14,7 +14,7 @@ import {
   unscheduledApplications,
   user,
 } from "@/test/pages";
-import { expectHeaderAddOnly } from "@/test/adds";
+import { expectShellAddOnly } from "@/test/adds";
 import { HomePage, HomePageSkeleton } from "@/features/home/home-page/home-page";
 
 // Home, whole, as /home renders it: every state at a laptop's width and a
@@ -174,7 +174,7 @@ const inFlight: Story = {
     ]);
     await expect(within(card).queryByText(/Tilth Agritech/)).not.toBeInTheDocument();
     await expectNoApplicationsCard(canvasElement);
-    await expectHeaderAddOnly(canvasElement);
+    await expectShellAddOnly(canvasElement);
     await expectNoVisibleHeading(canvasElement);
   },
 };
@@ -188,7 +188,7 @@ const dateTbd: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByText("Date TBD")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("link", { name: /, Date TBD$/ })).not.toBeInTheDocument();
-    await expectHeaderAddOnly(canvasElement);
+    await expectShellAddOnly(canvasElement);
   },
 };
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };

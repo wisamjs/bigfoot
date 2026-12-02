@@ -6,8 +6,8 @@ import { HeaderBigfoot } from "@/components/shared";
 type Mark = "footprint" | "bigfoot";
 
 /**
- * `compact` keeps only the mark below 768 px, where a busy header has no room for the name beside
- * its four pills; the link around it must then carry an aria-label.
+ * `compact` keeps only the mark below 768 px, as a phone's header has always shown it; the link
+ * around it must then carry an aria-label.
  */
 export function Wordmark({ compact = false, mark = "footprint" }: { compact?: boolean; mark?: Mark }) {
   return (
@@ -19,7 +19,7 @@ export function Wordmark({ compact = false, mark = "footprint" }: { compact?: bo
 }
 
 function WordmarkMark({ mark }: { mark: Mark }) {
-  // Smaller on a phone, where the signed-in header holds two pills beside it.
+  // Smaller on a phone, whose header is shorter on room.
   if (mark === "bigfoot") return <HeaderBigfoot className="h-10 w-auto sm:h-12" />;
   return <Footprints className="size-5 text-fg-brand" aria-hidden />;
 }

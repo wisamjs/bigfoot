@@ -236,7 +236,7 @@ try {
   /**
    * Follows the header's links, applications and back, Account and back, from pages scrolled to
    * their foot, so the second visit to Home is to a page Next.js kept: on a phone and at 320px by
-   * the three-line menu, on a laptop by the pills and the avatar's menu.
+   * the header's three-line menu, on a laptop by the sidebar and its account menu.
    */
   async function checkNavigationScroll(jobSeekerId) {
     const tour = ["Applications", "Home", "Account", "Home"];
