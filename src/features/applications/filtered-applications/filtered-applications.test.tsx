@@ -13,8 +13,19 @@ afterEach(() => window.history.replaceState(null, "", "/applications"));
 
 const booked = interview("booked", { at: "2026-12-02T15:00:00Z", completed: false });
 const scheduled = application("scheduled", { company: "Kestrel", is_waiting: false, waiting_since: null, interviews: [booked] });
-const zeta = application("zeta", { company: "Zeta", location: "in_office", waiting_since: "2026-11-10" });
-const alpha = application("alpha", { company: "Alpha", location: "remote", waiting_since: "2026-11-20" });
+// Waiting: each has had an interview, and has nothing ahead.
+const zeta = application("zeta", {
+  company: "Zeta",
+  location: "in_office",
+  waiting_since: "2026-11-10T15:00:00Z",
+  interviews: [interview("zeta-screen", { at: "2026-11-10T15:00:00Z", completed: true })],
+});
+const alpha = application("alpha", {
+  company: "Alpha",
+  location: "remote",
+  waiting_since: "2026-11-20T15:00:00Z",
+  interviews: [interview("alpha-screen", { at: "2026-11-20T15:00:00Z", completed: true })],
+});
 const offer = application("offer", { company: "Cobalt", status: "closed", outcome: "offer", is_waiting: false });
 const rejected = application("rejected", { company: "Umbrella", status: "closed", outcome: "rejected", is_waiting: false });
 const all = [scheduled, zeta, alpha, offer, rejected];
@@ -31,6 +42,26 @@ function setUp(apps = all) {
 }
 
 describe("the applications page's list (BIG-252)", () => {
+  it("offers Applied after Waiting, with its count, for applications with no interviews yet (BIG-364)", async () => {
+    const fresh = application("fresh", { company: "Birch", applied_on: "2026-11-24", waiting_since: "2026-11-24" });
+    const older = application("older", { company: "Aspen", applied_on: "2026-11-02", waiting_since: "2026-11-02" });
+    const user = setUp([...all, older, fresh]);
+    const items = within(toggleGroup()).getAllByRole("radio");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "All 6",
+      "Interview scheduled 1",
+      "Waiting 2",
+      "Applied 2",
+      "Offer 1",
+      "Closed 1",
+    ]);
+    await user.click(within(toggleGroup()).getByRole("radio", { name: "Applied 2" }));
+    expect(window.location.search).toBe("?progress=applied");
+    expect(screen.getByRole("region", { name: "Applied applications" })).toBeInTheDocument();
+    // Newest applied date first.
+    expect(companies()).toEqual(["Birch", "Aspen"]);
+  });
+
   it("shows Active applications and Offers in a card named All applications, and points to the Closed filter", () => {
     setUp();
     expect(screen.getByRole("region", { name: "All applications" })).toBeInTheDocument();

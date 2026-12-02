@@ -130,9 +130,10 @@ describe("reports", () => {
     ]);
   });
 
-  it("says where every application of the period stands, in order of progress, a Closed one by outcome", () => {
+  it("says where every application of the period stands, in order of progress, Applied apart from Waiting, a Closed one by outcome", () => {
     expect(getReports(apps, postings, "30d", NOW).standings.map(({ label, count }) => [label, count])).toEqual([
-      ["Waiting", 2],
+      ["Waiting", 1],
+      ["Applied", 1],
       ["Offer", 1],
       ["Closed · Rejected", 1],
       ["Closed · Withdrawn", 1],

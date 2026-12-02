@@ -35,6 +35,12 @@ describe("progressLabel", () => {
     expect(progressLabel(app({ waiting_since: "2026-11-24" }), "waiting", NOW)).toBe("Waiting · 1 day");
     expect(progressLabel(app(), "waiting", NOW)).toBe("Waiting");
   });
+
+  it("labels an Applied application with its days since applying, today on the first (BIG-364)", () => {
+    expect(progressLabel(app({ waiting_since: "2026-11-18" }), "applied", NOW)).toBe("Applied · 7 days");
+    expect(progressLabel(app({ waiting_since: "2026-11-25" }), "applied", NOW)).toBe("Applied · today");
+    expect(progressLabel(app(), "applied", NOW)).toBe("Applied");
+  });
 });
 
 describe("journeyStatus", () => {

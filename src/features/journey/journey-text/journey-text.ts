@@ -1,20 +1,20 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
-import { UNSCHEDULED_PROGRESS_LABEL, type Status } from "@/lib/applications";
+import { UNSCHEDULED_PROGRESS_LABEL, waitLabel, type Status } from "@/lib/applications";
 import { LOCKED_MESSAGE, viewerCopy, waitingDays, type JourneyApplication, type JourneyGroup, type JourneyInterview } from "@/lib/journey";
 
 // What the journey's components choose to show, as plain functions so each choice has a unit test
 // (journey-text.test.ts). `now` is the viewer's: the journey renders in their browser.
 
 /**
- * Where things stand's badge: the group, with the wait in days or, when only Unscheduled
+ * Where things stand's badge: the group, with the days since applying or since the last
+ * Completed interview or, when only Unscheduled
  * interviews are ahead, that the next round's date is TBD.
  */
 export function progressLabel(app: Pick<JourneyApplication, "waiting_since">, group: JourneyGroup["id"], now: Date): string {
   if (group === "offer") return "Offer";
   if (group === "scheduled") return "Interviewing";
   if (group === "unscheduled") return UNSCHEDULED_PROGRESS_LABEL;
-  const days = waitingDays(app, now);
-  return days === null ? "Waiting" : `Waiting · ${days} ${days === 1 ? "day" : "days"}`;
+  return waitLabel(group, waitingDays(app, now));
 }
 
 /** An application's status as the journey knows it: an Offer is Closed, anything else Active. */

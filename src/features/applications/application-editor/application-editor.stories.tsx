@@ -176,7 +176,7 @@ export const NoInterviews: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "No interviews yet" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Add interview" })).toHaveAttribute("href", "/interviews/new?application=quillon");
-    await expect(await canvas.findByText(/Waiting · 5 days/)).toBeVisible();
+    await expect(await canvas.findByText(/Applied · 5 days/)).toBeVisible();
   },
 };
 
