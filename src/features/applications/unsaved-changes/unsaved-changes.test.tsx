@@ -12,7 +12,9 @@ import { NewApplicationForm } from "@/features/applications/new-application-form
 import { NewInterviewForm } from "@/features/applications/new-interview-form/new-interview-form";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+// One router for the test's life, as Next.js gives; the application page prefetches its interviews.
+const router = { push, prefetch: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 // Server Actions are mocked at their module: what the page sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({

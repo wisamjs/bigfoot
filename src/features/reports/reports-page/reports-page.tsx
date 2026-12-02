@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Card, Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { EmptyAddApplicationLink, EmptyState, NotebookBigfoot } from "@/components/shared";
 import { AppShell } from "@/features/shell";
-import { ReportCardsSkeleton, ReportsView } from "@/features/reports/reports-page/reports-view";
+import { ReportCardsSkeleton, ReportsView } from "@/features/reports/reports-view/reports-view";
 import type { Application, Posting } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 

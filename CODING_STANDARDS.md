@@ -82,10 +82,10 @@ application, and `expectNothingInjected()` checks none ran. A new display or for
 
 ## Storybook shows the app as it is
 
-A change to a component in `src/components/ui/` or `src/features/` updates its stories in the same PR, so Storybook never shows an older app. `npm run stories` (`scripts/check-stories.mjs`) already fails a component with no stories file and no entry saying where else it is shown; review judges whether the stories cover the change:
+Every component folder in `src/components/ui/`, `src/components/shared/`, and `src/features/*/` has its own stories, `<folder>.stories.tsx`, with no exemptions: a piece drawn only inside a larger component, and a static page part, get stories of their own too. A change to a component updates its stories in the same PR, so Storybook never shows an older app. `npm run stories` (`scripts/check-stories.mjs`) fails a folder without its stories file, or whose stories don't import every component file in it; review judges whether the stories cover the change:
 
 - A story's name says what it shows, and its play function checks it. A story has no description: Storybook shows each story under its name.
-- A new component's stories have a story per state it has (default, empty, error, loading, long text, and hover, focus, and disabled for controls). A new entry in the check's lists is a piece truly drawn only inside its parent, or a static page part; a component with states of its own gets stories.
+- A new component's stories have a story per state it has (default, empty, error, loading, long text, and hover, focus, and disabled for controls).
 - A changed component gets a new story for each state it gains, and changes or removes stories for the states it changes or loses. A changed prop, label, or behaviour updates the args and play functions that use it.
 - A story that saves uses the Server Action spies in `__mocks__/actions.ts`, and its play function checks the call, or the error when a story makes the action fail.
 - A page's layout lives in its feature (`home-page.tsx`, `account-page.tsx`, `application-page.tsx`, `interview-page.tsx`, `journey/shared-page.tsx`), and its route in `src/app/` only loads data and renders it. Its **Pages/** stories show each state a job seeker or viewer sees, at desktop and phone width, from the fixtures and fixed today in `src/test/pages.ts`; a change to a page's states updates them.

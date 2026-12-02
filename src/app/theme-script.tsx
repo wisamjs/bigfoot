@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { THEME_SCRIPT, restoreTheme } from "@/features/shell/theme/theme";
+import { THEME_SCRIPT, restoreTheme } from "@/features/shell";
 
 /**
  * React warns about a <script> it renders on the client, so the client's copy is inert text, and

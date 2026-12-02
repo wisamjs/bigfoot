@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { ThemeScript } from "@/features/shell";
 import { SITE_URL } from "@/lib/site-url";
 import "@/app/globals.css";
+import { ThemeScript } from "@/app/theme-script";
 import { Button, Toaster } from "@/components/ui";
 
 // Allo (allo-font, SIL OFL 1.1), self-hosted from the npm package so dev, smoke and build

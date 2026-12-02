@@ -15,9 +15,9 @@ const FULL = "full" as PrefetchOptions["kind"];
  * `<Link>` prefetches only once it scrolls into view; these pages should be ready whether or not
  * their link is on screen.
  */
-export function PrefetchRoutes({ hrefs }: { hrefs: readonly string[] }) {
+export function usePrefetchRoutes(hrefs: readonly string[]) {
   const router = useRouter();
-  // The list arrives anew with every render of the page; prefetch again only when it changes.
+  // The list arrives anew with every render; prefetch again only when it changes.
   const key = hrefs.join("\n");
   useEffect(() => {
     let cancelled = false;
@@ -33,5 +33,4 @@ export function PrefetchRoutes({ hrefs }: { hrefs: readonly string[] }) {
       cancelled = true;
     };
   }, [router, key]);
-  return null;
 }

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InterviewPage, InterviewPageSkeleton } from "@/features/applications";
-import { EDIT_PARAM, prefetchHrefs } from "@/lib/routes";
-import { PrefetchRoutes } from "@/features/shell";
+import { EDIT_PARAM } from "@/lib/routes";
 import { getApplications } from "@/lib/api";
 import { isAbandoned, prepLookBack, takeawayShowsOn } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
@@ -31,20 +30,16 @@ async function InterviewPageBody({ params, searchParams }: Pick<Props, "params" 
   const interview = app?.interviews.find((i) => i.id === interviewId);
   if (!app || !interview) notFound();
   return (
-    <>
-      <InterviewPage
-        user={user}
-        app={app}
-        interview={interview}
-        // Worked out here, from every application, so only what shows reaches the browser.
-        // An interview that is over, completed or Abandoned, has no prep still to come.
-        lookBack={interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(applications, app, interview)}
-        showsOn={takeawayShowsOn(applications, app, interview)}
-        // Add the date on the application page: Edit details opens at once.
-        editDetails={search[EDIT_PARAM] === "details"}
-      />
-      {/* The other Rounds, latest first, then the application page, also after a save expires them. */}
-      <PrefetchRoutes hrefs={prefetchHrefs(app, interview.id)} />
-    </>
+    <InterviewPage
+      user={user}
+      app={app}
+      interview={interview}
+      // Worked out here, from every application, so only what shows reaches the browser.
+      // An interview that is over, completed or Abandoned, has no prep still to come.
+      lookBack={interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(applications, app, interview)}
+      showsOn={takeawayShowsOn(applications, app, interview)}
+      // Add the date on the application page: Edit details opens at once.
+      editDetails={search[EDIT_PARAM] === "details"}
+    />
   );
 }
