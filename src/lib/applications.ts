@@ -682,10 +682,10 @@ function within(group: ApplicationGroup["id"], rule: Compare): Compare {
 }
 
 const COMPARE: Record<ApplicationSort, Compare> = {
-  // Furthest along first: the highest Round booked, then the highest Round awaiting a date, then
-  // the most interviews behind a Waiting one.
+  // Furthest along first: Offers, then the highest Round booked, then the highest Round awaiting
+  // a date, then the most interviews behind a Waiting one.
   progress: inTurn(
-    byGroup(["scheduled", "unscheduled", "waiting", "offer", "done"]),
+    byGroup(["offer", "scheduled", "unscheduled", "waiting", "done"]),
     within("scheduled", (a, b) => nextRound(b) - nextRound(a)),
     within("scheduled", byTime(nextAt)),
     within("unscheduled", (a, b) => nextRound(b) - nextRound(a)),
@@ -710,8 +710,8 @@ const COMPARE: Record<ApplicationSort, Compare> = {
 
 /**
  * The applications list's rows in `sort` order, those `shown`: by default In
- * progress applications and Offers, all in the one order. Progress and Next put the Done
- * ones last, as they have no interview ahead; ties fall back to company order.
+ * progress applications and Offers, all in the one order. Progress puts Offers first; Progress
+ * and Next put the Done ones last, as they have no interview ahead; ties fall back to company order.
  */
 export function sortApplications(
   apps: Application[],

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Adds or removes (`add`, `remove`) a fixed set of applications for the dev-session test user, so
-// Home can be seen filled. API_URL is read per call, so servers.mjs can point it at a server it
-// started. These are dev fixtures, not sample applications (GLOSSARY.md).
+// Home can be seen filled. API_URL is read per call, so playwright.config.mts can point it at the
+// API a browser check uses. These are dev fixtures, not sample applications (GLOSSARY.md).
 import { apiToken } from "./dev-api-token.mjs";
 import { TEST_JOB_SEEKER_ID } from "./dev-session.mjs";
 

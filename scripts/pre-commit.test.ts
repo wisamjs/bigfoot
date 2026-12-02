@@ -11,7 +11,9 @@ import {
   openapiErrors,
   prettierErrors,
   pytestErrors,
+  runChecks,
   spelled,
+  summaryLines,
   tscErrors,
   vitestErrors,
 } from "./pre-commit.mjs";
@@ -196,5 +198,69 @@ describe("failureBlock", () => {
     expect(failureBlock({ name: "tsc", errors: ["next typegen failed"], log: "l" })).toBe(
       "tsc: 1 error — full log: l\n  next typegen failed",
     );
+  });
+});
+
+describe("runChecks", () => {
+  const checks = [
+    { name: "spell" },
+    { name: "test", heavy: true },
+    { name: "tsc" },
+    { name: "test-storybook", heavy: true },
+    { name: "eslint" },
+  ];
+
+  async function overlaps(locked?: (work: () => Promise<{ name: string }[]>) => Promise<{ name: string }[]>) {
+    const running = new Set<string>();
+    const together: string[][] = [];
+    const run = async ({ name }: { name: string }) => {
+      running.add(name);
+      together.push([...running].toSorted());
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      running.delete(name);
+      return { name };
+    };
+    return { results: await runChecks(checks, { jobs: 4, run, locked }), together };
+  }
+
+  it("never runs the unit tests and the story tests at once, while the cheaper checks run beside them", async () => {
+    const { results, together } = await overlaps();
+    expect(results.map((result) => result.name)).toEqual(["spell", "test", "tsc", "test-storybook", "eslint"]);
+    expect(together.some((names) => names.includes("test") && names.includes("test-storybook"))).toBe(false);
+    expect(together.some((names) => names.includes("test") && names.length > 1)).toBe(true);
+    expect(Math.max(...together.map((names) => names.length))).toBeLessThanOrEqual(4);
+  });
+
+  it("runs only the heavy checks inside the lock", async () => {
+    const inside: string[] = [];
+    await overlaps(async (work) => {
+      const results = await work();
+      inside.push(...results.map((result) => result.name));
+      return results;
+    });
+    expect(inside).toEqual(["test", "test-storybook"]);
+  });
+
+  it("marks exactly the unit tests and the story tests as heavy", () => {
+    expect(CHECKS.filter((check) => "heavy" in check && check.heavy).map((check) => check.name)).toEqual(["test", "test-storybook"]);
+  });
+});
+
+describe("summaryLines", () => {
+  it("gives each check's time and peak memory, then the commit's", () => {
+    const lines = summaryLines(
+      [
+        { name: "tsc", ms: 2100, kb: 790 * 1024 },
+        { name: "test-storybook", ms: 33_500, kb: 6.4 * 1024 * 1024 },
+        { name: "stories", ms: 100, kb: 0 },
+      ],
+      { ms: 58_500, kb: 6.7 * 1024 * 1024 },
+    );
+    expect(lines).toEqual([
+      "tsc                2.1s  peak  790 MB",
+      "test-storybook    33.5s  peak  6.4 GB",
+      "stories            0.1s  peak not sampled (under 0.5s)",
+      "total             58.5s  peak  6.7 GB",
+    ]);
   });
 });

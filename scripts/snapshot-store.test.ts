@@ -63,6 +63,17 @@ describe("saveSnapshot", () => {
     expect(changedPixels(readFileSync(join(dir, path)), png(8, 8, [200, 100, 150], [0, 0, 0]))).toBe(0);
   });
 
+  it("writes the same pixels in other bytes over the old file, still unchanged, so the next run compares bytes", () => {
+    const deflated = (level: number) => {
+      const image = PNG.sync.read(png(8, 8));
+      return PNG.sync.write(image, { deflateLevel: level });
+    };
+    saveSnapshot(path, deflated(9), { dir });
+    expect(deflated(0).equals(deflated(9))).toBe(false);
+    expect(saveSnapshot(path, deflated(0), { dir })).toBe("unchanged");
+    expect(readFileSync(join(dir, path)).equals(deflated(0))).toBe(true);
+  });
+
   it("refuses a picture that isn't the expected width, as Vitest scaled it", () => {
     expect(() => saveSnapshot(path, png(8, 8), { dir, width: 828 })).toThrow("8px wide, not 828px");
     expect(existsSync(join(dir, path))).toBe(false);
