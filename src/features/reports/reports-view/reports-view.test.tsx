@@ -23,7 +23,7 @@ const sent = () => within(screen.getByRole("region", { name: /^Totals for/ })).g
 describe("Reports' period", () => {
   it("opens on 90 days, and keeps a picked period in the URL, so Back returns to the last", async () => {
     const user = userEvent.setup();
-    render(<ReportsView applications={[recent, older]} postings={[]} />);
+    render(<ReportsView applications={[recent, older]} />);
     expect(within(periods()).getByRole("radio", { name: "90 days" })).toBeChecked();
     expect(sent()).toHaveTextContent("2");
 
@@ -39,22 +39,22 @@ describe("Reports' period", () => {
 
   it("reads the period from the URL, 90 days for an unknown one", () => {
     window.history.replaceState(null, "", "/reports?period=all");
-    const { unmount } = render(<ReportsView applications={[recent, older]} postings={[]} />);
+    const { unmount } = render(<ReportsView applications={[recent, older]} />);
     expect(within(periods()).getByRole("radio", { name: "All time" })).toBeChecked();
     expect(screen.queryByText(/than the .* before$/)).not.toBeInTheDocument();
     unmount();
     window.history.replaceState(null, "", "/reports?period=forever");
-    render(<ReportsView applications={[recent, older]} postings={[]} />);
+    render(<ReportsView applications={[recent, older]} />);
     expect(within(periods()).getByRole("radio", { name: "90 days" })).toBeChecked();
   });
 
   it("swaps every chart for a table of the same numbers, and back", async () => {
     const user = userEvent.setup();
-    render(<ReportsView applications={[recent, older]} postings={[]} />);
+    render(<ReportsView applications={[recent, older]} />);
     await user.click(screen.getByRole("button", { name: "Show these reports as tables" }));
     expect(screen.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual([
       "Applications sent each week",
-      "From posting to Offer",
+      "From applying to Offer",
       "Days to a first reply",
       "Interviews completed, by category",
     ]);
@@ -66,7 +66,7 @@ describe("Reports' period", () => {
   });
 
   it("leaves out the takeaways card when no takeaway repeats", () => {
-    render(<ReportsView applications={[recent, older]} postings={[]} />);
+    render(<ReportsView applications={[recent, older]} />);
     expect(screen.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
   });
 });

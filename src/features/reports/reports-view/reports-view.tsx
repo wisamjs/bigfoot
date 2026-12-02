@@ -7,7 +7,7 @@ import { useToday } from "@/hooks/use-today";
 import { CategoryBadge, GROUP_TONE, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { BarRows, ReportTable, WeekBars, weekName, type BarRow } from "@/features/reports/report-charts/report-charts";
-import { categoryLabel, type Application, type Posting } from "@/lib/applications";
+import { categoryLabel, type Application } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
 import {
   busiestWeek,
@@ -30,13 +30,13 @@ export const PERIOD_PARAM = "period";
  * The period control and every card, worked out in the browser, which alone knows the viewer's
  * days; until then, the cards' shapes.
  */
-export function ReportsView({ applications, postings }: { applications: Application[]; postings: Posting[] }) {
+export function ReportsView({ applications }: { applications: Application[] }) {
   const period = parseReportPeriod(useSearchParams().get(PERIOD_PARAM));
   const today = useToday();
   return (
     <>
       <PeriodControl period={period} />
-      {today ? <ReportCards reports={getReports(applications, postings, period, today)} /> : <ReportCardsSkeleton />}
+      {today ? <ReportCards reports={getReports(applications, period, today)} /> : <ReportCardsSkeleton />}
     </>
   );
 }
@@ -215,20 +215,16 @@ function WeeksCard({ reports: { weeks }, tables }: { reports: Reports; tables: b
 }
 
 function FunnelCard({ reports: { funnel }, tables }: { reports: Reports; tables: boolean }) {
-  const [saved, applied, , , offer] = funnel.map((bar) => bar.value);
+  const [applied, , , offer] = funnel.map((bar) => bar.value);
   const rows: BarRow[] = funnel.map((bar) => ({ key: bar.label, label: bar.label, value: bar.value, text: String(bar.value) }));
-  const label = "From posting to Offer";
+  const label = "From applying to Offer";
   return (
     <ReportCard
       title={label}
-      meta="How far each role got"
-      note={
-        applied === 0
-          ? "No applications sent in this period."
-          : `${applied} of your ${saved} saved postings became applications; ${offer} in ${applied} reached an Offer.`
-      }
+      meta="How far each application got"
+      note={applied === 0 ? "No applications sent in this period." : `${offer} in ${applied} of your applications reached an Offer.`}
     >
-      {tables ? <ReportTable label={label} head={["Step", "Roles"]} rows={rows} /> : <BarRows label={label} rows={rows} fading />}
+      {tables ? <ReportTable label={label} head={["Step", "Applications"]} rows={rows} /> : <BarRows label={label} rows={rows} fading />}
     </ReportCard>
   );
 }

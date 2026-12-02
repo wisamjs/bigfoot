@@ -1,5 +1,5 @@
 // Reports (GLOSSARY.md): how the job seeker's search is going over a period, worked out each time
-// from the applications and postings, never stored. Days are the viewer's, so call these in the browser.
+// from the applications, never stored. Days are the viewer's, so call these in the browser.
 import { dayKey, weekOf } from "@/lib/calendar";
 import {
   applicationProgress,
@@ -12,7 +12,6 @@ import {
   type Application,
   type Interview,
   type InterviewCategory,
-  type Posting,
 } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
 
@@ -97,7 +96,7 @@ export type Reports = {
 };
 
 /** Every card's numbers for `period`, counted to `today`. */
-export function getReports(applications: Application[], postings: Posting[], period: ReportPeriod, today: Date): Reports {
+export function getReports(applications: Application[], period: ReportPeriod, today: Date): Reports {
   const range = periodRange(period, today);
   const sent = applications.filter((app) => inRange(app.applied_on, range));
   const interviews = applications.flatMap((app) =>
@@ -109,7 +108,7 @@ export function getReports(applications: Application[], postings: Posting[], per
     period,
     totals: totals(applications, sent, interviews, period, today),
     weeks: weeks(applications, period, today),
-    funnel: funnel(sent, postings, range),
+    funnel: funnel(sent),
     replies: replies(sent),
     waitingOnReply: waitingOnReply(sent, today),
     categories: categories(interviews.map(({ interview }) => interview)),
@@ -121,7 +120,6 @@ export function getReports(applications: Application[], postings: Posting[], per
 type Completed = { app: Application; interview: Interview };
 
 function totals(applications: Application[], sent: Application[], interviews: Completed[], period: ReportPeriod, today: Date): Totals {
-  const range = periodRange(period, today);
   return {
     sent: sent.length,
     change:
@@ -129,9 +127,7 @@ function totals(applications: Application[], sent: Application[], interviews: Co
     heardBack: sent.filter(heardBack).length,
     interviews: interviews.length,
     interviewedApplications: new Set(interviews.map(({ app }) => app.id)).size,
-    offers: applications
-      .filter((app) => app.outcome === "offer" && inRange(app.closed_on ?? app.applied_on, range))
-      .map((app) => ({ company: app.company, rounds: completedInterviews(app).length })),
+    offers: offers(sent).map((app) => ({ company: app.company, rounds: completedInterviews(app).length })),
   };
 }
 
@@ -169,17 +165,20 @@ export function busiestWeek(weeks: Week[]): Week | null {
 }
 
 /**
- * How far the roles of the period got. Mark applied keeps nothing that says an application started
- * as a posting, so the postings saved are the postings saved in the period plus every application sent.
+ * The period's Offers: applications sent in it that ended in Offer, whenever they closed. The totals
+ * and the funnel both count these, so they always agree.
  */
-function funnel(sent: Application[], postings: Posting[], range: Range): Bar[] {
-  const saved = postings.filter((posting) => inRange(dayOf(posting.created_at), range)).length + sent.length;
+function offers(sent: Application[]): Application[] {
+  return sent.filter((app) => app.outcome === "offer");
+}
+
+/** How far the applications sent in the period got, from applying to an Offer. */
+function funnel(sent: Application[]): Bar[] {
   return [
-    { label: "Postings saved", value: saved },
     { label: "Applied", value: sent.length },
     { label: "Heard back", value: sent.filter(heardBack).length },
     { label: "Interviewed", value: sent.filter((app) => completedInterviews(app).length > 0).length },
-    { label: "Offer", value: sent.filter((app) => app.outcome === "offer").length },
+    { label: "Offer", value: offers(sent).length },
   ];
 }
 

@@ -12,7 +12,6 @@ const weeks: Week[] = COUNTS.map((count, i) => {
 });
 
 const rows = [
-  { key: "saved", label: "Postings saved", value: 10, text: "10" },
   { key: "applied", label: "Applied", value: 8, text: "8" },
   { key: "heard", label: "Heard back", value: 6, text: "6" },
   { key: "interviewed", label: "Interviewed", value: 5, text: "5" },
@@ -21,7 +20,7 @@ const rows = [
 
 const meta = {
   component: BarRows,
-  args: { rows, label: "From posting to Offer", fading: true },
+  args: { rows, label: "From applying to Offer", fading: true },
   decorators: [(Story) => <div className="max-w-xl rounded-card bg-card p-6">{Story()}</div>],
 } satisfies Meta<typeof BarRows>;
 
@@ -30,12 +29,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Bars: Story = {
   play: async ({ canvas }) => {
-    const list = canvas.getByRole("list", { name: "From posting to Offer" });
+    const list = canvas.getByRole("list", { name: "From applying to Offer" });
     await expect(
       within(list)
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual(["Postings saved10", "Applied8", "Heard back6", "Interviewed5", "Offer1"]);
+    ).toEqual(["Applied8", "Heard back6", "Interviewed5", "Offer1"]);
   },
 };
 
@@ -59,9 +58,9 @@ export const WeeksNarrow: Story = {
 };
 
 export const Table: Story = {
-  render: () => <ReportTable label="From posting to Offer" head={["Step", "Roles"]} rows={rows} />,
+  render: () => <ReportTable label="From applying to Offer" head={["Step", "Applications"]} rows={rows} />,
   play: async ({ canvas }) => {
-    const table = canvas.getByRole("table", { name: "From posting to Offer" });
+    const table = canvas.getByRole("table", { name: "From applying to Offer" });
     await expect(within(table).getAllByRole("row")).toHaveLength(rows.length + 1);
   },
 };

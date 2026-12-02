@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ReportsPage, ReportsPageSkeleton } from "@/features/reports";
-import { getApplications, getPostings } from "@/lib/api";
+import { getApplications } from "@/lib/api";
 import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {
@@ -20,8 +20,8 @@ export default function Page() {
 
 async function Reports() {
   const user = await getCurrentUser();
-  const [applications, postings] = await Promise.all([getApplications(user.id), getPostings(user.id)]);
+  const applications = await getApplications(user.id);
   // The reports count to today, so the page renders at request time, never in a prefetch.
   await connection();
-  return <ReportsPage user={user} applications={applications} postings={postings} />;
+  return <ReportsPage user={user} applications={applications} />;
 }

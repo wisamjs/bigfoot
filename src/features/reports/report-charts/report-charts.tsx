@@ -77,7 +77,7 @@ export type BarRow = { key: string; label: ReactNode; value: number; text: strin
 
 /**
  * Labelled horizontal bars, one row each: its name, its bar, and its number. `fading` lightens each
- * bar after the first, for steps that narrow, as from posting to Offer.
+ * bar after the first, for steps that narrow, as from applying to Offer.
  */
 export function BarRows({ rows, label, fading = false }: { rows: BarRow[]; label: string; fading?: boolean }) {
   const max = Math.max(0, ...rows.map((row) => row.value));
