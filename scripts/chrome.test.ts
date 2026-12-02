@@ -57,7 +57,9 @@ function page({ before = "", main, delayMs = 0, later = "" }: { before?: string;
   return html;
 }
 
-describe("skipLinkProblems", () => {
+// Each block below has a Chrome of its own, so the blocks run at once, the file's waits overlap, and
+// the unit tests finish sooner; the tests inside a block share its page, so they run in turn.
+describe.concurrent("skipLinkProblems", () => {
   let chrome: Awaited<ReturnType<typeof launchChrome>>;
   beforeAll(async () => {
     chrome = await launchChrome();
@@ -73,15 +75,15 @@ describe("skipLinkProblems", () => {
     return skipLinkProblems(chrome);
   }
 
-  it("passes a skip link that leads into <main>", async () => {
+  it.sequential("passes a skip link that leads into <main>", async () => {
     expect(await check(page({ main: "<button>Open</button>" }))).toEqual([]);
   });
 
-  it("waits for content that replaces a skeleton after load", async () => {
+  it.sequential("waits for content that replaces a skeleton after load", async () => {
     expect(await check(page({ main: "<p>Loading…</p>", delayMs: 1000, later: "<button>Open</button>" }))).toEqual([]);
   });
 
-  it("fails a skip link whose target isn't the <main>", async () => {
+  it.sequential("fails a skip link whose target isn't the <main>", async () => {
     // An earlier element holds id="main", so the link jumps there and Tab reaches the header first.
     expect(await check(page({ before: '<div id="main"></div>', main: "<button>Open</button>" }))).toEqual([
       'after the skip link, Tab doesn\'t continue inside <main>; it lands on <a> "Home"',
@@ -91,14 +93,14 @@ describe("skipLinkProblems", () => {
   // The journey sends a skeleton and swaps in its controls once the browser knows the viewer's
   // time zone, so the check must judge <main> after late content arrives; judged before, this
   // page would pass.
-  it("fails a skip link whose target isn't the <main>, once late content arrives", async () => {
+  it.sequential("fails a skip link whose target isn't the <main>, once late content arrives", async () => {
     expect(
       await check(page({ before: '<div id="main"></div>', main: "<p>Loading…</p>", delayMs: 1000, later: "<button>Open</button>" })),
     ).toEqual(['after the skip link, Tab doesn\'t continue inside <main>; it lands on <a> "Home"']);
   });
 });
 
-describe("stillPageExpression", () => {
+describe.concurrent("stillPageExpression", () => {
   let chrome: Awaited<ReturnType<typeof launchChrome>>;
   beforeAll(async () => {
     chrome = await launchChrome();
@@ -123,7 +125,7 @@ describe("stillPageExpression", () => {
   const keyframes = "<style>@keyframes in { from { opacity: 0 } to { opacity: 1 } } .spin { animation: in 1s infinite }</style>";
 
   // a notice animating in covered a link and failed target-size on /applications/new.
-  it("waits for an animation to end, and one that starts later", async () => {
+  it.sequential("waits for an animation to end, and one that starts later", async () => {
     const html = `${keyframes}<p style="animation: in 600ms">Added</p><script>
       setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<p style="animation: in 400ms">Later</p>'), 500);
     </script>`;
@@ -138,13 +140,13 @@ describe("stillPageExpression", () => {
     expect(result.value).toEqual([2, 0]);
   });
 
-  it("doesn't wait on a spinner, or on a finished animation that holds its last frame", async () => {
+  it.sequential("doesn't wait on a spinner, or on a finished animation that holds its last frame", async () => {
     const { still, ms } = await settle(`${keyframes}<p class="spin">…</p><p style="animation: in 10ms forwards">Saved</p>`);
     expect(still).toBe(true);
     expect(ms).toBeLessThan(1000);
   });
 
-  it("gives up after its timeout", async () => {
+  it.sequential("gives up after its timeout", async () => {
     expect(await settle(`${keyframes}<p style="animation: in 5s">Slow</p>`, 300)).toMatchObject({ still: false });
   });
 });
@@ -177,7 +179,7 @@ function dialogPage({ closeMs = 0, returnMs }: { closeMs?: number | null; return
     </script>`;
 }
 
-describe("dialogKeyboardProblems", () => {
+describe.concurrent("dialogKeyboardProblems", () => {
   let chrome: Awaited<ReturnType<typeof launchChrome>>;
   beforeAll(async () => {
     chrome = await launchChrome();
@@ -192,32 +194,40 @@ describe("dialogKeyboardProblems", () => {
     return dialogKeyboardProblems(chrome);
   }
 
-  it("passes a dialog that returns focus to its opener at once", async () => {
+  it.sequential("passes a dialog that returns focus to its opener at once", async () => {
     expect(await check(dialogPage({ returnMs: 0 }))).toEqual([]);
   });
 
   // the check read focus a fixed 400 ms after Escape, so on a machine busy with another
   // checkout's checks it reported focus on <body> before the dialog had handed it back.
-  it("waits for a dialog that returns focus to its opener 1 s after Escape", async () => {
+  it.sequential("waits for a dialog that returns focus to its opener 1 s after Escape", async () => {
     expect(await check(dialogPage({ returnMs: 1000 }))).toEqual([]);
   });
 
-  it("waits for a dialog that takes 1 s to close", async () => {
+  it.sequential("waits for a dialog that takes 1 s to close", async () => {
     expect(await check(dialogPage({ closeMs: 1000, returnMs: 0 }))).toEqual([]);
   });
 
-  it("fails a dialog that never returns focus", async () => {
-    expect(await check(dialogPage({ returnMs: null }))).toEqual([
-      "after Escape, focus is on <body>, not the control that opened the dialog",
-    ]);
-  }, 15_000);
+  it.sequential(
+    "fails a dialog that never returns focus",
+    async () => {
+      expect(await check(dialogPage({ returnMs: null }))).toEqual([
+        "after Escape, focus is on <body>, not the control that opened the dialog",
+      ]);
+    },
+    15_000,
+  );
 
-  it("fails a dialog Escape never closes, naming how long it waited", async () => {
-    expect(await check(dialogPage({ closeMs: null, returnMs: null }))).toEqual(["after Escape, the dialog was still open after 5s"]);
-  }, 15_000);
+  it.sequential(
+    "fails a dialog Escape never closes, naming how long it waited",
+    async () => {
+      expect(await check(dialogPage({ closeMs: null, returnMs: null }))).toEqual(["after Escape, the dialog was still open after 5s"]);
+    },
+    15_000,
+  );
 });
 
-describe("enterState", () => {
+describe.concurrent("enterState", () => {
   let chrome: Awaited<ReturnType<typeof launchChrome>>;
   beforeAll(async () => {
     chrome = await launchChrome();
@@ -241,20 +251,24 @@ describe("enterState", () => {
       });
     </script>`;
 
-  it("goes on past a typed field its submit left behind", async () => {
-    await openPage(chrome, "about:blank", "");
-    const { frameTree } = await chrome.send("Page.getFrameTree");
-    await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html: passcodePage });
-    await expect(
-      enterState(chrome, {
-        name: "share-link-journey-menu",
-        steps: [
-          { fill: 'input[name="passcode"]', value: "maple-river-42" },
-          { click: 'button[type="submit"]', text: "See Test" },
-          { click: "header button[aria-expanded]" },
-        ],
-        expect: "Lock",
-      }),
-    ).resolves.toBeUndefined();
-  }, 30_000);
+  it.sequential(
+    "goes on past a typed field its submit left behind",
+    async () => {
+      await openPage(chrome, "about:blank", "");
+      const { frameTree } = await chrome.send("Page.getFrameTree");
+      await chrome.send("Page.setDocumentContent", { frameId: frameTree.frame.id, html: passcodePage });
+      await expect(
+        enterState(chrome, {
+          name: "share-link-journey-menu",
+          steps: [
+            { fill: 'input[name="passcode"]', value: "maple-river-42" },
+            { click: 'button[type="submit"]', text: "See Test" },
+            { click: "header button[aria-expanded]" },
+          ],
+          expect: "Lock",
+        }),
+      ).resolves.toBeUndefined();
+    },
+    30_000,
+  );
 });

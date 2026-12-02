@@ -2,8 +2,9 @@ import { fileURLToPath } from "node:url";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import { relative } from "node:path";
 import { defineConfig } from "vitest/config";
-import type { BrowserCommand } from "vitest/node";
+import { BaseSequencer, type BrowserCommand, type TestSpecification } from "vitest/node";
 import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mjs";
 
 // happy-dom's focus model is too thin to prove a focus trap, so `npm run a11y` checks that in
@@ -14,16 +15,32 @@ import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mj
 const SNAPSHOT_SCALE = 2;
 const SNAPSHOTS = Boolean(process.env.SNAPSHOTS_LOG);
 
-const saveSnapshot: BrowserCommand<[storyId: string, theme: "dark" | "light", base64: string, width: number]> = (
-  _context,
-  storyId,
-  theme,
-  base64,
-  width,
-) => {
+/**
+ * Pictures the test frame through Chrome's own capture and saves it. Playwright's element screenshot
+ * took about 0.8 s a picture, one at a time across tabs; this takes under 0.1 s.
+ */
+const saveSnapshot: BrowserCommand<[storyId: string, theme: "dark" | "light", width: number]> = async (context, storyId, theme, width) => {
   const path = snapshotPath(storyId, theme);
   if (!path) throw new Error(`Not a Pages story: ${storyId}`);
-  store(path, Buffer.from(base64, "base64"), { log: process.env.SNAPSHOTS_LOG, width: width * SNAPSHOT_SCALE });
+  if (context.provider.name !== "playwright") throw new Error("saveSnapshot needs the Playwright provider");
+  const { page, iframe } = context as typeof context & { page: import("playwright").Page; iframe: import("playwright").FrameLocator };
+  const box = await iframe.locator(":root").boundingBox();
+  if (!box) throw new Error(`The page of ${storyId} isn't showing`);
+  // Whole pixels around the page, rounded out as Playwright's own element screenshot rounds them.
+  const [x, y] = [Math.floor(box.x + 1e-3), Math.floor(box.y + 1e-3)];
+  const clip = { x, y, width: Math.ceil(box.x + box.width - 1e-3) - x, height: Math.ceil(box.y + box.height - 1e-3) - y };
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { data } = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      optimizeForSpeed: true,
+      captureBeyondViewport: true,
+      clip: { ...clip, scale: SNAPSHOT_SCALE },
+    });
+    store(path, Buffer.from(data, "base64"), { log: process.env.SNAPSHOTS_LOG, width: width * SNAPSHOT_SCALE });
+  } finally {
+    await cdp.detach();
+  }
 };
 
 /** Sets the size of the window around the test frame, at least `width`×`height`; returns the old size. */
@@ -44,10 +61,27 @@ const DETERMINISTIC_RENDERING = [
   "--disable-partial-raster",
 ];
 
+/**
+ * Vitest's order, slowest file first by the last run's times, but across projects: by default every
+ * unit file waits behind the component files, so the slowest unit files start late and end last.
+ */
+class SlowestFirst extends BaseSequencer {
+  async sort(files: TestSpecification[]) {
+    const ms = (spec: TestSpecification) =>
+      this.ctx.cache.getFileTestResults(`${spec.project.name}:${relative(this.ctx.config.root, spec.moduleId)}`)?.duration ??
+      Number.POSITIVE_INFINITY;
+    return (await super.sort(files)).toSorted((a, b) => ms(b) - ms(a) || 0);
+  }
+}
+
 const resolve = { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } };
 
 export default defineConfig({
   test: {
+    // The default, one per core less one, starts 15 on a 16-core Mac. CI's runners have 4 cores, so
+    // neither cap changes CI's runs.
+    maxWorkers: 6,
+    sequence: { sequencer: SlowestFirst },
     projects: [
       {
         resolve,
@@ -82,6 +116,10 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) })],
         test: {
           name: "storybook",
+          // Each story file is a Chrome tab of about 800 MB; 12 at once, the default here, came to 13 GB.
+          // A cap of its own needs a group of its own, which also runs after the other projects'.
+          maxWorkers: 4,
+          sequence: { groupOrder: 1 },
           setupFiles: ["./.storybook/snapshots.ts"],
           provide: { snapshots: SNAPSHOTS },
           browser: {

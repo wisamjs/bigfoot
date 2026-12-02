@@ -57,7 +57,8 @@ export function pngWidth(png) {
 }
 
 /**
- * Writes `png` unless the file there has the same pixels, and logs `<path> <result>`. A picture whose width isn't `width` (the story's width times the scale) was scaled, and is refused.
+ * Writes `png` unless the file there holds the same bytes, and logs `<path> <result>`: changed only when a pixel changed. A picture whose width isn't `width` (the story's width times the scale) was scaled, and is refused.
+ * Same pixels in other bytes, as an older encoder wrote them, are written over but count as unchanged, so the next run compares bytes alone.
  * @param {string} path
  * @param {Buffer} png
  * @param {{ dir?: string, log?: string, width?: number }} options
@@ -65,12 +66,14 @@ export function pngWidth(png) {
  */
 export function saveSnapshot(path, png, { dir = SNAPSHOT_DIR, log, width } = {}) {
   const file = checkedFile(path, png, dir, width);
-  const existed = existsSync(file);
+  const old = existsSync(file) ? readFileSync(file) : null;
   let result = "unchanged";
-  if (!existed || !samePicture(readFileSync(file), png)) {
+  // The same bytes are the same picture; only different bytes need decoding to compare pixels.
+  if (!old?.equals(png)) {
+    if (!old) result = "added";
+    else if (changedPixels(old, png) > 0) result = "changed";
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, png);
-    result = existed ? "changed" : "added";
   }
   if (log) appendFileSync(log, `${path} ${result}\n`);
   return result;
@@ -83,11 +86,6 @@ function checkedFile(path, png, dir, width) {
   const actual = pngWidth(png);
   if (width !== undefined && actual !== width) throw new Error(`${path} is ${actual}px wide, not ${width}px: the picture was scaled`);
   return file;
-}
-
-/** The same bytes are the same picture; only different bytes need decoding to compare pixels. */
-function samePicture(old, png) {
-  return old.equals(png) || changedPixels(old, png) === 0;
 }
 
 /**

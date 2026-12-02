@@ -7,11 +7,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from "node:os";
 import { join, matchesGlob, relative } from "node:path";
 import { changes } from "./code-changed.mjs";
+import { acquireLock, lockPath } from "./commit-lock.mjs";
+import { formatKb, watchMemory } from "./process-memory.mjs";
 import { ROOT, settleSnapshots } from "./snapshot-store.mjs";
 
 export const LOG_DIR = ".precommit-logs";
-/** How many checks run at once. */
-const JOBS = Number(process.env.PRE_COMMIT_JOBS) || Math.max(1, Math.min(4, Math.floor(availableParallelism() / 4)));
+/** How many checks run at once: the heavy checks take one turn, one at a time, the rest share the others. */
+const JOBS = Math.max(2, Number(process.env.PRE_COMMIT_JOBS) || Math.min(4, Math.floor(availableParallelism() / 4)));
 /** The longest error line printed in a failure summary; the log keeps it whole. */
 const SUMMARY_WIDTH = 300;
 
@@ -38,7 +40,8 @@ export function spelled(path, { files, ignorePaths }) {
 
 /**
  * The checks, in `npm run verify`'s order. `scope` left out means "app" (code-changed.mjs); a check
- * without `files` looks at the whole project, and one whose pick is empty is skipped.
+ * without `files` looks at the whole project, and one whose pick is empty is skipped. The `heavy`
+ * ones, gigabytes each, run one at a time, under the lock off CI (commit-lock.mjs).
  */
 export const CHECKS = [
   {
@@ -95,7 +98,13 @@ export const CHECKS = [
     ],
     parse: eslintErrors,
   },
-  { name: "test", report: "test.json", commands: (_, tmp) => [npmRun("test", ...vitestReport(tmp, "test.json"))], parse: vitestErrors },
+  {
+    name: "test",
+    heavy: true,
+    report: "test.json",
+    commands: (_, tmp) => [npmRun("test", ...vitestReport(tmp, "test.json"))],
+    parse: vitestErrors,
+  },
   {
     name: "extension",
     scope: "extension",
@@ -105,6 +114,7 @@ export const CHECKS = [
   },
   {
     name: "test-storybook",
+    heavy: true,
     report: "test-storybook.json",
     snapshots: true,
     commands: (_, tmp) => [npmRun("test-storybook", ...vitestReport(tmp, "test-storybook.json"))],
@@ -293,6 +303,17 @@ export function errorsOf({ code, output }, parsed) {
   return tail.length > 0 ? tail : [`exited with code ${code}, printing nothing`];
 }
 
+/**
+ * summary.log: a line per check with its duration and peak memory, then the commit's.
+ * @param {{ name: string, ms: number, kb: number }[]} results
+ * @param {{ ms: number, kb: number }} total
+ */
+export function summaryLines(results, total) {
+  const line = (name, ms, kb) =>
+    `${name.padEnd(15)} ${`${(ms / 1000).toFixed(1)}s`.padStart(7)}  peak ${kb > 0 ? formatKb(kb).padStart(7) : "not sampled (under 0.5s)"}`;
+  return [...results.map(({ name, ms, kb }) => line(name, ms, kb)), line("total", total.ms, total.kb)];
+}
+
 // Running.
 
 /**
@@ -306,11 +327,19 @@ export function checkRuns({ scope = "app" }, touched) {
 
 const ENV = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
 
-/** Runs `command`, resolving its exit code and everything it printed, stdout and stderr interleaved. */
-function capture(command, { cwd = ROOT, env = ENV } = {}) {
+/** The sampler of the checks' memory while main() runs. */
+let memory;
+
+/**
+ * Runs `command`, resolving its exit code and everything it printed, stdout and stderr interleaved.
+ * `peak.kb` rises to the highest memory its process tree used.
+ */
+function capture(command, { cwd = ROOT, env = ENV, peak = { kb: 0 } } = {}) {
   return new Promise((resolve) => {
     const chunks = [];
     const child = spawn(command[0], command.slice(1), { cwd, env });
+    if (child.pid) memory?.track(child.pid, peak);
+    child.on("close", () => memory?.untrack(child.pid));
     child.stdout.on("data", (chunk) => chunks.push(chunk));
     child.stderr.on("data", (chunk) => chunks.push(chunk));
     child.on("error", (error) => resolve({ code: 127, output: `${error.message}\n` }));
@@ -336,19 +365,25 @@ function writeLog(name, text) {
   return log;
 }
 
-/** Runs one check; resolves its name, its errors, its log's path, and whether it failed. */
+/**
+ * Runs one check; resolves its name, its errors, its log's path, whether it failed, how long it took,
+ * and its peak memory in KB.
+ */
 async function runCheck(check, { staged, partial, tmp }) {
+  const started = Date.now();
+  const peak = { kb: 0 };
   const files = check.files?.(staged);
-  const run = files?.length === 0 ? { code: 0, output: "No staged files to check.\n" } : await runChecked(check, files ?? [], tmp);
+  const run = files?.length === 0 ? { code: 0, output: "No staged files to check.\n" } : await runChecked(check, files ?? [], tmp, peak);
   const report = check.report && existsSync(join(tmp, check.report)) ? readFileSync(join(tmp, check.report), "utf8") : null;
   const errors = errorsOf(run, run.code === 0 ? [] : check.parse({ output: run.output, report, partial }));
   const footer = errors.length > 0 ? `\n${errors.length} error(s), one per line:\n${errors.join("\n")}\n` : "";
-  return { name: check.name, errors, failed: run.code !== 0, log: writeLog(check.name, run.output + footer) };
+  const log = writeLog(check.name, run.output + footer);
+  return { name: check.name, errors, failed: run.code !== 0, log, ms: Date.now() - started, kb: peak.kb };
 }
 
 /** Runs a check's commands; the story tests also retake the Pages pictures. */
-async function runChecked(check, files, tmp) {
-  const options = { cwd: join(ROOT, check.cwd ?? "."), env: ENV };
+async function runChecked(check, files, tmp, peak) {
+  const options = { cwd: join(ROOT, check.cwd ?? "."), env: ENV, peak };
   if (!check.snapshots) return runAll(check.commands(files, tmp), options);
   const started = Date.now();
   const pictures = join(tmp, "snapshots.txt");
@@ -403,6 +438,34 @@ async function pool(items, size, work) {
   return results;
 }
 
+/**
+ * Runs `checks`, `jobs` at a time: the heavy ones in one turn of their own, one after another, inside
+ * `locked`; the rest share the other turns. Resolves `run`'s results in the checks' order.
+ * @template {{ name: string, heavy?: boolean }} Check
+ * @template {{ name: string }} Result
+ * @param {Check[]} checks
+ * @param {{ jobs: number, run: (check: Check) => Promise<Result>, locked?: (work: () => Promise<Result[]>) => Promise<Result[]> }} options
+ */
+export async function runChecks(checks, { jobs, run, locked = (work) => work() }) {
+  const heavy = checks.filter((check) => check.heavy);
+  const light = checks.filter((check) => !check.heavy);
+  const done = (
+    await Promise.all([pool(light, Math.max(1, jobs - 1), run), heavy.length > 0 ? locked(() => pool(heavy, 1, run)) : []])
+  ).flat();
+  return checks.map((check) => done.find((result) => result.name === check.name));
+}
+
+/** Runs `work` holding the commit lock, except on CI, where each job has its own machine. */
+async function lockedWhile(work) {
+  if (process.env.CI) return work();
+  const release = await acquireLock(lockPath(ROOT), { worktree: ROOT, onWait: (line) => console.log(line) });
+  try {
+    return await work();
+  } finally {
+    release();
+  }
+}
+
 function gitFiles(...args) {
   return execFileSync("git", [...args, "-z"], { cwd: ROOT, encoding: "utf8" })
     .split("\0")
@@ -418,10 +481,13 @@ async function main() {
   rmSync(join(ROOT, LOG_DIR), { recursive: true, force: true });
   mkdirSync(join(ROOT, LOG_DIR));
   const tmp = mkdtempSync(join(tmpdir(), "pre-commit-"));
+  memory = watchMemory(process.pid);
+  let results = [];
   try {
     if (touched.app) writeLog("fix", await fix(staged.filter((path) => !partial.has(path))));
     const checks = CHECKS.filter((check) => checkRuns(check, touched));
-    const failed = (await pool(checks, JOBS, (check) => runCheck(check, { staged, partial, tmp }))).filter((result) => result.failed);
+    results = await runChecks(checks, { jobs: JOBS, run: (check) => runCheck(check, { staged, partial, tmp }), locked: lockedWhile });
+    const failed = results.filter((result) => result.failed);
     if (failed.length > 0) {
       console.error(failed.map(failureBlock).join("\n"));
       return 1;
@@ -429,6 +495,8 @@ async function main() {
     console.log(`pre-commit: ok (${Math.round((Date.now() - started) / 1000)}s)`);
     return 0;
   } finally {
+    const total = { ms: Date.now() - started, kb: memory.stop() };
+    writeFileSync(join(ROOT, LOG_DIR, "summary.log"), `${summaryLines(results, total).join("\n")}\n`);
     rmSync(tmp, { recursive: true, force: true });
   }
 }
