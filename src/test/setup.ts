@@ -11,7 +11,7 @@ vi.mock("@/app/applications/actions");
 vi.mock("@/app/account/actions");
 vi.mock("@/app/journey/[id]/actions");
 
-// The same rule tags as scripts/a11y.mjs, minus rules that need a whole page or a real layout:
+// The same rule tags as e2e/a11y-checks.mts, minus rules that need a whole page or a real layout:
 // a component isn't a page (landmarks, h1, title, lang), and happy-dom computes no colours or
 // sizes (contrast, target size). `npm run a11y` checks those in Chrome.
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];

@@ -1,0 +1,147 @@
+// npm run a11y: axe-core's WCAG 2.2 A and AA rules on every page in scripts/pages.mjs and its
+// states, in both colour schemes, plus reflow at 320px, the skip link, the phone rules, dialog
+// keyboard use, and the header's links. `A11Y_SHARD=1/2` runs one of CI's two shards.
+import type { BrowserContext, Page } from "@playwright/test";
+import { needsData, pagePath } from "../scripts/page-path.mjs";
+import { loadedText } from "../scripts/pages.mjs";
+import { createTestSession, SESSION_COOKIE } from "../scripts/dev-session.mjs";
+import {
+  axeProblems,
+  dialogKeyboardProblems,
+  navigationScrollProblems,
+  phoneProblems,
+  reflowProblems,
+  skipLinkProblems,
+} from "./a11y-checks.mts";
+import {
+  enterState,
+  expect,
+  openPage,
+  PAGES,
+  pageTitle,
+  servers,
+  signIn,
+  test as browserTest,
+  type PageEntry,
+  type State,
+} from "./browser.mts";
+
+const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+const REFLOW = { width: 320, height: 640 };
+const SCHEMES = ["light", "dark"] as const;
+const rendered = PAGES.filter((page) => !page.redirect);
+const states = rendered.flatMap((page) => (page.states ?? []).map((state) => ({ page, state })));
+
+/**
+ * Compiles every route first, once per worker, as each CI shard starts its dev server cold and a
+ * state can open a page another shard checks: a first compile inside a state's wait made it time out.
+ */
+const test = browserTest.extend<object, { compiled: void }>({
+  compiled: [
+    async ({}, run) => {
+      const cookie = `${SESSION_COOKIE}=${await createTestSession()}`;
+      const routes = rendered.filter((page) => !needsData(page));
+      await Promise.all(
+        routes.map(async (page) => {
+          const headers: Record<string, string> = page.signedIn ? { cookie } : {};
+          await fetch(`${servers().base}${await pagePath(page)}`, { headers, signal: AbortSignal.timeout(60_000) })
+            .then((response) => response.text())
+            .catch(() => {});
+        }),
+      );
+      await run();
+    },
+    { scope: "worker", auto: true },
+  ],
+});
+
+type Open = { page: Page; context: BrowserContext; jobSeekers: { full: string; empty: string } };
+
+/**
+ * Opens `entry` fresh, signed in as whoever it needs: a state's job seeker holds this worker's
+ * applications, or none for an empty state; a page that needs data holds them; any other signed-in
+ * page is the dev-session test user's.
+ */
+async function open({ page, context, jobSeekers }: Open, entry: PageEntry, state?: State) {
+  const holder = state?.applications === "none" ? jobSeekers.empty : jobSeekers.full;
+  const jobSeeker = !entry.signedIn ? null : state || needsData(entry) ? holder : undefined;
+  await signIn(context, jobSeeker);
+  await openPage(page, await pagePath(entry, jobSeeker ?? undefined), loadedText(entry, state));
+  if (state) await enterState(page, state);
+}
+
+for (const scheme of SCHEMES) {
+  test.describe(scheme, () => {
+    test.use({ colorScheme: scheme });
+
+    for (const entry of rendered) {
+      test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
+        await open({ page, context, jobSeekers }, entry);
+        expect(await axeProblems(page)).toEqual([]);
+      });
+    }
+
+    for (const { page: entry, state } of states) {
+      test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
+        await open({ page, context, jobSeekers }, entry, state);
+        expect.soft(await axeProblems(page)).toEqual([]);
+        // Keyboard use doesn't depend on the colour scheme, so it's checked once. Last: it closes the dialog.
+        if (scheme === SCHEMES[0]) expect.soft(await dialogKeyboardProblems(page), "keyboard").toEqual([]);
+      });
+    }
+  });
+}
+
+// Layout, keyboard, and hit areas don't depend on the colour scheme, so these run in light only.
+test.describe(`at ${REFLOW.width}px`, () => {
+  test.use({ viewport: REFLOW });
+
+  for (const entry of rendered) {
+    test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
+      await open({ page, context, jobSeekers }, entry);
+      expect.soft(await reflowProblems(page), "reflow").toEqual([]);
+      expect.soft(await skipLinkProblems(page), "skip link").toEqual([]);
+    });
+  }
+});
+
+test.describe("on a phone", () => {
+  test.use(PHONE);
+
+  for (const entry of rendered) {
+    test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
+      await open({ page, context, jobSeekers }, entry);
+      expect(await phoneProblems(page)).toEqual([]);
+    });
+  }
+
+  for (const { page: entry, state } of states) {
+    test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
+      await open({ page, context, jobSeekers }, entry, state);
+      expect(await phoneProblems(page)).toEqual([]);
+    });
+  }
+});
+
+/**
+ * Follows the header's links, applications and back, Account and back, from pages scrolled to their
+ * foot, so the second visit to Home is to a page Next.js kept: on a phone and at 320px by the
+ * header's three-line menu, on a laptop by the sidebar and its account menu.
+ */
+test.describe("header links open each page at its top", () => {
+  const widths = [
+    ["on a phone", PHONE],
+    [`at ${REFLOW.width}px`, { ...PHONE, viewport: REFLOW }],
+    ["on a laptop", {}],
+  ] as const;
+  for (const [where, emulate] of widths) {
+    test.describe(where, () => {
+      test.use(emulate);
+      test("Applications, Home, Account, Home", async ({ page, context, jobSeekers }) => {
+        await signIn(context, jobSeekers.full);
+        await openPage(page, "/home", "View all");
+        expect(await navigationScrollProblems(page, ["Applications", "Home", "Account", "Home"])).toEqual([]);
+      });
+    });
+  }
+});
