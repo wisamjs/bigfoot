@@ -56,8 +56,9 @@ one view is a defect.
 ## A new colour reuses the palette
 
 `src/app/globals.css` has two tiers (the colour tokens in
-`.claude/skills/typeui-design-system/`): base scales, the only hex values, and roles that point at them. `npm run tokens` fails a hex value
-outside the base block, a repeated base step, and an unused token. Review judges the rest:
+`.claude/skills/typeui-design-system/`): base scales, the only hex values, and roles that point at them. `src/app/globals.test.ts` fails a hex value
+outside the base block, a repeated base step, an unused token, and an extension token that drifts from it. The `tokens/*`
+lint rules (`eslint-rules/tokens.mjs`) fail a raw colour, an ad-hoc radius, or a shadow globals.css doesn't define, in component code. Review judges the rest:
 
 - A change that needs a colour uses an existing role. Failing that, it points an existing or new
   role at an existing base step; a new base step needs a reason no step on its scale works.
@@ -82,7 +83,7 @@ application, and `expectNothingInjected()` checks none ran. A new display or for
 
 ## Storybook shows the app as it is
 
-Every component folder in `src/components/ui/`, `src/components/shared/`, and `src/features/*/` has its own stories, `<folder>.stories.tsx`, with no exemptions: a piece drawn only inside a larger component, and a static page part, get stories of their own too. A change to a component updates its stories in the same PR, so Storybook never shows an older app. `npm run stories` (`scripts/check-stories.mjs`) fails a folder without its stories file, or whose stories don't import every component file in it; review judges whether the stories cover the change:
+Every component folder in `src/components/ui/`, `src/components/shared/`, and `src/features/*/` has its own stories, `<folder>.stories.tsx`, with no exemptions: a piece drawn only inside a larger component, and a static page part, get stories of their own too. A change to a component updates its stories in the same PR, so Storybook never shows an older app. `tests/stories.test.ts` fails a folder without its stories file, or whose stories don't import every component file in it; review judges whether the stories cover the change:
 
 - A story's name says what it shows, and its play function checks it. A story has no description: Storybook shows each story under its name.
 - A new component's stories have a story per state it has (default, empty, error, loading, long text, and hover, focus, and disabled for controls).
@@ -175,20 +176,20 @@ defect, not a nit.
 
 Outside `src/components/ui/`, UI is built from the design system's components and tokens. A need
 none of them meets starts as a design-system component, or a variant of one, with a story; then
-the feature uses it. Lint and `npm run tokens` hold feature code, shared components, and routes to it:
+the feature uses it. Lint holds feature code, shared components, and routes to it:
 
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, or `<table>`: `Button` (its `link`
   variant for a text link, `row` for a menu row), `Input`, `PasswordInput`, `Select`, `Textarea`, `Modal`,
   `Table`, and the rest. A hidden `<input>` has no look, so it is the one let through.
 - No link classes (`underline`, `underline-offset-*`, `hover:no-underline`): `<Button asChild>` around
   the `<Link>` or `<a>`, with `variant="link"` for a CTA link, `inline` for a link in a sentence, or
-  `muted` for a footer's or banner's link. `npm run tokens` checks this; a story or test may assert
+  `muted` for a footer's or banner's link. `tokens/no-link-classes` checks this; a story or test may assert
   the classes a variant draws.
 - No `card` class: `Card`, with `asChild` to make a `<section>` or `<li>` the card, and `CardHeader`,
   `CardTitle`, and `CardAction` for a heading row with controls.
 - No arbitrary value such as `p-[13px]` or `w-[240px]`: the spacing scale (`w-60` is 240px) and the
-  tokens. A value none fits, such as a page's grid tracks, goes in `ARBITRARY_ALLOWED` in
-  `scripts/check-tokens.mjs` with why. A variant with a bracket, such as `aria-[current=page]:`, isn't a value.
+  tokens (`tokens/no-arbitrary-value`). A value none fits, such as a page's grid tracks, goes in the rule's allow list in
+  `eslint.config.mjs` with why. A variant with a bracket, such as `aria-[current=page]:`, isn't a value.
 
 ### Where a check goes
 
@@ -247,6 +248,7 @@ change to this table, so the table must say the same.
 | Testing Library (React) and jest-dom | `**/*.test.tsx` | Tests that reach into the DOM instead of querying as a user would, misnamed render results, and assertions with a clearer jest-dom matcher. |
 | Stories at a fixed now (`no-restricted-syntax`) | `**/*.stories.tsx` | A story dated from the real clock (`new Date()` with no arguments, `Date.now()`), which drifts with the day it runs: the interview calendar's story failed on the last two days of every month (BIG-261). Date stories from `NOW` or `on()` in `src/test/pages.ts`; every story runs at `NOW` (`parameters.now` in `.storybook/preview.tsx`). |
 | The design system's components (`no-restricted-syntax`) | `src/{components/shared,features,app}/**/*.tsx`, tests aside | A raw `<button>`, `<input>` (bar `type="hidden"`), `<select>`, `<textarea>`, `<dialog>`, or `<table>`, or the `card` class, where the design system has a component for it ("A new UI need starts in the design system"). A test may render a bare element to probe a helper. |
+| Design tokens (`tokens/no-raw-colour`, `no-ad-hoc-radius`, `brand-shadows`, `no-arbitrary-value`, and `no-link-classes` from `eslint-rules/tokens.mjs`) | `src/{components,features,hooks,app}/**/*.{ts,tsx,js,jsx}`; outside `src/components/ui/` for `no-arbitrary-value` and `no-link-classes`, and stories and tests aside for `no-link-classes`; `src/app/globals.test.ts` aside for the first three | In every string, template literal, and JSX text: a raw hex, `rgb()`, or bracketed colour; a bracketed radius; a shadow `globals.css` doesn't define, such as Tailwind's grey `shadow-sm`; an arbitrary value (`p-[13px]`, `text-[13px]`, `max-w-[42rem]`) that isn't in the allow list in `eslint.config.mjs`; and a link's `underline` classes ("A new UI need starts in the design system"). Each message names the token, type style, width, or Button variant to use; the type styles, widths, and shadows come from `globals.css`, read as ESLint loads. |
 | `eslint-config-prettier` | all | Last in the config: turns off any rule above that could disagree with Prettier's layout (`npm run format`). |
 
 An inline `eslint-disable` names its rule and gives a reason after `--`, and one that silences nothing is an error: the `eslint-comments` group checks both. Review judges whether the reason holds.

@@ -1,6 +1,6 @@
 /*
  * Candy written out by hand, because Chrome loads this file without a build. The token blocks copy
- * src/app/globals.css's name for name and value for value; `npm run tokens` fails when they drift.
+ * src/app/globals.css's name for name and value for value; src/app/globals.test.ts fails when they drift.
  */
 
 /* @tokens base */

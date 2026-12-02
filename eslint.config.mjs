@@ -11,6 +11,7 @@ import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/conf
 import prettier from "eslint-config-prettier/flat";
 import { readdirSync } from "node:fs";
 import { commentsPlugin, settings as commentSettings } from "./eslint-rules/comments.mjs";
+import { tokensPlugin } from "./eslint-rules/tokens.mjs";
 
 // Rule groups and what each guards are listed in CODING_STANDARDS.md ("Lint rule groups").
 
@@ -75,6 +76,46 @@ const designSystemOnly = [
   })),
 ];
 const outsideDesignSystem = ["src/components/shared/**/*.tsx", "src/features/**/*.tsx", "src/app/**/*.tsx"];
+
+// Design tokens in component code (CODING_STANDARDS.md, "A new colour reuses the palette"); globals.test.ts checks globals.css.
+const componentCode = ["src/{components,features,hooks,app}/**/*.{ts,tsx,js,jsx}"];
+// Arbitrary values outside the design system that no named type style, width, spacing step, or token fits, and why.
+const ALLOWED_ARBITRARY_VALUES = [
+  // A dropdown never wider than a phone's screen, less a 1rem gutter each side (account menu, progress filter).
+  "max-w-[calc(100vw-2rem)]",
+  // Home's interviews card width (380px), so its story shows the calendar as Home does.
+  "max-w-[23.75rem]",
+
+  // Grid tracks: a page's columns, which no spacing step or token names. minmax(0,…) lets a column
+  // shrink below its content instead of pushing the page wider.
+  "grid-cols-[minmax(0,1fr)_23.75rem]", // Home: the cards, then the interviews card at its 380px.
+  "grid-cols-[minmax(0,1fr)_24rem]", // An application page: its cards, then Details.
+  "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]", // The journey: Where things stand, then Interviews.
+  "grid-cols-[minmax(0,1fr)_300px]", // The landing hero: its words, then Bigfoot at 300px.
+  "grid-cols-[minmax(0,1fr)_auto]", // An interview's heading: its title, then its controls.
+  "grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto]", // Reports' bar rows: a name up to 7rem, the bar, its number.
+  "grid-cols-[2fr_1fr]", // The landing footer: Bigfoot's line, then its links.
+  "grid-cols-[184px_minmax(0,1fr)_16px]", // Home's applications rows: badge, names, chevron.
+  "grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]", // An interview's progress: as many 9rem steps as fit.
+  "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]", // The illustrations story: as many sprites as fit.
+
+  // Bigfoot placed against the edge of what he leans on, measured from the sprite's own drawing.
+  "bottom-[calc(100%-4px)]", // Paws resting 4px over a card's top edge (the landing hero, Link gone).
+  "bottom-[calc(100%+17px)]", // Feet behind the interview page's card edge, clipped at its 8px.
+  "left-[calc(100%-10px)]", // The passcode card's paw, 10px inside its right border.
+  "right-[min(-1rem,calc((30rem-100vw)/2))]", // The passcode page's narrow Bigfoot, on the screen's edge.
+  "h-[min(150px,calc(100%-1.25rem))]", // An empty notes card's Bigfoot: as tall as the card allows, up to 150px.
+
+  // Sizes in em, which follow the text around them: no spacing step does.
+  "pl-[0.06em]", // A date tile's month, nudged to sit optically centred under its letter spacing.
+  "min-h-[1.6em]", // A status line that keeps one line of room (type-meta's line height) while empty.
+  "align-[-0.2em]", // An arrow inline in a sentence, sitting on its baseline.
+
+  // A share of the screen's height: a dialog's list scrolls inside it instead of past the screen.
+  "max-h-[55vh]",
+  // A dashed line: an Unscheduled interview's mark, drawn in the brand colour (UNSCHEDULED_MARK).
+  "bg-[repeating-linear-gradient(90deg,var(--brand)_0_6px,transparent_6px_10px)]",
+];
 
 // Entry points. A later no-restricted-imports setting replaces an earlier one rather than adding
 // to it, so each files block lists every pattern it needs.
@@ -385,6 +426,28 @@ const eslintConfig = defineConfig([
   {
     files: outsideDesignSystem.map((glob) => glob.replace("*.tsx", "*.stories.tsx")),
     rules: { "no-restricted-syntax": ["error", noBarrels, ...noRealClock, ...designSystemOnly] },
+  },
+
+  // Design tokens: everywhere in component code, no raw colours, ad-hoc radii, or grey shadows; outside
+  // the design system, no arbitrary values or link classes, though a story or test may assert a variant's.
+  {
+    files: componentCode,
+    // Its examples of a broken palette are CSS, not classes.
+    ignores: ["src/app/globals.test.ts"],
+    plugins: { tokens: tokensPlugin },
+    rules: { "tokens/no-raw-colour": "error", "tokens/no-ad-hoc-radius": "error", "tokens/brand-shadows": "error" },
+  },
+  {
+    files: componentCode,
+    ignores: ["src/components/ui/**"],
+    plugins: { tokens: tokensPlugin },
+    rules: { "tokens/no-arbitrary-value": ["error", { allow: ALLOWED_ARBITRARY_VALUES }] },
+  },
+  {
+    files: componentCode,
+    ignores: ["src/components/ui/**", "**/*.stories.tsx", "**/*.test.{ts,tsx}"],
+    plugins: { tokens: tokensPlugin },
+    rules: { "tokens/no-link-classes": "error" },
   },
 
   // Script injection: nothing a job seeker types may run as code. ESLint React's preset

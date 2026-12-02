@@ -179,7 +179,7 @@
 /*
  * shadcn/ui theme variables (components.json), pointed at the roles above so components added with
  * `npx shadcn add` match Candy, and follow dark mode, without editing their colours. --card is
- * shared: it is already the card background. `npm run tokens` doesn't fail these when unused.
+ * shared: it is already the card background. globals.test.ts doesn't fail these when unused.
  */
 /* @tokens shadcn */
 :root {
