@@ -101,9 +101,9 @@ function app(company: string, title: string, plan: Plan = {}): Application {
 const HYBRID_2 = { location: "hybrid", officeDays: 2 } as const;
 const HYBRID_3 = { location: "hybrid", officeDays: 3 } as const;
 
-/** About thirty applications: many waiting, most of the rest with interviews booked, two Offers, and Closed ones. */
+/** About thirty applications: many Applied or Waiting, most of the rest with interviews booked, two Offers, and Closed ones. */
 const jobSearch: Application[] = [
-  // Waiting: just applied, or heard nothing since the last interview.
+  // Applied (just applied, no interview yet) or Waiting (heard nothing since the last interview).
   app("Stripe", "Software Engineer II", {
     ...HYBRID_2,
     appliedDaysAgo: 14,
@@ -256,6 +256,10 @@ export const Default: Story = {
     await expect(okta.at(-1)).toContain("bg-line-medium");
     await expect(canvasElement.querySelector("svg.lucide-notebook-pen")).toBeNull();
     await expect(canvas.getAllByText(/^Waiting · \d+ days?$/)[0]).toHaveClass("text-fg-warning");
+    // Applied ones, with no interview yet, are neutral, counted from the applied date.
+    const applied = canvas.getAllByText("Applied · 1 day")[0];
+    await expect(applied).toHaveClass("text-heading");
+    await expect(applied).not.toHaveClass("text-fg-warning");
     await expect(canvas.queryByText("Nothing booked")).not.toBeInTheDocument();
   },
 };

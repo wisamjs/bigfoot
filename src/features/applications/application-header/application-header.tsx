@@ -30,6 +30,7 @@ import {
   parseDay,
   type Application,
   type Posting,
+  waitLabel,
   type Progress,
 } from "@/lib/applications";
 
@@ -38,7 +39,8 @@ type Pill = { pill: string; dot: string };
 /** The progress badge's colours: its dot and its pill. */
 const PROGRESS_TONE: Record<Progress["id"], Pill> = {
   waiting: { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" },
-  // Next round · date TBD: neutral, neither warning nor blue.
+  // Applied and Next round · date TBD: neutral, neither warning nor blue.
+  applied: UNSCHEDULED_PILL,
   unscheduled: UNSCHEDULED_PILL,
   scheduled: { pill: "border-tone-blue-line bg-tone-blue text-tone-blue-fg", dot: "bg-tone-blue-fg" },
   offer: { pill: "border-line-success-subtle bg-success-soft text-fg-success-strong", dot: "bg-fg-success-strong" },
@@ -142,8 +144,11 @@ export function ProgressBadge({ app }: { app: Application }) {
   const progress = applicationProgress(app);
   return (
     <StatusPill tone={PROGRESS_TONE[progress.id]}>
-      {progress.label}
-      {progress.id === "waiting" && <WaitingDays since={app.waiting_since} />}
+      {progress.id === "waiting" || progress.id === "applied" ? (
+        <WaitLabel group={progress.id} since={app.waiting_since} />
+      ) : (
+        progress.label
+      )}
     </StatusPill>
   );
 }
@@ -157,12 +162,10 @@ function StatusPill({ tone, children }: { tone: Pill; children: ReactNode }) {
   );
 }
 
-/** " · 5 days" of waiting, counted in the viewer's time zone once the page is in the browser. */
-function WaitingDays({ since }: { since: string | null }) {
+/** The Applied or Waiting label with its days, counted in the viewer's time zone once the page is in the browser. */
+function WaitLabel({ group, since }: { group: "waiting" | "applied"; since: string | null }) {
   const today = useToday();
-  if (!since || !today) return null;
-  const days = Math.max(0, calendarDaysBetween(parseDay(since), today));
-  return <> · {days === 1 ? "1 day" : `${days} days`}</>;
+  return <>{waitLabel(group, since && today ? calendarDaysBetween(parseDay(since), today) : null)}</>;
 }
 
 /** The status choices, under Close… or Edit outcome…, on wide screens. */

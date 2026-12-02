@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { application, interview } from "@/test/applications";
 import { ApplicationList, ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 
-const waiting = application("Acme");
+const applied = application("Acme");
+const waiting = application("Dune", {
+  waiting_since: "2026-11-06T15:00:00Z",
+  interviews: [interview("screen", { at: "2026-11-06T15:00:00Z", completed: true, category: "recruiter", title: "Recruiter Screen" })],
+});
 const scheduled = application("Birch", {
   is_waiting: false,
   interviews: [
@@ -14,7 +18,7 @@ const scheduled = application("Birch", {
 });
 const offer = application("Cedar", { status: "closed", outcome: "offer", is_waiting: false });
 const rejected = application("Umbrella", { status: "closed", outcome: "rejected", is_waiting: false });
-const all = [waiting, scheduled, offer, rejected];
+const all = [applied, waiting, scheduled, offer, rejected];
 
 beforeEach(() => {
   // Friday 20 November 2026, mid-afternoon. Only Date is faked, so user events still run.
@@ -70,11 +74,12 @@ describe("ApplicationList", () => {
     ]);
   });
 
-  it("orders rows in order of progress, Interview scheduled, Waiting, then Offer, leaving other Closed ones off", () => {
+  it("orders rows in order of progress, Interview scheduled, Waiting, Applied, then Offer, leaving other Closed ones off", () => {
     render(<ApplicationList applications={all} />);
     expect(rows()).toEqual([
       ["Birch", "Interview scheduled"],
-      ["Acme", "Waiting · 19 days"],
+      ["Dune", "Waiting · 14 days"],
+      ["Acme", "Applied · 19 days"],
       ["Cedar", "Offer"],
     ]);
   });
@@ -112,7 +117,7 @@ describe("ApplicationList", () => {
   });
 
   it("shows no strip or count for an application with no interviews", () => {
-    render(<ApplicationList applications={[waiting]} />);
+    render(<ApplicationList applications={[applied]} />);
     expect(marks(cell("Acme", 1))).toEqual([]);
     expect(within(cell("Acme", 1)).queryByText(/ of /)).not.toBeInTheDocument();
   });
@@ -126,7 +131,9 @@ describe("ApplicationList", () => {
 
   it("labels progress by group, each in its own colour", () => {
     render(<ApplicationList applications={all} />);
-    expect(within(cell("Acme", 1)).getByText("Waiting · 19 days")).toHaveClass("text-fg-warning");
+    expect(within(cell("Dune", 1)).getByText("Waiting · 14 days")).toHaveClass("text-fg-warning");
+    expect(within(cell("Acme", 1)).getByText("Applied · 19 days")).toHaveClass("text-heading");
+    expect(within(cell("Acme", 1)).getByText("Applied · 19 days")).not.toHaveClass("text-fg-warning");
     expect(within(cell("Birch", 1)).getByText("Interview scheduled")).toHaveClass("text-tone-blue-fg");
     expect(within(cell("Cedar", 1)).getByText("Offer")).toHaveClass("text-fg-success-strong");
   });
@@ -184,9 +191,10 @@ describe("ApplicationList", () => {
     expect(within(cell("Cedar", 0)).getByText("in 5 days")).toBeInTheDocument();
   });
 
-  it("leaves Next empty while Waiting, as the progress pill already says it", () => {
-    render(<ApplicationList applications={[waiting]} />);
+  it("leaves Next empty while Applied or Waiting, as the progress pill already says it", () => {
+    render(<ApplicationList applications={[applied, waiting]} />);
     expect(cell("Acme", 2)).toHaveTextContent(/^—$/);
+    expect(cell("Dune", 2)).toHaveTextContent(/^—$/);
     expect(screen.queryByText("Nothing booked")).not.toBeInTheDocument();
     expect(screen.queryByText(/Waiting since/)).not.toBeInTheDocument();
   });
@@ -200,11 +208,11 @@ describe("ApplicationList", () => {
   });
 
   it("stacks a phone's row: role · Location, progress, then Next", () => {
-    const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
+    const hybrid = { ...applied, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid]} />);
     const first = cell("Acme", 0);
     expect(within(first).getByText("Engineer")).toHaveTextContent("Engineer · Hybrid - 3x a week");
-    expect(within(first).getByText("Waiting · 19 days")).toBeInTheDocument();
+    expect(within(first).getByText("Applied · 19 days")).toBeInTheDocument();
   });
 
   it("marks each completed interview without showing or counting its interview notes", () => {
@@ -231,7 +239,7 @@ describe("ApplicationList", () => {
   });
 
   it("shows the location as text, or a dash", () => {
-    const hybrid = { ...waiting, location: "hybrid" as const, office_days: 3 };
+    const hybrid = { ...applied, location: "hybrid" as const, office_days: 3 };
     render(<ApplicationList applications={[hybrid, offer]} />);
     expect(within(row("Acme")).getByText("Hybrid - 3x a week")).toBeInTheDocument();
     expect(within(row("Cedar")).getAllByRole("cell")[3]).toHaveTextContent("—");
@@ -247,6 +255,7 @@ describe("ApplicationList", () => {
     for (const button of screen.queryAllByRole("button")) expect(button).toHaveAttribute("data-slot", "tooltip-trigger");
     expect(screen.getAllByRole("link", { name: /^Open/ }).map((link) => link.textContent)).toEqual([
       expect.stringMatching(/^Open Birch/),
+      expect.stringMatching(/^Open Dune/),
       expect.stringMatching(/^Open Acme/),
       expect.stringMatching(/^Open Cedar/),
     ]);
@@ -260,7 +269,7 @@ describe("ApplicationList", () => {
 
   it("is a single labelled picture when decorative", () => {
     render(<ApplicationList applications={all} decorative />);
-    expect(screen.getByRole("img", { name: "Applications ordered as Interview scheduled, Waiting, Offer" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Applications ordered as Interview scheduled, Waiting, Applied, Offer" })).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

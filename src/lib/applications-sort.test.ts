@@ -33,10 +33,21 @@ const waitingTwo = application("waiting-two", {
   waiting_since: "2026-10-02T15:00:00Z",
   interviews: [done(1), done(2)],
 });
-/** Waiting with no interviews, since applying on Sep 20: the longest wait. */
-const waitingNone = application("waiting-none", { company: "acme", location: "hybrid", office_days: 3, waiting_since: "2026-09-20" });
-/** Waiting with no interviews, since Nov 1. */
-const waitingNew = application("waiting-new", { company: "Birch", location: "in_office", waiting_since: "2026-11-01" });
+/** Applied, no interviews yet, on Sep 20. */
+const appliedOld = application("applied-old", {
+  company: "acme",
+  location: "hybrid",
+  office_days: 3,
+  applied_on: "2026-09-20",
+  waiting_since: "2026-09-20",
+});
+/** Applied, no interviews yet, on Nov 1: the newest. */
+const appliedNew = application("applied-new", {
+  company: "Birch",
+  location: "in_office",
+  applied_on: "2026-11-01",
+  waiting_since: "2026-11-01",
+});
 const offer = application("offer", { company: "Zeta", status: "closed", outcome: "offer", is_waiting: false, waiting_since: null });
 const rejected = application("rejected", {
   company: "Aardvark",
@@ -47,22 +58,22 @@ const rejected = application("rejected", {
   waiting_since: null,
 });
 
-const all = [rejected, offer, waitingNew, waitingNone, waitingTwo, round1, round3, round3Sooner];
+const all = [rejected, offer, appliedNew, appliedOld, waitingTwo, round1, round3, round3Sooner];
 
 function order(sort: ApplicationSort, apps: Application[] = all, shown: ProgressFilter = "all") {
   return sortApplications(apps, { sort, shown }).map((row) => row.application.id);
 }
 
 describe("sortApplications", () => {
-  it("sorts by progress by default: Offers first, then the highest Round booked, then the most interviews behind a Waiting one", () => {
+  it("sorts by progress by default: Offers first, the highest Round booked, the most interviews behind a Waiting one, then the newest Applied", () => {
     expect(sortApplications(all).map((row) => row.application.id)).toEqual([
       "offer",
       "round3-sooner", // Round 3, sooner than round3
       "round3",
       "round1",
-      "waiting-two", // two interviews completed
-      "waiting-none", // none, the longest wait
-      "waiting-new",
+      "waiting-two", // Waiting, after two interviews
+      "applied-new", // Applied, newest first
+      "applied-old",
     ]);
   });
 
@@ -80,9 +91,9 @@ describe("sortApplications", () => {
   it("sorts by application: company A–Z, then role, ignoring case and accents", () => {
     const birchManager = application("birch-manager", { company: "birch", title: "Manager" });
     expect(order("application", [...all, birchManager])).toEqual([
-      "waiting-none", // acme
+      "applied-old", // acme
       "round3-sooner", // Another Round Three
-      "waiting-new", // Birch · Engineer
+      "applied-new", // Birch · Engineer
       "birch-manager", // birch · Manager
       "waiting-two", // Éclair sorts with E
       "round1",
@@ -91,14 +102,14 @@ describe("sortApplications", () => {
     ]);
   });
 
-  it("sorts by Next: the soonest interview first, then the longest wait, then Offers", () => {
-    expect(order("next")).toEqual(["round1", "round3-sooner", "round3", "waiting-none", "waiting-two", "waiting-new", "offer"]);
+  it("sorts by Next: the soonest interview first, then the longest wait, then Applied, then Offers", () => {
+    expect(order("next")).toEqual(["round1", "round3-sooner", "round3", "waiting-two", "applied-old", "applied-new", "offer"]);
   });
 
   it("sorts by location A–Z, ties by company, with no location last", () => {
     expect(order("location")).toEqual([
-      "waiting-none", // Hybrid - 3x a week
-      "waiting-new", // In-office
+      "applied-old", // Hybrid - 3x a week
+      "applied-new", // In-office
       "waiting-two", // Remote
       "round3-sooner", // no location, by company
       "round1",
@@ -122,7 +133,7 @@ describe("sortApplications", () => {
       is_waiting: false,
       waiting_since: null,
     });
-    const apps = [withdrawn, filled, rejected, waitingNew];
+    const apps = [withdrawn, filled, rejected, appliedNew];
     for (const sort of ["progress", "next"] as const) {
       expect(order(sort, apps, "closed")).toEqual(["rejected", "filled", "withdrawn"]);
     }
@@ -136,11 +147,17 @@ describe("sortApplications", () => {
   });
 
   it("shows only the progress value a filter picks, in the sort's order (BIG-252)", () => {
-    expect(order("progress", all, "waiting")).toEqual(["waiting-two", "waiting-none", "waiting-new"]);
-    expect(order("application", all, "waiting")).toEqual(["waiting-none", "waiting-new", "waiting-two"]);
+    expect(order("progress", all, "waiting")).toEqual(["waiting-two"]);
+    expect(order("progress", all, "applied")).toEqual(["applied-new", "applied-old"]);
+    expect(order("application", all, "applied")).toEqual(["applied-old", "applied-new"]);
     expect(order("progress", all, "closed")).toEqual(["rejected"]);
     expect(order("progress", all, "offer")).toEqual(["offer"]);
     expect(order("progress", all, "unscheduled")).toEqual([]);
+  });
+
+  it("breaks a tie between Applied ones of the same day by company A–Z", () => {
+    const sameDay = application("same-day", { company: "Aspen", applied_on: "2026-11-01", waiting_since: "2026-11-01" });
+    expect(order("progress", [appliedNew, sameDay, appliedOld])).toEqual(["same-day", "applied-new", "applied-old"]);
   });
 
   it("puts applications whose interviews ahead are all Unscheduled after the booked ones and before Waiting", () => {
@@ -169,7 +186,7 @@ describe("sortApplications", () => {
 
   it("gives each row the group its progress shows", () => {
     const groups = sortApplications(all).map((row) => row.group.label);
-    expect(new Set(groups)).toEqual(new Set(["Interview scheduled", "Waiting", "Offer"]));
+    expect(new Set(groups)).toEqual(new Set(["Interview scheduled", "Waiting", "Applied", "Offer"]));
     expect(sortApplications(all, { shown: "closed" })[0].group).toEqual({ id: "closed", label: "Closed" });
     expect(sortApplications([round1])[0].group).toEqual({ id: "scheduled", label: "Interview scheduled" });
   });

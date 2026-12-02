@@ -9,7 +9,7 @@ import { FilterStatus, ProgressMenu, ProgressToggleGroup } from "@/features/appl
 // the story's state; the page keeps it in the URL.
 
 /** A search with every progress value: All counts the Active applications and Offers. */
-const COUNTS: Record<ProgressFilter, number> = { all: 6, scheduled: 2, unscheduled: 1, waiting: 2, offer: 1, closed: 3 };
+const COUNTS: Record<ProgressFilter, number> = { all: 8, scheduled: 2, unscheduled: 1, waiting: 2, applied: 2, offer: 1, closed: 3 };
 
 function Filter({ progress: initial, counts }: { progress: ProgressFilter; counts: Record<ProgressFilter, number> }) {
   const [progress, setProgress] = useState(initial);
@@ -39,14 +39,15 @@ export const All: Story = {
   play: async ({ canvas, canvasElement }) => {
     const items = toggles(canvasElement).getAllByRole("radio");
     await expect(items.map((item) => item.textContent)).toEqual([
-      "All 6",
+      "All 8",
       "Interview scheduled 2",
       "Next round · date TBD 1",
       "Waiting 2",
+      "Applied 2",
       "Offer 1",
       "Closed 3",
     ]);
-    await expect(toggles(canvasElement).getByRole("radio", { name: "All 6" })).toBeChecked();
+    await expect(toggles(canvasElement).getByRole("radio", { name: "All 8" })).toBeChecked();
     await expect(canvas.getByRole("button", { name: "Filter: All" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Clear filter" })).not.toBeInTheDocument();
   },
@@ -56,7 +57,7 @@ export const InterviewScheduled: Story = {
   args: { progress: "scheduled" },
   play: async ({ canvas, canvasElement }) => {
     await expect(toggles(canvasElement).getByRole("radio", { name: "Interview scheduled 2" })).toBeChecked();
-    await expect(canvas.getByText("Showing 2 of 6")).toBeVisible();
+    await expect(canvas.getByText("Showing 2 of 8")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Filter: Interview scheduled" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Clear filter" })).toBeVisible();
   },
@@ -66,7 +67,7 @@ export const Unscheduled: Story = {
   args: { progress: "unscheduled" },
   play: async ({ canvas, canvasElement }) => {
     await expect(toggles(canvasElement).getByRole("radio", { name: "Next round · date TBD 1" })).toBeChecked();
-    await expect(canvas.getByText("Showing 1 of 6")).toBeVisible();
+    await expect(canvas.getByText("Showing 1 of 8")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Filter: Next round · date TBD" })).toBeVisible();
   },
 };
@@ -75,8 +76,17 @@ export const Waiting: Story = {
   args: { progress: "waiting" },
   play: async ({ canvas, canvasElement }) => {
     await expect(toggles(canvasElement).getByRole("radio", { name: "Waiting 2" })).toBeChecked();
-    await expect(canvas.getByText("Showing 2 of 6")).toBeVisible();
+    await expect(canvas.getByText("Showing 2 of 8")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Filter: Waiting" })).toBeVisible();
+  },
+};
+
+export const Applied: Story = {
+  args: { progress: "applied" },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(toggles(canvasElement).getByRole("radio", { name: "Applied 2" })).toBeChecked();
+    await expect(canvas.getByText("Showing 2 of 8")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Filter: Applied" })).toBeVisible();
   },
 };
 
@@ -84,7 +94,7 @@ export const Offer: Story = {
   args: { progress: "offer" },
   play: async ({ canvas, canvasElement }) => {
     await expect(toggles(canvasElement).getByRole("radio", { name: "Offer 1" })).toBeChecked();
-    await expect(canvas.getByText("Showing 1 of 6")).toBeVisible();
+    await expect(canvas.getByText("Showing 1 of 8")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Filter: Offer" })).toBeVisible();
   },
 };
@@ -100,7 +110,7 @@ export const Closed: Story = {
 };
 
 export const GroupWithNoApplications: Story = {
-  args: { counts: { ...COUNTS, all: 5, unscheduled: 0, closed: 0 } },
+  args: { counts: { ...COUNTS, all: 5, unscheduled: 0, applied: 0, closed: 0 } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const items = toggles(canvasElement).getAllByRole("radio");
     await expect(items.map((item) => item.textContent)).toEqual(["All 5", "Interview scheduled 2", "Waiting 2", "Offer 1"]);
@@ -113,10 +123,10 @@ export const GroupWithNoApplications: Story = {
 export const PickAndClear: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(toggles(canvasElement).getByRole("radio", { name: "Waiting 2" }));
-    const status = canvas.getByText("Showing 2 of 6");
+    const status = canvas.getByText("Showing 2 of 8");
     await expect(status).toHaveAttribute("aria-live", "polite");
     await userEvent.click(canvas.getByRole("button", { name: "Clear filter" }));
-    await expect(toggles(canvasElement).getByRole("radio", { name: "All 6" })).toBeChecked();
+    await expect(toggles(canvasElement).getByRole("radio", { name: "All 8" })).toBeChecked();
     await expect(canvas.queryByText(/^Showing/)).not.toBeInTheDocument();
   },
 };
@@ -137,7 +147,7 @@ export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 export const Focused: Story = {
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.tab();
-    await expect(toggles(canvasElement).getByRole("radio", { name: "All 6" })).toHaveFocus();
+    await expect(toggles(canvasElement).getByRole("radio", { name: "All 8" })).toHaveFocus();
   },
 };
 

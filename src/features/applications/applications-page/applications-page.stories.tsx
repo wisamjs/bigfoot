@@ -105,6 +105,31 @@ export const WaitingMobile: Story = {
   },
 };
 
+/** Filtered to Applied: applications with no interviews yet, in a neutral pill. */
+const applied: Story = {
+  ...at({ progress: "applied" }),
+  play: async ({ canvas }) => {
+    const card = within(canvas.getByRole("region", { name: "Applied applications" }));
+    await expect(card.getAllByRole("link", { name: /^Open Quillon Learning/ })[0]).toBeInTheDocument();
+    const pill = card.getAllByText("Applied · 5 days").find((label) => label.checkVisibility())!;
+    await expect(pill).not.toHaveClass("text-fg-warning");
+    // The pill stays on one line, beside its row's progress marks.
+    await expect(pill.getBoundingClientRect().height).toBeLessThan(24);
+  },
+};
+export const AppliedDesktop: Story = { ...applied, ...DESKTOP };
+export const AppliedMobile: Story = {
+  ...applied,
+  ...MOBILE,
+  play: async (context) => {
+    await applied.play!(context);
+    await expect(context.canvas.getByRole("button", { name: "Filter: Applied" })).toBeVisible();
+    const doc = context.canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const AppliedNarrow: Story = { ...AppliedMobile, ...NARROW };
+
 /** Just after adding Quillon Learning: All, with its row marked. */
 const justAdded: Story = {
   ...at({ added: "quillon" }),

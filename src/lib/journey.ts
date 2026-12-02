@@ -2,7 +2,7 @@
 // a viewer only ever has this projection. The copy names the job seeker by first name and uses no
 // pronouns.
 
-import { calendarDaysBetween, parseDay, type ApplicationGroup, type InterviewCategory } from "@/lib/applications";
+import { calendarDaysBetween, parseDay, waitGroup, type ApplicationGroup, type InterviewCategory } from "@/lib/applications";
 
 export type JourneyInterview = {
   category: InterviewCategory;
@@ -104,9 +104,8 @@ function hasScheduledAhead(app: JourneyApplication): boolean {
 }
 
 /**
- * Where things stand's order: Offers, Interviewing (something booked), Next round · date TBD (only
- * Unscheduled interviews ahead), then Waiting to hear back. Each row's pill names its group, so the
- * groups have no headings of their own. Empty groups are left out.
+ * Where things stand's order, furthest along first, as the applications list's progress. Each
+ * row's pill names its group, so the groups have no headings of their own. Empty groups are left out.
  */
 export function journeyGroups(apps: JourneyApplication[]): JourneyGroup[] {
   const open = apps.filter((a) => !a.offer);
@@ -114,7 +113,8 @@ export function journeyGroups(apps: JourneyApplication[]): JourneyGroup[] {
     { id: "offer", applications: apps.filter((a) => a.offer) },
     { id: "scheduled", applications: open.filter((a) => !a.is_waiting && hasScheduledAhead(a)) },
     { id: "unscheduled", applications: open.filter((a) => !a.is_waiting && !hasScheduledAhead(a)) },
-    { id: "waiting", applications: open.filter((a) => a.is_waiting) },
+    { id: "waiting", applications: open.filter((a) => waitGroup(a) === "waiting") },
+    { id: "applied", applications: open.filter((a) => waitGroup(a) === "applied") },
   ];
   return groups.filter((g) => g.applications.length > 0);
 }

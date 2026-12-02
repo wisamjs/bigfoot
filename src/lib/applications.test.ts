@@ -14,6 +14,8 @@ import {
   prepTakeaways,
   takeawayShowsOn,
   upcomingInterviews,
+  waitGroup,
+  waitLabel,
   applicationsSummary,
   getApplicationGroups,
   parseProgressFilter,
@@ -98,7 +100,8 @@ function application(id: string, overrides: Partial<Application>): Application {
   };
 }
 
-const waiting = application("waiting", {});
+const applied = application("applied", {});
+const waiting = application("waiting", { interviews: [interview("first", "2026-10-20T15:00:00Z", true)] });
 const scheduled = application("scheduled", {
   is_waiting: false,
   interviews: [interview("past", "2026-11-02T15:00:00Z", true), interview("next", "2026-12-01T15:00:00Z", false)],
@@ -194,6 +197,7 @@ describe("roundNumber", () => {
 describe("the progress filter (BIG-252)", () => {
   it("reads a progress value from the URL, and anything else as All", () => {
     expect(parseProgressFilter("waiting")).toBe("waiting");
+    expect(parseProgressFilter("applied")).toBe("applied");
     expect(parseProgressFilter("closed")).toBe("closed");
     expect(parseProgressFilter("all")).toBe("all");
     expect(parseProgressFilter("everything")).toBe("all");
@@ -201,40 +205,42 @@ describe("the progress filter (BIG-252)", () => {
   });
 
   it("counts each choice: All is Active applications and Offers, Closed the other Closed ones", () => {
-    expect(progressCounts([waiting, scheduled, offer, rejected])).toEqual({
-      all: 3,
+    expect(progressCounts([applied, waiting, scheduled, offer, rejected])).toEqual({
+      all: 4,
       scheduled: 1,
       unscheduled: 0,
       waiting: 1,
+      applied: 1,
       offer: 1,
       closed: 1,
     });
   });
 
   it("sums up the page as Active, Offers and Closed, leaving out counts at zero", () => {
-    expect(applicationsSummary([waiting, scheduled, offer, rejected])).toEqual([
+    expect(applicationsSummary([applied, scheduled, offer, rejected])).toEqual([
       { id: "active", text: "2 Active" },
       { id: "offers", text: "1 Offer" },
       { id: "closed", text: "1 Closed" },
     ]);
-    expect(applicationsSummary([waiting])).toEqual([{ id: "active", text: "1 Active" }]);
+    expect(applicationsSummary([applied])).toEqual([{ id: "active", text: "1 Active" }]);
     expect(applicationsSummary([])).toEqual([]);
   });
 });
 
 describe("getApplicationGroups", () => {
-  it("has Interview scheduled, Waiting and Offer, in order of progress, and leaves other Closed applications off", () => {
-    const columns = getApplicationGroups([waiting, scheduled, offer, rejected]);
+  it("has Interview scheduled, Waiting, Applied and Offer, in order of progress, and leaves other Closed applications off", () => {
+    const columns = getApplicationGroups([applied, waiting, scheduled, offer, rejected]);
     expect(columns.map((c) => [c.label, c.applications.map((a) => a.id)])).toEqual([
       ["Interview scheduled", ["scheduled"]],
       ["Waiting", ["waiting"]],
+      ["Applied", ["applied"]],
       ["Offer", ["offer"]],
     ]);
   });
 
   it("keeps only the group a progress filter picks (BIG-252)", () => {
-    expect(getApplicationGroups([waiting, scheduled, offer, rejected], { shown: "closed" }).map((c) => c.id)).toEqual(["closed"]);
-    expect(getApplicationGroups([waiting, scheduled], { shown: "offer" })).toEqual([]);
+    expect(getApplicationGroups([applied, scheduled, offer, rejected], { shown: "closed" }).map((c) => c.id)).toEqual(["closed"]);
+    expect(getApplicationGroups([applied, scheduled], { shown: "offer" })).toEqual([]);
   });
 
   it("leaves empty columns out", () => {
@@ -283,7 +289,7 @@ describe("interviewsSummary (BIG-308)", () => {
       { id: "date-tbd", text: "1 Date TBD" },
       { id: "completed", text: "2 completed" },
     ]);
-    expect(interviewsSummary([waiting])).toEqual([]);
+    expect(interviewsSummary([applied])).toEqual([]);
   });
 });
 
@@ -310,10 +316,10 @@ describe("getStats", () => {
       is_waiting: false,
       interviews: [interview("soon", "2026-11-20T15:00:00Z", false)],
     });
-    const stats = getStats([waiting, scheduled, sooner, offer, rejected]);
+    const stats = getStats([applied, scheduled, sooner, offer, rejected]);
     expect(stats.active).toBe(3);
     expect(stats.offers).toBe(1);
-    expect(stats.upcoming).toBe(getUpcoming([waiting, scheduled, sooner]).length);
+    expect(stats.upcoming).toBe(getUpcoming([applied, scheduled, sooner]).length);
     expect(stats.waiting).toBe(1);
   });
 });
@@ -331,7 +337,7 @@ describe("nextUp", () => {
   });
 
   it("is null when nothing is upcoming", () => {
-    expect(nextUp([waiting, rejected])).toBeNull();
+    expect(nextUp([applied, rejected])).toBeNull();
   });
 });
 
@@ -347,7 +353,7 @@ describe("getUpcoming", () => {
       is_waiting: false,
       interviews: [interview("cancelled", "2026-11-30T15:00:00Z", false)],
     });
-    const result = getUpcoming([later, scheduled, doneWithUpcoming, waiting]);
+    const result = getUpcoming([later, scheduled, doneWithUpcoming, applied]);
     expect(result.map((d) => [d.application.id, d.interview.id])).toEqual([
       ["scheduled", "next"],
       ["later", "in-dec"],
@@ -625,14 +631,60 @@ describe("calendar days", () => {
 });
 
 describe("applicationProgress", () => {
-  it("is Waiting, Interview scheduled, Offer, or Closed with its outcome", () => {
-    expect(applicationProgress(application("a", {})).label).toBe("Waiting");
+  it("is Applied, Waiting, Interview scheduled, Offer, or Closed with its outcome", () => {
+    expect(applicationProgress(application("a", {}))).toEqual({ id: "applied", label: "Applied" });
+    expect(applicationProgress(waiting)).toEqual({ id: "waiting", label: "Waiting" });
     expect(applicationProgress(application("a", { interviews: [interview("n", "2099-01-01T00:00:00Z", false)] })).label).toBe(
       "Interview scheduled",
     );
     expect(applicationProgress(application("a", { status: "closed", outcome: "offer" })).label).toBe("Offer");
     expect(applicationProgress(application("a", { status: "closed", outcome: "withdrawn" })).label).toBe("Closed · Withdrawn");
     expect(applicationProgress(application("a", { status: "closed", outcome: null })).label).toBe("Closed");
+  });
+});
+
+describe("Applied and Waiting (BIG-364)", () => {
+  // The clock is frozen at NOW, Nov 10 (src/test/clock.ts).
+  const appliedToday = application("new", { applied_on: "2026-11-10", waiting_since: "2026-11-10" });
+  const booked = application("booked", {
+    is_waiting: false,
+    waiting_since: null,
+    interviews: [interview("n", "2026-11-20T15:00:00Z", false)],
+  });
+  const interviewed = application("interviewed", {
+    waiting_since: "2026-10-28T15:00:00Z",
+    interviews: [interview("done", "2026-10-28T15:00:00Z", true)],
+  });
+  const tbdAhead = application("tbd", {
+    is_waiting: false,
+    waiting_since: null,
+    interviews: [interview("done", "2026-10-28T15:00:00Z", true), { ...interview("tbd", "2026-11-20T15:00:00Z", false), at: null }],
+  });
+  const days = (since: string) => calendarDaysBetween(parseDay(since), new Date());
+
+  it("calls a brand-new application Applied · today, and one with only Completed interviews Waiting", () => {
+    expect(applicationProgress(appliedToday).id).toBe("applied");
+    expect(waitLabel("applied", days(appliedToday.applied_on))).toBe("Applied · today");
+    expect(waitLabel("applied", 1)).toBe("Applied · 1 day");
+    expect(waitLabel("applied", 7)).toBe("Applied · 7 days");
+    expect(applicationProgress(interviewed).id).toBe("waiting");
+    expect(waitLabel("waiting", days(interviewed.waiting_since!))).toBe("Waiting · 13 days");
+    expect(waitLabel("waiting", 0)).toBe("Waiting · 0 days");
+    expect(waitLabel("applied", null)).toBe("Applied");
+  });
+
+  it("keeps one with a Scheduled interview ahead Interview scheduled, and one with an Unscheduled one Next round · date TBD", () => {
+    expect(applicationProgress(booked).id).toBe("scheduled");
+    expect(applicationProgress(tbdAhead).id).toBe("unscheduled");
+    expect(waitGroup(booked)).toBeNull();
+    expect(waitGroup(tbdAhead)).toBeNull();
+  });
+
+  it("puts each in its own group and filter, and All counts both", () => {
+    const apps = [appliedToday, booked, interviewed, tbdAhead];
+    expect(getApplicationGroups(apps).map((g) => g.id)).toEqual(["scheduled", "unscheduled", "waiting", "applied"]);
+    expect(progressCounts(apps)).toMatchObject({ all: 4, waiting: 1, applied: 1 });
+    expect(getApplicationGroups(apps, { shown: "waiting" }).flatMap((g) => g.applications.map((a) => a.id))).toEqual(["interviewed"]);
   });
 });
 
