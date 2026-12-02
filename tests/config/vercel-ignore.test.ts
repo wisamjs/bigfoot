@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const ROOT = resolve(import.meta.dirname, "..");
+const ROOT = resolve(import.meta.dirname, "../..");
 const PROJECTS = { app: ".", api: "api" } as const;
 const ignoreCommand = (project: string) =>
   (JSON.parse(readFileSync(join(ROOT, project, "vercel.json"), "utf8")) as { ignoreCommand: string }).ignoreCommand;

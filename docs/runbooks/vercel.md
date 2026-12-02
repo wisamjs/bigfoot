@@ -26,7 +26,7 @@ The Chrome extension (`extension/`) ships through the Chrome Web Store, not Verc
 "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ':(top)' ':(top,exclude)extension'"
 ```
 
-It exits 0, which skips the build, when nothing outside `extension/` changed since the commit before. A commit with no parent in Vercel's clone fails the command, so it builds. Each skipped build still counts toward the quota above, but it runs no build and deploys nothing. [`scripts/vercel-ignore.test.ts`](../../scripts/vercel-ignore.test.ts) runs the command against a scratch repo.
+It exits 0, which skips the build, when nothing outside `extension/` changed since the commit before. A commit with no parent in Vercel's clone fails the command, so it builds. Each skipped build still counts toward the quota above, but it runs no build and deploys nothing. [`tests/config/vercel-ignore.test.ts`](../../tests/config/vercel-ignore.test.ts) runs the command against a scratch repo.
 
 Nothing in CI or branch protection waits for Vercel: the required checks are `ci-passed` and `pr-naming`.
 

@@ -139,6 +139,8 @@ coverage minus 2 points: raise it as tests are added, never lower it.
 | `src/app/` | Routes: thin files that put features together. |
 | `src/test/` | Fixtures and stand-ins shared by tests and stories. Production code never imports them. |
 | `src/*.ts` | Next.js's root files, such as `auth.ts`, `proxy.ts`, and `instrumentation.ts`. |
+| `scripts/` | The repo's scripts, each beside its own test. A test here tests a file in `scripts/`. |
+| `tests/config/` | Tests of the repo's config rather than of its code: that `eslint.config.mjs`'s import boundaries and lint rules hold, that CI runs every step of `npm run verify`, `vercel.json`'s ignored build step, and `cspell.json`'s word order. A new test of a config file goes here. |
 
 The folders themselves, and which features may import which, are the `boundaries` settings in `eslint.config.mjs`.
 
@@ -148,7 +150,7 @@ Stories (`<name>.stories.tsx`) sit beside the component they show, under the sam
 
 A "dumb" component is one in `ui/`: it can't reach the domain, a server action, or a feature, so
 it can be reused anywhere. Who may import whom, including the few links between features, lives
-in `eslint.config.mjs` ("Architecture"); `scripts/boundaries.test.ts` checks it still bites.
+in `eslint.config.mjs` ("Architecture"); `tests/config/boundaries.test.ts` checks it still bites.
 
 ### Reuse first
 
@@ -227,7 +229,7 @@ Lint checks a comment's form ("Lint rule groups"); review judges whether it hold
 
 `npm run lint` (`eslint.config.mjs`) fails on any warning. It runs in pre-commit (inside
 `npm run verify`) and once in CI, in the `fast-checks` job. Every shared config below is raised to errors.
-`scripts/lint-rules.test.ts` snapshots the rules that are on: a change to its snapshot is a
+`tests/config/lint-rules.test.ts` snapshots the rules that are on: a change to its snapshot is a
 change to this table, so the table must say the same.
 
 | Group | Files | Guards against |

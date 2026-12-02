@@ -14,7 +14,7 @@ concurrency:
 # Jobs sized by cost. A job costs about 22s to start (checkout, Node, npm ci), 35s with
 # Postgres, so a step gets its own job only when it takes longer than that; shorter ones share
 # `fast-checks`, cheapest first. No job waits for another: `ci-passed` gathers them, and it is the
-# check `main` requires. `npm run verify` runs the same steps locally; scripts/ci-steps.test.ts
+# check `main` requires. `npm run verify` runs the same steps locally; tests/config/ci-steps.test.ts
 # fails when one of them has no job here.
 #
 # A PR runs only the jobs for what it changes: `classify` answers `code`, `app`, and `extension`
@@ -22,7 +22,7 @@ concurrency:
 # answer is `app=false` (the app's jobs) or `extension=false` (the extension's). Spelling, the tracked
 # node_modules check, and formatting always run. On a push to main `classify` is skipped, its answers
 # are empty, and everything runs.
-# scripts/ci-steps.test.ts fails when a job forgets the gate.
+# tests/config/ci-steps.test.ts fails when a job forgets the gate.
 jobs:
   # Everything without a database, cheapest first. Each step runs even when an earlier one failed,
   # so one red run names every problem. A PR that doesn't change the app stops after formatting.
