@@ -263,6 +263,7 @@ const eslintConfig = defineConfig([
               // The interviews page's Add interview is the applications feature's, as Home's is.
               interviews: ["applications", "shell"],
               journey: ["shell"],
+              reports: ["shell"],
               // The landing page draws the applications list as a picture; it moves to shared
               // later. Sign in is the auth feature's.
               landing: ["applications", "auth", "shell"],

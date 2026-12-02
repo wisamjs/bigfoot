@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, EditMark, MarkdownView } from "@/components/ui";
 import { InterviewTime } from "@/features/applications/application-when/application-when";
-import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
+import { CategoryBadge } from "@/components/shared";
 import { InterviewItem } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";

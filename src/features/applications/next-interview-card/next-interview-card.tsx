@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarPlus, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { DaysFromToday, InterviewDayTime, InterviewTime } from "@/features/applications/application-when/application-when";
-import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
+import { CategoryBadge } from "@/components/shared";
 import { DateTile, DateTileSkeleton } from "@/components/shared";
 import { Button, DotList, MarkdownView, Card, Skeleton } from "@/components/ui";
 import { NO_LOOK_BACK } from "@/features/applications/interview-notes-form/interview-notes-form";
