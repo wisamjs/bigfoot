@@ -73,8 +73,8 @@ export const PAGES = [
     path: "/reports",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: a card's heading, drawn once the browser knows today.
-    expect: "From posting to Offer",
+    // In the loaded page, not the skeleton: the period control. The cards wait for the browser's today.
+    expect: "All time",
     states: [
       {
         name: "reports-tables",
