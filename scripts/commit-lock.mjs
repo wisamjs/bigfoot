@@ -13,18 +13,17 @@ export function lockPath(cwd) {
   return join(common.trim(), LOCK_FILE);
 }
 
-/** Whether a process with `pid` is running. */
 export function isAlive(pid) {
   try {
     process.kill(pid, 0);
     return true;
   } catch (error) {
+    // EPERM: it runs, as another user.
     return error.code === "EPERM";
   }
 }
 
 /**
- * The line a waiting commit prints, naming the holder's checkout from the main checkout.
  * @param {string} worktree the holder's checkout
  * @param {string} lock the lock's path, in the main checkout's .git
  */
@@ -34,7 +33,6 @@ export function waitingLine(worktree, lock) {
   return `pre-commit: waiting for the commit in ${where} to finish its tests`;
 }
 
-/** The lock's holder, or null when the file is gone or unreadable. */
 function holderOf(path) {
   try {
     const holder = JSON.parse(readFileSync(path, "utf8"));
@@ -44,7 +42,6 @@ function holderOf(path) {
   }
 }
 
-/** Whether nobody holds the lock at `path`: no file, one that can't be read, or a holder that has exited. */
 function isStale(path) {
   const holder = holderOf(path);
   return !holder || !isAlive(holder.pid);
@@ -74,9 +71,6 @@ export function removeStale(path, draft) {
 }
 
 /**
- * Takes the lock at `path` for `worktree`, waiting while a live process holds it. A lock whose
- * holder has exited (a crashed or killed commit) is taken over. Calls `onWait` once, with the
- * waiting line, if it has to wait. Resolves a function that lets the lock go.
  * @param {string} path
  * @param {{ worktree: string, pid?: number, onWait?: (line: string) => void, pollMs?: number }} options
  * @returns {Promise<() => void>}

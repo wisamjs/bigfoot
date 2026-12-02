@@ -57,8 +57,8 @@ export function pngWidth(png) {
 }
 
 /**
- * Writes `png` unless the file there holds the same bytes, and logs `<path> <result>`: changed only when a pixel changed. A picture whose width isn't `width` (the story's width times the scale) was scaled, and is refused.
- * Same pixels in other bytes, as an older encoder wrote them, are written over but count as unchanged, so the next run compares bytes alone.
+ * Same pixels in other bytes, as an older encoder wrote them, are written over but stay unchanged,
+ * so the next run compares bytes alone.
  * @param {string} path
  * @param {Buffer} png
  * @param {{ dir?: string, log?: string, width?: number }} options

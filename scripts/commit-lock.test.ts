@@ -100,7 +100,6 @@ describe("acquireLock", () => {
   });
 });
 
-/** A pid no process has any more. */
 async function deadPid() {
   const child = spawn(process.execPath, ["-e", ""]);
   await new Promise((resolve) => child.once("exit", resolve));

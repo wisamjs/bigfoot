@@ -15,10 +15,7 @@ import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mj
 const SNAPSHOT_SCALE = 2;
 const SNAPSHOTS = Boolean(process.env.SNAPSHOTS_LOG);
 
-/**
- * Pictures the test frame through Chrome's own capture and saves it. Playwright's element screenshot
- * took about 0.8 s a picture, one at a time across tabs; this takes under 0.1 s.
- */
+/** Chrome's own capture: Playwright's element screenshot took about 0.8 s a picture, one at a time across tabs. */
 const saveSnapshot: BrowserCommand<[storyId: string, theme: "dark" | "light", width: number]> = async (context, storyId, theme, width) => {
   const path = snapshotPath(storyId, theme);
   if (!path) throw new Error(`Not a Pages story: ${storyId}`);
@@ -62,9 +59,8 @@ const DETERMINISTIC_RENDERING = [
 ];
 
 /**
- * Vitest's order, the files that failed last time first and then the slowest by the last run's times,
- * but across projects: by default every unit file waits behind the component files, so the slowest
- * unit files start late and end last. A file with no last run counts as the slowest.
+ * Vitest's order, but across projects: Vitest's own runs every unit file after the component files,
+ * so the slowest unit files start late and end last.
  */
 class SlowestFirst extends BaseSequencer {
   async sort(files: TestSpecification[]) {

@@ -210,7 +210,6 @@ describe("runChecks", () => {
     { name: "eslint" },
   ];
 
-  /** Runs the checks with a fake `run` that records which checks ran at the same time. */
   async function overlaps(locked?: (work: () => Promise<{ name: string }[]>) => Promise<{ name: string }[]>) {
     const running = new Set<string>();
     const together: string[][] = [];

@@ -7,7 +7,6 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 
 /**
- * Each process's parent and resident memory in KB, from `ps -Ao pid=,ppid=,rss=` output.
  * @param {string} psOutput
  * @returns {Map<number, { ppid: number, rss: number }>}
  */
@@ -21,7 +20,6 @@ export function parseProcesses(psOutput) {
 }
 
 /**
- * The resident memory in KB of `root` and every process under it.
  * @param {Map<number, { ppid: number, rss: number }>} processes
  * @param {number} root
  */
@@ -38,7 +36,6 @@ export function treeKb(processes, root) {
   return total;
 }
 
-/** Memory as the summary prints it: MB below 1 GB, GB with one decimal from there. */
 export function formatKb(kb) {
   const mb = kb / 1024;
   return mb < 1024 ? `${Math.round(mb)} MB` : `${(mb / 1024).toFixed(1)} GB`;
@@ -50,8 +47,6 @@ async function listProcesses() {
 }
 
 /**
- * Samples, every `intervalMs`, the memory of `root`'s tree and of each tree `track` is given.
- * `track(pid, peak)` raises `peak.kb` to the tree's highest sample until `untrack(pid)`.
  * @param {number} root
  */
 export function watchMemory(root, { intervalMs = 500, list = listProcesses } = {}) {

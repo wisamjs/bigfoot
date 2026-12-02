@@ -13,7 +13,6 @@ declare module "vitest" {
 
 declare module "vitest/browser" {
   interface BrowserCommands {
-    /** Pictures the test frame for the story, and saves it unless the saved one shows the same picture. */
     saveSnapshot: (storyId: string, theme: Theme, width: number) => Promise<void>;
     /** Sizes the window around the test frame, which Vitest otherwise shrinks to fit 1280×720. */
     sizeHost: (width: number, height: number) => Promise<{ width: number; height: number }>;

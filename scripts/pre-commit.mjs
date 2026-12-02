@@ -12,7 +12,7 @@ import { formatKb, watchMemory } from "./process-memory.mjs";
 import { ROOT, settleSnapshots } from "./snapshot-store.mjs";
 
 export const LOG_DIR = ".precommit-logs";
-/** How many checks run at once: the heavy checks take one turn, one at a time, the rest share the others. */
+/** At least 2, so the heavy checks keep a turn of their own. */
 const JOBS = Math.max(2, Number(process.env.PRE_COMMIT_JOBS) || Math.min(4, Math.floor(availableParallelism() / 4)));
 /** The longest error line printed in a failure summary; the log keeps it whole. */
 const SUMMARY_WIDTH = 300;
@@ -304,7 +304,6 @@ export function errorsOf({ code, output }, parsed) {
 }
 
 /**
- * summary.log: a line per check with its duration and peak memory, then the commit's.
  * @param {{ name: string, ms: number, kb: number }[]} results
  * @param {{ ms: number, kb: number }} total
  */
@@ -327,13 +326,8 @@ export function checkRuns({ scope = "app" }, touched) {
 
 const ENV = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
 
-/** The sampler of the checks' memory while main() runs. */
 let memory;
 
-/**
- * Runs `command`, resolving its exit code and everything it printed, stdout and stderr interleaved.
- * `peak.kb` rises to the highest memory its process tree used.
- */
 function capture(command, { cwd = ROOT, env = ENV, peak = { kb: 0 } } = {}) {
   return new Promise((resolve) => {
     const chunks = [];
@@ -365,10 +359,6 @@ function writeLog(name, text) {
   return log;
 }
 
-/**
- * Runs one check; resolves its name, its errors, its log's path, whether it failed, how long it took,
- * and its peak memory in KB.
- */
 async function runCheck(check, { staged, partial, tmp }) {
   const started = Date.now();
   const peak = { kb: 0 };
@@ -439,8 +429,6 @@ async function pool(items, size, work) {
 }
 
 /**
- * Runs `checks`, `jobs` at a time: the heavy ones in one turn of their own, one after another, inside
- * `locked`; the rest share the other turns. Resolves `run`'s results in the checks' order.
  * @template {{ name: string, heavy?: boolean }} Check
  * @template {{ name: string }} Result
  * @param {Check[]} checks
@@ -455,7 +443,7 @@ export async function runChecks(checks, { jobs, run, locked = (work) => work() }
   return checks.map((check) => done.find((result) => result.name === check.name));
 }
 
-/** Runs `work` holding the commit lock, except on CI, where each job has its own machine. */
+/** CI takes no lock: each of its jobs has a machine to itself. */
 async function lockedWhile(work) {
   if (process.env.CI) return work();
   const release = await acquireLock(lockPath(ROOT), { worktree: ROOT, onWait: (line) => console.log(line) });
