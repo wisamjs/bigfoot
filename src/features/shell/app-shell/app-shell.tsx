@@ -1,9 +1,11 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
 import { AppFooter } from "@/features/shell/app-footer/app-footer";
 import { AppHeader } from "@/features/shell/app-header/app-header";
 import { AppSidebar } from "@/features/shell/app-sidebar/app-sidebar";
 import { ADDS, type CurrentPage } from "@/features/shell/nav/nav";
-import { PrefetchRoutes } from "@/features/shell/prefetch-routes/prefetch-routes";
 import type { CurrentUser } from "@/lib/dal";
 
 // The add pages' and Account's links wait inside closed menus, so no <Link> prefetches them until
@@ -24,9 +26,9 @@ export type ShellProps = {
  * `children` (its <main>) over the footer in the column beside the sidebar.
  */
 export function AppShell({ user, current, onAddPage, children }: ShellProps & { children: ReactNode }) {
+  usePrefetchRoutes(MENU_HREFS);
   return (
     <div className="flex min-h-dvh">
-      <PrefetchRoutes hrefs={MENU_HREFS} />
       <AppSidebar user={user} current={current} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader user={user} current={current} onAddPage={onAddPage} />

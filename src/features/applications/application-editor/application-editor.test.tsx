@@ -10,7 +10,7 @@ import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-
 import { expectNothingInjected, forgetXss, poisoned, XSS_NOW, XSS_PAIRS, XSS_TEXT, XSS_URLS } from "@/test/xss";
 
 // The page guards leaving it, which needs the router.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => import("@/test/navigation"));
 
 // Server Actions are mocked at their module: what the page sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({

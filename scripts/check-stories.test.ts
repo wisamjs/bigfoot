@@ -2,55 +2,47 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { storyProblems } from "./check-stories.mjs";
 
-const UI = "src/components/ui/badge/badge.tsx";
-const ROW = "src/features/applications/application-row/application-row.tsx";
-const HERO = "src/features/landing/hero/hero.tsx";
-const LIST_STORIES = "src/features/applications/application-list/application-list.stories.tsx";
+const BADGE = "src/components/ui/badge";
+const FIELD = "src/components/ui/field";
 
-/** A tree holding `files` and the stories files in `stories`, with the pages "/" and "/home". */
-function check(files: string[], stories: string[], entries: { shownIn?: Record<string, string>; onPage?: Record<string, string> } = {}) {
-  return storyProblems({
-    files,
-    exists: (path: string) => stories.includes(path),
-    pages: ["/", "/home"],
-    shownIn: entries.shownIn ?? {},
-    onPage: entries.onPage ?? {},
-  });
+/** A tree of `folders`, where `files` maps each stories file that exists to its text. */
+function check(folders: { path: string; files: string[] }[], files: Record<string, string>) {
+  return storyProblems({ folders, read: (path: string) => files[path] ?? null });
 }
 
 describe("storyProblems", () => {
-  it("passes a component with stories beside it", () => {
-    expect(check([UI], ["src/components/ui/badge/badge.stories.tsx"])).toEqual([]);
-  });
-
-  it("names a component with no stories and no entry", () => {
-    expect(check([UI], [])).toEqual([expect.stringMatching(/^src\/components\/ui\/badge\/badge\.tsx: add badge\.stories\.tsx beside it/)]);
-  });
-
-  it("passes a piece shown through its parent's stories, and a static part on a checked page", () => {
-    expect(check([ROW, HERO], [LIST_STORIES], { shownIn: { [ROW]: LIST_STORIES }, onPage: { [HERO]: "/" } })).toEqual([]);
-  });
-
-  it("fails an entry whose component is gone, so the lists stay current", () => {
-    expect(check([], [LIST_STORIES], { shownIn: { [ROW]: LIST_STORIES }, onPage: { [HERO]: "/" } })).toEqual([
-      expect.stringContaining(`${ROW}: gone`),
-      expect.stringContaining(`${HERO}: gone`),
-    ]);
-  });
-
-  it("fails an entry whose parent stories or page doesn't exist", () => {
-    expect(check([ROW, HERO], [], { shownIn: { [ROW]: LIST_STORIES }, onPage: { [HERO]: "/welcome" } })).toEqual([
-      `${ROW}: is shown in ${LIST_STORIES}, which doesn't exist`,
-      `${HERO}: is on /welcome, which scripts/pages.mjs doesn't list`,
-    ]);
-  });
-
-  it("fails an entry for a component that has its own stories now", () => {
+  it("passes a folder whose stories import its component", () => {
     expect(
-      check([ROW], ["src/features/applications/application-row/application-row.stories.tsx", LIST_STORIES], {
-        shownIn: { [ROW]: LIST_STORIES },
+      check([{ path: BADGE, files: ["badge.tsx", "badge.stories.tsx"] }], {
+        [`${BADGE}/badge.stories.tsx`]: 'import { Badge } from "@/components/ui/badge/badge";',
       }),
-    ).toEqual([expect.stringContaining(`${ROW}: has stories now`)]);
+    ).toEqual([]);
+  });
+
+  it("fails a folder with a component and no stories named after the folder", () => {
+    expect(check([{ path: BADGE, files: ["badge.tsx", "pill.stories.tsx"] }], {})).toEqual([
+      expect.stringMatching(/^src\/components\/ui\/badge: add badge\.stories\.tsx/),
+    ]);
+  });
+
+  it("fails a component file the folder's stories don't import", () => {
+    expect(
+      check([{ path: FIELD, files: ["field.tsx", "field-error.tsx", "field.stories.tsx"] }], {
+        [`${FIELD}/field.stories.tsx`]: 'import { Field } from "@/components/ui/field/field";',
+      }),
+    ).toEqual([`${FIELD}/field-error.tsx: import it in field.stories.tsx and give it its own stories`]);
+  });
+
+  it("skips a folder with no component, such as one of plain functions", () => {
+    expect(check([{ path: "src/features/shell/nav", files: ["nav.ts", "nav.test.ts"] }], {})).toEqual([]);
+  });
+
+  it("doesn't count a test or a story as a component", () => {
+    expect(
+      check([{ path: BADGE, files: ["badge.tsx", "badge.test.tsx", "badge.stories.tsx"] }], {
+        [`${BADGE}/badge.stories.tsx`]: 'import { Badge } from "@/components/ui/badge/badge";',
+      }),
+    ).toEqual([]);
   });
 
   it("passes on the current tree", () => {

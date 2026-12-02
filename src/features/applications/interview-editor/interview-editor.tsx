@@ -1,12 +1,14 @@
 "use client";
 
 import { updateInterviewAction } from "@/app/applications/actions";
+import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
 import { useSaveStatus, type SaveTracker } from "@/hooks/use-save-status";
 import { InterviewHeading } from "@/features/applications/interview-heading/interview-heading";
 import { InterviewNotesForm, PrepNotesForm, type NotesFieldName } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { InterviewProgress } from "@/features/applications/interview-progress/interview-progress";
 import { RoundNav } from "@/features/applications/round-nav/round-nav";
 import { isAbandoned, type Application, type Interview, type PrepLookBack, type PrepTakeaway } from "@/lib/applications";
+import { prefetchHrefs } from "@/lib/routes";
 import { interviewErrors, isValid } from "@/lib/validation";
 
 /**
@@ -27,6 +29,8 @@ export function InterviewEditor({
   /** Opens Edit details at once, as the application page's Add the date asks. */
   editDetails?: boolean;
 }) {
+  // The other Rounds, latest first, then the application page, also after a save expires them.
+  usePrefetchRoutes(prefetchHrefs(app, interview.id));
   const trackers = {
     what_they_asked: useSaveStatus(),
     how_it_went: useSaveStatus(),

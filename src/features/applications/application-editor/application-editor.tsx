@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
 import { ApplicationHeader, PostingHeader } from "@/features/applications/application-header/application-header";
 import { DetailsCard } from "@/features/applications/details-form/details-form";
 import { InterviewList } from "@/features/applications/interview-list/interview-list";
@@ -8,6 +9,7 @@ import { NextInterviewCard } from "@/features/applications/next-interview-card/n
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 import { RememberViewed } from "@/features/applications/recently-viewed/recently-viewed";
 import { interviewSections, isDone, type Application, type Posting, type PrepLookBack } from "@/lib/applications";
+import { prefetchHrefs } from "@/lib/routes";
 
 /**
  * Leaving with a detail typed but not saved asks first: the page puts this inside UnsavedChanges.
@@ -15,6 +17,8 @@ import { interviewSections, isDone, type Application, type Posting, type PrepLoo
  */
 export function ApplicationEditor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }) {
   const { next, later, completed, abandoned } = interviewSections(app);
+  // Every interview page, latest first, so the first click into one shows it at once.
+  usePrefetchRoutes(prefetchHrefs(app));
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <RememberViewed id={app.id} />

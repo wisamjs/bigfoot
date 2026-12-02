@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { Field, GroupLabel, RequiredNote } from "@/components/ui/field/field";
-import { hintedProps, invalidProps } from "@/components/ui/field/field-error";
+import { FieldError, hintedProps, invalidProps } from "@/components/ui/field/field-error";
 import { Input } from "@/components/ui/input/input";
 import { SaveStatus } from "@/components/ui/save-status/save-status";
 
@@ -107,5 +107,29 @@ export const Group: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("group", { name: "Date and time" })).toBeInTheDocument();
+  },
+};
+
+export const FieldErrorAlone: Story = {
+  render: () => <FieldError id="company-error" error="Enter the company’s name." />,
+  play: async ({ canvas }) => {
+    const error = canvas.getByText("Enter the company’s name.").parentElement!;
+    await expect(error).toHaveAttribute("id", "company-error");
+    await expect(error.querySelector("svg")).toBeNull();
+  },
+};
+
+export const FieldErrorWithIcon: Story = {
+  render: () => <FieldError id="link-error" error="Bigfoot can only read Ashby and Greenhouse postings." icon />,
+  play: async ({ canvas }) => {
+    const error = canvas.getByText("Bigfoot can only read Ashby and Greenhouse postings.").parentElement!;
+    await expect(error.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  },
+};
+
+export const FieldErrorNone: Story = {
+  render: () => <FieldError id="company-error" error={undefined} />,
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("#company-error")).toBeNull();
   },
 };

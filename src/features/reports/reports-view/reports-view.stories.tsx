@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { applications, postings, reportsApplications } from "@/test/pages";
-import { ReportsView } from "@/features/reports/reports-page/reports-view";
+import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 // The period comes from the URL (`?period=30d`), as a story's `query` sets it. Today is fixed
 // (src/test/pages.ts): every application was sent in the last 90 days, five in the last 30.

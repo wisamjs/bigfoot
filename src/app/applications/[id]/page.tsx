@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationPage, ApplicationPageSkeleton } from "@/features/applications";
-import { postingHref, prefetchHrefs } from "@/lib/routes";
-import { PrefetchRoutes } from "@/features/shell";
+import { postingHref } from "@/lib/routes";
 import { getApplications, getPostings } from "@/lib/api";
 import { nextInterview, prepLookBack } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
@@ -33,15 +32,11 @@ async function Application({ params }: Pick<PageProps<"/applications/[id]">, "pa
   }
   const next = nextInterview(app);
   return (
-    <>
-      <ApplicationPage
-        user={user}
-        app={app}
-        // Worked out here, from every application, so only what shows reaches the browser.
-        lookBack={next ? prepLookBack(applications, app, next) : undefined}
-      />
-      {/* Every interview page, latest first, so the first click into one shows it at once. */}
-      <PrefetchRoutes hrefs={prefetchHrefs(app)} />
-    </>
+    <ApplicationPage
+      user={user}
+      app={app}
+      // Worked out here, from every application, so only what shows reaches the browser.
+      lookBack={next ? prepLookBack(applications, app, next) : undefined}
+    />
   );
 }

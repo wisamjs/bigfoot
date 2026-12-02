@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { application, interview } from "@/test/applications";
-import { ReportsView } from "@/features/reports/reports-page/reports-view";
+import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
