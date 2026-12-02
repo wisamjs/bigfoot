@@ -1,14 +1,16 @@
 import type { ComponentType, ReactNode } from "react";
 import { Container, Card } from "@/components/ui";
-import { AppFooter } from "@/features/shell/app-footer/app-footer";
+import { AppShell, type ShellProps } from "@/features/shell/app-shell/app-shell";
 import { HomeBackLink } from "@/features/shell/back-links/back-links";
 
 /**
  * Without `children` it is the loading state, which mustn't hold a form that would throw away
- * what was typed. The page passes `guard` (UnsavedChanges), as shell can't import from a feature.
+ * what was typed. `user`, `current`, and `onAddPage` are the shell's. The page passes `guard` (UnsavedChanges), as shell can't import from a feature.
  */
 export function FormPage({
-  header,
+  user,
+  current,
+  onAddPage,
   title,
   subtitle,
   badge,
@@ -18,8 +20,7 @@ export function FormPage({
   guard: Guard,
   wide = false,
   children,
-}: {
-  header: ReactNode;
+}: ShellProps & {
   title: string;
   subtitle?: string;
   badge?: ReactNode;
@@ -40,15 +41,13 @@ export function FormPage({
   );
 
   return (
-    <>
-      {header}
+    <AppShell user={user} current={current} onAddPage={onAddPage}>
       <main id="main" className="py-12">
         <Container>
           <div className={`mx-auto flex flex-col gap-6 ${wide ? "" : "max-w-form"}`}>{Guard ? <Guard>{column}</Guard> : column}</div>
         </Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }
 

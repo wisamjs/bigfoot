@@ -2,7 +2,7 @@ import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PostingsList } from "@/features/applications/postings-list/postings-list";
-import { AppFooter, AppHeader } from "@/features/shell";
+import { AppShell } from "@/features/shell";
 import { Button, Card, Container, LoadingRegion, Skeleton } from "@/components/ui";
 import type { Posting } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
@@ -15,7 +15,7 @@ import { POSTINGS_HREF, SAVE_POSTING_HREF } from "@/lib/routes";
  */
 export function PostingsPage({ user, postings }: { user: CurrentUser; postings: Posting[] }) {
   return (
-    <PostingsLayout header={<AppHeader user={user} current={POSTINGS_HREF} />}>
+    <PostingsLayout user={user}>
       <PostingsList postings={postings} />
     </PostingsLayout>
   );
@@ -25,7 +25,7 @@ export function PostingsPage({ user, postings }: { user: CurrentUser; postings: 
 export function PostingsPageSkeleton() {
   return (
     <LoadingRegion label="Loading your postings…">
-      <PostingsLayout header={<AppHeader current={POSTINGS_HREF} />}>
+      <PostingsLayout>
         <Card edge="line" className="flex flex-col gap-5 p-5 sm:p-7">
           {[0, 1, 2].map((row) => (
             <div key={row} className="flex flex-col gap-2">
@@ -41,15 +41,14 @@ export function PostingsPageSkeleton() {
 }
 
 /** The heading and Save posting over the card, shared by the page and its skeleton so they can't drift apart. */
-function PostingsLayout({ header, children }: { header: ReactNode; children: ReactNode }) {
+function PostingsLayout({ user, children }: { user?: CurrentUser; children: ReactNode }) {
   return (
-    <>
-      {header}
+    <AppShell user={user} current={POSTINGS_HREF}>
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
           <div className="flex items-center justify-between gap-4">
             <h1 className="m-0 type-page-title text-heading">Postings</h1>
-            {/* The header's + is the brand add, so this one is secondary (buttons.md, Action Hierarchy). */}
+            {/* The shell's + is the brand add, so this one is secondary (buttons.md, Action Hierarchy). */}
             <Button asChild variant="secondary" className="max-sm:hidden">
               <Link href={SAVE_POSTING_HREF}>
                 <Bookmark className="size-4" aria-hidden />
@@ -60,7 +59,6 @@ function PostingsLayout({ header, children }: { header: ReactNode; children: Rea
           {children}
         </Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }

@@ -21,7 +21,7 @@ export const SAVE_POSTING_HREF = `${ADD_APPLICATION_HREF}?${new URLSearchParams(
 /** The postings list. */
 export const POSTINGS_HREF = "/postings";
 
-/** The Add interview page with no application chosen, opened from the header's +. */
+/** The Add interview page with no application chosen, opened from the shell's +. */
 export const ADD_INTERVIEW_HREF = "/interviews/new";
 
 /** The applications list's search param for its progress filter: `?progress=waiting`. */
@@ -37,7 +37,7 @@ export const APPLICATION_PARAM = "application";
 
 /**
  * The Add interview page with `applicationId` already chosen, from an application's own Add
- * interview. The header's + opens `ADD_INTERVIEW_HREF`, with none chosen.
+ * interview. The shell's + opens `ADD_INTERVIEW_HREF`, with none chosen.
  */
 export function addInterviewHref(applicationId: string) {
   return `${ADD_INTERVIEW_HREF}?${new URLSearchParams({ [APPLICATION_PARAM]: applicationId })}`;

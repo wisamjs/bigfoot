@@ -11,13 +11,13 @@ export function loadedText(page, state) {
 }
 
 /**
- * Opens Add application as a job seeker does, from the header's +: "+ Add", then its menu's
- * Add application on a wide screen; on a phone, the floating +, then its drawer's. Cards
+ * Opens Add application as a job seeker does: the sidebar's "+ Add", then its menu's Add
+ * application, from 1024 px; under it, the header's floating +, then its drawer's. Cards
  * and page headings have no adds of their own.
  */
 const OPEN_ADD_APPLICATION = [
   // A Radix menu opens on pointerdown; the phone's drawer opens on the click.
-  { click: 'header button[aria-label="Add"]', pointer: true },
+  { click: ':is(header, [data-slot="sidebar"]) button[aria-label="Add"]', pointer: true },
   { click: '[role="menuitem"], [role="dialog"] a', text: "Add application" },
 ];
 
@@ -45,10 +45,10 @@ export const PAGES = [
     states: [
       // No applications: Bigfoot and a way to add the first, in place of the cards.
       { name: "no-applications", applications: "none", steps: [], expect: "Your search starts here" },
-      // The avatar's menu on a laptop, the three-line menu on a phone: whichever is shown.
+      // The sidebar's account menu on a laptop, the header's three-line menu on a phone: whichever is shown.
       {
         name: "header-menu",
-        steps: [{ click: 'header button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
+        steps: [{ click: ':is(header, [data-slot="sidebar"]) button[aria-expanded]:not([aria-label="Add"])', pointer: true }],
         expect: "Sign out",
       },
     ],
@@ -129,7 +129,7 @@ export const PAGES = [
       // checked by its stories instead (applications-page.stories.tsx, FilterMenuMobile).
       { name: "applications-filtered", steps: [{ click: 'button[role="radio"]', text: "Done" }], expect: "Showing 2 Done" },
       { name: "applications-none", applications: "none", steps: [], expect: "Your search starts here" },
-      // Add application opens over the list, from the header's + Add menu: a
+      // Add application opens over the list, from the sidebar's + Add menu: a
       // dialog at a laptop's width; the phone's sheet is checked by its stories
       // (add-application-dialog.stories.tsx).
       { name: "add-application", steps: [...OPEN_ADD_APPLICATION], expect: "From Ashby or Greenhouse" },

@@ -4,7 +4,8 @@ import { signOutAction } from "@/app/actions";
 import type { CurrentUser } from "@/lib/current-user";
 import { AppHeader } from "@/features/shell/app-header/app-header";
 
-// The header of signed-in pages. Sign out is mocked (src/app/__mocks__/actions.ts).
+// The header of signed-in pages under 1024 px; from 1024 px the sidebar takes its place
+// (app-sidebar.stories.tsx). Sign out is mocked (src/app/__mocks__/actions.ts).
 const user: CurrentUser = {
   id: "u1",
   name: "Alex Morgan",
@@ -17,106 +18,17 @@ const meta = {
   component: AppHeader,
   args: { user, current: "/home" },
   parameters: { layout: "fullscreen" },
+  globals: { viewport: { value: "phone", isRotated: false } },
 } satisfies Meta<typeof AppHeader>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvasElement.querySelector('img[src*="bigfoot-welcome"]')).toHaveAttribute("alt", "");
-    await expect(canvas.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
-    await expect(canvas.getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
-    await expect(canvas.getByRole("button", { name: "Account menu, Alex Morgan" })).toHaveTextContent("AM");
-    // The + Add sits just before the avatar; no dark mode toggle, which is in the avatar's
-    // menu, and the phone's menu isn't shown.
-    await expect(canvas.getByRole("button", { name: "Add" })).toHaveClass("btn-brand");
-    await expect(canvas.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
-    await expect(canvas.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
-  },
-};
-
-/** The wide header's controls, left to right, on one line. */
-const WIDE_LINE: [role: "link" | "button", name: string][] = [
-  ["link", "Bigfoot home"],
-  ["link", "Home"],
-  ["link", "Postings"],
-  ["link", "Applications"],
-  ["link", "Interviews"],
-  ["button", "Add"],
-  ["button", "Account menu, Alex Morgan"],
-];
-
-const WIDE = { globals: { viewport: { value: "wide", isRotated: false } } } satisfies Story;
+const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } satisfies Story;
+const NARROW_PHONE = { globals: { viewport: { value: "mobile1", isRotated: false } } } satisfies Story;
 const NARROW_WIDE = { globals: { viewport: { value: "narrowWide", isRotated: false } } } satisfies Story;
-
-export const Wide: Story = {
-  ...WIDE,
-  play: async ({ canvasElement }) => {
-    await expectOneLine(canvasElement, WIDE_LINE);
-    const doc = canvasElement.ownerDocument.documentElement;
-    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-  },
-};
-
-export const WideLight: Story = { ...Wide, globals: { ...WIDE.globals, theme: "light" } };
-
-export const NarrowWide: Story = { ...NARROW_WIDE, play: Wide.play };
-
-export const NarrowWideLight: Story = { ...NarrowWide, globals: { ...NARROW_WIDE.globals, theme: "light" } };
-
-export const AddOpen: Story = {
-  play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add" }));
-    const menu = await screen.findByRole("menu");
-    await expect(canvasElement.querySelector("header")).toContainElement(menu);
-    const items = within(menu).getAllByRole("menuitem");
-    await expect(items.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
-      ["Add application", "/applications/new"],
-      ["Save posting", "/applications/new?save=posting"],
-      ["Add interview", "/interviews/new"],
-    ]);
-    await expect(items.map((item) => item.querySelectorAll("svg").length)).toEqual([1, 1, 1]);
-  },
-};
-
-export const AddByKeyboard: Story = {
-  play: async ({ canvas }) => {
-    const trigger = canvas.getByRole("button", { name: "Add" });
-    trigger.focus();
-    await userEvent.keyboard("{Enter}");
-    const menu = await screen.findByRole("menu");
-    await expect(within(menu).getByRole("menuitem", { name: "Add application" })).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
-    await expect(trigger).toHaveFocus();
-  },
-};
-
-export const Postings: Story = {
-  args: { current: "/postings" },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Postings" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
-  },
-};
-
-export const Applications: Story = {
-  args: { current: "/applications" },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Applications" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
-  },
-};
-
-export const Interviews: Story = {
-  args: { current: "/interviews" },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Interviews" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
-  },
-};
+const BELOW_SIDEBAR = { globals: { viewport: { value: "belowSidebar", isRotated: false } } } satisfies Story;
+const SIDEBAR = { globals: { viewport: { value: "sidebar", isRotated: false } } } satisfies Story;
 
 /** The header's controls, left to right, each ending before the next begins and inside the bar. */
 async function expectOneLine(canvasElement: HTMLElement, controls: [role: "link" | "button", name: string][]) {
@@ -131,11 +43,8 @@ async function expectOneLine(canvasElement: HTMLElement, controls: [role: "link"
   await expect(misplaced).toEqual([]);
 }
 
-const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } satisfies Story;
-const NARROW_PHONE = { globals: { viewport: { value: "mobile1", isRotated: false } } } satisfies Story;
-
 /**
- * On a phone: only Bigfoot and the three-line menu, on one line with no sideways scroll.
+ * Under 1024 px: only Bigfoot and the three-line menu, on one line with no sideways scroll.
  * No pills, no avatar, and no dark mode toggle, which is in the menu. The + floats at the
  * screen's bottom right instead: a 56 px circle, 16 px in from each edge.
  */
@@ -174,7 +83,22 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Po
   const dark = within(menu).getByRole("button", { name: "Dark mode" });
   await expect(dark).toBeVisible();
   const close = within(menu).getByRole("button", { name: "Close menu" });
-  const links = within(within(menu).getByRole("navigation", { name: "Signed in" })).getAllByRole("link");
+  const nav = within(menu).getByRole("navigation", { name: "Signed in" });
+  await expect(
+    within(nav)
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent),
+  ).toEqual(["Overview", "Your search"]);
+  const links = within(nav).getAllByRole("link");
+  await expect(
+    links.map(
+      (link) =>
+        link
+          .querySelector("svg")
+          ?.getAttribute("class")
+          ?.match(/lucide-(house|bookmark|briefcase|calendar)\b/)?.[1] ?? null,
+    ),
+  ).toEqual(["house", "bookmark", "briefcase", "calendar", null]);
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
     ["Home", "/home"],
     ["Postings", "/postings"],
@@ -311,78 +235,21 @@ export const PhoneDarkMode: Story = {
 
 export const PhoneLoading: Story = { ...PHONE, args: { user: undefined } };
 
-export const Account: Story = {
-  args: { current: undefined },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Bigfoot home" })).toHaveAttribute("href", "/home");
-    await expect(canvas.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
-    await expect(canvas.getByRole("link", { name: "Applications" })).not.toHaveAttribute("aria-current");
-    await expect(canvas.queryByRole("link", { name: "Account" })).not.toBeInTheDocument();
+export const NarrowWide: Story = {
+  ...NARROW_WIDE,
+  play: async ({ canvasElement }) => {
+    await expectPhoneHeader(canvasElement);
+    await expectPhoneMenu(canvasElement, "Home");
   },
 };
 
-export const MenuOpen: Story = {
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
-    const menu = screen.getByRole("menu");
-    await expect([...menu.querySelectorAll('[role^="menuitem"]')].map((item) => [item.getAttribute("role"), item.textContent])).toEqual([
-      ["menuitem", "Account"],
-      ["menuitemcheckbox", "Dark mode"],
-      ["menuitem", "Sign out"],
-    ]);
-    await expect(within(menu).getByText("alex.morgan@example.com")).toBeVisible();
-    await expect(within(menu).getByRole("menuitem", { name: "Account" })).toHaveAttribute("href", "/account");
-    await userEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));
-    await expect(signOutAction).toHaveBeenCalled();
-  },
-};
+export const BelowSidebar: Story = { ...BELOW_SIDEBAR, play: NarrowWide.play };
 
-export const MenuDarkMode: Story = {
-  globals: { theme: "light" },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Account menu, Alex Morgan" }));
-    const menu = screen.getByRole("menu");
-    const dark = within(menu).getByRole("menuitemcheckbox", { name: "Dark mode" });
-    const icon = () => [...dark.querySelectorAll("svg")].find((svg) => svg.checkVisibility())?.getAttribute("class");
-    await expect(dark).toHaveAttribute("aria-checked", "false");
-    await expect(icon()).toMatch(/lucide-moon/);
-    await userEvent.click(dark);
-    await waitFor(() => expect(dark).toHaveAttribute("aria-checked", "true"));
-    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    await expect(icon()).toMatch(/lucide-sun/);
-    await expect(screen.getByRole("menu")).toBeVisible();
-    dark.focus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(dark).toHaveAttribute("aria-checked", "false"));
-    await expect(screen.getByRole("menu")).toBeVisible();
-  },
-};
+export const BelowSidebarLight: Story = { ...BELOW_SIDEBAR, globals: { ...BELOW_SIDEBAR.globals, theme: "light" }, play: NarrowWide.play };
 
-export const MenuByKeyboard: Story = {
-  play: async ({ canvas }) => {
-    canvas.getByRole("button", { name: "Account menu, Alex Morgan" }).focus();
-    await userEvent.keyboard("{Enter}");
-    const menu = screen.getByRole("menu");
-    await expect(within(menu).getAllByRole("menuitem")[0]).toHaveFocus();
-  },
-};
-
-export const Loading: Story = {
-  args: { user: undefined },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Add" })).toBeVisible();
-  },
-};
-
-export const LongText: Story = {
-  args: {
-    user: {
-      ...user,
-      name: "Alexandra Morgan-Harrison Wellington",
-      email: "alexandra.morgan-harrison.wellington@northern-lights-cooperative.example.com",
-    },
-  },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: /^Account menu/ }));
+export const AtSidebarWidth: Story = {
+  ...SIDEBAR,
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("header")!.checkVisibility()).toBe(false);
   },
 };

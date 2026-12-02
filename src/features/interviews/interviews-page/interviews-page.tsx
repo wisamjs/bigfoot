@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { InterviewLists, InterviewListsSkeleton } from "@/features/interviews/interview-lists/interview-lists";
-import { AppFooter, AppHeader, SummaryLine } from "@/features/shell";
+import { AppShell, SummaryLine } from "@/features/shell";
 import { Container, LoadingRegion, Skeleton } from "@/components/ui";
 import {
   getCalendarInterviews,
@@ -19,10 +19,7 @@ import type { CurrentUser } from "@/lib/current-user";
  */
 export function InterviewsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   return (
-    <InterviewsLayout
-      header={<AppHeader user={user} current="/interviews" />}
-      summary={<SummaryLine counts={interviewsSummary(applications)} />}
-    >
+    <InterviewsLayout user={user} summary={<SummaryLine counts={interviewsSummary(applications)} />}>
       <InterviewLists
         upcoming={getUpcoming(applications)}
         unscheduled={getUnscheduled(applications)}
@@ -42,7 +39,6 @@ export function InterviewsPageSkeleton() {
   return (
     <LoadingRegion label="Loading your interviews…">
       <InterviewsLayout
-        header={<AppHeader current="/interviews" />}
         summary={
           <p className="m-0">
             <Skeleton className="inline-block h-4 w-56 max-w-full align-middle" />
@@ -58,12 +54,11 @@ export function InterviewsPageSkeleton() {
 /**
  * The page's layout, shared by the page and its skeleton so they can't drift apart: the heading, the
  * summary line, then the lists, as the applications page is laid out. No add in the heading: the
- * header's + adds.
+ * shell's + adds.
  */
-function InterviewsLayout({ header, summary, children }: { header: ReactNode; summary: ReactNode; children: ReactNode }) {
+function InterviewsLayout({ user, summary, children }: { user?: CurrentUser; summary: ReactNode; children: ReactNode }) {
   return (
-    <>
-      {header}
+    <AppShell user={user} current="/interviews">
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -73,7 +68,6 @@ function InterviewsLayout({ header, summary, children }: { header: ReactNode; su
           {children}
         </Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }

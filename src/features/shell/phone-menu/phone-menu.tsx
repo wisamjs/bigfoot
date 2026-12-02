@@ -4,7 +4,8 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button, Container, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui";
-import { NONE, type HeaderMenuProps } from "@/features/shell/header-menu/header-menu";
+import { NONE, type MenuItems } from "@/features/shell/header-menu/header-menu";
+import type { CurrentPage, NavLink } from "@/features/shell/nav/nav";
 import { switchMode, useDarkMode } from "@/features/shell/theme-toggle/theme-toggle";
 import { HeaderMark } from "@/features/shell/wordmark/wordmark";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -13,23 +14,39 @@ const BAR = "flex h-18 items-center gap-1 max-[359px]:px-3";
 const SQUARE =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-heading transition-colors hover:bg-card-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
+/** Up to which width the menu shows: a phone's for the journey, or up to the sidebar's 1024 px. */
+const UNTIL = {
+  sm: { wider: "(min-width: 640px)", hidden: "sm:hidden" },
+  lg: { wider: "(min-width: 1024px)", hidden: "lg:hidden" },
+} as const;
+
+/** The top-level pages under their groups' names: `NAV_SECTIONS`. */
+type Sections = readonly { group: string; links: readonly NavLink[] }[];
+
 /**
- * The header's menu on a phone, a Dialog over the whole screen. Its top bar matches the header's,
- * so the menu seems to take over from it. It closes by itself if the window widens past a phone's.
+ * The header's menu, a Dialog over the whole screen. Its top bar matches the header's, so the menu
+ * seems to take over from it. It closes by itself once the window is wider than `until`.
  */
-export function PhoneMenu({ who, pages = NONE, current, links = NONE, action, home }: Omit<HeaderMenuProps, "label" | "avatar">) {
+export function PhoneMenu({
+  who,
+  sections = NONE,
+  current,
+  links = NONE,
+  action,
+  home,
+  until = "sm",
+}: MenuItems & { sections?: Sections; current?: CurrentPage; home?: string; until?: keyof typeof UNTIL }) {
   const [open, setOpen] = useState(false);
   const [running, startRun] = useTransition();
   const dark = useDarkMode();
-  // Closed for good, not just hidden, once the window is wider than a phone's.
-  if (useMediaQuery("(min-width: 640px)") && open) setOpen(false);
+  // Closed for good, not just hidden, once the window is wider than `until`.
+  if (useMediaQuery(UNTIL[until].wider) && open) setOpen(false);
   // Not DialogClose around each link: Next.js's <Link> prevents the click's default, which stops it.
   const close = () => setOpen(false);
-  const rows = [...pages, ...links];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger aria-label="Menu" className={`${SQUARE} ml-auto sm:hidden`}>
+      <DialogTrigger aria-label="Menu" className={`${SQUARE} ml-auto ${UNTIL[until].hidden}`}>
         <Menu className="size-5" aria-hidden />
       </DialogTrigger>
       <DialogContent
@@ -52,21 +69,7 @@ export function PhoneMenu({ who, pages = NONE, current, links = NONE, action, ho
             <span className="block font-semibold break-words text-heading">{who.title}</span>
             {who.detail && <span className="block type-meta break-words text-body">{who.detail}</span>}
           </p>
-          {rows.length > 0 && (
-            <nav aria-label="Signed in">
-              <ul className="m-0 list-none p-0">
-                {rows.map(({ href, label }) => (
-                  <li key={href}>
-                    <Button variant="row" asChild className="aria-[current=page]:font-bold aria-[current=page]:text-heading">
-                      <Link href={href} aria-current={href === current ? "page" : undefined} onClick={close}>
-                        {label}
-                      </Link>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          <MenuLinks sections={sections} links={links} current={current} close={close} />
           {/* The header toggle's icons: a moon in light mode, a sun in dark mode, pressed while dark. */}
           <Button variant="row" aria-pressed={dark} onClick={switchMode} className="justify-between gap-4">
             Dark mode
@@ -81,5 +84,54 @@ export function PhoneMenu({ who, pages = NONE, current, links = NONE, action, ho
         </Container>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The menu's links: the top-level pages under their groups' names, then `links`. */
+function MenuLinks({
+  sections,
+  links,
+  current,
+  close,
+}: {
+  sections: Sections;
+  links: NonNullable<MenuItems["links"]>;
+  current?: CurrentPage;
+  close: () => void;
+}) {
+  if (sections.length === 0 && links.length === 0) return null;
+  return (
+    <nav aria-label="Signed in">
+      {sections.map(({ group, links: pages }) => (
+        <div key={group} className="pt-6">
+          <h3 className="m-0 type-eyebrow text-body">{group}</h3>
+          <ul className="m-0 list-none p-0">
+            {pages.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <Button variant="row" asChild className="gap-3 aria-[current=page]:font-bold aria-[current=page]:text-heading">
+                  <Link href={href} aria-current={href === current ? "page" : undefined} onClick={close}>
+                    <Icon className="size-5" aria-hidden />
+                    {label}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {links.length > 0 && (
+        <ul className="m-0 list-none p-0">
+          {links.map(({ href, label }) => (
+            <li key={href}>
+              <Button variant="row" asChild>
+                <Link href={href} onClick={close}>
+                  {label}
+                </Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
   );
 }

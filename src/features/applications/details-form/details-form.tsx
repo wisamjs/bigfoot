@@ -169,7 +169,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
  */
 function DetailsText({ app, onAdd }: { app: Application | Posting; onAdd: (name: DetailField) => void }) {
   return (
-    <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-1">
+    <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5 xl:grid-cols-1">
       {!isPosting(app) && (
         <Detail term="Applied">
           <AppliedOn date={app.applied_on} />
@@ -180,7 +180,7 @@ function DetailsText({ app, onAdd }: { app: Application | Posting; onAdd: (name:
           <Ended app={app} onAdd={() => onAdd("done_on")} />
         </Detail>
       )}
-      <Detail term="Salary" className="order-last col-span-2 lg:order-none lg:col-span-1">
+      <Detail term="Salary" className="order-last col-span-2 xl:order-none xl:col-span-1">
         <Salary salary={app.salary} onAdd={() => onAdd("salary")} />
       </Detail>
       <Detail term="Posting link">

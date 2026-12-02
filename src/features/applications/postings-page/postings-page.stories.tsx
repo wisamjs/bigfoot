@@ -35,8 +35,8 @@ export const Desktop: Story = {
     await expect(
       within(nav)
         .getAllByRole("link")
-        .map((link) => link.textContent),
-    ).toEqual(["Home", "Postings", "Applications", "Interviews"]);
+        .map((link) => link.getAttribute("aria-label") ?? link.textContent),
+    ).toEqual(["Bigfoot home", "Home", "Postings", "Applications", "Interviews"]);
     await expect(canvas.getAllByRole("button", { name: /^Mark applied/ })).toHaveLength(2);
     await expect(canvas.queryByRole("radiogroup")).not.toBeInTheDocument();
     await expectNoSidewaysScroll(canvasElement);

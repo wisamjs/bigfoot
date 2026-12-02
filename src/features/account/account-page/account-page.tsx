@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronDown, Download } from "lucide-react";
 import { Avatar } from "@/components/shared";
-import { AppFooter, AppHeader } from "@/features/shell";
+import { AppShell } from "@/features/shell";
 import { AccessTokens } from "@/features/account/access-tokens/access-tokens";
 import { deletedApplicationsText } from "@/features/account/account-page/account-text";
 import { DeleteAccountForm } from "@/features/account/delete-account-form/delete-account-form";
@@ -56,8 +56,7 @@ function AccountLayout({
   apiUrl?: string;
 }) {
   return (
-    <>
-      <AppHeader user={user} />
+    <AppShell user={user}>
       <main id="main" className="py-12">
         <Container>
           <div className="mx-auto flex max-w-form flex-col gap-8">
@@ -179,8 +178,7 @@ function AccountLayout({
           </div>
         </Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }
 

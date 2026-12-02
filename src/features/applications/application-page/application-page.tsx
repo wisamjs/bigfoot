@@ -4,7 +4,7 @@ import { ApplicationEditor, PostingEditor } from "@/features/applications/applic
 import { ApplicationNotFound, PostingNotFound } from "@/features/applications/application-not-found/application-not-found";
 import { DeletedNotice } from "@/features/applications/deleted-notice/deleted-notice";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
-import { AppFooter, AppHeader, ApplicationsBackLink, FormPage, PostingsBackLink } from "@/features/shell";
+import { AppShell, ApplicationsBackLink, FormPage, PostingsBackLink, type ShellProps } from "@/features/shell";
 import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 import { POSTINGS_HREF } from "@/lib/routes";
@@ -20,7 +20,8 @@ import { POSTINGS_HREF } from "@/lib/routes";
 export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; app: Application; lookBack: PrepLookBack | undefined }) {
   return (
     <FormPage
-      header={<AppHeader user={user} current="/applications" />}
+      user={user}
+      current="/applications"
       title={app.company}
       back={<ApplicationsBackLink />}
       notice={<DeletedNotice />}
@@ -35,24 +36,18 @@ export function ApplicationPage({ user, app, lookBack }: { user: CurrentUser; ap
 /** A posting's page (/postings/[id]), under "← Postings". Once applied to, its address opens the application's page. */
 export function PostingPage({ user, posting }: { user: CurrentUser; posting: Posting }) {
   return (
-    <FormPage
-      header={<AppHeader user={user} current={POSTINGS_HREF} />}
-      title={posting.company}
-      back={<PostingsBackLink />}
-      guard={UnsavedChanges}
-      wide
-    >
+    <FormPage user={user} current={POSTINGS_HREF} title={posting.company} back={<PostingsBackLink />} guard={UnsavedChanges} wide>
       <PostingEditor posting={posting} />
     </FormPage>
   );
 }
 
 export function PostingPageSkeleton() {
-  return <FormPage header={<AppHeader current={POSTINGS_HREF} />} title="Posting" back={<PostingsBackLink />} wide />;
+  return <FormPage current={POSTINGS_HREF} title="Posting" back={<PostingsBackLink />} wide />;
 }
 
 export function ApplicationPageSkeleton() {
-  return <FormPage header={<AppHeader current="/applications" />} title="Application" back={<ApplicationsBackLink />} wide />;
+  return <FormPage current="/applications" title="Application" back={<ApplicationsBackLink />} wide />;
 }
 
 /**
@@ -67,7 +62,7 @@ export function ApplicationNotFoundPage({
   applications: { id: string; company: string; title: string }[];
 }) {
   return (
-    <NotFoundLayout header={<AppHeader user={user} current="/applications" />}>
+    <NotFoundLayout user={user} current="/applications">
       <ApplicationNotFound applications={applications} />
     </NotFoundLayout>
   );
@@ -79,20 +74,18 @@ export function ApplicationNotFoundPage({
  */
 export function PostingNotFoundPage({ user }: { user?: CurrentUser }) {
   return (
-    <NotFoundLayout header={<AppHeader user={user} current={POSTINGS_HREF} />}>
+    <NotFoundLayout user={user} current={POSTINGS_HREF}>
       <PostingNotFound />
     </NotFoundLayout>
   );
 }
 
-function NotFoundLayout({ header, children }: { header: ReactNode; children: ReactNode }) {
+function NotFoundLayout({ children, ...shell }: ShellProps & { children: ReactNode }) {
   return (
-    <>
-      {header}
+    <AppShell {...shell}>
       <main id="main" className="py-12">
         <Container>{children}</Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }

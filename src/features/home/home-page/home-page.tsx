@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { AppFooter, AppHeader } from "@/features/shell";
+import { AppShell } from "@/features/shell";
 import { NextInterviewCard, NextInterviewCardSkeleton, NoApplications } from "@/features/applications";
 import { UpcomingInterviews, UpcomingInterviewsSkeleton } from "@/features/interviews";
 import { Card, CardHeader, CardTitle, Container, LoadingRegion } from "@/components/ui";
@@ -12,10 +12,9 @@ import type { CurrentUser } from "@/lib/current-user";
  * page holds the applications, so Home has no card of them.
  */
 export function HomePage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
-  const header = <AppHeader user={user} current="/home" />;
   if (applications.length === 0) {
     return (
-      <HomeLayout header={header} nextUp={null}>
+      <HomeLayout user={user} nextUp={null}>
         <Card edge="brand">
           <NoApplications />
         </Card>
@@ -27,7 +26,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
   const next = upcoming[0];
   return (
     <HomeLayout
-      header={header}
+      user={user}
       nextUp={
         next && (
           <NextInterviewCard
@@ -54,7 +53,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
 export function HomePageSkeleton() {
   return (
     <LoadingRegion label="Loading Home…">
-      <HomeLayout header={<AppHeader current="/home" />} nextUp={<NextInterviewCardSkeleton />}>
+      <HomeLayout nextUp={<NextInterviewCardSkeleton />}>
         <InterviewsCard>
           <UpcomingInterviewsSkeleton />
         </InterviewsCard>
@@ -68,29 +67,27 @@ export function HomePageSkeleton() {
  * screen-reader heading, then the next up card beside `children` on wide screens, above it on narrow
  * ones. With no next up card, `children` takes the whole row, leaving no empty column.
  */
-function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: ReactNode; children: ReactNode }) {
+function HomeLayout({ user, nextUp, children }: { user?: CurrentUser; nextUp: ReactNode; children: ReactNode }) {
   return (
-    <>
-      {header}
+    <AppShell user={user} current="/home">
       <main id="main" className="py-8 sm:pb-16">
         <Container className="flex flex-col gap-6">
           {/* No visible heading or summary line: Home opens on its cards, and the
-              header's current pill names it. The heading stays for screen readers. */}
+              sidebar's marked Home names it. The heading stays for screen readers. */}
           <h1 className="sr-only">Home</h1>
-          <div className={cn("grid items-start gap-6", nextUp && "lg:grid-cols-[minmax(0,1fr)_23.75rem]")}>
+          <div className={cn("grid items-start gap-6", nextUp && "xl:grid-cols-[minmax(0,1fr)_23.75rem]")}>
             {nextUp}
             {children}
           </div>
         </Container>
       </main>
-      <AppFooter />
-    </>
+    </AppShell>
   );
 }
 
 /**
  * The interviews card: its title over `children`, what's booked after the next up card. No add of
- * its own: the header's + adds.
+ * its own: the shell's + adds.
  */
 function InterviewsCard({ children }: { children: ReactNode }) {
   return (
