@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Lightbulb } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
+import { TakeawayBox } from "@/components/shared";
 import { DaysFromToday, ShortDay } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
 import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";
@@ -16,7 +17,9 @@ export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
       {takeaways.length > 0 && (
         <ul aria-label="Takeaways for this interview" className="m-0 flex list-none flex-col gap-3 p-0">
           {takeaways.map((takeaway) => (
-            <TakeawayBox key={takeaway.rule} takeaway={takeaway} />
+            <TakeawayBox key={takeaway.rule} source={<TakeawaySource takeaway={takeaway} />}>
+              {takeaway.interview.takeaway ?? ""}
+            </TakeawayBox>
           ))}
         </ul>
       )}
@@ -26,33 +29,26 @@ export function PrepLookBack({ lookBack }: { lookBack: LookBack }) {
 }
 
 /** One from this application names its interview by title; one from elsewhere, by the category they share. */
-function TakeawayBox({ takeaway: { rule, application, interview } }: { takeaway: PrepTakeaway }) {
+function TakeawaySource({ takeaway: { rule, application, interview } }: { takeaway: PrepTakeaway }) {
+  if (rule === "same_application") {
+    return (
+      <>
+        Takeaway from {interview.title}
+        {interview.at !== null && (
+          <>
+            <Dot />
+            <ShortDay at={interview.at} />
+          </>
+        )}
+      </>
+    );
+  }
   return (
-    <li className="flex min-w-0 gap-3 rounded-card bg-surface p-4">
-      <Lightbulb className="mt-0.5 size-5 shrink-0 text-fg-brand" aria-hidden />
-      <div className="min-w-0">
-        <p className="m-0 text-sm text-body">
-          {rule === "same_application" ? (
-            <>
-              Takeaway from {interview.title}
-              {interview.at !== null && (
-                <>
-                  <Dot />
-                  <ShortDay at={interview.at} />
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              From your last {categoryLabel(interview.category)}
-              <Dot />
-              {application.company}
-            </>
-          )}
-        </p>
-        <p className="m-0 mt-1 text-base break-words text-heading">{interview.takeaway}</p>
-      </div>
-    </li>
+    <>
+      From your last {categoryLabel(interview.category)}
+      <Dot />
+      {application.company}
+    </>
   );
 }
 

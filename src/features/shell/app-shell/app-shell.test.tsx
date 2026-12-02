@@ -74,6 +74,7 @@ describe("AppShell's sidebar (BIG-338)", () => {
     ).toEqual([
       ["Bigfoot home", "/home"],
       ["Home", "/home"],
+      ["Reports", "/reports"],
       ["Postings", "/postings"],
       ["Applications", "/applications"],
       ["Interviews", "/interviews"],
@@ -176,6 +177,7 @@ describe("AppShell's header", () => {
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("aria-current")])).toEqual([
       ["Home", "/home", null],
+      ["Reports", "/reports", null],
       ["Postings", "/postings", null],
       ["Applications", "/applications", "page"],
       ["Interviews", "/interviews", null],

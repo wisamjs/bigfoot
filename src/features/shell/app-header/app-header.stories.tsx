@@ -71,7 +71,10 @@ async function expectPhoneHeader(canvasElement: HTMLElement) {
  * The phone's menu, open: it takes over the whole screen, `current` is marked, and each row is at
  * least 44 px tall.
  */
-async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Postings" | "Applications" | "Interviews" | null) {
+async function expectPhoneMenu(
+  canvasElement: HTMLElement,
+  current: "Home" | "Reports" | "Postings" | "Applications" | "Interviews" | null,
+) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
   const menu = await screen.findByRole("dialog", { name: "Menu" });
   const doc = canvasElement.ownerDocument.documentElement;
@@ -96,11 +99,12 @@ async function expectPhoneMenu(canvasElement: HTMLElement, current: "Home" | "Po
         link
           .querySelector("svg")
           ?.getAttribute("class")
-          ?.match(/lucide-(house|bookmark|briefcase|calendar)\b/)?.[1] ?? null,
+          ?.match(/lucide-(house|chart-column|bookmark|briefcase|calendar)\b/)?.[1] ?? null,
     ),
-  ).toEqual(["house", "bookmark", "briefcase", "calendar", null]);
+  ).toEqual(["house", "chart-column", "bookmark", "briefcase", "calendar", null]);
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
     ["Home", "/home"],
+    ["Reports", "/reports"],
     ["Postings", "/postings"],
     ["Applications", "/applications"],
     ["Interviews", "/interviews"],

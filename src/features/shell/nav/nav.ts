@@ -1,4 +1,4 @@
-import { Bookmark, Briefcase, BriefcaseBusiness, Calendar, CalendarPlus, House, type LucideIcon } from "lucide-react";
+import { Bookmark, Briefcase, BriefcaseBusiness, Calendar, CalendarPlus, ChartColumn, House, type LucideIcon } from "lucide-react";
 import { ADD_APPLICATION_HREF, ADD_INTERVIEW_HREF, POSTINGS_HREF, SAVE_POSTING_HREF } from "@/lib/routes";
 
 /** The groups the top-level pages sit under, in order, in the sidebar and the header's menu. */
@@ -11,6 +11,7 @@ export const NAV_GROUPS = ["Overview", "Your search"] as const;
  */
 export const NAV_LINKS = [
   { href: "/home", label: "Home", group: "Overview", Icon: House },
+  { href: "/reports", label: "Reports", group: "Overview", Icon: ChartColumn },
   { href: POSTINGS_HREF, label: "Postings", group: "Your search", Icon: Bookmark },
   { href: "/applications", label: "Applications", group: "Your search", Icon: Briefcase },
   { href: "/interviews", label: "Interviews", group: "Your search", Icon: Calendar },

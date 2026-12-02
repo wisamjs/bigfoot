@@ -17,6 +17,8 @@ export {
   progressCellClasses,
 } from "@/components/shared/application-table-row/application-table-row";
 export { Avatar, initials } from "@/components/shared/avatar/avatar";
+export { CategoryBadge } from "@/components/shared/category-badge/category-badge";
+export { EmptyAddApplicationLink } from "@/components/shared/empty-add-application-link/empty-add-application-link";
 export { interviewDayMarks, type AheadDot } from "@/components/shared/day-marks/day-marks";
 export { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
 export { EmptyState } from "@/components/shared/empty-state/empty-state";
@@ -45,6 +47,7 @@ export { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components
 export { InterviewGroup, InterviewGroupSkeleton, type InterviewGroupLevel } from "@/components/shared/interview-group/interview-group";
 export { InterviewItem } from "@/components/shared/interview-item/interview-item";
 export { SampleBadge } from "@/components/shared/sample-badge/sample-badge";
+export { TakeawayBox } from "@/components/shared/takeaway-box/takeaway-box";
 export {
   ABANDONED_PILL,
   CATEGORY_TONE,

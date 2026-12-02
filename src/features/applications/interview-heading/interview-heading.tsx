@@ -29,7 +29,7 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DeleteInterviewDialog } from "@/features/applications/application-dialogs/application-dialogs";
-import { CategoryBadge } from "@/features/applications/category-badge/category-badge";
+import { CategoryBadge } from "@/components/shared";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { EditableHeading } from "@/features/applications/editable-heading/editable-heading";
 import { fromLocalInput, toLocalInput } from "@/features/applications/local-datetime/local-datetime";

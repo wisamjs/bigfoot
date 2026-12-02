@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import { NOW } from "@/test/clock";
+import { application, interview, posting } from "@/test/applications";
+import { busiestWeek, getReports, heardBack, middleDays, parseReportPeriod, plural, takeawaySource } from "@/lib/reports";
+import type { Application } from "@/lib/applications";
+
+// Today is Tuesday 10 November 2026 (src/test/clock.ts). The last 30 days run from 12 October, the 30
+// before them from 12 September, and this week from Monday 9 November.
+
+function talk(id: string, at: string, fields: Parameters<typeof interview>[1] = {}) {
+  return interview(id, { at, created_at: at, completed: true, ...fields });
+}
+
+const maple = application("maple", {
+  company: "Maple",
+  applied_on: "2026-11-02",
+  interviews: [talk("m1", "2026-11-06T15:00:00Z", { category: "recruiter", takeaway: "Lead with the decision." })],
+});
+const birch = application("birch", {
+  company: "Birch",
+  applied_on: "2026-10-20",
+  status: "done",
+  outcome: "offer",
+  done_on: "2026-11-09",
+  interviews: [
+    talk("b1", "2026-10-24T15:00:00Z", { category: "recruiter" }),
+    talk("b2", "2026-10-30T15:00:00Z", { category: "hiring_manager", takeaway: "  lead with the decision. " }),
+  ],
+});
+const cedar = application("cedar", { company: "Cedar", applied_on: "2026-11-09" });
+const aspen = application("aspen", {
+  company: "Aspen",
+  applied_on: "2026-10-30",
+  status: "done",
+  outcome: "rejected",
+  done_on: "2026-11-05",
+});
+const larch = application("larch", {
+  company: "Larch",
+  applied_on: "2026-10-25",
+  status: "done",
+  outcome: "withdrawn",
+  done_on: "2026-10-26",
+});
+// Before the last 30 days, in the 30 before them.
+const elm = application("elm", {
+  company: "Elm",
+  applied_on: "2026-09-20",
+  interviews: [talk("e1", "2026-09-28T15:00:00Z", { category: "technical" })],
+});
+
+const apps: Application[] = [maple, birch, cedar, aspen, larch, elm];
+const postings = [posting("p1", { created_at: "2026-11-03T12:00:00Z" }), posting("p2", { created_at: "2026-08-01T12:00:00Z" })];
+
+describe("reports", () => {
+  it("reads the period from the URL, 90 days for anything else", () => {
+    expect(parseReportPeriod("30d")).toBe("30d");
+    expect(parseReportPeriod("all")).toBe("all");
+    expect(parseReportPeriod(null)).toBe("90d");
+    expect(parseReportPeriod("1y")).toBe("90d");
+  });
+
+  it("counts heard back as an interview, or Done with any outcome but Withdrawn", () => {
+    expect([maple, birch, cedar, aspen, larch].map(heardBack)).toEqual([true, true, false, true, false]);
+  });
+
+  it("totals the last 30 days against the 30 before them", () => {
+    const { totals } = getReports(apps, postings, "30d", NOW);
+    expect(totals).toEqual({
+      sent: 5,
+      change: 4,
+      heardBack: 3,
+      interviews: 3,
+      interviewedApplications: 2,
+      offers: [{ company: "Birch", rounds: 2 }],
+    });
+  });
+
+  it("leaves the change out for All time", () => {
+    const { totals } = getReports(apps, postings, "all", NOW);
+    expect(totals.sent).toBe(6);
+    expect(totals.change).toBeNull();
+  });
+
+  it("counts applications sent in each week, Monday first, ending with this week", () => {
+    const thirty = getReports(apps, postings, "30d", NOW).weeks;
+    expect(thirty).toHaveLength(5);
+    expect(thirty.map((w) => w.count)).toEqual([0, 2, 1, 1, 1]);
+    expect(thirty.at(-1)).toMatchObject({ label: "Now", current: true });
+    expect(thirty[0].start).toEqual(new Date(2026, 9, 12));
+    expect(getReports(apps, postings, "90d", NOW).weeks).toHaveLength(12);
+    // All time: from the week of the first application, 14 September, to this week.
+    expect(getReports(apps, postings, "all", NOW).weeks).toHaveLength(9);
+    expect(getReports([], [], "all", NOW).weeks).toHaveLength(1);
+  });
+
+  it("names the busiest week, the latest of a tie, and none when every week is empty", () => {
+    const weeks = getReports(apps, postings, "30d", NOW).weeks;
+    expect(busiestWeek(weeks)?.start).toEqual(new Date(2026, 9, 19));
+    expect(busiestWeek(getReports([], [], "30d", NOW).weeks)).toBeNull();
+  });
+
+  it("follows the period's applications from posting to Offer, counting each application as a saved posting", () => {
+    expect(getReports(apps, postings, "30d", NOW).funnel).toEqual([
+      { label: "Postings saved", value: 6 },
+      { label: "Applied", value: 5 },
+      { label: "Heard back", value: 3 },
+      { label: "Interviewed", value: 2 },
+      { label: "Offer", value: 1 },
+    ]);
+  });
+
+  it("counts days to a first reply, the first interview added or a done date, shortest first", () => {
+    const reports = getReports(apps, postings, "30d", NOW);
+    expect(reports.replies).toEqual([
+      { company: "Birch", days: 4 },
+      { company: "Maple", days: 4 },
+      { company: "Aspen", days: 6 },
+    ]);
+    expect(middleDays(reports.replies)).toBe(4);
+    expect(middleDays([])).toBeNull();
+    // In progress with no answer: Cedar. Larch was withdrawn, so isn't waiting on one.
+    expect(reports.waitingOnReply).toEqual([{ company: "Cedar", days: 1 }]);
+  });
+
+  it("counts the period's completed interviews by category, most first", () => {
+    expect(getReports(apps, postings, "30d", NOW).categories).toEqual([
+      { category: "recruiter", count: 2 },
+      { category: "hiring_manager", count: 1 },
+    ]);
+  });
+
+  it("says where every application of the period stands, in progress order, a Done one by outcome", () => {
+    expect(getReports(apps, postings, "30d", NOW).standings.map(({ label, count }) => [label, count])).toEqual([
+      ["Waiting", 2],
+      ["Offer", 1],
+      ["Done · Rejected", 1],
+      ["Done · Withdrawn", 1],
+    ]);
+  });
+
+  it("lists takeaways written more than once, matched without case or spaces, naming the latest", () => {
+    const [takeaway, ...rest] = getReports(apps, postings, "30d", NOW).takeaways;
+    expect(rest).toEqual([]);
+    expect(takeaway).toEqual({ text: "Lead with the decision.", times: 2, category: "recruiter", company: "Maple" });
+    expect(takeawaySource(takeaway)).toBe("Recruiter, Maple");
+  });
+
+  it("shows zeroes for a period with nothing in it", () => {
+    const reports = getReports(apps, postings, "30d", new Date(2027, 5, 1));
+    expect(reports.totals).toMatchObject({ sent: 0, change: 0, heardBack: 0, interviews: 0, offers: [] });
+    expect(reports.funnel.map((bar) => bar.value)).toEqual([0, 0, 0, 0, 0]);
+    expect(reports.standings).toEqual([]);
+  });
+
+  it("names one or many", () => {
+    expect(plural(1, "day", "days")).toBe("1 day");
+    expect(plural(0, "day", "days")).toBe("0 days");
+  });
+
+  it("orders ties by company: replies, and applications still waiting", () => {
+    const waiting = ["Oak", "Ash"].map((company) => application(company.toLowerCase(), { company, applied_on: "2026-11-02" }));
+    const replied = ["Pine", "Fir"].map((company) =>
+      application(company.toLowerCase(), {
+        company,
+        applied_on: "2026-11-02",
+        interviews: [talk(`${company}-i`, "2026-11-04T15:00:00Z")],
+      }),
+    );
+    const reports = getReports([...waiting, ...replied], [], "30d", NOW);
+    expect(reports.waitingOnReply.map((reply) => reply.company)).toEqual(["Ash", "Oak"]);
+    expect(reports.replies.map((reply) => reply.company)).toEqual(["Fir", "Pine"]);
+  });
+
+  it("shows at most three repeated takeaways, a tie in count by the latest", () => {
+    const said = (id: string, at: string, takeaway: string) => talk(id, at, { takeaway });
+    const app = application("many", {
+      company: "Many",
+      applied_on: "2026-10-20",
+      interviews: [
+        said("a1", "2026-10-21T15:00:00Z", "Ask about the team."),
+        said("a2", "2026-10-22T15:00:00Z", "Ask about the team."),
+        said("b1", "2026-10-23T15:00:00Z", "Slow down."),
+        said("b2", "2026-10-29T15:00:00Z", "Slow down."),
+        said("c1", "2026-10-24T15:00:00Z", "Bring numbers."),
+        said("c2", "2026-10-25T15:00:00Z", "Bring numbers."),
+        said("c3", "2026-10-26T15:00:00Z", "Bring numbers."),
+        said("d1", "2026-10-27T15:00:00Z", "Pause first."),
+        said("d2", "2026-10-28T15:00:00Z", "Pause first."),
+        said("e1", "2026-10-28T16:00:00Z", "   "),
+      ],
+    });
+    expect(getReports([app], [], "30d", NOW).takeaways.map((t) => t.text)).toEqual(["Bring numbers.", "Slow down.", "Pause first."]);
+  });
+
+  it("copes with missing dates and outcomes", () => {
+    const offer = application("offer", { company: "Offer Co", applied_on: "2026-11-02", status: "done", outcome: "offer", done_on: null });
+    const ended = application("ended", { company: "Ended Co", applied_on: "2026-11-02", status: "done", outcome: null, done_on: null });
+    const noTime = application("noTime", {
+      company: "No Time Co",
+      applied_on: "2026-11-02",
+      interviews: [interview("u1", { created_at: "" })],
+    });
+    const reports = getReports([offer, ended, noTime], [posting("day", { created_at: "2026-11-03" })], "30d", NOW);
+    expect(reports.totals.offers).toEqual([{ company: "Offer Co", rounds: 0 }]);
+    expect(reports.standings.map((row) => row.id)).toContain("done-none");
+    expect(reports.replies).toEqual([]);
+    expect(reports.funnel[0].value).toBe(4);
+  });
+});

@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // cspell:ignore dashboard
-      disallow: ["/home", "/dashboard", "/postings", "/applications", "/interviews", "/account", "/journey", "/s/", "/api"],
+      disallow: ["/home", "/dashboard", "/postings", "/applications", "/interviews", "/reports", "/account", "/journey", "/s/", "/api"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
