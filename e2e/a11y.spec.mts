@@ -21,6 +21,7 @@ import {
   pageTitle,
   servers,
   signIn,
+  stillPage,
   test as browserTest,
   type PageEntry,
   type State,
@@ -70,27 +71,36 @@ async function open({ page, context, jobSeekers }: Open, entry: PageEntry, state
   if (state) await enterState(page, state);
 }
 
-for (const scheme of SCHEMES) {
-  test.describe(scheme, () => {
-    test.use({ colorScheme: scheme });
-
-    for (const entry of rendered) {
-      test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
-        await open({ page, context, jobSeekers }, entry);
-        expect(await axeProblems(page)).toEqual([]);
-      });
-    }
-
-    for (const { page: entry, state } of states) {
-      test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
-        await open({ page, context, jobSeekers }, entry, state);
-        expect.soft(await axeProblems(page)).toEqual([]);
-        // Keyboard use doesn't depend on the colour scheme, so it's checked once. Last: it closes the dialog.
-        if (scheme === SCHEMES[0]) expect.soft(await dialogKeyboardProblems(page), "keyboard").toEqual([]);
-      });
-    }
-  });
+/**
+ * axe-core's problems in each colour scheme, on the page as it is: the page follows the system's
+ * scheme live, so one load serves both. Each waits for <html> to take the scheme and any fade to end.
+ */
+async function axeInEachScheme(page: Page) {
+  for (const scheme of SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
+    await stillPage(page);
+    expect.soft(await axeProblems(page), scheme).toEqual([]);
+  }
 }
+
+test.describe("light and dark", () => {
+  for (const entry of rendered) {
+    test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
+      await open({ page, context, jobSeekers }, entry);
+      await axeInEachScheme(page);
+    });
+  }
+
+  for (const { page: entry, state } of states) {
+    test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
+      await open({ page, context, jobSeekers }, entry, state);
+      await axeInEachScheme(page);
+      // Last, as it closes the dialog.
+      expect.soft(await dialogKeyboardProblems(page), "keyboard").toEqual([]);
+    });
+  }
+});
 
 // Layout, keyboard, and hit areas don't depend on the colour scheme, so these run in light only.
 test.describe(`at ${REFLOW.width}px`, () => {
