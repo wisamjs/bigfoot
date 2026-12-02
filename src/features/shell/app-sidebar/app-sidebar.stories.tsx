@@ -32,13 +32,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Every link in order with its icon, and only `current` marked. */
-async function expectLinks(canvasElement: HTMLElement, current: "Home" | "Postings" | "Applications" | "Interviews" | null) {
+async function expectLinks(canvasElement: HTMLElement, current: "Home" | "Reports" | "Postings" | "Applications" | "Interviews" | null) {
   const nav = within(canvasElement).getByRole("navigation", { name: "Signed in" });
   const links = within(nav)
     .getAllByRole("link")
     .filter((link) => link.getAttribute("aria-label") !== "Bigfoot home");
   await expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
     ["Home", "/home"],
+    ["Reports", "/reports"],
     ["Postings", "/postings"],
     ["Applications", "/applications"],
     ["Interviews", "/interviews"],
@@ -49,9 +50,9 @@ async function expectLinks(canvasElement: HTMLElement, current: "Home" | "Postin
         link
           .querySelector("svg")
           ?.getAttribute("class")
-          ?.match(/lucide-(house|bookmark|briefcase|calendar)\b/)?.[1],
+          ?.match(/lucide-(house|chart-column|bookmark|briefcase|calendar)\b/)?.[1],
     ),
-  ).toEqual(["house", "bookmark", "briefcase", "calendar"]);
+  ).toEqual(["house", "chart-column", "bookmark", "briefcase", "calendar"]);
   await expect(links.filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.textContent)).toEqual(
     current ? [current] : [],
   );

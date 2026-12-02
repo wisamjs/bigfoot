@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui";
-import { CATEGORY_TONE } from "@/components/shared";
+import { CATEGORY_TONE } from "@/components/shared/status-tone/status-tone";
 import { categoryLabel, type InterviewCategory } from "@/lib/applications";
 
 /**
