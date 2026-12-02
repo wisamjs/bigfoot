@@ -1,31 +1,15 @@
 /// <reference types="vite/client" />
 import { useState } from "react";
 import css from "../src/app/globals.css?raw";
+import { tokens, type Declaration } from "@/app/tokens";
 
 // The token page's tables (tokens.mdx), read from globals.css itself, so a token added there shows
 // up here without editing this file. Swatches paint with var(--token), so they follow dark mode.
 
-type Declaration = { name: string; value: string };
-
-/** The `--name: value;` declarations in the block globals.css marks `@tokens <marker>` (scripts/check-tokens.mjs). */
-function declarationsIn(marker: string): Declaration[] {
-  const start = css.indexOf(`/* @tokens ${marker} */`);
-  if (start < 0) return [];
-  const open = css.indexOf("{", start);
-  let depth = 0;
-  let end = open;
-  for (; end < css.length; end++) {
-    if (css[end] === "{") depth++;
-    if (css[end] === "}" && --depth === 0) break;
-  }
-  const body = css.slice(open + 1, end).replace(/\/\*[\s\S]*?\*\//g, "");
-  return [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => ({ name: m[1], value: m[2].trim() }));
-}
-
-const base = declarationsIn("base");
-const roles = declarationsIn("roles");
-const dark = new Map(declarationsIn("dark").map((d) => [d.name, d.value]));
-const theme = declarationsIn("theme");
+const base = tokens(css, "base");
+const roles = tokens(css, "roles");
+const dark = new Map(tokens(css, "dark").map((d) => [d.name, d.value]));
+const theme = tokens(css, "theme");
 
 /** Base steps grouped by scale: mauve, pink, white, green… in the order globals.css lists them. */
 export const scales = [

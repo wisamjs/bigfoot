@@ -1,6 +1,6 @@
 # Color Tokens
 
-Colours come in two tiers. Both live in `src/app/globals.css`, the only file that holds colour values; `npm run tokens` (`scripts/check-tokens.mjs`) enforces the tiers.
+Colours come in two tiers. Both live in `src/app/globals.css`, the only file that holds colour values; `src/app/globals.test.ts` enforces the tiers, and the `tokens/*` lint rules (`eslint-rules/tokens.mjs`) keep raw colours out of component code.
 
 1. **Base scales** (`@tokens base`): one numbered scale per hue, 50 lightest to 950 darkest. The only hex values in the app, the same in light and dark. A scale lists only the steps a role uses.
 2. **Roles** (`@tokens roles`, dark values in `@tokens dark`): named for their job. Each points at a base step, and dark mode points it at another. Components use roles only, through Tailwind utilities (`bg-card`, `text-heading`, `border-line`); base steps have no utilities.
@@ -9,7 +9,7 @@ Storybook's **Design tokens** page shows both tiers, read from `globals.css`.
 
 ## Adding a colour
 
-Reuse a role first. When no role fits, point a role at an existing base step. Add a role only for a new job (a new status, a new kind of surface), never for one component's shade; add a base step only when no step on the scale is close enough. `npm run tokens` fails a hex value outside the base block, two base steps with one value, and a token nothing uses.
+Reuse a role first. When no role fits, point a role at an existing base step. Add a role only for a new job (a new status, a new kind of surface), never for one component's shade; add a base step only when no step on the scale is close enough. `src/app/globals.test.ts` fails a hex value outside the base block, two base steps with one value, and a token nothing uses.
 
 ## Base scales
 

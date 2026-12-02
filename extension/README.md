@@ -65,9 +65,9 @@ npm run test:extension   # its tests, beside the code in src/: every module, the
 npm run zip:extension    # bigfoot-chrome.zip for the Chrome Web Store, without the tests
 ```
 
-`npm test`, ESLint, Prettier, cspell, and `npm run tokens` cover it too, and the pre-commit hook and CI's `extension` job run them when `extension/` changes.
+`npm test`, ESLint, Prettier, and cspell cover it too, and the pre-commit hook and CI's `extension` job run them when `extension/` changes.
 
-It differs from the app in one way: Chrome loads `manifest.json` and the files in `src/` as they are, with no build step. So the code is plain JavaScript modules with relative imports, not TypeScript, React, or `@/` paths, and `src/styles.css` writes out the Candy design tokens and the look of the app's Button, Input, ToggleGroup, and Alert instead of importing them; `npm run tokens` fails when its tokens drift from `src/app/globals.css`. After a change, press the reload button on the extension's card in `chrome://extensions`. `bash scripts/app-icons.sh` makes the icons from the mascot art, with the app's.
+It differs from the app in one way: Chrome loads `manifest.json` and the files in `src/` as they are, with no build step. So the code is plain JavaScript modules with relative imports, not TypeScript, React, or `@/` paths, and `src/styles.css` writes out the Candy design tokens and the look of the app's Button, Input, ToggleGroup, and Alert instead of importing them; `src/app/globals.test.ts`, which `npm run test:extension` runs too, fails when its tokens drift from `src/app/globals.css`. After a change, press the reload button on the extension's card in `chrome://extensions`. `bash scripts/app-icons.sh` makes the icons from the mascot art, with the app's.
 
 ### Rules the code depends on
 

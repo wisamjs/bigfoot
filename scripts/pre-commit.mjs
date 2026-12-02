@@ -59,8 +59,6 @@ export const CHECKS = [
     commands: (files) => [[bin("prettier"), "--list-different", "--ignore-unknown", "--no-error-on-unmatched-pattern", ...files]],
     parse: prettierErrors,
   },
-  { name: "tokens", scope: ["app", "extension"], commands: () => [npmRun("tokens")], parse: located },
-  { name: "stories", commands: () => [npmRun("stories")], parse: located },
   {
     name: "ruff",
     files: (staged) => staged.filter((path) => PYTHON_FILES.test(path)),
@@ -130,7 +128,7 @@ const FILE_ONLY = /^(?<file>[^\s:]+\.\w+): (?<message>.+)$/;
 
 /**
  * Errors from a tool that already prints one per line, `file:line[:col]: message` or `file: message`
- * (cspell, Ruff, the design-token and stories checks). `base`: the folder the tool's paths start from.
+ * (cspell, Ruff, the comments and node_modules checks). `base`: the folder the tool's paths start from.
  * @param {{ output: string, base?: string }} run
  */
 export function located({ output, base = "." }) {

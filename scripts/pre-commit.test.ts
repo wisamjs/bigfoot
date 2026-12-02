@@ -48,8 +48,8 @@ describe("which files a check looks at", () => {
     expect(pick("comments", ["src/app/globals.css", "README.md"])).toEqual(["src/app/globals.css", "README.md"]);
   });
 
-  it("runs types, tests, and stories on the whole project, whatever is staged", () => {
-    for (const name of ["node-modules", "tokens", "stories", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
+  it("runs types, tests, and story tests on the whole project, whatever is staged", () => {
+    for (const name of ["node-modules", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
   });
 });
@@ -62,8 +62,8 @@ describe("which checks a commit runs", () => {
     expect(run({ app: false, extension: false })).toEqual(["spell", "node-modules"]);
   });
 
-  it("runs spelling, formatting, tokens, lint, and the extension's tests for the extension alone, never the app's other checks", () => {
-    expect(run({ app: false, extension: true })).toEqual(["spell", "node-modules", "format", "tokens", "comments", "eslint", "extension"]);
+  it("runs spelling, formatting, lint, and the extension's tests (its copy of the tokens among them) for the extension alone, never the app's other checks", () => {
+    expect(run({ app: false, extension: true })).toEqual(["spell", "node-modules", "format", "comments", "eslint", "extension"]);
   });
 
   it("runs the app's checks for the app, and the extension's tests only when it is touched too", () => {
@@ -73,13 +73,13 @@ describe("which checks a commit runs", () => {
 });
 
 describe("one line per error", () => {
-  it("reads cspell, the token and stories checks, and Ruff, from api/", () => {
+  it("reads cspell, the comments and node_modules checks, and Ruff, from api/", () => {
     expect(located({ output: "src/a.ts:1:34 - Unknown word (behaviorr)\n" })).toEqual(["src/a.ts:1: Unknown word (behaviorr)"]);
-    expect(located({ output: 'src/b.tsx:12  "p-[13px]"  use the spacing scale\n\n1 design-token problem(s). Spec: …\n' })).toEqual([
-      'src/b.tsx:12: "p-[13px]"  use the spacing scale',
+    expect(located({ output: "src/b.css:12: cut this comment to 3 lines or fewer\n" })).toEqual([
+      "src/b.css:12: cut this comment to 3 lines or fewer",
     ]);
-    expect(located({ output: "src/c/c.tsx: add c.stories.tsx beside it\n\n1 component without stories.\n" })).toEqual([
-      "src/c/c.tsx:1: add c.stories.tsx beside it",
+    expect(located({ output: "a/node_modules/c.js: tracked inside node_modules\n\n1 file(s) tracked inside node_modules.\n" })).toEqual([
+      "a/node_modules/c.js:1: tracked inside node_modules",
     ]);
     const ruff =
       "app/x.py:1:8: F401 [*] `os` imported but unused\n../scripts/y.py:2:1: unformatted: File would be reformatted\nFound 1 error.\n";
