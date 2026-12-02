@@ -39,7 +39,7 @@ const lumen = application("lumen", {
 // Another application with a Technical Deep-Dive behind it, for the second takeaway.
 const fernway = application("fernway", {
   company: "Fernway Health",
-  status: "done",
+  status: "closed",
   outcome: "rejected",
   is_waiting: false,
   interviews: [

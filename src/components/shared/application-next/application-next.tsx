@@ -21,7 +21,7 @@ export type NextRow = "link" | "plain" | "picture";
 type NextProps = {
   /** The interviews still ahead, soonest first, Unscheduled ones last. */
   upcoming: readonly NextInterview[];
-  /** A Done application's outcome, shown as a badge in place of any interview. */
+  /** A Closed application's outcome, shown as a badge in place of any interview. */
   outcome?: Outcome | null;
   /** The row it sits in: see NextRow. */
   row: NextRow;

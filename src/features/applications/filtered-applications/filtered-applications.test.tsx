@@ -15,8 +15,8 @@ const booked = interview("booked", { at: "2026-12-02T15:00:00Z", completed: fals
 const scheduled = application("scheduled", { company: "Kestrel", is_waiting: false, waiting_since: null, interviews: [booked] });
 const zeta = application("zeta", { company: "Zeta", location: "in_office", waiting_since: "2026-11-10" });
 const alpha = application("alpha", { company: "Alpha", location: "remote", waiting_since: "2026-11-20" });
-const offer = application("offer", { company: "Cobalt", status: "done", outcome: "offer", is_waiting: false });
-const rejected = application("rejected", { company: "Umbrella", status: "done", outcome: "rejected", is_waiting: false });
+const offer = application("offer", { company: "Cobalt", status: "closed", outcome: "offer", is_waiting: false });
+const rejected = application("rejected", { company: "Umbrella", status: "closed", outcome: "rejected", is_waiting: false });
 const all = [scheduled, zeta, alpha, offer, rejected];
 
 const companies = () =>
@@ -31,18 +31,18 @@ function setUp(apps = all) {
 }
 
 describe("the applications page's list (BIG-252)", () => {
-  it("shows In progress applications and Offers in a card named All applications, and points to the Done filter", () => {
+  it("shows Active applications and Offers in a card named All applications, and points to the Closed filter", () => {
     setUp();
     expect(screen.getByRole("region", { name: "All applications" })).toBeInTheDocument();
     expect(companies()).toEqual(["Cobalt", "Kestrel", "Zeta", "Alpha"]);
-    expect(screen.getByText("1 Done application isn’t shown. Pick Done to see it.")).toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
+    expect(screen.getByText("1 Closed application isn’t shown. Pick Closed to see it.")).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Show closed" })).not.toBeInTheDocument();
   });
 
   it("offers All and each progress value with applications, with its count, leaving out those at zero", () => {
     setUp();
     const items = within(toggleGroup()).getAllByRole("radio");
-    expect(items.map((item) => item.textContent)).toEqual(["All 4", "Interview scheduled 1", "Waiting 2", "Offer 1", "Done 1"]);
+    expect(items.map((item) => item.textContent)).toEqual(["All 4", "Interview scheduled 1", "Waiting 2", "Offer 1", "Closed 1"]);
     expect(within(toggleGroup()).getByRole("radio", { name: "All 4" })).toBeChecked();
   });
 
@@ -61,11 +61,11 @@ describe("the applications page's list (BIG-252)", () => {
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 
-  it("says how many Done applications show, without the line pointing to them", async () => {
+  it("says how many Closed applications show, without the line pointing to them", async () => {
     const user = setUp();
-    await user.click(within(toggleGroup()).getByRole("radio", { name: "Done 1" }));
+    await user.click(within(toggleGroup()).getByRole("radio", { name: "Closed 1" }));
     expect(companies()).toEqual(["Umbrella"]);
-    expect(status()).toHaveTextContent("Showing 1 Done");
+    expect(status()).toHaveTextContent("Showing 1 Closed");
     expect(screen.queryByText(/isn’t shown/)).not.toBeInTheDocument();
   });
 
@@ -117,7 +117,7 @@ describe("the applications page's list (BIG-252)", () => {
       within(menu)
         .getAllByRole("menuitemradio")
         .map((item) => item.textContent),
-    ).toEqual(["All4", "Interview scheduled1", "Waiting2", "Offer1", "Done1"]);
+    ).toEqual(["All4", "Interview scheduled1", "Waiting2", "Offer1", "Closed1"]);
 
     await user.click(within(menu).getByRole("menuitemradio", { name: /^Waiting/ }));
     expect(window.location.search).toBe("?progress=waiting");

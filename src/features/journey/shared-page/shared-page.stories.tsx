@@ -40,11 +40,11 @@ export const InFlightDesktop: Story = { ...withBigfoot(inFlight, "bigfoot-family
 export const InFlightMobile: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...MOBILE };
 export const InFlightNarrow: Story = { ...withBigfoot(inFlight, "bigfoot-family"), ...NARROW };
 
-/** Nothing In progress and no Offers. */
+/** Nothing Active and no Offers. */
 const nothing: Story = {
   args: { page: { kind: "journey", journey: { shared_by: user.name, applications: [], other_completed_interviews: [] } } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
 export const NothingInProgressDesktop: Story = { ...withBigfoot(nothing, "bigfoot-family"), ...DESKTOP };

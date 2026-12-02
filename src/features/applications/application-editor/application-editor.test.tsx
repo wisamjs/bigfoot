@@ -100,34 +100,34 @@ describe("the heading", () => {
     expect(screen.getByText(/^Waiting · 5 days$/)).toBeInTheDocument();
   });
 
-  it("shows a Done application's outcome", () => {
-    open({ ...birch, status: "done", outcome: "rejected", is_waiting: false });
-    expect(screen.getByText("Done · Rejected")).toBeInTheDocument();
+  it("shows a Closed application's outcome", () => {
+    open({ ...birch, status: "closed", outcome: "rejected", is_waiting: false });
+    expect(screen.getByText("Closed · Rejected")).toBeInTheDocument();
   });
 });
 
-describe("Mark done…", () => {
-  it("marks the application Done with the outcome picked and today as its done date, in one save", async () => {
+describe("Close…", () => {
+  it("closes the application with the outcome picked and today as its closed date, in one save", async () => {
     const { user } = open(birch);
-    await user.click(screen.getByRole("button", { name: "Mark done…" }));
+    await user.click(screen.getByRole("button", { name: "Close…" }));
     await user.click(screen.getByRole("menuitem", { name: "Mark Withdrawn" }));
     expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", {
-      status: "done",
+      status: "closed",
       outcome: "withdrawn",
-      done_on: todayLocal(),
+      closed_on: todayLocal(),
     });
     expect(await screen.findByText("Saved")).toBeInTheDocument();
   });
 
-  it("reopens a Done application, clearing its outcome, done date and outcome note", async () => {
-    const { user } = open({ ...birch, status: "done", outcome: "rejected", done_on: "2026-11-16", outcome_note: "Not now." });
-    await user.click(screen.getByRole("button", { name: "Change status…" }));
+  it("reopens a Closed application, clearing its outcome, closed date and outcome note", async () => {
+    const { user } = open({ ...birch, status: "closed", outcome: "rejected", closed_on: "2026-11-16", outcome_note: "Not now." });
+    await user.click(screen.getByRole("button", { name: "Edit outcome…" }));
     expect(screen.queryByRole("menuitem", { name: "Mark Rejected" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Reopen" }));
     expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", {
-      status: "in_progress",
+      status: "active",
       outcome: null,
-      done_on: null,
+      closed_on: null,
       outcome_note: null,
     });
   });
@@ -137,7 +137,7 @@ describe("Mark done…", () => {
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
     await user.click(screen.getByRole("menuitem", { name: "Mark Offer" }));
-    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { status: "done", outcome: "offer", done_on: todayLocal() });
+    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { status: "closed", outcome: "offer", closed_on: todayLocal() });
   });
 });
 
@@ -330,10 +330,10 @@ describe("the interviews", () => {
     expect(within(tbd).queryByText(/AM|PM/)).not.toBeInTheDocument();
   });
 
-  it("puts a Done application's Abandoned ones under one dashed grey tile, with their interview notes", () => {
+  it("puts a Closed application's Abandoned ones under one dashed grey tile, with their interview notes", () => {
     open({
       ...oak,
-      status: "done",
+      status: "closed",
       outcome: "rejected",
       interviews: [
         ...oak.interviews.filter((i) => i.completed),
@@ -380,7 +380,7 @@ describe("the interviews", () => {
     expect(segments.some((link) => link.hasAttribute("aria-current"))).toBe(false);
   });
 
-  it("strips completed interviews green while In progress and grey once Done (BIG-177)", () => {
+  it("strips completed interviews green while Active and grey once Closed (BIG-177)", () => {
     const bars = () =>
       within(screen.getByRole("list", { name: "Interviews by date" }))
         .getAllByRole("listitem")
@@ -390,7 +390,7 @@ describe("the interviews", () => {
     expect(bars().filter((bar) => bar?.classList.contains("bg-fg-success-strong"))).toHaveLength(2);
     expect(bars().filter((bar) => bar?.classList.contains("bg-tone-gray-fg"))).toHaveLength(0);
     unmount();
-    open({ ...oak, status: "done", outcome: "rejected" });
+    open({ ...oak, status: "closed", outcome: "rejected" });
     expect(bars().filter((bar) => bar?.classList.contains("bg-tone-gray-fg"))).toHaveLength(2);
     expect(bars().filter((bar) => bar?.classList.contains("bg-fg-success-strong"))).toHaveLength(0);
   });
@@ -558,17 +558,17 @@ describe.each(XSS_PAIRS)("typed script (BIG-89): %j with Posting link %j", (payl
     expectNothingInjected();
   });
 
-  it("shows as text in a Done application's outcome card and Details", () => {
+  it("shows as text in a Closed application's outcome card and Details", () => {
     const app = poisoned(payload, url);
-    const done = {
+    const closed = {
       ...app,
-      status: "done" as const,
+      status: "closed" as const,
       outcome: "rejected" as const,
-      done_on: "2026-11-02",
+      closed_on: "2026-11-02",
       outcome_note: payload,
       interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }],
     };
-    render(<ApplicationEditor app={done} />);
+    render(<ApplicationEditor app={closed} />);
     // The outcome note in quotes and the takeaway, both under the outcome card.
     const outcome = screen.getByRole("region", { name: "Rejected" });
     expect(within(outcome).getAllByText(payload.trim().split("\n")[0], { exact: false })).toHaveLength(2);
@@ -620,7 +620,7 @@ describe("typed script (BIG-89): the edit forms on the application page", () => 
   });
 });
 
-describe("typed script (BIG-89): the outcome note on a Done application's page", () => {
+describe("typed script (BIG-89): the outcome note on a Closed application's page", () => {
   beforeEach(() => {
     forgetXss();
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -634,7 +634,7 @@ describe("typed script (BIG-89): the outcome note on a Done application's page",
   it.each(XSS_TEXT)("sends %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
     const past = interview("i1", { application_id: "birch", at: new Date(2026, 9, 20, 10, 0).toISOString() });
-    const birch = application("birch", { company: "Birch", status: "done", outcome: "rejected", is_waiting: false, interviews: [past] });
+    const birch = application("birch", { company: "Birch", status: "closed", outcome: "rejected", is_waiting: false, interviews: [past] });
     render(<ApplicationEditor app={birch} />);
     await user.click(screen.getByRole("button", { name: "Edit details" }));
     await user.click(screen.getByLabelText("Outcome note"));

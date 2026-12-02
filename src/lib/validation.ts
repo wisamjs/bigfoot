@@ -48,7 +48,7 @@ const APPLICATION_LABELS: Record<keyof ApplicationFields, string> = {
   applied_on: "Applied date",
   status: "Status",
   outcome: "Outcome",
-  done_on: "Done date",
+  closed_on: "Closed date",
   outcome_note: "Outcome note",
 };
 
@@ -136,18 +136,18 @@ function locationErrors(fields: ApplicationInput): FieldErrors {
   return errors;
 }
 
-/** The outcome's problem given the status: only a Done application has one, and it must. */
+/** The outcome's problem given the status: only a Closed application has one, and it must. */
 function outcomeError(status: unknown, outcome: unknown) {
   if (outcome !== null && !OUTCOME_SET.has(outcome)) return "Choose an outcome.";
-  if (status === "done" && outcome === null) return "Choose an outcome for a Done application.";
-  if (status === "in_progress" && outcome !== null) return "Only a Done application has an outcome.";
+  if (status === "closed" && outcome === null) return "Choose an outcome for a Closed application.";
+  if (status === "active" && outcome !== null) return "Only a Closed application has an outcome.";
   return null;
 }
 
 /** Status, and the outcome that goes with it. */
 function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
-  const status = "status" in fields ? fields.status : creating ? "in_progress" : undefined;
+  const status = "status" in fields ? fields.status : creating ? "active" : undefined;
   if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a status.";
   const outcome = outcomeError(status, fields.outcome ?? null);
   if (outcome) errors.outcome = outcome;
@@ -155,13 +155,13 @@ function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors 
 }
 
 /**
- * The Mark done dialog's answers, as the API checks their shape: only with a change that
- * marks the application Done, each one an interview id and a date and time or null, no interview
+ * The Close dialog's answers, as the API checks their shape: only with a change that
+ * closes the application, each one an interview id and a date and time or null, no interview
  * twice. Whether each id is the application's and each date is in the past is the API's to say.
  */
 function answersErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   if (!("interviews" in fields)) return {};
-  if (creating || fields.status !== "done") return { interviews: "Say whether interviews happened only when marking it Done." };
+  if (creating || fields.status !== "closed") return { interviews: "Say whether interviews happened only when closing it." };
   const answers = fields.interviews;
   if (!Array.isArray(answers) || answers.length > INTERVIEWS_PER_APPLICATION_MAX) return { interviews: "Answer for each interview." };
   const ids = new Set<unknown>();
@@ -194,10 +194,10 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
   if ("applied_on" in fields && (typeof fields.applied_on !== "string" || !isIsoDate(fields.applied_on))) {
     errors.applied_on = "Enter the date you applied.";
   }
-  // Optional, and only for a Done application: the API checks that against the saved status.
-  const doneOn = fields.done_on;
-  if (doneOn !== undefined && doneOn !== null && (typeof doneOn !== "string" || !isIsoDate(doneOn))) {
-    errors.done_on = "Enter the date it ended.";
+  // Optional, and only for a Closed application: the API checks that against the saved status.
+  const closedOn = fields.closed_on;
+  if (closedOn !== undefined && closedOn !== null && (typeof closedOn !== "string" || !isIsoDate(closedOn))) {
+    errors.closed_on = "Enter the date it ended.";
   }
   return Object.assign(errors, statusErrors(fields, creating));
 }
@@ -232,22 +232,24 @@ export function fromLinkErrors(input: unknown, { applying }: { applying: boolean
 }
 
 /**
- * What's wrong with the order of an application's dates, as the API checks it: the done date is
+ * What's wrong with the order of an application's dates, as the API checks it: the closed date is
  * never before the applied date nor after `today` (the viewer's, YYYY-MM-DD). `changes` holds the
  * dates being saved; the others come from `saved`. Null when they're in order.
  */
 export function dateOrderError(
-  changes: { applied_on?: string; done_on?: string | null },
-  saved: { applied_on: string; done_on: string | null },
+  changes: { applied_on?: string; closed_on?: string | null },
+  saved: { applied_on: string; closed_on: string | null },
   today: string,
 ): string | null {
   const appliedOn = changes.applied_on ?? saved.applied_on;
-  const doneOn = changes.done_on === undefined ? saved.done_on : changes.done_on;
-  if (!doneOn) return null;
-  if (doneOn < appliedOn) {
-    return "done_on" in changes ? "The done date can’t be before the applied date." : "The applied date can’t be after the done date.";
+  const closedOn = changes.closed_on === undefined ? saved.closed_on : changes.closed_on;
+  if (!closedOn) return null;
+  if (closedOn < appliedOn) {
+    return "closed_on" in changes
+      ? "The closed date can’t be before the applied date."
+      : "The applied date can’t be after the closed date.";
   }
-  return "done_on" in changes && doneOn > today ? "The done date can’t be in the future." : null;
+  return "closed_on" in changes && closedOn > today ? "The closed date can’t be in the future." : null;
 }
 
 type InterviewInput = Partial<Record<keyof InterviewFields, unknown>>;
@@ -265,15 +267,15 @@ function interviewTitleError(fields: InterviewInput, creating: boolean) {
 const isBlankDate = (at: unknown) => at === undefined || at === null || at === "";
 
 /**
- * Where the date can be left out, the choice that leaves it out: Date TBD (Unscheduled), or, for a Done
+ * Where the date can be left out, the choice that leaves it out: Date TBD (Unscheduled), or, for a Closed
  * application's interview in Edit details, Didn't happen (Abandoned). Null where neither
- * is offered, a new interview of a Done application, so no message points at one.
+ * is offered, a new interview of a Closed application, so no message points at one.
  */
 export type NoDateChoice = typeof DATE_TBD | typeof DIDNT_HAPPEN | null;
 
 /**
  * docs/adr/0009: creating, or a change that sends `at`, needs a date and time or the no-date choice,
- * since nothing is assumed from a date left empty. `latest` keeps a Done application's interviews in the past.
+ * since nothing is assumed from a date left empty. `latest` keeps a Closed application's interviews in the past.
  */
 function interviewDateError(fields: InterviewInput, creating: boolean, choice: NoDateChoice, latest?: Date) {
   if (fields.noDate !== undefined && typeof fields.noDate !== "boolean") return `Choose ${choiceText(choice)}.`;
@@ -291,7 +293,7 @@ function choiceText(choice: NoDateChoice) {
 /** A date and time given: a real one, and no later than `latest` when that is set. */
 function timestampError(at: unknown, latest: Date | undefined) {
   if (typeof at !== "string" || !isTimestamp(at)) return "Enter a date and time.";
-  return latest && Date.parse(at) > latest.getTime() ? "Enter a date and time in the past: the application is Done." : null;
+  return latest && Date.parse(at) > latest.getTime() ? "Enter a date and time in the past: the application is Closed." : null;
 }
 
 /** The no-date choice made: fine with no date where it's offered. */
@@ -307,7 +309,7 @@ function missingDateError(creating: boolean, choice: NoDateChoice) {
 }
 
 /**
- * The Mark done dialog's problem with one interview marked as happened: it needs a date and time
+ * The Close dialog's problem with one interview marked as happened: it needs a date and time
  * before `now`, and not before the day it was applied for (`appliedOn`, YYYY-MM-DD, compared with
  * the date's day in the viewer's time zone).
  */
@@ -361,7 +363,7 @@ function personError(role: unknown, name: unknown): string | null {
 
 /**
  * Without `creating`, only the fields given are checked, as a change, and none of those can be
- * cleared. `latest` is the latest date allowed, for a Done application's interview.
+ * cleared. `latest` is the latest date allowed, for a Closed application's interview.
  */
 export function interviewErrors(
   input: unknown,

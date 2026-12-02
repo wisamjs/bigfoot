@@ -213,11 +213,13 @@ describe("createApplicationFromLinkAction (BIG-284)", () => {
       ok: false,
       fieldErrors: { applied_on: "Enter the date you applied." },
     });
-    // Add application adds it In progress: no status to send.
-    expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30", status: "done" } as never)).toMatchObject({
-      ok: false,
-      fieldErrors: { status: "This isn’t a field Bigfoot stores." },
-    });
+    // Add application adds it Active: no status to send.
+    expect(await createApplicationFromLinkAction({ posting_url: LINK, applied_on: "2026-11-30", status: "closed" } as never)).toMatchObject(
+      {
+        ok: false,
+        fieldErrors: { status: "This isn’t a field Bigfoot stores." },
+      },
+    );
     expect(await createApplicationFromLinkAction(null as never)).toMatchObject({ ok: false });
     expect(api.createApplicationFromLink).not.toHaveBeenCalled();
   });
@@ -235,7 +237,7 @@ describe("postings (BIG-304)", () => {
 
   it.each([
     { company: "Birch", title: "Engineer", applied_on: "2026-11-30" },
-    { company: "Birch", title: "Engineer", status: "in_progress" },
+    { company: "Birch", title: "Engineer", status: "active" },
     { company: "", title: "Engineer" },
   ])("never save a posting with an applied date or a status, or without its company and title: %j", async (fields) => {
     expect(await createPostingAction(fields as never)).toMatchObject({ ok: false });

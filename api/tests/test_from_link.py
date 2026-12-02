@@ -45,7 +45,7 @@ def test_adds_an_ashby_posting_with_its_details(client, token, boards):
         "salary": "$160K – $210K",
         "posting_url": ASHBY_LINK,
     }
-    assert (application["status"], application["applied_on"]) == ("in_progress", "2026-11-29")
+    assert (application["status"], application["applied_on"]) == ("active", "2026-11-29")
     # It is the job seeker's, like any other.
     assert [a["id"] for a in client.get("/applications", headers=token()).json()] == [application["id"]]
     assert client.get("/applications", headers=token("bob")).json() == []
@@ -152,7 +152,7 @@ def test_a_link_that_gives_no_posting_saves_nothing(client, token, boards):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"posting_url": ASHBY_LINK, "applied_on": "2026-11-29"}, {"posting_url": ASHBY_LINK, "status": "in_progress"}],
+    [{}, {"posting_url": ASHBY_LINK, "applied_on": "2026-11-29"}, {"posting_url": ASHBY_LINK, "status": "active"}],
 )
 def test_a_posting_has_no_applied_date_or_status(client, token, boards, body):
     assert save(client, token, **body).status_code == 422
@@ -206,8 +206,8 @@ def test_a_posting_bigfoot_cant_store_is_one_it_could_not_read(client, token, bo
         {},
         {"posting_url": "   "},
         {"posting_url": "x" * 2_049},
-        # Add application adds it In progress; a posting is saved from its own route.
-        {"posting_url": ASHBY_LINK, "status": "in_progress"},
+        # Add application adds it Active; a posting is saved from its own route.
+        {"posting_url": ASHBY_LINK, "status": "active"},
     ],
 )
 def test_the_body_is_checked(client, token, boards, body):

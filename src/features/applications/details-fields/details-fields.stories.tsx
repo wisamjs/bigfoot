@@ -28,7 +28,7 @@ const NONE: DetailValues = {
   company: "",
   title: "",
   applied_on: "",
-  done_on: "",
+  closed_on: "",
   outcome_note: "",
   location: "",
   office_days: "",
@@ -39,7 +39,7 @@ const NONE: DetailValues = {
 /** An application's dates and outcome note; none for a posting. */
 function ending(app: Application | Posting): Partial<DetailValues> {
   if (isPosting(app)) return {};
-  return { applied_on: app.applied_on, done_on: app.done_on ?? "", outcome_note: app.outcome_note ?? "" };
+  return { applied_on: app.applied_on, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
 }
 
 /** What the fields hold for `app`, or nothing for a new one. */
@@ -141,7 +141,7 @@ export const AnApplication: Story = {
     await expect(canvas.getByRole("button", { name: /^Applied/ })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: "Remote" })).toBeChecked();
     await expect(canvas.queryByRole("group", { name: "Days in office" })).not.toBeInTheDocument();
-    await expect(canvas.queryByText("Done date")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Closed date")).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Open the Quillon posting in a new tab" })).toBeVisible();
   },
 };
@@ -176,12 +176,12 @@ export const Salary: Story = {
   },
 };
 
-export const Done: Story = {
+export const Closed: Story = {
   args: {
-    app: { ...quillon, status: "done", outcome: "rejected", done_on: dayOf(-2), outcome_note: "Went with an internal candidate." },
+    app: { ...quillon, status: "closed", outcome: "rejected", closed_on: dayOf(-2), outcome_note: "Went with an internal candidate." },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /^Done date/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Closed date/ })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: /^Outcome note/ })).toHaveValue("Went with an internal candidate.");
   },
 };

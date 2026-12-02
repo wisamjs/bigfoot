@@ -14,7 +14,7 @@ from app.models import (
     InterviewCreate,
     InterviewId,
     InterviewPatch,
-    check_done_interview_at,
+    check_closed_interview_at,
     check_unscheduled,
 )
 from app.participants import prune_participants, set_participants
@@ -64,7 +64,7 @@ def create_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: InterviewCreate
 ) -> Interview:
     """Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`
-    adds an Unscheduled one (docs/adr/0009), and a Done application's needs a past date (422). A participant sent by
+    adds an Unscheduled one (docs/adr/0009), and a Closed application's needs a past date (422). A participant sent by
     `id` must be the application's (422), and the number of interviews per application is capped (409)."""
     with pool(request).connection() as conn, conn.transaction():
         application_status = owned(conn, job_seeker, application_id, lock=True)
@@ -107,7 +107,7 @@ def update_interview(
     body: InterviewPatch,
 ) -> Interview:
     """Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a
-    Done application's interview can't get a future date (422), a participant left in no interview is deleted, and an
+    Closed application's interview can't get a future date (422), a participant left in no interview is deleted, and an
     `id` that isn't one of the application's participants is refused (422)."""
     changes = body.model_dump(exclude_unset=True, exclude={"participants"})
     assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
@@ -146,10 +146,10 @@ def delete_interview(
 
 
 def _check_at(application_status: str, at: datetime | None, *, creating: bool = False) -> None:
-    """A new interview is Unscheduled only on an In progress application; a Done one's dates are in the past."""
+    """A new interview is Unscheduled only on an Active application; a Closed one's dates are in the past."""
     try:
         if creating:
             check_unscheduled(application_status, at)
-        check_done_interview_at(application_status, at, datetime.now(UTC))
+        check_closed_interview_at(application_status, at, datetime.now(UTC))
     except ValueError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error

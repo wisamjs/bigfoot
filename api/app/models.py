@@ -184,20 +184,21 @@ def _has_a_time(value: Any) -> Any:
 # A Scheduled interview has a date and time together; an Unscheduled one has neither (docs/adr/0009).
 InterviewAt = Annotated[datetime, BeforeValidator(_has_a_time)]
 
-UNSCHEDULED_ON_DONE = "Only an In progress application's interview can be added Unscheduled (at: null)."
-FUTURE_ON_DONE = "A Done application's interview can only be given a date in the past."
+UNSCHEDULED_ON_CLOSED = "Only an Active application's interview can be added Unscheduled (at: null)."
+FUTURE_ON_CLOSED = "A Closed application's interview can only be given a date in the past."
 
 
 def check_unscheduled(status: str, at: datetime | None) -> None:
-    """A new interview can be Unscheduled (no date) only on an In progress application (docs/adr/0009)."""
-    if at is None and status != "in_progress":
-        raise ValueError(UNSCHEDULED_ON_DONE)
+    """A new interview can be Unscheduled (no date) only on an Active application (docs/adr/0009)."""
+    if at is None and status != "active":
+        raise ValueError(UNSCHEDULED_ON_CLOSED)
 
 
-def check_done_interview_at(status: str, at: datetime | None, now: datetime) -> None:
-    """A Done application's interview is given a date in the past, or none, which makes it Abandoned (docs/adr/0009)."""
-    if status == "done" and at is not None and at > now:
-        raise ValueError(FUTURE_ON_DONE)
+def check_closed_interview_at(status: str, at: datetime | None, now: datetime) -> None:
+    """A Closed application's interview is given a date in the past, or none, which makes it Abandoned
+    (docs/adr/0009)."""
+    if status == "closed" and at is not None and at > now:
+        raise ValueError(FUTURE_ON_CLOSED)
 
 
 # Example values shared by the request and response schemas.
@@ -226,17 +227,17 @@ OFFICE_DAYS = Field(
     examples=[3],
 )
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
-STATUS = "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`."
+STATUS = "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`."
 APPLIED_ON = "When the job seeker applied."
-OUTCOME = "How a Done application ended. Required when the status is `done`, and only then."
-DONE_ON = (
-    "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before "
-    "`applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is "
-    "reopened. Null for an application marked Done before Bigfoot recorded the date."
+OUTCOME = "How a Closed application ended. Required when the status is `closed`, and only then."
+CLOSED_ON = (
+    "Closed date (GLOSSARY.md): the day the application was closed. Only for a Closed application, never before "
+    "`applied_on` nor in the future. Set to today when it is closed without one, and cleared when it is "
+    "reopened. Null for an application closed before Bigfoot recorded the date."
 )
 OUTCOME_NOTE = (
     "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most "
-    f"{OUTCOME_NOTE_MAX_LENGTH:,} characters. Only for a Done application; cleared when it is reopened. Null when "
+    f"{OUTCOME_NOTE_MAX_LENGTH:,} characters. Only for a Closed application; cleared when it is reopened. Null when "
     "there is none."
 )
 EXAMPLE_OUTCOME_NOTE = "They went with an internal candidate."
@@ -252,15 +253,15 @@ INTERVIEW_TITLE = (
 EXAMPLE_INTERVIEW_TITLE = "Retrospective System Design"
 AT = (
     "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled "
-    '(GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as "Date TBD". On a Done '
+    '(GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as "Date TBD". On a Closed '
     'Application, null means the interview is Abandoned: it never took place, shown as "Didn\'t happen".'
 )
 AT_CREATE = (
-    f"{AT} Required: send null for an Unscheduled interview; leaving the key out is refused. On a Done application, "
+    f"{AT} Required: send null for an Unscheduled interview; leaving the key out is refused. On a Closed application, "
     "null and a date in the future are refused (422)."
 )
 AT_PATCH = (
-    f"{AT} Send null to make it Unscheduled, or Abandoned on a Done application, where a date in the future is "
+    f"{AT} Send null to make it Unscheduled, or Abandoned on a Closed application, where a date in the future is "
     "refused (422)."
 )
 INTERVIEW_ANSWER_AT = (
@@ -268,14 +269,13 @@ INTERVIEW_ANSWER_AT = (
     "which leaves it Abandoned. An interview still dated after now can keep that date by sending it unchanged."
 )
 INTERVIEW_ANSWERS = (
-    "Only when marking an In progress application Done (GLOSSARY.md, Abandoned): whether each Unscheduled "
+    "Only when closing an Active application (GLOSSARY.md, Abandoned): whether each Unscheduled "
     "interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each "
     "`id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated "
     "and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too."
 )
 WAITING = (
-    "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a "
-    "new one."
+    "Derived (GLOSSARY.md, Waiting): Active with no upcoming interview, Scheduled or Unscheduled, including a new one."
 )
 COMPLETED = (
     "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never "
@@ -340,6 +340,21 @@ class ErrorMessage(BaseModel):
     detail: str = Field(description="What went wrong.", examples=["Application not found"])
 
 
+# The status values and the date column were renamed (GLOSSARY.md, status); a script still sending the old names is
+# told the new ones.
+RENAMED_STATUSES = {"in_progress": "active", "done": "closed"}
+
+
+def refuse_old_names(data: Any) -> Any:
+    """Refuse the old names with a message naming the new one, instead of a bare "not permitted"."""
+    if isinstance(data, dict):
+        if "done_on" in data:
+            raise ValueError("done_on is now closed_on")
+        if (old := data.get("status")) in RENAMED_STATUSES:
+            raise ValueError(f"status {old} is now {RENAMED_STATUSES[old]}")
+    return data
+
+
 class ApplicationCreate(BaseModel):
     """A new application. Blank optional text is stored as null."""
 
@@ -354,18 +369,23 @@ class ApplicationCreate(BaseModel):
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
     )
-    status: Status = Field(default="in_progress", description=STATUS)
+    status: Status = Field(default="active", description=STATUS)
     outcome: Outcome | None = Field(default=None, description=OUTCOME)
-    done_on: date | None = Field(default=None, description=DONE_ON, examples=["2026-11-16"])
+    closed_on: date | None = Field(default=None, description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
         default=None, description=f"{OUTCOME_NOTE} Blank is stored as null.", examples=[EXAMPLE_OUTCOME_NOTE]
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_names(cls, data: Any) -> Any:
+        return refuse_old_names(data)
 
     @model_validator(mode="after")
     def _outcome_matches_status(self) -> "ApplicationCreate":
         check_outcome(self.status, self.outcome)
         check_office_days(self.location, self.office_days)
-        check_done(self.status, self.done_on, self.outcome_note, self.applied_on)
+        check_closed(self.status, self.closed_on, self.outcome_note, self.applied_on)
         return self
 
 
@@ -425,7 +445,7 @@ class PostingProblem(BaseModel):
 
 
 class InterviewAnswer(BaseModel):
-    """Whether one interview happened, sent with marking its application Done (GLOSSARY.md, Abandoned)."""
+    """Whether one interview happened, sent with closing its application (GLOSSARY.md, Abandoned)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -445,8 +465,8 @@ InterviewAnswers = Annotated[
 
 
 class ApplicationPatch(BaseModel):
-    """Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, done date,
-    and outcome note; marking Done sets the done date to today unless one is sent, and `interviews` says whether each
+    """Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, closed
+    date, and outcome note; closing sets the closed date to today unless one is sent, and `interviews` says whether each
     Unscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."""
 
     model_config = ConfigDict(extra="forbid")
@@ -460,9 +480,9 @@ class ApplicationPatch(BaseModel):
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Cannot be cleared.", examples=["2026-11-02"]
     )
-    status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["done"])
+    status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["closed"])
     outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["offer"])
-    done_on: date | None = Field(default=None, description=DONE_ON, examples=["2026-11-16"])
+    closed_on: date | None = Field(default=None, description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
         default=None, description=f"{OUTCOME_NOTE} Blank is stored as null.", examples=[EXAMPLE_OUTCOME_NOTE]
     )
@@ -471,6 +491,11 @@ class ApplicationPatch(BaseModel):
         description=INTERVIEW_ANSWERS,
         examples=[[{"id": "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d", "at": None}]],
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_names(cls, data: Any) -> Any:
+        return refuse_old_names(data)
 
     @model_validator(mode="after")
     def _required_fields_not_cleared(self) -> "ApplicationPatch":
@@ -481,14 +506,14 @@ class ApplicationPatch(BaseModel):
 
 
 def check_outcome(status: str, outcome: str | None) -> None:
-    if status == "done" and outcome is None:
-        raise ValueError("outcome is required when the status is done")
-    if status != "done" and outcome is not None:
-        raise ValueError("outcome is only for a done application")
+    if status == "closed" and outcome is None:
+        raise ValueError("outcome is required when the status is closed")
+    if status != "closed" and outcome is not None:
+        raise ValueError("outcome is only for a closed application")
 
 
 def latest_day() -> date:
-    """The latest done date or applied date allowed: tomorrow in UTC, which is already today in the time zones
+    """The latest closed date or applied date allowed: tomorrow in UTC, which is already today in the time zones
     ahead of it."""
     return datetime.now(UTC).date() + timedelta(days=1)
 
@@ -502,20 +527,20 @@ def mark_applied_on(applied_on: date | None) -> date:
     return applied_on
 
 
-def check_done(status: str, done_on: date | None, outcome_note: str | None, applied_on: date | None) -> None:
-    """The done date and outcome note are only for a Done application; the date is between applying and today."""
-    if status != "done":
-        if done_on is not None:
-            raise ValueError("done_on is only for a done application")
+def check_closed(status: str, closed_on: date | None, outcome_note: str | None, applied_on: date | None) -> None:
+    """The closed date and outcome note are only for a Closed application; the date is between applying and today."""
+    if status != "closed":
+        if closed_on is not None:
+            raise ValueError("closed_on is only for a closed application")
         if outcome_note is not None:
-            raise ValueError("outcome_note is only for a done application")
+            raise ValueError("outcome_note is only for a closed application")
         return
-    if done_on is None:
+    if closed_on is None:
         return
-    if applied_on is not None and done_on < applied_on:
-        raise ValueError("done_on cannot be before applied_on")
-    if done_on > latest_day():
-        raise ValueError("done_on cannot be in the future")
+    if applied_on is not None and closed_on < applied_on:
+        raise ValueError("closed_on cannot be before applied_on")
+    if closed_on > latest_day():
+        raise ValueError("closed_on cannot be in the future")
 
 
 def check_office_days(location: str | None, office_days: int | None) -> None:
@@ -584,7 +609,7 @@ class InterviewCreate(BaseModel):
 
 class InterviewPatch(BaseModel):
     """Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.
-    `at: null` makes the interview Unscheduled, or Abandoned on a Done application. `participants` replaces them all.
+    `at: null` makes the interview Unscheduled, or Abandoned on a Closed application. `participants` replaces them all.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -662,7 +687,7 @@ class Application(BaseModel):
     applied_on: date = Field(description=APPLIED_ON, examples=["2026-11-02"])
     status: Status = Field(description=STATUS)
     outcome: Outcome | None = Field(description=OUTCOME)
-    done_on: date | None = Field(description=DONE_ON, examples=["2026-11-16"])
+    closed_on: date | None = Field(description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: str | None = Field(description=OUTCOME_NOTE, examples=[EXAMPLE_OUTCOME_NOTE])
     interviews: list[Interview] = Field(description=INTERVIEW_ORDER_DESCRIPTION)
     is_waiting: bool = Field(description=WAITING)
@@ -901,14 +926,14 @@ class JourneyInterview(BaseModel):
 
 
 class JourneyApplication(BaseModel):
-    """An In progress application or an Offer as a viewer sees it: no salary, posting link, location, or notes."""
+    """An Active application or an Offer as a viewer sees it: no salary, posting link, location, or notes."""
 
     model_config = ConfigDict(extra="forbid")
 
     company: str = COMPANY
     title: str = TITLE
     applied_on: date = Field(description="When the job seeker applied.", examples=["2026-11-02"])
-    offer: bool = Field(description="Done with an Offer; otherwise the application is In progress.")
+    offer: bool = Field(description="Closed with an Offer; otherwise the application is Active.")
     is_waiting: bool = Field(description=WAITING)
     waiting_since: datetime | date | None = Field(
         description=(
@@ -922,7 +947,7 @@ class JourneyApplication(BaseModel):
 
 class Journey(BaseModel):
     """What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In
-    progress applications and Offers, when their other Done applications' interviews happened, and
+    progress applications and Offers, when their other Closed applications' interviews happened, and
     nothing the job seeker keeps private."""
 
     model_config = ConfigDict(extra="forbid")
@@ -934,7 +959,7 @@ class Journey(BaseModel):
     applications: list[JourneyApplication] = Field(description="Oldest applied first.")
     other_completed_interviews: list[datetime] = Field(
         description=(
-            "When each completed interview of the other Done applications, those without an Offer, happened, oldest "
+            "When each completed interview of the other Closed applications, those without an Offer, happened, oldest "
             "first: for the count of interviews completed this month (BIG-206). Nothing else of those applications "
             "is sent."
         ),

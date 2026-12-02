@@ -1081,7 +1081,7 @@
           "Journey"
         ],
         "summary": "Read a share link's journey",
-        "description": "The job seeker's journey: their In progress applications and Offers, and when other Done applications'\ninterviews happened, for this month's count. Salary, links, location, and every kind of notes are never read.\nEvery request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once.",
+        "description": "The job seeker's journey: their Active applications and Offers, and when other Closed applications'\ninterviews happened, for this month's count. Salary, links, location, and every kind of notes are never read.\nEvery request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once.",
         "operationId": "get_journey_share_links__share_link_id__journey_get",
         "security": [
           {
@@ -1697,7 +1697,7 @@
           "Postings"
         ],
         "summary": "Mark a posting applied",
-        "description": "Mark applied (GLOSSARY.md, posting): turn the posting into an In progress application with the same id,\neverything the posting had, and the applied date sent, or today. The posting is gone afterwards, in the same\ntransaction, and it never comes back.",
+        "description": "Mark applied (GLOSSARY.md, posting): turn the posting into an Active application with the same id,\neverything the posting had, and the applied date sent, or today. The posting is gone afterwards, in the same\ntransaction, and it never comes back.",
         "operationId": "mark_applied_postings__posting_id__apply_post",
         "security": [
           {
@@ -1876,7 +1876,7 @@
           "Applications"
         ],
         "summary": "Add an application",
-        "description": "Add an application for the job seeker. It starts In progress with no interviews unless the body\nsays otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The\nnumber of applications is capped (409).",
+        "description": "Add an application for the job seeker. It starts Active with no interviews unless the body\nsays otherwise; a Closed application needs an outcome, and its closed date is today unless one is sent. The\nnumber of applications is capped (409).",
         "operationId": "create_application_applications_post",
         "requestBody": {
           "content": {
@@ -1964,7 +1964,7 @@
           "Applications"
         ],
         "summary": "Add an application from its posting link",
-        "description": "Read a posting on Ashby or Greenhouse and add it as an In progress application in one step: the posting's company, title, location (when its workplace type gives one), and pay range, and its link in plain form as the posting link.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, it is still added with them, keeping the link as its posting link when it is an http(s) URL.\nOtherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
+        "description": "Read a posting on Ashby or Greenhouse and add it as an Active application in one step: the posting's company, title, location (when its workplace type gives one), and pay range, and its link in plain form as the posting link.\n\nA `company` or `title` sent is saved instead of the posting's. When both are sent and the posting can't\nbe read, it is still added with them, keeping the link as its posting link when it is an http(s) URL.\nOtherwise a link that gives no posting is answered with its `reason`.\n\nThe link is never fetched as given: only `jobs.ashbyhq.com`, `boards.greenhouse.io`, and\n`job-boards.greenhouse.io` links are read, every request URL is built from the link's board and job id,\nno redirect is followed, and a board has 10 seconds and 2 MB to answer.",
         "operationId": "create_application_from_link_applications_from_link_post",
         "requestBody": {
           "content": {
@@ -2069,7 +2069,7 @@
           "Applications"
         ],
         "summary": "Edit an application",
-        "description": "Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's\nrules). `done` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same\ntransaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).",
+        "description": "Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's\nrules). `closed` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same\ntransaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).",
         "operationId": "update_application_applications__application_id__patch",
         "security": [
           {
@@ -2153,7 +2153,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the change would leave a Done application without an outcome, an In progress one with an outcome, a done date, or an outcome note, a done date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists an interview of another application, or gives one a date in the future (a message).",
+            "description": "The body is invalid (a list of field errors), or the change would leave a Closed application without an outcome, an Active one with an outcome, a closed date, or an outcome note, a closed date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without closing an Active application, lists an interview of another application, or gives one a date in the future (a message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2355,7 +2355,7 @@
           "Interviews"
         ],
         "summary": "Add an interview",
-        "description": "Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`\nadds an Unscheduled one (docs/adr/0009), and a Done application's needs a past date (422). A participant sent by\n`id` must be the application's (422), and the number of interviews per application is capped (409).",
+        "description": "Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`\nadds an Unscheduled one (docs/adr/0009), and a Closed application's needs a past date (422). A participant sent by\n`id` must be the application's (422), and the number of interviews per application is capped (409).",
         "operationId": "create_interview_applications__application_id__interviews_post",
         "security": [
           {
@@ -2467,7 +2467,7 @@
           "Interviews"
         ],
         "summary": "Edit an interview",
-        "description": "Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a\nDone application's interview can't get a future date (422), a participant left in no interview is deleted, and an\n`id` that isn't one of the application's participants is refused (422).",
+        "description": "Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a\nClosed application's interview can't get a future date (422), a participant left in no interview is deleted, and an\n`id` that isn't one of the application's participants is refused (422).",
         "operationId": "update_interview_applications__application_id__interviews__interview_id__patch",
         "security": [
           {
@@ -2924,11 +2924,11 @@
           "status": {
             "type": "string",
             "enum": [
-              "in_progress",
-              "done"
+              "active",
+              "closed"
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`."
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`."
           },
           "outcome": {
             "anyOf": [
@@ -2948,9 +2948,9 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done application ended. Required when the status is `done`, and only then."
+            "description": "How a Closed application ended. Required when the status is `closed`, and only then."
           },
-          "done_on": {
+          "closed_on": {
             "anyOf": [
               {
                 "type": "string",
@@ -2960,8 +2960,8 @@
                 "type": "null"
               }
             ],
-            "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
+            "title": "Closed On",
+            "description": "Closed date (GLOSSARY.md): the day the application was closed. Only for a Closed application, never before `applied_on` nor in the future. Set to today when it is closed without one, and cleared when it is reopened. Null for an application closed before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -2976,7 +2976,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Closed application; cleared when it is reopened. Null when there is none.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -2992,7 +2992,7 @@
           "is_waiting": {
             "type": "boolean",
             "title": "Is Waiting",
-            "description": "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a new one."
+            "description": "Derived (GLOSSARY.md, Waiting): Active with no upcoming interview, Scheduled or Unscheduled, including a new one."
           },
           "waiting_since": {
             "anyOf": [
@@ -3042,7 +3042,7 @@
           "applied_on",
           "status",
           "outcome",
-          "done_on",
+          "closed_on",
           "outcome_note",
           "interviews",
           "is_waiting",
@@ -3162,12 +3162,12 @@
           "status": {
             "type": "string",
             "enum": [
-              "in_progress",
-              "done"
+              "active",
+              "closed"
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`.",
-            "default": "in_progress"
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`.",
+            "default": "active"
           },
           "outcome": {
             "anyOf": [
@@ -3187,9 +3187,9 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done application ended. Required when the status is `done`, and only then."
+            "description": "How a Closed application ended. Required when the status is `closed`, and only then."
           },
-          "done_on": {
+          "closed_on": {
             "anyOf": [
               {
                 "type": "string",
@@ -3199,8 +3199,8 @@
                 "type": "null"
               }
             ],
-            "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
+            "title": "Closed On",
+            "description": "Closed date (GLOSSARY.md): the day the application was closed. Only for a Closed application, never before `applied_on` nor in the future. Set to today when it is closed without one, and cleared when it is reopened. Null for an application closed before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -3216,7 +3216,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Closed application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -3423,8 +3423,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "in_progress",
-                  "done"
+                  "active",
+                  "closed"
                 ]
               },
               {
@@ -3432,9 +3432,9 @@
               }
             ],
             "title": "Status",
-            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `in_progress` or `done`. Cannot be cleared.",
+            "description": "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`. Cannot be cleared.",
             "examples": [
-              "done"
+              "closed"
             ]
           },
           "outcome": {
@@ -3455,12 +3455,12 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Done application ended. Required when the status is `done`, and only then.",
+            "description": "How a Closed application ended. Required when the status is `closed`, and only then.",
             "examples": [
               "offer"
             ]
           },
-          "done_on": {
+          "closed_on": {
             "anyOf": [
               {
                 "type": "string",
@@ -3470,8 +3470,8 @@
                 "type": "null"
               }
             ],
-            "title": "Done On",
-            "description": "Done date (GLOSSARY.md): the day the application was marked Done. Only for a Done application, never before `applied_on` nor in the future. Set to today when it is marked Done without one, and cleared when it is reopened. Null for an application marked Done before Bigfoot recorded the date.",
+            "title": "Closed On",
+            "description": "Closed date (GLOSSARY.md): the day the application was closed. Only for a Closed application, never before `applied_on` nor in the future. Set to today when it is closed without one, and cleared when it is reopened. Null for an application closed before Bigfoot recorded the date.",
             "examples": [
               "2026-11-16"
             ]
@@ -3487,7 +3487,7 @@
               }
             ],
             "title": "Outcome Note",
-            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Done application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
+            "description": "Outcome note (GLOSSARY.md): what the company said when the application ended, as plain text of at most 2,000 characters. Only for a Closed application; cleared when it is reopened. Null when there is none. Blank is stored as null.",
             "examples": [
               "They went with an internal candidate."
             ]
@@ -3506,7 +3506,7 @@
               }
             ],
             "title": "Interviews",
-            "description": "Only when marking an In progress application Done (GLOSSARY.md, Abandoned): whether each Unscheduled interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each `id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too.",
+            "description": "Only when closing an Active application (GLOSSARY.md, Abandoned): whether each Unscheduled interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each `id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too.",
             "examples": [
               [
                 {
@@ -3519,7 +3519,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ApplicationPatch",
-        "description": "Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, done date,\nand outcome note; marking Done sets the done date to today unless one is sent, and `interviews` says whether each\nUnscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."
+        "description": "Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, closed\ndate, and outcome note; closing sets the closed date to today unless one is sent, and `interviews` says whether each\nUnscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."
       },
       "ErrorMessage": {
         "properties": {
@@ -3617,7 +3617,7 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -3760,7 +3760,7 @@
           "at"
         ],
         "title": "InterviewAnswer",
-        "description": "Whether one interview happened, sent with marking its application Done (GLOSSARY.md, Abandoned)."
+        "description": "Whether one interview happened, sent with closing its application (GLOSSARY.md, Abandoned)."
       },
       "InterviewCreate": {
         "properties": {
@@ -3804,7 +3804,7 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Required: send null for an Unscheduled interview; leaving the key out is refused. On a Done application, null and a date in the future are refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Required: send null for an Unscheduled interview; leaving the key out is refused. On a Closed application, null and a date in the future are refused (422).",
             "examples": [
               "2026-11-20T17:00:00Z"
             ]
@@ -3962,7 +3962,7 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Send null to make it Unscheduled, or Abandoned on a Done application, where a date in the future is refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Send null to make it Unscheduled, or Abandoned on a Closed application, where a date in the future is refused (422).",
             "examples": [
               "2026-11-27T15:30:00Z"
             ]
@@ -4063,7 +4063,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "InterviewPatch",
-        "description": "Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.\n`at: null` makes the interview Unscheduled, or Abandoned on a Done application. `participants` replaces them all."
+        "description": "Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.\n`at: null` makes the interview Unscheduled, or Abandoned on a Closed application. `participants` replaces them all."
       },
       "JobSeeker": {
         "properties": {
@@ -4140,7 +4140,7 @@
             },
             "type": "array",
             "title": "Other Completed Interviews",
-            "description": "When each completed interview of the other Done applications, those without an Offer, happened, oldest first: for the count of interviews completed this month (BIG-206). Nothing else of those applications is sent.",
+            "description": "When each completed interview of the other Closed applications, those without an Offer, happened, oldest first: for the count of interviews completed this month (BIG-206). Nothing else of those applications is sent.",
             "examples": [
               [
                 "2026-11-12T15:00:00Z"
@@ -4156,7 +4156,7 @@
           "other_completed_interviews"
         ],
         "title": "Journey",
-        "description": "What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In\nprogress applications and Offers, when their other Done applications' interviews happened, and\nnothing the job seeker keeps private."
+        "description": "What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In\nprogress applications and Offers, when their other Closed applications' interviews happened, and\nnothing the job seeker keeps private."
       },
       "JourneyApplication": {
         "properties": {
@@ -4188,12 +4188,12 @@
           "offer": {
             "type": "boolean",
             "title": "Offer",
-            "description": "Done with an Offer; otherwise the application is In progress."
+            "description": "Closed with an Offer; otherwise the application is Active."
           },
           "is_waiting": {
             "type": "boolean",
             "title": "Is Waiting",
-            "description": "Derived (GLOSSARY.md, Waiting): In progress with no upcoming interview, Scheduled or Unscheduled, including a new one."
+            "description": "Derived (GLOSSARY.md, Waiting): Active with no upcoming interview, Scheduled or Unscheduled, including a new one."
           },
           "waiting_since": {
             "anyOf": [
@@ -4236,7 +4236,7 @@
           "interviews"
         ],
         "title": "JourneyApplication",
-        "description": "An In progress application or an Offer as a viewer sees it: no salary, posting link, location, or notes."
+        "description": "An Active application or an Offer as a viewer sees it: no salary, posting link, location, or notes."
       },
       "JourneyInterview": {
         "properties": {
@@ -4279,7 +4279,7 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Done Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
             "examples": [
               "2026-11-24T19:00:00Z"
             ]

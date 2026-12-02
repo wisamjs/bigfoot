@@ -70,7 +70,7 @@ export const Offer: Story = {
 export const OfferPhone: Story = { ...Offer, ...phone };
 
 export const Rejected: Story = {
-  args: { job: brightwater, group: group("done") },
+  args: { job: brightwater, group: group("closed") },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText("Rejected")[0]).toBeInTheDocument();
   },

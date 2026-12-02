@@ -10,14 +10,14 @@ from app import from_link
 from app.auth import JobSeekerId
 from app.domain import APPLICATIONS_MAX
 from app.models import (
-    FUTURE_ON_DONE,
+    FUTURE_ON_CLOSED,
     Application,
     ApplicationCreate,
     ApplicationFromLink,
     ApplicationId,
     ApplicationPatch,
     ErrorMessage,
-    check_done,
+    check_closed,
     check_office_days,
     check_outcome,
 )
@@ -30,27 +30,27 @@ router = APIRouter(prefix="/applications", tags=["Applications"], responses={**U
 TOO_MANY = f"The job seeker already has {APPLICATIONS_MAX:,} applications, the most Bigfoot keeps."
 
 
-def _done_today(applied_on: date | None) -> date | None:
-    """The done date of an application marked Done now: today, unless it was applied for after today (then none)."""
+def _closed_today(applied_on: date | None) -> date | None:
+    """The closed date of an application closed now: today, unless it was applied for after today (then none)."""
     today = datetime.now(UTC).date()
     return today if applied_on is None or applied_on <= today else None
 
 
 def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
-    """Reopening clears the outcome, done date, and outcome note; marking Done without a done date dates it today.
+    """Reopening clears the outcome, closed date, and outcome note; closing without a closed date dates it today.
     Leaving Hybrid clears the office days. Only what the change doesn't send itself."""
     status = changes.get("status")
-    if status == "in_progress":
-        for name in ("outcome", "done_on", "outcome_note"):
+    if status == "active":
+        for name in ("outcome", "closed_on", "outcome_note"):
             changes.setdefault(name, None)
-    elif status == "done" and current["status"] != "done" and "done_on" not in changes:
-        changes["done_on"] = _done_today(changes.get("applied_on", current["applied_on"]))
+    elif status == "closed" and current["status"] != "closed" and "closed_on" not in changes:
+        changes["closed_on"] = _closed_today(changes.get("applied_on", current["applied_on"]))
     if "location" in changes and changes["location"] != "hybrid":
         changes.setdefault("office_days", None)
 
 
 def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
-    """Marking Done (GLOSSARY.md, Abandoned): each answer dates its interview, keeps its date, or leaves it undated;
+    """Closing (GLOSSARY.md, Abandoned): each answer dates its interview, keeps its date, or leaves it undated;
     an interview still dated after now that no answer covers loses its date. 422 for an id that isn't this
     application's, and for a future date that isn't the one the interview already has."""
     saved = {
@@ -65,7 +65,7 @@ def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, A
             raise HTTPException(422, "interviews lists an interview that isn't this application's.")
         at = answer["at"]
         if at is not None and at > now and at != saved[answer["id"]]:
-            raise HTTPException(422, FUTURE_ON_DONE)
+            raise HTTPException(422, FUTURE_ON_CLOSED)
         answered[answer["id"]] = at
     for interview_id, at in saved.items():
         if interview_id not in answered and at is not None and at > now:
@@ -80,8 +80,8 @@ def _check(application: dict[str, Any]) -> None:
     try:
         check_outcome(application["status"], application["outcome"])
         check_office_days(application["location"], application["office_days"])
-        check_done(
-            application["status"], application["done_on"], application["outcome_note"], application["applied_on"]
+        check_closed(
+            application["status"], application["closed_on"], application["outcome_note"], application["applied_on"]
         )
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
@@ -105,8 +105,8 @@ def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Applica
     responses={409: {"model": ErrorMessage, "description": TOO_MANY}},
 )
 def create_application(request: Request, job_seeker: JobSeekerId, body: ApplicationCreate) -> Application:
-    """Add an application for the job seeker. It starts In progress with no interviews unless the body
-    says otherwise; a Done application needs an outcome, and its done date is today unless one is sent. The
+    """Add an application for the job seeker. It starts Active with no interviews unless the body
+    says otherwise; a Closed application needs an outcome, and its closed date is today unless one is sent. The
     number of applications is capped (409)."""
     return _insert(request, job_seeker, body)
 
@@ -114,8 +114,8 @@ def create_application(request: Request, job_seeker: JobSeekerId, body: Applicat
 def _insert(request: Request, job_seeker: str, body: ApplicationCreate) -> Application:
     """Adds the application, unless the job seeker already has the most Bigfoot keeps (409)."""
     values = body.model_dump(exclude_none=True)
-    if body.status == "done" and body.done_on is None and (done_on := _done_today(body.applied_on)):
-        values["done_on"] = done_on
+    if body.status == "closed" and body.closed_on is None and (closed_on := _closed_today(body.applied_on)):
+        values["closed_on"] = closed_on
     values["job_seeker_id"] = job_seeker
     query = sql.SQL("insert into applications ({}) values ({}) returning {}").format(
         sql.SQL(", ").join(map(sql.Identifier, values)),
@@ -134,7 +134,7 @@ def _insert(request: Request, job_seeker: str, body: ApplicationCreate) -> Appli
     response_model=Application,
     summary="Add an application from its posting link",
     description=(
-        "Read a posting on Ashby or Greenhouse and add it as an In progress application in one step: the "
+        "Read a posting on Ashby or Greenhouse and add it as an Active application in one step: the "
         "posting's company, title, location (when its workplace type gives one), and pay range, and its link in "
         "plain form as the posting link." + from_link.DESCRIPTION
     ),
@@ -159,10 +159,10 @@ def create_application_from_link(
         **APPLICATION_NOT_FOUND,
         422: {
             "description": (
-                "The body is invalid (a list of field errors), or the change would leave a Done "
-                "application without an outcome, an In progress one with an outcome, a done date, or an "
-                "outcome note, a done date before the applied date, or office days on a location that "
-                "isn't Hybrid; or `interviews` is sent without marking an In progress application Done, lists "
+                "The body is invalid (a list of field errors), or the change would leave a Closed "
+                "application without an outcome, an Active one with an outcome, a closed date, or an "
+                "outcome note, a closed date before the applied date, or office days on a location that "
+                "isn't Hybrid; or `interviews` is sent without closing an Active application, lists "
                 "an interview of another application, or gives one a date in the future (a message)."
             ),
             "content": {
@@ -182,22 +182,22 @@ def update_application(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: ApplicationPatch
 ) -> Application:
     """Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's
-    rules). `done` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same
+    rules). `closed` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same
     transaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).
     """
     changes = body.model_dump(exclude_unset=True)
     answers = changes.pop("interviews", None)
     with pool(request).connection() as conn, conn.transaction():
         current = conn.execute(
-            "select status, outcome, done_on, outcome_note, applied_on, location, office_days from applications"
+            "select status, outcome, closed_on, outcome_note, applied_on, location, office_days from applications"
             " where id = %s and job_seeker_id = %s for update",
             (application_id, job_seeker),
         ).fetchone()
         if current is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
-        marking_done = changes.get("status") == "done" and current["status"] != "done"
-        if answers is not None and not marking_done:
-            raise HTTPException(422, "interviews is only sent when marking an In progress application Done.")
+        closing = changes.get("status") == "closed" and current["status"] != "closed"
+        if answers is not None and not closing:
+            raise HTTPException(422, "interviews is only sent when closing an Active application.")
         _settle_status(changes, current)
         _check({**current, **changes})
         assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
@@ -208,7 +208,7 @@ def update_application(
             ),
             [*changes.values(), application_id],
         ).fetchone()
-        if marking_done:
+        if closing:
             _settle_interviews(conn, application_id, answers or [], datetime.now(UTC))
         return application_views(conn, [row])[0]
 

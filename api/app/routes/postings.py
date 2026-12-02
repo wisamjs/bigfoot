@@ -197,7 +197,7 @@ def update_posting(request: Request, job_seeker: JobSeekerId, posting_id: Postin
     },
 )
 def mark_applied(request: Request, job_seeker: JobSeekerId, posting_id: PostingId, body: MarkApplied) -> Application:
-    """Mark applied (GLOSSARY.md, posting): turn the posting into an In progress application with the same id,
+    """Mark applied (GLOSSARY.md, posting): turn the posting into an Active application with the same id,
     everything the posting had, and the applied date sent, or today. The posting is gone afterwards, in the same
     transaction, and it never comes back."""
     try:
@@ -214,7 +214,7 @@ def mark_applied(request: Request, job_seeker: JobSeekerId, posting_id: PostingI
         ).fetchone()
         if posting is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
-        values = {**posting, "applied_on": applied_on, "status": "in_progress"}
+        values = {**posting, "applied_on": applied_on, "status": "active"}
         row = conn.execute(
             sql.SQL("insert into applications ({}) values ({}) returning {}").format(
                 sql.SQL(", ").join(map(sql.Identifier, values)),

@@ -36,8 +36,8 @@ from app.models import (
     PostingCreate,
     PostingPatch,
     ShareLinkCreate,
-    check_done,
-    check_done_interview_at,
+    check_closed,
+    check_closed_interview_at,
     check_office_days,
     check_outcome,
     check_unscheduled,
@@ -52,7 +52,7 @@ INTERVIEW = {
     "at": "2026-11-20T17:00:00Z",
     "participants": [{"role": "Recruiter"}],
 }
-DONE = {"status": "done", "outcome": "offer"}
+CLOSED = {"status": "closed", "outcome": "offer"}
 
 
 def errors(model: type[BaseModel], data: dict[str, Any]) -> list[str]:
@@ -95,7 +95,7 @@ CAPS = [
     (ApplicationCreate, APPLICATION, "title", TITLE_MAX_LENGTH, lambda n: "t" * n),
     (ApplicationCreate, APPLICATION, "salary", SALARY_MAX_LENGTH, lambda n: "s" * n),
     (ApplicationCreate, APPLICATION, "posting_url", POSTING_URL_MAX_LENGTH, lambda n: "https://" + "u" * (n - 8)),
-    (ApplicationCreate, APPLICATION | DONE, "outcome_note", OUTCOME_NOTE_MAX_LENGTH, lambda n: "o" * n),
+    (ApplicationCreate, APPLICATION | CLOSED, "outcome_note", OUTCOME_NOTE_MAX_LENGTH, lambda n: "o" * n),
     (InterviewCreate, INTERVIEW, "what_they_asked", WHAT_THEY_ASKED_MAX_LENGTH, lambda n: "w" * n),
     (InterviewCreate, INTERVIEW, "how_it_went", HOW_IT_WENT_MAX_LENGTH, lambda n: "h" * n),
     (InterviewCreate, INTERVIEW, "takeaway", TAKEAWAY_MAX_LENGTH, lambda n: "k" * n),
@@ -170,71 +170,84 @@ def test_a_location_is_one_of_the_choices():
     assert error.startswith("location: Input should be 'in_office', 'remote' or 'hybrid'")
 
 
-# Status, outcome, done date and outcome note
+# Status, outcome, closed date and outcome note
 
 
-def test_an_application_starts_in_progress_with_no_outcome():
+def test_an_application_starts_active_with_no_outcome():
     application = ApplicationCreate.model_validate(APPLICATION)
-    assert (application.status, application.outcome, application.done_on, application.outcome_note) == (
-        "in_progress",
+    assert (application.status, application.outcome, application.closed_on, application.outcome_note) == (
+        "active",
         None,
         None,
         None,
     )
 
 
-def test_a_done_application_needs_an_outcome():
-    assert errors(ApplicationCreate, APPLICATION | {"status": "done"}) == [
-        "Value error, outcome is required when the status is done"
+def test_a_closed_application_needs_an_outcome():
+    assert errors(ApplicationCreate, APPLICATION | {"status": "closed"}) == [
+        "Value error, outcome is required when the status is closed"
     ]
 
 
-def test_an_outcome_is_only_for_a_done_application():
+def test_an_outcome_is_only_for_a_closed_application():
     assert errors(ApplicationCreate, APPLICATION | {"outcome": "offer"}) == [
-        "Value error, outcome is only for a done application"
+        "Value error, outcome is only for a closed application"
     ]
+
+
+@pytest.mark.parametrize("model", [ApplicationCreate, ApplicationPatch])
+@pytest.mark.parametrize(
+    ("sent", "message"),
+    [
+        ({"status": "in_progress"}, "status in_progress is now active"),
+        ({"status": "done", "outcome": "offer"}, "status done is now closed"),
+        ({"done_on": "2026-11-16"}, "done_on is now closed_on"),
+    ],
+)
+def test_the_names_from_before_active_and_closed_are_refused_naming_the_new_one(model, sent, message):
+    assert errors(model, APPLICATION | sent) == [f"Value error, {message}"]
 
 
 def test_check_outcome_accepts_the_matching_pairs():
-    check_outcome("done", "rejected")
-    check_outcome("in_progress", None)
+    check_outcome("closed", "rejected")
+    check_outcome("active", None)
 
 
 @pytest.mark.parametrize(
     ("extra", "message"),
     [
-        ({"done_on": "2026-11-16"}, "done_on is only for a done application"),
-        ({"outcome_note": "Not now."}, "outcome_note is only for a done application"),
+        ({"closed_on": "2026-11-16"}, "closed_on is only for a closed application"),
+        ({"outcome_note": "Not now."}, "outcome_note is only for a closed application"),
     ],
 )
-def test_the_done_date_and_outcome_note_are_only_for_a_done_application(extra, message):
+def test_the_closed_date_and_outcome_note_are_only_for_a_closed_application(extra, message):
     assert errors(ApplicationCreate, APPLICATION | extra) == [f"Value error, {message}"]
 
 
-def test_a_done_application_may_have_no_done_date():
-    check_done("done", None, None, date(2026, 11, 1))
+def test_a_closed_application_may_have_no_closed_date():
+    check_closed("closed", None, None, date(2026, 11, 1))
 
 
-def test_the_done_date_can_be_the_applied_date_and_not_before():
+def test_the_closed_date_can_be_the_applied_date_and_not_before():
     applied = date(2026, 11, 1)
-    check_done("done", applied, "Went with someone else.", applied)
-    with pytest.raises(ValueError, match="done_on cannot be before applied_on"):
-        check_done("done", applied - timedelta(days=1), None, applied)
+    check_closed("closed", applied, "Went with someone else.", applied)
+    with pytest.raises(ValueError, match="closed_on cannot be before applied_on"):
+        check_closed("closed", applied - timedelta(days=1), None, applied)
 
 
-def test_the_done_date_is_checked_against_the_applied_date_only_when_there_is_one():
-    check_done("done", date(2000, 1, 1), None, None)
+def test_the_closed_date_is_checked_against_the_applied_date_only_when_there_is_one():
+    check_closed("closed", date(2000, 1, 1), None, None)
 
 
-def test_the_done_date_can_be_today_anywhere_but_not_later():
+def test_the_closed_date_can_be_today_anywhere_but_not_later():
     # Tomorrow in UTC is already today in the time zones ahead of it.
     assert latest_day() == datetime.now(UTC).date() + timedelta(days=1)
-    check_done("done", latest_day(), None, None)
-    with pytest.raises(ValueError, match="done_on cannot be in the future"):
-        check_done("done", latest_day() + timedelta(days=1), None, None)
+    check_closed("closed", latest_day(), None, None)
+    with pytest.raises(ValueError, match="closed_on cannot be in the future"):
+        check_closed("closed", latest_day() + timedelta(days=1), None, None)
 
 
-def test_a_blank_outcome_note_is_null_so_an_in_progress_application_may_send_one():
+def test_a_blank_outcome_note_is_null_so_an_active_application_may_send_one():
     assert ApplicationCreate.model_validate(APPLICATION | {"outcome_note": "  "}).outcome_note is None
 
 
@@ -250,7 +263,7 @@ def test_a_patch_cannot_clear_a_required_field(field):
     assert errors(ApplicationPatch, {field: None}) == [f"Value error, {field} cannot be cleared"]
 
 
-@pytest.mark.parametrize("field", ["posting_url", "location", "office_days", "salary", "outcome", "done_on"])
+@pytest.mark.parametrize("field", ["posting_url", "location", "office_days", "salary", "outcome", "closed_on"])
 def test_a_patch_can_clear_an_optional_field(field):
     assert getattr(ApplicationPatch.model_validate({field: None}), field) is None
 
@@ -334,15 +347,15 @@ def test_an_interview_is_unscheduled_when_at_is_null_but_never_when_at_is_left_o
 @pytest.mark.parametrize(
     ("status", "at", "refused"),
     [
-        ("in_progress", None, False),
-        ("in_progress", datetime(2026, 11, 20, tzinfo=UTC), False),
-        ("done", datetime(2026, 11, 20, tzinfo=UTC), False),
-        ("done", None, True),
+        ("active", None, False),
+        ("active", datetime(2026, 11, 20, tzinfo=UTC), False),
+        ("closed", datetime(2026, 11, 20, tzinfo=UTC), False),
+        ("closed", None, True),
     ],
 )
-def test_only_an_in_progress_application_can_add_an_unscheduled_interview(status, at, refused):
+def test_only_an_active_application_can_add_an_unscheduled_interview(status, at, refused):
     if refused:
-        with pytest.raises(ValueError, match="In progress"):
+        with pytest.raises(ValueError, match="Active"):
             check_unscheduled(status, at)
     else:
         check_unscheduled(status, at)
@@ -354,23 +367,23 @@ NOW = datetime(2026, 11, 28, 12, tzinfo=UTC)
 @pytest.mark.parametrize(
     ("status", "at", "refused"),
     [
-        ("done", None, False),
-        ("done", NOW - timedelta(minutes=1), False),
-        ("done", NOW + timedelta(minutes=1), True),
-        ("in_progress", NOW + timedelta(days=1), False),
+        ("closed", None, False),
+        ("closed", NOW - timedelta(minutes=1), False),
+        ("closed", NOW + timedelta(minutes=1), True),
+        ("active", NOW + timedelta(days=1), False),
     ],
 )
-def test_a_done_applications_interview_gets_a_past_date_or_none(status, at, refused):
+def test_a_closed_applications_interview_gets_a_past_date_or_none(status, at, refused):
     if refused:
         with pytest.raises(ValueError, match="past"):
-            check_done_interview_at(status, at, NOW)
+            check_closed_interview_at(status, at, NOW)
     else:
-        check_done_interview_at(status, at, NOW)
+        check_closed_interview_at(status, at, NOW)
 
 
-def test_mark_done_answers_need_an_id_and_an_at_and_list_each_interview_once():
+def test_close_answers_need_an_id_and_an_at_and_list_each_interview_once():
     interview = "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d"
-    patch = ApplicationPatch.model_validate(DONE | {"interviews": [{"id": interview, "at": None}]})
+    patch = ApplicationPatch.model_validate(CLOSED | {"interviews": [{"id": interview, "at": None}]})
     assert patch.interviews is not None and patch.interviews[0].at is None
     assert errors(ApplicationPatch, {"interviews": [{"id": interview}]}) == ["interviews.0.at: Field required"]
     twice = [{"id": interview, "at": None}, {"id": interview, "at": None}]
@@ -515,7 +528,7 @@ def test_a_share_link_label_refuses_control_characters():
 def test_a_posting_has_company_title_and_details_but_no_applied_date_or_status():
     posting = PostingCreate(company=" Ramp ", title="Engineer", location="hybrid", office_days=2, salary=" ")
     assert (posting.company, posting.office_days, posting.salary) == ("Ramp", 2, None)
-    for extra in ({"applied_on": "2026-11-02"}, {"status": "in_progress"}):
+    for extra in ({"applied_on": "2026-11-02"}, {"status": "active"}):
         with pytest.raises(ValidationError):
             PostingCreate(company="Ramp", title="Engineer", **extra)
 

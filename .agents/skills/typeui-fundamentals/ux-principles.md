@@ -1148,7 +1148,7 @@ States that fire in response to system status, not direct user input. Required f
 - Do not keep the success state forever — it loses meaning and blocks the next action.
 - Do not over-celebrate (confetti, sound) for routine actions — reserve delight for true milestones.
 
-**Apply when** — Save, submit, send, subscribe, complete purchase, mark done.
+**Apply when** — Save, submit, send, subscribe, complete purchase, check off a task.
 
 **Examples** — A "Subscribe" button becomes "Subscribed ✓" in green for 2 s, then returns to default with new state ("Manage subscription").
 

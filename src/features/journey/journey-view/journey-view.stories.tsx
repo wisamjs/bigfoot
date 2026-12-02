@@ -262,16 +262,16 @@ export const DateTbd: Story = {
 export const NoApplications: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
 
-export const DoneApplicationsCounted: Story = {
+export const ClosedApplicationsCounted: Story = {
   args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [on(0, 0)] } },
   play: async ({ canvas }) => {
     const completed = within(canvas.getByRole("list", { name: "At a glance" })).getByText("Interview completed this month");
     await expect(completed.previousElementSibling).toHaveTextContent("1");
-    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
 

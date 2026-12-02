@@ -88,15 +88,15 @@ function applications() {
     {
       company: "Ramp",
       title: "Staff Engineer",
-      status: "done",
+      status: "closed",
       outcome: "offer",
       interviews: [["hiring_manager", "Final Onsite", -6, 10]],
     },
-    // Done today (the API dates it), with an outcome note, so its outcome card shows every part.
+    // Closed today (the API dates it), with an outcome note, so its outcome card shows every part.
     {
       company: "Vercel",
       title: "Frontend Engineer",
-      status: "done",
+      status: "closed",
       outcome: "rejected",
       outcome_note: "They went with an internal candidate.",
       interviews: [["technical", "Technical", -8, 10]],
@@ -104,7 +104,7 @@ function applications() {
     {
       company: "Plaid",
       title: "Software Engineer",
-      status: "done",
+      status: "closed",
       outcome: "withdrawn",
       interviews: [["recruiter", "Recruiter Screen", -10, 10]],
     },

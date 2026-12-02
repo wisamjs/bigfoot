@@ -21,7 +21,7 @@ import type { DatedInterview, Interview } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 
 export type InterviewListsProps = {
-  /** Scheduled upcoming interviews of In progress applications, soonest first. */
+  /** Scheduled upcoming interviews of Active applications, soonest first. */
   upcoming: DatedInterview[];
   /** Their Unscheduled ones, under Date TBD. */
   unscheduled: DatedInterview<Interview>[];
@@ -143,7 +143,7 @@ function ShowSwitch({
 }
 
 /**
- * Coming up: every Scheduled upcoming interview of an In progress application, soonest first, then
+ * Coming up: every Scheduled upcoming interview of an Active application, soonest first, then
  * their Unscheduled ones under Date TBD. With neither, Bigfoot says why, as on Home.
  */
 function ComingUpList({ upcoming, unscheduled, waiting }: InterviewListsProps) {

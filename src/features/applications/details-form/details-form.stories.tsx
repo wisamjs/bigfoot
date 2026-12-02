@@ -62,18 +62,18 @@ export const MissingDetails: Story = {
   },
 };
 
-export const Done: Story = {
-  args: { app: { ...lumen, status: "done", outcome: "offer", done_on: dayOf(-1) } },
+export const Closed: Story = {
+  args: { app: { ...lumen, status: "closed", outcome: "offer", closed_on: dayOf(-1) } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Ended")).toBeVisible();
     await expect(canvas.getByText(/· Offer$/)).toBeVisible();
   },
 };
 
-export const DoneWithoutADate: Story = {
-  args: { app: { ...lumen, status: "done", outcome: "rejected", done_on: null } },
+export const ClosedWithoutADate: Story = {
+  args: { app: { ...lumen, status: "closed", outcome: "rejected", closed_on: null } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Add done date" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Add closed date" })).toBeVisible();
   },
 };
 

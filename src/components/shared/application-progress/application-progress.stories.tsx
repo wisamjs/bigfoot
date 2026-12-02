@@ -9,7 +9,7 @@ const ahead = { completed: false, at: "2026-12-02T15:00:00Z" };
 
 const meta = {
   component: ApplicationProgress,
-  args: { group: "scheduled", label: "Interview scheduled", interviews: [done, ahead], status: "in_progress" },
+  args: { group: "scheduled", label: "Interview scheduled", interviews: [done, ahead], status: "active" },
   decorators: [(Story) => <div className="inline-flex rounded-card bg-card p-5">{Story()}</div>],
 } satisfies Meta<typeof ApplicationProgress>;
 

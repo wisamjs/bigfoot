@@ -43,13 +43,13 @@ async function expectPhoneList(canvasElement: HTMLElement) {
   await expect(Math.max(...labels.map((label) => label.getBoundingClientRect().right))).toBeLessThanOrEqual(card.right);
 }
 
-/** All: In progress applications and Offers, the filter's counts, and a line pointing to Done. */
+/** All: Active applications and Offers, the filter's counts, and a line pointing to Closed. */
 const all: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "All applications" })).toBeVisible();
-    await expect(canvas.getByText("2 Done applications aren’t shown. Pick Done to see them.")).toBeVisible();
-    await expect(canvas.queryByRole("switch", { name: "Show done" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("2 Closed applications aren’t shown. Pick Closed to see them.")).toBeVisible();
+    await expect(canvas.queryByRole("switch", { name: "Show closed" })).not.toBeInTheDocument();
   },
 };
 export const AllDesktop: Story = {
@@ -116,17 +116,17 @@ const justAdded: Story = {
 export const JustAddedDesktop: Story = { ...justAdded, ...DESKTOP };
 export const JustAddedMobile: Story = { ...justAdded, ...MOBILE };
 
-/** Filtered to Done: only the Done applications, and no line pointing to them. */
-const done: Story = {
-  ...at({ progress: "done" }),
+/** Filtered to Closed: only the Closed applications, and no line pointing to them. */
+const closed: Story = {
+  ...at({ progress: "closed" }),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /^Open Brightwater Data\b/ })).toBeVisible();
-    await expect(canvas.getAllByText("Showing 2 Done").some((status) => status.checkVisibility())).toBe(true);
+    await expect(canvas.getAllByText("Showing 2 Closed").some((status) => status.checkVisibility())).toBe(true);
     await expect(canvas.queryByText(/aren’t shown/)).not.toBeInTheDocument();
   },
 };
-export const DoneDesktop: Story = { ...done, ...DESKTOP };
-export const DoneMobile: Story = { ...done, ...MOBILE };
+export const ClosedDesktop: Story = { ...closed, ...DESKTOP };
+export const ClosedMobile: Story = { ...closed, ...MOBILE };
 
 export const DateTbdDesktop: Story = {
   ...DESKTOP,
@@ -136,7 +136,7 @@ export const DateTbdDesktop: Story = {
     const names = within(filter)
       .getAllByRole("radio")
       .map((item) => item.textContent?.replace(/ \d+$/, ""));
-    await expect(names).toEqual(["All", "Interview scheduled", "Next round · date TBD", "Waiting", "Offer", "Done"]);
+    await expect(names).toEqual(["All", "Interview scheduled", "Next round · date TBD", "Waiting", "Offer", "Closed"]);
   },
 };
 

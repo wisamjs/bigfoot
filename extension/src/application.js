@@ -32,14 +32,14 @@ export function missingFields({ company, title }) {
 
 /**
  * Leaves out status and applied date, so updating an application already in Bigfoot doesn't reopen
- * a Done one. The posting link goes unseen: it is how the next visit knows the job is in Bigfoot.
+ * a Closed one. The posting link goes unseen: it is how the next visit knows the job is in Bigfoot.
  */
 export function jobDetails({ company, title, postingUrl }) {
   const posting_url = canonicalPostingUrl(postingUrl);
   return posting_url ? { company, title, posting_url } : { company, title };
 }
 
-/** A new application: In progress, applied today. */
+/** A new application: Active, applied today. */
 export function newApplication(answer) {
   return { ...jobDetails(answer), applied_on: answer.on };
 }

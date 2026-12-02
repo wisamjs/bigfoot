@@ -11,7 +11,7 @@ export type StripInterview = Pick<Interview, "completed" | "at">;
  */
 export function InterviewStrip({ interviews, status }: { interviews: readonly StripInterview[]; status: Status }) {
   if (interviews.length === 0) return null;
-  const next = status === "in_progress" ? interviews.findIndex((interview) => !interview.completed) : -1;
+  const next = status === "active" ? interviews.findIndex((interview) => !interview.completed) : -1;
   const completed = interviews.filter((interview) => interview.completed).length;
   const total = interviews.length;
   return (

@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Server Actions are mocked at their module: what the form sends, not how it reaches the API.
 vi.mock("@/app/applications/actions", () => ({ createInterviewAction: vi.fn() }));
 
-/** Today in these tests: the 15th, which they pick, is past, as a Done application's interview must be. */
+/** Today in these tests: the 15th, which they pick, is past, as a Closed application's interview must be. */
 const NOW = new Date(2026, 10, 20, 12);
 
 beforeEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
 
 const oak = application("oak", { company: "Oak", title: "Engineer" });
 const birch = application("birch", { company: "Birch", title: "Designer" });
-const cedar = application("cedar", { company: "Cedar", title: "Manager", status: "done", outcome: "rejected" });
+const cedar = application("cedar", { company: "Cedar", title: "Manager", status: "closed", outcome: "rejected" });
 
 function openAdd(applications: Application[] = [oak, birch, cedar], applicationId?: string) {
   const user = userEvent.setup();
@@ -53,13 +53,13 @@ async function meet(user: ReturnType<typeof userEvent.setup>, form: HTMLElement,
 }
 
 describe("Add interview", () => {
-  it("offers each application as “company · role”, In progress ones first, then Done ones under their own heading", async () => {
+  it("offers each application as “company · role”, Active ones first, then Closed ones under their own heading", async () => {
     const { user, form } = openAdd();
     const picker = within(form!).getByLabelText("Application");
     expect(picker).toHaveTextContent("Choose an application");
     await user.click(picker);
     const groups = within(await screen.findByRole("listbox")).getAllByRole("group");
-    expect(groups.map((group) => group.firstElementChild?.textContent)).toEqual(["In progress", "Done"]);
+    expect(groups.map((group) => group.firstElementChild?.textContent)).toEqual(["Active", "Closed"]);
     expect(
       within(groups[0])
         .getAllByRole("option")
@@ -132,7 +132,7 @@ describe("Add interview", () => {
     expect(within(form!).getByRole("button", { name: /^Date, / })).toBeEnabled();
   });
 
-  it("doesn't offer Date TBD for a Done application, whose interviews have a date", async () => {
+  it("doesn't offer Date TBD for a Closed application, whose interviews have a date", async () => {
     const { user, form } = openAdd(undefined, "oak");
     await user.click(within(form!).getByRole("checkbox", { name: "Date TBD" }));
     await chooseOption(user, within(form!).getByLabelText("Application"), "Cedar · Manager");

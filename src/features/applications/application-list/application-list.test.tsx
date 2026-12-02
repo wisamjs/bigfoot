@@ -12,8 +12,8 @@ const scheduled = application("Birch", {
     interview("next", { at: "2027-01-05T15:00:00Z", completed: false, category: "technical", title: "Technical" }),
   ],
 });
-const offer = application("Cedar", { status: "done", outcome: "offer", is_waiting: false });
-const rejected = application("Umbrella", { status: "done", outcome: "rejected", is_waiting: false });
+const offer = application("Cedar", { status: "closed", outcome: "offer", is_waiting: false });
+const rejected = application("Umbrella", { status: "closed", outcome: "rejected", is_waiting: false });
 const all = [waiting, scheduled, offer, rejected];
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ describe("ApplicationList", () => {
     ]);
   });
 
-  it("orders rows in progress order, Interview scheduled, Waiting, then Offer, leaving other Done ones off", () => {
+  it("orders rows in order of progress, Interview scheduled, Waiting, then Offer, leaving other Closed ones off", () => {
     render(<ApplicationList applications={all} />);
     expect(rows()).toEqual([
       ["Birch", "Interview scheduled"],
@@ -79,16 +79,16 @@ describe("ApplicationList", () => {
     ]);
   });
 
-  it("shows only the Done rows when Done is picked", () => {
-    render(<ApplicationList applications={all} shown="done" />);
-    expect(rows()).toEqual([["Umbrella", "Done"]]);
+  it("shows only the Closed rows when Closed is picked", () => {
+    render(<ApplicationList applications={all} shown="closed" />);
+    expect(rows()).toEqual([["Umbrella", "Closed"]]);
   });
 
   it("marks every interview: completed green, the next in the brand colour, later ones muted", () => {
     const app = application("Birch", {
       is_waiting: false,
       interviews: [
-        interview("done", { at: nov(2), completed: true }),
+        interview("closed", { at: nov(2), completed: true }),
         interview("next", { at: nov(23), completed: false }),
         interview("later", { at: nov(30), completed: false }),
       ],
@@ -105,9 +105,9 @@ describe("ApplicationList", () => {
     expect(marks(cell("Birch", 0))).toEqual([completed, next, later]);
   });
 
-  it("marks a Done application's completed interviews grey (BIG-177)", () => {
+  it("marks a Closed application's completed interviews grey (BIG-177)", () => {
     const past = interview("u-past", { at: "2026-11-02T15:00:00Z", completed: true, category: "recruiter", title: "Recruiter Screen" });
-    render(<ApplicationList applications={[{ ...rejected, interviews: [past] }]} shown="done" />);
+    render(<ApplicationList applications={[{ ...rejected, interviews: [past] }]} shown="closed" />);
     expect(marks(cell("Umbrella", 1))).toEqual([expect.stringContaining("bg-tone-gray-fg")]);
   });
 
@@ -223,9 +223,9 @@ describe("ApplicationList", () => {
     expect(screen.queryByText(/with notes/)).not.toBeInTheDocument();
   });
 
-  it("shows a Done row's outcome in Next, but not an Offer's, which progress already says", () => {
+  it("shows a Closed row's outcome in Next, but not an Offer's, which progress already says", () => {
     render(<ApplicationList applications={[offer]} />);
-    render(<ApplicationList applications={[rejected]} shown="done" />);
+    render(<ApplicationList applications={[rejected]} shown="closed" />);
     expect(within(cell("Umbrella", 2)).getByText("Rejected")).toBeInTheDocument();
     expect(within(within(row("Cedar")).getAllByRole("cell")[2]).getByText("—")).toBeInTheDocument();
   });

@@ -127,15 +127,15 @@ describe("the popup", () => {
   });
 
   it("updates an application already in Bigfoot, keeping its status", async () => {
-    const done = {
+    const closed = {
       id: "app-1",
       company: "Quill",
       title: "Engineering Manager",
-      status: "done",
+      status: "closed",
       applied_on: "2026-10-01",
       posting_url: null,
     };
-    const api = await openPopup({ job: { company: "Quill", title: "Engineering Manager" }, applications: [done] });
+    const api = await openPopup({ job: { company: "Quill", title: "Engineering Manager" }, applications: [closed] });
     await vi.waitFor(() => expect($("message").textContent).toContain("applied 2026-10-01"));
     expect($("submit").textContent).toBe("Update application");
 

@@ -64,7 +64,7 @@ const CSV_COLUMNS: {
     header: "Outcome",
     value: (a) => (a.outcome ? OUTCOME_OPTIONS[a.outcome].label : null),
   },
-  { header: "Done date", value: (a) => a.done_on },
+  { header: "Closed date", value: (a) => a.closed_on },
   { header: "Outcome note", value: (a) => a.outcome_note },
   {
     header: "Interviews",

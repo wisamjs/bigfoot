@@ -32,10 +32,10 @@ export function OutcomeCard({ app }: { app: Application }) {
         <div className="min-w-0">
           <p className={`m-0 type-eyebrow text-body${roomForArt}`}>
             Outcome
-            {app.done_on && (
+            {app.closed_on && (
               <>
                 {" · "}
-                <time dateTime={app.done_on}>{shortDay(parseDay(app.done_on))}</time>
+                <time dateTime={app.closed_on}>{shortDay(parseDay(app.closed_on))}</time>
               </>
             )}
           </p>

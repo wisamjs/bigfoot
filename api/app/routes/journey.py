@@ -132,7 +132,7 @@ def open_share_link(request: Request, share_link_id: ShareLinkId, body: Passcode
     },
 )
 def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) -> Journey:
-    """The job seeker's journey: their In progress applications and Offers, and when other Done applications'
+    """The job seeker's journey: their Active applications and Offers, and when other Closed applications'
     interviews happened, for this month's count. Salary, links, location, and every kind of notes are never read.
     Every request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once."""
     if viewer.share_link_id != share_link_id:
@@ -177,7 +177,7 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
     job seeker's own preview alike."""
     applications = conn.execute(
         "select id, company, title, applied_on, outcome is not distinct from 'offer' as offer from applications"
-        " where job_seeker_id = %s and (status = 'in_progress' or outcome = 'offer')"
+        " where job_seeker_id = %s and (status = 'active' or outcome = 'offer')"
         " order by applied_on, created_at, id",
         (job_seeker_id,),
     ).fetchall()
@@ -191,7 +191,7 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
     ).fetchall()
     other_completed = conn.execute(
         "select i.at from interviews i join applications a on a.id = i.application_id"
-        " where a.job_seeker_id = %s and a.status = 'done' and a.outcome is distinct from 'offer'"
+        " where a.job_seeker_id = %s and a.status = 'closed' and a.outcome is distinct from 'offer'"
         " and i.at <= now() order by i.at",
         (job_seeker_id,),
     ).fetchall()

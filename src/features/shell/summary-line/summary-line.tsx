@@ -3,7 +3,7 @@ import type { SummaryCount } from "@/lib/applications";
 
 /**
  * The line under the applications page’s heading (applicationsSummary), the counts that
- * aren’t zero, Offers in the success colour: "12 In progress · 1 Offer · 4 Done". Nothing when
+ * aren’t zero, Offers in the success colour: "12 Active · 1 Offer · 4 Closed". Nothing when
  * every count is zero.
  */
 export function SummaryLine({ counts }: { counts: SummaryCount[] }) {

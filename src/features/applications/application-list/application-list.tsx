@@ -18,7 +18,7 @@ import {
 
 type Props = {
   applications: Application[];
-  /** Which applications show: In progress ones and Offers by default. */
+  /** Which applications show: Active ones and Offers by default. */
   shown?: ProgressFilter;
   /** Makes each row a link to its application's page. */
   linked?: boolean;
@@ -29,7 +29,7 @@ type Props = {
   /**
    * Sorts the rows, and with `onSort` makes each column header (from `sm` up) a button
    * that sorts by it. Without one, rows are in their progress groups (Interview scheduled, Next round · date TBD,
-   * Waiting, Offer, then Done), as the landing page shows them.
+   * Waiting, Offer, then Closed), as the landing page shows them.
    */
   sort?: ApplicationSort;
   onSort?: (sort: ApplicationSort) => void;

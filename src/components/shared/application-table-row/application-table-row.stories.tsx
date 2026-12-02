@@ -19,8 +19,8 @@ const href = "/applications/birch-labs";
 
 /** Progress and Next as a link row of the applications list draws them. */
 const linkedParts = {
-  progress: <ApplicationProgress group="scheduled" label="Interview scheduled" interviews={interviews} status="in_progress" />,
-  phoneProgress: <ApplicationProgress group="scheduled" label="Interview scheduled" interviews={interviews} status="in_progress" inline />,
+  progress: <ApplicationProgress group="scheduled" label="Interview scheduled" interviews={interviews} status="active" />,
+  phoneProgress: <ApplicationProgress group="scheduled" label="Interview scheduled" interviews={interviews} status="active" inline />,
   next: <ApplicationNext upcoming={upcoming} row="link" />,
   phoneNext: <ApplicationNextLine upcoming={upcoming} row="link" />,
 };

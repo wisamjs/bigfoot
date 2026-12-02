@@ -45,7 +45,7 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
     company: "",
     title: "",
     applied_on: "",
-    done_on: "",
+    closed_on: "",
     outcome_note: "",
     location: "",
     office_days: "",

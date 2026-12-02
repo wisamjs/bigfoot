@@ -124,10 +124,10 @@ export const NoNotesDesktop: Story = { ...withArt(noNotes, []), ...DESKTOP };
 export const NoNotesMobile: Story = { ...withArt(noNotes, []), ...MOBILE };
 export const NoNotesNarrow: Story = { ...withArt(noNotes, []), ...NARROW };
 
-/** An interview of a Done (Rejected) Application. */
-const ofDone: Story = { args: page(brightwater, "deep-dive") };
-export const OfDoneApplicationDesktop: Story = { ...ofDone, ...DESKTOP };
-export const OfDoneApplicationMobile: Story = { ...ofDone, ...MOBILE };
+/** An interview of a Closed (Rejected) Application. */
+const ofClosed: Story = { args: page(brightwater, "deep-dive") };
+export const OfClosedApplicationDesktop: Story = { ...ofClosed, ...DESKTOP };
+export const OfClosedApplicationMobile: Story = { ...ofClosed, ...MOBILE };
 
 /** A deleted interview, a malformed id or another job seeker's: Bigfoot right of the title, smaller on a phone. */
 const notFound: Story = {
@@ -188,7 +188,13 @@ export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
 export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 
 /** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned. */
-const harbourRejected: Application = { ...harbour, status: "done", outcome: "rejected", done_on: harbour.applied_on, is_waiting: false };
+const harbourRejected: Application = {
+  ...harbour,
+  status: "closed",
+  outcome: "rejected",
+  closed_on: harbour.applied_on,
+  is_waiting: false,
+};
 
 /** Abandoned: prep notes first, and interview notes that can still be added. */
 const abandoned: Story = {

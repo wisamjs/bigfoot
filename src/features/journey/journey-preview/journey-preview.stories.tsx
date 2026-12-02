@@ -51,7 +51,7 @@ export const PreviewMobile: Story = { ...withBigfoot(preview), ...MOBILE };
 const nothing: Story = {
   args: { journey: { shared_by: null, applications: [], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No applications in progress right now.")).toBeVisible();
+    await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };
 export const NothingInProgressDesktop: Story = { ...withBigfoot(nothing), ...DESKTOP };

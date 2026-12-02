@@ -7,14 +7,14 @@ from datetime import date, datetime
 from typing import Literal
 
 # A posting the job seeker hasn't applied to isn't an application, so it has no status (docs/adr/0012).
-Status = Literal["in_progress", "done"]
+Status = Literal["active", "closed"]
 
 # Location: how often the role is in the office. Hybrid can say how many days a week.
 Location = Literal["in_office", "remote", "hybrid"]
 OFFICE_DAYS_MIN = 1
 OFFICE_DAYS_MAX = 4
 
-# Required when an application is Done, and only then.
+# Required when an application is Closed, and only then.
 Outcome = Literal[
     "offer",
     "rejected",

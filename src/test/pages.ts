@@ -1,6 +1,6 @@
 import type { StoryObj } from "@storybook/nextjs-vite";
 import type { AccessToken, ShareLink } from "@/lib/api";
-import { isDone, type Application, type Interview } from "@/lib/applications";
+import { isClosed, type Application, type Interview } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 import type { Journey } from "@/lib/journey";
 import { previewApplications } from "@/lib/mock-data";
@@ -65,7 +65,7 @@ function round(app: string, id: string, fields: Partial<Interview> & Pick<Interv
   return interview(`${app}-${id}`, { application_id: app, at, completed: Date.parse(at) < NOW.getTime(), ...fields });
 }
 
-/** An In progress application; Waiting when nothing is ahead. */
+/** An Active application; Waiting when nothing is ahead. */
 function inProgress(id: string, fields: Partial<Application> & Pick<Application, "company" | "title">): Application {
   const interviews = fields.interviews ?? [];
   const waiting = interviews.every((i) => i.completed);
@@ -78,7 +78,7 @@ function inProgress(id: string, fields: Partial<Application> & Pick<Application,
   });
 }
 
-/** A Done application with `outcome`, ended `daysAgo`. */
+/** A Closed application with `outcome`, ended `daysAgo`. */
 function done(
   id: string,
   outcome: NonNullable<Application["outcome"]>,
@@ -87,9 +87,9 @@ function done(
 ) {
   return application(id, {
     applied_on: dayOf(-40),
-    status: "done",
+    status: "closed",
     outcome,
-    done_on: dayOf(-daysAgo),
+    closed_on: dayOf(-daysAgo),
     is_waiting: false,
     waiting_since: null,
     ...fields,
@@ -255,7 +255,7 @@ export const plinth = done("plinth", "withdrawn", 8, {
   interviews: [round("plinth", "screen", { category: "recruiter", title: "Recruiter Screen" }, -14, 12)],
 });
 
-/** Everything at once: Waiting, Interviewing, an Offer, and Done ones. */
+/** Everything at once: Waiting, Interviewing, an Offer, and Closed ones. */
 export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, brightwater, plinth];
 
 /** Postings, newest first: one with its posting link and location, one without either. */
@@ -323,12 +323,12 @@ export const northwindWithPanel: Application = {
 /** The search with Unscheduled interviews: Harbour has only one ahead, Northwind has one after a Scheduled one. */
 export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernway, harbour, cobalt, brightwater, plinth];
 
-/** The journey a viewer sees of `apps`: In progress applications and Offers, and when the other Done applications' interviews happened. */
+/** The journey a viewer sees of `apps`: Active applications and Offers, and when the other Closed applications' interviews happened. */
 function journeyOf(apps: Application[]): Journey {
   return {
     shared_by: user.name,
     applications: apps
-      .filter((a) => !isDone(a) || a.outcome === "offer")
+      .filter((a) => !isClosed(a) || a.outcome === "offer")
       .toSorted((a, b) => a.applied_on.localeCompare(b.applied_on))
       .map((a) => ({
         company: a.company,
@@ -339,17 +339,17 @@ function journeyOf(apps: Application[]): Journey {
         waiting_since: a.waiting_since,
         interviews: a.interviews.map(({ category, title, at, completed }) => ({ category, title, at, completed })),
       })),
-    // The other Done applications give only when their completed interviews happened.
+    // The other Closed applications give only when their completed interviews happened.
     other_completed_interviews: apps
-      .filter((a) => isDone(a) && a.outcome !== "offer")
+      .filter((a) => isClosed(a) && a.outcome !== "offer")
       .flatMap((a) => a.interviews.flatMap((i) => (i.completed && i.at !== null ? [i.at] : [])))
       .toSorted(),
   };
 }
 
 /**
- * The journey a viewer of Alex's share link sees: In progress applications and Offers, and when the
- * other Done applications' interviews happened; nothing private.
+ * The journey a viewer of Alex's share link sees: Active applications and Offers, and when the
+ * other Closed applications' interviews happened; nothing private.
  */
 export const journey: Journey = journeyOf(applications);
 

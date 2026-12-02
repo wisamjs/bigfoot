@@ -89,7 +89,7 @@ function app(company: string, title: string, plan: Plan = {}): Application {
     location,
     office_days: officeDays ?? null,
     applied_on: appliedOn,
-    status: outcome ? "done" : "in_progress",
+    status: outcome ? "closed" : "active",
     outcome,
     interviews: [...completed, ...upcoming],
     is_waiting: isWaiting,
@@ -101,7 +101,7 @@ function app(company: string, title: string, plan: Plan = {}): Application {
 const HYBRID_2 = { location: "hybrid", officeDays: 2 } as const;
 const HYBRID_3 = { location: "hybrid", officeDays: 3 } as const;
 
-/** About thirty applications: many waiting, most of the rest with interviews booked, two Offers, and Done ones. */
+/** About thirty applications: many waiting, most of the rest with interviews booked, two Offers, and Closed ones. */
 const jobSearch: Application[] = [
   // Waiting: just applied, or heard nothing since the last interview.
   app("Stripe", "Software Engineer II", {
@@ -207,7 +207,7 @@ const jobSearch: Application[] = [
     outcome: "offer",
   }),
 
-  // Done without an Offer: shown when the list is filtered to Done.
+  // Closed without an Offer: shown when the list is filtered to Closed.
   app("Atlassian", "Senior Frontend Engineer", {
     done: ["Recruiter Screen", "Technical"],
     outcome: "rejected",
@@ -279,8 +279,8 @@ export const Phone: Story = {
   },
 };
 
-export const Done: Story = {
-  args: { shown: "done" },
+export const Closed: Story = {
+  args: { shown: "closed" },
   play: async ({ canvasElement }) => {
     await expect(progressMarks(canvasElement, "Instacart")).not.toHaveLength(0);
     await expect(progressMarks(canvasElement, "Instacart").every((mark) => mark.classList.contains("bg-tone-gray-fg"))).toBe(true);
@@ -332,8 +332,8 @@ export const DateTbdPhone: Story = {
   },
 };
 
-export const DoneWithAnAbandonedInterview: Story = {
-  args: { applications: [{ ...lumenTbd, status: "done", outcome: "offer", done_on: lumenTbd.applied_on }] },
+export const ClosedWithAnAbandonedInterview: Story = {
+  args: { applications: [{ ...lumenTbd, status: "closed", outcome: "offer", closed_on: lumenTbd.applied_on }] },
   play: async ({ canvasElement }) => {
     const marks = progressMarks(canvasElement, "lumen-bio");
     await expect(marks.at(-1)?.className).toContain("border-dashed");

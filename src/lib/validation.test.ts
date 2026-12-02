@@ -111,22 +111,22 @@ describe("applicationErrors", () => {
     }
   });
 
-  it("takes a done date that is a real date, or none", () => {
-    expect(applicationErrors({ done_on: "2026-11-16" }, { creating: false })).toEqual({});
-    expect(applicationErrors({ done_on: null }, { creating: false })).toEqual({});
+  it("takes a closed date that is a real date, or none", () => {
+    expect(applicationErrors({ closed_on: "2026-11-16" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ closed_on: null }, { creating: false })).toEqual({});
     for (const date of ["2026-02-30", "16/11/2026", "", 20261116]) {
-      expect(applicationErrors({ done_on: date }, { creating: false })).toEqual({ done_on: "Enter the date it ended." });
+      expect(applicationErrors({ closed_on: date }, { creating: false })).toEqual({ closed_on: "Enter the date it ended." });
     }
   });
 
   it("matches the outcome to the status, as the API does", () => {
-    expect(applicationErrors({ status: "done", outcome: "offer" }, { creating: false })).toEqual({});
-    expect(applicationErrors({ status: "in_progress", outcome: null }, { creating: false })).toEqual({});
-    expect(applicationErrors({ status: "done", outcome: null }, { creating: false })).toHaveProperty("outcome");
-    expect(applicationErrors({ status: "in_progress", outcome: "offer" }, { creating: false })).toHaveProperty("outcome");
+    expect(applicationErrors({ status: "closed", outcome: "offer" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ status: "active", outcome: null }, { creating: false })).toEqual({});
+    expect(applicationErrors({ status: "closed", outcome: null }, { creating: false })).toHaveProperty("outcome");
+    expect(applicationErrors({ status: "active", outcome: "offer" }, { creating: false })).toHaveProperty("outcome");
     expect(applicationErrors({ status: "archived" }, { creating: false })).toHaveProperty("status");
     expect(applicationErrors({ status: null }, { creating: false })).toHaveProperty("status");
-    expect(applicationErrors({ status: "done", outcome: "ghosted" }, { creating: false })).toHaveProperty("outcome");
+    expect(applicationErrors({ status: "closed", outcome: "ghosted" }, { creating: false })).toHaveProperty("outcome");
   });
 
   it("has no status for a role not applied to: that is a posting (BIG-304)", () => {
@@ -142,7 +142,7 @@ describe("applicationErrors", () => {
     expect(postingErrors({ title: "Staff" }, { creating: true })).toHaveProperty("company");
     expect(postingErrors({ location: "remote", office_days: 2 }, { creating: false })).toHaveProperty("office_days");
     expect(postingErrors({ posting_url: "jobs.example.com" }, { creating: false })).toHaveProperty("posting_url");
-    for (const field of ["applied_on", "status", "outcome", "done_on", "outcome_note"]) {
+    for (const field of ["applied_on", "status", "outcome", "closed_on", "outcome_note"]) {
       expect(postingErrors({ ...role, [field]: null }, { creating: true })).toEqual({ [field]: "This isn’t a field Bigfoot stores." });
     }
     expect(postingErrors(null, { creating: true })).toEqual({ form: "Nothing to save." });
@@ -240,17 +240,17 @@ describe("interviewErrors", () => {
     expect(interviewErrors({ at: null }, { noDateChoice: null })).toEqual({ at: "Enter the date and time." });
   });
 
-  it("offers Didn't happen on a Done application's interview, and only dates in the past (BIG-222)", () => {
+  it("offers Didn't happen on a Closed application's interview, and only dates in the past (BIG-222)", () => {
     const options = { noDateChoice: DIDNT_HAPPEN, latest: new Date("2026-11-28T12:00:00Z") } as const;
     expect(interviewErrors({ at: null, noDate: true }, options)).toEqual({});
     expect(interviewErrors({ at: null }, options)).toEqual({ at: "Enter the date and time, or turn on Didn’t happen." });
     expect(interviewErrors({ at: "2026-11-28T11:00:00.000Z" }, options)).toEqual({});
     expect(interviewErrors({ at: "2026-11-28T13:00:00.000Z" }, options)).toEqual({
-      at: "Enter a date and time in the past: the application is Done.",
+      at: "Enter a date and time in the past: the application is Closed.",
     });
   });
 
-  it("checks a Mark done answer that says it happened: a past date, not before applying (BIG-222)", () => {
+  it("checks a Close dialog's answer that says it happened: a past date, not before applying (BIG-222)", () => {
     const now = new Date(2026, 10, 28, 12);
     expect(happenedError(null, "2026-11-02", now)).toBe("Enter when it happened.");
     expect(happenedError(new Date(2026, 10, 20, 15).toISOString(), "2026-11-02", now)).toBeNull();
@@ -259,12 +259,12 @@ describe("interviewErrors", () => {
     expect(happenedError(new Date(2026, 10, 28, 13).toISOString(), "2026-11-02", now)).toBe("Enter a date and time in the past.");
   });
 
-  it("checks the Mark done answers' shape, only when marking it Done (BIG-222)", () => {
-    const done = { status: "done", outcome: "rejected" };
+  it("checks the Close dialog's answers' shape, only when closing it (BIG-222)", () => {
+    const done = { status: "closed", outcome: "rejected" };
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: null }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "2026-11-20T15:00:00.000Z" }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ outcome: "rejected", interviews: [] }, { creating: false })).toEqual({
-      interviews: "Say whether interviews happened only when marking it Done.",
+      interviews: "Say whether interviews happened only when closing it.",
     });
     expect(applicationErrors({ ...done, interviews: "all" }, { creating: false })).toEqual({ interviews: "Answer for each interview." });
     const twice = [
@@ -338,21 +338,21 @@ describe("summarize", () => {
 });
 
 describe("dateOrderError", () => {
-  const saved = { applied_on: "2026-10-20", done_on: "2026-11-16" };
+  const saved = { applied_on: "2026-10-20", closed_on: "2026-11-16" };
   const today = "2026-11-23";
 
-  it("keeps the done date between the applied date and today", () => {
-    expect(dateOrderError({ done_on: "2026-10-20" }, saved, today)).toBeNull();
-    expect(dateOrderError({ done_on: today }, saved, today)).toBeNull();
-    expect(dateOrderError({ done_on: null }, saved, today)).toBeNull();
-    expect(dateOrderError({ done_on: "2026-10-19" }, saved, today)).toBe("The done date can’t be before the applied date.");
-    expect(dateOrderError({ done_on: "2026-11-24" }, saved, today)).toBe("The done date can’t be in the future.");
+  it("keeps the closed date between the applied date and today", () => {
+    expect(dateOrderError({ closed_on: "2026-10-20" }, saved, today)).toBeNull();
+    expect(dateOrderError({ closed_on: today }, saved, today)).toBeNull();
+    expect(dateOrderError({ closed_on: null }, saved, today)).toBeNull();
+    expect(dateOrderError({ closed_on: "2026-10-19" }, saved, today)).toBe("The closed date can’t be before the applied date.");
+    expect(dateOrderError({ closed_on: "2026-11-24" }, saved, today)).toBe("The closed date can’t be in the future.");
   });
 
-  it("keeps the applied date on or before a saved done date, and any applied date without one", () => {
+  it("keeps the applied date on or before a saved closed date, and any applied date without one", () => {
     expect(dateOrderError({ applied_on: "2026-11-16" }, saved, today)).toBeNull();
-    expect(dateOrderError({ applied_on: "2026-11-17" }, saved, today)).toBe("The applied date can’t be after the done date.");
-    expect(dateOrderError({ applied_on: "2026-11-30" }, { ...saved, done_on: null }, today)).toBeNull();
+    expect(dateOrderError({ applied_on: "2026-11-17" }, saved, today)).toBe("The applied date can’t be after the closed date.");
+    expect(dateOrderError({ applied_on: "2026-11-30" }, { ...saved, closed_on: null }, today)).toBeNull();
   });
 });
 

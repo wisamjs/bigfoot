@@ -57,7 +57,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
         ) : (
           <div className="pb-2">
             <ApplicationList applications={applications} shown={progress} linked flush sort={sort} onSort={setSort} marked={added} />
-            {counts.done > 0 && progress !== "done" && <DoneNotShown count={counts.done} />}
+            {counts.closed > 0 && progress !== "closed" && <ClosedNotShown count={counts.closed} />}
           </div>
         )}
       </ApplicationsCard>
@@ -79,12 +79,12 @@ export function ApplicationsCard({ label, children }: { label: string; children:
   );
 }
 
-/** "4 Done applications aren't shown. Pick Done to see them." */
-function DoneNotShown({ count }: { count: number }) {
+/** "4 Closed applications aren't shown. Pick Closed to see them." */
+function ClosedNotShown({ count }: { count: number }) {
   const one = count === 1;
   return (
     <p className="m-0 px-4 pt-3.5 pb-2 type-meta text-body sm:px-6">
-      {count} Done {one ? "application isn’t" : "applications aren’t"} shown. Pick Done to see {one ? "it" : "them"}.
+      {count} Closed {one ? "application isn’t" : "applications aren’t"} shown. Pick Closed to see {one ? "it" : "them"}.
     </p>
   );
 }

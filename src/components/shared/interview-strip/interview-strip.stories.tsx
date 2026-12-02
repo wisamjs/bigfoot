@@ -11,8 +11,8 @@ const tbd: StripInterview = { completed: false, at: null };
 
 const meta = {
   component: InterviewStrip,
-  args: { interviews: [done, done, ahead, ahead], status: "in_progress" },
-  argTypes: { status: { control: "inline-radio", options: ["in_progress", "done"] } },
+  args: { interviews: [done, done, ahead, ahead], status: "active" },
+  argTypes: { status: { control: "inline-radio", options: ["active", "closed"] } },
   decorators: [(Story) => <div className="inline-flex rounded-card bg-card p-5">{Story()}</div>],
 } satisfies Meta<typeof InterviewStrip>;
 
@@ -43,8 +43,8 @@ export const NextRoundDateTbd: Story = {
   },
 };
 
-export const Done: Story = {
-  args: { interviews: [done, done, tbd], status: "done" },
+export const Closed: Story = {
+  args: { interviews: [done, done, tbd], status: "closed" },
   play: async ({ canvasElement }) => {
     const [first, second, abandoned] = marks(canvasElement);
     await expect(first).toContain("bg-tone-gray-fg");

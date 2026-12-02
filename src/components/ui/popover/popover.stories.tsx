@@ -44,7 +44,7 @@ export const LongText: Story = {
         <PopoverHeader>
           <PopoverTitle>Waiting on a reply from the company after the final round</PopoverTitle>
           <PopoverDescription>
-            {"An application with no interview booked yet stays Waiting until you add one or mark it Done. ".repeat(3)}
+            {"An application with no interview booked yet stays Waiting until you add one or close it. ".repeat(3)}
           </PopoverDescription>
         </PopoverHeader>
       </PopoverContent>

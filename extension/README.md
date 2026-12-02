@@ -7,7 +7,7 @@ Click the Bigfoot button in the toolbar. The extension reads the posting's compa
 When the job is already in Bigfoot as an application or a posting (the same posting link, or the same company and title), the popup says so, and **Already applied?** offers three answers, starting on the second:
 
 - **Yes (new application)** adds another application, as above.
-- **Yes (update existing application)** overwrites the application there with this page's company, title, and posting link (the company's own, when found). It keeps its status, so a Done one stays Done. The button says **Update application**.
+- **Yes (update existing application)** overwrites the application there with this page's company, title, and posting link (the company's own, when found). It keeps its status, so a Closed one stays Closed. The button says **Update application**.
 - **Yes (mark the posting applied)**, in its place when the job is a posting, does the same to the posting, then marks it applied today, which makes it an application. The button says **Mark applied**.
 - **No** saves another posting, as above.
 

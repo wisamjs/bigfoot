@@ -19,9 +19,9 @@ const maple = application("maple", {
 const birch = application("birch", {
   company: "Birch",
   applied_on: "2026-10-20",
-  status: "done",
+  status: "closed",
   outcome: "offer",
-  done_on: "2026-11-09",
+  closed_on: "2026-11-09",
   interviews: [
     talk("b1", "2026-10-24T15:00:00Z", { category: "recruiter" }),
     talk("b2", "2026-10-30T15:00:00Z", { category: "hiring_manager", takeaway: "  lead with the decision. " }),
@@ -31,16 +31,16 @@ const cedar = application("cedar", { company: "Cedar", applied_on: "2026-11-09" 
 const aspen = application("aspen", {
   company: "Aspen",
   applied_on: "2026-10-30",
-  status: "done",
+  status: "closed",
   outcome: "rejected",
-  done_on: "2026-11-05",
+  closed_on: "2026-11-05",
 });
 const larch = application("larch", {
   company: "Larch",
   applied_on: "2026-10-25",
-  status: "done",
+  status: "closed",
   outcome: "withdrawn",
-  done_on: "2026-10-26",
+  closed_on: "2026-10-26",
 });
 // Before the last 30 days, in the 30 before them.
 const elm = application("elm", {
@@ -60,7 +60,7 @@ describe("reports", () => {
     expect(parseReportPeriod("1y")).toBe("90d");
   });
 
-  it("counts heard back as an interview, or Done with any outcome but Withdrawn", () => {
+  it("counts heard back as an interview, or Closed with any outcome but Withdrawn", () => {
     expect([maple, birch, cedar, aspen, larch].map(heardBack)).toEqual([true, true, false, true, false]);
   });
 
@@ -110,7 +110,7 @@ describe("reports", () => {
     ]);
   });
 
-  it("counts days to a first reply, the first interview added or a done date, shortest first", () => {
+  it("counts days to a first reply, the first interview added or a closed date, shortest first", () => {
     const reports = getReports(apps, postings, "30d", NOW);
     expect(reports.replies).toEqual([
       { company: "Birch", days: 4 },
@@ -119,7 +119,7 @@ describe("reports", () => {
     ]);
     expect(middleDays(reports.replies)).toBe(4);
     expect(middleDays([])).toBeNull();
-    // In progress with no answer: Cedar. Larch was withdrawn, so isn't waiting on one.
+    // Active with no answer: Cedar. Larch was withdrawn, so isn't waiting on one.
     expect(reports.waitingOnReply).toEqual([{ company: "Cedar", days: 1 }]);
   });
 
@@ -130,12 +130,12 @@ describe("reports", () => {
     ]);
   });
 
-  it("says where every application of the period stands, in progress order, a Done one by outcome", () => {
+  it("says where every application of the period stands, in order of progress, a Closed one by outcome", () => {
     expect(getReports(apps, postings, "30d", NOW).standings.map(({ label, count }) => [label, count])).toEqual([
       ["Waiting", 2],
       ["Offer", 1],
-      ["Done · Rejected", 1],
-      ["Done · Withdrawn", 1],
+      ["Closed · Rejected", 1],
+      ["Closed · Withdrawn", 1],
     ]);
   });
 
@@ -194,8 +194,14 @@ describe("reports", () => {
   });
 
   it("copes with missing dates and outcomes", () => {
-    const offer = application("offer", { company: "Offer Co", applied_on: "2026-11-02", status: "done", outcome: "offer", done_on: null });
-    const ended = application("ended", { company: "Ended Co", applied_on: "2026-11-02", status: "done", outcome: null, done_on: null });
+    const offer = application("offer", {
+      company: "Offer Co",
+      applied_on: "2026-11-02",
+      status: "closed",
+      outcome: "offer",
+      closed_on: null,
+    });
+    const ended = application("ended", { company: "Ended Co", applied_on: "2026-11-02", status: "closed", outcome: null, closed_on: null });
     const noTime = application("noTime", {
       company: "No Time Co",
       applied_on: "2026-11-02",
@@ -203,7 +209,7 @@ describe("reports", () => {
     });
     const reports = getReports([offer, ended, noTime], [posting("day", { created_at: "2026-11-03" })], "30d", NOW);
     expect(reports.totals.offers).toEqual([{ company: "Offer Co", rounds: 0 }]);
-    expect(reports.standings.map((row) => row.id)).toContain("done-none");
+    expect(reports.standings.map((row) => row.id)).toContain("closed-none");
     expect(reports.replies).toEqual([]);
     expect(reports.funnel[0].value).toBe(4);
   });

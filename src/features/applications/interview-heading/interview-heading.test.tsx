@@ -88,18 +88,18 @@ describe("the interview page heading", () => {
     expect(user).toBeDefined();
   });
 
-  it("says Completed with the days ago, grey once the application is Done, and shows its Done badge", () => {
+  it("says Completed with the days ago, grey once the application is Closed, and shows its Closed badge", () => {
     const ago = interview("i3", { application_id: "birch", at: new Date(Date.now() - 10 * 86_400_000).toISOString() });
-    openPage(ago, application("birch", { company: "Birch", interviews: [ago], status: "done", outcome: "rejected" }));
+    openPage(ago, application("birch", { company: "Birch", interviews: [ago], status: "closed", outcome: "rejected" }));
     const badge = screen.getByText("Completed · 10 days ago");
     expect(badge).toHaveClass("bg-tone-gray");
-    expect(screen.getByText("Done · Rejected")).toBeInTheDocument();
+    expect(screen.getByText("Closed · Rejected")).toBeInTheDocument();
   });
 
-  it("shows no Done badge while the application is In progress", () => {
+  it("shows no Closed badge while the application is Active", () => {
     openPage();
     // The notes card's Done button (its fields are open: completed, no notes) isn't a badge.
-    expect(screen.queryByText(/^Done ·/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Closed ·/)).not.toBeInTheDocument();
     expect(screen.getByText(/^Completed · /)).toHaveClass("bg-success-soft");
   });
 
@@ -398,9 +398,9 @@ describe("the interview page heading", () => {
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
-  it("offers Didn't happen instead of Date TBD on a Done application, which takes the date away (BIG-222)", async () => {
-    const done = application("birch", { company: "Birch", status: "done", outcome: "rejected", interviews: [technical] });
-    const { user } = openPage(technical, done);
+  it("offers Didn't happen instead of Date TBD on a Closed application, which takes the date away (BIG-222)", async () => {
+    const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [technical] });
+    const { user } = openPage(technical, closed);
     await user.click(editButton());
     expect(within(form()).queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
     await user.click(within(form()).getByRole("switch", { name: "Didn’t happen" }));
@@ -409,17 +409,17 @@ describe("the interview page heading", () => {
     expect(await screen.findByText("No date")).toBeInTheDocument();
   });
 
-  it("gives a Done application's interview only a date in the past (BIG-222)", async () => {
+  it("gives a Closed application's interview only a date in the past (BIG-222)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 10, 10, 12));
     try {
-      const done = application("birch", { company: "Birch", status: "done", outcome: "rejected", interviews: [technical] });
-      const { user } = openPage(technical, done);
+      const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [technical] });
+      const { user } = openPage(technical, closed);
       await user.click(editButton());
       await user.click(within(form()).getByRole("button", { name: /^Date, / }));
       await user.click(within(screen.getByRole("grid")).getByText("15"));
       await user.click(within(form()).getByRole("button", { name: "Save" }));
-      expect(screen.getByRole("alert")).toHaveTextContent("Enter a date and time in the past: the application is Done.");
+      expect(screen.getByRole("alert")).toHaveTextContent("Enter a date and time in the past: the application is Closed.");
       expect(actions.updateInterviewAction).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
@@ -431,8 +431,8 @@ describe("the interview page heading", () => {
     vi.setSystemTime(new Date(2026, 10, 28, 12));
     try {
       const never = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
-      const done = application("birch", { company: "Birch", status: "done", outcome: "rejected", interviews: [never] });
-      const { user } = openPage(never, done);
+      const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [never] });
+      const { user } = openPage(never, closed);
       expect(screen.getByText("Didn’t happen")).toBeInTheDocument();
       expect(screen.getByText("No date")).toBeInTheDocument();
       expect(screen.queryByText("Get ready")).not.toBeInTheDocument();
