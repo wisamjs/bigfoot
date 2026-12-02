@@ -1,7 +1,7 @@
 import { chromium, type Browser } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { dialogKeyboardProblems, skipLinkProblems } from "./a11y-checks.mts";
-import { enterState, pageTitle, showsText, stillPage } from "./browser.mts";
+import { enterState, pageTitle, settled, showsText, stillPage } from "./browser.mts";
 
 describe("showsText", () => {
   // smoke reads the HTML and the browser innerText, which applies text-transform.
@@ -122,6 +122,25 @@ describe.concurrent("stillPage", { timeout: 15_000 }, () => {
   it("gives up after its timeout", async () => {
     expect(await settle(`${keyframes}<p style="animation: in 5s">Slow</p>`, 300)).toMatchObject({ still: false });
   });
+});
+
+// After a client-side navigation, Next.js keeps the page left hidden and swaps a loading <main> for
+// the new page's. Judged by the <main> first found, the header's links waited out the timeout.
+describe("settled", () => {
+  it("judges the <main> shown now, once a new one replaces the one first found", async () => {
+    const page = await pageWith(`<main hidden>Home</main><main>Loading…</main>
+      <script>
+        setTimeout(() => {
+          const main = document.createElement("main");
+          main.textContent = "Applications";
+          main.__reactProps$test = {};
+          document.querySelector("main:not([hidden])").replaceWith(main);
+        }, 200);
+      </script>`);
+    const started = performance.now();
+    expect(await settled(page)).toBe(true);
+    expect(performance.now() - started).toBeLessThan(5000);
+  }, 30_000);
 });
 
 /**

@@ -141,8 +141,12 @@ export function settled(page: Page) {
   return page.evaluate(
     ({ quietMs, timeoutMs }) =>
       new Promise<boolean>((resolve) => {
-        const main = document.querySelector("main");
-        const hydrated = () => !main || Object.keys(main).some((key) => key.startsWith("__reactProps$"));
+        // The <main> shown now: after a client-side navigation Next.js keeps earlier pages' hidden,
+        // and swaps a loading one for the page's.
+        const hydrated = () => {
+          const main = [...document.querySelectorAll("main")].find((el) => el.checkVisibility());
+          return !main || Object.keys(main).some((key) => key.startsWith("__reactProps$"));
+        };
         let changed = performance.now();
         const observer = new MutationObserver(() => (changed = performance.now()));
         observer.observe(document.body, { childList: true, subtree: true });
