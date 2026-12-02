@@ -389,7 +389,7 @@ function rowCompanies(canvasElement: HTMLElement) {
 export const SortedByProgress: Story = {
   args: { sort: "progress", onSort: fn() },
   play: async ({ canvas, canvasElement, args, userEvent }) => {
-    await expect(rowCompanies(canvasElement).slice(0, 2)).toEqual(["Asana", "Okta"]);
+    await expect(rowCompanies(canvasElement).slice(0, 4)).toEqual(["Ramp", "Wave", "Asana", "Okta"]);
     await expect(canvas.getByRole("columnheader", { name: "Progress" })).toHaveAttribute("aria-sort", "ascending");
     await userEvent.click(canvas.getByRole("button", { name: "Location" }));
     await expect(args.onSort).toHaveBeenCalledWith("location");
