@@ -34,7 +34,8 @@ export default defineConfig({
   // Generous for a first compile in `next dev`, which a cold server (CI) does on every page.
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  workers: 2,
+  // Two locally, where other checkouts share the machine; one per core on CI's four-core runner.
+  workers: process.env.CI ? 4 : 2,
   // The plain list, and the other checkouts running a check (e2e/also-running.mts).
   reporter: [["list"], ["./e2e/also-running.mts"]],
   shard: A11Y_SHARD ? { current: Number(A11Y_SHARD[1]), total: Number(A11Y_SHARD[2]) } : null,

@@ -32,7 +32,7 @@ describe("pageTitle", () => {
 });
 
 // The installed Chrome, as the checks use. Each test has a page of its own, so the tests run at once
-// and the file's waits overlap.
+// and the file's waits overlap; a busy CI runner needs more than Vitest's 5s for one that waits.
 let browser: Browser;
 beforeAll(async () => {
   browser = await chromium.launch({ channel: "chrome" });
@@ -63,7 +63,7 @@ function skipLinkPage({ before = "", main, delayMs = 0, later = "" }: { before?:
     </script>`;
 }
 
-describe.concurrent("skipLinkProblems", () => {
+describe.concurrent("skipLinkProblems", { timeout: 15_000 }, () => {
   const check = async (html: string) => skipLinkProblems(await pageWith(html));
 
   it("passes a skip link that leads into <main>", async () => {
@@ -89,7 +89,7 @@ describe.concurrent("skipLinkProblems", () => {
   });
 });
 
-describe.concurrent("stillPage", () => {
+describe.concurrent("stillPage", { timeout: 15_000 }, () => {
   const keyframes = "<style>@keyframes in { from { opacity: 0 } to { opacity: 1 } } .spin { animation: in 1s infinite }</style>";
 
   async function settle(html: string, timeoutMs = 5000) {
@@ -151,7 +151,7 @@ function dialogPage({ closeMs = 0, returnMs }: { closeMs?: number | null; return
     </script>`;
 }
 
-describe.concurrent("dialogKeyboardProblems", () => {
+describe.concurrent("dialogKeyboardProblems", { timeout: 15_000 }, () => {
   const check = async (html: string) => dialogKeyboardProblems(await pageWith(html));
 
   it("passes a dialog that returns focus to its opener at once", async () => {

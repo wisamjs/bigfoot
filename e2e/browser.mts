@@ -172,15 +172,17 @@ async function waitForHydrated(target: Locator, state: State, step: ClickStep | 
   await expect.poll(() => hydrated(target), { message, timeout: PAGE_TEXT_TIMEOUT_MS }).toBe(true);
 }
 
-/** Whether the input `step` typed into holds its value in React's own props, not just on screen. */
+/**
+ * Whether the input `step` typed into holds its value in React's own props, not just on screen, or
+ * has gone, as a submit takes it away. Doesn't wait for the input, which a submit may remove meanwhile.
+ */
 function holds(page: Page, step: FillStep) {
-  return page
-    .locator(step.fill)
-    .first()
-    .evaluate((el, value) => {
-      const props = (el as unknown as Record<string, { value?: string }>)[Object.keys(el).find((key) => key.startsWith("__reactProps$"))!];
-      return (props && "value" in props ? props.value : (el as HTMLInputElement).value) === value;
-    }, step.value);
+  return page.locator(step.fill).evaluateAll((els, value) => {
+    const el = els[0];
+    if (!el) return true;
+    const props = (el as unknown as Record<string, { value?: string }>)[Object.keys(el).find((key) => key.startsWith("__reactProps$"))!];
+    return (props && "value" in props ? props.value : (el as HTMLInputElement).value) === value;
+  }, step.value);
 }
 
 /** Types `step.value` through the input's own setter, as a paste past its maxLength would, until React holds it. */
@@ -222,7 +224,7 @@ async function click(page: Page, state: State, step: ClickStep) {
 /**
  * Runs a state's steps, each waiting for React to hydrate its target and for its effect, then waits
  * for the state's text. Before a click, a value typed so far that React lost is typed again; one
- * whose input has gone was submitted and left behind, as the passcode is once the journey opens.
+ * whose input has gone was submitted and is left behind, as the passcode is once the journey opens.
  */
 export async function enterState(page: Page, state: State) {
   const filled: FillStep[] = [];
@@ -233,7 +235,7 @@ export async function enterState(page: Page, state: State) {
       continue;
     }
     for (const typed of filled) {
-      if ((await page.locator(typed.fill).count()) && !(await holds(page, typed))) await fill(page, state, typed);
+      if (!(await holds(page, typed))) await fill(page, state, typed);
     }
     await click(page, state, step);
     if (!(await settled(page)))
