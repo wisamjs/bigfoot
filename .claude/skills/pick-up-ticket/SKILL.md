@@ -9,7 +9,9 @@ Each step ends when its **done** line holds.
    - A number is given: `get_issue` it with relations.
    - No number: `list_issues` with `team: "BIG"`, state Todo, `fields: ["id","title","status","priority","assignee"]`. Take the highest-priority ticket that nobody else (including "Agent") is assigned, then `get_issue` it with relations; move on if a blocker is not Done. Tell the user which ticket and why.
 
-   **Done:** one ticket in hand whose "blocked by" tickets are all Done. A named ticket with an open blocker stops here: name the blockers to the user.
+   Then name the session after it, so the user can find it among the others: `npm run name-session -- "BIG-n: <phrase>"`, run from any checkout, where the phrase is two to five words that tell this ticket apart, such as `BIG-338: sidebar pills`. When it prints "Session not named", pass that line on to the user and carry on.
+
+   **Done:** one ticket in hand whose "blocked by" tickets are all Done, and the session named after it. A named ticket with an open blocker stops here: name the blockers to the user.
 
 2. **Update main.** In the main checkout, `git fetch origin`, then fast-forward local `main` to `origin/main` (`git merge --ff-only origin/main` when main is checked out). The main checkout often holds uncommitted work, so leave it as it is: no reset, no stash. When main can't fast-forward, tell the user which files are in the way and use `origin/main` as the base.
 
