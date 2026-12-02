@@ -31,7 +31,6 @@ const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch:
 const REFLOW = { width: 320, height: 640 };
 const SCHEMES = ["light", "dark"] as const;
 const rendered = PAGES.filter((page) => !page.redirect);
-const states = rendered.flatMap((page) => (page.states ?? []).map((state) => ({ page, state })));
 
 /**
  * Compiles every route first, once per worker, as each CI shard starts its dev server cold and a
@@ -84,54 +83,53 @@ async function axeInEachScheme(page: Page) {
   }
 }
 
-test.describe("light and dark", () => {
-  for (const entry of rendered) {
+// Each page's tests and its states' sit together, as the shards split them in this order: grouped by
+// kind, one shard got every state. Layout, keyboard, and hit areas don't depend on the colour scheme, so they run
+// in light only.
+for (const entry of rendered) {
+  test.describe("light and dark", () => {
     test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
       await open({ page, context, jobSeekers }, entry);
       await axeInEachScheme(page);
     });
-  }
+  });
 
-  for (const { page: entry, state } of states) {
-    test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
-      await open({ page, context, jobSeekers }, entry, state);
-      await axeInEachScheme(page);
-      // Last, as it closes the dialog.
-      expect.soft(await dialogKeyboardProblems(page), "keyboard").toEqual([]);
-    });
-  }
-});
-
-// Layout, keyboard, and hit areas don't depend on the colour scheme, so these run in light only.
-test.describe(`at ${REFLOW.width}px`, () => {
-  test.use({ viewport: REFLOW });
-
-  for (const entry of rendered) {
+  test.describe(`at ${REFLOW.width}px`, () => {
+    test.use({ viewport: REFLOW });
     test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
       await open({ page, context, jobSeekers }, entry);
       expect.soft(await reflowProblems(page), "reflow").toEqual([]);
       expect.soft(await skipLinkProblems(page), "skip link").toEqual([]);
     });
-  }
-});
+  });
 
-test.describe("on a phone", () => {
-  test.use(PHONE);
-
-  for (const entry of rendered) {
+  test.describe("on a phone", () => {
+    test.use(PHONE);
     test(`${pageTitle(entry)}`, async ({ page, context, jobSeekers }) => {
       await open({ page, context, jobSeekers }, entry);
       expect(await phoneProblems(page)).toEqual([]);
     });
-  }
+  });
 
-  for (const { page: entry, state } of states) {
-    test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
-      await open({ page, context, jobSeekers }, entry, state);
-      expect(await phoneProblems(page)).toEqual([]);
+  for (const state of entry.states ?? []) {
+    test.describe("light and dark", () => {
+      test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
+        await open({ page, context, jobSeekers }, entry, state);
+        await axeInEachScheme(page);
+        // Last, as it closes the dialog.
+        expect.soft(await dialogKeyboardProblems(page), "keyboard").toEqual([]);
+      });
+    });
+
+    test.describe("on a phone", () => {
+      test.use(PHONE);
+      test(`${entry.path} ${state.name}`, async ({ page, context, jobSeekers }) => {
+        await open({ page, context, jobSeekers }, entry, state);
+        expect(await phoneProblems(page)).toEqual([]);
+      });
     });
   }
-});
+}
 
 /**
  * Follows the header's links, applications and back, Account and back, from pages scrolled to their
