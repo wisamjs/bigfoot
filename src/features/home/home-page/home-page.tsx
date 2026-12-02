@@ -95,7 +95,7 @@ function HomeLayout({ header, nextUp, children }: { header: ReactNode; nextUp: R
 function InterviewsCard({ children }: { children: ReactNode }) {
   return (
     <Card edge="brand" asChild>
-      <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col overflow-hidden">
+      <section aria-labelledby="interviews-title" className="flex flex-col overflow-hidden">
         <CardHeader>
           <CardTitle id="interviews-title">Interviews</CardTitle>
         </CardHeader>

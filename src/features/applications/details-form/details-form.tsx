@@ -133,7 +133,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
 
   return (
     <Card edge={editing ? "brand" : "line"} asChild>
-      <section aria-labelledby={`${details.id}-heading`} className="flex min-w-0 flex-col gap-5 p-5 sm:p-7">
+      <section aria-labelledby={`${details.id}-heading`} className="flex flex-col gap-5 p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id={`${details.id}-heading`} className="m-0 type-section text-heading">
             {editing ? "Edit details" : "Details"}

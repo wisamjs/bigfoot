@@ -29,7 +29,7 @@ export function PostingsList({ postings }: { postings: Posting[] }) {
   const added = useAddedApplication();
   return (
     <Card edge="line" asChild>
-      <section aria-label="Postings" className="flex min-w-0 flex-col px-5 py-1 sm:px-7">
+      <section aria-label="Postings" className="flex flex-col px-5 py-1 sm:px-7">
         {postings.length === 0 ? (
           <NoPostings />
         ) : (

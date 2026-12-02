@@ -20,7 +20,7 @@ const meta = {
     (Story) => (
       <div className="max-w-[23.75rem]">
         <Card edge="brand" asChild>
-          <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col overflow-hidden">
+          <section aria-labelledby="interviews-title" className="flex flex-col overflow-hidden">
             <CardHeader>
               <CardTitle id="interviews-title">Interviews</CardTitle>
             </CardHeader>

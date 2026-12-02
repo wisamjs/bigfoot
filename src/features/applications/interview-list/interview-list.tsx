@@ -28,7 +28,7 @@ export function InterviewList({
 
   return (
     <Card asChild>
-      <section aria-labelledby="interviews-title" className="flex min-w-0 flex-col px-5 py-6 sm:px-8 sm:py-7">
+      <section aria-labelledby="interviews-title" className="flex flex-col px-5 py-6 sm:px-8 sm:py-7">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <h2 id="interviews-title" className="m-0 type-section text-heading">
             Interviews
