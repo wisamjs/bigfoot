@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import { busiestWeek, getReports, heardBack, middleDays, parseReportPeriod, plural, takeawaySource } from "@/lib/reports";
+import {
+  busiestWeek,
+  getReports,
+  heardBack,
+  middleDays,
+  parseReportPeriod,
+  passed,
+  plural,
+  takeawaySource,
+  weakestStep,
+} from "@/lib/reports";
 import type { Application } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). The last 30 days run from 12 October, the 30
@@ -91,8 +101,9 @@ describe("reports", () => {
       sent: 5,
       change: 4,
       heardBack: 3,
-      interviews: 3,
-      interviewedApplications: 2,
+      // Cedar, sent yesterday with no reply, is too new to count as not heard back.
+      tooNew: 1,
+      interviewsAhead: 0,
       offers: [{ company: "Birch", rounds: 2 }],
     });
   });
@@ -106,7 +117,13 @@ describe("reports", () => {
   it("counts applications sent in each week, Monday first, ending with this week", () => {
     const thirty = getReports(apps, "30d", NOW).weeks;
     expect(thirty).toHaveLength(5);
-    expect(thirty.map((w) => w.count)).toEqual([0, 2, 1, 1, 1]);
+    expect(thirty.map((w) => [w.count, w.heardBack, w.tooNew])).toEqual([
+      [0, 0, 0],
+      [2, 1, 0],
+      [1, 1, 0],
+      [1, 1, 0],
+      [1, 0, 1],
+    ]);
     expect(thirty.at(-1)).toMatchObject({ label: "Now", current: true });
     expect(thirty[0].start).toEqual(new Date(2026, 9, 12));
     expect(getReports(apps, "90d", NOW).weeks).toHaveLength(12);
@@ -121,13 +138,36 @@ describe("reports", () => {
     expect(busiestWeek(getReports([], "30d", NOW).weeks)).toBeNull();
   });
 
-  it("follows the period's applications from applying to Offer", () => {
-    expect(getReports(apps, "30d", NOW).funnel).toEqual([
-      { label: "Applied", value: 5 },
-      { label: "Heard back", value: 3 },
-      { label: "Interviewed", value: 2 },
-      { label: "Offer", value: 1 },
+  it("follows every application, all time, round by round to Offer, each step's share of the one before", () => {
+    const { steps, lateCause } = getReports(apps, "30d", NOW).funnel;
+    expect(steps).toEqual([
+      { id: "applied", value: 6, share: null },
+      { id: "heard-back", value: 4, share: 67 },
+      { id: "round-1", value: 3, share: 75 },
+      { id: "round-2", value: 1, share: 33 },
+      { id: "round-3", value: 0, share: 0 },
+      // After a step of none, there is no share.
+      { id: "offer", value: 1, share: null },
     ]);
+    expect(weakestStep(steps)?.id).toBe("round-3");
+    expect(lateCause).toBeNull();
+    expect(getReports(apps, "all", NOW).funnel.steps).toEqual(steps);
+  });
+
+  it("names a cause when every application with it, at least 3, reached round 3 or later", () => {
+    const filled = (id: string, rounds: number) =>
+      application(id, {
+        applied_on: "2026-09-01",
+        status: "closed",
+        outcome: "no_offer",
+        cause: "position_filled",
+        interviews: Array.from({ length: rounds }, (_, i) => talk(`${id}-${i}`, `2026-09-1${i}T15:00:00Z`)),
+      });
+    const late = [filled("f1", 3), filled("f2", 4), filled("f3", 3)];
+    expect(getReports(late, "all", NOW).funnel.lateCause).toEqual({ cause: "position_filled", count: 3 });
+    // One that stopped at round 2 breaks it, and so do too few.
+    expect(getReports([...late, filled("f4", 2)], "all", NOW).funnel.lateCause).toBeNull();
+    expect(getReports(late.slice(1), "all", NOW).funnel.lateCause).toBeNull();
   });
 
   it("counts days to a first reply, the first interview added or a closed date, shortest first", () => {
@@ -143,11 +183,46 @@ describe("reports", () => {
     expect(reports.waitingOnReply).toEqual([{ company: "Cedar", days: 1 }]);
   });
 
-  it("counts the period's completed interviews by category, most first", () => {
-    expect(getReports(apps, "30d", NOW).categories).toEqual([
-      { category: "recruiter", count: 2 },
-      { category: "hiring_manager", count: 1 },
-    ]);
+  it("leaves categories with fewer than 3 passed or not-passed interviews out of the pass rates, and names them", () => {
+    expect(getReports(apps, "30d", NOW).passRates).toEqual({
+      rows: [],
+      tooFew: ["recruiter", "hiring_manager", "technical"],
+      lowest: null,
+      takeaway: null,
+    });
+  });
+
+  it("rates each category all time, highest first, with the latest takeaway of the lowest", () => {
+    // Each application: a Recruiter screen, then a System design round where it ended.
+    const run = (id: string, outcome: "offer" | "no_offer", takeaway: string | null, day: number) =>
+      application(id, {
+        applied_on: "2026-01-01",
+        status: "closed",
+        outcome,
+        cause: outcome === "offer" ? "accepted" : "rejected",
+        interviews: [
+          talk(`${id}-r`, `2026-02-${day}T15:00:00Z`, { category: "recruiter" }),
+          talk(`${id}-s`, `2026-03-${day}T15:00:00Z`, { category: "system_design", takeaway }),
+        ],
+      });
+    const runs = [
+      run("a", "no_offer", "Draw the boxes first.", 10),
+      run("b", "no_offer", "Ask about scale.", 20),
+      run("c", "offer", null, 25),
+    ];
+    expect(getReports(runs, "30d", NOW).passRates).toEqual({
+      rows: [
+        { category: "recruiter", passed: 3, known: 3 },
+        { category: "system_design", passed: 1, known: 3 },
+      ],
+      tooFew: [],
+      lowest: "system_design",
+      takeaway: "Ask about scale.",
+    });
+    // With every rate the same, none is the lowest.
+    const offers = [run("d", "offer", "Slow down.", 10), run("e", "offer", null, 20), run("f", "offer", null, 25)];
+    expect(getReports(offers, "30d", NOW).passRates).toMatchObject({ lowest: null, takeaway: null });
+    expect(getReports(offers, "30d", NOW).passRates.rows).toHaveLength(2);
   });
 
   it("says where every application of the period stands, in order of progress, Applied apart from Waiting, a Closed one by outcome", () => {
@@ -169,12 +244,13 @@ describe("reports", () => {
 
   it("shows zeroes for a period with nothing in it", () => {
     const reports = getReports(apps, "30d", new Date(2027, 5, 1));
-    expect(reports.totals).toMatchObject({ sent: 0, change: 0, heardBack: 0, interviews: 0, offers: [] });
-    expect(reports.funnel.map((bar) => bar.value)).toEqual([0, 0, 0, 0]);
+    expect(reports.totals).toMatchObject({ sent: 0, change: 0, heardBack: 0, tooNew: 0, interviewsAhead: 0, offers: [] });
+    expect(getReports([], "all", NOW).funnel.steps.map((step) => step.value)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(weakestStep(getReports([], "all", NOW).funnel.steps)).toBeNull();
     expect(reports.standings).toEqual([]);
   });
 
-  it("counts an Offer only in the period its application was sent, in the totals and the funnel alike", () => {
+  it("counts an Offer in the totals only in the period its application was sent", () => {
     // Sent before the last 30 days, its Offer came inside them: in neither count for 30 days.
     const oak = application("oak", {
       company: "Oak",
@@ -185,10 +261,10 @@ describe("reports", () => {
     });
     const offers = (period: "30d" | "90d") => {
       const reports = getReports([...apps, oak], period, NOW);
-      return [reports.totals.offers.map((offer) => offer.company), reports.funnel.at(-1)!.value];
+      return reports.totals.offers.map((offer) => offer.company);
     };
-    expect(offers("30d")).toEqual([["Birch"], 1]);
-    expect(offers("90d")).toEqual([["Birch", "Oak"], 2]);
+    expect(offers("30d")).toEqual(["Birch"]);
+    expect(offers("90d")).toEqual(["Birch", "Oak"]);
   });
 
   it("names one or many", () => {
@@ -249,5 +325,79 @@ describe("reports", () => {
     expect(reports.totals.offers).toEqual([{ company: "Offer Co", rounds: 0 }]);
     expect(reports.standings.map((row) => row.id)).toContain("closed-none");
     expect(reports.replies).toEqual([]);
+  });
+
+  it("counts an application too new only while it's Active, hasn't heard back, and is newer than the usual wait", () => {
+    const sent = (id: string, applied_on: string, fields: Partial<Application> = {}) => application(id, { applied_on, ...fields });
+    const { totals } = getReports(
+      [
+        sent("new", "2026-11-01"),
+        sent("old", "2026-10-20"),
+        sent("answered", "2026-11-05", { interviews: [talk("x", "2026-11-06T15:00:00Z")] }),
+        sent("closed", "2026-11-05", { status: "closed", outcome: "no_offer", cause: "withdrawn" }),
+      ],
+      "30d",
+      NOW,
+    );
+    // 14 days is the usual wait without enough history: only "new", 9 days in, is too new.
+    expect(totals.tooNew).toBe(1);
+  });
+
+  it("counts Scheduled interviews of Active applications in the next 14 days as ahead", () => {
+    const at = (id: string, when: string | null) => interview(id, { at: when, completed: false });
+    const active = application("ahead", {
+      applied_on: "2026-11-01",
+      interviews: [
+        at("soon", "2026-11-12T15:00:00Z"),
+        at("edge", "2026-11-24T15:00:00Z"),
+        at("later", "2026-11-26T15:00:00Z"),
+        at("tbd", null),
+      ],
+    });
+    const closed = application("ended", {
+      applied_on: "2026-11-01",
+      status: "closed",
+      outcome: "no_offer",
+      interviews: [at("gone", "2026-11-12T15:00:00Z")],
+    });
+    expect(getReports([active, closed], "30d", NOW).totals.interviewsAhead).toBe(2);
+  });
+});
+
+describe("passed", () => {
+  const first = talk("one", "2026-10-01T15:00:00Z");
+  const second = talk("two", "2026-10-08T15:00:00Z");
+  const ahead = interview("ahead", { at: "2026-11-20T15:00:00Z", completed: false });
+  const undated = interview("undated", { at: null, completed: false });
+  const closed = (outcome: "offer" | "no_offer", cause: Application["cause"]) =>
+    application("closed", { status: "closed", outcome, cause, interviews: [first, second, undated] });
+
+  it("passes an interview with a later completed one", () => {
+    const active = application("active", { interviews: [first, second, ahead] });
+    expect(passed(active, first)).toBe(true);
+    expect(passed(closed("no_offer", "rejected"), first)).toBe(true);
+  });
+
+  it("passes every completed interview of an application that ended in an Offer", () => {
+    expect(passed(closed("offer", "accepted"), second)).toBe(true);
+    expect(passed(closed("offer", null), second)).toBe(true);
+  });
+
+  it.each(["rejected", "position_filled", "no_response", "not_the_right_fit", null] as const)(
+    "doesn't pass the last completed interview of an application Closed with No offer and the cause %s",
+    (cause) => {
+      expect(passed(closed("no_offer", cause), second)).toBe(false);
+    },
+  );
+
+  it("doesn't know about the last completed interview of an Active or Withdrawn application", () => {
+    expect(passed(application("active", { interviews: [first, second, ahead] }), second)).toBeNull();
+    expect(passed(closed("no_offer", "withdrawn"), second)).toBeNull();
+  });
+
+  it("never counts an Abandoned or upcoming interview", () => {
+    expect(passed(closed("no_offer", "rejected"), undated)).toBeNull();
+    expect(passed(closed("offer", "accepted"), undated)).toBeNull();
+    expect(passed(application("active", { interviews: [first, ahead] }), ahead)).toBeNull();
   });
 });

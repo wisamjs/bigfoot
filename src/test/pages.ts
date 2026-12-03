@@ -444,3 +444,31 @@ export const reportsApplications: Application[] = applications.map((app) =>
       }
     : app,
 );
+
+/** An earlier process, before the last 90 days: a Recruiter screen and a Hiring manager round passed, then a System design round where it ended. */
+function earlier(id: string, company: string, daysAgo: number, takeaway: string | null) {
+  const app = `earlier-${id}`;
+  return done(app, "no_offer", daysAgo - 20, {
+    company,
+    title: "Senior Engineer",
+    applied_on: dayOf(-daysAgo),
+    cause: "position_filled",
+    interviews: [
+      round(app, "screen", { category: "recruiter", title: "Recruiter Screen" }, -daysAgo + 5, 10),
+      round(app, "manager", { category: "hiring_manager", title: "Hiring Manager" }, -daysAgo + 10, 10),
+      round(app, "design", { category: "system_design", title: "System Design", takeaway }, -daysAgo + 15, 10),
+    ],
+  });
+}
+
+/**
+ * The search with three earlier processes, sent before the last 90 days, that each ended after a
+ * System design round with Position filled: Reports rates Recruiter, Hiring manager, and System
+ * design, the last the lowest, and says all 3 Position filled came after round 3.
+ */
+export const ratedApplications: Application[] = [
+  ...reportsApplications,
+  earlier("quarry", "Quarry", 200, "Draw the boxes before the details."),
+  earlier("orbital", "Orbital", 180, null),
+  earlier("parcel", "Parcel", 150, "Start from the read path."),
+];
