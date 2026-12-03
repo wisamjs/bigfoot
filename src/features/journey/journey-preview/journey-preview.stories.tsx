@@ -33,6 +33,9 @@ const preview: Story = {
     await expect(canvas.getByText("This is what your viewers see.")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account");
     await expect(canvas.getByRole("heading", { level: 1, name: "Alex’s journey" })).toBeVisible();
+    // Interviews each month and How far they've got, as a viewer sees them.
+    await expect(canvas.getByRole("heading", { name: "Interviews each month" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "How far Alex has got" })).toBeVisible();
     // The header's menu, the avatar's or the phone's three lines: the share info and Dark mode, no Lock.
     const phone = canvas.queryByRole("button", { name: "Menu" });
     await userEvent.click(phone ?? canvas.getByRole("button", { name: "Journey menu, shared by Alex Morgan" }));
@@ -49,9 +52,11 @@ export const PreviewMobile: Story = { ...withBigfoot(preview), ...MOBILE };
 
 /** Nothing to show yet: the same empty journey a viewer would see. */
 const nothing: Story = {
-  args: { journey: { shared_by: null, applications: [], other_completed_interviews: [] } },
+  args: { journey: { shared_by: null, first_applied_on: null, applications: [], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Interviews each month" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("heading", { name: /^How far/ })).not.toBeInTheDocument();
   },
 };
 export const NothingActiveDesktop: Story = { ...withBigfoot(nothing), ...DESKTOP };

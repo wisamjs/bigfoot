@@ -14,6 +14,7 @@ from app.models import (
     Journey,
     JourneyApplication,
     JourneyInterview,
+    OtherCompletedInterview,
     PasscodeAttempt,
     ShareLinkId,
     ShareLinkStatus,
@@ -132,9 +133,9 @@ def open_share_link(request: Request, share_link_id: ShareLinkId, body: Passcode
     },
 )
 def get_journey(request: Request, share_link_id: ShareLinkId, viewer: ViewerOf) -> Journey:
-    """The job seeker's journey: their Active applications and Offers, and when other Closed applications'
-    interviews happened, for this month's count. Salary, links, location, and every kind of notes are never read.
-    Every request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once."""
+    """The job seeker's journey: Active applications, Offers, and when other Closed applications' interviews
+    happened (with a company number, never a name). Salary, links, location, and notes are never read. Every
+    request checks the link again, so stopping it, expiry, or a new passcode cuts the viewer off at once."""
     if viewer.share_link_id != share_link_id:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This token is for another share link")
     with pool(request).connection() as conn:
@@ -175,6 +176,12 @@ def preview_journey(request: Request, job_seeker: SignedInJobSeekerId) -> Journe
 def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: str | None) -> Journey:
     """The one projection of a job seeker's applications into a journey, for a viewer and for the
     job seeker's own preview alike."""
+    every = conn.execute(
+        "select id, lower(trim(company)) as company, applied_on from applications where job_seeker_id = %s"
+        " order by applied_on, created_at, id",
+        (job_seeker_id,),
+    ).fetchall()
+    company_number = _company_numbers(every)
     applications = conn.execute(
         "select id, company, title, applied_on, outcome is not distinct from 'offer' as offer from applications"
         " where job_seeker_id = %s and (status = 'active' or outcome = 'offer')"
@@ -190,33 +197,47 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
         ([a["id"] for a in applications], [a["id"] for a in applications if a["offer"]]),
     ).fetchall()
     other_completed = conn.execute(
-        "select i.at from interviews i join applications a on a.id = i.application_id"
+        "select i.application_id, i.at from interviews i join applications a on a.id = i.application_id"
         " where a.job_seeker_id = %s and a.status = 'closed' and a.outcome is distinct from 'offer'"
         " and i.at <= now() order by i.at",
         (job_seeker_id,),
     ).fetchall()
     return Journey(
         shared_by=shared_by,
-        applications=_project(applications, interviews),
-        other_completed_interviews=[row["at"] for row in other_completed],
+        first_applied_on=every[0]["applied_on"] if every else None,
+        applications=_project(applications, interviews, company_number),
+        other_completed_interviews=[
+            OtherCompletedInterview(at=row["at"], company_number=company_number[row["application_id"]])
+            for row in other_completed
+        ],
     )
 
 
-def _project(applications: list[dict[str, Any]], interviews: list[dict[str, Any]]) -> list[JourneyApplication]:
+def _company_numbers(applications: list[dict[str, Any]]) -> dict[Any, int]:
+    """Each application's company number: 1 for the first company applied to, then counting up, the same
+    for every application to one company."""
+    numbers: dict[str, int] = {}
+    return {a["id"]: numbers.setdefault(a["company"], len(numbers) + 1) for a in applications}
+
+
+def _project(
+    applications: list[dict[str, Any]], interviews: list[dict[str, Any]], company_number: dict[Any, int]
+) -> list[JourneyApplication]:
     now = datetime.now(UTC)
     by_application: dict[Any, list[JourneyInterview]] = {a["id"]: [] for a in applications}
     for i in interviews:
         by_application[i["application_id"]].append(
             JourneyInterview(category=i["category"], title=i["title"], at=i["at"], completed=is_completed(i["at"], now))
         )
-    return [_application(a, by_application[a["id"]]) for a in applications]
+    return [_application(a, by_application[a["id"]], company_number[a["id"]]) for a in applications]
 
 
-def _application(row: dict[str, Any], interviews: list[JourneyInterview]) -> JourneyApplication:
+def _application(row: dict[str, Any], interviews: list[JourneyInterview], company_number: int) -> JourneyApplication:
     waiting = not row["offer"] and all(i.completed for i in interviews)
     since: datetime | date | None = waiting_since([i.at for i in interviews], row["applied_on"]) if waiting else None
     return JourneyApplication(
         company=row["company"],
+        company_number=company_number,
         title=row["title"],
         applied_on=row["applied_on"],
         offer=row["offer"],

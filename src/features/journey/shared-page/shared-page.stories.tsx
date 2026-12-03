@@ -42,7 +42,9 @@ export const InFlightNarrow: Story = { ...withBigfoot(inFlight, "bigfoot-family"
 
 /** Nothing Active and no Offers. */
 const nothing: Story = {
-  args: { page: { kind: "journey", journey: { shared_by: user.name, applications: [], other_completed_interviews: [] } } },
+  args: {
+    page: { kind: "journey", journey: { shared_by: user.name, first_applied_on: null, applications: [], other_completed_interviews: [] } },
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },

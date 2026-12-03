@@ -1,10 +1,10 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useId, useState, type ReactNode } from "react";
-import { Badge, Button, Card, CardHeader, CardTitle, Skeleton, ToggleGroup, ToggleGroupItem } from "@/components/ui";
+import { useId, useState } from "react";
+import { Badge, Button, Card, Skeleton, ToggleGroup, ToggleGroupItem } from "@/components/ui";
 import { useToday } from "@/hooks/use-today";
-import { CategoryBadge, GROUP_TONE, TakeawayBox } from "@/components/shared";
+import { CategoryBadge, ChartCard, GROUP_TONE, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
 import { BarRows, ReportTable, WeekBars, weekName, type BarRow } from "@/features/reports/report-charts/report-charts";
@@ -162,35 +162,12 @@ function TotalsCard({ totals, period }: { totals: Totals; period: ReportPeriod }
   );
 }
 
-/** A report's card: its title, a line under it, the bars or their table, and a note on what they say. */
-function ReportCard({ title, meta, note, children }: { title: string; meta: string; note?: string; children: ReactNode }) {
-  const titleId = useId();
-  return (
-    <Card edge="brand" asChild>
-      <section aria-labelledby={titleId} className="flex min-w-0 flex-col">
-        <CardHeader className="pb-0">
-          <div className="flex flex-col gap-0.5">
-            <CardTitle id={titleId} className="type-card-title">
-              {title}
-            </CardTitle>
-            <p className="m-0 type-meta text-body">{meta}</p>
-          </div>
-        </CardHeader>
-        <div className="flex flex-col gap-4 px-4 pt-4 pb-5 sm:px-6 sm:pb-6">
-          {children}
-          {note && <p className="m-0 text-sm text-body">{note}</p>}
-        </div>
-      </section>
-    </Card>
-  );
-}
-
 function WeeksCard({ reports: { weeks }, tables }: { reports: Reports; tables: boolean }) {
   const total = weeks.reduce((sum, week) => sum + week.count, 0);
   const busiest = busiestWeek(weeks);
   const label = "Applications sent each week";
   return (
-    <ReportCard
+    <ChartCard
       title="Applications sent, each week"
       meta={`${plural(weeks.length, "week", "weeks")} · ${total} in all`}
       note={
@@ -213,7 +190,7 @@ function WeeksCard({ reports: { weeks }, tables }: { reports: Reports; tables: b
       ) : (
         <WeekBars weeks={weeks} label={label} />
       )}
-    </ReportCard>
+    </ChartCard>
   );
 }
 
@@ -222,13 +199,13 @@ function FunnelCard({ reports: { funnel }, tables }: { reports: Reports; tables:
   const rows: BarRow[] = funnel.map((bar) => ({ key: bar.label, label: bar.label, value: bar.value, text: String(bar.value) }));
   const label = "From applying to Offer";
   return (
-    <ReportCard
+    <ChartCard
       title={label}
       meta="How far each application got"
       note={applied === 0 ? "No applications sent in this period." : `${offer} in ${applied} of your applications reached an Offer.`}
     >
       {tables ? <ReportTable label={label} head={["Step", "Applications"]} rows={rows} /> : <BarRows label={label} rows={rows} fading />}
-    </ReportCard>
+    </ChartCard>
   );
 }
 
@@ -263,10 +240,10 @@ function RepliesCard({ reports: { replies, waitingOnReply }, tables }: { reports
     .join(" ");
   const label = "Days to a first reply";
   return (
-    <ReportCard title={label} meta="From applying to the first interview booked" note={note}>
+    <ChartCard title={label} meta="From applying to the first interview booked" note={note}>
       {rows.length > 0 &&
         (tables ? <ReportTable label={label} head={["Application", "Days"]} rows={rows} /> : <BarRows label={label} rows={rows} />)}
-    </ReportCard>
+    </ChartCard>
   );
 }
 
@@ -279,20 +256,20 @@ function CategoriesCard({ reports: { categories, totals }, tables }: { reports: 
     text: String(count),
   }));
   return (
-    <ReportCard
+    <ChartCard
       title={label}
       meta={`${totals.interviews} in all`}
       note={rows.length === 0 ? "No interviews completed in this period." : undefined}
     >
       {rows.length > 0 &&
         (tables ? <ReportTable label={label} head={["Category", "Interviews"]} rows={rows} /> : <BarRows label={label} rows={rows} />)}
-    </ReportCard>
+    </ChartCard>
   );
 }
 
 function StandingsCard({ reports: { standings, totals } }: { reports: Reports }) {
   return (
-    <ReportCard
+    <ChartCard
       title="Where every application stands"
       meta={plural(totals.sent, "application", "applications")}
       note={standings.length === 0 ? "No applications sent in this period." : undefined}
@@ -309,13 +286,13 @@ function StandingsCard({ reports: { standings, totals } }: { reports: Reports })
           ))}
         </ul>
       )}
-    </ReportCard>
+    </ChartCard>
   );
 }
 
 function TakeawaysCard({ reports: { takeaways } }: { reports: Reports }) {
   return (
-    <ReportCard title="Takeaways you keep writing" meta="From your interview notes">
+    <ChartCard title="Takeaways you keep writing" meta="From your interview notes">
       <ul aria-label="Takeaways you keep writing" className="m-0 flex list-none flex-col gap-3 p-0">
         {takeaways.map((takeaway) => (
           <TakeawayBox key={takeaway.text} source={`${plural(takeaway.times, "time", "times")} · latest ${takeawaySource(takeaway)}`}>
@@ -323,6 +300,6 @@ function TakeawaysCard({ reports: { takeaways } }: { reports: Reports }) {
           </TakeawayBox>
         ))}
       </ul>
-    </ReportCard>
+    </ChartCard>
   );
 }
