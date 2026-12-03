@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
-import { updateApplicationAction } from "@/app/applications/actions";
+import { useId } from "react";
 import { Badge, Button, Card, CardHeader, CardTitle } from "@/components/ui";
-import { CloseDialog } from "@/features/applications";
-import type { Application } from "@/lib/applications";
+import { CloseAsNoResponse } from "@/features/applications";
 import { plural, type NeedsNudge, type Nudge, type UsualWait } from "@/lib/reports";
 import { applicationHref, applicationsHref } from "@/lib/routes";
 
@@ -18,7 +16,6 @@ const ROWS_SHOWN = 4;
  */
 export function NeedsANudge({ needsNudge: { usual, nudges } }: { needsNudge: NeedsNudge }) {
   const titleId = useId();
-  const [closing, setClosing] = useState<Application | null>(null);
   if (nudges.length === 0) return null;
   return (
     <Card asChild>
@@ -35,25 +32,15 @@ export function NeedsANudge({ needsNudge: { usual, nudges } }: { needsNudge: Nee
         <div className="flex flex-col gap-2 px-4 pt-2 pb-5 sm:px-6 sm:pb-6">
           <ul aria-label="Applications past your usual wait" className="m-0 flex list-none flex-col p-0">
             {nudges.slice(0, ROWS_SHOWN).map((nudge) => (
-              <NudgeRow key={nudge.application.id} nudge={nudge} onClose={() => setClosing(nudge.application)} />
+              <NudgeRow key={nudge.application.id} nudge={nudge} />
             ))}
           </ul>
           {nudges.length > ROWS_SHOWN && (
-            // Until the applications list has a Ghosted filter, Applied is the nearest.
             <Button variant="link" className="self-start" asChild>
-              <Link href={applicationsHref("applied")}>Show all {nudges.length} in applications</Link>
+              <Link href={applicationsHref("ghosted")}>Show all {nudges.length} in applications</Link>
             </Button>
           )}
         </div>
-        {closing && (
-          <CloseDialog
-            app={closing}
-            cause="no_response"
-            open
-            onConfirm={(changes) => updateApplicationAction(closing.id, changes)}
-            onClose={() => setClosing(null)}
-          />
-        )}
       </section>
     </Card>
   );
@@ -72,7 +59,7 @@ export function usualWaitText({ firstReply, fromHistory, betweenRounds }: UsualW
  * One application: the company and its wait on one line, the role under them, and its action, which
  * drops below on a phone. Screen readers hear one sentence in place of the pieces.
  */
-function NudgeRow({ nudge, onClose }: { nudge: Nudge; onClose: () => void }) {
+function NudgeRow({ nudge }: { nudge: Nudge }) {
   const { application: app, days } = nudge;
   const waited = plural(days, "day", "days");
   const [detail, badge, spoken] =
@@ -101,9 +88,7 @@ function NudgeRow({ nudge, onClose }: { nudge: Nudge; onClose: () => void }) {
       </span>
       <span className="max-sm:col-span-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:justify-self-end">
         {nudge.kind === "ghosted" ? (
-          <Button variant="link" className="max-sm:min-h-11" aria-label={`Close as No response, ${app.company}`} onClick={onClose}>
-            Close as No response
-          </Button>
+          <CloseAsNoResponse app={app} variant="link" className="max-sm:min-h-11" />
         ) : (
           <Button variant="link" className="max-sm:min-h-11" asChild>
             <Link href={applicationHref(app.id)} aria-label={`Open ${app.company}`}>

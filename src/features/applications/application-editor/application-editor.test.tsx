@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack, type Application, type PrepLookBack } from "@/lib/applications";
-import { application, interview, posting } from "@/test/applications";
+import { application, interview, NO_HISTORY, posting } from "@/test/applications";
 import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
@@ -57,7 +57,7 @@ function Editor({ app, lookBack }: { app: Application; lookBack?: PrepLookBack }
   return (
     <main>
       <UnsavedChanges>
-        <ApplicationEditor app={app} lookBack={lookBack} />
+        <ApplicationEditor app={app} lookBack={lookBack} usual={NO_HISTORY} />
       </UnsavedChanges>
     </main>
   );
@@ -564,7 +564,7 @@ describe.each(XSS_PAIRS)("typed script (BIG-89): %j with Posting link %j", (payl
   });
 
   it("shows as text on the application page, with no Posting link", () => {
-    render(<ApplicationEditor app={poisoned(payload, url)} />);
+    render(<ApplicationEditor app={poisoned(payload, url)} usual={NO_HISTORY} />);
     expect(screen.getByRole("heading", { level: 1, name: payload.trim() })).toBeInTheDocument();
     // The next interview's notes show on its card; the salary once revealed.
     expect(screen.getAllByText(payload.trim().split("\n")[0], { exact: false }).length).toBeGreaterThan(1);
@@ -584,7 +584,7 @@ describe.each(XSS_PAIRS)("typed script (BIG-89): %j with Posting link %j", (payl
       outcome_note: payload,
       interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }],
     };
-    render(<ApplicationEditor app={closed} />);
+    render(<ApplicationEditor app={closed} usual={NO_HISTORY} />);
     // The outcome note in quotes and the takeaway, both under the outcome card.
     const outcome = screen.getByRole("region", { name: "Rejected" });
     expect(within(outcome).getAllByText(payload.trim().split("\n")[0], { exact: false })).toHaveLength(2);
@@ -611,7 +611,7 @@ describe("typed script (BIG-89): the edit forms on the application page", () => 
 
   async function openBirch() {
     const user = userEvent.setup();
-    render(<ApplicationEditor app={birch} />);
+    render(<ApplicationEditor app={birch} usual={NO_HISTORY} />);
     await user.click(screen.getByRole("button", { name: "Edit details" }));
     /** Pastes rather than types: user-event reads braces and brackets as key names. */
     async function fill(label: string | RegExp, value: string) {
@@ -658,7 +658,7 @@ describe("typed script (BIG-89): the outcome note on a Closed application's page
       is_waiting: false,
       interviews: [past],
     });
-    render(<ApplicationEditor app={birch} />);
+    render(<ApplicationEditor app={birch} usual={NO_HISTORY} />);
     await user.click(screen.getByRole("button", { name: "Edit details" }));
     await user.click(screen.getByLabelText("Outcome note"));
     await user.paste(payload);

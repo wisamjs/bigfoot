@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/applications/actions";
 import type { Application } from "@/lib/applications";
-import { application, interview } from "@/test/applications";
+import { application, interview, NO_HISTORY } from "@/test/applications";
 import { typeRich } from "@/test/rich-text";
 import { chooseOption } from "@/test/select";
 import { ApplicationEditor } from "@/features/applications/application-editor/application-editor";
@@ -56,7 +56,7 @@ const TYPED = "https://birch.test";
 function Body({ app }: { app: Application }) {
   return (
     <UnsavedChanges>
-      <ApplicationEditor app={app} />
+      <ApplicationEditor app={app} usual={NO_HISTORY} />
     </UnsavedChanges>
   );
 }

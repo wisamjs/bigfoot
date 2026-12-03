@@ -15,6 +15,7 @@ import {
   roundNumber,
   waitGroup,
   type Application,
+  type Ghosted,
   type Cause,
   type Interview,
   type InterviewCategory,
@@ -458,6 +459,17 @@ function daysSince(since: string, today: Date): number {
  */
 export function isGhosted(app: Application, usual: UsualWait, today: Date): boolean {
   return waitGroup(app) === "applied" && daysSince(app.applied_on, today) > usual.firstReply;
+}
+
+/** A Ghosted application's days since applying, for its page; null for one that isn't Ghosted. */
+export function ghostedDays(app: Application, usual: UsualWait, today: Date): number | null {
+  return isGhosted(app, usual, today) ? daysSince(app.applied_on, today) : null;
+}
+
+/** Which of `applications` are Ghosted on `today`, for the applications list and its counts. */
+export function ghostedIn(applications: Application[], today: Date): Ghosted {
+  const usual = usualWait(applications);
+  return (app) => isGhosted(app, usual, today);
 }
 
 /**

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, screen, within } from "storybook/test";
 import type { Application, Cause, InterviewCategory, Location, Outcome } from "@/lib/applications";
 import { previewApplications } from "@/lib/mock-data";
+import { ghostedIn } from "@/lib/reports";
 import { application, interview as testInterview } from "@/test/applications";
 import { dayOf, NOW, on } from "@/test/pages";
 import { ApplicationList } from "@/features/applications/application-list/application-list";
@@ -431,3 +432,66 @@ export const SortedByLocation: Story = { args: { sort: "location", onSort: fn() 
 export const Decorative: Story = {
   args: { applications: previewApplications(NOW), linked: false, decorative: true },
 };
+
+/**
+ * Applied this week beside two sent over a month ago with no reply: with fewer than 5 heard back,
+ * past 14 days is Ghosted. Worked out from every application, as the page does.
+ */
+const ghostedSearch: Application[] = [
+  app("1Password", "Developer, Web Experience", { appliedDaysAgo: 3 }),
+  app("Kestrel", "Engineering Manager", { appliedDaysAgo: 34 }),
+  app("Harrow", "Staff Engineer", { appliedDaysAgo: 21 }),
+  app("Clio", "Senior Software Developer, Platform", { done: ["Recruiter Screen"] }),
+];
+const ghosted = ghostedIn(ghostedSearch, NOW);
+
+export const AppliedAndGhosted: Story = {
+  args: { applications: ghostedSearch, ghosted, sort: "progress", onSort: fn() },
+  play: async ({ canvas, canvasElement }) => {
+    // Applied, then Ghosted, the longest wait first.
+    await expect(rowCompanies(canvasElement)).toEqual(["Clio", "1Password", "Kestrel", "Harrow"]);
+    await expect(canvas.getAllByText("Applied · 3 days")[0]).toHaveClass("text-heading");
+    await expect(canvas.getAllByText("Ghosted · 34 days")[0]).toHaveClass("text-fg-warning");
+    await expect(canvas.getAllByText("Ghosted · 21 days")[0]).toBeInTheDocument();
+    await expect(canvas.getAllByRole("button", { name: "Close as No response, Kestrel" })[0]).toBeInTheDocument();
+    // Only Ghosted rows hold it.
+    await expect(canvas.queryAllByRole("button", { name: "Close as No response, 1Password" })).toHaveLength(0);
+  },
+};
+
+export const OnlyGhosted: Story = {
+  args: { ...AppliedAndGhosted.args, shown: "ghosted" },
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    await expect(rowCompanies(canvasElement)).toEqual(["Kestrel", "Harrow"]);
+    // Its button sits above the row's link: a click opens the Close dialog, not the application.
+    const close = canvas.getAllByRole("button", { name: "Close as No response, Harrow" }).find((b) => b.checkVisibility())!;
+    await userEvent.click(close);
+    await expect(within(await screen.findByRole("dialog")).getByRole("combobox", { name: "Cause" })).toHaveTextContent("No response");
+  },
+};
+
+export const AppliedAndGhostedPhone: Story = {
+  args: AppliedAndGhosted.args,
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    await expectGhostedRowFits(canvas, canvasElement);
+  },
+};
+
+export const AppliedAndGhostedNarrow: Story = {
+  ...AppliedAndGhostedPhone,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
+async function expectGhostedRowFits(canvas: ReturnType<typeof within>, canvasElement: HTMLElement) {
+  const row = canvasElement.querySelector<HTMLElement>('tr[data-application-id="kestrel"] td:first-child')!;
+  const cell = row.getBoundingClientRect();
+  const pill = within(row).getByText("Ghosted · 34 days");
+  await expect(pill.getClientRects()).toHaveLength(1);
+  await expect(pill.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right);
+  const close = within(row).getByRole("button", { name: "Close as No response, Kestrel" });
+  await expect(close).toBeVisible();
+  await expect(close.getBoundingClientRect().width).toBeGreaterThan(cell.width - 40);
+  await expect(close).toHaveClass("btn-secondary");
+  await expect(canvas.queryByRole("columnheader")).not.toBeInTheDocument();
+}

@@ -1,4 +1,5 @@
 import type { Application, Interview, Posting } from "@/lib/applications";
+import type { UsualWait } from "@/lib/reports";
 
 // Builders for test applications and interviews: an Active, Waiting application with no
 // interviews unless overridden. An interview is completed, on a past date, unless overridden.
@@ -63,3 +64,6 @@ export function application(id: string, overrides: Partial<Application> = {}): A
     ...overrides,
   };
 }
+
+/** The usual wait of a job seeker with fewer than 5 heard back: 14 days to a first reply. */
+export const NO_HISTORY: UsualWait = { firstReply: 14, fromHistory: false, betweenRounds: null };

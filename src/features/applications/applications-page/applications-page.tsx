@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { ApplicationsCard, FilteredApplications } from "@/features/applications/filtered-applications/filtered-applications";
-import { AppShell, SummaryLine } from "@/features/shell";
+import { ApplicationsSummary } from "@/features/applications/applications-summary/applications-summary";
+import { AppShell } from "@/features/shell";
 import { Container, LoadingRegion, Skeleton } from "@/components/ui";
-import { applicationsSummary, type Application } from "@/lib/applications";
+import type { Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
@@ -13,7 +14,7 @@ import type { CurrentUser } from "@/lib/current-user";
  */
 export function ApplicationsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   return (
-    <ApplicationsLayout user={user} summary={<SummaryLine counts={applicationsSummary(applications)} />}>
+    <ApplicationsLayout user={user} summary={<ApplicationsSummary applications={applications} />}>
       <FilteredApplications applications={applications} />
     </ApplicationsLayout>
   );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import { getReports, isGhosted, needsNudge, usualWait } from "@/lib/reports";
+import { getReports, ghostedDays, ghostedIn, isGhosted, needsNudge, usualWait } from "@/lib/reports";
 import type { Application, Interview } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). Times are local, so days count the same in
@@ -141,5 +141,21 @@ describe("Needs a nudge", () => {
       interviews: [interview("next", { at: "2026-11-20T12:00", completed: false })],
     });
     expect(needsNudge([...history, closed, ahead], NOW).nudges).toEqual([]);
+  });
+});
+
+describe("Ghosted in the applications list (BIG-352)", () => {
+  it("is past 14 days with fewer than 5 heard back, from every application", () => {
+    const apps = [replied("r0", 2), replied("r1", 3), applied("Fresh", 14), applied("Stale", 15), waiting("Talked", [0])];
+    const ghosted = ghostedIn(apps, NOW);
+    expect(apps.filter(ghosted).map((app) => app.company)).toEqual(["Stale"]);
+    expect(ghostedDays(apps[3], usualWait(apps), NOW)).toBe(15);
+    expect(ghostedDays(apps[2], usualWait(apps), NOW)).toBeNull();
+  });
+
+  it("follows the usual wait once 5 have heard back", () => {
+    const five = [2, 3, 4, 5, 20].map((days, i) => replied(`r${i}`, days));
+    const ghosted = ghostedIn([...five, applied("Oak", 20), applied("Elm", 21)], NOW);
+    expect([applied("Oak", 20), applied("Elm", 21)].map(ghosted)).toEqual([false, true]);
   });
 });
