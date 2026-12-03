@@ -30,4 +30,12 @@ export const WithNote: Story = {
   },
 };
 
+export const WithEyebrow: Story = {
+  args: { eyebrow: "Offer forecast", title: "Your 5 active processes add up to about 0.9 offers" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Offer forecast")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Your 5 active processes add up to about 0.9 offers" })).toBeVisible();
+  },
+};
+
 export const Narrow: Story = { ...WithNote, globals: { viewport: { value: "mobile1", isRotated: false } } };

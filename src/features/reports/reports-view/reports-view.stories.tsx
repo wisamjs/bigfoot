@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { applications, ratedApplications } from "@/test/pages";
+import { applications, on, postings, ratedApplications } from "@/test/pages";
+import { interview } from "@/test/applications";
 import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 // The tab and period come from the URL, as a story's `query` sets them. Today is fixed
@@ -9,7 +10,7 @@ import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 const meta = {
   component: ReportsView,
-  args: { applications: ratedApplications },
+  args: { applications: ratedApplications, postings },
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/reports" } } },
   decorators: [(Story) => <div className="flex max-w-5xl flex-col gap-6">{Story()}</div>],
 } satisfies Meta<typeof ReportsView>;
@@ -26,19 +27,84 @@ const progress = (query: Record<string, string> = {}) => at({ tab: "progress", .
 const totals = (canvas: HTMLElement) => within(within(canvas).getByRole("region", { name: "Your activity" }));
 const period = (canvas: HTMLElement) => within(canvas).getByRole("combobox", { name: "Showing" });
 
+/** Northwind's onsite moved three weeks out, so the calendar isn't running dry. */
+const booked = ratedApplications.map((app) =>
+  app.id === "northwind" ? { ...app, interviews: app.interviews.map((i, n) => (n === 1 ? { ...i, at: on(21, 9) } : i)) } : app,
+);
+
 export const Now: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("tab", { name: /^Now/ })).toHaveAttribute("aria-selected", "true");
     await expect(canvas.getByRole("tabpanel", { name: /^Now/ })).toBeVisible();
+    // The warning first, then the forecast: Cobalt's Offer is 1 in 5 Closed ones, Withdrawn left out.
+    const panel = within(canvas.getByRole("tabpanel", { name: /^Now/ }));
+    await expect(panel.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Nothing booked after Nov 29",
+      "Your 4 active processes add up to about 0.8 offers",
+      "Past your usual wait",
+    ]);
+    await expect(panel.getByRole("link", { name: "Open your 2 saved postings" })).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: "Showing" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Show these reports as tables" })).toBeVisible();
   },
 };
 
+export const NowWide: Story = {
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvas }) => {
+    const warning = canvas.getByRole("region", { name: "Nothing booked after Nov 29" }).getBoundingClientRect();
+    const forecast = canvas.getByRole("region", { name: /^Your 4 active processes/ }).getBoundingClientRect();
+    await expect(warning.left).toBeGreaterThan(forecast.right);
+    await expect(warning.top).toBeCloseTo(forecast.top, 0);
+    await expect(forecast.width).toBeGreaterThan(warning.width * 1.8);
+  },
+};
+
+export const NowPhone: Story = {
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    const warning = canvas.getByRole("region", { name: "Nothing booked after Nov 29" }).getBoundingClientRect();
+    const forecast = canvas.getByRole("region", { name: /^Your 4 active processes/ }).getBoundingClientRect();
+    await expect(forecast.top).toBeGreaterThan(warning.bottom);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+
+export const NowNarrow: Story = { ...NowPhone, globals: { viewport: { value: "mobile1", isRotated: false } } };
+export const NowPhoneDark: Story = { ...NowPhone, globals: { ...NowPhone.globals, theme: "dark" } };
+
+export const NoOfferYet: Story = {
+  args: { applications: ratedApplications.filter((app) => app.outcome !== "offer") },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("Offer forecast")).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/a week\.$/)).not.toBeInTheDocument();
+    await expect(canvas.getByRole("region", { name: "Nothing booked after Nov 29" })).toBeVisible();
+  },
+};
+
+export const WarningHidden: Story = {
+  args: { applications: booked },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { name: /^Nothing booked/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Offer forecast")).toBeVisible();
+  },
+};
+
 export const NothingNeedsYou: Story = {
-  // Every application Closed, so none is past the usual wait.
+  // Every application Closed but one with an interview three weeks out, so none is past the usual
+  // wait and the calendar is booked.
   args: {
-    applications: ratedApplications.map((app) => ({ ...app, status: "closed", is_waiting: false, outcome: "no_offer", cause: "rejected" })),
+    applications: [
+      ...ratedApplications.map((app) => ({
+        ...app,
+        status: "closed" as const,
+        is_waiting: false,
+        outcome: "no_offer" as const,
+        cause: "rejected" as const,
+      })),
+      { ...ratedApplications[0], id: "booked", interviews: [interview("booked", { at: on(21, 9), completed: false })] },
+    ],
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { name: "Nothing needs you this week" })).toBeVisible();

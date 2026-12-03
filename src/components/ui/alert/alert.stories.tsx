@@ -63,6 +63,26 @@ export const Danger: Story = {
 
 export const Warning: Story = { args: { variant: "warning" } };
 
+export const TitleAsHeading: Story = {
+  args: { variant: "warning" },
+  render: (args) => (
+    <Alert {...args}>
+      <TriangleAlert aria-hidden />
+      <div className="flex flex-col gap-2">
+        <AlertTitle asChild>
+          <h2>Nothing booked after Dec 12</h2>
+        </AlertTitle>
+        <AlertDescription>
+          <p>You usually get a first interview 9 days after applying.</p>
+        </AlertDescription>
+      </div>
+    </Alert>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 2, name: "Nothing booked after Dec 12" })).toBeVisible();
+  },
+};
+
 export const NeutralInset: Story = {
   args: { variant: "neutral", layout: "inset" },
   render: (args) => (

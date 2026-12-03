@@ -24,16 +24,27 @@ import { useToday } from "@/hooks/use-today";
 import { CategoryBadge, ChartCard, EmptyState, PeekOverBigfoot, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
+import { DrySpellWarning } from "@/features/reports/dry-spell-warning/dry-spell-warning";
+import { OfferForecast } from "@/features/reports/offer-forecast/offer-forecast";
 import { RepeatedQuestions } from "@/features/reports/repeated-questions/repeated-questions";
 import { barCells, BarRows, noReply, ReportTable, WeekBars, weekLabel, type BarRow } from "@/features/reports/report-charts/report-charts";
-import { categoryLabel, parseInterviewCategory, type Application, type Cause, type InterviewCategory } from "@/lib/applications";
+import {
+  categoryLabel,
+  parseInterviewCategory,
+  type Application,
+  type Cause,
+  type InterviewCategory,
+  type Posting,
+} from "@/lib/applications";
 import { repeatedQuestions } from "@/lib/repeated-questions";
 import { REPORT_CATEGORY_PARAM } from "@/lib/routes";
 import {
   AHEAD_DAYS,
   causeLabel,
+  drySpell,
   getReports,
   needsNudge,
+  offerForecast,
   parseReportPeriod,
   parseReportTab,
   plural,
@@ -41,7 +52,9 @@ import {
   REPORT_PERIODS,
   takeawaySource,
   weakestStep,
+  type DrySpell,
   type NeedsNudge,
+  type OfferForecast as Forecast,
   type ReportPeriod,
   type ReportTab,
   type Step,
@@ -70,13 +83,17 @@ export function ReportsLead() {
  * Now, Progress, and Improve, each pick a history entry, so Back returns to the last. The cards are
  * worked out in the browser, which alone knows the viewer's days; until then, their shapes.
  */
-export function ReportsView({ applications }: { applications: Application[] }) {
+export function ReportsView({ applications, postings }: { applications: Application[]; postings: Posting[] }) {
   const params = useSearchParams();
   const tab = parseReportTab(params.get(TAB_PARAM));
   const period = parseReportPeriod(params.get(PERIOD_PARAM));
   const today = useToday();
   const [tables, setTables] = useState(false);
-  const nudges = today && needsNudge(applications, today);
+  const now = today && {
+    needsNudge: needsNudge(applications, today),
+    forecast: offerForecast(applications, today),
+    drySpell: drySpell(applications, today),
+  };
   const reports = today && getReports(applications, period, today);
   return (
     <>
@@ -87,11 +104,11 @@ export function ReportsView({ applications }: { applications: Application[] }) {
         onValueChange={(value) => setViewParams({ [TAB_PARAM]: value === "now" ? null : parseReportTab(value) }, { push: true })}
       >
         <TabsList aria-label="Reports">
-          <NowTab count={nudges ? nudges.nudges.length : 0} />
+          <NowTab count={now ? now.needsNudge.nudges.length : 0} />
           <TabsTrigger value="progress">Progress</TabsTrigger>
           <TabsTrigger value="improve">Improve</TabsTrigger>
         </TabsList>
-        <TabsContent value="now">{nudges ? <NowCards needsNudge={nudges} /> : <CardSkeleton />}</TabsContent>
+        <TabsContent value="now">{now ? <NowCards {...now} postings={postings.length} tables={tables} /> : <CardSkeleton />}</TabsContent>
         <TabsContent value="progress">
           {reports ? <ProgressCards reports={reports} tables={tables} /> : <ReportCardsSkeleton />}
         </TabsContent>
@@ -134,17 +151,63 @@ function NowTab({ count }: { count: number }) {
   );
 }
 
-function NowCards({ needsNudge }: { needsNudge: NeedsNudge }) {
-  if (needsNudge.nudges.length === 0) {
-    return (
-      <Card edge="brand">
-        <EmptyState illustration={<PeekOverBigfoot className="h-auto w-56 max-w-full" />} heading="Nothing needs you this week" level={2}>
-          No application is past your usual wait.
-        </EmptyState>
-      </Card>
-    );
-  }
-  return <NeedsANudge needsNudge={needsNudge} />;
+type NowProps = {
+  needsNudge: NeedsNudge;
+  forecast: Forecast | null;
+  drySpell: DrySpell | null;
+  postings: number;
+  tables: boolean;
+};
+
+/**
+ * The dry-spell warning and the offer forecast, then Needs a nudge. Nothing needs the job seeker
+ * when nothing is past the usual wait and the calendar is booked.
+ */
+function NowCards({ needsNudge, ...cards }: NowProps) {
+  return (
+    <>
+      <WarningAndForecast {...cards} />
+      {needsNudge.nudges.length > 0 ? (
+        <NeedsANudge needsNudge={needsNudge} />
+      ) : (
+        !cards.drySpell && (
+          <Card edge="brand">
+            <EmptyState
+              illustration={<PeekOverBigfoot className="h-auto w-56 max-w-full" />}
+              heading="Nothing needs you this week"
+              level={2}
+            >
+              No application is past your usual wait.
+            </EmptyState>
+          </Card>
+        )
+      )}
+    </>
+  );
+}
+
+/** From 1100 px, when both show, the forecast takes two columns and the warning one; below, they stack, warning first. */
+function WarningAndForecast({ forecast, drySpell, postings, tables }: Omit<NowProps, "needsNudge">) {
+  if (!forecast && !drySpell) return null;
+  const both = forecast !== null && drySpell !== null;
+  return (
+    <div className={both ? "grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-3" : "flex flex-col"}>
+      {drySpell && (
+        <DrySpellWarning
+          drySpell={drySpell}
+          postings={postings}
+          className={both ? "min-[1100px]:col-start-3 min-[1100px]:row-start-1" : undefined}
+        />
+      )}
+      {forecast && (
+        <OfferForecast
+          forecast={forecast}
+          tables={tables}
+          className={both ? "min-[1100px]:col-span-2 min-[1100px]:col-start-1 min-[1100px]:row-start-1" : undefined}
+        />
+      )}
+    </div>
+  );
 }
 
 function ProgressCards({ reports, tables }: { reports: Reports; tables: boolean }) {
