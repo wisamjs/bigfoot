@@ -95,3 +95,10 @@ export const Stacked: Story = {
 };
 
 export const Narrow: Story = { ...Counted, globals: { viewport: { value: "mobile1", isRotated: false } } };
+
+export const Short: Story = {
+  args: { short: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("list", { name: "Interviews each month" })).toHaveClass("h-24");
+  },
+};

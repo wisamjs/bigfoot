@@ -41,13 +41,27 @@ function share(value: number, max: number): string {
 /**
  * A bar per period (Reports' weeks, the journey's months), each stacked from its segments, with its
  * count over it when `counted`. An empty column keeps a sliver of its first segment's fill on the axis.
+ * `short` for a few columns in a narrow card, such as the interviews page's Your load.
  */
-export function ColumnBars({ columns, label, counted = true }: { columns: Column[]; label: string; counted?: boolean }) {
+export function ColumnBars({
+  columns,
+  label,
+  counted = true,
+  short = false,
+}: {
+  columns: Column[];
+  label: string;
+  counted?: boolean;
+  short?: boolean;
+}) {
   const max = Math.max(0, ...columns.map(total));
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {/* Room over the tallest bar for its count. */}
-      <ul aria-label={label} className="m-0 flex h-40 list-none items-end gap-1 border-b border-line-medium p-0 pt-5 sm:gap-2">
+      <ul
+        aria-label={label}
+        className={cn("m-0 flex list-none items-end gap-1 border-b border-line-medium p-0 pt-5 sm:gap-2", short ? "h-24" : "h-40")}
+      >
         {columns.map((column) => {
           const count = total(column);
           return (
