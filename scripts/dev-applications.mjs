@@ -84,6 +84,8 @@ function applications() {
       ],
     },
     { company: "Stripe", title: "Software Engineer II", location: "remote", interviews: [] },
+    // Applied a month ago with no reply: Ghosted, so Reports shows its Needs a nudge card.
+    { company: "Dropbox", title: "Senior Software Engineer", location: "remote", applied_on: at(-30, 9).slice(0, 10), interviews: [] },
     { company: "Shopify", title: "Senior Developer", location: "hybrid", interviews: [["recruiter", "Informal Chat", -1, 12]] },
     {
       company: "Ramp",

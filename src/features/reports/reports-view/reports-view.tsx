@@ -6,6 +6,7 @@ import { Badge, Button, Card, Skeleton, ToggleGroup, ToggleGroupItem } from "@/c
 import { useToday } from "@/hooks/use-today";
 import { CategoryBadge, ChartCard, GROUP_TONE, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
+import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
 import { BarRows, ReportTable, WeekBars, weekName, type BarRow } from "@/features/reports/report-charts/report-charts";
 import { categoryLabel, type Application } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
@@ -13,6 +14,7 @@ import {
   busiestWeek,
   getReports,
   middleDays,
+  needsNudge,
   parseReportPeriod,
   plural,
   REPORT_PERIOD_LABELS,
@@ -27,14 +29,15 @@ import {
 export const PERIOD_PARAM = "period";
 
 /**
- * The period control and every card, worked out in the browser, which alone knows the viewer's
- * days; until then, the cards' shapes.
+ * Needs a nudge, which counts all time, then the period control and every card, worked out in the
+ * browser, which alone knows the viewer's days; until then, the cards' shapes.
  */
 export function ReportsView({ applications }: { applications: Application[] }) {
   const period = parseReportPeriod(useSearchParams().get(PERIOD_PARAM));
   const today = useToday();
   return (
     <>
+      {today && <NeedsANudge needsNudge={needsNudge(applications, today)} />}
       <PeriodControl period={period} />
       {today ? <ReportCards reports={getReports(applications, period, today)} /> : <ReportCardsSkeleton />}
     </>

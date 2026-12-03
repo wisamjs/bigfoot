@@ -61,17 +61,18 @@ type Answer = { happened: boolean; when: DateAndTime };
 const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
 
 /**
- * The Close dialog (GLOSSARY.md): Close… on an Active application, Edit outcome… on a Closed one, which
- * opens it filled in. It starts on No offer, no cause, and every interview row on didn't happen, so one
- * click closes. Everything saves together, in one request; an interview left undated is Abandoned.
+ * The Close dialog (GLOSSARY.md). It starts on No offer (or `cause` and its outcome), and every interview
+ * row on didn't happen, so one click closes. Everything saves in one request; an undated interview is Abandoned.
  */
 export function CloseDialog({
   app,
+  cause,
   open,
   onConfirm,
   onClose,
 }: {
   app: Application;
+  cause?: Cause;
   open: boolean;
   onConfirm: (changes: ApplicationChanges) => Promise<SaveResult>;
   onClose: () => void;
@@ -80,17 +81,19 @@ export function CloseDialog({
   return (
     <SheetModal open={open} onClose={onClose} title={closed ? "Edit outcome" : "Close application"}>
       {/* Mounted only while open, so each time it opens it starts from the application as saved. */}
-      {open && <CloseForm app={app} onConfirm={onConfirm} onClose={onClose} />}
+      {open && <CloseForm app={app} cause={cause} onConfirm={onConfirm} onClose={onClose} />}
     </SheetModal>
   );
 }
 
 function CloseForm({
   app,
+  cause,
   onConfirm,
   onClose,
 }: {
   app: Application;
+  cause: Cause | undefined;
   onConfirm: (changes: ApplicationChanges) => Promise<SaveResult>;
   onClose: () => void;
 }) {
@@ -98,7 +101,7 @@ function CloseForm({
   const closing = app.status !== "closed";
   // Which interviews are dated after now is worked out as it opens; the server checks it again.
   const [interviews] = useState(() => interviewsToAsk(app, new Date()));
-  const [ending, setEnding] = useState<Ending>(() => startingEnding(app));
+  const [ending, setEnding] = useState<Ending>(() => startingEnding(app, cause));
   const set = (changes: Partial<Ending>) => setEnding((prev) => ({ ...prev, ...changes }));
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [problems, setProblems] = useState<Record<string, string>>({});

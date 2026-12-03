@@ -88,6 +88,15 @@ export const CauseGroups: Story = {
   },
 };
 
+export const NoResponse: Story = {
+  args: { app: { ...lumen, interviews: [] }, cause: "no_response" },
+  play: async () => {
+    const open = await dialog();
+    await expect(within(open).getByRole("radio", { name: "No offer" })).toBeChecked();
+    await expect(within(open).getByRole("combobox", { name: "Cause" })).toHaveTextContent("No response");
+  },
+};
+
 export const OfferDeclined: Story = {
   args: { app: { ...lumen, interviews: [screenRound] } },
   play: async ({ args, userEvent }) => {
