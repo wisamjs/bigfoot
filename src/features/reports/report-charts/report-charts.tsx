@@ -69,25 +69,39 @@ export function WeekBars({ weeks, label }: { weeks: Week[]; label: string }) {
   );
 }
 
-/** One bar: its name, its length, its number, and whether it is the one to watch, in the warning colour. */
-export type BarRow = { key: string; label: ReactNode; value: number; text: string; warning?: boolean };
+/**
+ * One bar: its name, its length, its number, and whether it is the one to watch, in the warning
+ * colour. `spoken` is the sentence a screen reader hears in place of the pieces, when they need one.
+ */
+export type BarRow = { key: string; label: ReactNode; value: number; text: string; warning?: boolean; spoken?: string };
 
-/** Labelled horizontal bars, one row each: its name, its bar, and its number. */
-export function BarRows({ rows, label }: { rows: BarRow[]; label: string }) {
-  const max = Math.max(0, ...rows.map((row) => row.value));
+/**
+ * Labelled horizontal bars, one row each: its name, its bar, and its number. A bar's length is its
+ * share of `max`, the largest bar's value unless given (100 for percents).
+ */
+export function BarRows({ rows, label, max: given }: { rows: BarRow[]; label: string; max?: number }) {
+  const max = given ?? Math.max(0, ...rows.map((row) => row.value));
   return (
     // The names' column is as wide as the longest, up to 9rem, so a category's badge stays on one line.
     <ul aria-label={label} className="m-0 grid list-none grid-cols-[minmax(0,max-content)_minmax(2rem,1fr)_auto] gap-3 p-0">
       {rows.map((row) => (
         <li key={row.key} className="col-span-3 grid grid-cols-subgrid items-center text-sm">
-          <span className="max-w-36 min-w-0 break-words text-heading">{row.label}</span>
+          {row.spoken && <span className="sr-only">{row.spoken}</span>}
+          <span aria-hidden={row.spoken ? true : undefined} className="max-w-36 min-w-0 break-words text-heading">
+            {row.label}
+          </span>
           <span aria-hidden className="h-2.5 min-w-0 overflow-hidden rounded-full bg-surface">
             <span
               className={cn("block h-full rounded-full", row.warning ? "bg-fg-warning" : "bg-brand")}
               style={{ width: share(row.value, max) }}
             />
           </span>
-          <span className="text-right font-semibold whitespace-nowrap text-heading tabular-nums">{row.text}</span>
+          <span
+            aria-hidden={row.spoken ? true : undefined}
+            className="text-right font-semibold whitespace-nowrap text-heading tabular-nums"
+          >
+            {row.text}
+          </span>
         </li>
       ))}
     </ul>

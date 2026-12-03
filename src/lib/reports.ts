@@ -456,3 +456,123 @@ export function needsNudge(applications: Application[], today: Date): NeedsNudge
   const longestFirst = (a: Nudge, b: Nudge) => b.days - a.days || a.application.company.localeCompare(b.application.company);
   return { usual, nudges: [...goneQuiet.toSorted(longestFirst), ...ghosted.toSorted(longestFirst)] };
 }
+
+/** How far an Active application has got: heard back, then round 1, 2, and 3 or later, by its Completed interviews. */
+export const FORECAST_POINTS = ["heard-back", "round-1", "round-2", "round-3"] as const;
+export type ForecastPoint = (typeof FORECAST_POINTS)[number];
+
+/** The Completed interviews each point needs; heard back needs only an answer. */
+const POINT_ROUNDS: Record<ForecastPoint, number> = { "heard-back": 0, "round-1": 1, "round-2": 2, "round-3": LATE_ROUND };
+
+/** The furthest point an application has reached; null when it hasn't heard back. */
+function pointOf(app: Application): ForecastPoint | null {
+  const rounds = Math.min(completedInterviews(app).length, LATE_ROUND);
+  return rounds > 0 ? FORECAST_POINTS[rounds] : heardBack(app) ? "heard-back" : null;
+}
+
+function reached(app: Application, point: ForecastPoint): boolean {
+  return point === "heard-back" ? heardBack(app) : completedInterviews(app).length >= POINT_ROUNDS[point];
+}
+
+/** A point's chance needs this many Closed applications, Withdrawn ones left out, that reached it. */
+const CHANCE_NEEDED = 3;
+/** The weekly target spreads one Offer's applications over this many weeks. */
+const TARGET_WEEKS = 4;
+
+/** An Active application in the offer forecast, with its chance of an Offer (0 to 1). */
+export type Chance = { application: Application; point: ForecastPoint; chance: number };
+
+/**
+ * Weekly target (GLOSSARY.md): `perOffer` is the applications sent, too new to count left out, per
+ * Offer; `weekly` spreads them over 4 weeks; `sent` is this week's, Monday first.
+ */
+export type WeeklyTarget = { perOffer: number; weekly: number; sent: number };
+
+export type OfferForecast = {
+  /** Highest chance first. */
+  chances: Chance[];
+  /** Applications at a point too few Closed applications reached to tell, left out of `offers`. */
+  tooEarly: Application[];
+  /** The chances added up. */
+  offers: number;
+  target: WeeklyTarget;
+};
+
+/**
+ * Offer forecast (GLOSSARY.md): each Active application that has heard back gets the share of the
+ * job seeker's Closed applications, Withdrawn ones left out, that reached the same point and ended
+ * in an Offer. Null until they have an Offer, as there is nothing to go on.
+ */
+export function offerForecast(applications: Application[], today: Date): OfferForecast | null {
+  const offers = applications.filter((app) => app.outcome === "offer").length;
+  if (offers === 0) return null;
+  const closed = applications.filter((app) => app.status === "closed" && app.cause !== "withdrawn");
+  const chanceAt = new Map(
+    FORECAST_POINTS.map((point) => {
+      const got = closed.filter((app) => reached(app, point));
+      return [point, got.length < CHANCE_NEEDED ? null : got.filter((app) => app.outcome === "offer").length / got.length];
+    }),
+  );
+  const chances: Chance[] = [];
+  const tooEarly: Application[] = [];
+  for (const app of applications.filter((app) => app.status === "active")) {
+    const point = pointOf(app);
+    if (point === null) continue;
+    const chance = chanceAt.get(point) ?? null;
+    if (chance === null) tooEarly.push(app);
+    else chances.push({ application: app, point, chance });
+  }
+  return {
+    chances: chances.toSorted((a, b) => b.chance - a.chance || a.application.company.localeCompare(b.application.company)),
+    tooEarly: tooEarly.toSorted((a, b) => a.company.localeCompare(b.company)),
+    offers: chances.reduce((sum, { chance }) => sum + chance, 0),
+    target: weeklyTarget(applications, offers, today),
+  };
+}
+
+function weeklyTarget(applications: Application[], offers: number, today: Date): WeeklyTarget {
+  const tooNew = tooNewToCount(usualWait(applications), today);
+  const perOffer = Math.round(applications.filter((app) => !tooNew(app)).length / offers);
+  const week = weekOf(today);
+  return {
+    perOffer,
+    weekly: Math.max(1, Math.ceil(perOffer / TARGET_WEEKS)),
+    sent: applications.filter((app) => inRange(app.applied_on, { from: week[0].key, to: week[6].key })).length,
+  };
+}
+
+/** The usual days to a first interview need this many applications with a dated one. */
+const FIRST_INTERVIEWS_NEEDED = 5;
+
+/**
+ * Dry-spell warning (GLOSSARY.md): the last day booked, if any; the middle number of days to a first
+ * interview, null with fewer than 5; and the Monday of the week an application sent today usually gets it in.
+ */
+export type DrySpell = { lastBooked: Date | null; firstInterview: number | null; fillsWeekOf: Date | null };
+
+/** The dry-spell warning, or null when an interview is booked more than 14 days ahead or there are no applications. */
+export function drySpell(applications: Application[], today: Date): DrySpell | null {
+  if (applications.length === 0) return null;
+  const from = dayKey(today);
+  const booked = applications
+    .filter((app) => app.status === "active")
+    .flatMap((app) => app.interviews)
+    .flatMap((i) => (!i.completed && i.at !== null && dayOf(i.at) >= from ? [dayOf(i.at)] : []))
+    .toSorted();
+  const last = booked.at(-1) ?? null;
+  if (last !== null && last > daysBefore(today, -AHEAD_DAYS)) return null;
+  const days = applications.flatMap((app) => daysToFirstInterview(app) ?? []).toSorted((a, b) => a - b);
+  const firstInterview = days.length >= FIRST_INTERVIEWS_NEEDED ? days[Math.floor((days.length - 1) / 2)] : null;
+  return {
+    lastBooked: last === null ? null : parseDay(last),
+    firstInterview,
+    fillsWeekOf:
+      firstInterview === null ? null : weekOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + firstInterview))[0].date,
+  };
+}
+
+/** Days from applying to an application's first dated interview; null when it has none. */
+function daysToFirstInterview(app: Application): number | null {
+  const first = app.interviews.flatMap((i) => (i.at === null ? [] : [dayOf(i.at)])).toSorted()[0];
+  return first === undefined ? null : Math.max(0, calendarDaysBetween(parseDay(app.applied_on), parseDay(first)));
+}

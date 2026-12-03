@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { application, interview } from "@/test/applications";
+import { application, interview, posting } from "@/test/applications";
 import { chooseOption } from "@/test/select";
 import { ReportsLead, ReportsView } from "@/features/reports/reports-view/reports-view";
 
@@ -17,13 +17,20 @@ const recent = application("recent", {
 });
 const older = application("older", { company: "Birch", applied_on: "2026-09-01" });
 // Applied 70 days ago with no reply: past the 14 days used until 5 have heard back.
+// An interview booked three weeks ahead, so the calendar isn't running dry.
+const booked = application("booked", {
+  company: "Spruce",
+  applied_on: "2026-11-02",
+  is_waiting: false,
+  interviews: [interview("b", { at: "2026-12-01T15:00:00Z", completed: false })],
+});
 const quiet = application("quiet", { company: "Quarry", applied_on: "2026-09-01", waiting_since: "2026-09-01" });
 
 function Reports({ applications }: { applications: Parameters<typeof ReportsView>[0]["applications"] }) {
   return (
     <>
       <ReportsLead />
-      <ReportsView applications={applications} />
+      <ReportsView applications={applications} postings={[]} />
     </>
   );
 }
@@ -103,11 +110,53 @@ describe("Reports' Now", () => {
     expect(within(nudge).getByRole("listitem")).toHaveTextContent(/^Quarry, Engineer: no reply in 70 days\./);
   });
 
-  it("says nothing needs the job seeker, with no count, when nothing is past the usual wait", () => {
-    render(<Reports applications={[recent]} />);
+  it("says nothing needs the job seeker, with no count, when nothing is past the usual wait and an interview is booked", () => {
+    render(<Reports applications={[recent, booked]} />);
     expect(screen.getByRole("tab", { name: "Now" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Past your usual wait" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nothing needs you this week" })).toBeInTheDocument();
+  });
+});
+
+describe("Reports' Now, forecast and dry spell", () => {
+  // Three Closed applications past round 1, one an Offer, so Maple's chance is 1 in 3.
+  const closed = (id: string, outcome: "offer" | "no_offer") =>
+    application(id, {
+      company: id,
+      applied_on: "2026-09-01",
+      status: "closed",
+      outcome,
+      cause: outcome === "offer" ? null : "rejected",
+      is_waiting: false,
+      interviews: [interview(`${id}-1`, { at: "2026-09-08T15:00:00Z" })],
+    });
+  const history = [closed("Oak", "offer"), closed("Pine", "no_offer"), closed("Yew", "no_offer")];
+
+  it("warns first, then forecasts, with the weekly target, once there is an Offer", () => {
+    render(<Reports applications={[recent, ...history]} />);
+    const panel = screen.getByRole("tabpanel", { name: /^Now/ });
+    expect(
+      within(panel)
+        .getAllByRole("heading", { level: 2 })
+        .map((h) => h.textContent),
+    ).toEqual(["Nothing booked", "Your 1 active process adds up to about 0.3 offers"]);
+    const bars = within(screen.getByRole("list", { name: "Chance of an Offer, by application" }));
+    expect(bars.getAllByRole("listitem")).toHaveLength(1);
+    expect(bars.getByText("Maple, round 1: 33% chance of an Offer")).toBeInTheDocument();
+    expect(screen.getByText("Send 1 a week.")).toBeInTheDocument();
+    expect(screen.getByText("At your rates, one offer takes about 4 applications.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add application" })).toHaveAttribute("href", "/applications/new");
+  });
+
+  it("shows neither the forecast nor the target before the first Offer", () => {
+    render(<Reports applications={[recent, booked]} />);
+    expect(screen.queryByText("Offer forecast")).not.toBeInTheDocument();
+    expect(screen.queryByText(/a week\.$/)).not.toBeInTheDocument();
+  });
+
+  it("links to the saved postings when there are some", () => {
+    render(<ReportsView applications={[recent]} postings={[posting("p1"), posting("p2")]} />);
+    expect(screen.getByRole("link", { name: "Open your 2 saved postings" })).toHaveAttribute("href", "/postings");
   });
 });
 
