@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen, within } from "storybook/test";
 import { Table, TableBody } from "@/components/ui";
 import { PROGRESS_LABELS, type ApplicationGroup } from "@/lib/applications";
-import { brightwater, cobalt, fernway, harbour, lumen, quillon, samples } from "@/test/pages";
+import { brightwater, cobalt, fernway, harbour, kestrel, lumen, quillon, samples } from "@/test/pages";
 import { ApplicationRow } from "@/features/applications/application-row/application-row";
 
 // One row of the applications list, at the stories' fixed today (Wednesday 18 November). Each
@@ -53,6 +53,29 @@ export const Applied: Story = {
   },
 };
 export const AppliedPhone: Story = { ...Applied, ...phone };
+
+export const Ghosted: Story = {
+  args: { job: kestrel, group: group("ghosted") },
+  play: async ({ canvas, userEvent }) => {
+    await expect((await canvas.findAllByText("Ghosted · 34 days"))[0]).toBeInTheDocument();
+    const close = canvas.getAllByRole("button", { name: "Close as No response, Kestrel Freight" }).find((b) => b.checkVisibility())!;
+    await userEvent.click(close);
+    // The Close dialog, on No offer with the cause No response: the job seeker still confirms.
+    const dialog = await screen.findByRole("dialog");
+    await expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("No response");
+  },
+};
+export const GhostedPhone: Story = {
+  ...phone,
+  args: Ghosted.args,
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("Ghosted · 34 days"))[0]).toBeVisible();
+    // Full width under the row's text.
+    const close = canvas.getAllByRole("button", { name: "Close as No response, Kestrel Freight" }).find((b) => b.checkVisibility())!;
+    const cell = close.closest("td")!.getBoundingClientRect();
+    await expect(close.getBoundingClientRect().width).toBeGreaterThan(cell.width - 40);
+  },
+};
 
 export const Unscheduled: Story = {
   args: { job: harbour, group: group("unscheduled") },

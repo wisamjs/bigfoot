@@ -3,7 +3,7 @@
 // file, never through here.
 
 export { AddApplicationDialog } from "@/features/applications/add-application-dialog/add-application-dialog";
-export { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
+export { CloseAsNoResponse } from "@/features/applications/close-as-no-response/close-as-no-response";
 export { ApplicationList } from "@/features/applications/application-list/application-list";
 export { NOT_FOUND_TITLE, POSTING_NOT_FOUND_TITLE } from "@/features/applications/application-not-found/application-not-found";
 export {

@@ -74,7 +74,7 @@ export const MoreThanFour: Story = {
     await expect(within(region).getAllByRole("listitem")).toHaveLength(4);
     await expect(within(region).getByRole("link", { name: "Show all 5 in applications" })).toHaveAttribute(
       "href",
-      "/applications?progress=applied",
+      "/applications?progress=ghosted",
     );
   },
 };

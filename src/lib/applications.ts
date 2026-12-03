@@ -476,7 +476,7 @@ function count(n: number, one: string, many: string) {
  * One count in a page's summary line: the applications page's (applicationsSummary), where `offers`
  * shows in the success colour, or the interviews page's (interviewsSummary).
  */
-export type SummaryCount = { id: "active" | "offers" | "closed" | "coming-up" | "date-tbd" | "completed"; text: string };
+export type SummaryCount = { id: "active" | "ghosted" | "offers" | "closed" | "coming-up" | "date-tbd" | "completed"; text: string };
 
 /** Home's Next up: the soonest Scheduled upcoming interview of an Active application, if any. */
 export function nextUp(apps: Application[]): DatedInterview | null {
@@ -542,10 +542,18 @@ export function interviewsSummary(apps: Application[]): SummaryCount[] {
 }
 
 export type ApplicationGroup = {
-  id: "scheduled" | "unscheduled" | "waiting" | "applied" | "offer" | "closed";
+  id: "scheduled" | "unscheduled" | "waiting" | "applied" | "ghosted" | "offer" | "closed";
   label: string;
   applications: Application[];
 };
+
+/**
+ * Whether an Applied application is Ghosted (GLOSSARY.md). It needs every application and the viewer's
+ * day (reports.ts's ghostedIn), so the list's functions take it; without one, none is.
+ */
+export type Ghosted = (app: Application) => boolean;
+
+const NEVER_GHOSTED: Ghosted = () => false;
 
 /** Closed applications that ended without an Offer: the applications list's optional Closed group. */
 export function closedWithoutOffer(apps: Application[]): Application[] {
@@ -564,11 +572,14 @@ export function waitGroup(app: { is_waiting: boolean; interviews: readonly { com
   return app.interviews.some((i) => i.completed) ? "waiting" : "applied";
 }
 
+/** The groups whose progress pill counts days: since applying, or since the last Completed interview. */
+export type WaitGroup = "waiting" | "applied" | "ghosted";
+
 /**
- * The progress pill of an Applied or Waiting application, with its days since applying or since
- * its last Completed interview. Only Applied says today on its first day.
+ * The progress pill of an Applied, Ghosted, or Waiting application, with its days since applying or
+ * since its last Completed interview. Only Applied says today on its first day.
  */
-export function waitLabel(group: "waiting" | "applied", days: number | null): string {
+export function waitLabel(group: WaitGroup, days: number | null): string {
   const label = PROGRESS_LABELS[group];
   if (days === null) return label;
   if (days <= 0 && group === "applied") return `${label} · today`;
@@ -576,8 +587,12 @@ export function waitLabel(group: "waiting" | "applied", days: number | null): st
 }
 
 /** The applications list's groups, furthest along first; only the groups `shown` are kept, and empty ones are left out. */
-export function getApplicationGroups(apps: Application[], { shown = "all" }: { shown?: ProgressFilter } = {}): ApplicationGroup[] {
+export function getApplicationGroups(
+  apps: Application[],
+  { shown = "all", ghosted = NEVER_GHOSTED }: { shown?: ProgressFilter; ghosted?: Ghosted } = {},
+): ApplicationGroup[] {
   const open = apps.filter((a) => !isClosed(a));
+  const applied = open.filter((a) => waitGroup(a) === "applied");
   const groups: ApplicationGroup[] = [
     { id: "scheduled", label: "Interview scheduled", applications: open.filter((a) => nextScheduledInterview(a)) },
     {
@@ -586,7 +601,8 @@ export function getApplicationGroups(apps: Application[], { shown = "all" }: { s
       applications: open.filter((a) => !a.is_waiting && !nextScheduledInterview(a)),
     },
     { id: "waiting", label: "Waiting", applications: open.filter((a) => waitGroup(a) === "waiting") },
-    { id: "applied", label: "Applied", applications: open.filter((a) => waitGroup(a) === "applied") },
+    { id: "applied", label: "Applied", applications: applied.filter((a) => !ghosted(a)) },
+    { id: "ghosted", label: "Ghosted", applications: applied.filter(ghosted) },
     { id: "offer", label: "Offer", applications: apps.filter((a) => isClosed(a) && a.outcome === "offer") },
     { id: "closed", label: "Closed", applications: closedWithoutOffer(apps) },
   ];
@@ -605,6 +621,7 @@ export const PROGRESS_VALUES = [
   "unscheduled",
   "waiting",
   "applied",
+  "ghosted",
   "offer",
   "closed",
 ] as const satisfies readonly ApplicationGroup["id"][];
@@ -623,10 +640,19 @@ function shows(shown: ProgressFilter, group: ApplicationGroup["id"]): boolean {
  * How many applications each choice of the progress filter shows: All, then each progress value.
  * Applications in no group (Active, not Applied or Waiting, nothing ahead) count for none.
  */
-export function progressCounts(apps: Application[]): Record<ProgressFilter, number> {
-  const counts: Record<ProgressFilter, number> = { all: 0, scheduled: 0, unscheduled: 0, waiting: 0, applied: 0, offer: 0, closed: 0 };
+export function progressCounts(apps: Application[], ghosted: Ghosted = NEVER_GHOSTED): Record<ProgressFilter, number> {
+  const counts: Record<ProgressFilter, number> = {
+    all: 0,
+    scheduled: 0,
+    unscheduled: 0,
+    waiting: 0,
+    applied: 0,
+    ghosted: 0,
+    offer: 0,
+    closed: 0,
+  };
   for (const app of apps) {
-    const group = groupOf(app);
+    const group = groupOf(app, ghosted);
     if (group === null) continue;
     counts[group] += 1;
     if (shows("all", group)) counts.all += 1;
@@ -635,13 +661,14 @@ export function progressCounts(apps: Application[]): Record<ProgressFilter, numb
 }
 
 /**
- * The line under the applications page's heading: "12 Active · 1 Offer · 4 Closed", the
- * counts that aren't zero. Closed counts the Closed applications that aren't Offers.
+ * The line under the applications page's heading: "12 Active · 7 ghosted · 1 Offer · 4 Closed", the
+ * counts that aren't zero. Ghosted ones are Active too; Closed counts the Closed applications that aren't Offers.
  */
-export function applicationsSummary(apps: Application[]): SummaryCount[] {
+export function applicationsSummary(apps: Application[], ghosted: Ghosted = NEVER_GHOSTED): SummaryCount[] {
   const offers = apps.filter((a) => isClosed(a) && a.outcome === "offer").length;
   const counts: [SummaryCount["id"], number, string, string][] = [
     ["active", apps.filter((a) => !isClosed(a)).length, "Active", "Active"],
+    ["ghosted", apps.filter((a) => groupOf(a, ghosted) === "ghosted").length, "ghosted", "ghosted"],
     ["offers", offers, "Offer", "Offers"],
     ["closed", closedWithoutOffer(apps).length, "Closed", "Closed"],
   ];
@@ -676,14 +703,16 @@ export const PROGRESS_LABELS: Record<ApplicationGroup["id"], string> = {
   unscheduled: UNSCHEDULED_PROGRESS_LABEL,
   waiting: "Waiting",
   applied: "Applied",
+  ghosted: "Ghosted",
   offer: "Offer",
   closed: "Closed",
 };
 
 /** The group an application is in, as getApplicationGroups places it; null for one in none. */
-function groupOf(app: Application): ApplicationGroup["id"] | null {
+function groupOf(app: Application, ghosted: Ghosted): ApplicationGroup["id"] | null {
   if (isClosed(app)) return app.outcome === "offer" ? "offer" : "closed";
   const waiting = waitGroup(app);
+  if (waiting === "applied" && ghosted(app)) return "ghosted";
   if (waiting) return waiting;
   if (nextScheduledInterview(app)) return "scheduled";
   return nextInterview(app) ? "unscheduled" : null;
@@ -738,8 +767,8 @@ function inTurn(...rules: Compare[]): Compare {
   };
 }
 
-function byGroup(order: ApplicationGroup["id"][]): Compare {
-  return (a, b) => order.indexOf(groupOf(a)!) - order.indexOf(groupOf(b)!);
+function byGroup(order: ApplicationGroup["id"][], group: (app: Application) => ApplicationGroup["id"] | null): Compare {
+  return (a, b) => order.indexOf(group(a)!) - order.indexOf(group(b)!);
 }
 
 const byCompany = inTurn(
@@ -747,39 +776,45 @@ const byCompany = inTurn(
   byText((a) => a.title),
 );
 
-/** Within the same group: the rule only applies between two applications of `group`. */
-function within(group: ApplicationGroup["id"], rule: Compare): Compare {
-  return (a, b) => (groupOf(a) === group && groupOf(b) === group ? rule(a, b) : 0);
+/** The order `sort` puts applications in, given which are Ghosted. */
+function compare(sort: ApplicationSort, ghosted: Ghosted): Compare {
+  const group = (app: Application) => groupOf(app, ghosted);
+  /** Within the same group: the rule only applies between two applications of `id`. */
+  const within =
+    (id: ApplicationGroup["id"], rule: Compare): Compare =>
+    (a, b) =>
+      group(a) === id && group(b) === id ? rule(a, b) : 0;
+  return {
+    // Furthest along first: Offers, then the highest Round booked, then the highest Round awaiting
+    // a date, then the most interviews behind a Waiting one, then the newest Applied one, then the
+    // Ghosted ones, longest wait first.
+    progress: inTurn(
+      byGroup(["offer", "scheduled", "unscheduled", "waiting", "applied", "ghosted", "closed"], group),
+      within("scheduled", (a, b) => nextRound(b) - nextRound(a)),
+      within("scheduled", byTime(nextAt)),
+      within("unscheduled", (a, b) => nextRound(b) - nextRound(a)),
+      within("waiting", (a, b) => completedCount(b) - completedCount(a)),
+      within("waiting", byTime(waitingSince)),
+      within("applied", (a, b) => appliedAt(b) - appliedAt(a)),
+      within("ghosted", (a, b) => appliedAt(a) - appliedAt(b)),
+      byCompany,
+    ),
+    application: byCompany,
+    // Soonest interview first, then those whose next date is TBD, then the longest wait, then the
+    // Applied ones, then the Ghosted ones, then Offers.
+    next: inTurn(
+      byGroup(["scheduled", "unscheduled", "waiting", "applied", "ghosted", "offer", "closed"], group),
+      within("scheduled", byTime(nextAt)),
+      within("waiting", byTime(waitingSince)),
+      byCompany,
+    ),
+    location: inTurn(
+      (a, b) => Number(!a.location) - Number(!b.location),
+      byText((a) => locationText(a) ?? ""),
+      byCompany,
+    ),
+  }[sort];
 }
-
-const COMPARE: Record<ApplicationSort, Compare> = {
-  // Furthest along first: Offers, then the highest Round booked, then the highest Round awaiting
-  // a date, then the most interviews behind a Waiting one, then the newest Applied one.
-  progress: inTurn(
-    byGroup(["offer", "scheduled", "unscheduled", "waiting", "applied", "closed"]),
-    within("scheduled", (a, b) => nextRound(b) - nextRound(a)),
-    within("scheduled", byTime(nextAt)),
-    within("unscheduled", (a, b) => nextRound(b) - nextRound(a)),
-    within("waiting", (a, b) => completedCount(b) - completedCount(a)),
-    within("waiting", byTime(waitingSince)),
-    within("applied", (a, b) => appliedAt(b) - appliedAt(a)),
-    byCompany,
-  ),
-  application: byCompany,
-  // Soonest interview first, then those whose next date is TBD, then the longest wait, then the
-  // Applied ones, then Offers.
-  next: inTurn(
-    byGroup(["scheduled", "unscheduled", "waiting", "applied", "offer", "closed"]),
-    within("scheduled", byTime(nextAt)),
-    within("waiting", byTime(waitingSince)),
-    byCompany,
-  ),
-  location: inTurn(
-    (a, b) => Number(!a.location) - Number(!b.location),
-    byText((a) => locationText(a) ?? ""),
-    byCompany,
-  ),
-};
 
 /**
  * The applications list's rows in `sort` order, those `shown`: by default In
@@ -788,16 +823,16 @@ const COMPARE: Record<ApplicationSort, Compare> = {
  */
 export function sortApplications(
   apps: Application[],
-  { sort = "progress", shown = "all" }: { sort?: ApplicationSort; shown?: ProgressFilter } = {},
+  { sort = "progress", shown = "all", ghosted = NEVER_GHOSTED }: { sort?: ApplicationSort; shown?: ProgressFilter; ghosted?: Ghosted } = {},
 ): ApplicationListRow[] {
   return apps
     .filter((app) => {
-      const group = groupOf(app);
+      const group = groupOf(app, ghosted);
       return group !== null && shows(shown, group);
     })
-    .toSorted(COMPARE[sort])
+    .toSorted(compare(sort, ghosted))
     .map((application) => {
-      const id = groupOf(application)!;
+      const id = groupOf(application, ghosted)!;
       return { application, group: { id, label: PROGRESS_LABELS[id] } };
     });
 }
@@ -998,8 +1033,11 @@ export function parseDay(value: string): Date {
 
 export type Progress = { id: ApplicationGroup["id"]; label: string };
 
-/** Where an application stands, as the applications list groups it; a Closed one's label carries its outcome. */
-export function applicationProgress(app: Application): Progress {
+/**
+ * Where an application stands, as the applications list groups it; a Closed one's label carries its
+ * outcome. `ghosted` says whether an Applied one is Ghosted.
+ */
+export function applicationProgress(app: Application, ghosted = false): Progress {
   if (isClosed(app)) {
     if (app.outcome === "offer") return { id: "offer", label: "Offer" };
     const label = closedLabel(app);
@@ -1007,6 +1045,6 @@ export function applicationProgress(app: Application): Progress {
   }
   if (nextScheduledInterview(app)) return { id: "scheduled", label: "Interview scheduled" };
   if (nextInterview(app)) return { id: "unscheduled", label: UNSCHEDULED_PROGRESS_LABEL };
-  const waiting = app.interviews.some((i) => i.completed) ? "waiting" : "applied";
+  const waiting = app.interviews.some((i) => i.completed) ? "waiting" : ghosted ? "ghosted" : "applied";
   return { id: waiting, label: PROGRESS_LABELS[waiting] };
 }

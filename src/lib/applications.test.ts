@@ -20,6 +20,8 @@ import {
   getApplicationGroups,
   parseProgressFilter,
   progressCounts,
+  PROGRESS_VALUES,
+  sortApplications,
   hasInterviewNotes,
   interviewSections,
   interviewsLatestFirst,
@@ -222,6 +224,7 @@ describe("the progress filter (BIG-252)", () => {
       unscheduled: 0,
       waiting: 1,
       applied: 1,
+      ghosted: 0,
       offer: 1,
       closed: 1,
     });
@@ -702,6 +705,65 @@ describe("Applied and Waiting (BIG-364)", () => {
     expect(getApplicationGroups(apps).map((g) => g.id)).toEqual(["scheduled", "unscheduled", "waiting", "applied"]);
     expect(progressCounts(apps)).toMatchObject({ all: 4, waiting: 1, applied: 1 });
     expect(getApplicationGroups(apps, { shown: "waiting" }).flatMap((g) => g.applications.map((a) => a.id))).toEqual(["interviewed"]);
+  });
+});
+
+describe("Ghosted in the applications list (BIG-352)", () => {
+  const fresh = application("fresh", { company: "Fresh", applied_on: "2026-11-05", waiting_since: "2026-11-05" });
+  const stale = application("stale", { company: "Stale", applied_on: "2026-10-01", waiting_since: "2026-10-01" });
+  const staler = application("staler", { company: "Staler", applied_on: "2026-09-01", waiting_since: "2026-09-01" });
+  const interviewed = application("interviewed", {
+    waiting_since: "2026-10-28T15:00:00Z",
+    interviews: [interview("done", "2026-10-28T15:00:00Z", true)],
+  });
+  const apps = [fresh, stale, staler, interviewed];
+  // Ghosted is worked out from every application and today (reports.ts's ghostedIn); here, by id.
+  const ghosted = (app: Application) => app.id === "stale" || app.id === "staler";
+
+  it("puts Ghosted applications in a group after Applied, which leaves them out", () => {
+    expect(getApplicationGroups(apps, { ghosted }).map((g) => [g.id, g.applications.map((a) => a.id)])).toEqual([
+      ["waiting", ["interviewed"]],
+      ["applied", ["fresh"]],
+      ["ghosted", ["stale", "staler"]],
+    ]);
+    expect(getApplicationGroups(apps).map((g) => g.id)).toEqual(["waiting", "applied"]);
+  });
+
+  it("filters by Ghosted, ?progress=ghosted, and All counts them", () => {
+    expect(parseProgressFilter("ghosted")).toBe("ghosted");
+    expect(PROGRESS_VALUES.slice(PROGRESS_VALUES.indexOf("applied"))).toEqual(["applied", "ghosted", "offer", "closed"]);
+    expect(progressCounts(apps, ghosted)).toMatchObject({ all: 4, applied: 1, ghosted: 2, waiting: 1 });
+    expect(sortApplications(apps, { shown: "ghosted", ghosted }).map((row) => row.group)).toEqual([
+      { id: "ghosted", label: "Ghosted" },
+      { id: "ghosted", label: "Ghosted" },
+    ]);
+    expect(sortApplications(apps, { shown: "applied", ghosted }).map((row) => row.application.id)).toEqual(["fresh"]);
+  });
+
+  it("sorts Ghosted after Applied by progress, the longest wait first", () => {
+    expect(sortApplications(apps, { ghosted }).map((row) => row.application.id)).toEqual(["interviewed", "fresh", "staler", "stale"]);
+    expect(sortApplications(apps, { sort: "next", ghosted }).map((row) => row.application.id)).toEqual([
+      "interviewed",
+      "fresh",
+      "stale",
+      "staler",
+    ]);
+  });
+
+  it("adds N ghosted after Active in the summary line, only when there are some", () => {
+    expect(applicationsSummary(apps, ghosted)).toEqual([
+      { id: "active", text: "4 Active" },
+      { id: "ghosted", text: "2 ghosted" },
+    ]);
+    expect(applicationsSummary(apps)).toEqual([{ id: "active", text: "4 Active" }]);
+  });
+
+  it("labels a Ghosted application with its days, and its progress Ghosted", () => {
+    expect(waitLabel("ghosted", 34)).toBe("Ghosted · 34 days");
+    expect(applicationProgress(stale, true)).toEqual({ id: "ghosted", label: "Ghosted" });
+    expect(applicationProgress(stale)).toEqual({ id: "applied", label: "Applied" });
+    // Only an Applied application can be Ghosted.
+    expect(applicationProgress(interviewed, true).id).toBe("waiting");
   });
 });
 

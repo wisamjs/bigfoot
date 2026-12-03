@@ -1,6 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, screen, userEvent, within } from "storybook/test";
-import { applications, DESKTOP, MOBILE, NARROW, PAGE, unscheduledApplications, user } from "@/test/pages";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import {
+  applications,
+  DESKTOP,
+  fewHeardBack,
+  ghostedApplications,
+  MOBILE,
+  NARROW,
+  PAGE,
+  unscheduledApplications,
+  user,
+} from "@/test/pages";
 import { expectShellAddOnly } from "@/test/adds";
 import { ApplicationsPage, ApplicationsPageSkeleton } from "@/features/applications/applications-page/applications-page";
 
@@ -18,6 +28,11 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/** The line under the page's heading. */
+function summaryLine(canvas: ReturnType<typeof within>) {
+  return canvas.getByRole("heading", { level: 1, name: "Applications" }).nextElementSibling as HTMLElement;
+}
 
 /** The page opened at `query`, such as `{ progress: "waiting" }`. */
 function at(query: Record<string, string>) {
@@ -129,6 +144,66 @@ export const AppliedMobile: Story = {
   },
 };
 export const AppliedNarrow: Story = { ...AppliedMobile, ...NARROW };
+
+/**
+ * A Ghosted application beside the Applied one: the filter offers Ghosted after Applied,
+ * Applied leaves it out, and the summary line counts it and links to Reports.
+ */
+const withGhosted: Story = {
+  args: { applications: ghostedApplications },
+  play: async ({ canvas }) => {
+    const summary = summaryLine(canvas);
+    await waitFor(() => expect(summary).toHaveTextContent(/^6 Active · 1 ghosted · 1 Offer · 2 Closed · Reports$/));
+    await expect(within(summary).getByRole("link", { name: "Reports" })).toHaveAttribute("href", "/reports");
+    const card = within(canvas.getByRole("region", { name: "All applications" }));
+    await expect(card.getAllByText("Ghosted · 34 days").find((label) => label.checkVisibility())).toBeVisible();
+    await expect(card.getAllByText("Applied · 5 days").find((label) => label.checkVisibility())).toBeVisible();
+  },
+};
+export const WithGhostedDesktop: Story = {
+  ...withGhosted,
+  ...DESKTOP,
+  play: async (context) => {
+    await withGhosted.play!(context);
+    const filter = within(context.canvas.getByRole("radiogroup", { name: "Progress" }));
+    const names = filter.getAllByRole("radio").map((radio) => radio.textContent);
+    await expect(names.slice(names.indexOf("Applied 1"))).toEqual(["Applied 1", "Ghosted 1", "Offer 1", "Closed 2"]);
+  },
+};
+export const WithGhostedMobile: Story = {
+  ...withGhosted,
+  ...MOBILE,
+  play: async (context) => {
+    await withGhosted.play!(context);
+    const doc = context.canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+export const WithGhostedNarrow: Story = { ...WithGhostedMobile, ...NARROW };
+
+/** Filtered to Ghosted, as Reports' Show all links: each with Close as No response. */
+const ghosted: Story = {
+  ...at({ progress: "ghosted" }),
+  args: { applications: ghostedApplications },
+  play: async ({ canvas }) => {
+    const card = within(await canvas.findByRole("region", { name: "Ghosted applications" }));
+    await expect(card.getAllByRole("link", { name: /^Open Kestrel Freight/ })[0]).toBeInTheDocument();
+    await expect(card.queryAllByRole("link", { name: /^Open Quillon Learning/ })).toHaveLength(0);
+    const close = card.getAllByRole("button", { name: "Close as No response, Kestrel Freight" }).find((b) => b.checkVisibility());
+    await expect(close).toBeVisible();
+  },
+};
+export const GhostedDesktop: Story = { ...ghosted, ...DESKTOP };
+export const GhostedMobile: Story = { ...ghosted, ...MOBILE };
+export const GhostedNarrow: Story = { ...ghosted, ...NARROW };
+
+export const FewHeardBackDesktop: Story = {
+  ...DESKTOP,
+  args: { applications: fewHeardBack },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(summaryLine(canvas)).toHaveTextContent(/^3 Active · 1 ghosted · Reports$/));
+  },
+};
 
 /** Just after adding Quillon Learning: All, with its row marked. */
 const justAdded: Story = {

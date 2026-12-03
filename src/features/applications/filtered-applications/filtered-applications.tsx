@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui";
-import { ApplicationList } from "@/features/applications/application-list/application-list";
+import { ApplicationList, ApplicationListSkeleton } from "@/features/applications/application-list/application-list";
 import { useApplicationsView } from "@/features/applications/filtered-applications/applications-view";
 import { NoApplications, NoMatchingApplications } from "@/features/applications/no-applications/no-applications";
 import {
@@ -13,14 +13,16 @@ import {
   ProgressToggleGroup,
 } from "@/features/applications/progress-filter/progress-filter";
 import { SortMenu } from "@/features/applications/sort-menu/sort-menu";
-import { progressCounts, type Application } from "@/lib/applications";
+import { useGhosted } from "@/features/applications/use-ghosted/use-ghosted";
+import { progressCounts, type Application, type Ghosted, type ProgressFilter } from "@/lib/applications";
 
 /**
  * Below `lg` the card opens with a toolbar: the sort menu (on a phone, where the column headers are
  * hidden) and the filter's menu button. Filter and sort are in the URL (useApplicationsView).
  */
 export function FilteredApplications({ applications }: { applications: Application[] }) {
-  const { progress, sort, added, setProgress, setSort } = useApplicationsView();
+  const { progress, sort, setProgress, setSort } = useApplicationsView();
+  const ghosted = useGhosted(applications);
 
   if (applications.length === 0) {
     return (
@@ -30,7 +32,7 @@ export function FilteredApplications({ applications }: { applications: Applicati
     );
   }
 
-  const counts = progressCounts(applications);
+  const counts = progressCounts(applications, ghosted ?? undefined);
   const shown = counts[progress];
   const filter = { progress, counts, onProgress: setProgress };
   const label = progressLabel(progress);
@@ -52,16 +54,52 @@ export function FilteredApplications({ applications }: { applications: Applicati
           <FilterStatus {...filter} shown={shown} className={progress === "all" ? "" : "mt-3 justify-between"} />
         </div>
 
-        {shown === 0 && progress !== "all" ? (
-          <NoMatchingApplications label={label} action={<ClearFilter variant="brand" onClear={() => setProgress("all")} />} />
-        ) : (
-          <div className="pb-2">
-            <ApplicationList applications={applications} shown={progress} linked flush sort={sort} onSort={setSort} marked={added} />
-            {counts.closed > 0 && progress !== "closed" && <ClosedNotShown count={counts.closed} />}
-          </div>
-        )}
+        <FilteredList applications={applications} ghosted={ghosted} counts={counts} label={label} />
       </ApplicationsCard>
     </>
+  );
+}
+
+/**
+ * The card's list: the applications the filter shows, or Bigfoot when it matches none. Which are
+ * Ghosted waits on the viewer's day, so the Ghosted filter shows skeleton rows until then, not "none match".
+ */
+function FilteredList({
+  applications,
+  ghosted,
+  counts,
+  label,
+}: {
+  applications: Application[];
+  ghosted: Ghosted | null;
+  counts: Record<ProgressFilter, number>;
+  label: string;
+}) {
+  const { progress, sort, added, setProgress, setSort } = useApplicationsView();
+  if (progress === "ghosted" && ghosted === null) {
+    return (
+      <div className="pb-2">
+        <ApplicationListSkeleton flush />
+      </div>
+    );
+  }
+  if (counts[progress] === 0 && progress !== "all") {
+    return <NoMatchingApplications label={label} action={<ClearFilter variant="brand" onClear={() => setProgress("all")} />} />;
+  }
+  return (
+    <div className="pb-2">
+      <ApplicationList
+        applications={applications}
+        shown={progress}
+        ghosted={ghosted ?? undefined}
+        linked
+        flush
+        sort={sort}
+        onSort={setSort}
+        marked={added}
+      />
+      {counts.closed > 0 && progress !== "closed" && <ClosedNotShown count={counts.closed} />}
+    </div>
   );
 }
 

@@ -3,7 +3,7 @@
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
-import { Button, DropdownMenuSeparator, MoreMenu, MoreMenuItem, SaveStatus } from "@/components/ui";
+import { Alert, AlertDescription, Button, DropdownMenuSeparator, MoreMenu, MoreMenuItem, SaveStatus } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";
@@ -11,6 +11,7 @@ import { DeleteApplicationDialog, DeletePostingDialog } from "@/features/applica
 import { REOPEN } from "@/features/applications/close-changes/close-changes";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
 import { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
+import { CloseAsNoResponse } from "@/features/applications/close-as-no-response/close-as-no-response";
 import { SampleBadge, UNSCHEDULED_PILL } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import {
@@ -23,12 +24,16 @@ import {
   waitLabel,
   type Progress,
 } from "@/lib/applications";
+import { ghostedDays, plural, type UsualWait } from "@/lib/reports";
 
 type Pill = { pill: string; dot: string };
 
 /** The progress badge's colours: its dot and its pill. */
+const WARNING: Pill = { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" };
+
 const PROGRESS_TONE: Record<Progress["id"], Pill> = {
-  waiting: { pill: "border-line-warning-subtle bg-warning-soft text-fg-warning", dot: "bg-fg-warning" },
+  waiting: WARNING,
+  ghosted: WARNING,
   // Applied and Next round · date TBD: neutral, neither warning nor blue.
   applied: UNSCHEDULED_PILL,
   unscheduled: UNSCHEDULED_PILL,
@@ -39,52 +44,70 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
 
 /**
  * Close… on an Active application, or Edit outcome… on a Closed one, opens the Close dialog; on a phone it
- * folds into ⋯. A Closed application's ⋯ holds Reopen.
+ * folds into ⋯. A Closed application's ⋯ holds Reopen. A Ghosted one, past the job seeker's `usual`
+ * wait (worked out by the page from every application), asks under it whether to close it as No response.
  */
-export function ApplicationHeader({ app }: { app: Application }) {
+export function ApplicationHeader({ app, usual }: { app: Application; usual: UsualWait }) {
   const tracker = useSaveStatus();
   const [deleting, setDeleting] = useState(false);
   const [closing, setClosing] = useState(false);
+  const today = useToday();
+  const ghosted = today ? ghostedDays(app, usual, today) : null;
   const closeLabel = app.status === "closed" ? "Edit outcome…" : "Close…";
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <HeadingText app={app} />
-      <div className="flex flex-col items-start gap-2 sm:items-end">
-        <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
-          <ProgressBadge app={app} />
-          <div className="flex items-center gap-3">
-            {/* On a phone it is ⋯'s first item instead. */}
-            <div className="hidden sm:block">
-              <Button variant="secondary" onClick={() => setClosing(true)}>
-                {closeLabel}
-              </Button>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <HeadingText app={app} />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+            <ProgressBadge app={app} ghosted={ghosted} />
+            <div className="flex items-center gap-3">
+              {/* On a phone it is ⋯'s first item instead. */}
+              <div className="hidden sm:block">
+                <Button variant="secondary" onClick={() => setClosing(true)}>
+                  {closeLabel}
+                </Button>
+              </div>
+              <MoreMenu label={`More actions, ${app.company}`}>
+                <PhoneCloseItem label={closeLabel} onSelect={() => setClosing(true)} />
+                {app.status === "closed" && (
+                  <>
+                    <MoreMenuItem onSelect={() => void tracker.run(() => updateApplicationAction(app.id, REOPEN))}>
+                      <RotateCcw aria-hidden />
+                      Reopen
+                    </MoreMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                <DeleteItem deleting="application" onDelete={() => setDeleting(true)} />
+              </MoreMenu>
             </div>
-            <MoreMenu label={`More actions, ${app.company}`}>
-              <PhoneCloseItem label={closeLabel} onSelect={() => setClosing(true)} />
-              {app.status === "closed" && (
-                <>
-                  <MoreMenuItem onSelect={() => void tracker.run(() => updateApplicationAction(app.id, REOPEN))}>
-                    <RotateCcw aria-hidden />
-                    Reopen
-                  </MoreMenuItem>
-                  <DropdownMenuSeparator />
-                </>
-              )}
-              <DeleteItem deleting="application" onDelete={() => setDeleting(true)} />
-            </MoreMenu>
           </div>
+          <SaveStatus status={tracker.status} label="Status" onRetry={tracker.retry} />
         </div>
-        <SaveStatus status={tracker.status} label="Status" onRetry={tracker.retry} />
+        <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
+        <CloseDialog
+          app={app}
+          open={closing}
+          onConfirm={(changes) => tracker.run(() => updateApplicationAction(app.id, changes))}
+          onClose={() => setClosing(false)}
+        />
       </div>
-      <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
-      <CloseDialog
-        app={app}
-        open={closing}
-        onConfirm={(changes) => tracker.run(() => updateApplicationAction(app.id, changes))}
-        onClose={() => setClosing(false)}
-      />
+      {ghosted !== null && <NoReply app={app} days={ghosted} />}
     </div>
+  );
+}
+
+/** Under a Ghosted application's header: how long it has had no reply, and the way to close it. */
+function NoReply({ app, days }: { app: Application; days: number }) {
+  return (
+    <Alert variant="warning" className="flex-col sm:flex-row sm:items-center sm:justify-between">
+      <AlertDescription>
+        <p>No reply in {plural(days, "day", "days")}. Close as No response?</p>
+      </AlertDescription>
+      <CloseAsNoResponse app={app} size="sm" className="max-sm:w-full" />
+    </Alert>
   );
 }
 
@@ -137,12 +160,14 @@ function HeadingText({ app }: { app: Pick<Application, "company" | "title" | "lo
   );
 }
 
-/** Where the application stands, as a pill. */
-export function ProgressBadge({ app }: { app: Application }) {
-  const progress = applicationProgress(app);
+/** Where the application stands, as a pill; `ghosted` is a Ghosted one's days since applying. */
+function ProgressBadge({ app, ghosted }: { app: Application; ghosted: number | null }) {
+  const progress = applicationProgress(app, ghosted !== null);
   return (
     <StatusPill tone={PROGRESS_TONE[progress.id]}>
-      {progress.id === "waiting" || progress.id === "applied" ? (
+      {progress.id === "ghosted" ? (
+        waitLabel("ghosted", ghosted)
+      ) : progress.id === "waiting" || progress.id === "applied" ? (
         <WaitLabel group={progress.id} since={app.waiting_since} />
       ) : (
         progress.label

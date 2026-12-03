@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, mocked, waitFor, within } from "storybook/test";
+import { expect, mocked, screen, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
-import { application, interview, posting } from "@/test/applications";
+import { application, interview, NO_HISTORY, posting } from "@/test/applications";
 import { dayOf, on } from "@/test/pages";
 import { ApplicationHeader, PostingHeader } from "@/features/applications/application-header/application-header";
 
@@ -46,7 +46,7 @@ const alder = posting("alder", {
 
 const meta = {
   component: ApplicationHeader,
-  args: { app: lumen },
+  args: { app: lumen, usual: NO_HISTORY },
   decorators: [(Story) => <main className="max-w-4xl">{Story()}</main>],
 } satisfies Meta<typeof ApplicationHeader>;
 
@@ -92,6 +92,27 @@ export const AppliedToday: Story = {
 };
 
 export const AppliedPhone: Story = { ...Applied, globals: { viewport: { value: "mobile1", isRotated: false } } };
+
+export const Ghosted: Story = {
+  args: { app: { ...lumen, interviews: [], is_waiting: true, applied_on: dayOf(-20), waiting_since: dayOf(-20) } },
+  play: async ({ canvas, userEvent }) => {
+    const pill = await canvas.findByText("Ghosted · 20 days");
+    await expect(pill).toHaveClass("text-fg-warning");
+    await expect(canvas.getByText("No reply in 20 days. Close as No response?")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Close as No response, Lumen Bio" }));
+    const dialog = await screen.findByRole("dialog");
+    await expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("No response");
+  },
+};
+export const GhostedPhone: Story = {
+  args: Ghosted.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    const close = await canvas.findByRole("button", { name: "Close as No response, Lumen Bio" });
+    const alert = close.parentElement!.getBoundingClientRect();
+    await expect(close.getBoundingClientRect().width).toBeGreaterThan(alert.width - 40);
+  },
+};
 
 export const Unscheduled: Story = {
   args: { app: { ...lumen, interviews: [lumen.interviews[0], { ...lumen.interviews[1], at: null }] } },

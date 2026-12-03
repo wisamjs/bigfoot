@@ -1,13 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { nextInterview, prepLookBack, type Application } from "@/lib/applications";
+import { usualWait } from "@/lib/reports";
 import {
   applications,
   brightwater,
   cobalt,
   DESKTOP,
   fernway,
+  fewHeardBack,
+  ghostedApplications,
   harbour,
+  kestrel,
   lumen,
   MOBILE,
   northwindWithPanel,
@@ -33,7 +37,7 @@ import {
 /** The page's props for `app`, as the route works them out. */
 function page(app: Application, all = applications) {
   const next = nextInterview(app);
-  return { app, lookBack: next ? prepLookBack(all, app, next) : undefined };
+  return { app, lookBack: next ? prepLookBack(all, app, next) : undefined, usual: usualWait(all) };
 }
 
 const meta = {
@@ -103,6 +107,30 @@ const rejected: Story = {
 };
 export const RejectedDesktop: Story = { ...rejected, ...DESKTOP };
 export const RejectedMobile: Story = { ...rejected, ...MOBILE };
+
+/** Ghosted: past the job seeker's usual wait with no reply, and a prompt to close it as No response. */
+const ghosted: Story = {
+  args: page(kestrel, ghostedApplications),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Ghosted · 34 days")).toBeVisible();
+    await expect(canvas.getByText("No reply in 34 days. Close as No response?")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Close as No response, Kestrel Freight" })).toBeVisible();
+  },
+};
+export const GhostedDesktop: Story = { ...ghosted, ...DESKTOP };
+export const GhostedMobile: Story = { ...ghosted, ...MOBILE };
+export const GhostedNarrow: Story = { ...ghosted, ...NARROW };
+
+export const GhostedFewHeardBack: Story = { ...ghosted, ...DESKTOP, args: page(kestrel, fewHeardBack) };
+
+export const AppliedWithinUsualWait: Story = {
+  ...DESKTOP,
+  args: page(quillon, ghostedApplications),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Applied · 5 days")).toBeVisible();
+    await expect(canvas.queryByText(/^No reply in/)).not.toBeInTheDocument();
+  },
+};
 
 /** A deleted application, a malformed id or another job seeker's: links to the job seeker's own. */
 const notFound: Story = {

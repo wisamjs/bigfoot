@@ -10,6 +10,7 @@ import {
   type Application,
   type ApplicationListRow,
   type ApplicationSort,
+  type Ghosted,
   type ProgressFilter,
 } from "@/lib/applications";
 
@@ -20,6 +21,8 @@ type Props = {
   applications: Application[];
   /** Which applications show: Active ones and Offers by default. */
   shown?: ProgressFilter;
+  /** Which Applied applications are Ghosted (useGhosted); none without it, as on the landing page. */
+  ghosted?: Ghosted;
   /** Makes each row a link to its application's page. */
   linked?: boolean;
   /** Render as a decorative picture (landing page) instead of readable content. */
@@ -29,7 +32,7 @@ type Props = {
   /**
    * Sorts the rows, and with `onSort` makes each column header (from `sm` up) a button
    * that sorts by it. Without one, rows are in their progress groups (Interview scheduled, Next round · date TBD,
-   * Waiting, Offer, then Closed), as the landing page shows them.
+   * Waiting, Applied, Ghosted, Offer, then Closed), as the landing page shows them.
    */
   sort?: ApplicationSort;
   onSort?: (sort: ApplicationSort) => void;
@@ -44,6 +47,7 @@ type Props = {
 export function ApplicationList({
   applications,
   shown = "all",
+  ghosted,
   linked = false,
   decorative = false,
   flush = false,
@@ -51,7 +55,7 @@ export function ApplicationList({
   onSort,
   marked,
 }: Props) {
-  const rows = listRows(applications, shown, sort);
+  const rows = listRows(applications, { shown, ghosted }, sort);
   const a11y = decorative ? decorativeProps(rows) : {};
   const row = rowKind(decorative, linked);
 
@@ -77,11 +81,13 @@ export function ApplicationList({
   );
 }
 
-function listRows(applications: Application[], shown: ProgressFilter, sort: ApplicationSort | undefined): ApplicationListRow[] {
-  if (sort) return sortApplications(applications, { sort, shown });
-  return getApplicationGroups(applications, { shown }).flatMap((group) =>
-    group.applications.map((application) => ({ application, group })),
-  );
+function listRows(
+  applications: Application[],
+  view: { shown: ProgressFilter; ghosted?: Ghosted },
+  sort: ApplicationSort | undefined,
+): ApplicationListRow[] {
+  if (sort) return sortApplications(applications, { ...view, sort });
+  return getApplicationGroups(applications, view).flatMap((group) => group.applications.map((application) => ({ application, group })));
 }
 
 type SortProps = { sort?: ApplicationSort; onSort?: (sort: ApplicationSort) => void };

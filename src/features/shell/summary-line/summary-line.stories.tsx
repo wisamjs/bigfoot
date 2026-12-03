@@ -45,3 +45,16 @@ export const AllZero: Story = {
     await expect(canvasElement).toBeEmptyDOMElement();
   },
 };
+
+export const WithEnd: Story = {
+  args: {
+    counts: [
+      { id: "active", text: "12 Active" },
+      { id: "ghosted", text: "7 ghosted" },
+    ],
+    end: <a href="/reports">Reports</a>,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement).toHaveTextContent("12 Active · 7 ghosted · Reports");
+  },
+};

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
-import { application, interview, posting } from "@/test/applications";
+import { application, interview, NO_HISTORY, posting } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { dayOf, on } from "@/test/pages";
 import { ApplicationEditor, PostingEditor } from "@/features/applications/application-editor/application-editor";
@@ -115,7 +115,7 @@ function completedBars(canvas: ReturnType<typeof within>, colour: string) {
 
 const meta = {
   component: ApplicationEditor,
-  args: { app: lumen, lookBack },
+  args: { app: lumen, lookBack, usual: NO_HISTORY },
   decorators: [(Story) => <main>{Story()}</main>],
 } satisfies Meta<typeof ApplicationEditor>;
 

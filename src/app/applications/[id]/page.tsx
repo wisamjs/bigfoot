@@ -6,6 +6,7 @@ import { postingHref } from "@/lib/routes";
 import { getApplications, getPostings } from "@/lib/api";
 import { nextInterview, prepLookBack } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
+import { usualWait } from "@/lib/reports";
 
 export const metadata: Metadata = {
   title: "Application · Bigfoot",
@@ -37,6 +38,7 @@ async function Application({ params }: Pick<PageProps<"/applications/[id]">, "pa
       app={app}
       // Worked out here, from every application, so only what shows reaches the browser.
       lookBack={next ? prepLookBack(applications, app, next) : undefined}
+      usual={usualWait(applications)}
     />
   );
 }

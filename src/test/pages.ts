@@ -207,6 +207,14 @@ export const quillon = active("quillon", {
   applied_on: dayOf(-5),
 });
 
+/** Applied over a month ago with no reply: Ghosted, past the job seeker's usual wait. */
+export const kestrel = active("kestrel", {
+  company: "Kestrel Freight",
+  title: "Engineering Manager, Logistics",
+  location: "remote",
+  applied_on: dayOf(-34),
+});
+
 /** An Offer to decide, from yesterday. */
 export const cobalt = done("cobalt", "offer", 1, {
   company: "Cobalt Genomics",
@@ -266,6 +274,12 @@ export const plinth = done("plinth", "no_offer", 8, {
 
 /** Everything at once: Waiting, Interviewing, an Offer, and Closed ones. */
 export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, brightwater, plinth];
+
+/** The job search with a Ghosted application beside the Applied one. */
+export const ghostedApplications = [...applications, kestrel];
+
+/** Only one heard back, so the usual wait is the 14-day fallback: Quillon is Applied, Kestrel Ghosted. */
+export const fewHeardBack = [fernway, quillon, kestrel];
 
 /** Postings, newest first: one with its posting link and location, one without either. */
 export const postings = [
