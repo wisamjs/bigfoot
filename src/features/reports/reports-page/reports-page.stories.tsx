@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { DESKTOP, MOBILE, NARROW, PAGE, ratedApplications, reportsApplications, user } from "@/test/pages";
+import { applications, DESKTOP, improveApplications, MOBILE, NARROW, PAGE, ratedApplications, user } from "@/test/pages";
 import { expectShellAddOnly } from "@/test/adds";
 import { ReportsPage, ReportsPageSkeleton } from "@/features/reports/reports-page/reports-page";
 
@@ -14,7 +14,7 @@ const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } sa
 const meta = {
   title: "Pages/Reports",
   component: ReportsPage,
-  args: { user, applications: reportsApplications },
+  args: { user, applications },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/reports" } } },
 } satisfies Meta<typeof ReportsPage>;
@@ -151,12 +151,12 @@ export const AllTimeDesktop: Story = {
 };
 
 /**
- * With three earlier processes whose rounds asked the same questions: the top 3 of 7, each question
- * with its category badges under it, then the takeaways.
+ * With earlier processes whose rounds asked the same questions: the top 3 of 7, each question with
+ * its category badges under it, then what's helping and which roles reply.
  */
 const improve: Story = {
   ...at({ tab: "improve" }),
-  args: { applications: ratedApplications },
+  args: { applications: improveApplications },
   play: async ({ canvas, canvasElement }) => {
     await expectFrame(canvasElement, "Improve", "What’s working, and where to aim.");
     const questions = within(await canvas.findByRole("list", { name: "Questions you keep getting" })).getAllByRole("listitem");
@@ -168,8 +168,14 @@ const improve: Story = {
     });
     await expect(badgesUnder).toEqual([true, true, true]);
     await expect(canvas.getByRole("button", { name: "See all 7 questions" })).toBeVisible();
-    const takeaways = await canvas.findByRole("list", { name: "Takeaways you keep writing" });
-    await expect(within(takeaways).getByRole("listitem")).toHaveTextContent(/2 times · latest Hiring manager, Lumen Bio/);
+    await expect(canvas.getByRole("heading", { name: "What’s helping" })).toBeVisible();
+    await expect(canvas.getByText("Staff roles reply a third as often as Senior")).toBeVisible();
+    // Each sentence above its bars, and nothing wider than the page.
+    const sentence = canvas.getByText("Staff roles reply a third as often as Senior").getBoundingClientRect();
+    const bars = canvas.getByRole("list", { name: "Staff roles reply a third as often as Senior" }).getBoundingClientRect();
+    await expect(bars.top).toBeGreaterThanOrEqual(sentence.bottom);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 export const ImproveDesktop: Story = { ...improve, ...DESKTOP };

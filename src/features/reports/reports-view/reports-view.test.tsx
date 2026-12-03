@@ -184,11 +184,53 @@ describe("Reports' Improve", () => {
     askedAt("birch", "2026-10-02T15:00:00Z", "system_design", "why us\nQ1\nQ2\nQ3"),
   ];
 
-  it("leaves out the takeaways when none repeats, and says how questions get there when none does", () => {
+  it("leaves out What's helping when nothing compares, and opens Which roles reply on every group", () => {
     window.history.replaceState(null, "", "/reports?tab=improve");
     render(<Reports applications={[recent, older]} />);
+    expect(screen.queryByRole("heading", { name: "What’s helping" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
     expect(screen.getByText(/^Questions show here once an interviewer asks one you’ve heard before\./)).toBeInTheDocument();
+    const roles = within(screen.getByRole("region", { name: "Which roles reply" }));
+    expect(roles.getByText("No big differences yet.")).toBeInTheDocument();
+    expect(roles.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("shows What's helping and Which roles reply as charts, then as tables", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/reports?tab=improve");
+    // Three with prep notes passed, three without not passed; five Staff roles with no reply against five Senior heard back.
+    const run = (id: string, title: string, outcome: "offer" | "no_offer", prep_notes: string | null) =>
+      application(id, {
+        title,
+        applied_on: "2026-09-01",
+        status: "closed",
+        outcome,
+        cause: outcome === "offer" ? "accepted" : "rejected",
+        interviews: [interview(`${id}-i`, { prep_notes })],
+      });
+    const quietStaff = Array.from({ length: 5 }, (_, i) =>
+      application(`staff-${i}`, {
+        title: "Staff Engineer",
+        applied_on: "2026-09-01",
+        status: "closed",
+        outcome: "no_offer",
+        cause: "no_response",
+      }),
+    );
+    const apps = [
+      ...["a", "b", "c"].map((id) => run(id, "Senior Engineer", "offer", "Read up.")),
+      ...["d", "e"].map((id) => run(id, "Senior Engineer", "no_offer", null)),
+      run("f", "Engineer", "no_offer", null),
+      ...quietStaff,
+    ];
+    render(<Reports applications={apps} />);
+    expect(within(screen.getByRole("list", { name: "Pass rate with prep notes and without" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("Staff roles reply far less often than Senior")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show these reports as tables" }));
+    expect(screen.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual([
+      "Pass rate with prep notes and without",
+      "Staff roles reply far less often than Senior",
+    ]);
   });
 
   it("shows the top 3 questions, then all of them in place, then fewer again", async () => {

@@ -69,25 +69,39 @@ export function WeekBars({ weeks, label }: { weeks: Week[]; label: string }) {
   );
 }
 
-/** One bar: its name, its length, its number, and whether it is the one to watch, in the warning colour. */
-export type BarRow = { key: string; label: ReactNode; value: number; text: string; warning?: boolean };
+/**
+ * How a bar is drawn: the brand's colour, `warning` for the one to watch, or `muted` for the one a
+ * brand bar is compared with.
+ */
+export type BarFill = "brand" | "warning" | "muted";
 
-/** Labelled horizontal bars, one row each: its name, its bar, and its number. */
-export function BarRows({ rows, label }: { rows: BarRow[]; label: string }) {
-  const max = Math.max(0, ...rows.map((row) => row.value));
+const BAR_FILL: Record<BarFill, string> = { brand: "bg-brand", warning: "bg-fg-warning", muted: "bg-line-brand-subtle" };
+
+/** One bar: its name, its length (null for none, as when there are too few to tell), its number, and its fill. */
+export type BarRow = { key: string; label: ReactNode; value: number | null; text: string; fill?: BarFill };
+
+/** Labelled horizontal bars, one row each: its name, its bar, and its number. Bars are a share of `max`, else of the longest. */
+export function BarRows({ rows, label, max }: { rows: BarRow[]; label: string; max?: number }) {
+  const longest = max ?? Math.max(0, ...rows.map((row) => row.value ?? 0));
   return (
     // The names' column is as wide as the longest, up to 9rem, so a category's badge stays on one line.
     <ul aria-label={label} className="m-0 grid list-none grid-cols-[minmax(0,max-content)_minmax(2rem,1fr)_auto] gap-3 p-0">
       {rows.map((row) => (
         <li key={row.key} className="col-span-3 grid grid-cols-subgrid items-center text-sm">
           <span className="max-w-36 min-w-0 break-words text-heading">{row.label}</span>
-          <span aria-hidden className="h-2.5 min-w-0 overflow-hidden rounded-full bg-surface">
-            <span
-              className={cn("block h-full rounded-full", row.warning ? "bg-fg-warning" : "bg-brand")}
-              style={{ width: share(row.value, max) }}
-            />
-          </span>
-          <span className="text-right font-semibold whitespace-nowrap text-heading tabular-nums">{row.text}</span>
+          {row.value === null ? (
+            <span className="col-span-2 min-w-0 text-body">{row.text}</span>
+          ) : (
+            <>
+              <span aria-hidden className="h-2.5 min-w-0 overflow-hidden rounded-full bg-surface">
+                <span
+                  className={cn("block h-full rounded-full", BAR_FILL[row.fill ?? "brand"])}
+                  style={{ width: share(row.value, longest) }}
+                />
+              </span>
+              <span className="text-right font-semibold whitespace-nowrap text-heading tabular-nums">{row.text}</span>
+            </>
+          )}
         </li>
       ))}
     </ul>

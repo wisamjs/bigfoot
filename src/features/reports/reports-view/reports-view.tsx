@@ -21,13 +21,17 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { useToday } from "@/hooks/use-today";
-import { CategoryBadge, ChartCard, EmptyState, PeekOverBigfoot, TakeawayBox } from "@/components/shared";
+import { CategoryBadge, ChartCard, EmptyState, PeekOverBigfoot } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
 import { RepeatedQuestions } from "@/features/reports/repeated-questions/repeated-questions";
+import { WhatsHelping } from "@/features/reports/whats-helping/whats-helping";
+import { WhichRolesReply } from "@/features/reports/which-roles-reply/which-roles-reply";
 import { barCells, BarRows, noReply, ReportTable, WeekBars, weekLabel, type BarRow } from "@/features/reports/report-charts/report-charts";
 import { categoryLabel, parseInterviewCategory, type Application, type Cause, type InterviewCategory } from "@/lib/applications";
 import { repeatedQuestions } from "@/lib/repeated-questions";
+import { hasWhatsHelping, whatsHelping } from "@/lib/whats-helping";
+import { whichRolesReply } from "@/lib/which-roles-reply";
 import { REPORT_CATEGORY_PARAM } from "@/lib/routes";
 import {
   AHEAD_DAYS,
@@ -39,7 +43,6 @@ import {
   plural,
   REPORT_PERIOD_LABELS,
   REPORT_PERIODS,
-  takeawaySource,
   weakestStep,
   type NeedsNudge,
   type ReportPeriod,
@@ -96,11 +99,12 @@ export function ReportsView({ applications }: { applications: Application[] }) {
           {reports ? <ProgressCards reports={reports} tables={tables} /> : <ReportCardsSkeleton />}
         </TabsContent>
         <TabsContent value="improve">
-          {reports ? (
+          {today ? (
             <ImproveCards
               applications={applications}
-              reports={reports}
+              today={today}
               category={parseInterviewCategory(params.get(REPORT_CATEGORY_PARAM))}
+              tables={tables}
             />
           ) : (
             <CardSkeleton />
@@ -160,21 +164,30 @@ function ProgressCards({ reports, tables }: { reports: Reports; tables: boolean 
   );
 }
 
-/** Questions you keep getting, filtered to `category` when the URL names one, then the takeaways beside it. */
+/**
+ * Questions you keep getting, filtered to `category` when the URL names one, and What's helping beside
+ * it when it has enough to compare; then Which roles reply across the width.
+ */
 function ImproveCards({
   applications,
-  reports,
+  today,
   category,
+  tables,
 }: {
   applications: Application[];
-  reports: Reports;
+  today: Date;
   category: InterviewCategory | null;
+  tables: boolean;
 }) {
+  const helping = whatsHelping(applications);
   return (
-    <div className={GRID}>
-      <RepeatedQuestions questions={repeatedQuestions(applications, category)} category={category} />
-      {reports.takeaways.length > 0 && <TakeawaysCard reports={reports} />}
-    </div>
+    <>
+      <div className={GRID}>
+        <RepeatedQuestions questions={repeatedQuestions(applications, category)} category={category} />
+        {hasWhatsHelping(helping) && <WhatsHelping helping={helping} tables={tables} />}
+      </div>
+      <WhichRolesReply roles={whichRolesReply(applications, today)} tables={tables} />
+    </>
   );
 }
 
@@ -368,7 +381,7 @@ function FunnelCard({ reports: { funnel }, tables }: { reports: Reports; tables:
     label: STEP_LABELS[step.id],
     value: step.value,
     text: step.share === null ? String(step.value) : `${step.value} · ${step.share}%`,
-    warning: step === weakest,
+    fill: step === weakest ? "warning" : "brand",
   }));
   const label = "How far your applications get";
   return (
@@ -407,7 +420,7 @@ function PassRatesCard({ reports: { passRates }, tables }: { reports: Reports; t
     label: tables ? categoryLabel(category) : <CategoryBadge category={category} />,
     value: Math.round((passed / known) * 100),
     text: `${passed} of ${known}`,
-    warning: category === passRates.lowest,
+    fill: category === passRates.lowest ? "warning" : "brand",
   }));
   return (
     <ChartCard
@@ -421,20 +434,6 @@ function PassRatesCard({ reports: { passRates }, tables }: { reports: Reports; t
         ) : (
           <BarRows label={label} rows={rows} />
         ))}
-    </ChartCard>
-  );
-}
-
-function TakeawaysCard({ reports: { takeaways } }: { reports: Reports }) {
-  return (
-    <ChartCard title="Takeaways you keep writing" meta="All time · from your interview notes">
-      <ul aria-label="Takeaways you keep writing" className="m-0 flex list-none flex-col gap-3 p-0">
-        {takeaways.map((takeaway) => (
-          <TakeawayBox key={takeaway.text} source={`${plural(takeaway.times, "time", "times")} · latest ${takeawaySource(takeaway)}`}>
-            {takeaway.text}
-          </TakeawayBox>
-        ))}
-      </ul>
     </ChartCard>
   );
 }

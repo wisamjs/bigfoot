@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { applications, ratedApplications } from "@/test/pages";
+import { applications, improveApplications, ratedApplications } from "@/test/pages";
 import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 // The tab and period come from the URL, as a story's `query` sets them. Today is fixed
@@ -167,14 +167,67 @@ export const TooFewToRate: Story = {
 
 export const Improve: Story = {
   ...at({ tab: "improve" }),
+  args: { applications: improveApplications },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("tab", { name: "Improve" })).toHaveAttribute("aria-selected", "true");
     const questions = canvas.getByRole("region", { name: "Questions you keep getting" });
     await expect(within(questions).getAllByRole("listitem")).toHaveLength(3);
-    const takeaways = canvas.getByRole("region", { name: "Takeaways you keep writing" });
-    await expect(within(takeaways).getByText("All time · from your interview notes")).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
+    // What's helping beside the questions, then Which roles reply's two biggest gaps across the width.
+    const helping = within(canvas.getByRole("region", { name: "What’s helping" }));
+    const prep = helping.getAllByRole("listitem").slice(0, 2);
+    await expect(prep.map((row) => row.textContent)).toEqual(["With prep notes7 of 8", "Without12 of 20"]);
+    await expect(helping.getByRole("list", { name: "Before and after your first takeaway" })).toHaveTextContent(
+      /^CultureBefore: 0 of 2after: 2 of 3$/,
+    );
+    const roles = within(canvas.getByRole("region", { name: "Which roles reply" }));
+    await expect(roles.getAllByText(/ reply .* as often as /).map((sentence) => sentence.textContent)).toEqual([
+      "Staff roles reply a third as often as Senior",
+      "Roles on Ashby reply a third as often as other job boards",
+    ]);
+    await expect(roles.getByRole("button", { name: "Show all groups" })).toBeVisible();
   },
 };
+
+export const ImproveAllGroups: Story = {
+  ...Improve,
+  play: async ({ canvas }) => {
+    const roles = within(canvas.getByRole("region", { name: "Which roles reply" }));
+    await userEvent.click(roles.getByRole("button", { name: "Show all groups" }));
+    const salary = within(roles.getByRole("list", { name: "Salary on the posting" })).getAllByRole("listitem");
+    await expect(salary.map((row) => row.textContent)).toEqual(["Not listed8 of 8", "$160k–180k5 of 5", "$200k–220k3 of 7"]);
+  },
+};
+
+export const ImproveTables: Story = {
+  ...Improve,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Show these reports as tables" }));
+    await expect(canvas.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual([
+      "Pass rate with prep notes and without",
+      "Before and after your first takeaway",
+      "Staff roles reply a third as often as Senior",
+      "Roles on Ashby reply a third as often as other job boards",
+    ]);
+    const takeaways = canvas.getByRole("table", { name: "Before and after your first takeaway" });
+    await expect(within(takeaways).getByRole("row", { name: "Culture 0 of 2 2 of 3" })).toBeInTheDocument();
+  },
+};
+
+export const ImproveNarrow: Story = {
+  ...Improve,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    const button = canvas.getByRole("button", { name: "Show all groups" }).getBoundingClientRect();
+    const card = canvas.getByRole("region", { name: "Which roles reply" }).getBoundingClientRect();
+    // Full width inside the card's padding.
+    await expect(button.width).toBeGreaterThan(card.width - 50);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+
+export const ImproveDark: Story = { ...Improve, globals: { theme: "dark" } };
 
 export const ImproveFiltered: Story = {
   ...at({ tab: "improve", category: "hiring_manager" }),
@@ -189,7 +242,9 @@ export const NothingRepeats: Story = {
   ...at({ tab: "improve" }),
   args: { applications },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
+    // Too few known interviews to compare, so no What's helping, and no gap in which roles reply.
+    await expect(canvas.queryByRole("heading", { name: "What’s helping" })).not.toBeInTheDocument();
+    await expect(within(canvas.getByRole("region", { name: "Which roles reply" })).getByText("No big differences yet.")).toBeVisible();
     const questions = canvas.getByRole("region", { name: "Questions you keep getting" });
     await expect(within(questions).getByText(/^Questions show here once an interviewer asks one you’ve heard before\./)).toBeVisible();
   },

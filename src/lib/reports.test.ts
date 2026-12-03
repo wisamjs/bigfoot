@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import { getReports, heardBack, parseReportPeriod, parseReportTab, passed, plural, takeawaySource, weakestStep } from "@/lib/reports";
+import { getReports, heardBack, parseReportPeriod, parseReportTab, passed, plural, weakestStep } from "@/lib/reports";
 import type { Application } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). The last 30 days run from 12 October, the 30
@@ -203,26 +203,6 @@ describe("reports", () => {
     expect(getReports(offers, "30d", NOW).passRates.rows).toHaveLength(2);
   });
 
-  it("lists takeaways written more than once, matched without case or spaces, naming the latest", () => {
-    const [takeaway, ...rest] = getReports(apps, "30d", NOW).takeaways;
-    expect(rest).toEqual([]);
-    expect(takeaway).toEqual({ text: "Lead with the decision.", times: 2, category: "recruiter", company: "Maple" });
-    expect(takeawaySource(takeaway)).toBe("Recruiter, Maple");
-  });
-
-  it("counts takeaways all time, whatever the period", () => {
-    const old = application("old", {
-      company: "Old",
-      applied_on: "2026-01-05",
-      interviews: [
-        talk("o1", "2026-01-10T15:00:00Z", { takeaway: "Slow down." }),
-        talk("o2", "2026-01-20T15:00:00Z", { takeaway: "Slow down." }),
-      ],
-    });
-    expect(getReports([old], "30d", NOW).takeaways).toEqual(getReports([old], "all", NOW).takeaways);
-    expect(getReports([old], "30d", NOW).takeaways.map((t) => t.text)).toEqual(["Slow down."]);
-  });
-
   it("shows zeroes for a period with nothing in it", () => {
     const reports = getReports(apps, "30d", new Date(2027, 5, 1));
     expect(reports.totals).toMatchObject({ sent: 0, change: 0, heardBack: 0, tooNew: 0, interviewsAhead: 0, offers: [] });
@@ -250,27 +230,6 @@ describe("reports", () => {
   it("names one or many", () => {
     expect(plural(1, "day", "days")).toBe("1 day");
     expect(plural(0, "day", "days")).toBe("0 days");
-  });
-
-  it("shows at most three repeated takeaways, a tie in count by the latest", () => {
-    const said = (id: string, at: string, takeaway: string) => talk(id, at, { takeaway });
-    const app = application("many", {
-      company: "Many",
-      applied_on: "2026-10-20",
-      interviews: [
-        said("a1", "2026-10-21T15:00:00Z", "Ask about the team."),
-        said("a2", "2026-10-22T15:00:00Z", "Ask about the team."),
-        said("b1", "2026-10-23T15:00:00Z", "Slow down."),
-        said("b2", "2026-10-29T15:00:00Z", "Slow down."),
-        said("c1", "2026-10-24T15:00:00Z", "Bring numbers."),
-        said("c2", "2026-10-25T15:00:00Z", "Bring numbers."),
-        said("c3", "2026-10-26T15:00:00Z", "Bring numbers."),
-        said("d1", "2026-10-27T15:00:00Z", "Pause first."),
-        said("d2", "2026-10-28T15:00:00Z", "Pause first."),
-        said("e1", "2026-10-28T16:00:00Z", "   "),
-      ],
-    });
-    expect(getReports([app], "30d", NOW).takeaways.map((t) => t.text)).toEqual(["Bring numbers.", "Slow down.", "Pause first."]);
   });
 
   it("copes with missing dates and outcomes", () => {
