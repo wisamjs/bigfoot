@@ -17,10 +17,15 @@ export function SummaryLine({ counts, end }: { counts: SummaryCount[]; end?: Rea
   ];
   return (
     <p className="m-0 text-body">
+      {/* Each separator is kept with the item after it, so a link at the end stays in a run of text,
+          an inline link with no touch target of its own (a11y-checks.mts). */}
       {items.map(({ id, item }, index) => (
         <Fragment key={id}>
-          {index > 0 && <span aria-hidden> · </span>}
-          <span className="whitespace-nowrap">{item}</span>
+          {index > 0 && " "}
+          <span className="whitespace-nowrap">
+            {index > 0 && <span aria-hidden>· </span>}
+            {item}
+          </span>
         </Fragment>
       ))}
     </p>
