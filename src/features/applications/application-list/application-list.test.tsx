@@ -17,7 +17,7 @@ const scheduled = application("Birch", {
   ],
 });
 const offer = application("Cedar", { status: "closed", outcome: "offer", is_waiting: false });
-const rejected = application("Umbrella", { status: "closed", outcome: "rejected", is_waiting: false });
+const rejected = application("Umbrella", { status: "closed", outcome: "no_offer", cause: "rejected", is_waiting: false });
 const all = [applied, waiting, scheduled, offer, rejected];
 
 beforeEach(() => {

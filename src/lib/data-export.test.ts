@@ -17,6 +17,7 @@ function application(overrides: Partial<Application> = {}): Application {
     applied_on: "2026-11-01",
     status: "active",
     outcome: null,
+    cause: null,
     closed_on: null,
     outcome_note: null,
     interviews: [],
@@ -76,7 +77,8 @@ describe("applicationsCsv", () => {
         application({
           company: "Café, Inc.",
           status: "closed",
-          outcome: "not_the_right_fit",
+          outcome: "no_offer",
+          cause: "not_the_right_fit",
           closed_on: "2026-11-16",
           outcome_note: "They went with an internal candidate.",
           is_sample: true,
@@ -145,7 +147,8 @@ describe("applicationsCsv", () => {
       Salary: "",
       "Applied date": "2026-11-01",
       Status: "Closed",
-      Outcome: "Not the right fit",
+      Outcome: "No offer",
+      Cause: "Not the right fit",
       "Closed date": "2026-11-16",
       "Outcome note": "They went with an internal candidate.",
       Interviews:
@@ -251,7 +254,8 @@ describe("dataExportJson", () => {
     const app = application({
       is_sample: true,
       status: "closed",
-      outcome: "rejected",
+      outcome: "no_offer",
+      cause: "rejected",
       closed_on: "2026-11-16",
       outcome_note: "They went with an internal candidate.",
       interviews: [noted],

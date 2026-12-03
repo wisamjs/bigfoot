@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SaveResult } from "@/hooks/use-save-status";
 import type { Application, ApplicationChanges } from "@/lib/applications";
 import { application, interview } from "@/test/applications";
-import { CloseDialog, type CloseAsking } from "@/features/applications/close-dialog/close-dialog";
+import { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
 
 // The clock is fixed so "the 15th of the shown month" is in the past and after the applied date.
 const NOW = new Date(2026, 10, 28, 12);
-const REJECT = { status: "closed" as const, outcome: "rejected" as const, closed_on: "2026-11-28" };
+/** What Close sends with the defaults: No offer, no cause, no note, closed today. */
+const DEFAULTS = { status: "closed" as const, outcome: "no_offer" as const, cause: null, outcome_note: null, closed_on: "2026-11-28" };
 
 const screenRound = interview("screen", { title: "Recruiter Screen", at: "2026-11-03T15:00:00Z" });
 const ahead = interview("ahead", { title: "Technical", at: "2026-12-04T15:00:00Z", completed: false });
@@ -30,9 +31,9 @@ function open(
 ) {
   const user = userEvent.setup();
   const onClose = vi.fn();
-  const asking: CloseAsking = { change: REJECT, interviews: [ahead, tbd] };
-  render(<CloseDialog app={app} asking={asking} onConfirm={onConfirm} onClose={onClose} />);
-  return { user, onConfirm, onClose, dialog: screen.getByRole("dialog", { name: "Did these interviews happen?" }) };
+  render(<CloseDialog app={app} open onConfirm={onConfirm} onClose={onClose} />);
+  const name = app.status === "closed" ? "Edit outcome" : "Close application";
+  return { user, onConfirm, onClose, dialog: screen.getByRole("dialog", { name }) };
 }
 
 /** Picks the 15th of the shown month in a row's date picker, and types a time when one is given. */
@@ -45,7 +46,15 @@ async function pickDate(user: ReturnType<typeof userEvent.setup>, row: HTMLEleme
 /** An interview's row: its list item, named by its title. */
 const row = (dialog: HTMLElement, name: string) => within(dialog).getByRole("listitem", { name });
 
-describe("Close dialog (BIG-222)", () => {
+describe("Close dialog", () => {
+  it("closes as No offer with no cause, today's closed date, and no interviews to ask about, in one click", async () => {
+    const { user, dialog, onConfirm } = open(application("oak", { company: "Oak", applied_on: "2026-11-01" }));
+    expect(within(dialog).getByRole("radio", { name: "No offer" })).toBeChecked();
+    expect(within(dialog).queryByRole("heading", { name: "Did these interviews happen?" })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ ...DEFAULTS, interviews: [] });
+  });
+
   it("asks about each interview by its Round, every row starting on No / Didn't happen, and confirms in one click", async () => {
     const { user, dialog, onConfirm, onClose } = open();
     const technical = within(dialog).getByRole("radiogroup", { name: "Round 2 · Technical" });
@@ -53,9 +62,9 @@ describe("Close dialog (BIG-222)", () => {
     expect(within(technical).getByRole("radio", { name: "Didn’t happen" })).toBeChecked();
     expect(within(technical).getByRole("radio", { name: "Keep the date" })).not.toBeChecked();
     expect(within(leadership).getByRole("radio", { name: "No" })).toBeChecked();
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({
-      ...REJECT,
+      ...DEFAULTS,
       interviews: [
         { id: "ahead", at: null },
         { id: "tbd", at: null },
@@ -67,7 +76,7 @@ describe("Close dialog (BIG-222)", () => {
   it("keeps the date of an interview still ahead when asked to", async () => {
     const { user, dialog, onConfirm } = open();
     await user.click(within(dialog).getByRole("radio", { name: "Keep the date" }));
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm.mock.calls[0][0].interviews).toEqual([
       { id: "ahead", at: "2026-12-04T15:00:00Z" },
       { id: "tbd", at: null },
@@ -78,11 +87,11 @@ describe("Close dialog (BIG-222)", () => {
     const { user, dialog, onConfirm } = open();
     const leadership = row(dialog, "Round 3 · Leadership");
     await user.click(within(leadership).getByRole("radio", { name: "Yes" }));
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).not.toHaveBeenCalled();
     expect(within(leadership).getByRole("button", { name: /^Date, / })).toHaveAccessibleDescription("Enter when it happened.");
     await pickDate(user, leadership, "10:00");
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm.mock.calls[0][0].interviews).toEqual([
       { id: "ahead", at: null },
       { id: "tbd", at: new Date(2026, 10, 15, 10).toISOString() },
@@ -94,7 +103,7 @@ describe("Close dialog (BIG-222)", () => {
     const leadership = row(dialog, "Round 3 · Leadership");
     await user.click(within(leadership).getByRole("radio", { name: "Yes" }));
     await pickDate(user, leadership, "10:00");
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).not.toHaveBeenCalled();
     expect(within(leadership).getByRole("button", { name: /^Date, / })).toHaveAccessibleDescription(
       "Enter a date on or after the day you applied.",
@@ -106,8 +115,29 @@ describe("Close dialog (BIG-222)", () => {
       lumen,
       vi.fn(async (): Promise<SaveResult> => ({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." })),
     );
-    await user.click(within(dialog).getByRole("button", { name: "Mark Rejected" }));
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Couldn’t reach Bigfoot’s server. Try again.");
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("clears a cause that no longer fits when the outcome switches, and saves Offer with Declined offer", async () => {
+    const closed = application("oak", {
+      company: "Oak",
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      closed_on: "2026-11-20",
+    });
+    const { user, dialog, onConfirm } = open(closed);
+    expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("Rejected");
+    await user.click(within(dialog).getByRole("radio", { name: "Offer" }));
+    expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("None");
+    await user.click(within(dialog).getByRole("combobox", { name: "Cause" }));
+    const list = screen.getByRole("listbox");
+    expect(within(list).queryByRole("option", { name: "Rejected" })).not.toBeInTheDocument();
+    await user.click(within(list).getByRole("option", { name: "Declined offer" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    // Edit outcome… keeps the closed date: only the ending is sent.
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ outcome: "offer", cause: "declined_offer", outcome_note: null });
   });
 });

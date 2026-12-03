@@ -259,11 +259,30 @@ describe("interviewErrors", () => {
     expect(happenedError(new Date(2026, 10, 28, 13).toISOString(), "2026-11-02", now)).toBe("Enter a date and time in the past.");
   });
 
+  it("checks the cause: a known one, only on a Closed application, and only with the outcome it goes with", () => {
+    const closed = { status: "closed", outcome: "no_offer" };
+    expect(applicationErrors({ ...closed, cause: null }, { creating: false })).toEqual({});
+    expect(applicationErrors({ ...closed, cause: "no_response" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ status: "closed", outcome: "offer", cause: "declined_offer" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ ...closed, cause: "ghosted" }, { creating: false })).toEqual({ cause: "Choose a cause." });
+    expect(applicationErrors({ ...closed, cause: "accepted" }, { creating: false })).toEqual({
+      cause: "Choose a cause that goes with the outcome.",
+    });
+    expect(applicationErrors({ status: "closed", outcome: "offer", cause: "rejected" }, { creating: false })).toEqual({
+      cause: "Choose a cause that goes with the outcome.",
+    });
+    expect(applicationErrors({ status: "active", cause: "rejected" }, { creating: false })).toEqual({
+      cause: "Only a Closed application has a cause.",
+    });
+    // Without the outcome in the change, the API checks the pairing against the saved one.
+    expect(applicationErrors({ cause: "accepted" }, { creating: false })).toEqual({});
+  });
+
   it("checks the Close dialog's answers' shape, only when closing it (BIG-222)", () => {
-    const done = { status: "closed", outcome: "rejected" };
+    const done = { status: "closed", outcome: "no_offer", cause: "rejected" };
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: null }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "2026-11-20T15:00:00.000Z" }] }, { creating: false })).toEqual({});
-    expect(applicationErrors({ outcome: "rejected", interviews: [] }, { creating: false })).toEqual({
+    expect(applicationErrors({ outcome: "no_offer", cause: "rejected", interviews: [] }, { creating: false })).toEqual({
       interviews: "Say whether interviews happened only when closing it.",
     });
     expect(applicationErrors({ ...done, interviews: "all" }, { creating: false })).toEqual({ interviews: "Answer for each interview." });

@@ -37,11 +37,11 @@ def _closed_today(applied_on: date | None) -> date | None:
 
 
 def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
-    """Reopening clears the outcome, closed date, and outcome note; closing without a closed date dates it today.
+    """Reopening clears the outcome, cause, closed date, and outcome note; closing without a closed date dates it today.
     Leaving Hybrid clears the office days. Only what the change doesn't send itself."""
     status = changes.get("status")
     if status == "active":
-        for name in ("outcome", "closed_on", "outcome_note"):
+        for name in ("outcome", "cause", "closed_on", "outcome_note"):
             changes.setdefault(name, None)
     elif status == "closed" and current["status"] != "closed" and "closed_on" not in changes:
         changes["closed_on"] = _closed_today(changes.get("applied_on", current["applied_on"]))
@@ -78,7 +78,7 @@ def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, A
 def _check(application: dict[str, Any]) -> None:
     """The rules between fields, on the application as the change would leave it: 422 when one is broken."""
     try:
-        check_outcome(application["status"], application["outcome"])
+        check_outcome(application["status"], application["outcome"], application["cause"])
         check_office_days(application["location"], application["office_days"])
         check_closed(
             application["status"], application["closed_on"], application["outcome_note"], application["applied_on"]
@@ -160,10 +160,11 @@ def create_application_from_link(
         422: {
             "description": (
                 "The body is invalid (a list of field errors), or the change would leave a Closed "
-                "application without an outcome, an Active one with an outcome, a closed date, or an "
-                "outcome note, a closed date before the applied date, or office days on a location that "
-                "isn't Hybrid; or `interviews` is sent without closing an Active application, lists "
-                "an interview of another application, or gives one a date in the future (a message)."
+                "application without an outcome, an Active one with an outcome, a cause, a closed date, or an "
+                "outcome note, a cause that doesn't go with the outcome, a closed date before the applied date, or "
+                "office days on a location that isn't Hybrid; or `interviews` is sent without closing an Active "
+                "application, lists an interview of another application, or gives one a date in the future (a "
+                "message)."
             ),
             "content": {
                 "application/json": {
@@ -189,8 +190,8 @@ def update_application(
     answers = changes.pop("interviews", None)
     with pool(request).connection() as conn, conn.transaction():
         current = conn.execute(
-            "select status, outcome, closed_on, outcome_note, applied_on, location, office_days from applications"
-            " where id = %s and job_seeker_id = %s for update",
+            "select status, outcome, cause, closed_on, outcome_note, applied_on, location, office_days"
+            " from applications where id = %s and job_seeker_id = %s for update",
             (application_id, job_seeker),
         ).fetchone()
         if current is None:

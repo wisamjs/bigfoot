@@ -2153,7 +2153,7 @@
             }
           },
           "422": {
-            "description": "The body is invalid (a list of field errors), or the change would leave a Closed application without an outcome, an Active one with an outcome, a closed date, or an outcome note, a closed date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without closing an Active application, lists an interview of another application, or gives one a date in the future (a message).",
+            "description": "The body is invalid (a list of field errors), or the change would leave a Closed application without an outcome, an Active one with an outcome, a cause, a closed date, or an outcome note, a cause that doesn't go with the outcome, a closed date before the applied date, or office days on a location that isn't Hybrid; or `interviews` is sent without closing an Active application, lists an interview of another application, or gives one a date in the future (a message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2936,11 +2936,7 @@
                 "type": "string",
                 "enum": [
                   "offer",
-                  "rejected",
-                  "position_filled",
-                  "withdrawn",
-                  "no_open_position",
-                  "not_the_right_fit"
+                  "no_offer"
                 ]
               },
               {
@@ -2948,7 +2944,32 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Closed application ended. Required when the status is `closed`, and only then."
+            "description": "Outcome (GLOSSARY.md): what a Closed application got, `offer` or `no_offer`. Required when the status is `closed`, and only then; cleared when it is reopened."
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rejected",
+                  "position_filled",
+                  "no_open_position",
+                  "no_response",
+                  "withdrawn",
+                  "accepted",
+                  "declined_offer",
+                  "not_the_right_fit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause",
+            "description": "Cause (GLOSSARY.md): why a Closed application closed, optional, grouped by who ended it. They ended it: `rejected`, `position_filled`, `no_open_position`, or `no_response` (they never replied). You ended it: `withdrawn`, `accepted`, or `declined_offer`. Mutual: `not_the_right_fit`. `accepted` and `declined_offer` go with an `offer`, and the rest with `no_offer`. Only for a Closed application; cleared when it is reopened. Null when there is none.",
+            "examples": [
+              "position_filled"
+            ]
           },
           "closed_on": {
             "anyOf": [
@@ -3042,6 +3063,7 @@
           "applied_on",
           "status",
           "outcome",
+          "cause",
           "closed_on",
           "outcome_note",
           "interviews",
@@ -3175,11 +3197,7 @@
                 "type": "string",
                 "enum": [
                   "offer",
-                  "rejected",
-                  "position_filled",
-                  "withdrawn",
-                  "no_open_position",
-                  "not_the_right_fit"
+                  "no_offer"
                 ]
               },
               {
@@ -3187,7 +3205,32 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Closed application ended. Required when the status is `closed`, and only then."
+            "description": "Outcome (GLOSSARY.md): what a Closed application got, `offer` or `no_offer`. Required when the status is `closed`, and only then; cleared when it is reopened."
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rejected",
+                  "position_filled",
+                  "no_open_position",
+                  "no_response",
+                  "withdrawn",
+                  "accepted",
+                  "declined_offer",
+                  "not_the_right_fit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause",
+            "description": "Cause (GLOSSARY.md): why a Closed application closed, optional, grouped by who ended it. They ended it: `rejected`, `position_filled`, `no_open_position`, or `no_response` (they never replied). You ended it: `withdrawn`, `accepted`, or `declined_offer`. Mutual: `not_the_right_fit`. `accepted` and `declined_offer` go with an `offer`, and the rest with `no_offer`. Only for a Closed application; cleared when it is reopened. Null when there is none.",
+            "examples": [
+              "position_filled"
+            ]
           },
           "closed_on": {
             "anyOf": [
@@ -3443,11 +3486,7 @@
                 "type": "string",
                 "enum": [
                   "offer",
-                  "rejected",
-                  "position_filled",
-                  "withdrawn",
-                  "no_open_position",
-                  "not_the_right_fit"
+                  "no_offer"
                 ]
               },
               {
@@ -3455,9 +3494,34 @@
               }
             ],
             "title": "Outcome",
-            "description": "How a Closed application ended. Required when the status is `closed`, and only then.",
+            "description": "Outcome (GLOSSARY.md): what a Closed application got, `offer` or `no_offer`. Required when the status is `closed`, and only then; cleared when it is reopened.",
             "examples": [
-              "offer"
+              "no_offer"
+            ]
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rejected",
+                  "position_filled",
+                  "no_open_position",
+                  "no_response",
+                  "withdrawn",
+                  "accepted",
+                  "declined_offer",
+                  "not_the_right_fit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause",
+            "description": "Cause (GLOSSARY.md): why a Closed application closed, optional, grouped by who ended it. They ended it: `rejected`, `position_filled`, `no_open_position`, or `no_response` (they never replied). You ended it: `withdrawn`, `accepted`, or `declined_offer`. Mutual: `not_the_right_fit`. `accepted` and `declined_offer` go with an `offer`, and the rest with `no_offer`. Only for a Closed application; cleared when it is reopened. Null when there is none.",
+            "examples": [
+              "position_filled"
             ]
           },
           "closed_on": {
@@ -3519,7 +3583,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ApplicationPatch",
-        "description": "Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, closed\ndate, and outcome note; closing sets the closed date to today unless one is sent, and `interviews` says whether each\nUnscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."
+        "description": "Only the fields sent are changed; send null to clear one. Reopening clears the outcome, cause, closed date, and\noutcome note; closing dates it today unless a date is sent, and `interviews` says whether each Unscheduled\ninterview, or each still dated after now, happened. Any location but hybrid clears the office days."
       },
       "ErrorMessage": {
         "properties": {

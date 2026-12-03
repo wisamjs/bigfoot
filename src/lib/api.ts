@@ -126,6 +126,7 @@ const FIELD_LABELS: Record<string, string> = {
   applied_on: "Applied date",
   status: "Status",
   outcome: "Outcome",
+  cause: "Cause",
   closed_on: "Closed date",
   outcome_note: "Outcome note",
   category: "Interview category",

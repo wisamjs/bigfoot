@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, within } from "storybook/test";
-import type { Application, InterviewCategory, Location, Outcome } from "@/lib/applications";
+import type { Application, Cause, InterviewCategory, Location, Outcome } from "@/lib/applications";
 import { previewApplications } from "@/lib/mock-data";
 import { application, interview as testInterview } from "@/test/applications";
 import { dayOf, NOW, on } from "@/test/pages";
@@ -42,6 +42,7 @@ type Plan = {
   /** Upcoming interviews: their title and how many days away. */
   next?: [Title, number][];
   outcome?: Outcome | null;
+  cause?: Cause | null;
   sample?: boolean;
 };
 
@@ -71,12 +72,13 @@ const DEFAULT_PLAN = {
   done: [],
   next: [],
   outcome: null,
+  cause: null,
   sample: false,
 } satisfies Plan;
 
 /** One application as the API returns it, with its derived fields worked out from the plan. */
 function app(company: string, title: string, plan: Plan = {}): Application {
-  const { location, officeDays, done, next, outcome, sample, appliedDaysAgo } = { ...DEFAULT_PLAN, ...plan };
+  const { location, officeDays, done, next, outcome, cause, sample, appliedDaysAgo } = { ...DEFAULT_PLAN, ...plan };
   const id = company.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const applied = appliedDaysAgo ?? 7 + done.length * 7;
   const appliedOn = dayOf(-applied);
@@ -91,6 +93,7 @@ function app(company: string, title: string, plan: Plan = {}): Application {
     applied_on: appliedOn,
     status: outcome ? "closed" : "active",
     outcome,
+    cause,
     interviews: [...completed, ...upcoming],
     is_waiting: isWaiting,
     waiting_since: isWaiting ? (completed.at(-1)?.at ?? appliedOn) : null,
@@ -210,30 +213,39 @@ const jobSearch: Application[] = [
   // Closed without an Offer: shown when the list is filtered to Closed.
   app("Atlassian", "Senior Frontend Engineer", {
     done: ["Recruiter Screen", "Technical"],
-    outcome: "rejected",
+    outcome: "no_offer",
+    cause: "rejected",
   }),
   app("Slack", "Software Engineer", {
     ...HYBRID_3,
     done: ["Recruiter Screen"],
-    outcome: "position_filled",
+    outcome: "no_offer",
+    cause: "position_filled",
   }),
   app("Twilio", "Frontend Engineer", {
     location: null,
-    outcome: "no_open_position",
+    outcome: "no_offer",
+    cause: "no_open_position",
   }),
   app("Dropbox", "Senior Engineer", {
     done: ["Recruiter Screen", "Hiring Manager"],
-    outcome: "withdrawn",
+    outcome: "no_offer",
+    cause: "withdrawn",
   }),
   app("Coinbase", "Software Engineer, Payments", {
     done: [["Informal Chat", "notes"]],
-    outcome: "not_the_right_fit",
+    outcome: "no_offer",
+    cause: "not_the_right_fit",
   }),
   app("Instacart", "Senior Software Engineer", {
     location: "in_office",
     done: ["Recruiter Screen", "Onsite Loop"],
-    outcome: "rejected",
+    outcome: "no_offer",
+    cause: "rejected",
   }),
+  // Closed with No offer and no cause: Next says No offer.
+  app("Figma", "Product Engineer", { outcome: "no_offer" }),
+  app("Notion", "Frontend Engineer", { outcome: "no_offer", cause: "no_response" }),
 ];
 
 const meta = {
@@ -288,6 +300,10 @@ export const Closed: Story = {
   play: async ({ canvasElement }) => {
     await expect(progressMarks(canvasElement, "Instacart")).not.toHaveLength(0);
     await expect(progressMarks(canvasElement, "Instacart").every((mark) => mark.classList.contains("bg-tone-gray-fg"))).toBe(true);
+    // Next names the cause, or No offer when there is none.
+    const canvas = within(canvasElement);
+    const shown = (text: string) => canvas.getAllByText(text).some((element) => element.checkVisibility());
+    await expect([shown("No response"), shown("No offer")]).toEqual([true, true]);
   },
 };
 

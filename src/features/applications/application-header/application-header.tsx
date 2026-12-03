@@ -1,31 +1,21 @@
 "use client";
 
-import { ChevronDown, Trash2 } from "lucide-react";
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { RotateCcw, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { updateApplicationAction } from "@/app/applications/actions";
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  MoreMenu,
-  MoreMenuItem,
-  SaveStatus,
-} from "@/components/ui";
+import { Button, DropdownMenuSeparator, MoreMenu, MoreMenuItem, SaveStatus } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { useToday } from "@/hooks/use-today";
 import { DeleteApplicationDialog, DeletePostingDialog } from "@/features/applications/application-dialogs/application-dialogs";
-import { StatusMenuItems, type StatusChange } from "@/features/applications/status-menu-items/status-menu-items";
+import { REOPEN } from "@/features/applications/close-changes/close-changes";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";
-import { CloseDialog, type CloseAsking } from "@/features/applications/close-dialog/close-dialog";
+import { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
 import { SampleBadge, UNSCHEDULED_PILL } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import {
   applicationProgress,
   calendarDaysBetween,
-  interviewsToAsk,
   locationText,
   parseDay,
   type Application,
@@ -48,20 +38,14 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
 };
 
 /**
- * On a phone, Close… folds into ⋯. Closing an Active application with Unscheduled
- * interviews, or ones dated after now, first asks whether each happened (the Close dialog).
+ * Close… on an Active application, or Edit outcome… on a Closed one, opens the Close dialog; on a phone it
+ * folds into ⋯. A Closed application's ⋯ holds Reopen.
  */
 export function ApplicationHeader({ app }: { app: Application }) {
   const tracker = useSaveStatus();
   const [deleting, setDeleting] = useState(false);
-  const [asking, setAsking] = useState<CloseAsking | null>(null);
-
-  function change(picked: StatusChange) {
-    // Which interviews are dated after now is worked out at the pick; the server checks it again.
-    const interviews = picked.status === "closed" ? interviewsToAsk(app, new Date()) : [];
-    if (interviews.length > 0) setAsking({ change: picked, interviews });
-    else void tracker.run(() => updateApplicationAction(app.id, picked));
-  }
+  const [closing, setClosing] = useState(false);
+  const closeLabel = app.status === "closed" ? "Edit outcome…" : "Close…";
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -70,9 +54,23 @@ export function ApplicationHeader({ app }: { app: Application }) {
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
           <ProgressBadge app={app} />
           <div className="flex items-center gap-3">
-            <StatusMenu app={app} onPick={change} />
+            {/* On a phone it is ⋯'s first item instead. */}
+            <div className="hidden sm:block">
+              <Button variant="secondary" onClick={() => setClosing(true)}>
+                {closeLabel}
+              </Button>
+            </div>
             <MoreMenu label={`More actions, ${app.company}`}>
-              <PhoneStatusItems app={app} onPick={change} />
+              <PhoneCloseItem label={closeLabel} onSelect={() => setClosing(true)} />
+              {app.status === "closed" && (
+                <>
+                  <MoreMenuItem onSelect={() => void tracker.run(() => updateApplicationAction(app.id, REOPEN))}>
+                    <RotateCcw aria-hidden />
+                    Reopen
+                  </MoreMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DeleteItem deleting="application" onDelete={() => setDeleting(true)} />
             </MoreMenu>
           </div>
@@ -82,9 +80,9 @@ export function ApplicationHeader({ app }: { app: Application }) {
       <DeleteApplicationDialog app={app} open={deleting} onClose={() => setDeleting(false)} />
       <CloseDialog
         app={app}
-        asking={asking}
+        open={closing}
         onConfirm={(changes) => tracker.run(() => updateApplicationAction(app.id, changes))}
-        onClose={() => setAsking(null)}
+        onClose={() => setClosing(false)}
       />
     </div>
   );
@@ -168,53 +166,19 @@ function WaitLabel({ group, since }: { group: "waiting" | "applied"; since: stri
   return <>{waitLabel(group, since && today ? calendarDaysBetween(parseDay(since), today) : null)}</>;
 }
 
-/** The status choices, under Close… or Edit outcome…, on wide screens. */
-function StatusMenu({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
-  // The menu opens inside the page's main landmark, not at the end of <body>.
-  const [container, setContainer] = useState<HTMLElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  return (
-    <div ref={setContainer} className="relative hidden sm:block">
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button ref={triggerRef} variant="secondary">
-            {app.status === "closed" ? "Edit outcome…" : "Close…"}
-            <ChevronDown className="size-4" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" container={container}>
-          <StatusMenuItems app={app} onPick={(change) => pickFrom(triggerRef, change, onPick)} />
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-/**
- * Hands a pick on, with focus first on the menu's button: a pick that opens the Close dialog
- * returns focus there when it closes, not to the menu item, which goes.
- */
-function pickFrom(triggerRef: RefObject<HTMLButtonElement | null>, change: StatusChange, onPick: (change: StatusChange) => void) {
-  triggerRef.current?.focus();
-  onPick(change);
-}
-
-/** In ⋯ on a phone, the status choices, which Close… or Edit outcome… holds on wider screens. */
-function PhoneStatusItems({ app, onPick }: { app: Application; onPick: (change: StatusChange) => void }) {
+/** In ⋯ on a phone, Close… or Edit outcome…, which is a button beside ⋯ on wider screens. */
+function PhoneCloseItem({ label, onSelect }: { label: string; onSelect: () => void }) {
   // Only read while the menu is open, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
   if (wide) return null;
   return (
     <>
-      <StatusMenuItems app={app} Item={DialogItem} onPick={onPick} />
+      <MoreMenuItem opensDialog onSelect={onSelect}>
+        {label}
+      </MoreMenuItem>
       <DropdownMenuSeparator />
     </>
   );
-}
-
-/** A status choice in ⋯: closing may open the Close dialog. */
-function DialogItem(props: { onSelect: () => void; children: ReactNode }) {
-  return <MoreMenuItem opensDialog {...props} />;
 }
 
 /** ⋯'s Delete application, or Delete posting, which asks first in its dialog. */

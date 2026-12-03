@@ -78,7 +78,7 @@ function active(id: string, fields: Partial<Application> & Pick<Application, "co
   });
 }
 
-/** A Closed application with `outcome`, ended `daysAgo`. */
+/** A Closed application with `outcome`, ended `daysAgo`; `fields` can give its cause. */
 function done(
   id: string,
   outcome: NonNullable<Application["outcome"]>,
@@ -226,7 +226,8 @@ export const cobalt = done("cobalt", "offer", 1, {
 });
 
 /** Rejected, with an outcome note; its Deep-Dive takeaway shows before Lumen Bio's. */
-export const brightwater = done("brightwater", "rejected", 3, {
+export const brightwater = done("brightwater", "no_offer", 3, {
+  cause: "rejected",
   company: "Brightwater Data",
   title: "Director of Engineering",
   outcome_note: "They went with an internal candidate.",
@@ -249,7 +250,8 @@ export const brightwater = done("brightwater", "rejected", 3, {
 });
 
 /** Withdrawn after the first call. */
-export const plinth = done("plinth", "withdrawn", 8, {
+export const plinth = done("plinth", "no_offer", 8, {
+  cause: "withdrawn",
   company: "Plinth Systems",
   title: "Engineering Manager",
   interviews: [round("plinth", "screen", { category: "recruiter", title: "Recruiter Screen" }, -14, 12)],

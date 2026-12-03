@@ -25,7 +25,8 @@ const birch = application("birch", {
   title: "Engineering Manager, Platform",
   applied_on: "2026-10-20",
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   closed_on: "2026-11-16",
   outcome_note: "They went with an internal candidate.",
   is_waiting: false,
@@ -62,7 +63,7 @@ async function expectArtClearOfText(canvasElement: HTMLElement, sprite: string) 
   await expect(summary.getBoundingClientRect().width).toBe(heading.parentElement!.getBoundingClientRect().width);
 }
 
-const offer = { ...birch, outcome: "offer" as const, outcome_note: "They matched the salary I asked for." };
+const offer = { ...birch, outcome: "offer" as const, cause: null, outcome_note: "They matched the salary I asked for." };
 
 const meta = {
   component: OutcomeCard,
@@ -141,11 +142,27 @@ export const OfferLight: Story = {
 };
 
 export const SameDay: Story = {
-  args: { app: { ...birch, outcome: "withdrawn", closed_on: "2026-10-20", outcome_note: null, interviews: [] } },
+  args: { app: { ...birch, outcome: "no_offer", cause: "withdrawn", closed_on: "2026-10-20", outcome_note: null, interviews: [] } },
   play: async ({ canvas, canvasElement }) => {
     await expect(art(canvasElement)).toBeNull();
     await expect(canvas.getByRole("heading", { level: 2, name: "Withdrawn" })).toBeVisible();
     await expect(canvas.getByText("Before any interview, on the day you applied.")).toBeVisible();
+  },
+};
+
+export const NoCause: Story = {
+  args: { app: { ...birch, cause: null } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(art(canvasElement)).toBeNull();
+    await expect(canvas.getByRole("heading", { level: 2, name: "No offer" })).toBeVisible();
+  },
+};
+
+export const DeclinedOffer: Story = {
+  args: { app: { ...birch, outcome: "offer", cause: "declined_offer" } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("heading", { level: 2, name: "Declined offer" })).toBeVisible();
+    await expectArtClearOfText(canvasElement, "bigfoot-celebrating");
   },
 };
 

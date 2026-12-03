@@ -51,8 +51,8 @@ export { TakeawayBox } from "@/components/shared/takeaway-box/takeaway-box";
 export {
   ABANDONED_PILL,
   CATEGORY_TONE,
+  closedTone,
   GROUP_TONE,
   interviewMark,
-  OUTCOME_TONE,
   UNSCHEDULED_PILL,
 } from "@/components/shared/status-tone/status-tone";

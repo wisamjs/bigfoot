@@ -31,7 +31,7 @@ afterEach(() => {
 
 const oak = application("oak", { company: "Oak", title: "Engineer" });
 const birch = application("birch", { company: "Birch", title: "Designer" });
-const cedar = application("cedar", { company: "Cedar", title: "Manager", status: "closed", outcome: "rejected" });
+const cedar = application("cedar", { company: "Cedar", title: "Manager", status: "closed", outcome: "no_offer", cause: "rejected" });
 
 function openAdd(applications: Application[] = [oak, birch, cedar], applicationId?: string) {
   const user = userEvent.setup();

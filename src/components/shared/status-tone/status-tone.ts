@@ -1,5 +1,7 @@
 import { type Tone } from "@/components/ui";
 import {
+  type Application,
+  type Cause,
   isAbandoned,
   isUnscheduled,
   type ApplicationGroup,
@@ -19,12 +21,25 @@ export const STATUS_TONE: Record<Status, Tone> = {
 
 export const OUTCOME_TONE: Record<Outcome, Tone> = {
   offer: "dark",
+  no_offer: "gray",
+};
+
+export const CAUSE_TONE: Record<Cause, Tone> = {
   rejected: "orange",
   position_filled: "green",
-  withdrawn: "blue",
   no_open_position: "yellow",
+  no_response: "slate",
+  withdrawn: "blue",
+  accepted: "dark",
+  declined_offer: "purple",
   not_the_right_fit: "gray",
 };
+
+/** A Closed application's colour: its cause's when it has one, as closedLabel names it, else its outcome's. */
+export function closedTone({ outcome, cause }: Pick<Application, "outcome" | "cause">): Tone {
+  if (cause) return CAUSE_TONE[cause];
+  return outcome ? OUTCOME_TONE[outcome] : "gray";
+}
 
 /** Each interview category's colour, kept close to the kinds it replaced (docs/adr/0007). */
 export const CATEGORY_TONE: Record<InterviewCategory, Tone> = {

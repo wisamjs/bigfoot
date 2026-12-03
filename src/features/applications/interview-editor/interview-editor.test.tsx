@@ -82,7 +82,7 @@ describe("the interview page", () => {
   });
 
   it("works the same for an interview of a Closed application", async () => {
-    const closed = { ...birch, status: "closed" as const, outcome: "rejected" as const };
+    const closed = { ...birch, status: "closed" as const, outcome: "no_offer" as const, cause: "rejected" as const };
     const { user } = openPage(closed);
     await user.click(editNotes());
     await typeRich(notesField(), "!");

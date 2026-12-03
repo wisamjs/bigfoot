@@ -160,10 +160,20 @@ def test_the_journey_has_only_active_applications_and_offers_with_exactly_these_
     interviewing = application(client, me, "Tilth Agritech", applied_on="2026-11-01")
     interview(client, me, interviewing, PAST, title="Recruiter", category="recruiter")
     interview(client, me, interviewing, SOON)
-    application(client, me, "Cobalt Genomics", status="closed", outcome="offer", outcome_note="Private note")
+    application(
+        client,
+        me,
+        "Cobalt Genomics",
+        status="closed",
+        outcome="offer",
+        cause="declined_offer",
+        outcome_note="Private note",
+    )
     application(client, me, "Fernway Health", applied_on="2026-11-18")
-    application(client, me, "Rejected Co", status="closed", outcome="rejected", outcome_note="Private note")
-    application(client, me, "Withdrawn Co", status="closed", outcome="withdrawn")
+    application(
+        client, me, "Rejected Co", status="closed", outcome="no_offer", cause="rejected", outcome_note="Private note"
+    )
+    application(client, me, "Withdrawn Co", status="closed", outcome="no_offer", cause="withdrawn")
     assert client.post("/postings", json={"company": "Saved Co", "title": "Engineer"}, headers=me).status_code == 201
     link = create(client, me)
 
@@ -179,7 +189,16 @@ def test_the_journey_has_only_active_applications_and_offers_with_exactly_these_
         assert set(app) == APPLICATION_KEYS
         for i in app["interviews"]:
             assert set(i) == INTERVIEW_KEYS
-    for private in ("$180k", "jobs.example.com", "hybrid", "Private", "Rejected Co", "Withdrawn Co", "Saved Co"):
+    for private in (
+        "$180k",
+        "jobs.example.com",
+        "hybrid",
+        "Private",
+        "Rejected Co",
+        "Withdrawn Co",
+        "Saved Co",
+        "declined",
+    ):
         assert private not in res.text
 
     tilth, cobalt, fernway = body["applications"]
@@ -196,7 +215,7 @@ def test_other_closed_applications_give_only_when_their_completed_interviews_hap
     interview(client, me, rejected, PAST, title="Secret Loop")
     # Booked after the rejection arrived, its date kept when the application was closed.
     kept = interview(client, me, rejected, SOON, title="Cancelled Loop")
-    close(client, me, rejected, "rejected", [{"id": kept["id"], "at": kept["at"]}])
+    close(client, me, rejected, "no_offer", [{"id": kept["id"], "at": kept["at"]}])
     offer = application(client, me, "Cobalt Genomics", status="closed", outcome="offer")
     interview(client, me, offer, PAST)
     open_app = application(client, me, "Tilth Agritech")
@@ -347,7 +366,7 @@ def test_the_preview_is_the_journey_a_viewer_reads_without_the_name(client, toke
     interview(client, me, interviewing, PAST)
     interview(client, me, interviewing, SOON)
     application(client, me, "Cobalt Genomics", status="closed", outcome="offer")
-    rejected = application(client, me, "Rejected Co", status="closed", outcome="rejected")
+    rejected = application(client, me, "Rejected Co", status="closed", outcome="no_offer", cause="rejected")
     interview(client, me, rejected, PAST)
     link = create(client, me)
 

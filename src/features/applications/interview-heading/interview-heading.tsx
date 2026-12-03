@@ -43,7 +43,7 @@ import {
   type ParticipantDraft,
   type ParticipantsProblem,
 } from "@/features/applications/participants-field/participants-field";
-import { ABANDONED_PILL, OUTCOME_TONE, UNSCHEDULED_PILL } from "@/components/shared";
+import { ABANDONED_PILL, closedTone, UNSCHEDULED_PILL } from "@/components/shared";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import {
   applicationParticipants,
@@ -52,8 +52,8 @@ import {
   INTERVIEW_CATEGORIES,
   INTERVIEW_TITLE_MAX_LENGTH,
   isAbandoned,
+  closedLabel,
   isClosed,
-  OUTCOME_OPTIONS,
   roundNumber,
   STATUS_OPTIONS,
   type Application,
@@ -514,12 +514,12 @@ function WhenBadge({ app, at, completed }: { app: Application; at: string | null
   );
 }
 
-/** The application's outcome once it is Closed; nothing while it is Active. */
+/** How the application ended once it is Closed (its cause, else its outcome); nothing while it is Active. */
 function ClosedBadge({ app }: { app: Application }) {
   if (!app.outcome) return null;
   return (
-    <Badge tone={OUTCOME_TONE[app.outcome]} pill>
-      {`${STATUS_OPTIONS[app.status].label} · ${OUTCOME_OPTIONS[app.outcome].label}`}
+    <Badge tone={closedTone(app)} pill>
+      {`${STATUS_OPTIONS[app.status].label} · ${closedLabel(app)}`}
     </Badge>
   );
 }

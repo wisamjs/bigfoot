@@ -53,7 +53,8 @@ const rejected = application("rejected", {
   company: "Aardvark",
   location: "remote",
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   is_waiting: false,
   waiting_since: null,
 });
@@ -122,14 +123,16 @@ describe("sortApplications", () => {
     const withdrawn = application("withdrawn", {
       company: "Yew",
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: "withdrawn",
       is_waiting: false,
       waiting_since: null,
     });
     const filled = application("filled", {
       company: "Maple",
       status: "closed",
-      outcome: "position_filled",
+      outcome: "no_offer",
+      cause: "position_filled",
       is_waiting: false,
       waiting_since: null,
     });

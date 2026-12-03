@@ -74,7 +74,8 @@ const tilth = application("tilth", {
 const fernway = application("fernway", {
   company: "Fernway Health",
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   is_waiting: false,
   interviews: [
     interview("fernway-dive", {
@@ -375,7 +376,7 @@ export const SaveFails: Story = {
 };
 
 export const ClosedApplication: Story = {
-  args: { app: { ...lumen, status: "closed", outcome: "rejected" } },
+  args: { app: { ...lumen, status: "closed", outcome: "no_offer", cause: "rejected" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
     await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();

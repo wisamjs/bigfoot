@@ -16,6 +16,7 @@ from app.domain import (
     INTERVIEW_PREP_NOTES_MAX_LENGTH,
     INTERVIEW_TITLE_MAX_LENGTH,
     INTERVIEWS_PER_APPLICATION_MAX,
+    OFFER_CAUSES,
     OFFICE_DAYS_MAX,
     OFFICE_DAYS_MIN,
     OUTCOME_NOTE_MAX_LENGTH,
@@ -27,6 +28,7 @@ from app.domain import (
     TAKEAWAY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     WHAT_THEY_ASKED_MAX_LENGTH,
+    Cause,
     InterviewCategory,
     Location,
     Outcome,
@@ -229,7 +231,17 @@ OFFICE_DAYS = Field(
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
 STATUS = "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`."
 APPLIED_ON = "When the job seeker applied."
-OUTCOME = "How a Closed application ended. Required when the status is `closed`, and only then."
+OUTCOME = (
+    "Outcome (GLOSSARY.md): what a Closed application got, `offer` or `no_offer`. Required when the status is "
+    "`closed`, and only then; cleared when it is reopened."
+)
+CAUSE = (
+    "Cause (GLOSSARY.md): why a Closed application closed, optional, grouped by who ended it. They ended it: "
+    "`rejected`, `position_filled`, `no_open_position`, or `no_response` (they never replied). You ended it: "
+    "`withdrawn`, `accepted`, or `declined_offer`. Mutual: `not_the_right_fit`. `accepted` and `declined_offer` go "
+    "with an `offer`, and the rest with `no_offer`. Only for a Closed application; cleared when it is reopened. Null "
+    "when there is none."
+)
 CLOSED_ON = (
     "Closed date (GLOSSARY.md): the day the application was closed. Only for a Closed application, never before "
     "`applied_on` nor in the future. Set to today when it is closed without one, and cleared when it is "
@@ -371,6 +383,7 @@ class ApplicationCreate(BaseModel):
     )
     status: Status = Field(default="active", description=STATUS)
     outcome: Outcome | None = Field(default=None, description=OUTCOME)
+    cause: Cause | None = Field(default=None, description=CAUSE, examples=["position_filled"])
     closed_on: date | None = Field(default=None, description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
         default=None, description=f"{OUTCOME_NOTE} Blank is stored as null.", examples=[EXAMPLE_OUTCOME_NOTE]
@@ -383,7 +396,7 @@ class ApplicationCreate(BaseModel):
 
     @model_validator(mode="after")
     def _outcome_matches_status(self) -> "ApplicationCreate":
-        check_outcome(self.status, self.outcome)
+        check_outcome(self.status, self.outcome, self.cause)
         check_office_days(self.location, self.office_days)
         check_closed(self.status, self.closed_on, self.outcome_note, self.applied_on)
         return self
@@ -465,9 +478,9 @@ InterviewAnswers = Annotated[
 
 
 class ApplicationPatch(BaseModel):
-    """Only the fields sent are changed; send null to clear an optional field. Reopening clears the outcome, closed
-    date, and outcome note; closing sets the closed date to today unless one is sent, and `interviews` says whether each
-    Unscheduled interview, or each still dated after now, happened. Any location but hybrid clears the office days."""
+    """Only the fields sent are changed; send null to clear one. Reopening clears the outcome, cause, closed date, and
+    outcome note; closing dates it today unless a date is sent, and `interviews` says whether each Unscheduled
+    interview, or each still dated after now, happened. Any location but hybrid clears the office days."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -481,7 +494,8 @@ class ApplicationPatch(BaseModel):
         default=None, description="When the job seeker applied. Cannot be cleared.", examples=["2026-11-02"]
     )
     status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["closed"])
-    outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["offer"])
+    outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["no_offer"])
+    cause: Cause | None = Field(default=None, description=CAUSE, examples=["position_filled"])
     closed_on: date | None = Field(default=None, description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: OutcomeNote = Field(
         default=None, description=f"{OUTCOME_NOTE} Blank is stored as null.", examples=[EXAMPLE_OUTCOME_NOTE]
@@ -505,11 +519,20 @@ class ApplicationPatch(BaseModel):
         return self
 
 
-def check_outcome(status: str, outcome: str | None) -> None:
+def check_outcome(status: str, outcome: str | None, cause: str | None) -> None:
+    """An outcome exactly when Closed; a cause only then, and only with the outcome it goes with."""
     if status == "closed" and outcome is None:
         raise ValueError("outcome is required when the status is closed")
     if status != "closed" and outcome is not None:
         raise ValueError("outcome is only for a closed application")
+    if cause is None:
+        return
+    if status != "closed":
+        raise ValueError("cause is only for a closed application")
+    if outcome == "offer" and cause not in OFFER_CAUSES:
+        raise ValueError("cause with an offer is accepted or declined_offer")
+    if outcome == "no_offer" and cause in OFFER_CAUSES:
+        raise ValueError(f"cause {cause} goes with an offer")
 
 
 def latest_day() -> date:
@@ -687,6 +710,7 @@ class Application(BaseModel):
     applied_on: date = Field(description=APPLIED_ON, examples=["2026-11-02"])
     status: Status = Field(description=STATUS)
     outcome: Outcome | None = Field(description=OUTCOME)
+    cause: Cause | None = Field(description=CAUSE, examples=["position_filled"])
     closed_on: date | None = Field(description=CLOSED_ON, examples=["2026-11-16"])
     outcome_note: str | None = Field(description=OUTCOME_NOTE, examples=[EXAMPLE_OUTCOME_NOTE])
     interviews: list[Interview] = Field(description=INTERVIEW_ORDER_DESCRIPTION)

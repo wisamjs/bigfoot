@@ -5,6 +5,8 @@
 import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX } from "@/lib/account";
 import {
   APPLICATION_MAX_LENGTHS,
+  CAUSES,
+  causeOutcome,
   DIDNT_HAPPEN,
   INTERVIEW_CATEGORIES,
   INTERVIEW_NOTES_FIELDS,
@@ -20,6 +22,7 @@ import {
   PARTICIPANTS_PER_INTERVIEW_MAX,
   STATUSES,
   type ApplicationFields,
+  type Cause,
   type InterviewFields,
 } from "@/lib/applications";
 import { count, DATE_TBD } from "@/lib/format";
@@ -34,6 +37,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const STATUS_SET = new Set<unknown>(STATUSES);
 const OUTCOME_SET = new Set<unknown>(OUTCOMES);
+const CAUSE_SET = new Set<unknown>(CAUSES);
 const CATEGORY_SET = new Set<unknown>(INTERVIEW_CATEGORIES);
 const LOCATION_SET = new Set<unknown>(LOCATIONS);
 const OFFICE_DAYS_SET = new Set<unknown>(OFFICE_DAYS);
@@ -48,6 +52,7 @@ const APPLICATION_LABELS: Record<keyof ApplicationFields, string> = {
   applied_on: "Applied date",
   status: "Status",
   outcome: "Outcome",
+  cause: "Cause",
   closed_on: "Closed date",
   outcome_note: "Outcome note",
 };
@@ -144,13 +149,24 @@ function outcomeError(status: unknown, outcome: unknown) {
   return null;
 }
 
-/** Status, and the outcome that goes with it. */
+/** The cause's problem given the status and outcome: only on a Closed application, and only with its outcome. */
+function causeError(status: unknown, outcome: unknown, cause: unknown) {
+  if (cause === null) return null;
+  if (!CAUSE_SET.has(cause)) return "Choose a cause.";
+  if (status === "active") return "Only a Closed application has a cause.";
+  if (OUTCOME_SET.has(outcome) && causeOutcome(cause as Cause) !== outcome) return "Choose a cause that goes with the outcome.";
+  return null;
+}
+
+/** Status, and the outcome and cause that go with it. */
 function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   const errors: FieldErrors = {};
   const status = "status" in fields ? fields.status : creating ? "active" : undefined;
   if (status !== undefined && !STATUS_SET.has(status)) errors.status = "Choose a status.";
   const outcome = outcomeError(status, fields.outcome ?? null);
   if (outcome) errors.outcome = outcome;
+  const cause = causeError(status, fields.outcome, fields.cause ?? null);
+  if (cause) errors.cause = cause;
   return errors;
 }
 

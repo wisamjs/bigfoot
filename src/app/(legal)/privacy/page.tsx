@@ -88,9 +88,10 @@ export default function PrivacyPage() {
         <h3 className={h3}>What you enter</h3>
         <p>
           Your applications: the company, job title, posting link, location, salary, the date you applied, its status and outcome, once it
-          is Closed the date it ended, and, if you write one, an outcome note (what the company said), and each interview: its category, its
-          title, its date, the names and roles of people you interview with, which you enter, and, if you give them, your interview notes
-          (what they asked, how it went, and a takeaway for next time) and your prep notes, which hold whatever you write there.
+          is Closed the date it ended and, if you give one, its cause (why it closed, such as Rejected or Declined offer), and, if you write
+          one, an outcome note (what the company said), and each interview: its category, its title, its date, the names and roles of people
+          you interview with, which you enter, and, if you give them, your interview notes (what they asked, how it went, and a takeaway for
+          next time) and your prep notes, which hold whatever you write there.
         </p>
         <h3 className={h3}>Access tokens, if you create any</h3>
         <p>
@@ -108,7 +109,7 @@ export default function PrivacyPage() {
         <p>
           Someone who opens your share link and types its passcode sees only what the Account page’s “They’ll see” box lists: your name,
           your Active applications and Offers (the company, role, and applied date), and each one’s interviews (title, category, and time).
-          They never see salaries, posting links, locations, who you interview with, prep notes, interview notes, outcome notes, or
+          They never see salaries, posting links, locations, who you interview with, prep notes, interview notes, causes, outcome notes, or
           applications that ended without an Offer, and they can’t change anything.
         </p>
         <p>

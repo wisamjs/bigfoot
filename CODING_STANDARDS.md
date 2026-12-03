@@ -97,7 +97,7 @@ Review sends back a PR that changes a component's behaviour or look without touc
 
 Each frontend test goes in the cheapest layer that can check it.
 
-- **Unit** (`*.test.ts`, Node): logic. Anything a function decides from its arguments: formatting, sorting, grouping, a label's wording, which date or choice to show, validation. Logic that a component makes inline moves into a plain function next to it (`local-datetime.ts`, `status-choices.ts`, `journey-text.ts`) or into `src/lib`, and the component only renders what it returns. Stub what the code reads from outside, such as the API (`fetch`), the session (`@/auth`), or `sessionStorage`, as `src/lib/api.test.ts` and `src/lib/dal.test.ts` do.
+- **Unit** (`*.test.ts`, Node): logic. Anything a function decides from its arguments: formatting, sorting, grouping, a label's wording, which date or choice to show, validation. Logic that a component makes inline moves into a plain function next to it (`local-datetime.ts`, `close-changes.ts`, `journey-text.ts`) or into `src/lib`, and the component only renders what it returns. Stub what the code reads from outside, such as the API (`fetch`), the session (`@/auth`), or `sessionStorage`, as `src/lib/api.test.ts` and `src/lib/dal.test.ts` do.
 - **Component** (`*.test.tsx`, happy-dom): behaviour. What a job seeker does and what the component does back: typing, saving, errors from a Server Action, focus, what it announces.
 - **Story** (`*.stories.tsx`): each look and state, as "Storybook shows the app as it is" says.
 

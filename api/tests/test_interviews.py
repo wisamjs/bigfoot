@@ -367,7 +367,7 @@ def test_patch_makes_an_interview_unscheduled_and_scheduled_again(client, token)
 
 
 def test_a_closed_application_refuses_a_new_interview_with_no_date_or_a_future_one(client, token):
-    app = create_application(client, token(), status="closed", outcome="rejected")
+    app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     for at in (None, FUTURE.isoformat()):
         body = {"category": "technical", "title": "Technical", "at": at, "participants": RECRUITER}
         res = client.post(f"/applications/{app['id']}/interviews", json=body, headers=token())
@@ -380,12 +380,14 @@ def test_a_closed_application_refuses_a_new_interview_with_no_date_or_a_future_o
 
 def close(client, headers, app, **fields):
     return client.patch(
-        f"/applications/{app['id']}", json={"status": "closed", "outcome": "rejected", **fields}, headers=headers
+        f"/applications/{app['id']}",
+        json={"status": "closed", "outcome": "no_offer", "cause": "rejected", **fields},
+        headers=headers,
     )
 
 
 def test_a_closed_applications_interview_can_lose_its_date_and_get_a_past_one_but_not_a_future_one(client, token):
-    app = create_application(client, token(), status="closed", outcome="rejected")
+    app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     dated = add(client, token(), app, "technical", PAST)
     url = f"/applications/{app['id']}/interviews/{dated['id']}"
     abandoned = client.patch(url, json={"at": None}, headers=token())
@@ -464,11 +466,13 @@ def test_closing_refuses_bad_answers_and_saves_nothing(client, token, answer, me
 
 
 def test_answers_are_only_sent_when_closing_an_active_application(client, token):
-    app = create_application(client, token(), status="closed", outcome="rejected")
+    app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     dated = add(client, token(), app, "technical", PAST)
     answers = [{"id": dated["id"], "at": None}]
     res = client.patch(
-        f"/applications/{app['id']}", json={"outcome": "withdrawn", "interviews": answers}, headers=token()
+        f"/applications/{app['id']}",
+        json={"outcome": "no_offer", "cause": "withdrawn", "interviews": answers},
+        headers=token(),
     )
     assert res.status_code == 422 and "only sent when closing" in res.json()["detail"]
     still_open = create_application(client, token())
@@ -527,7 +531,7 @@ def test_cancelling_the_upcoming_interview_resumes_the_wait(client, token):
 
 
 def test_a_closed_application_is_not_waiting(client, token):
-    app = create_application(client, token(), status="closed", outcome="rejected")
+    app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     assert app["is_waiting"] is False and app["waiting_since"] is None
 
 

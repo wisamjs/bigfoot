@@ -4,12 +4,13 @@ import { dayKey, weekOf } from "@/lib/calendar";
 import {
   applicationProgress,
   calendarDaysBetween,
+  CAUSES,
   categoryLabel,
   INTERVIEW_CATEGORIES,
-  OUTCOMES,
   parseDay,
   PROGRESS_VALUES,
   type Application,
+  type Cause,
   type Interview,
   type InterviewCategory,
 } from "@/lib/applications";
@@ -53,12 +54,15 @@ function dayOf(value: string): string {
   return value.length === 10 ? value : dayKey(new Date(value));
 }
 
+/** The causes that are the company's answer: they said no, or both sides did. */
+const ANSWERING_CAUSES: ReadonlySet<Cause> = new Set(["rejected", "position_filled", "no_open_position", "not_the_right_fit"]);
+
 /**
- * Heard back (GLOSSARY.md): the company has answered. It has an interview, or it is Closed with any
- * outcome but Withdrawn.
+ * Heard back (GLOSSARY.md): the company has answered. It has an interview, or its cause is Rejected,
+ * Position filled, No open position, or Not the right fit; No response, Withdrawn, and no cause don't count.
  */
 export function heardBack(app: Application): boolean {
-  return app.interviews.length > 0 || (app.status === "closed" && app.outcome !== "withdrawn");
+  return app.interviews.length > 0 || (app.status === "closed" && app.cause !== null && ANSWERING_CAUSES.has(app.cause));
 }
 
 function completedInterviews(app: Application): Interview[] {
@@ -225,12 +229,12 @@ function categories(interviews: Interview[]): Reports["categories"] {
     .toSorted((a, b) => b.count - a.count);
 }
 
-/** Where every application sent in the period stands: one row per progress, a Closed one per outcome, in order of progress. */
+/** Where every application sent in the period stands: one row per progress, a Closed one per cause, in order of progress. */
 function standings(sent: Application[]): Standing[] {
   const rows = new Map<string, Standing>();
   for (const app of sent) {
     const progress = applicationProgress(app);
-    const id = progress.id === "closed" ? `closed-${app.outcome ?? "none"}` : progress.id;
+    const id = progress.id === "closed" ? `closed-${app.cause ?? "none"}` : progress.id;
     const row = rows.get(id) ?? { id, label: progress.label, progress: progress.id, count: 0 };
     rows.set(id, { ...row, count: row.count + 1 });
   }
@@ -238,8 +242,8 @@ function standings(sent: Application[]): Standing[] {
 }
 
 function standingOrder({ id, progress }: Standing): number {
-  const outcome = OUTCOMES.findIndex((o) => `closed-${o}` === id);
-  return PROGRESS_VALUES.indexOf(progress) * 10 + (outcome === -1 ? 9 : outcome);
+  const cause = CAUSES.findIndex((c) => `closed-${c}` === id);
+  return PROGRESS_VALUES.indexOf(progress) * 10 + (cause === -1 ? 9 : cause);
 }
 
 const TAKEAWAYS_SHOWN = 3;

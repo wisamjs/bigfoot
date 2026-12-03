@@ -27,7 +27,13 @@ const alpha = application("alpha", {
   interviews: [interview("alpha-screen", { at: "2026-11-20T15:00:00Z", completed: true })],
 });
 const offer = application("offer", { company: "Cobalt", status: "closed", outcome: "offer", is_waiting: false });
-const rejected = application("rejected", { company: "Umbrella", status: "closed", outcome: "rejected", is_waiting: false });
+const rejected = application("rejected", {
+  company: "Umbrella",
+  status: "closed",
+  outcome: "no_offer",
+  cause: "rejected",
+  is_waiting: false,
+});
 const all = [scheduled, zeta, alpha, offer, rejected];
 
 const companies = () =>

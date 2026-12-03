@@ -6,6 +6,7 @@ import {
   INTERVIEW_NOTES_FIELDS,
   INTERVIEW_NOTES_LABELS,
   categoryLabel,
+  CAUSE_OPTIONS,
   OUTCOME_OPTIONS,
   participantText,
   STATUS_OPTIONS,
@@ -64,6 +65,7 @@ const CSV_COLUMNS: {
     header: "Outcome",
     value: (a) => (a.outcome ? OUTCOME_OPTIONS[a.outcome].label : null),
   },
+  { header: "Cause", value: (a) => (a.cause ? CAUSE_OPTIONS[a.cause].label : null) },
   { header: "Closed date", value: (a) => a.closed_on },
   { header: "Outcome note", value: (a) => a.outcome_note },
   {
