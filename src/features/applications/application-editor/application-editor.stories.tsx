@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, waitFor, within } from "storybook/test";
 import * as actions from "@/app/applications/actions";
 import { prepLookBack } from "@/lib/applications";
+import { thisProcess } from "@/lib/reports";
 import { application, interview, NO_HISTORY, posting } from "@/test/applications";
 import { expectCtaLinkBelowButtons, expectLabelsFit, visibleLink } from "@/test/phone-buttons";
 import { dayOf, on } from "@/test/pages";
@@ -115,7 +116,7 @@ function completedBars(canvas: ReturnType<typeof within>, colour: string) {
 
 const meta = {
   component: ApplicationEditor,
-  args: { app: lumen, lookBack, usual: NO_HISTORY },
+  args: { app: lumen, lookBack, usual: NO_HISTORY, process: null },
   decorators: [(Story) => <main>{Story()}</main>],
 } satisfies Meta<typeof ApplicationEditor>;
 
@@ -153,6 +154,15 @@ export const Default: Story = {
       "Open interview: Hiring Manager",
       "Open interview: Recruiter Screen",
     ]);
+  },
+};
+
+export const WithThisProcess: Story = {
+  args: { process: thisProcess([lumen, fernway], lumen) },
+  play: async ({ canvas }) => {
+    const card = within(canvas.getByRole("region", { name: "This process" }));
+    await expect(card.getByRole("link", { name: "Compare in reports" })).toHaveAttribute("href", "/reports?tab=progress");
+    await expect(card.queryByText("Chance of an offer")).not.toBeInTheDocument();
   },
 };
 

@@ -8,16 +8,27 @@ import { InterviewProgress } from "@/features/applications/interview-progress/in
 import { NextInterviewCard } from "@/features/applications/next-interview-card/next-interview-card";
 import { OutcomeCard } from "@/features/applications/outcome-card/outcome-card";
 import { RememberViewed } from "@/features/applications/recently-viewed/recently-viewed";
+import { ThisProcessCard } from "@/features/applications/this-process/this-process";
 import { interviewSections, isClosed, type Application, type Posting, type PrepLookBack } from "@/lib/applications";
-import type { UsualWait } from "@/lib/reports";
+import type { ThisProcess, UsualWait } from "@/lib/reports";
 import { prefetchHrefs } from "@/lib/routes";
 
 /**
  * Leaving with a detail typed but not saved asks first: the page puts this inside UnsavedChanges.
- * `lookBack` and `usual` are worked out by the page from every application: the next interview's prep,
- * and the job seeker's usual wait, past which an Applied application is Ghosted.
+ * The page works `lookBack`, `usual` (past which an Applied application is Ghosted), and `process`
+ * (null for no This process card) out from every application.
  */
-export function ApplicationEditor({ app, lookBack, usual }: { app: Application; lookBack?: PrepLookBack; usual: UsualWait }) {
+export function ApplicationEditor({
+  app,
+  lookBack,
+  usual,
+  process,
+}: {
+  app: Application;
+  lookBack?: PrepLookBack;
+  usual: UsualWait;
+  process: ThisProcess | null;
+}) {
   const { next, later, completed, abandoned } = interviewSections(app);
   // Every interview page, latest first, so the first click into one shows it at once.
   usePrefetchRoutes(prefetchHrefs(app));
@@ -26,6 +37,7 @@ export function ApplicationEditor({ app, lookBack, usual }: { app: Application; 
       <RememberViewed id={app.id} />
       <ApplicationHeader app={app} usual={usual} />
       <InterviewProgress app={app} />
+      {process && <ThisProcessCard app={app} process={process} usual={usual} />}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {next && <NextInterviewCard app={app} interview={next} lookBack={lookBack} />}

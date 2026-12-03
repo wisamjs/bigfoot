@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { nextInterview, prepLookBack, type Application } from "@/lib/applications";
-import { usualWait } from "@/lib/reports";
+import { thisProcess, usualWait } from "@/lib/reports";
 import {
   applications,
   brightwater,
@@ -13,12 +13,15 @@ import {
   harbour,
   kestrel,
   lumen,
+  marlow,
   MOBILE,
   northwindWithPanel,
   PAGE,
   NARROW,
   quillon,
   postings,
+  processApplications,
+  tilth,
   unscheduledApplications,
   user,
 } from "@/test/pages";
@@ -32,12 +35,20 @@ import {
 
 // An application's page, whole, as /applications/[id] renders it, at a laptop's width and
 // a phone's. Server Actions are mocked (src/app/applications/__mocks__/actions.ts); "today" is fixed
-// (src/test/pages.ts). The look back is worked out from every application, as the route does.
+// (src/test/pages.ts). The look back and This process are worked out from every application, as the route does.
 
 /** The page's props for `app`, as the route works them out. */
 function page(app: Application, all = applications) {
   const next = nextInterview(app);
-  return { app, lookBack: next ? prepLookBack(all, app, next) : undefined, usual: usualWait(all) };
+  return { app, lookBack: next ? prepLookBack(all, app, next) : undefined, usual: usualWait(all), process: thisProcess(all, app) };
+}
+
+const thisProcessCard = (canvas: ReturnType<typeof within>) => within(canvas.getByRole("region", { name: "This process" }));
+
+/** The page scrolls only down. */
+async function expectNoSideScroll(canvasElement: HTMLElement) {
+  const doc = canvasElement.ownerDocument.documentElement;
+  await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
 }
 
 const meta = {
@@ -131,6 +142,88 @@ export const AppliedWithinUsualWait: Story = {
     await expect(canvas.queryByText(/^No reply in/)).not.toBeInTheDocument();
   },
 };
+
+/** In progress, two rounds in: This process with its timeline, chance of an Offer, and Next up. */
+const inProgress: Story = {
+  args: page(marlow, processApplications),
+  play: async ({ canvas, canvasElement }) => {
+    const card = thisProcessCard(canvas);
+    await expect(card.getByText("Chance of an offer")).toBeVisible();
+    await expect(card.getByText("20%")).toBeVisible();
+    await expect(card.getByText("1 of 4")).toBeVisible();
+    await expect(card.getByRole("link", { name: "Compare in reports" })).toHaveAttribute("href", "/reports?tab=progress");
+    await expectNoSideScroll(canvasElement);
+  },
+};
+export const InProgressDesktop: Story = { ...inProgress, ...DESKTOP };
+export const InProgressMobile: Story = {
+  ...inProgress,
+  ...MOBILE,
+  play: async (context) => {
+    await inProgress.play!(context);
+    const card = thisProcessCard(context.canvas);
+    // A list of rows in place of the timeline, and the blocks stacked.
+    await expect(card.getByText("Round 1 → 2")).toBeVisible();
+    await expect(card.getByText("1 of 4").getBoundingClientRect().top).toBeGreaterThan(
+      card.getByText("20%").getBoundingClientRect().bottom,
+    );
+  },
+};
+export const InProgressNarrow: Story = { ...InProgressMobile, ...NARROW };
+
+/** Waiting more than twice the usual gap between rounds: the gap since round 1 in the warning colour. */
+const goneQuiet: Story = {
+  args: page(fernway, processApplications),
+  play: async ({ canvas, canvasElement }) => {
+    const card = thisProcessCard(canvas);
+    await expect(
+      within(card.getByRole("list", { name: "Timeline" })).getByText("Since round 1: 13 days quiet, usually 5"),
+    ).toBeInTheDocument();
+    await expect(card.queryByText(/^Next up/)).not.toBeInTheDocument();
+    await expectNoSideScroll(canvasElement);
+  },
+};
+export const GoneQuietDesktop: Story = {
+  ...goneQuiet,
+  ...DESKTOP,
+  play: async (context) => {
+    await goneQuiet.play!(context);
+    await expect(thisProcessCard(context.canvas).getByText("13 days quiet")).toBeVisible();
+  },
+};
+export const GoneQuietMobile: Story = {
+  ...goneQuiet,
+  ...MOBILE,
+  play: async (context) => {
+    await goneQuiet.play!(context);
+    await expect(thisProcessCard(context.canvas).getByText("13 days · usually 5")).toBeVisible();
+  },
+};
+export const GoneQuietNarrow: Story = { ...GoneQuietMobile, ...NARROW };
+
+/** Done with an Offer: the timeline ends at it, with no chance of an offer. */
+const done: Story = {
+  args: page(cobalt, processApplications),
+  play: async ({ canvas, canvasElement }) => {
+    const card = thisProcessCard(canvas);
+    await expect(within(card.getByRole("list", { name: "Timeline" })).getByText("Offer, Nov 17")).toBeInTheDocument();
+    await expect(card.queryByText("Chance of an offer")).not.toBeInTheDocument();
+    await expectNoSideScroll(canvasElement);
+  },
+};
+export const DoneDesktop: Story = { ...done, ...DESKTOP };
+export const DoneMobile: Story = { ...done, ...MOBILE };
+
+/** An interview this afternoon but none Completed yet, so nothing to report: no This process card. */
+const noCompletedInterview: Story = {
+  args: page(tilth, processApplications),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1, name: "Tilth Agritech" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "This process" })).not.toBeInTheDocument();
+  },
+};
+export const NoCompletedInterviewDesktop: Story = { ...noCompletedInterview, ...DESKTOP };
+export const NoCompletedInterviewMobile: Story = { ...noCompletedInterview, ...MOBILE };
 
 /** A deleted application, a malformed id or another job seeker's: links to the job seeker's own. */
 const notFound: Story = {

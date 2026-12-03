@@ -3,14 +3,14 @@ import { Card, Container, LoadingRegion, Skeleton, TextSkeleton } from "@/compon
 import { EmptyAddApplicationLink, EmptyState, NotebookBigfoot } from "@/components/shared";
 import { AppShell } from "@/features/shell";
 import { ReportCardsSkeleton, ReportsLead, ReportsView } from "@/features/reports/reports-view/reports-view";
-import type { Application } from "@/lib/applications";
+import type { Application, Posting } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
  * Reports (/reports): what to do this week, how the search is going, and what's working, in three
- * tabs. The route loads the applications; the Pages/Reports stories pass fixed ones.
+ * tabs. The route loads the applications and postings; the Pages/Reports stories pass fixed ones.
  */
-export function ReportsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
+export function ReportsPage({ user, applications, postings }: { user: CurrentUser; applications: Application[]; postings: Posting[] }) {
   return (
     <ReportsLayout user={user} lead={<ReportsLead />}>
       {applications.length === 0 ? (
@@ -25,7 +25,7 @@ export function ReportsPage({ user, applications }: { user: CurrentUser; applica
           </EmptyState>
         </Card>
       ) : (
-        <ReportsView applications={applications} />
+        <ReportsView applications={applications} postings={postings} />
       )}
     </ReportsLayout>
   );

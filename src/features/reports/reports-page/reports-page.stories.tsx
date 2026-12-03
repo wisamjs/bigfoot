@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { applications, DESKTOP, improveApplications, MOBILE, NARROW, PAGE, ratedApplications, user } from "@/test/pages";
+import { applications, DESKTOP, improveApplications, MOBILE, NARROW, PAGE, postings, ratedApplications, user } from "@/test/pages";
 import { expectShellAddOnly } from "@/test/adds";
 import { ReportsPage, ReportsPageSkeleton } from "@/features/reports/reports-page/reports-page";
 
@@ -14,7 +14,7 @@ const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } sa
 const meta = {
   title: "Pages/Reports",
   component: ReportsPage,
-  args: { user, applications },
+  args: { user, applications, postings },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/reports" } } },
 } satisfies Meta<typeof ReportsPage>;

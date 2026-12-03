@@ -7,27 +7,29 @@ import { UnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-
 import { AppShell, ApplicationsBackLink, FormPage, PostingsBackLink, type ShellProps } from "@/features/shell";
 import type { Application, Posting, PrepLookBack } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
-import type { UsualWait } from "@/lib/reports";
+import type { ThisProcess, UsualWait } from "@/lib/reports";
 import { POSTINGS_HREF } from "@/lib/routes";
 
 // The routes load the data and work out the next up card's look back; the Pages/Application
 // stories pass fixed ones.
 
 /**
- * The application page. `lookBack` is the next interview's takeaways and They asked last time, and
- * `usual` the job seeker's usual wait, both worked out from every application so only what shows
- * reaches the browser.
+ * The application page. `lookBack` is the next interview's takeaways and They asked last time,
+ * `usual` the job seeker's usual wait, and `process` the This process card's figures (null for no
+ * card), all worked out from every application so only what shows reaches the browser.
  */
 export function ApplicationPage({
   user,
   app,
   lookBack,
   usual,
+  process,
 }: {
   user: CurrentUser;
   app: Application;
   lookBack: PrepLookBack | undefined;
   usual: UsualWait;
+  process: ThisProcess | null;
 }) {
   return (
     <FormPage
@@ -39,7 +41,7 @@ export function ApplicationPage({
       guard={UnsavedChanges}
       wide
     >
-      <ApplicationEditor app={app} lookBack={lookBack} usual={usual} />
+      <ApplicationEditor app={app} lookBack={lookBack} usual={usual} process={process} />
     </FormPage>
   );
 }

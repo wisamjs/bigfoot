@@ -21,6 +21,9 @@ export const SAVE_POSTING_HREF = `${ADD_APPLICATION_HREF}?${new URLSearchParams(
 /** The postings list. */
 export const POSTINGS_HREF = "/postings";
 
+/** Reports' Progress tab, where Your load and an application's This process card send the job seeker. */
+export const REPORTS_PROGRESS_HREF = "/reports?tab=progress";
+
 /** The Add interview page with no application chosen, opened from the shell's +. */
 export const ADD_INTERVIEW_HREF = "/interviews/new";
 

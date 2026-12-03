@@ -41,9 +41,10 @@ function Alert({
   return <Comp data-slot="alert" className={cn(alertVariants({ variant, layout }), className)} {...props} />;
 }
 
-/** alerts.md's heading: 16px, medium weight. */
-function AlertTitle({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="alert-title" className={cn("m-0 text-base font-medium", className)} {...props} />;
+/** alerts.md's heading: 16px, medium weight; `asChild` with an `<h2>` when it heads a section of the page. */
+function AlertTitle({ className, asChild = false, ...props }: React.ComponentProps<"p"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "p";
+  return <Comp data-slot="alert-title" className={cn("m-0 text-base font-medium", className)} {...props} />;
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
