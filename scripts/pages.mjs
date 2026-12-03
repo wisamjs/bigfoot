@@ -66,14 +66,15 @@ export const PAGES = [
       { name: "interviews-none", applications: "none", steps: [], expect: "All quiet in the woods" },
     ],
   },
-  // Reports: totals and a card per report for 90 days, or the period in `?period=`.
+  // Reports, in three tabs: Now, the default; Progress (`?tab=progress`), with the period in
+  // `?period=`; and Improve (`?tab=improve`).
   { path: "/reports", signedIn: false, redirect: "/sign-in" },
   {
     path: "/reports",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: the period control. The cards wait for the browser's today.
-    expect: "All time",
+    // In the loaded page, not the skeleton: the tabs. The cards wait for the browser's today.
+    expect: "Progress",
     states: [
       {
         name: "reports-tables",
@@ -82,6 +83,30 @@ export const PAGES = [
       },
       { name: "reports-none", applications: "none", steps: [], expect: "Nothing to report yet" },
     ],
+  },
+  {
+    path: "/reports",
+    query: "tab=progress",
+    signedIn: true,
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: Progress's line under the heading. The cards wait for
+    // the browser's today.
+    expect: "How your search is going",
+    states: [
+      {
+        name: "reports-progress-tables",
+        steps: [{ click: "button", text: "Show these reports as tables" }],
+        expect: "Show these reports as charts",
+      },
+    ],
+  },
+  {
+    path: "/reports",
+    query: "tab=improve",
+    signedIn: true,
+    holdsApplications: true,
+    // In the loaded page, not the skeleton: Improve's line under the heading.
+    expect: "where to aim",
   },
   // The postings list: newest first, each with Mark applied, which asks when.
   { path: "/postings", signedIn: false, redirect: "/sign-in" },

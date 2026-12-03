@@ -3,9 +3,9 @@ import { expect, userEvent, within } from "storybook/test";
 import { applications, ratedApplications } from "@/test/pages";
 import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
-// The period comes from the URL (`?period=30d`), as a story's `query` sets it. Today is fixed
-// (src/test/pages.ts): eight applications were sent in the last 90 days, five in the last 30, and
-// three earlier ones ended after a System design round, so every category is rated.
+// The tab and period come from the URL, as a story's `query` sets them. Today is fixed
+// (src/test/pages.ts): eight applications sent in the last 90 days, five in the last 30, and three
+// earlier ones ended after a System design round, so every category is rated.
 
 const meta = {
   component: ReportsView,
@@ -21,15 +21,39 @@ function at(query: Record<string, string>) {
   return { parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/reports", query } } } };
 }
 
-const totals = (canvas: HTMLElement) => within(within(canvas).getByRole("region", { name: /^Totals for/ }));
+const progress = (query: Record<string, string> = {}) => at({ tab: "progress", ...query });
+
+const totals = (canvas: HTMLElement) => within(within(canvas).getByRole("region", { name: "Your activity" }));
+const period = (canvas: HTMLElement) => within(canvas).getByRole("combobox", { name: "Showing" });
+
+export const Now: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: /^Now/ })).toHaveAttribute("aria-selected", "true");
+    await expect(canvas.getByRole("tabpanel", { name: /^Now/ })).toBeVisible();
+    await expect(canvas.queryByRole("combobox", { name: "Showing" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Show these reports as tables" })).toBeVisible();
+  },
+};
+
+export const NothingNeedsYou: Story = {
+  // Every application Closed, so none is past the usual wait.
+  args: {
+    applications: ratedApplications.map((app) => ({ ...app, status: "closed", is_waiting: false, outcome: "no_offer", cause: "rejected" })),
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { name: "Nothing needs you this week" })).toBeVisible();
+    await expect(canvas.getByRole("tab", { name: "Now" })).toBeVisible();
+  },
+};
 
 export const NinetyDays: Story = {
+  ...progress(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "90 days" })).toBeChecked();
+    await expect(period(canvasElement)).toHaveTextContent("Last 90 days");
     await expect(totals(canvasElement).getAllByRole("definition")[0]).toHaveTextContent("8");
     await expect(canvas.getByText(/than the 90 days before$/)).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Takeaways you keep writing" })).toBeVisible();
+    await expect(canvas.getByText(/^Last 90 days · 12 weeks · \d+ in all$/)).toBeVisible();
     // Heard back leaves out the application too new to count; Interviews ahead looks two weeks on.
     await expect(totals(canvasElement).getByText("7 of 7 · 1 too new to count")).toBeVisible();
     await expect(totals(canvasElement).getByText("Interviews ahead").nextElementSibling).toHaveTextContent(/^4$/);
@@ -66,6 +90,7 @@ export const NinetyDays: Story = {
 };
 
 export const NinetyDaysNarrow: Story = {
+  ...progress(),
   globals: { viewport: { value: "mobile1", isRotated: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -76,31 +101,40 @@ export const NinetyDaysNarrow: Story = {
     const rows = within(canvas.getByRole("list", { name: "How often you pass each kind of interview" })).getAllByRole("listitem");
     const heights = rows.flatMap((row) => [row.children[0], row.children[2]].map((cell) => cell.getBoundingClientRect().height));
     await expect(heights.every((height) => height < 32)).toBe(true);
+    // The period's shorter name beside the title, and the tabs sharing the width.
+    await expect(within(period(canvasElement)).getByText("90 days")).toBeVisible();
+    await expect(within(period(canvasElement)).getByText("Last 90 days")).not.toBeVisible();
+    const title = canvas.getByRole("heading", { name: "Your activity" }).getBoundingClientRect();
+    await expect(period(canvasElement).getBoundingClientRect().top).toBeLessThan(title.bottom);
+    const tabs = canvas.getAllByRole("tab").map((tab) => tab.getBoundingClientRect());
+    await expect(tabs.every((tab) => tab.height >= 44)).toBe(true);
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 
 export const ThirtyDays: Story = {
-  ...at({ period: "30d" }),
+  ...progress({ period: "30d" }),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("radio", { name: "30 days" })).toBeChecked();
+    await expect(period(canvasElement)).toHaveTextContent("Last 30 days");
+    await expect(within(canvasElement).getByText(/^Last 30 days · 5 weeks · \d+ in all$/)).toBeVisible();
     await expect(totals(canvasElement).getAllByRole("definition")[0]).toHaveTextContent("5");
   },
 };
 
 export const AllTime: Story = {
-  ...at({ period: "all" }),
+  ...progress({ period: "all" }),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("radio", { name: "All time" })).toBeChecked();
+    await expect(period(canvasElement)).toHaveTextContent("All time");
     await expect(within(canvasElement).queryByText(/than the .* before$/)).not.toBeInTheDocument();
   },
 };
 
 export const Tables: Story = {
+  ...progress(),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show these reports as tables" }));
-    await expect(canvas.getAllByRole("table")).toHaveLength(4);
+    await expect(canvas.getAllByRole("table")).toHaveLength(3);
     // Each week's three numbers, each step's share, and each category's record.
     const weeks = canvas.getByRole("table", { name: "Applications sent each week, and how many heard back" });
     await expect(within(weeks).getByRole("row", { name: "Week of Nov 9 1 0 0 1" })).toBeInTheDocument();
@@ -112,6 +146,7 @@ export const Tables: Story = {
 };
 
 export const TooFewToRate: Story = {
+  ...progress(),
   // Every application still Active, so only an interview with a later one is known to be passed.
   args: {
     applications: applications.map((app) => ({
@@ -130,18 +165,32 @@ export const TooFewToRate: Story = {
   },
 };
 
+export const Improve: Story = {
+  ...at({ tab: "improve" }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: "Improve" })).toHaveAttribute("aria-selected", "true");
+    const takeaways = canvas.getByRole("region", { name: "Takeaways you keep writing" });
+    await expect(within(takeaways).getByText("All time · from your interview notes")).toBeVisible();
+  },
+};
+
 export const NoRepeatedTakeaways: Story = {
+  ...at({ tab: "improve" }),
   args: { applications },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { name: "Nothing to go on yet" })).toBeVisible();
   },
 };
 
 export const NothingInThePeriod: Story = {
-  ...at({ period: "30d" }),
+  ...progress({ period: "30d" }),
   args: { applications: applications.map((app) => ({ ...app, applied_on: "2026-01-05", interviews: [] })) },
   play: async ({ canvasElement }) => {
     await expect(totals(canvasElement).getAllByRole("definition")[0]).toHaveTextContent("0");
-    await expect(within(canvasElement).getAllByText("No applications sent in this period.").length).toBeGreaterThan(0);
+    await expect(within(canvasElement).getByText("No applications sent in these weeks.")).toBeVisible();
   },
 };
+
+export const ProgressDark: Story = { ...NinetyDays, globals: { theme: "dark" } };
+export const NowDark: Story = { ...Now, globals: { theme: "dark" } };

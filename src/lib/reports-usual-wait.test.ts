@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import { getReports, ghostedDays, ghostedIn, isGhosted, needsNudge, usualWait } from "@/lib/reports";
+import { ghostedDays, ghostedIn, isGhosted, needsNudge, usualWait } from "@/lib/reports";
 import type { Application, Interview } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). Times are local, so days count the same in
@@ -85,8 +85,6 @@ describe("The usual wait for a first reply", () => {
     // An interview added on its own day, before its time, counts.
     const onTime = application("on-time", { applied_on: "2026-10-01", interviews: [talk("on-time-1", oct(6), { created_at: oct(5) })] });
     expect(usualWait([...apps, onTime])).toMatchObject({ firstReply: 5, fromHistory: true });
-    // The days-to-a-first-reply card leaves it out too.
-    expect(getReports([bulk], "all", NOW).replies).toEqual([]);
   });
 });
 

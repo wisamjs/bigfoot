@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import {
-  busiestWeek,
-  getReports,
-  heardBack,
-  middleDays,
-  parseReportPeriod,
-  passed,
-  plural,
-  takeawaySource,
-  weakestStep,
-} from "@/lib/reports";
+import { getReports, heardBack, parseReportPeriod, parseReportTab, passed, plural, takeawaySource, weakestStep } from "@/lib/reports";
 import type { Application } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). The last 30 days run from 12 October, the 30
@@ -69,6 +59,13 @@ describe("reports", () => {
     expect(parseReportPeriod("all")).toBe("all");
     expect(parseReportPeriod(null)).toBe("90d");
     expect(parseReportPeriod("1y")).toBe("90d");
+  });
+
+  it("reads a tab from the URL, Now for anything else", () => {
+    expect(parseReportTab("progress")).toBe("progress");
+    expect(parseReportTab("improve")).toBe("improve");
+    expect(parseReportTab(null)).toBe("now");
+    expect(parseReportTab("later")).toBe("now");
   });
 
   it("counts heard back as an interview, or Closed with a cause that is the company's answer", () => {
@@ -132,12 +129,6 @@ describe("reports", () => {
     expect(getReports([], "all", NOW).weeks).toHaveLength(1);
   });
 
-  it("names the busiest week, the latest of a tie, and none when every week is empty", () => {
-    const weeks = getReports(apps, "30d", NOW).weeks;
-    expect(busiestWeek(weeks)?.start).toEqual(new Date(2026, 9, 19));
-    expect(busiestWeek(getReports([], "30d", NOW).weeks)).toBeNull();
-  });
-
   it("follows every application, all time, round by round to Offer, each step's share of the one before", () => {
     const { steps, lateCause } = getReports(apps, "30d", NOW).funnel;
     expect(steps).toEqual([
@@ -168,19 +159,6 @@ describe("reports", () => {
     // One that stopped at round 2 breaks it, and so do too few.
     expect(getReports([...late, filled("f4", 2)], "all", NOW).funnel.lateCause).toBeNull();
     expect(getReports(late.slice(1), "all", NOW).funnel.lateCause).toBeNull();
-  });
-
-  it("counts days to a first reply, the first interview added or a closed date, shortest first", () => {
-    const reports = getReports(apps, "30d", NOW);
-    expect(reports.replies).toEqual([
-      { company: "Birch", days: 4 },
-      { company: "Maple", days: 4 },
-      { company: "Aspen", days: 6 },
-    ]);
-    expect(middleDays(reports.replies)).toBe(4);
-    expect(middleDays([])).toBeNull();
-    // Active with no answer: Cedar. Larch was withdrawn, so isn't waiting on one.
-    expect(reports.waitingOnReply).toEqual([{ company: "Cedar", days: 1 }]);
   });
 
   it("leaves categories with fewer than 3 passed or not-passed interviews out of the pass rates, and names them", () => {
@@ -225,16 +203,6 @@ describe("reports", () => {
     expect(getReports(offers, "30d", NOW).passRates.rows).toHaveLength(2);
   });
 
-  it("says where every application of the period stands, in order of progress, Applied apart from Waiting, a Closed one by outcome", () => {
-    expect(getReports(apps, "30d", NOW).standings.map(({ label, count }) => [label, count])).toEqual([
-      ["Waiting", 1],
-      ["Applied", 1],
-      ["Offer", 1],
-      ["Closed · Rejected", 1],
-      ["Closed · Withdrawn", 1],
-    ]);
-  });
-
   it("lists takeaways written more than once, matched without case or spaces, naming the latest", () => {
     const [takeaway, ...rest] = getReports(apps, "30d", NOW).takeaways;
     expect(rest).toEqual([]);
@@ -242,12 +210,24 @@ describe("reports", () => {
     expect(takeawaySource(takeaway)).toBe("Recruiter, Maple");
   });
 
+  it("counts takeaways all time, whatever the period", () => {
+    const old = application("old", {
+      company: "Old",
+      applied_on: "2026-01-05",
+      interviews: [
+        talk("o1", "2026-01-10T15:00:00Z", { takeaway: "Slow down." }),
+        talk("o2", "2026-01-20T15:00:00Z", { takeaway: "Slow down." }),
+      ],
+    });
+    expect(getReports([old], "30d", NOW).takeaways).toEqual(getReports([old], "all", NOW).takeaways);
+    expect(getReports([old], "30d", NOW).takeaways.map((t) => t.text)).toEqual(["Slow down."]);
+  });
+
   it("shows zeroes for a period with nothing in it", () => {
     const reports = getReports(apps, "30d", new Date(2027, 5, 1));
     expect(reports.totals).toMatchObject({ sent: 0, change: 0, heardBack: 0, tooNew: 0, interviewsAhead: 0, offers: [] });
     expect(getReports([], "all", NOW).funnel.steps.map((step) => step.value)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(weakestStep(getReports([], "all", NOW).funnel.steps)).toBeNull();
-    expect(reports.standings).toEqual([]);
   });
 
   it("counts an Offer in the totals only in the period its application was sent", () => {
@@ -270,20 +250,6 @@ describe("reports", () => {
   it("names one or many", () => {
     expect(plural(1, "day", "days")).toBe("1 day");
     expect(plural(0, "day", "days")).toBe("0 days");
-  });
-
-  it("orders ties by company: replies, and applications still waiting", () => {
-    const waiting = ["Oak", "Ash"].map((company) => application(company.toLowerCase(), { company, applied_on: "2026-11-02" }));
-    const replied = ["Pine", "Fir"].map((company) =>
-      application(company.toLowerCase(), {
-        company,
-        applied_on: "2026-11-02",
-        interviews: [talk(`${company}-i`, "2026-11-04T15:00:00Z")],
-      }),
-    );
-    const reports = getReports([...waiting, ...replied], "30d", NOW);
-    expect(reports.waitingOnReply.map((reply) => reply.company)).toEqual(["Ash", "Oak"]);
-    expect(reports.replies.map((reply) => reply.company)).toEqual(["Fir", "Pine"]);
   });
 
   it("shows at most three repeated takeaways, a tie in count by the latest", () => {
@@ -323,8 +289,6 @@ describe("reports", () => {
     });
     const reports = getReports([offer, ended, noTime], "30d", NOW);
     expect(reports.totals.offers).toEqual([{ company: "Offer Co", rounds: 0 }]);
-    expect(reports.standings.map((row) => row.id)).toContain("closed-none");
-    expect(reports.replies).toEqual([]);
   });
 
   it("counts an application too new only while it's Active, hasn't heard back, and is newer than the usual wait", () => {
