@@ -70,3 +70,20 @@ describe("Reports' period", () => {
     expect(screen.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
   });
 });
+
+describe("Reports' Needs a nudge", () => {
+  it("comes first, all time, whatever the period, listing an application past the usual wait", () => {
+    // Applied 70 days ago with no reply: past the 14 days used until 5 have heard back.
+    const quiet = application("quiet", { company: "Quarry", applied_on: "2026-09-01", waiting_since: "2026-09-01" });
+    window.history.replaceState(null, "", "/reports?period=30d");
+    render(<ReportsView applications={[recent, quiet]} />);
+    const regions = screen.getAllByRole("region");
+    expect(regions[0]).toHaveAccessibleName("Past your usual wait");
+    expect(within(regions[0]).getByRole("listitem")).toHaveTextContent(/^Quarry, Engineer: no reply in 70 days\./);
+  });
+
+  it("is left out when nothing is past the usual wait", () => {
+    render(<ReportsView applications={[recent]} />);
+    expect(screen.queryByRole("region", { name: "Past your usual wait" })).not.toBeInTheDocument();
+  });
+});

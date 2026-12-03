@@ -11,8 +11,12 @@ import {
 /** What the Close dialog holds: the outcome, the cause, and the outcome note as typed. */
 export type Ending = { outcome: Outcome; cause: Cause | null; note: string };
 
-/** Where the Close dialog starts: the application's ending as saved, or No offer, no cause, and no note. */
-export function startingEnding(app: Pick<Application, "outcome" | "cause" | "outcome_note">): Ending {
+/**
+ * Where the Close dialog starts: the application's ending as saved, or No offer, no cause, and no note.
+ * Closing with `cause` (Reports' Close as No response) starts on it and the outcome it goes with.
+ */
+export function startingEnding(app: Pick<Application, "outcome" | "cause" | "outcome_note">, cause?: Cause): Ending {
+  if (cause) return { outcome: causeOutcome(cause), cause, note: app.outcome_note ?? "" };
   return { outcome: app.outcome ?? "no_offer", cause: app.cause, note: app.outcome_note ?? "" };
 }
 

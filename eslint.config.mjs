@@ -93,6 +93,7 @@ const ALLOWED_ARBITRARY_VALUES = [
   "grid-cols-[minmax(0,2fr)_minmax(0,1fr)]", // The journey: Where things stand, then Interviews.
   "grid-cols-[minmax(0,1fr)_300px]", // The landing hero: its words, then Bigfoot at 300px.
   "grid-cols-[minmax(0,1fr)_auto]", // An interview's heading: its title, then its controls.
+  "grid-cols-[minmax(0,1fr)_auto_auto]", // Reports' Needs a nudge rows: names, the wait, its action.
   "grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto]", // Reports' bar rows: a name up to 7rem, the bar, its number.
   "grid-cols-[2fr_1fr]", // The landing footer: Bigfoot's line, then its links.
   "grid-cols-[184px_minmax(0,1fr)_16px]", // Home's applications rows: badge, names, chevron.
@@ -304,7 +305,9 @@ const eslintConfig = defineConfig([
               // The interviews page's Add interview is the applications feature's, as Home's is.
               interviews: ["applications", "shell"],
               journey: ["shell"],
-              reports: ["shell"],
+              // Reports' Needs a nudge closes an application in the applications feature's Close dialog,
+              // which needs that feature's interview answers and dates.
+              reports: ["applications", "shell"],
               // The landing page draws the applications list as a picture; it moves to shared
               // later. Sign in is the auth feature's.
               landing: ["applications", "auth", "shell"],

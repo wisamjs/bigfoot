@@ -3,12 +3,16 @@
 import { dayKey, weekOf } from "@/lib/calendar";
 import {
   applicationProgress,
+  byInterviewOrder,
   calendarDaysBetween,
   CAUSES,
   categoryLabel,
   INTERVIEW_CATEGORIES,
+  lastCompletedInterview,
   parseDay,
   PROGRESS_VALUES,
+  roundNumber,
+  waitGroup,
   type Application,
   type Cause,
   type Interview,
@@ -186,27 +190,31 @@ function funnel(sent: Application[]): Bar[] {
   ];
 }
 
-/**
- * Days from applying to the first answer: the first interview added, or the closed date of one that
- * ended without an interview. Shortest first.
- */
+/** Days from applying to the first reply, for every heard-back application whose first reply is known. Shortest first. */
 function replies(sent: Application[]): Reply[] {
   return sent
-    .filter(heardBack)
     .flatMap((app) => {
-      const answered = firstAnswer(app);
-      if (answered === null) return [];
-      return [{ company: app.company, days: Math.max(0, calendarDaysBetween(parseDay(app.applied_on), parseDay(answered))) }];
+      const days = daysToFirstReply(app);
+      return days === null ? [] : [{ company: app.company, days }];
     })
     .toSorted((a, b) => a.days - b.days || a.company.localeCompare(b.company));
 }
 
-function firstAnswer(app: Application): string | null {
-  const added = app.interviews
-    .map((i) => i.created_at)
-    .filter(Boolean)
-    .toSorted()[0];
-  return added ?? app.closed_on;
+/**
+ * Days from applying to the first reply of a heard-back application: its first interview added, or
+ * its closed date when it closed without one. Interviews added after their own date (entered in
+ * bulk) are left out, as their added date isn't when the company replied; null when none is left.
+ */
+function daysToFirstReply(app: Application): number | null {
+  if (!heardBack(app)) return null;
+  const replied =
+    app.interviews.length === 0
+      ? app.closed_on
+      : (app.interviews
+          .filter((i) => i.created_at && !(i.at !== null && Date.parse(i.created_at) > Date.parse(i.at)))
+          .map((i) => i.created_at)
+          .toSorted()[0] ?? null);
+  return replied === null ? null : Math.max(0, calendarDaysBetween(parseDay(app.applied_on), parseDay(dayOf(replied))));
 }
 
 function waitingOnReply(sent: Application[], today: Date): Reply[] {
@@ -280,4 +288,80 @@ function latestFirst(a: Completed, b: Completed): number {
 /** Where a repeated takeaway was last written: its interview category and company. */
 export function takeawaySource({ category, company }: Pick<RepeatedTakeaway, "category" | "company">): string {
   return `${categoryLabel(category)}, ${company}`;
+}
+
+/** Until this many applications have heard back, the usual wait for a first reply is `FIRST_REPLY_FALLBACK` days. */
+const FIRST_REPLIES_NEEDED = 5;
+const FIRST_REPLY_FALLBACK = 14;
+/** Fewer gaps between rounds than this, and no application is Gone quiet. */
+const ROUND_GAPS_NEEDED = 3;
+
+/**
+ * Usual wait (GLOSSARY.md), from all the applications: `firstReply` is 14 days until `fromHistory`
+ * (5 heard back); `betweenRounds` is null with fewer than 3 gaps between rounds.
+ */
+export type UsualWait = { firstReply: number; fromHistory: boolean; betweenRounds: number | null };
+
+export function usualWait(applications: Application[]): UsualWait {
+  const replies = applications.flatMap((app) => daysToFirstReply(app) ?? []).toSorted((a, b) => a - b);
+  const fromHistory = replies.length >= FIRST_REPLIES_NEEDED;
+  const gaps = applications.flatMap(roundGaps).toSorted((a, b) => a - b);
+  return {
+    // The nearest-rank 90th percentile: the smallest wait that 9 in 10 replies came within.
+    firstReply: fromHistory ? replies[Math.ceil(replies.length * 0.9) - 1] : FIRST_REPLY_FALLBACK,
+    fromHistory,
+    betweenRounds: gaps.length >= ROUND_GAPS_NEEDED ? gaps[Math.floor((gaps.length - 1) / 2)] : null,
+  };
+}
+
+/** Days between each Completed interview of an application and the next. */
+function roundGaps(app: Application): number[] {
+  const days = completedInterviews(app)
+    .toSorted(byInterviewOrder)
+    .map((i) => parseDay(i.at!));
+  return days.slice(1).map((day, i) => calendarDaysBetween(days[i], day));
+}
+
+/** Days from `since` (a date or a timestamp) to `today`, never below zero. */
+function daysSince(since: string, today: Date): number {
+  return Math.max(0, calendarDaysBetween(parseDay(since), today));
+}
+
+/**
+ * Ghosted (GLOSSARY.md): Applied, with no interviews yet, for longer than the usual wait for a first
+ * reply. Worked out, never stored; it stays Active.
+ */
+export function isGhosted(app: Application, usual: UsualWait, today: Date): boolean {
+  return waitGroup(app) === "applied" && daysSince(app.applied_on, today) > usual.firstReply;
+}
+
+/**
+ * One row of the Needs a nudge card: a Ghosted application and its days since applying, or a Gone
+ * quiet one, its days since its last Completed interview, that interview's round, and the usual
+ * gap between rounds.
+ */
+export type Nudge =
+  | { kind: "ghosted"; application: Application; days: number }
+  | { kind: "gone-quiet"; application: Application; days: number; round: number; usually: number };
+
+export type NeedsNudge = { usual: UsualWait; nudges: Nudge[] };
+
+/**
+ * Needs a nudge (GLOSSARY.md): every Gone quiet application, then every Ghosted one, each longest
+ * wait first. Gone quiet is Waiting for more than twice the usual gap between rounds.
+ */
+export function needsNudge(applications: Application[], today: Date): NeedsNudge {
+  const usual = usualWait(applications);
+  const usually = usual.betweenRounds;
+  const goneQuiet = applications.flatMap((app): Nudge[] => {
+    const last = lastCompletedInterview(app);
+    if (usually === null || waitGroup(app) !== "waiting" || last === null) return [];
+    const days = daysSince(app.waiting_since ?? last.at!, today);
+    return days > 2 * usually ? [{ kind: "gone-quiet", application: app, days, round: roundNumber(app, last), usually }] : [];
+  });
+  const ghosted = applications
+    .filter((app) => isGhosted(app, usual, today))
+    .map((app): Nudge => ({ kind: "ghosted", application: app, days: daysSince(app.applied_on, today) }));
+  const longestFirst = (a: Nudge, b: Nudge) => b.days - a.days || a.application.company.localeCompare(b.application.company);
+  return { usual, nudges: [...goneQuiet.toSorted(longestFirst), ...ghosted.toSorted(longestFirst)] };
 }

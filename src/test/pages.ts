@@ -62,7 +62,14 @@ export const user: CurrentUser = {
 /** An interview of `app` `days` from today; completed when that is before 9:30 today. */
 function round(app: string, id: string, fields: Partial<Interview> & Pick<Interview, "category" | "title">, days: number, hour: number) {
   const at = on(days, hour);
-  return interview(`${app}-${id}`, { application_id: app, at, completed: Date.parse(at) < NOW.getTime(), ...fields });
+  // Booked three days ahead, so Reports counts its first reply from then.
+  return interview(`${app}-${id}`, {
+    application_id: app,
+    at,
+    completed: Date.parse(at) < NOW.getTime(),
+    created_at: on(days - 3, 9),
+    ...fields,
+  });
 }
 
 /** An Active application; Waiting when nothing is ahead. */

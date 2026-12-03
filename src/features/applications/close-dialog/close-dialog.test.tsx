@@ -140,4 +140,16 @@ describe("Close dialog", () => {
     // Edit outcome… keeps the closed date: only the ending is sent.
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ outcome: "offer", cause: "declined_offer", outcome_note: null });
   });
+
+  it("starts on a given cause and the outcome it goes with, as Reports' Close as No response opens it", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn<(changes: ApplicationChanges) => Promise<SaveResult>>(async () => ({ ok: true }));
+    const oak = application("oak", { company: "Oak", applied_on: "2026-11-01" });
+    render(<CloseDialog app={oak} cause="no_response" open onConfirm={onConfirm} onClose={vi.fn()} />);
+    const dialog = screen.getByRole("dialog", { name: "Close application" });
+    expect(within(dialog).getByRole("radio", { name: "No offer" })).toBeChecked();
+    expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("No response");
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ ...DEFAULTS, cause: "no_response", interviews: [] });
+  });
 });
