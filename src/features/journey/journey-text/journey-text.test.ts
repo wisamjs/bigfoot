@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOCKED_MESSAGE, viewerCopy, type JourneyApplication, type ScheduledJourneyInterview } from "@/lib/journey";
-import { journeyNext, journeyStatus, passcodeError, progressLabel } from "@/features/journey/journey-text/journey-text";
+import { journeyNext, journeyStatus, monthName, passcodeError, progressLabel } from "@/features/journey/journey-text/journey-text";
 
 // Local times: the tests check the viewer's own day, whatever time zone they run in.
 const NOW = new Date(2026, 10, 25, 9, 0); // Wed, Nov 25
@@ -13,6 +13,7 @@ function interview(at: string, title = "Technical"): ScheduledJourneyInterview {
 function app(fields: Partial<JourneyApplication> = {}): JourneyApplication {
   return {
     company: "Acme",
+    company_number: 1,
     title: "Engineer",
     applied_on: "2026-11-02",
     offer: false,
@@ -84,5 +85,12 @@ describe("passcodeError", () => {
 
   it("says to wait when a try was turned away before it reached the server (BIG-19)", () => {
     expect(passcodeError("busy", false, "Wisam Zaghal")).toBe("Too many tries from this network. Wait a minute and try again.");
+  });
+});
+
+describe("monthName", () => {
+  it("names the month and its count, this month so far", () => {
+    expect(monthName({ start: new Date(2026, 9, 1), count: 7, current: false })).toBe("October: 7 interviews");
+    expect(monthName({ start: new Date(2026, 10, 1), count: 1, current: true })).toBe("November so far: 1 interview");
   });
 });

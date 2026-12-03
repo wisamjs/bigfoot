@@ -2,14 +2,15 @@
 
 import type { ReactNode } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
-import { cn } from "cn";
+import { ColumnBars } from "@/components/shared";
 import { plural, type Week } from "@/lib/reports";
 import { shortDay } from "@/lib/format";
 
 // Plain bars rather than a chart library: each chart is a list a screen reader reads as text, and
-// every number is printed, as phones can't hover and a dozen bars are too narrow to tap.
+// every number is printed, as phones can't hover and a dozen bars are too narrow to tap. The weeks'
+// columns are the shared ColumnBars, which the journey's months use too.
 
-/** How tall or long a bar is, as a share of the largest. */
+/** How long a bar is, as a share of the largest. */
 function share(value: number, max: number): string {
   return `${max === 0 ? 0 : Math.round((value / max) * 100)}%`;
 }
@@ -28,48 +29,20 @@ export function weekName(week: Week): string {
   return `${week.current ? "This week" : `Week of ${shortDay(week.start)}`}: ${plural(week.count, "application", "applications")}`;
 }
 
-/** A bar per week, this week's in the brand colour, each with its count over it. */
+/** A bar per week, this week's lighter, each with its count over it while they're wide enough. */
 export function WeekBars({ weeks, label }: { weeks: Week[]; label: string }) {
-  const max = Math.max(0, ...weeks.map((w) => w.count));
-  const counted = weeks.length <= COUNTED_WEEKS;
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {/* Room over the tallest bar for its count. */}
-      <ul aria-label={label} className="m-0 flex h-40 list-none items-end gap-1 border-b border-line-medium p-0 pt-5 sm:gap-2">
-        {weeks.map((week) => (
-          <li key={week.start.toISOString()} className="flex h-full min-w-0 flex-1 items-end">
-            <span className="sr-only">{weekName(week)}</span>
-            <span
-              aria-hidden
-              title={weekName(week)}
-              style={{ height: share(week.count, max) }}
-              // This week, still under way, in a lighter brand colour; the axis names it too.
-              className={cn("relative block min-h-1 w-full rounded-t-control", week.current ? "bg-brand/50" : "bg-brand")}
-            >
-              {counted && week.count > 0 && (
-                <span className="absolute inset-x-0 bottom-full mb-0.5 text-center text-xs font-semibold text-heading tabular-nums">
-                  {week.count}
-                </span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div aria-hidden className="flex gap-1 sm:gap-2">
-        {weeks.map((week, i) => (
-          // Each label centred under its bar; the last ends at the axis's end, never past the card.
-          <span
-            key={week.start.toISOString()}
-            className={cn(
-              "flex min-w-0 flex-1 text-xs whitespace-nowrap text-body",
-              i === weeks.length - 1 ? "justify-end" : "justify-center",
-            )}
-          >
-            {labelled(i, weeks.length) ? week.label : ""}
-          </span>
-        ))}
-      </div>
-    </div>
+    <ColumnBars
+      label={label}
+      counted={weeks.length <= COUNTED_WEEKS}
+      columns={weeks.map((week, i) => ({
+        key: week.start.toISOString(),
+        count: week.count,
+        current: week.current,
+        name: weekName(week),
+        label: labelled(i, weeks.length) ? week.label : "",
+      }))}
+    />
   );
 }
 

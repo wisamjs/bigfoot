@@ -325,15 +325,26 @@ export const northwindWithPanel: Application = {
 /** The search with Unscheduled interviews: Harbour has only one ahead, Northwind has one after a Scheduled one. */
 export const unscheduledApplications = [lumen, tilth, northwindWithPanel, fernway, harbour, cobalt, brightwater, plinth];
 
-/** The journey a viewer sees of `apps`: Active applications and Offers, and when the other Closed applications' interviews happened. */
+/**
+ * The journey a viewer sees of `apps`: Active applications and Offers, when the other Closed
+ * applications' interviews happened, and a number for each company, by first application, as the API gives them.
+ */
 function journeyOf(apps: Application[]): Journey {
+  const byApplied = apps.toSorted((a, b) => a.applied_on.localeCompare(b.applied_on));
+  const numbers = new Map<string, number>();
+  for (const a of byApplied) {
+    const key = a.company.trim().toLowerCase();
+    if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
+  }
+  const companyNumber = (a: Application) => numbers.get(a.company.trim().toLowerCase()) ?? 0;
   return {
     shared_by: user.name,
-    applications: apps
+    first_applied_on: byApplied[0]?.applied_on ?? null,
+    applications: byApplied
       .filter((a) => !isClosed(a) || a.outcome === "offer")
-      .toSorted((a, b) => a.applied_on.localeCompare(b.applied_on))
       .map((a) => ({
         company: a.company,
+        company_number: companyNumber(a),
         title: a.title,
         applied_on: a.applied_on,
         offer: a.outcome === "offer",
@@ -341,11 +352,11 @@ function journeyOf(apps: Application[]): Journey {
         waiting_since: a.waiting_since,
         interviews: a.interviews.map(({ category, title, at, completed }) => ({ category, title, at, completed })),
       })),
-    // The other Closed applications give only when their completed interviews happened.
+    // The other Closed applications give only when their completed interviews happened, and their company's number.
     other_completed_interviews: apps
       .filter((a) => isClosed(a) && a.outcome !== "offer")
-      .flatMap((a) => a.interviews.flatMap((i) => (i.completed && i.at !== null ? [i.at] : [])))
-      .toSorted(),
+      .flatMap((a) => a.interviews.flatMap((i) => (i.completed && i.at !== null ? [{ at: i.at, company_number: companyNumber(a) }] : [])))
+      .toSorted((a, b) => a.at.localeCompare(b.at)),
   };
 }
 

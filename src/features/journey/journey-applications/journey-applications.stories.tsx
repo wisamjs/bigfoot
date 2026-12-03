@@ -56,6 +56,7 @@ export const LongText: Story = {
     applications: [
       {
         company: "The Extraordinarily Long-Named Biotechnology and Agricultural Research Collective",
+        company_number: 9,
         title: "Senior Director of Engineering, Machine Learning Infrastructure and Developer Platforms",
         applied_on: journey.applications[0].applied_on,
         offer: false,

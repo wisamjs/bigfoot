@@ -14,6 +14,7 @@ const fullDayWithYearFormat = formatter({ weekday: "long", month: "long", day: "
 const dayWithYearFormat = formatter({ month: "short", day: "numeric", year: "numeric" });
 const timeFormat = formatter({ hour: "numeric", minute: "2-digit" });
 const monthYearFormat = formatter({ month: "long", year: "numeric" });
+const longMonthFormat = formatter({ month: "long" });
 const shortMonthFormat = formatter({ month: "short" });
 const shortWeekdayFormat = formatter({ weekday: "short" });
 const longWeekdayFormat = formatter({ weekday: "long" });
@@ -76,6 +77,11 @@ export function dayTimeWithYear(date: Date): string {
 /** A calendar's month. */
 export function monthYear(date: Date): string {
   return monthYearFormat.format(date);
+}
+
+/** A month's name alone, as in "since September". */
+export function longMonth(date: Date): string {
+  return longMonthFormat.format(date);
 }
 
 /** A date tile's month. */
