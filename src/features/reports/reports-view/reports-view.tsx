@@ -2,65 +2,98 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
-import { Badge, Button, Card, Skeleton, ToggleGroup, ToggleGroupItem } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  CardTitle,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui";
 import { useToday } from "@/hooks/use-today";
-import { CategoryBadge, ChartCard, GROUP_TONE, TakeawayBox } from "@/components/shared";
+import { CategoryBadge, ChartCard, EmptyState, MagnifierBigfoot, PeekOverBigfoot, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
 import { barCells, BarRows, noReply, ReportTable, WeekBars, weekLabel, type BarRow } from "@/features/reports/report-charts/report-charts";
 import { categoryLabel, type Application, type Cause } from "@/lib/applications";
-import { shortDay } from "@/lib/format";
 import {
   AHEAD_DAYS,
-  busiestWeek,
   causeLabel,
   getReports,
-  middleDays,
   needsNudge,
   parseReportPeriod,
+  parseReportTab,
   plural,
   REPORT_PERIOD_LABELS,
   REPORT_PERIODS,
   takeawaySource,
   weakestStep,
+  type NeedsNudge,
   type ReportPeriod,
+  type ReportTab,
   type Step,
   type Reports,
   type Totals,
 } from "@/lib/reports";
 
+/** The tab, in the URL as `?tab=progress` (none for Now), so a reload or a shared link opens the same one. */
+export const TAB_PARAM = "tab";
 /** The period, in the URL as `?period=30d`, so a reload or a shared link opens the same one. */
 export const PERIOD_PARAM = "period";
 
-/**
- * Needs a nudge, which counts all time, then the period control and every card, worked out in the
- * browser, which alone knows the viewer's days; until then, the cards' shapes.
- */
-export function ReportsView({ applications }: { applications: Application[] }) {
-  const period = parseReportPeriod(useSearchParams().get(PERIOD_PARAM));
-  const today = useToday();
-  return (
-    <>
-      {today && <NeedsANudge needsNudge={needsNudge(applications, today)} />}
-      <PeriodControl period={period} />
-      {today ? <ReportCards reports={getReports(applications, period, today)} /> : <ReportCardsSkeleton />}
-    </>
-  );
+/** The line under the heading: the question the tab answers. */
+const TAB_LEADS: Record<ReportTab, string> = {
+  now: "What to do this week.",
+  progress: "How your search is going.",
+  improve: "What’s working, and where to aim.",
+};
+
+/** The line under the page's heading, which changes with the tab. */
+export function ReportsLead() {
+  return <p className="m-0 type-lead text-body">{TAB_LEADS[parseReportTab(useSearchParams().get(TAB_PARAM))]}</p>;
 }
 
-function ReportCards({ reports }: { reports: Reports }) {
+/**
+ * Now, Progress, and Improve, each pick a history entry, so Back returns to the last. The cards are
+ * worked out in the browser, which alone knows the viewer's days; until then, their shapes.
+ */
+export function ReportsView({ applications }: { applications: Application[] }) {
+  const params = useSearchParams();
+  const tab = parseReportTab(params.get(TAB_PARAM));
+  const period = parseReportPeriod(params.get(PERIOD_PARAM));
+  const today = useToday();
   const [tables, setTables] = useState(false);
+  const nudges = today && needsNudge(applications, today);
+  const reports = today && getReports(applications, period, today);
   return (
     <>
-      <TotalsCard totals={reports.totals} period={reports.period} />
-      <div className={GRID}>
-        <WeeksCard reports={reports} tables={tables} />
-        <FunnelCard reports={reports} tables={tables} />
-        <RepliesCard reports={reports} tables={tables} />
-        <PassRatesCard reports={reports} tables={tables} />
-        <StandingsCard reports={reports} />
-        {reports.takeaways.length > 0 && <TakeawaysCard reports={reports} />}
-      </div>
+      <Tabs
+        value={tab}
+        // Arrow keys move between the tabs and Enter picks one, so moving doesn't add history entries.
+        activationMode="manual"
+        onValueChange={(value) => setViewParams({ [TAB_PARAM]: value === "now" ? null : parseReportTab(value) }, { push: true })}
+      >
+        <TabsList aria-label="Reports">
+          <NowTab count={nudges ? nudges.nudges.length : 0} />
+          <TabsTrigger value="progress">Progress</TabsTrigger>
+          <TabsTrigger value="improve">Improve</TabsTrigger>
+        </TabsList>
+        <TabsContent value="now">{nudges ? <NowCards needsNudge={nudges} /> : <CardSkeleton />}</TabsContent>
+        <TabsContent value="progress">
+          {reports ? <ProgressCards reports={reports} tables={tables} /> : <ReportCardsSkeleton />}
+        </TabsContent>
+        <TabsContent value="improve">{reports ? <ImproveCards reports={reports} /> : <CardSkeleton />}</TabsContent>
+      </Tabs>
       <Button variant="link" className="self-start" aria-pressed={tables} onClick={() => setTables(!tables)}>
         {tables ? "Show these reports as charts" : "Show these reports as tables"}
       </Button>
@@ -68,16 +101,80 @@ function ReportCards({ reports }: { reports: Reports }) {
   );
 }
 
+/**
+ * Now, with a warning count of applications in Needs a nudge, heard as "5 need a nudge"; none when
+ * there are none.
+ */
+function NowTab({ count }: { count: number }) {
+  return (
+    <TabsTrigger value="now">
+      Now
+      {count > 0 && (
+        <>
+          <Badge tone="warning" pill>
+            {count}
+          </Badge>
+          <span className="sr-only"> need a nudge</span>
+        </>
+      )}
+    </TabsTrigger>
+  );
+}
+
+function NowCards({ needsNudge }: { needsNudge: NeedsNudge }) {
+  if (needsNudge.nudges.length === 0) {
+    return (
+      <Card edge="brand">
+        <EmptyState illustration={<PeekOverBigfoot className="h-auto w-56 max-w-full" />} heading="Nothing needs you this week" level={2}>
+          No application is past your usual wait.
+        </EmptyState>
+      </Card>
+    );
+  }
+  return <NeedsANudge needsNudge={needsNudge} />;
+}
+
+function ProgressCards({ reports, tables }: { reports: Reports; tables: boolean }) {
+  return (
+    <>
+      <ActivityCard totals={reports.totals} period={reports.period} />
+      <WeeksCard reports={reports} tables={tables} />
+      <div className={GRID}>
+        <FunnelCard reports={reports} tables={tables} />
+        <PassRatesCard reports={reports} tables={tables} />
+      </div>
+    </>
+  );
+}
+
+function ImproveCards({ reports }: { reports: Reports }) {
+  if (reports.takeaways.length === 0) {
+    return (
+      <Card edge="brand">
+        <EmptyState illustration={<MagnifierBigfoot className="h-auto w-56 max-w-full" />} heading="Nothing to go on yet" level={2}>
+          When you write the same takeaway for next time after more than one interview, it shows here.
+        </EmptyState>
+      </Card>
+    );
+  }
+  return <TakeawaysCard reports={reports} />;
+}
+
 /** Two cards to a row where there is room beside the sidebar, one below 1100 px. */
 const GRID = "grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-2";
 
-/** The totals' and four cards' shapes, for the page's loading state and before the browser knows today. */
+function CardSkeleton() {
+  return <Skeleton className="h-60 w-full rounded-card" />;
+}
+
+/** Progress's shapes: the activity card, the weekly bars, and two cards to a row. */
 export function ReportCardsSkeleton() {
   return (
     <>
-      <Skeleton className="h-36 w-full rounded-card" />
+      <Skeleton className="h-44 w-full rounded-card" />
+      <Skeleton className="h-72 w-full rounded-card" />
       <div className={GRID}>
-        {[0, 1, 2, 3].map((card) => (
+        {[0, 1].map((card) => (
           <Skeleton key={card} className="h-72 w-full rounded-card" />
         ))}
       </div>
@@ -85,28 +182,35 @@ export function ReportCardsSkeleton() {
   );
 }
 
-/** 30 days, 90 days, or All time; each pick is a history entry, so Back returns to the last. */
-function PeriodControl({ period }: { period: ReportPeriod }) {
-  const labelId = useId();
+/** Each period as the Select lists it. */
+const PERIOD_CHOICES: Record<ReportPeriod, string> = { "30d": "Last 30 days", "90d": "Last 90 days", all: "All time" };
+
+/** Showing: Last 30 days, Last 90 days, or All time, shortened on a phone; each pick a history entry. */
+function PeriodSelect({ period }: { period: ReportPeriod }) {
+  const id = useId();
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span id={labelId} className="text-sm font-medium text-heading">
-        Period
-      </span>
-      <ToggleGroup
-        type="single"
-        aria-labelledby={labelId}
+    <div className="flex shrink-0 items-center gap-2.5">
+      <Label htmlFor={id} className="font-normal text-body max-sm:sr-only">
+        Showing
+      </Label>
+      <Select
         value={period}
-        onValueChange={(value) =>
-          value && setViewParams({ [PERIOD_PARAM]: value === "90d" ? null : parseReportPeriod(value) }, { push: true })
-        }
+        onValueChange={(value) => setViewParams({ [PERIOD_PARAM]: value === "90d" ? null : parseReportPeriod(value) }, { push: true })}
       >
-        {REPORT_PERIODS.map((choice) => (
-          <ToggleGroupItem key={choice} value={choice} className="whitespace-nowrap">
-            {REPORT_PERIOD_LABELS[choice]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        <SelectTrigger id={id} className="min-h-11 w-auto sm:min-w-42">
+          <SelectValue>
+            <span className="sm:hidden">{REPORT_PERIOD_LABELS[period]}</span>
+            <span className="max-sm:hidden">{PERIOD_CHOICES[period]}</span>
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {REPORT_PERIODS.map((choice) => (
+            <SelectItem key={choice} value={choice}>
+              {PERIOD_CHOICES[choice]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
@@ -133,7 +237,8 @@ function heardBackText({ heardBack, sent, tooNew }: Totals): string {
     : `${heardBack} of ${counted} · ${tooNew} too new to count`;
 }
 
-function TotalsCard({ totals, period }: { totals: Totals; period: ReportPeriod }) {
+function ActivityCard({ totals, period }: { totals: Totals; period: ReportPeriod }) {
+  const titleId = useId();
   const counted = totals.sent - totals.tooNew;
   const percent = counted === 0 ? 0 : Math.round((totals.heardBack / counted) * 100);
   const metrics: { label: string; value: string; detail: string | null; success?: boolean }[] = [
@@ -149,11 +254,14 @@ function TotalsCard({ totals, period }: { totals: Totals; period: ReportPeriod }
   ];
   return (
     <Card edge="brand" asChild>
-      <section
-        aria-label={period === "all" ? "Totals for all time" : `Totals for the last ${REPORT_PERIOD_LABELS[period]}`}
-        className="p-5 sm:p-6"
-      >
-        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+      <section aria-labelledby={titleId} className="flex flex-col">
+        <CardHeader className="flex-nowrap gap-x-3">
+          <CardTitle id={titleId} className="type-card-title">
+            Your activity
+          </CardTitle>
+          <PeriodSelect period={period} />
+        </CardHeader>
+        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-6 px-4 pb-5 sm:px-6 sm:pb-6 lg:grid-cols-4">
           {metrics.map((metric) => (
             <div key={metric.label} className="flex min-w-0 flex-col gap-1">
               <dt className="order-2 text-sm font-medium text-heading">{metric.label}</dt>
@@ -171,19 +279,14 @@ function TotalsCard({ totals, period }: { totals: Totals; period: ReportPeriod }
   );
 }
 
-function WeeksCard({ reports: { weeks }, tables }: { reports: Reports; tables: boolean }) {
+function WeeksCard({ reports: { weeks, period }, tables }: { reports: Reports; tables: boolean }) {
   const total = weeks.reduce((sum, week) => sum + week.count, 0);
-  const busiest = busiestWeek(weeks);
   const label = "Applications sent each week, and how many heard back";
   return (
     <ChartCard
       title="Applications sent, and how many heard back"
-      meta={`${plural(weeks.length, "week", "weeks")} · ${total} in all`}
-      note={
-        busiest
-          ? `Your busiest week was ${busiest.current ? "this week" : shortDay(busiest.start)}, with ${plural(busiest.count, "application", "applications")}.`
-          : "No applications sent in these weeks."
-      }
+      meta={`${PERIOD_CHOICES[period]} · ${plural(weeks.length, "week", "weeks")} · ${total} in all`}
+      note={total === 0 ? "No applications sent in these weeks." : undefined}
     >
       {tables ? (
         <ReportTable
@@ -261,46 +364,8 @@ function FunnelCard({ reports: { funnel }, tables }: { reports: Reports; tables:
   );
 }
 
-/** The replies card's note on who hasn't answered yet, three at most, with their days so far. */
-function waitingText(waiting: Reports["waitingOnReply"]): string | null {
-  if (waiting.length === 0) return null;
-  const shown = waiting.slice(0, 3);
-  const more = waiting.length - shown.length;
-  const names = list([...shown.map((w) => w.company), ...(more > 0 ? [`${more} more`] : [])]);
-  const days = list(shown.map((w) => String(w.days)));
-  const verb = waiting.length === 1 ? "hasn’t" : "haven’t";
-  return `${names} ${verb} replied yet, at ${days} ${shown.length === 1 && shown[0].days === 1 ? "day" : "days"}.`;
-}
-
 function list(items: string[]): string {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-}
-
-function RepliesCard({ reports: { replies, waitingOnReply }, tables }: { reports: Reports; tables: boolean }) {
-  const middle = middleDays(replies);
-  const rows: BarRow[] = replies.map((reply, i) => ({
-    key: `${reply.company}-${i}`,
-    label: reply.company,
-    value: reply.days,
-    text: plural(reply.days, "day", "days"),
-  }));
-  const note = [
-    middle === null ? "No replies in this period." : `The middle is ${plural(middle, "day", "days")}.`,
-    waitingText(waitingOnReply),
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const label = "Days to a first reply";
-  return (
-    <ChartCard title={label} meta="From applying to the first interview booked" note={note}>
-      {rows.length > 0 &&
-        (tables ? (
-          <ReportTable label={label} head={["Application", "Days"]} rows={barCells(rows)} />
-        ) : (
-          <BarRows label={label} rows={rows} />
-        ))}
-    </ChartCard>
-  );
 }
 
 /** The pass-rate card's note: the lowest category and its latest takeaway, then the ones with too few to tell. */
@@ -342,32 +407,9 @@ function PassRatesCard({ reports: { passRates }, tables }: { reports: Reports; t
   );
 }
 
-function StandingsCard({ reports: { standings, totals } }: { reports: Reports }) {
-  return (
-    <ChartCard
-      title="Where every application stands"
-      meta={plural(totals.sent, "application", "applications")}
-      note={standings.length === 0 ? "No applications sent in this period." : undefined}
-    >
-      {standings.length > 0 && (
-        <ul aria-label="Where every application stands" className="m-0 flex list-none flex-col p-0">
-          {standings.map((row) => (
-            <li key={row.id} className="flex items-center gap-3 border-t border-line py-2.5 text-base first:border-t-0">
-              <Badge tone={GROUP_TONE[row.progress]} pill dot>
-                {row.label}
-              </Badge>
-              <span className="ml-auto font-semibold text-heading tabular-nums">{row.count}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </ChartCard>
-  );
-}
-
 function TakeawaysCard({ reports: { takeaways } }: { reports: Reports }) {
   return (
-    <ChartCard title="Takeaways you keep writing" meta="From your interview notes">
+    <ChartCard title="Takeaways you keep writing" meta="All time · from your interview notes">
       <ul aria-label="Takeaways you keep writing" className="m-0 flex list-none flex-col gap-3 p-0">
         {takeaways.map((takeaway) => (
           <TakeawayBox key={takeaway.text} source={`${plural(takeaway.times, "time", "times")} · latest ${takeawaySource(takeaway)}`}>

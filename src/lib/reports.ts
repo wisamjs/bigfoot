@@ -1,8 +1,7 @@
-// Reports (GLOSSARY.md): how the job seeker's search is going over a period, worked out each time
-// from the applications, never stored. Days are the viewer's, so call these in the browser.
+// Reports (GLOSSARY.md): what to do this week, how the job seeker's search is going, and what's
+// working, worked out each time from the applications, never stored. Days are the viewer's, so call these in the browser.
 import { dayKey, weekOf } from "@/lib/calendar";
 import {
-  applicationProgress,
   byInterviewOrder,
   calendarDaysBetween,
   CAUSES,
@@ -11,7 +10,6 @@ import {
   INTERVIEW_CATEGORIES,
   lastCompletedInterview,
   parseDay,
-  PROGRESS_VALUES,
   roundNumber,
   waitGroup,
   type Application,
@@ -30,6 +28,15 @@ export const REPORT_PERIOD_LABELS: Record<ReportPeriod, string> = { "30d": "30 d
 /** A period named in the URL (`?period=30d`), or 90 days for anything else. */
 export function parseReportPeriod(value: string | null | undefined): ReportPeriod {
   return REPORT_PERIODS.find((period) => period === value) ?? "90d";
+}
+
+/** Reports' tabs: what to do this week, how the search is going, and what's working. */
+export const REPORT_TABS = ["now", "progress", "improve"] as const;
+export type ReportTab = (typeof REPORT_TABS)[number];
+
+/** A tab named in the URL (`?tab=progress`), or Now for anything else. */
+export function parseReportTab(value: string | null | undefined): ReportTab {
+  return REPORT_TABS.find((tab) => tab === value) ?? "now";
 }
 
 const PERIOD_DAYS = { "30d": 30, "90d": 90 } as const;
@@ -112,8 +119,6 @@ export type PassRates = {
   /** The latest takeaway for next time from a completed interview in the lowest category. */
   takeaway: string | null;
 };
-export type Reply = { company: string; days: number };
-export type Standing = { id: string; label: string; progress: (typeof PROGRESS_VALUES)[number]; count: number };
 export type RepeatedTakeaway = { text: string; times: number; category: InterviewCategory; company: string };
 
 export type Reports = {
@@ -122,12 +127,9 @@ export type Reports = {
   weeks: Week[];
   /** All time, whatever the period. */
   funnel: Funnel;
-  replies: Reply[];
-  /** Applications in the period with no answer yet, Active, and their days since applying, longest first. */
-  waitingOnReply: Reply[];
   /** All time, whatever the period. */
   passRates: PassRates;
-  standings: Standing[];
+  /** All time, whatever the period. */
   takeaways: RepeatedTakeaway[];
 };
 
@@ -135,26 +137,23 @@ export type Reports = {
 export function getReports(applications: Application[], period: ReportPeriod, today: Date): Reports {
   const range = periodRange(period, today);
   const sent = applications.filter((app) => inRange(app.applied_on, range));
-  const interviews = applications.flatMap((app) =>
-    completedInterviews(app)
-      .filter((interview) => inRange(dayOf(interview.at!), range))
-      .map((interview) => ({ app, interview })),
-  );
   const tooNew = tooNewToCount(usualWait(applications), today);
   return {
     period,
     totals: totals(applications, sent, tooNew, period, today),
     weeks: weeks(applications, tooNew, period, today),
     funnel: funnel(applications),
-    replies: replies(sent),
-    waitingOnReply: waitingOnReply(sent, today),
     passRates: passRates(applications),
-    standings: standings(sent),
-    takeaways: repeatedTakeaways(interviews),
+    takeaways: repeatedTakeaways(applications),
   };
 }
 
 type Completed = { app: Application; interview: Interview };
+
+/** Every completed interview, with its application. */
+function allCompleted(applications: Application[]): Completed[] {
+  return applications.flatMap((app) => completedInterviews(app).map((interview) => ({ app, interview })));
+}
 
 /**
  * Too new to count: an Active application that hasn't heard back, applied fewer days ago than the
@@ -220,11 +219,6 @@ function weeks(applications: Application[], tooNew: (app: Application) => boolea
   });
 }
 
-/** The busiest week, the latest of any tie; null when none had an application. */
-export function busiestWeek(weeks: Week[]): Week | null {
-  return weeks.reduce<Week | null>((best, week) => (week.count > 0 && week.count >= (best?.count ?? 0) ? week : best), null);
-}
-
 /**
  * The period's Offers: applications sent in it that ended in Offer, whenever they closed. The totals
  * and the funnel both count these, so they always agree.
@@ -286,16 +280,6 @@ export function causeLabel(cause: Cause): string {
   return CAUSE_OPTIONS[cause].label;
 }
 
-/** Days from applying to the first reply, for every heard-back application whose first reply is known. Shortest first. */
-function replies(sent: Application[]): Reply[] {
-  return sent
-    .flatMap((app) => {
-      const days = daysToFirstReply(app);
-      return days === null ? [] : [{ company: app.company, days }];
-    })
-    .toSorted((a, b) => a.days - b.days || a.company.localeCompare(b.company));
-}
-
 /**
  * Days from applying to the first reply of a heard-back application: its first interview added, or
  * its closed date when it closed without one. Interviews added after their own date (entered in
@@ -311,19 +295,6 @@ function daysToFirstReply(app: Application): number | null {
           .map((i) => i.created_at)
           .toSorted()[0] ?? null);
   return replied === null ? null : Math.max(0, calendarDaysBetween(parseDay(app.applied_on), parseDay(dayOf(replied))));
-}
-
-function waitingOnReply(sent: Application[], today: Date): Reply[] {
-  return sent
-    .filter((app) => app.status === "active" && !heardBack(app))
-    .map((app) => ({ company: app.company, days: Math.max(0, calendarDaysBetween(parseDay(app.applied_on), today)) }))
-    .toSorted((a, b) => b.days - a.days || a.company.localeCompare(b.company));
-}
-
-/** The middle of the reply days, the lower middle of an even count; null with none. */
-export function middleDays(replies: Reply[]): number | null {
-  if (replies.length === 0) return null;
-  return replies[Math.floor((replies.length - 1) / 2)].days;
 }
 
 /**
@@ -343,7 +314,7 @@ const PASS_RATE_NEEDED = 3;
 
 /** How often each interview category is passed, all time, and the latest takeaway for the lowest. */
 function passRates(applications: Application[]): PassRates {
-  const done = applications.flatMap((app) => completedInterviews(app).map((interview) => ({ app, interview })));
+  const done = allCompleted(applications);
   const rates = INTERVIEW_CATEGORIES.flatMap((category): PassRate[] => {
     const results = done.filter(({ interview }) => interview.category === category).map(({ app, interview }) => passed(app, interview));
     return results.length === 0
@@ -363,32 +334,15 @@ function passRates(applications: Application[]): PassRates {
   };
 }
 
-/** Where every application sent in the period stands: one row per progress, a Closed one per cause, in order of progress. */
-function standings(sent: Application[]): Standing[] {
-  const rows = new Map<string, Standing>();
-  for (const app of sent) {
-    const progress = applicationProgress(app);
-    const id = progress.id === "closed" ? `closed-${app.cause ?? "none"}` : progress.id;
-    const row = rows.get(id) ?? { id, label: progress.label, progress: progress.id, count: 0 };
-    rows.set(id, { ...row, count: row.count + 1 });
-  }
-  return [...rows.values()].toSorted((a, b) => standingOrder(a) - standingOrder(b));
-}
-
-function standingOrder({ id, progress }: Standing): number {
-  const cause = CAUSES.findIndex((c) => `closed-${c}` === id);
-  return PROGRESS_VALUES.indexOf(progress) * 10 + (cause === -1 ? 9 : cause);
-}
-
 const TAKEAWAYS_SHOWN = 3;
 
 /**
- * Takeaways for next time written on more than one completed interview of the period, matched on
+ * Takeaways for next time written on more than one completed interview, all time, matched on
  * trimmed, case-insensitive text: most often first, then the latest. Each names its latest interview.
  */
-function repeatedTakeaways(interviews: Completed[]): RepeatedTakeaway[] {
+function repeatedTakeaways(applications: Application[]): RepeatedTakeaway[] {
   const groups = new Map<string, Completed[]>();
-  for (const done of interviews) {
+  for (const done of allCompleted(applications)) {
     const text = done.interview.takeaway?.trim();
     if (!text) continue;
     const key = text.toLowerCase();
