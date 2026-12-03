@@ -6,6 +6,7 @@ import { EDIT_PARAM } from "@/lib/routes";
 import { getApplications } from "@/lib/api";
 import { isAbandoned, prepLookBack, takeawayShowsOn } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
+import { categoryRecord } from "@/lib/repeated-questions";
 
 type Props = PageProps<"/applications/[id]/interviews/[interviewId]">;
 
@@ -38,6 +39,7 @@ async function InterviewPageBody({ params, searchParams }: Pick<Props, "params" 
       // An interview that is over, completed or Abandoned, has no prep still to come.
       lookBack={interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(applications, app, interview)}
       showsOn={takeawayShowsOn(applications, app, interview)}
+      record={categoryRecord(applications, app, interview)}
       // Add the date on the application page: Edit details opens at once.
       editDetails={search[EDIT_PARAM] === "details"}
     />

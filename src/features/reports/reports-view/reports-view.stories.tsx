@@ -169,17 +169,29 @@ export const Improve: Story = {
   ...at({ tab: "improve" }),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("tab", { name: "Improve" })).toHaveAttribute("aria-selected", "true");
+    const questions = canvas.getByRole("region", { name: "Questions you keep getting" });
+    await expect(within(questions).getAllByRole("listitem")).toHaveLength(3);
     const takeaways = canvas.getByRole("region", { name: "Takeaways you keep writing" });
     await expect(within(takeaways).getByText("All time · from your interview notes")).toBeVisible();
   },
 };
 
-export const NoRepeatedTakeaways: Story = {
+export const ImproveFiltered: Story = {
+  ...at({ tab: "improve", category: "hiring_manager" }),
+  play: async ({ canvas }) => {
+    const questions = canvas.getByRole("region", { name: "Questions you keep getting" });
+    await expect(within(questions).getByText(/^Showing Hiring manager questions ·/)).toBeVisible();
+    await expect(within(questions).getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
+export const NothingRepeats: Story = {
   ...at({ tab: "improve" }),
   args: { applications },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("heading", { name: "Nothing to go on yet" })).toBeVisible();
+    const questions = canvas.getByRole("region", { name: "Questions you keep getting" });
+    await expect(within(questions).getByText(/^Questions show here once an interviewer asks one you’ve heard before\./)).toBeVisible();
   },
 };
 

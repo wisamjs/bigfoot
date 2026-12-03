@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { application, interview } from "@/test/applications";
-import { applicationAddedHref, applicationHref, prefetchHrefs } from "@/lib/routes";
+import { applicationAddedHref, applicationHref, categoryQuestionsHref, prefetchHrefs } from "@/lib/routes";
 
 describe("prefetchHrefs (BIG-205)", () => {
   const app = application("a1", {
@@ -36,5 +36,11 @@ describe("applicationAddedHref (BIG-283)", () => {
   it("escapes an id, as applicationHref does", () => {
     expect(applicationAddedHref("a b&c")).toBe("/applications?added=a+b%26c");
     expect(applicationHref("a b")).toBe("/applications/a%20b");
+  });
+});
+
+describe("categoryQuestionsHref (BIG-356)", () => {
+  it("opens Reports' Improve tab with its questions filtered to the category", () => {
+    expect(categoryQuestionsHref("system_design")).toBe("/reports?tab=improve&category=system_design");
   });
 });

@@ -10,6 +10,7 @@ import {
   isScheduled,
   isUnscheduled,
   nextScheduledInterview,
+  parseInterviewCategory,
   prepLookBack,
   prepTakeaways,
   takeawayShowsOn,
@@ -968,5 +969,13 @@ describe("causes", () => {
 
   it("labels a Closed application's progress with its cause, or No offer", () => {
     expect(applicationProgress(application("a", { status: "closed", outcome: "no_offer" })).label).toBe("Closed · No offer");
+  });
+});
+
+describe("parseInterviewCategory (BIG-356)", () => {
+  it("reads a category from a URL, and nothing else", () => {
+    expect(parseInterviewCategory("system_design")).toBe("system_design");
+    expect(parseInterviewCategory("System design")).toBeNull();
+    expect(parseInterviewCategory(null)).toBeNull();
   });
 });

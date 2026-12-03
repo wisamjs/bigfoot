@@ -200,6 +200,30 @@ export const UpcomingWithPrepNotes: Story = {
   },
 };
 
+export const UpcomingWithRecord: Story = {
+  args: {
+    interview: upcoming,
+    record: {
+      category: upcoming.category,
+      passRate: { category: upcoming.category, passed: 1, known: 5 },
+      questions: [{ text: "Walk us through a system you designed", times: 3, companies: 2, categories: [upcoming.category] }],
+    },
+  },
+  play: async ({ canvas }) => {
+    const record = canvas.getByRole("region", { name: /^Your .+ rounds Passed 1 of 5$/ });
+    await expect(within(record).getByRole("listitem")).toHaveTextContent("Walk us through a system you designed3 times");
+    await expect(canvas.getByRole("region", { name: "Prep notes" })).toBeVisible();
+  },
+};
+
+export const CompletedWithoutRecord: Story = {
+  args: { record: UpcomingWithRecord.args!.record },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: /^Your .+ rounds/ })).not.toBeInTheDocument();
+  },
+};
+
 export const UpcomingLater: Story = {
   args: { interview: lumen.interviews[3] },
   play: async ({ canvas }) => {

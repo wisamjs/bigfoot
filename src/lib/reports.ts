@@ -334,6 +334,11 @@ function passRates(applications: Application[]): PassRates {
   };
 }
 
+/** An interview category's pass rate, all time, when it has enough passed or not-passed interviews to tell. */
+export function categoryPassRate(applications: Application[], category: InterviewCategory): PassRate | null {
+  return passRates(applications).rows.find((row) => row.category === category) ?? null;
+}
+
 const TAKEAWAYS_SHOWN = 3;
 
 /**

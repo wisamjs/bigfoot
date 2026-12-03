@@ -21,11 +21,14 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { useToday } from "@/hooks/use-today";
-import { CategoryBadge, ChartCard, EmptyState, MagnifierBigfoot, PeekOverBigfoot, TakeawayBox } from "@/components/shared";
+import { CategoryBadge, ChartCard, EmptyState, PeekOverBigfoot, TakeawayBox } from "@/components/shared";
 import { setViewParams } from "@/features/shell";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
+import { RepeatedQuestions } from "@/features/reports/repeated-questions/repeated-questions";
 import { barCells, BarRows, noReply, ReportTable, WeekBars, weekLabel, type BarRow } from "@/features/reports/report-charts/report-charts";
-import { categoryLabel, type Application, type Cause } from "@/lib/applications";
+import { categoryLabel, parseInterviewCategory, type Application, type Cause, type InterviewCategory } from "@/lib/applications";
+import { repeatedQuestions } from "@/lib/repeated-questions";
+import { REPORT_CATEGORY_PARAM } from "@/lib/routes";
 import {
   AHEAD_DAYS,
   causeLabel,
@@ -92,7 +95,17 @@ export function ReportsView({ applications }: { applications: Application[] }) {
         <TabsContent value="progress">
           {reports ? <ProgressCards reports={reports} tables={tables} /> : <ReportCardsSkeleton />}
         </TabsContent>
-        <TabsContent value="improve">{reports ? <ImproveCards reports={reports} /> : <CardSkeleton />}</TabsContent>
+        <TabsContent value="improve">
+          {reports ? (
+            <ImproveCards
+              applications={applications}
+              reports={reports}
+              category={parseInterviewCategory(params.get(REPORT_CATEGORY_PARAM))}
+            />
+          ) : (
+            <CardSkeleton />
+          )}
+        </TabsContent>
       </Tabs>
       <Button variant="link" className="self-start" aria-pressed={tables} onClick={() => setTables(!tables)}>
         {tables ? "Show these reports as charts" : "Show these reports as tables"}
@@ -147,17 +160,22 @@ function ProgressCards({ reports, tables }: { reports: Reports; tables: boolean 
   );
 }
 
-function ImproveCards({ reports }: { reports: Reports }) {
-  if (reports.takeaways.length === 0) {
-    return (
-      <Card edge="brand">
-        <EmptyState illustration={<MagnifierBigfoot className="h-auto w-56 max-w-full" />} heading="Nothing to go on yet" level={2}>
-          When you write the same takeaway for next time after more than one interview, it shows here.
-        </EmptyState>
-      </Card>
-    );
-  }
-  return <TakeawaysCard reports={reports} />;
+/** Questions you keep getting, filtered to `category` when the URL names one, then the takeaways beside it. */
+function ImproveCards({
+  applications,
+  reports,
+  category,
+}: {
+  applications: Application[];
+  reports: Reports;
+  category: InterviewCategory | null;
+}) {
+  return (
+    <div className={GRID}>
+      <RepeatedQuestions questions={repeatedQuestions(applications, category)} category={category} />
+      {reports.takeaways.length > 0 && <TakeawaysCard reports={reports} />}
+    </div>
+  );
 }
 
 /** Two cards to a row where there is room beside the sidebar, one below 1100 px. */
