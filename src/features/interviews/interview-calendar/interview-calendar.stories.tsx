@@ -101,7 +101,7 @@ export const PickedEmptyDay: Story = {
 
 // A rejected application's interview 3 days ago: the calendar keeps it once the application is Closed.
 const rejected = on("stripe", ["technical", "Rejected Loop"], -3);
-rejected.application = { ...rejected.application, status: "closed", outcome: "rejected" };
+rejected.application = { ...rejected.application, status: "closed", outcome: "no_offer", cause: "rejected" };
 const rejectedDay = new Date(rejected.interview.at);
 
 export const ClosedApplication: Story = {

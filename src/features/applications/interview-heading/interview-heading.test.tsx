@@ -90,7 +90,7 @@ describe("the interview page heading", () => {
 
   it("says Completed with the days ago, grey once the application is Closed, and shows its Closed badge", () => {
     const ago = interview("i3", { application_id: "birch", at: new Date(Date.now() - 10 * 86_400_000).toISOString() });
-    openPage(ago, application("birch", { company: "Birch", interviews: [ago], status: "closed", outcome: "rejected" }));
+    openPage(ago, application("birch", { company: "Birch", interviews: [ago], status: "closed", outcome: "no_offer", cause: "rejected" }));
     const badge = screen.getByText("Completed · 10 days ago");
     expect(badge).toHaveClass("bg-tone-gray");
     expect(screen.getByText("Closed · Rejected")).toBeInTheDocument();
@@ -399,7 +399,13 @@ describe("the interview page heading", () => {
   });
 
   it("offers Didn't happen instead of Date TBD on a Closed application, which takes the date away (BIG-222)", async () => {
-    const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [technical] });
+    const closed = application("birch", {
+      company: "Birch",
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      interviews: [technical],
+    });
     const { user } = openPage(technical, closed);
     await user.click(editButton());
     expect(within(form()).queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
@@ -413,7 +419,13 @@ describe("the interview page heading", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 10, 10, 12));
     try {
-      const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [technical] });
+      const closed = application("birch", {
+        company: "Birch",
+        status: "closed",
+        outcome: "no_offer",
+        cause: "rejected",
+        interviews: [technical],
+      });
       const { user } = openPage(technical, closed);
       await user.click(editButton());
       await user.click(within(form()).getByRole("button", { name: /^Date, / }));
@@ -431,7 +443,13 @@ describe("the interview page heading", () => {
     vi.setSystemTime(new Date(2026, 10, 28, 12));
     try {
       const never = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
-      const closed = application("birch", { company: "Birch", status: "closed", outcome: "rejected", interviews: [never] });
+      const closed = application("birch", {
+        company: "Birch",
+        status: "closed",
+        outcome: "no_offer",
+        cause: "rejected",
+        interviews: [never],
+      });
       const { user } = openPage(never, closed);
       expect(screen.getByText("Didn’t happen")).toBeInTheDocument();
       expect(screen.getByText("No date")).toBeInTheDocument();

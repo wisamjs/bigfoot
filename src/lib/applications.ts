@@ -7,9 +7,22 @@ import { DATE_TBD } from "@/lib/format";
 export const STATUSES = ["active", "closed"] as const;
 export type Status = (typeof STATUSES)[number];
 
-/** Required when an application is Closed, and only then. */
-export const OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"] as const;
+/** Outcome (GLOSSARY.md): what a Closed application got. Required when it is Closed, and only then. */
+export const OUTCOMES = ["offer", "no_offer"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
+
+/** Cause (GLOSSARY.md): why a Closed application closed, optional. */
+export const CAUSES = [
+  "rejected",
+  "position_filled",
+  "no_open_position",
+  "no_response",
+  "withdrawn",
+  "accepted",
+  "declined_offer",
+  "not_the_right_fit",
+] as const;
+export type Cause = (typeof CAUSES)[number];
 
 /** Location: how often the role is in the office (GLOSSARY.md). */
 export const LOCATIONS = ["in_office", "remote", "hybrid"] as const;
@@ -152,6 +165,8 @@ export type Application = {
   status: Status;
   /** Set exactly when the status is closed. */
   outcome: Outcome | null;
+  /** Why it closed: only while Closed, only with the outcome it goes with, and null when the job seeker gave none. */
+  cause: Cause | null;
   /**
    * Closed date: ISO date (YYYY-MM-DD) the application was closed, set then and cleared on
    * Reopen; null while Active and for one closed before Bigfoot recorded it.
@@ -274,12 +289,39 @@ export function locationText({ location, office_days }: Pick<Application, "locat
 
 export const OUTCOME_OPTIONS: Record<Outcome, Option> = {
   offer: { label: "Offer" },
+  no_offer: { label: "No offer" },
+};
+
+export const CAUSE_OPTIONS: Record<Cause, Option> = {
   rejected: { label: "Rejected" },
   position_filled: { label: "Position filled" },
-  withdrawn: { label: "Withdrawn" },
   no_open_position: { label: "No open position" },
+  no_response: { label: "No response" },
+  withdrawn: { label: "Withdrawn" },
+  accepted: { label: "Accepted" },
+  declined_offer: { label: "Declined offer" },
   not_the_right_fit: { label: "Not the right fit" },
 };
+
+/** The causes grouped by who ended it, as the Close dialog lists them. */
+export const CAUSE_GROUPS: readonly { label: string; causes: readonly Cause[] }[] = [
+  { label: "They ended it", causes: ["rejected", "position_filled", "no_open_position", "no_response"] },
+  { label: "You ended it", causes: ["withdrawn", "accepted", "declined_offer"] },
+  { label: "Mutual", causes: ["not_the_right_fit"] },
+];
+
+const OFFER_CAUSES: ReadonlySet<Cause> = new Set(["accepted", "declined_offer"]);
+
+/** The outcome a cause goes with: Accepted and Declined offer with an Offer, the rest with No offer. */
+export function causeOutcome(cause: Cause): Outcome {
+  return OFFER_CAUSES.has(cause) ? "offer" : "no_offer";
+}
+
+/** How a Closed application ended, in a word: its cause when it has one, else its outcome. */
+export function closedLabel(app: Pick<Application, "outcome" | "cause">): string | null {
+  if (app.cause) return CAUSE_OPTIONS[app.cause].label;
+  return app.outcome ? OUTCOME_OPTIONS[app.outcome].label : null;
+}
 
 export const INTERVIEW_CATEGORY_OPTIONS: Record<InterviewCategory, Option> = {
   recruiter: { label: "Recruiter" },
@@ -960,7 +1002,8 @@ export type Progress = { id: ApplicationGroup["id"]; label: string };
 export function applicationProgress(app: Application): Progress {
   if (isClosed(app)) {
     if (app.outcome === "offer") return { id: "offer", label: "Offer" };
-    return { id: "closed", label: app.outcome ? `Closed · ${OUTCOME_OPTIONS[app.outcome].label}` : "Closed" };
+    const label = closedLabel(app);
+    return { id: "closed", label: label ? `Closed · ${label}` : "Closed" };
   }
   if (nextScheduledInterview(app)) return { id: "scheduled", label: "Interview scheduled" };
   if (nextInterview(app)) return { id: "unscheduled", label: UNSCHEDULED_PROGRESS_LABEL };

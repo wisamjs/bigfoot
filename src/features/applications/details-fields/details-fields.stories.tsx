@@ -178,7 +178,14 @@ export const Salary: Story = {
 
 export const Closed: Story = {
   args: {
-    app: { ...quillon, status: "closed", outcome: "rejected", closed_on: dayOf(-2), outcome_note: "Went with an internal candidate." },
+    app: {
+      ...quillon,
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      closed_on: dayOf(-2),
+      outcome_note: "Went with an internal candidate.",
+    },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /^Closed date/ })).toBeVisible();

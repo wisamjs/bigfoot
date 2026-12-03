@@ -7,6 +7,7 @@ import { useToday } from "@/hooks/use-today";
 import {
   byInterviewOrder,
   calendarDaysBetween,
+  isClosed,
   locationText,
   parseDay,
   PROGRESS_LABELS,
@@ -79,7 +80,7 @@ function WaitFor({ job, group }: { job: Application; group: "waiting" | "applied
   return <>{waitLabel(group, calendarDaysBetween(parseDay(job.waiting_since), today))}</>;
 }
 
-/** Next for this row: the outcome of a Closed application other than an Offer, or the interviews ahead. */
+/** Next for this row: how a Closed application other than an Offer ended (its cause, or No offer), or the interviews ahead. */
 function nextProps(job: Application, row: NextRow) {
-  return { upcoming: upcomingInterviews(job), outcome: job.outcome === "offer" ? null : job.outcome, row };
+  return { upcoming: upcomingInterviews(job), closed: isClosed(job) && job.outcome !== "offer" ? job : null, row };
 }

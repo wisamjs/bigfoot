@@ -87,7 +87,13 @@ export const Completed: Story = {
   },
 };
 
-const rejected = { ...lumen, status: "closed" as const, outcome: "rejected" as const, interviews: [screen, manager, panel] };
+const rejected = {
+  ...lumen,
+  status: "closed" as const,
+  outcome: "no_offer" as const,
+  cause: "rejected" as const,
+  interviews: [screen, manager, panel],
+};
 
 export const DidntHappen: Story = {
   args: { app: rejected, later: [], completed: [manager, screen], abandoned: [panel] },

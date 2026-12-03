@@ -30,7 +30,8 @@ const waiting = { ...lumen, interviews: [lumen.interviews[0]], is_waiting: true,
 const rejected = {
   ...lumen,
   status: "closed" as const,
-  outcome: "rejected" as const,
+  outcome: "no_offer" as const,
+  cause: "rejected" as const,
   closed_on: dayOf(-2),
   interviews: [lumen.interviews[0]],
 };
@@ -109,11 +110,27 @@ export const Offer: Story = {
 
 export const Closed: Story = {
   args: { app: rejected },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Edit outcome…" }));
-    await expect(await canvas.findByRole("menuitem", { name: "Reopen" })).toBeVisible();
-    await expect(canvas.queryByRole("menuitem", { name: "Mark Rejected" })).not.toBeInTheDocument();
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Edit outcome" });
+    await expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("Rejected");
+  },
+};
+
+export const ClosedNoCause: Story = {
+  args: { app: { ...rejected, cause: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Closed · No offer")).toBeVisible();
+  },
+};
+
+export const Reopen: Story = {
+  args: { app: rejected },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "More actions, Lumen Bio" }));
+    await userEvent.click(await canvas.findByRole("menuitem", { name: "Reopen" }));
+    await waitFor(() => expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", { status: "active" }));
   },
 };
 
@@ -126,14 +143,18 @@ export const Sample: Story = {
 
 export const Close: Story = {
   args: { app: waiting },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
-    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Withdrawn" }));
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close application" }));
     await waitFor(() =>
       expect(actions.updateApplicationAction).toHaveBeenCalledWith("lumen", {
         status: "closed",
-        outcome: "withdrawn",
+        outcome: "no_offer",
+        cause: null,
+        outcome_note: null,
         closed_on: dayOf(0),
+        interviews: [],
       }),
     );
   },
@@ -144,20 +165,19 @@ export const CloseFails: Story = {
   beforeEach: () => {
     mocked(actions.updateApplicationAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
-    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
-    await expect(await canvas.findByRole("button", { name: "Retry, Status" })).toBeVisible();
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close application" }));
+    await expect(await within(dialog).findByRole("alert")).toHaveTextContent("Couldn’t reach Bigfoot’s server. Try again.");
   },
 };
 
 export const CloseAsks: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
-    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark Rejected" }));
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Did these interviews happen?" }),
-    ).toBeVisible();
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" });
+    await expect(within(dialog).getByRole("heading", { name: "Did these interviews happen?" })).toBeVisible();
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };
@@ -179,15 +199,20 @@ export const PhoneMenu: Story = {
     await expect(canvas.getByRole("button", { name: "Close…", hidden: true })).not.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "More actions, Lumen Bio" }));
     const items = await canvas.findAllByRole("menuitem");
-    await expect(items.map((item) => item.textContent)).toEqual([
-      "Mark Offer",
-      "Mark Rejected",
-      "Mark Position filled",
-      "Mark Withdrawn",
-      "Mark No open position",
-      "Mark Not the right fit",
-      "Delete application",
-    ]);
+    await expect(items.map((item) => item.textContent)).toEqual(["Close…", "Delete application"]);
+    // Close… opens the Close dialog as a sheet.
+    await userEvent.click(items[0]);
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" })).toBeVisible();
+  },
+};
+
+export const PhoneMenuClosed: Story = {
+  args: { app: rejected },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "More actions, Lumen Bio" }));
+    const items = await canvas.findAllByRole("menuitem");
+    await expect(items.map((item) => item.textContent)).toEqual(["Edit outcome…", "Reopen", "Delete application"]);
   },
 };
 

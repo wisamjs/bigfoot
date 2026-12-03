@@ -70,8 +70,15 @@ export const Closed: Story = {
   },
 };
 
+export const ClosedWithACause: Story = {
+  args: { app: { ...lumen, status: "closed", outcome: "no_offer", cause: "position_filled", closed_on: "2026-11-16" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Ended").nextElementSibling).toHaveTextContent("Nov 16, 2026 · No offer · Position filled");
+  },
+};
+
 export const ClosedWithoutADate: Story = {
-  args: { app: { ...lumen, status: "closed", outcome: "rejected", closed_on: null } },
+  args: { app: { ...lumen, status: "closed", outcome: "no_offer", cause: "rejected", closed_on: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Add closed date" })).toBeVisible();
   },

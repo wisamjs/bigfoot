@@ -101,43 +101,57 @@ describe("the heading", () => {
   });
 
   it("shows a Closed application's outcome", () => {
-    open({ ...birch, status: "closed", outcome: "rejected", is_waiting: false });
+    open({ ...birch, status: "closed", outcome: "no_offer", cause: "rejected", is_waiting: false });
     expect(screen.getByText("Closed · Rejected")).toBeInTheDocument();
   });
 });
 
 describe("Close…", () => {
-  it("closes the application with the outcome picked and today as its closed date, in one save", async () => {
+  it("opens the Close dialog, whose defaults close the application as No offer, today, in one save", async () => {
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "Close…" }));
-    await user.click(screen.getByRole("menuitem", { name: "Mark Withdrawn" }));
+    const dialog = await screen.findByRole("dialog", { name: "Close application" });
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", {
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: null,
+      outcome_note: null,
       closed_on: todayLocal(),
+      interviews: [],
     });
     expect(await screen.findByText("Saved")).toBeInTheDocument();
   });
 
-  it("reopens a Closed application, clearing its outcome, closed date and outcome note", async () => {
-    const { user } = open({ ...birch, status: "closed", outcome: "rejected", closed_on: "2026-11-16", outcome_note: "Not now." });
+  it("opens the Close dialog filled in from Edit outcome… on a Closed application", async () => {
+    const { user } = open({ ...birch, status: "closed", outcome: "no_offer", cause: "rejected", closed_on: "2026-11-16" });
     await user.click(screen.getByRole("button", { name: "Edit outcome…" }));
-    expect(screen.queryByRole("menuitem", { name: "Mark Rejected" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Reopen" }));
-    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", {
-      status: "active",
-      outcome: null,
-      closed_on: null,
-      outcome_note: null,
-    });
+    const dialog = await screen.findByRole("dialog", { name: "Edit outcome" });
+    expect(within(dialog).getByRole("combobox", { name: "Cause" })).toHaveTextContent("Rejected");
   });
 
+  it("reopens a Closed application from ⋯", async () => {
+    const { user } = open({
+      ...birch,
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      closed_on: "2026-11-16",
+      outcome_note: "Not now.",
+    });
+    await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reopen" }));
+    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { status: "active" });
+  });
+
+  // The phone's sheet (vaul) it opens is checked by application-header.stories.tsx (PhoneMenu) in Chromium:
+  // under happy-dom, vaul leaves Radix's focus guards aria-hidden, which axe here refuses.
   it("moves into ⋯ on a phone", async () => {
     wide = false;
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
-    await user.click(screen.getByRole("menuitem", { name: "Mark Offer" }));
-    expect(actions.updateApplicationAction).toHaveBeenCalledWith("birch", { status: "closed", outcome: "offer", closed_on: todayLocal() });
+    expect(screen.getByRole("menuitem", { name: "Close…" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Reopen" })).not.toBeInTheDocument();
   });
 });
 
@@ -145,7 +159,7 @@ describe("deleting an application", () => {
   async function askToDelete() {
     const { user } = open(birch);
     await user.click(screen.getByRole("button", { name: "More actions, Birch" }));
-    expect(screen.queryByRole("menuitem", { name: /^Mark/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Close…" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Delete application" }));
     return { user, confirm: await screen.findByRole("alertdialog", { name: "Delete application?" }) };
   }
@@ -334,7 +348,8 @@ describe("the interviews", () => {
     open({
       ...oak,
       status: "closed",
-      outcome: "rejected",
+      outcome: "no_offer",
+      cause: "rejected",
       interviews: [
         ...oak.interviews.filter((i) => i.completed),
         interview("onsite", { application_id: "oak", title: "Onsite", at: null, completed: false, how_it_went: "Cancelled on the day." }),
@@ -390,7 +405,7 @@ describe("the interviews", () => {
     expect(bars().filter((bar) => bar?.classList.contains("bg-fg-success-strong"))).toHaveLength(2);
     expect(bars().filter((bar) => bar?.classList.contains("bg-tone-gray-fg"))).toHaveLength(0);
     unmount();
-    open({ ...oak, status: "closed", outcome: "rejected" });
+    open({ ...oak, status: "closed", outcome: "no_offer", cause: "rejected" });
     expect(bars().filter((bar) => bar?.classList.contains("bg-tone-gray-fg"))).toHaveLength(2);
     expect(bars().filter((bar) => bar?.classList.contains("bg-fg-success-strong"))).toHaveLength(0);
   });
@@ -563,7 +578,8 @@ describe.each(XSS_PAIRS)("typed script (BIG-89): %j with Posting link %j", (payl
     const closed = {
       ...app,
       status: "closed" as const,
-      outcome: "rejected" as const,
+      outcome: "no_offer" as const,
+      cause: "rejected" as const,
       closed_on: "2026-11-02",
       outcome_note: payload,
       interviews: [{ ...app.interviews[0], completed: true, takeaway: payload }],
@@ -634,7 +650,14 @@ describe("typed script (BIG-89): the outcome note on a Closed application's page
   it.each(XSS_TEXT)("sends %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
     const past = interview("i1", { application_id: "birch", at: new Date(2026, 9, 20, 10, 0).toISOString() });
-    const birch = application("birch", { company: "Birch", status: "closed", outcome: "rejected", is_waiting: false, interviews: [past] });
+    const birch = application("birch", {
+      company: "Birch",
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      is_waiting: false,
+      interviews: [past],
+    });
     render(<ApplicationEditor app={birch} />);
     await user.click(screen.getByRole("button", { name: "Edit details" }));
     await user.click(screen.getByLabelText("Outcome note"));

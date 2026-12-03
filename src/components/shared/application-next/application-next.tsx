@@ -2,10 +2,10 @@
 
 import type { ReactNode } from "react";
 import { Badge, TextSkeleton, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui";
-import { OUTCOME_TONE } from "@/components/shared/status-tone/status-tone";
+import { closedTone } from "@/components/shared/status-tone/status-tone";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
-import { categoryLabel, OUTCOME_OPTIONS, type Interview, type Outcome } from "@/lib/applications";
+import { categoryLabel, closedLabel, type Application, type Interview } from "@/lib/applications";
 import { dayTimeOrTbd, dotted } from "@/lib/format";
 import { nextWhen } from "@/lib/when-text";
 
@@ -21,8 +21,8 @@ export type NextRow = "link" | "plain" | "picture";
 type NextProps = {
   /** The interviews still ahead, soonest first, Unscheduled ones last. */
   upcoming: readonly NextInterview[];
-  /** A Closed application's outcome, shown as a badge in place of any interview. */
-  outcome?: Outcome | null;
+  /** A Closed application's outcome and cause, shown as a badge (its cause, else its outcome) in place of any interview. */
+  closed?: Pick<Application, "outcome" | "cause"> | null;
   /** The row it sits in: see NextRow. */
   row: NextRow;
   /** With no outcome and nothing ahead. */
@@ -36,8 +36,8 @@ const DASH = <span className="text-sm text-body-subtle">—</span>;
  * Next, on a wide screen. An Unscheduled interview has no when, as the progress pill says the date
  * is TBD. Each upcoming interview's details show in a Tooltip, on a tap too, and reach screen readers.
  */
-export function ApplicationNext({ upcoming, outcome, row, empty = DASH }: NextProps) {
-  if (outcome) return <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>;
+export function ApplicationNext({ upcoming, closed, row, empty = DASH }: NextProps) {
+  if (closed) return <ClosedBadge closed={closed} />;
   if (upcoming.length === 0) return <>{empty}</>;
   const [first, ...later] = upcoming;
   return (
@@ -53,11 +53,11 @@ export function ApplicationNext({ upcoming, outcome, row, empty = DASH }: NextPr
 }
 
 /** Next on a phone's stacked row, on one line; `empty` is nothing unless given, as a Waiting row's pill says it. */
-export function ApplicationNextLine({ upcoming, outcome, row, empty = null }: NextProps) {
-  if (outcome) {
+export function ApplicationNextLine({ upcoming, closed, row, empty = null }: NextProps) {
+  if (closed) {
     return (
       <span className="flex">
-        <Badge tone={OUTCOME_TONE[outcome]}>{OUTCOME_OPTIONS[outcome].label}</Badge>
+        <ClosedBadge closed={closed} />
       </span>
     );
   }
@@ -69,6 +69,10 @@ export function ApplicationNextLine({ upcoming, outcome, row, empty = null }: Ne
       <WhenAndLater at={first.at} later={later.length} row={row} short leadingDot />
     </UpcomingTooltip>
   );
+}
+
+function ClosedBadge({ closed }: { closed: Pick<Application, "outcome" | "cause"> }) {
+  return <Badge tone={closedTone(closed)}>{closedLabel(closed)}</Badge>;
 }
 
 /**

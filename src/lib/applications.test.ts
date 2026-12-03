@@ -56,6 +56,9 @@ import {
   type Application,
   type Interview,
   type InterviewCategory,
+  causeOutcome,
+  CAUSES,
+  closedLabel,
 } from "@/lib/applications";
 
 function interview(id: string, at: string, completed: boolean): Interview {
@@ -88,6 +91,7 @@ function application(id: string, overrides: Partial<Application>): Application {
     applied_on: "2026-11-01",
     status: "active",
     outcome: null,
+    cause: null,
     closed_on: null,
     outcome_note: null,
     interviews: [],
@@ -109,7 +113,8 @@ const scheduled = application("scheduled", {
 const offer = application("offer", { status: "closed", outcome: "offer", is_waiting: false });
 const rejected = application("rejected", {
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   is_waiting: false,
   interviews: [interview("old", "2026-11-03T15:00:00Z", true)],
 });
@@ -167,7 +172,13 @@ describe("roundNumber", () => {
   });
 
   it("counts a Closed application's interviews the same way", () => {
-    const app = application("a", { status: "closed", outcome: "rejected", is_waiting: false, interviews: [first, second, third] });
+    const app = application("a", {
+      status: "closed",
+      outcome: "no_offer",
+      cause: "rejected",
+      is_waiting: false,
+      interviews: [first, second, third],
+    });
     expect(roundNumber(app, second)).toBe(2);
   });
 
@@ -258,7 +269,8 @@ describe("getCalendarInterviews", () => {
   it("leaves out a Closed application's interviews that were still to come", () => {
     const withdrawn = application("withdrawn", {
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: "withdrawn",
       interviews: [interview("closed", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
     });
     expect(getCalendarInterviews([withdrawn]).map((d) => d.interview.id)).toEqual(["closed"]);
@@ -273,7 +285,8 @@ describe("getCompleted (BIG-308)", () => {
   it("leaves out interviews still to come and ones with no date", () => {
     const withdrawn = application("withdrawn", {
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: "withdrawn",
       interviews: [interview("closed", "2026-11-04T15:00:00Z", true), interview("cancelled", "2026-12-02T15:00:00Z", false)],
     });
     const tbd = application("tbd", { interviews: [{ ...interview("tbd", "2026-11-01T15:00:00Z", false), at: null }] });
@@ -329,7 +342,8 @@ describe("nextUp", () => {
     const sooner = application("sooner", { is_waiting: false, interviews: [interview("soon", "2026-11-20T15:00:00Z", false)] });
     const closed = application("closed", {
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: "withdrawn",
       interviews: [interview("d", "2026-11-19T15:00:00Z", false)],
     });
     expect(nextUp([scheduled, sooner, closed])?.interview.id).toBe("soon");
@@ -349,7 +363,8 @@ describe("getUpcoming", () => {
     });
     const doneWithUpcoming = application("closed", {
       status: "closed",
-      outcome: "withdrawn",
+      outcome: "no_offer",
+      cause: "withdrawn",
       is_waiting: false,
       interviews: [interview("cancelled", "2026-11-30T15:00:00Z", false)],
     });
@@ -539,7 +554,7 @@ describe("prepTakeaways", () => {
   });
 
   it("counts an interview whose own application is Closed", () => {
-    const rejected = { ...fernway, status: "closed" as const, outcome: "rejected" as const };
+    const rejected = { ...fernway, status: "closed" as const, outcome: "no_offer" as const, cause: "rejected" as const };
     const quiet = application("quiet", { interviews: [deepDive] });
     expect(summary(prepTakeaways([rejected, quiet], quiet, deepDive))).toEqual([["same_category", "Fernway Health", "new-dive"]]);
   });
@@ -611,7 +626,7 @@ describe("takeawayShowsOn", () => {
   });
 
   it("skips upcoming interviews of Closed applications, and an upcoming interview shows nothing", () => {
-    const doneTilth = { ...tilth, status: "closed" as const, outcome: "withdrawn" as const };
+    const doneTilth = { ...tilth, status: "closed" as const, outcome: "no_offer" as const, cause: "withdrawn" as const };
     expect(targets(takeawayShowsOn([lumen, doneTilth], lumen, manager))).toEqual([["same_application", "Lumen Bio", "deep-dive"]]);
     expect(takeawayShowsOn([lumen, tilth], lumen, lumen.interviews[1])).toEqual([]);
   });
@@ -638,7 +653,9 @@ describe("applicationProgress", () => {
       "Interview scheduled",
     );
     expect(applicationProgress(application("a", { status: "closed", outcome: "offer" })).label).toBe("Offer");
-    expect(applicationProgress(application("a", { status: "closed", outcome: "withdrawn" })).label).toBe("Closed · Withdrawn");
+    expect(applicationProgress(application("a", { status: "closed", outcome: "no_offer", cause: "withdrawn" })).label).toBe(
+      "Closed · Withdrawn",
+    );
     expect(applicationProgress(application("a", { status: "closed", outcome: null })).label).toBe("Closed");
   });
 });
@@ -694,7 +711,8 @@ describe("Outcome card (BIG-182)", () => {
   const blank = { ...interview("blank", "2026-11-14T15:00:00Z", true), takeaway: "   " };
   const ended = application("ended", {
     status: "closed",
-    outcome: "rejected",
+    outcome: "no_offer",
+    cause: "rejected",
     applied_on: "2026-10-20",
     closed_on: "2026-11-16",
     interviews: [screen, manager, blank],
@@ -792,7 +810,9 @@ describe("Unscheduled interviews (BIG-221)", () => {
     expect(getUpcoming([onlyTbd, both]).map((d) => d.interview.id)).toEqual(["ahead"]);
     expect(nextUp([onlyTbd])).toBeNull();
     expect(
-      getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "closed", status: "closed", outcome: "rejected" }]).map((d) => d.interview.id),
+      getUnscheduled([onlyTbd, both, { ...onlyTbd, id: "closed", status: "closed", outcome: "no_offer", cause: "rejected" }]).map(
+        (d) => d.interview.id,
+      ),
     ).toEqual(["first", "first", "second"]);
   });
 
@@ -818,7 +838,14 @@ describe("Abandoned interviews (BIG-222)", () => {
   const ahead = { ...interview("ahead", "2026-12-01T15:00:00Z", false), created_at: "2026-11-03T10:00:00Z" };
   const never = tbd("never", "2026-11-04T10:00:00Z");
   const open = application("open", { is_waiting: false, interviews: [past, ahead, never] });
-  const closed = { ...open, status: "closed" as const, outcome: "rejected" as const, closed_on: "2026-11-10", interviews: [past, never] };
+  const closed = {
+    ...open,
+    status: "closed" as const,
+    outcome: "no_offer" as const,
+    cause: "rejected" as const,
+    closed_on: "2026-11-10",
+    interviews: [past, never],
+  };
   const now = new Date("2026-11-20T12:00:00Z");
 
   it("are the interviews with no date on a Closed application, and Unscheduled again once it's reopened", () => {
@@ -862,5 +889,22 @@ describe("Abandoned interviews (BIG-222)", () => {
     expect(prepTakeaways(apps, next, upcoming).map((t) => t.interview.id)).toEqual(["never"]);
     expect(takeawayShowsOn(apps, ended, lesson).map((t) => [t.rule, t.interview.id])).toEqual([["same_category", "upcoming"]]);
     expect(takeaways(ended).map((t) => t.from.id)).toEqual(["never"]);
+  });
+});
+
+describe("causes", () => {
+  it("pairs Accepted and Declined offer with an Offer, and every other cause with No offer", () => {
+    expect(CAUSES.filter((cause) => causeOutcome(cause) === "offer")).toEqual(["accepted", "declined_offer"]);
+  });
+
+  it("names a Closed application by its cause, else its outcome", () => {
+    expect(closedLabel({ outcome: "no_offer", cause: "position_filled" })).toBe("Position filled");
+    expect(closedLabel({ outcome: "no_offer", cause: null })).toBe("No offer");
+    expect(closedLabel({ outcome: "offer", cause: null })).toBe("Offer");
+    expect(closedLabel({ outcome: null, cause: null })).toBeNull();
+  });
+
+  it("labels a Closed application's progress with its cause, or No offer", () => {
+    expect(applicationProgress(application("a", { status: "closed", outcome: "no_offer" })).label).toBe("Closed · No offer");
   });
 });

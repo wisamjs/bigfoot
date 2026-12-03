@@ -191,7 +191,8 @@ export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 const harbourRejected: Application = {
   ...harbour,
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   closed_on: harbour.applied_on,
   is_waiting: false,
 };

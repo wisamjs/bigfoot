@@ -32,14 +32,16 @@ const aspen = application("aspen", {
   company: "Aspen",
   applied_on: "2026-10-30",
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   closed_on: "2026-11-05",
 });
 const larch = application("larch", {
   company: "Larch",
   applied_on: "2026-10-25",
   status: "closed",
-  outcome: "withdrawn",
+  outcome: "no_offer",
+  cause: "withdrawn",
   closed_on: "2026-10-26",
 });
 // Before the last 30 days, in the 30 before them.
@@ -59,8 +61,28 @@ describe("reports", () => {
     expect(parseReportPeriod("1y")).toBe("90d");
   });
 
-  it("counts heard back as an interview, or Closed with any outcome but Withdrawn", () => {
+  it("counts heard back as an interview, or Closed with a cause that is the company's answer", () => {
     expect([maple, birch, cedar, aspen, larch].map(heardBack)).toEqual([true, true, false, true, false]);
+  });
+
+  it.each([
+    ["rejected", true],
+    ["position_filled", true],
+    ["no_open_position", true],
+    ["not_the_right_fit", true],
+    ["no_response", false],
+    ["withdrawn", false],
+  ] as const)("counts a Closed application with no interviews and the cause %s as heard back: %s", (cause, heard) => {
+    expect(heardBack({ ...aspen, cause })).toBe(heard);
+  });
+
+  it("doesn't count a Closed application with no cause and no interviews as heard back", () => {
+    expect(heardBack({ ...aspen, cause: null })).toBe(false);
+    expect(heardBack({ ...aspen, outcome: "offer", cause: null })).toBe(false);
+  });
+
+  it("counts any Closed application with an interview as heard back, whatever its cause", () => {
+    expect(heardBack({ ...birch, status: "closed", outcome: "no_offer", cause: "no_response" })).toBe(true);
   });
 
   it("totals the last 30 days against the 30 before them", () => {

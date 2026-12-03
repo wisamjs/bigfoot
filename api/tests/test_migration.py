@@ -1,6 +1,6 @@
 """Migrations that change what job seekers already recorded: interviews, locations, interview dates, interview notes,
 the date an application ended and its outcome note, interview category and title, Shortlisted applications moving
-to postings, and statuses renamed to Active and Closed."""
+to postings, statuses renamed to Active and Closed, and outcomes split into an outcome and a cause."""
 
 from datetime import UTC
 
@@ -437,3 +437,56 @@ def test_the_rename_keeps_every_application_and_names_its_status_active_or_close
         ("Undated", "closed", "offer", None, None),
     ]
     assert default == ("active",)
+
+
+OUTCOME_AND_CAUSE = "20261206000000_split_outcome_into_outcome_and_cause.sql"
+OLD_OUTCOMES = ["offer", "rejected", "position_filled", "withdrawn", "no_open_position", "not_the_right_fit"]
+
+
+@pytest.mark.rebuilds_schema
+def test_each_old_outcome_becomes_offer_or_no_offer_with_the_old_outcome_as_its_cause(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < OUTCOME_AND_CAUSE]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        # One Closed application per old outcome, and an Active one.
+        for old in OLD_OUTCOMES:
+            conn.execute(
+                "insert into applications (job_seeker_id, company, title, applied_on, status, outcome)"
+                " values ('alice', %s, 't', '2026-11-01', 'closed', %s)",
+                (old, old),
+            )
+        conn.execute(
+            "insert into applications (job_seeker_id, company, title, applied_on) values ('alice', 'going', 't',"
+            " '2026-11-01')"
+        )
+
+        conn.execute((MIGRATIONS / OUTCOME_AND_CAUSE).read_text())
+
+        rows = conn.execute("select company, status, outcome, cause from applications order by company").fetchall()
+        # A cause only on a Closed application, and only with the outcome it goes with.
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set cause = 'rejected' where company = 'going'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set cause = 'declined_offer' where company = 'rejected'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set cause = 'rejected' where company = 'offer'")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set outcome = 'rejected' where company = 'offer'")
+        conn.execute("update applications set cause = 'declined_offer' where company = 'offer'")
+        conn.execute("update applications set cause = 'no_response' where company = 'rejected'")
+
+    assert rows == [
+        ("going", "active", None, None),
+        ("no_open_position", "closed", "no_offer", "no_open_position"),
+        ("not_the_right_fit", "closed", "no_offer", "not_the_right_fit"),
+        ("offer", "closed", "offer", None),
+        ("position_filled", "closed", "no_offer", "position_filled"),
+        ("rejected", "closed", "no_offer", "rejected"),
+        ("withdrawn", "closed", "no_offer", "withdrawn"),
+    ]

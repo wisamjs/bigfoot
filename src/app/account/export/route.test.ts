@@ -62,6 +62,7 @@ function app(id: string, company: string): Application {
     applied_on: "2026-11-01",
     status: "active",
     outcome: null,
+    cause: null,
     closed_on: null,
     outcome_note: null,
     interviews: [],

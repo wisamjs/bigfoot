@@ -40,7 +40,8 @@ const lumen = application("lumen", {
 const fernway = application("fernway", {
   company: "Fernway Health",
   status: "closed",
-  outcome: "rejected",
+  outcome: "no_offer",
+  cause: "rejected",
   is_waiting: false,
   interviews: [
     interview("fernway-dive", {

@@ -66,7 +66,7 @@ export const Completed: Story = {
 };
 
 export const ClosedApplication: Story = {
-  args: { app: { ...lumen, status: "closed", outcome: "rejected" }, interview: completed },
+  args: { app: { ...lumen, status: "closed", outcome: "no_offer", cause: "rejected" }, interview: completed },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
     await expect(await canvas.findByText("Completed · 10 days ago")).toBeVisible();
@@ -211,7 +211,13 @@ export const Postpone: Story = {
 };
 
 /** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned. */
-const rejected = { ...lumen, status: "closed" as const, outcome: "rejected" as const, interviews: [completed, upcoming, unscheduled] };
+const rejected = {
+  ...lumen,
+  status: "closed" as const,
+  outcome: "no_offer" as const,
+  cause: "rejected" as const,
+  interviews: [completed, upcoming, unscheduled],
+};
 
 export const Abandoned: Story = {
   args: { app: rejected, interview: unscheduled },

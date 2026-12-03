@@ -51,10 +51,17 @@ export const Unscheduled: Story = {
   },
 };
 
-export const Outcome: Story = {
-  args: { upcoming: [], outcome: "rejected" },
+export const Cause: Story = {
+  args: { upcoming: [], closed: { outcome: "no_offer", cause: "rejected" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Rejected")).toBeVisible();
+  },
+};
+
+export const NoOffer: Story = {
+  args: { upcoming: [], closed: { outcome: "no_offer", cause: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("No offer")).toBeVisible();
   },
 };
 

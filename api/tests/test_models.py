@@ -209,8 +209,10 @@ def test_the_names_from_before_active_and_closed_are_refused_naming_the_new_one(
 
 
 def test_check_outcome_accepts_the_matching_pairs():
-    check_outcome("closed", "rejected")
-    check_outcome("active", None)
+    check_outcome("closed", "no_offer", "rejected")
+    check_outcome("closed", "no_offer", None)
+    check_outcome("closed", "offer", "accepted")
+    check_outcome("active", None, None)
 
 
 @pytest.mark.parametrize(

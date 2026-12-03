@@ -201,17 +201,14 @@ export const PAGES = [
         expect: "Stays hidden while you edit",
       },
       { name: "salary-revealed", steps: [{ click: "button", text: "Reveal" }], expect: "Hide" },
-      // Datadog's Technical is still ahead, so Mark Rejected first asks whether it happened.
+      // Datadog's Technical is still ahead, so the Close dialog also asks whether it happened.
       {
         name: "close-dialog",
-        steps: [
-          { click: "button", text: "Close…" },
-          { click: '[role="menuitem"]', text: "Mark Rejected" },
-        ],
+        steps: [{ click: "button", text: "Close…" }],
         expect: "Did these interviews happen?",
       },
-      // ⋯ holds Delete application, and on a phone the Edit outcome choices too. Close…, the
-      // wide-screen menu, is checked by its story (application-editor.stories.tsx, Close).
+      // ⋯ holds Delete application, and on a phone Close… too. Close…, the wide-screen button, is
+      // checked by its story (application-editor.stories.tsx, Close).
       {
         name: "more-menu",
         steps: [{ click: 'button[aria-label^="More actions"]' }],

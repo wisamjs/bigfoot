@@ -4,10 +4,15 @@
 import { utcLongDate } from "@/lib/format";
 
 /** The date the current version of the policy takes effect (ISO yyyy-mm-dd). */
-export const PRIVACY_EFFECTIVE_DATE = "2026-11-29";
+export const PRIVACY_EFFECTIVE_DATE = "2026-12-02";
 
 /** Newest first. The first entry's date must equal PRIVACY_EFFECTIVE_DATE. */
 export const PRIVACY_CHANGES: readonly { date: string; summary: string }[] = [
+  {
+    date: "2026-12-02",
+    summary:
+      "A Closed application’s outcome is now Offer or No offer, with an optional cause saying why it closed, such as Rejected, No response, or Declined offer. We store the cause with the application, include it in your data download, and clear it when you reopen the application. Someone you give a share link never sees it.",
+  },
   {
     date: "2026-11-29",
     summary:

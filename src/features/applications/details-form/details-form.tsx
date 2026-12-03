@@ -17,7 +17,7 @@ import {
   useDetails,
 } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { isPosting, OUTCOME_OPTIONS, parseDay, postingHost, type Application, type Posting } from "@/lib/applications";
+import { CAUSE_OPTIONS, isPosting, OUTCOME_OPTIONS, parseDay, postingHost, type Application, type Posting } from "@/lib/applications";
 import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
 
@@ -212,7 +212,7 @@ function AppliedOn({ date }: { date: string }) {
   );
 }
 
-/** The closed date, or a button to add one, and the outcome. */
+/** The closed date, or a button to add one, then the outcome and its cause. */
 function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
   return (
     <>
@@ -222,6 +222,7 @@ function Ended({ app, onAdd }: { app: Application; onAdd: () => void }) {
         <AddDetail label="closed date" onClick={onAdd} />
       )}
       {app.outcome && ` · ${OUTCOME_OPTIONS[app.outcome].label}`}
+      {app.cause && ` · ${CAUSE_OPTIONS[app.cause].label}`}
     </>
   );
 }

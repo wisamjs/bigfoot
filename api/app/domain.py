@@ -14,15 +14,22 @@ Location = Literal["in_office", "remote", "hybrid"]
 OFFICE_DAYS_MIN = 1
 OFFICE_DAYS_MAX = 4
 
-# Required when an application is Closed, and only then.
-Outcome = Literal[
-    "offer",
+# Outcome (GLOSSARY.md): what a Closed application got. Required when it is Closed, and only then.
+Outcome = Literal["offer", "no_offer"]
+
+# Cause (GLOSSARY.md): why a Closed application closed, optional. Accepted and Declined offer go with an Offer, and
+# the rest with No offer.
+Cause = Literal[
     "rejected",
     "position_filled",
-    "withdrawn",
     "no_open_position",
+    "no_response",
+    "withdrawn",
+    "accepted",
+    "declined_offer",
     "not_the_right_fit",
 ]
+OFFER_CAUSES = frozenset({"accepted", "declined_offer"})
 
 # Interview category (GLOSSARY.md, docs/adr/0007): what an interview assesses. Fixed, so a
 # takeaway for next time can match across applications on it.
