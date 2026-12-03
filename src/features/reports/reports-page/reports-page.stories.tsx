@@ -42,10 +42,10 @@ async function expectCards(canvasElement: HTMLElement) {
     .map((heading) => heading.textContent);
   await expect(headings).toEqual(
     expect.arrayContaining([
-      "Applications sent, each week",
-      "From applying to Offer",
+      "Applications sent, and how many heard back",
+      "How far your applications get",
       "Days to a first reply",
-      "Interviews completed, by category",
+      "How often you pass each kind of interview",
       "Where every application stands",
       "Takeaways you keep writing",
     ]),
@@ -57,8 +57,8 @@ const ninetyDays: Story = {
     await expectFrame(canvasElement, "90 days", "8");
     await expectCards(canvasElement);
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("list", { name: "Applications sent each week" }).children).toHaveLength(12);
-    await expect(canvas.getByText("7 of 8 applications")).toBeVisible();
+    await expect(canvas.getByRole("list", { name: "Applications sent each week, and how many heard back" }).children).toHaveLength(12);
+    await expect(canvas.getByText("7 of 7 · 1 too new to count")).toBeVisible();
     const takeaways = canvas.getByRole("list", { name: "Takeaways you keep writing" });
     await expect(within(takeaways).getByRole("listitem")).toHaveTextContent(/2 times · latest Hiring manager, Lumen Bio/);
   },
@@ -71,7 +71,7 @@ export const NinetyDaysDesktop: Story = {
     await ninetyDays.play!(context);
     await expect(context.canvas.getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
     // Two cards to a row beside the sidebar.
-    const [weeks, funnel] = ["Applications sent, each week", "From applying to Offer"].map((name) =>
+    const [weeks, funnel] = ["Applications sent, and how many heard back", "How far your applications get"].map((name) =>
       context.canvas.getByRole("region", { name }).getBoundingClientRect(),
     );
     await expect(funnel.top).toBe(weeks.top);
@@ -87,7 +87,7 @@ export const ThirtyDaysDesktop: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectFrame(canvasElement, "30 days", "5");
     await expect(canvas.getByText("2 more than the 30 days before")).toBeVisible();
-    await expect(canvas.getByRole("list", { name: "Applications sent each week" }).children).toHaveLength(5);
+    await expect(canvas.getByRole("list", { name: "Applications sent each week, and how many heard back" }).children).toHaveLength(5);
   },
 };
 
@@ -104,7 +104,12 @@ const tables: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectFrame(canvasElement, "90 days", "8");
     await userEvent.click(canvas.getByRole("button", { name: "Show these reports as tables" }));
-    const names = ["Applications sent each week", "From applying to Offer", "Days to a first reply", "Interviews completed, by category"];
+    const names = [
+      "Applications sent each week, and how many heard back",
+      "How far your applications get",
+      "Days to a first reply",
+      "How often you pass each kind of interview",
+    ];
     await expect(canvas.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual(names);
     await userEvent.click(canvas.getByRole("button", { name: "Show these reports as charts" }));
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();

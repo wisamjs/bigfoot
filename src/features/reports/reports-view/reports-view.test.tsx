@@ -53,10 +53,9 @@ describe("Reports' period", () => {
     render(<ReportsView applications={[recent, older]} />);
     await user.click(screen.getByRole("button", { name: "Show these reports as tables" }));
     expect(screen.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual([
-      "Applications sent each week",
-      "From applying to Offer",
+      "Applications sent each week, and how many heard back",
+      "How far your applications get",
       "Days to a first reply",
-      "Interviews completed, by category",
     ]);
     expect(
       within(screen.getByRole("table", { name: "Days to a first reply" })).getByRole("row", { name: "Maple 4 days" }),

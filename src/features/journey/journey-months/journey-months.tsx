@@ -15,8 +15,7 @@ export function JourneyMonths({ months }: { months: InterviewsByMonth }) {
         label="Interviews completed each month"
         columns={months.months.map((month) => ({
           key: month.start.toISOString(),
-          count: month.count,
-          current: month.current,
+          segments: [{ value: month.count, fill: month.current ? "brand-faded" : "brand" }],
           name: monthName(month),
           label: (
             <>

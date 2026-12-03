@@ -19,7 +19,7 @@ export {
 export { Avatar, initials } from "@/components/shared/avatar/avatar";
 export { CategoryBadge } from "@/components/shared/category-badge/category-badge";
 export { ChartCard } from "@/components/shared/chart-card/chart-card";
-export { ColumnBars, type Column } from "@/components/shared/column-bars/column-bars";
+export { ColumnBars, ColumnLegend, type Column, type Segment, type SegmentFill } from "@/components/shared/column-bars/column-bars";
 export { EmptyAddApplicationLink } from "@/components/shared/empty-add-application-link/empty-add-application-link";
 export { interviewDayMarks, type AheadDot } from "@/components/shared/day-marks/day-marks";
 export { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";

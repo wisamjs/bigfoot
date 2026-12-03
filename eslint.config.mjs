@@ -94,7 +94,7 @@ const ALLOWED_ARBITRARY_VALUES = [
   "grid-cols-[minmax(0,1fr)_300px]", // The landing hero: its words, then Bigfoot at 300px.
   "grid-cols-[minmax(0,1fr)_auto]", // An interview's heading: its title, then its controls.
   "grid-cols-[minmax(0,1fr)_auto_auto]", // Reports' Needs a nudge rows: names, the wait, its action.
-  "grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto]", // Reports' bar rows: a name up to 7rem, the bar, its number.
+  "grid-cols-[minmax(0,max-content)_minmax(2rem,1fr)_auto]", // Reports' bar rows: a name as wide as the longest, the bar, its number.
   "grid-cols-[2fr_1fr]", // The landing footer: Bigfoot's line, then its links.
   "grid-cols-[184px_minmax(0,1fr)_16px]", // Home's applications rows: badge, names, chevron.
   "grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]", // An interview's progress: as many 9rem steps as fit.

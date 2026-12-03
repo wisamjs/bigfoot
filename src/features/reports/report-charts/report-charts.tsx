@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "cn";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
-import { ColumnBars } from "@/components/shared";
+import { ColumnBars, ColumnLegend } from "@/components/shared";
 import { plural, type Week } from "@/lib/reports";
 import { shortDay } from "@/lib/format";
 
@@ -24,45 +25,66 @@ function labelled(index: number, total: number): boolean {
 /** Past a quarter's weeks, the bars are too narrow for a count over each; the table has them. */
 const COUNTED_WEEKS = 13;
 
-/** A week's name for a screen reader, its table row, and its bar's hover: which week, and how many were sent. */
-export function weekName(week: Week): string {
-  return `${week.current ? "This week" : `Week of ${shortDay(week.start)}`}: ${plural(week.count, "application", "applications")}`;
+/** Which week, for a screen reader, its table row, and its bar's hover. */
+export function weekLabel(week: Week): string {
+  return week.current ? "This week" : `Week of ${shortDay(week.start)}`;
 }
 
-/** A bar per week, this week's lighter, each with its count over it while they're wide enough. */
+/** A sent week's applications that had no reply: neither heard back nor too new to tell. */
+export function noReply(week: Week): number {
+  return week.count - week.heardBack - week.tooNew;
+}
+
+/** A week's sentence: which week, how many were sent, and how many heard back, had no reply, or are too new to tell. */
+export function weekName(week: Week): string {
+  return `${weekLabel(week)}: ${plural(week.count, "application", "applications")}, ${week.heardBack} heard back, ${noReply(week)} no reply, ${week.tooNew} too new to tell`;
+}
+
+/** A bar per week, stacked from heard back, no reply, and too new to tell, with its count over it while they're wide enough. */
 export function WeekBars({ weeks, label }: { weeks: Week[]; label: string }) {
   return (
-    <ColumnBars
-      label={label}
-      counted={weeks.length <= COUNTED_WEEKS}
-      columns={weeks.map((week, i) => ({
-        key: week.start.toISOString(),
-        count: week.count,
-        current: week.current,
-        name: weekName(week),
-        label: labelled(i, weeks.length) ? week.label : "",
-      }))}
-    />
+    <div className="flex min-w-0 flex-col gap-4">
+      <ColumnLegend
+        items={[
+          { fill: "brand", label: "Heard back" },
+          { fill: "muted", label: "No reply" },
+          { fill: "dashed", label: "Too new to tell" },
+        ]}
+      />
+      <ColumnBars
+        label={label}
+        counted={weeks.length <= COUNTED_WEEKS}
+        columns={weeks.map((week, i) => ({
+          key: week.start.toISOString(),
+          segments: [
+            { value: week.heardBack, fill: "brand" },
+            { value: noReply(week), fill: "muted" },
+            { value: week.tooNew, fill: "dashed" },
+          ],
+          name: weekName(week),
+          label: labelled(i, weeks.length) ? week.label : "",
+        }))}
+      />
+    </div>
   );
 }
 
-export type BarRow = { key: string; label: ReactNode; value: number; text: string };
+/** One bar: its name, its length, its number, and whether it is the one to watch, in the warning colour. */
+export type BarRow = { key: string; label: ReactNode; value: number; text: string; warning?: boolean };
 
-/**
- * Labelled horizontal bars, one row each: its name, its bar, and its number. `fading` lightens each
- * bar after the first, for steps that narrow, as from applying to Offer.
- */
-export function BarRows({ rows, label, fading = false }: { rows: BarRow[]; label: string; fading?: boolean }) {
+/** Labelled horizontal bars, one row each: its name, its bar, and its number. */
+export function BarRows({ rows, label }: { rows: BarRow[]; label: string }) {
   const max = Math.max(0, ...rows.map((row) => row.value));
   return (
-    <ul aria-label={label} className="m-0 grid list-none grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] gap-3 p-0">
-      {rows.map((row, i) => (
+    // The names' column is as wide as the longest, up to 9rem, so a category's badge stays on one line.
+    <ul aria-label={label} className="m-0 grid list-none grid-cols-[minmax(0,max-content)_minmax(2rem,1fr)_auto] gap-3 p-0">
+      {rows.map((row) => (
         <li key={row.key} className="col-span-3 grid grid-cols-subgrid items-center text-sm">
-          <span className="min-w-0 break-words text-heading">{row.label}</span>
+          <span className="max-w-36 min-w-0 break-words text-heading">{row.label}</span>
           <span aria-hidden className="h-2.5 min-w-0 overflow-hidden rounded-full bg-surface">
             <span
-              className="block h-full rounded-full bg-brand"
-              style={{ width: share(row.value, max), opacity: fading ? 1 - i * 0.12 : 1 }}
+              className={cn("block h-full rounded-full", row.warning ? "bg-fg-warning" : "bg-brand")}
+              style={{ width: share(row.value, max) }}
             />
           </span>
           <span className="text-right font-semibold whitespace-nowrap text-heading tabular-nums">{row.text}</span>
@@ -72,26 +94,35 @@ export function BarRows({ rows, label, fading = false }: { rows: BarRow[]; label
   );
 }
 
-/** A report's numbers as a two-column table, in place of its bars. */
-export function ReportTable({ label, head, rows }: { label: string; head: [string, string]; rows: BarRow[] }) {
+/** A report's numbers as a table, in place of its bars: a heading per column, a row per bar or week. */
+export function ReportTable({ label, head, rows }: { label: string; head: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
   return (
     <Table compact aria-label={label}>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col">{head[0]}</TableHead>
-          <TableHead scope="col" className="text-right">
-            {head[1]}
-          </TableHead>
+          {head.map((heading, i) => (
+            <TableHead key={heading} scope="col" className={cn(i > 0 && "text-right")}>
+              {heading}
+            </TableHead>
+          ))}
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.key}>
-            <TableCell>{row.label}</TableCell>
-            <TableCell className="text-right tabular-nums">{row.text}</TableCell>
+            {row.cells.map((cell, i) => (
+              <TableCell key={head[i]} className={cn(i > 0 && "text-right tabular-nums")}>
+                {cell}
+              </TableCell>
+            ))}
           </TableRow>
         ))}
       </TableBody>
     </Table>
   );
+}
+
+/** Bars as a two-column table: each bar's name and its number. */
+export function barCells(rows: BarRow[]): { key: string; cells: ReactNode[] }[] {
+  return rows.map((row) => ({ key: row.key, cells: [row.label, row.text] }));
 }
