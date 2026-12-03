@@ -11,6 +11,7 @@ import {
   useAgendaClock,
 } from "@/features/interviews/agenda/agenda";
 import { CalendarDaysSkeleton, MonthCalendar } from "@/features/interviews/interview-calendar/interview-calendar";
+import { InterviewLoadCard } from "@/features/interviews/interview-load/interview-load";
 import {
   INTERVIEWS_SHOWN,
   parseInterviewsShown,
@@ -18,6 +19,7 @@ import {
   type InterviewsShown,
 } from "@/features/interviews/interviews-view/interviews-view";
 import type { DatedInterview, Interview } from "@/lib/applications";
+import { interviewLoad } from "@/lib/interview-load";
 import { DATE_TBD } from "@/lib/format";
 
 export type InterviewListsProps = {
@@ -35,9 +37,11 @@ export type InterviewListsProps = {
 
 const SHOWN_LABELS: Record<InterviewsShown, string> = { "coming-up": "Coming up", completed: "Completed" };
 
-/** The interviews page's body: the Show switch, the list it picks, and the month calendar. */
+/** The interviews page's body: the Show switch, the list it picks, the month calendar, and Your load. */
 export function InterviewLists(props: InterviewListsProps) {
   const [shown, setShown] = useInterviewsShown();
+  const now = useAgendaClock();
+  const load = now && interviewLoad(props.upcoming, props.completed, now);
   const counts: Record<InterviewsShown, number> = {
     "coming-up": props.upcoming.length + props.unscheduled.length,
     completed: props.completed.length,
@@ -46,6 +50,7 @@ export function InterviewLists(props: InterviewListsProps) {
     <ListsLayout
       show={<ShowSwitch shown={shown} counts={counts} onShown={setShown} />}
       calendar={<MonthCalendar interviews={props.calendar} />}
+      load={load && <InterviewLoadCard load={load} className="max-lg:order-first" />}
       listLabel={shown === "completed" ? "Completed interviews" : "Interviews coming up"}
     >
       {shown === "completed" ? <CompletedList items={props.completed} /> : <ComingUpList {...props} />}
@@ -73,16 +78,19 @@ export function InterviewListsSkeleton() {
 
 /**
  * The body's layout, shared by the page and its skeleton so they can't drift apart: the switch, then
- * the list beside the calendar from `lg` up. Narrower, the calendar comes first, as on Home.
+ * the list beside the calendar and Your load from `xl` up. Narrower, the calendar comes first, as on
+ * Home, with Your load under it, or over it under `lg`.
  */
 function ListsLayout({
   show,
   calendar,
+  load,
   listLabel,
   children,
 }: {
   show: ReactNode;
   calendar: ReactNode;
+  load?: ReactNode;
   listLabel: string;
   children: ReactNode;
 }) {
@@ -90,14 +98,17 @@ function ListsLayout({
     <>
       {show}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
-        <Card asChild className="pt-4 xl:col-start-2 xl:row-start-1">
-          <section aria-labelledby="interviews-calendar-title" className="flex min-w-0 flex-col">
-            <h2 id="interviews-calendar-title" className="sr-only">
-              Calendar
-            </h2>
-            {calendar}
-          </section>
-        </Card>
+        <div className="flex min-w-0 flex-col gap-6 xl:col-start-2 xl:row-start-1">
+          <Card asChild className="pt-4">
+            <section aria-labelledby="interviews-calendar-title" className="flex min-w-0 flex-col">
+              <h2 id="interviews-calendar-title" className="sr-only">
+                Calendar
+              </h2>
+              {calendar}
+            </section>
+          </Card>
+          {load}
+        </div>
         <Card asChild className="overflow-hidden xl:col-start-1 xl:row-start-1">
           <section aria-label={listLabel} className="min-w-0 pb-1">
             {children}
