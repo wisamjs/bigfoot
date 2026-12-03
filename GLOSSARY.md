@@ -146,6 +146,17 @@ _Avoid_: stalled, stuck
 **Needs a nudge**:
 The Reports card listing every Ghosted and Gone quiet application, so the job seeker follows up or lets go. Headed "Past your usual wait", over a line saying what their usual wait is. Gone quiet rows come first, then Ghosted ones, each longest wait first, four at most, then "Show all 5 in applications", the applications list filtered to Ghosted. A Ghosted row has Close as No response, which opens the **Close dialog** on No offer and No response; a Gone quiet row has Open, to its application page. Left out when nothing is past the usual wait.
 
+**Offer forecast**:
+How many offers the job seeker's Active applications that have heard back add up to, on Reports' Now tab: each application's chance is the share of their own Closed applications, Withdrawn ones left out, that reached the same point (heard back, or round 1, 2, or 3 or later, by Completed interviews) and ended in an Offer. A point fewer than 3 of them reached is too early to tell, and its applications are named but left out of the sum. Worked out each time, never stored, and only once they have an Offer.
+_Avoid_: prediction, probability, score
+
+**Weekly target**:
+How many applications to send this week, from the job seeker's own applications per Offer (those too new to count left out) spread over 4 weeks, at least 1. Shown with how many they've sent this week, Monday to Sunday, under the **offer forecast**.
+_Avoid_: quota, goal
+
+**Dry-spell warning**:
+A Reports warning on the Now tab, shown when no interview of an Active application is booked more than 14 days ahead: "Nothing booked after Dec 12", and, once 5 applications have had a first interview, how many days that usually takes and which week what the job seeker sends this week fills. It links to their saved postings, or to Add application when they have none.
+
 **Passed** (an interview):
 Worked out, never stored: its application has a later completed interview, or ended in an Offer. Not passed: its application is Closed with No offer, any cause but Withdrawn, and it was the last completed interview. Any other interview is unknown and isn't counted, an **Abandoned** one included. Reports shows how often the job seeker passes each interview category.
 _Avoid_: cleared, failed, succeeded

@@ -4,15 +4,17 @@ import { Card, CardHeader, CardTitle } from "@/components/ui";
 
 /**
  * A chart's card, on Reports and the journey: its title, a line under it, the chart, and a note on
- * what it says. `className` places the card in its page's layout.
+ * what it says, with an `eyebrow` over the title when the title is a sentence. `className` places the card in its page's layout.
  */
 export function ChartCard({
+  eyebrow,
   title,
   meta,
   note,
   className,
   children,
 }: {
+  eyebrow?: string;
   title: string;
   meta: string;
   note?: string;
@@ -25,6 +27,7 @@ export function ChartCard({
       <section aria-labelledby={titleId} className={cn("flex min-w-0 flex-col", className)}>
         <CardHeader className="pb-0">
           <div className="flex flex-col gap-0.5">
+            {eyebrow && <p className="m-0 type-eyebrow text-fg-brand">{eyebrow}</p>}
             <CardTitle id={titleId} className="type-card-title">
               {title}
             </CardTitle>
