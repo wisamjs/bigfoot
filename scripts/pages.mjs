@@ -339,7 +339,8 @@ export const PAGES = [
   },
   {
     // An upcoming interview: the Before card with its prep notes, the takeaways that
-    // apply and They asked last time, and interview notes folded until it's over.
+    // apply and They asked last time, its category's record beside it, and interview notes
+    // folded until it's over.
     path: "/applications/[id]/interviews/[interviewId]",
     signedIn: true,
     application: "Datadog",

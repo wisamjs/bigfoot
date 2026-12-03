@@ -459,8 +459,14 @@ export const reportsApplications: Application[] = applications.map((app) =>
     : app,
 );
 
-/** An earlier process, before the last 90 days: a Recruiter screen and a Hiring manager round passed, then a System design round where it ended. */
-function earlier(id: string, company: string, daysAgo: number, takeaway: string | null) {
+/** What each earlier process's rounds asked: the same questions, written a little differently each time. */
+type Asked = { screen: string; manager: string; design: string };
+
+/**
+ * An earlier process, before the last 90 days: a Recruiter screen and a Hiring manager round passed,
+ * then a System design round where it ended, each with what they asked.
+ */
+function earlier(id: string, company: string, daysAgo: number, takeaway: string | null, asked: Asked) {
   const app = `earlier-${id}`;
   return done(app, "no_offer", daysAgo - 20, {
     company,
@@ -468,23 +474,40 @@ function earlier(id: string, company: string, daysAgo: number, takeaway: string 
     applied_on: dayOf(-daysAgo),
     cause: "position_filled",
     interviews: [
-      round(app, "screen", { category: "recruiter", title: "Recruiter Screen" }, -daysAgo + 5, 10),
-      round(app, "manager", { category: "hiring_manager", title: "Hiring Manager" }, -daysAgo + 10, 10),
-      round(app, "design", { category: "system_design", title: "System Design", takeaway }, -daysAgo + 15, 10),
+      round(app, "screen", { category: "recruiter", title: "Recruiter Screen", what_they_asked: asked.screen }, -daysAgo + 5, 10),
+      round(app, "manager", { category: "hiring_manager", title: "Hiring Manager", what_they_asked: asked.manager }, -daysAgo + 10, 10),
+      round(
+        app,
+        "design",
+        { category: "system_design", title: "System Design", what_they_asked: asked.design, takeaway },
+        -daysAgo + 15,
+        10,
+      ),
     ],
   });
 }
 
 /**
- * The search with three earlier processes, sent before the last 90 days, that each ended after a
- * System design round with Position filled: Reports rates Recruiter, Hiring manager, and System
- * design, the last the lowest, and says all 3 Position filled came after round 3.
+ * Three earlier processes, before the last 90 days, each ended after System design with Position
+ * filled: Reports rates three categories, System design lowest, and finds 7 questions asked twice or more.
  */
 export const ratedApplications: Application[] = [
   ...reportsApplications,
-  earlier("quarry", "Quarry", 200, "Draw the boxes before the details."),
-  earlier("orbital", "Orbital", 180, null),
-  earlier("parcel", "Parcel", 150, "Start from the read path."),
+  earlier("quarry", "Quarry", 200, "Draw the boxes before the details.", {
+    screen: "why are you leaving your current role\nWhat are you looking for next?",
+    manager: "Tell me about a time you disagreed with a peer\nHow do you give hard feedback?",
+    design: "Design a rate limiter\nHow would you shard this table?",
+  }),
+  earlier("orbital", "Orbital", 180, null, {
+    screen: "Why are you leaving your current role?",
+    manager: "Tell me about a time you disagreed with a peer.\nWhat does your ideal team look like?",
+    design: "Design a rate limiter.",
+  }),
+  earlier("parcel", "Parcel", 150, "Start from the read path.", {
+    screen: "Why are you leaving your current role?\nWhat are you looking for next?",
+    manager: "How do you give hard feedback?\nWhat does your ideal team look like?",
+    design: "Design a rate limiter\nHow would you shard this table?\nWhat would you monitor first?",
+  }),
 ];
 
 /**

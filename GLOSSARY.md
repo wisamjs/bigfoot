@@ -123,7 +123,7 @@ The column down the left of every signed-in page from 1024 px wide. From the top
 _Avoid_: side menu, side nav, navbar, drawer
 
 **Reports**:
-The page at `/reports`, under Overview in the sidebar, in three tabs. **Now**, the default, says what to do this week: Needs a nudge, the offer forecast, and the dry-spell warning. **Progress** says how the search is going: the job seeker's activity over the last 30 days, 90 days, or all time (the one card a period changes), applications sent each week and how many heard back, how far applications get, and how often they pass each interview category. **Improve** says what's working and where to aim. The tab is in the URL. Everything is worked out each time, never stored.
+The page at `/reports`, under Overview in the sidebar, in three tabs. **Now**, the default, says what to do this week: Needs a nudge, the offer forecast, and the dry-spell warning. **Progress** says how the search is going: the job seeker's activity over the last 30 days, 90 days, or all time (the one card a period changes), applications sent each week and how many heard back, how far applications get, and how often they pass each interview category. **Improve** says what's working and where to aim: the questions interviewers keep asking, most often first, filtered to one interview category by `?category=`, and the takeaways the job seeker keeps writing. The tab is in the URL. Everything is worked out each time, never stored.
 <!-- cspell:disable-next-line -- cspell.json flags the word everywhere; here it's named as one to avoid. -->
 _Avoid_: analytics, stats, insights, dashboard
 
@@ -182,7 +182,7 @@ _Planned_ (BIG-63). Questions the job seeker expects the company to ask them, ke
 _Avoid_: question bank, prep questions
 
 **Prep notes**:
-What the job seeker writes to get ready for one interview: what to review, what to say, what to ask. Optional **formatted notes** of up to 20,000 characters, one field on each interview, written and read on its interview page (Home's **next up card** shows them too), where it is the first card before the interview and folds under the interview notes once it is completed, and saved by itself as a draft like interview notes. It is about this one interview, so it is neither **interview notes** (what happened, written afterwards) nor **questions to prepare for** (questions the company may ask, kept on the whole application). Deleting the interview deletes its prep notes, and the data download includes them.
+What the job seeker writes to get ready for one interview: what to review, what to say, what to ask. Optional **formatted notes** of up to 20,000 characters, one field on each interview, written and read on its interview page (Home's **next up card** shows them too), where it is the first card before the interview, with its interview category's record beside it (how often the job seeker passed that category, and the questions it asked most; under the prep notes on a phone), and folds under the interview notes once it is completed, and saved by itself as a draft like interview notes. It is about this one interview, so it is neither **interview notes** (what happened, written afterwards) nor **questions to prepare for** (questions the company may ask, kept on the whole application). Deleting the interview deletes its prep notes, and the data download includes them.
 _Avoid_: preparation notes
 
 **Interview category**:
@@ -206,7 +206,7 @@ What the job seeker writes about one interview, as three optional fields: **what
 _Avoid_: feedback, comments, journal, debrief
 
 **What they asked**:
-The interview notes field for the questions the interview asked, one per line, read as a list under "They asked". Up to 20,000 characters.
+The interview notes field for the questions the interview asked, one per line, read as a list under "They asked". Up to 20,000 characters. Reports' Improve tab gathers questions asked more than once, and an upcoming interview's page shows its category's most asked ones.
 _Avoid_: questions asked, question log
 
 **How it went**:

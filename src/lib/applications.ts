@@ -50,6 +50,11 @@ export const INTERVIEW_CATEGORIES = [
 ] as const;
 export type InterviewCategory = (typeof INTERVIEW_CATEGORIES)[number];
 
+/** An interview category named in a URL (`?category=system_design`), or null for anything else. */
+export function parseInterviewCategory(value: string | null | undefined): InterviewCategory | null {
+  return INTERVIEW_CATEGORIES.find((category) => category === value) ?? null;
+}
+
 /** The longest interview title the API stores, in characters. */
 export const INTERVIEW_TITLE_MAX_LENGTH = 200;
 

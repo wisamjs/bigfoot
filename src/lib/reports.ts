@@ -336,6 +336,11 @@ function passRates(applications: Application[]): PassRates {
   };
 }
 
+/** An interview category's pass rate, all time, when it has enough passed or not-passed interviews to tell. */
+export function categoryPassRate(applications: Application[], category: InterviewCategory): PassRate | null {
+  return passRates(applications).rows.find((row) => row.category === category) ?? null;
+}
+
 const TAKEAWAYS_SHOWN = 3;
 
 /**
@@ -619,11 +624,6 @@ export function offerChanceText({ round, reached, past, offers }: OfferChance): 
   const ended =
     offers === 0 ? "none of those has ended in an Offer" : `${offers === past ? "all" : roughShare(offers, past)} of those end in an Offer`;
   return `You get past round ${round} ${often}, and ${ended}.`;
-}
-
-/** An interview category's pass rate, all time, when it has at least 3 passed or not-passed interviews. */
-export function categoryPassRate(applications: Application[], category: InterviewCategory): PassRate | null {
-  return passRates(applications).rows.find((row) => row.category === category) ?? null;
 }
 
 /**

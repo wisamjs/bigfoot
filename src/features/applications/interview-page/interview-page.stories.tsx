@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fireEvent, screen, within } from "storybook/test";
 import { isAbandoned, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
+import { categoryRecord } from "@/lib/repeated-questions";
 import { expectBigfootClear } from "@/test/art";
 import {
   applications,
   brightwater,
+  cobalt,
   DESKTOP,
   harbour,
   lumen,
@@ -12,14 +14,16 @@ import {
   NARROW,
   northwind,
   PAGE,
+  ratedApplications,
+  tilth,
   unscheduledApplications,
   user,
 } from "@/test/pages";
 import { InterviewNotFoundPage, InterviewPage, InterviewPageSkeleton } from "@/features/applications/interview-page/interview-page";
 
 // Server Actions are mocked (src/app/applications/__mocks__/actions.ts), and today is fixed
-// (src/test/pages.ts). The look back and where a takeaway shows are worked out from every
-// application, as the route does.
+// (src/test/pages.ts). The look back, where a takeaway shows, and the category's record are worked
+// out from every application, as the route does.
 
 /** The page's props for `app`'s interview `id`, as the route works them out. */
 function page(app: Application, id: string, all = applications) {
@@ -29,6 +33,7 @@ function page(app: Application, id: string, all = applications) {
     interview,
     lookBack: interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(all, app, interview),
     showsOn: takeawayShowsOn(all, app, interview),
+    record: categoryRecord(all, app, interview),
   };
 }
 
@@ -145,6 +150,58 @@ export const NotFoundNarrow: Story = { ...withArt(notFound, ["question-sign"]), 
 const loading: Story = { render: () => <InterviewPageSkeleton /> };
 export const LoadingDesktop: Story = { ...loading, ...DESKTOP };
 export const LoadingMobile: Story = { ...loading, ...MOBILE };
+
+/** Tilth's round, as a System design one, in the search with three earlier System design rounds. */
+const tilthDesign: Application = {
+  ...tilth,
+  interviews: tilth.interviews.map((i) => ({ ...i, category: "system_design" as const, title: "System Design" })),
+};
+const recordRegion = (canvas: ReturnType<typeof within>) => canvas.queryByRole("region", { name: /^Your .+ rounds/ });
+
+/**
+ * Upcoming, with the category's record beside the prep notes: passed 1 of 4 System design rounds,
+ * and the two questions they asked more than once. Under 1100 px it goes under the prep notes.
+ */
+const withRecord: Story = {
+  args: page(tilthDesign, "manager", [...ratedApplications.filter((app) => app.id !== "tilth"), tilthDesign]),
+  play: async ({ canvas, canvasElement }) => {
+    const record = within(recordRegion(canvas)!);
+    await expect(record.getByRole("heading", { name: "Passed 1 of 4" })).toBeVisible();
+    const rows = within(record.getByRole("list", { name: "What System design interviews asked most" })).getAllByRole("listitem");
+    await expect(rows.map((row) => row.textContent)).toEqual(["Design a rate limiter3 times", "How would you shard this table?2 times"]);
+    await expect(record.getByRole("link", { name: "All System design questions" })).toHaveAttribute(
+      "href",
+      "/reports?tab=improve&category=system_design",
+    );
+    const prep = canvas.getByRole("region", { name: "Prep notes" }).getBoundingClientRect();
+    const box = recordRegion(canvas)!.getBoundingClientRect();
+    const wide = canvasElement.ownerDocument.documentElement.clientWidth >= 1100;
+    await expect(wide ? box.left >= prep.right : box.top >= prep.bottom).toBe(true);
+    await expectNotesFolded(canvas, canvasElement);
+  },
+};
+export const WithRecordDesktop: Story = { ...withArt(withRecord, ["notebook"]), ...DESKTOP };
+export const WithRecordLight: Story = { ...withArt(withRecord, ["notebook"]), ...LIGHT };
+export const WithRecordMobile: Story = { ...withArt(withRecord, ["notebook"]), ...MOBILE };
+export const WithRecordNarrow: Story = { ...withArt(withRecord, ["notebook"]), ...NARROW };
+
+export const RecordTooFew: Story = {
+  args: page(tilth, "manager"),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "Prep notes" })).toBeVisible();
+    await expect(recordRegion(canvas)).not.toBeInTheDocument();
+  },
+  ...DESKTOP,
+};
+
+export const RecordCompleted: Story = {
+  args: page(cobalt, "design", ratedApplications),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("navigation", { name: "Other rounds" })).toBeVisible();
+    await expect(recordRegion(canvas)).not.toBeInTheDocument();
+  },
+  ...DESKTOP,
+};
 
 /** Unscheduled: interview notes folded, as it hasn't happened yet. */
 const dateTbd: Story = {

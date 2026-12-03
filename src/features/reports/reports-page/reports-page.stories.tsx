@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { DESKTOP, MOBILE, NARROW, PAGE, postings, reportsApplications, user } from "@/test/pages";
+import { DESKTOP, MOBILE, NARROW, PAGE, postings, ratedApplications, reportsApplications, user } from "@/test/pages";
 import { expectShellAddOnly } from "@/test/adds";
 import { ReportsPage, ReportsPageSkeleton } from "@/features/reports/reports-page/reports-page";
 
@@ -150,10 +150,24 @@ export const AllTimeDesktop: Story = {
   },
 };
 
+/**
+ * With three earlier processes whose rounds asked the same questions: the top 3 of 7, each question
+ * with its category badges under it, then the takeaways.
+ */
 const improve: Story = {
   ...at({ tab: "improve" }),
+  args: { applications: ratedApplications },
   play: async ({ canvas, canvasElement }) => {
     await expectFrame(canvasElement, "Improve", "What’s working, and where to aim.");
+    const questions = within(await canvas.findByRole("list", { name: "Questions you keep getting" })).getAllByRole("listitem");
+    await expect(questions).toHaveLength(3);
+    await expect(questions[0]).toHaveTextContent(/^Design a rate limiterSystem design3 times · 3 companies$/);
+    const badgesUnder = questions.map((row) => {
+      const [text, badges] = [row.firstElementChild!.firstElementChild!, row.firstElementChild!.lastElementChild!];
+      return badges.getBoundingClientRect().top >= text.getBoundingClientRect().bottom;
+    });
+    await expect(badgesUnder).toEqual([true, true, true]);
+    await expect(canvas.getByRole("button", { name: "See all 7 questions" })).toBeVisible();
     const takeaways = await canvas.findByRole("list", { name: "Takeaways you keep writing" });
     await expect(within(takeaways).getByRole("listitem")).toHaveTextContent(/2 times · latest Hiring manager, Lumen Bio/);
   },
@@ -169,6 +183,25 @@ export const ImprovePhone: Story = {
 };
 export const ImproveNarrow: Story = { ...ImprovePhone, ...NARROW };
 export const ImproveDark: Story = { ...improve, ...DESKTOP, globals: { ...DESKTOP.globals, theme: "dark" } };
+export const ImprovePhoneDark: Story = { ...ImprovePhone, globals: { ...PHONE.globals, theme: "dark" } };
+
+/** From an interview page's All System design questions: the card filtered to System design, and Show all clears it. */
+const improveFiltered: Story = {
+  ...at({ tab: "improve", category: "system_design" }),
+  args: { applications: ratedApplications },
+  play: async ({ canvas, canvasElement }) => {
+    await expectFrame(canvasElement, "Improve", "What’s working, and where to aim.");
+    await expect(await canvas.findByText(/^Showing System design questions ·/)).toBeVisible();
+    const questions = within(canvas.getByRole("list", { name: "Questions you keep getting" })).getAllByRole("listitem");
+    await expect(questions.map((row) => row.firstElementChild!.firstElementChild!.textContent)).toEqual([
+      "Design a rate limiter",
+      "How would you shard this table?",
+    ]);
+  },
+};
+export const ImproveFilteredDesktop: Story = { ...improveFiltered, ...DESKTOP };
+export const ImproveFilteredPhone: Story = { ...improveFiltered, ...PHONE };
+export const ImproveFilteredNarrow: Story = { ...improveFiltered, ...NARROW };
 
 const tables: Story = {
   ...at({ tab: "progress" }),

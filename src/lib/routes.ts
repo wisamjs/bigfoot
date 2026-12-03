@@ -1,4 +1,4 @@
-import { interviewsLatestFirst, type Application, type ProgressFilter } from "@/lib/applications";
+import { interviewsLatestFirst, type Application, type InterviewCategory, type ProgressFilter } from "@/lib/applications";
 
 // The signed-in pages' addresses: links, redirects, and prefetches all build them here, so a Server
 // Action and a component agree on them without one importing the other.
@@ -62,6 +62,14 @@ export function postingSavedHref(id: string) {
 /** A posting's own page. Once it is applied to, it redirects to its application's. */
 export function postingHref(id: string) {
   return `${POSTINGS_HREF}/${encodeURIComponent(id)}`;
+}
+
+/** Reports' search param that filters the Improve tab's questions to one interview category: `?category=system_design`. */
+export const REPORT_CATEGORY_PARAM = "category";
+
+/** Reports' Improve tab, its questions filtered to `category`. */
+export function categoryQuestionsHref(category: InterviewCategory) {
+  return `/reports?${new URLSearchParams({ tab: "improve", [REPORT_CATEGORY_PARAM]: category })}`;
 }
 
 /** An application's own page. */

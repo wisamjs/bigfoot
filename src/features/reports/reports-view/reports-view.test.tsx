@@ -226,10 +226,49 @@ describe("Reports' Progress", () => {
 });
 
 describe("Reports' Improve", () => {
-  it("says there's nothing to go on when no takeaway repeats", () => {
+  const askedAt = (id: string, at: string, category: "recruiter" | "system_design", asked: string) =>
+    application(id, { company: id, interviews: [interview(`${id}-i`, { at, category, what_they_asked: asked })] });
+  const asked = [
+    askedAt("maple", "2026-10-01T15:00:00Z", "recruiter", "Why us?\nQ1\nQ2\nQ3"),
+    askedAt("birch", "2026-10-02T15:00:00Z", "system_design", "why us\nQ1\nQ2\nQ3"),
+  ];
+
+  it("leaves out the takeaways when none repeats, and says how questions get there when none does", () => {
     window.history.replaceState(null, "", "/reports?tab=improve");
     render(<Reports applications={[recent, older]} />);
     expect(screen.queryByRole("heading", { name: "Takeaways you keep writing" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Nothing to go on yet" })).toBeInTheDocument();
+    expect(screen.getByText(/^Questions show here once an interviewer asks one you’ve heard before\./)).toBeInTheDocument();
+  });
+
+  it("shows the top 3 questions, then all of them in place, then fewer again", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/reports?tab=improve");
+    render(<Reports applications={asked} />);
+    const list = () => within(screen.getByRole("list", { name: "Questions you keep getting" })).getAllByRole("listitem");
+    expect(list()).toHaveLength(3);
+    expect(list()[0]).toHaveTextContent("2 times · 2 companies");
+    await user.click(screen.getByRole("button", { name: "See all 4 questions" }));
+    expect(list()).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Show fewer" })).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(list()).toHaveLength(3);
+  });
+
+  it("filters the questions to the category in the URL, and Show all clears it", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/reports?tab=improve&category=system_design");
+    render(<Reports applications={asked} />);
+    expect(screen.getByText(/^Showing System design questions ·/)).toBeInTheDocument();
+    expect(screen.getByText(/^Questions show here once/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show all" }));
+    expect(window.location.search).toBe("?tab=improve");
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("ignores a category it doesn't know", () => {
+    window.history.replaceState(null, "", "/reports?tab=improve&category=chess");
+    render(<Reports applications={asked} />);
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 });
