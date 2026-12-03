@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.settings import REQUIRED_ENV, env_problems, get_settings
+from app.settings import PRODUCTION_DATABASE_REF, REQUIRED_ENV, env_problems, get_settings
 
 COMPLETE = {"DATABASE_URL": "postgresql://db.example/postgres", "API_SECRET": "secret"}
 ENV_EXAMPLE = Path(__file__).resolve().parents[2] / ".env.example"
@@ -53,6 +53,19 @@ def test_sentry_dsn_is_required_in_production_only():
     assert get_settings(COMPLETE).sentry_dsn is None
     assert get_settings({**COMPLETE, "SENTRY_DSN": " https://key@sentry.example/1 "}).sentry_dsn == (
         "https://key@sentry.example/1"
+    )
+
+
+def test_a_preview_never_runs_on_the_production_database():
+    production_url = {
+        **COMPLETE,
+        "DATABASE_URL": f"postgresql://postgres.{PRODUCTION_DATABASE_REF}@pooler.example/postgres",
+    }
+    assert env_problems({**production_url, "VERCEL_ENV": "preview"}) == [
+        "DATABASE_URL must not be the Production database in a Preview"
+    ]
+    assert (
+        env_problems({**production_url, "VERCEL_ENV": "production", "SENTRY_DSN": "https://k@sentry.example/1"}) == []
     )
 
 
