@@ -89,8 +89,9 @@ export const PAGES = [
     query: "tab=progress",
     signedIn: true,
     holdsApplications: true,
-    // In the loaded page, not the skeleton: the period's label.
-    expect: "Showing",
+    // In the loaded page, not the skeleton: Progress's line under the heading. The cards wait for
+    // the browser's today.
+    expect: "How your search is going",
     states: [
       {
         name: "reports-progress-tables",
