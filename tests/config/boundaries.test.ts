@@ -1,7 +1,7 @@
 // Without this, a typo in eslint.config.mjs's import boundaries could quietly allow everything:
 // each case lints one import as if it were a whole file in the folder under test.
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // Only the boundaries rule, without the TypeScript project service the type-checked rules need:
 // starting it took over 60s on a loaded CI runner.
@@ -34,6 +34,12 @@ async function blocked(from: string, source: string) {
 }
 
 describe("import boundaries", () => {
+  // The first lint loads eslint.config.mjs and its plugins, over 5s on a loaded CI runner; after
+  // that each case takes milliseconds, so the load mustn't count against the first case.
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: IN.ui });
+  }, 60_000);
+
   it.each([
     [IN.ui, "@/lib/applications"],
     [IN.ui, "@/features/auth"],

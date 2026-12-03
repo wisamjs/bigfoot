@@ -3,14 +3,14 @@ import { Card, Container, LoadingRegion, Skeleton } from "@/components/ui";
 import { EmptyAddApplicationLink, EmptyState, NotebookBigfoot } from "@/components/shared";
 import { AppShell } from "@/features/shell";
 import { ReportCardsSkeleton, ReportsView } from "@/features/reports/reports-view/reports-view";
-import type { Application, Posting } from "@/lib/applications";
+import type { Application } from "@/lib/applications";
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
  * Reports (/reports): how the search is going over 30 days, 90 days, or all time. The route loads
- * the applications and postings; the Pages/Reports stories pass fixed ones.
+ * the applications; the Pages/Reports stories pass fixed ones.
  */
-export function ReportsPage({ user, applications, postings }: { user: CurrentUser; applications: Application[]; postings: Posting[] }) {
+export function ReportsPage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   return (
     <ReportsLayout user={user}>
       {applications.length === 0 ? (
@@ -25,7 +25,7 @@ export function ReportsPage({ user, applications, postings }: { user: CurrentUse
           </EmptyState>
         </Card>
       ) : (
-        <ReportsView applications={applications} postings={postings} />
+        <ReportsView applications={applications} />
       )}
     </ReportsLayout>
   );
@@ -51,7 +51,7 @@ function ReportsLayout({ user, children }: { user?: CurrentUser; children: React
         <Container className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <h1 className="m-0 type-page-title text-heading">Reports</h1>
-            <p className="m-0 type-lead text-body">How your search is going, from saving a posting to an Offer.</p>
+            <p className="m-0 type-lead text-body">How your search is going, from applying to an Offer.</p>
           </div>
           {children}
         </Container>

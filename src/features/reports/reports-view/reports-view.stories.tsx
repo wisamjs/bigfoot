@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { applications, postings, reportsApplications } from "@/test/pages";
+import { applications, reportsApplications } from "@/test/pages";
 import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 // The period comes from the URL (`?period=30d`), as a story's `query` sets it. Today is fixed
@@ -8,7 +8,7 @@ import { ReportsView } from "@/features/reports/reports-view/reports-view";
 
 const meta = {
   component: ReportsView,
-  args: { applications: reportsApplications, postings },
+  args: { applications: reportsApplications },
   parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/reports" } } },
   decorators: [(Story) => <div className="flex max-w-5xl flex-col gap-6">{Story()}</div>],
 } satisfies Meta<typeof ReportsView>;
@@ -29,6 +29,12 @@ export const NinetyDays: Story = {
     await expect(totals(canvasElement).getAllByRole("definition")[0]).toHaveTextContent("8");
     await expect(canvas.getByText(/than the 90 days before$/)).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Takeaways you keep writing" })).toBeVisible();
+    // From applying, with no made-up postings step, and the same Offers as the totals.
+    const funnel = within(canvas.getByRole("list", { name: "From applying to Offer" })).getAllByRole("listitem");
+    await expect(funnel.map((bar) => bar.textContent?.replace(/\d+$/, ""))).toEqual(["Applied", "Heard back", "Interviewed", "Offer"]);
+    const offers = totals(canvasElement).getByText(/^Offers?$/).nextElementSibling?.textContent;
+    await expect(funnel.at(-1)).toHaveTextContent(new RegExp(`^Offer${offers}$`));
+    await expect(canvas.getByText(new RegExp(`^${offers} in 8 of your applications reached an Offer\\.$`))).toBeVisible();
   },
 };
 
@@ -64,7 +70,7 @@ export const NoRepeatedTakeaways: Story = {
 
 export const NothingInThePeriod: Story = {
   ...at({ period: "30d" }),
-  args: { applications: applications.map((app) => ({ ...app, applied_on: "2026-01-05", interviews: [] })), postings: [] },
+  args: { applications: applications.map((app) => ({ ...app, applied_on: "2026-01-05", interviews: [] })) },
   play: async ({ canvasElement }) => {
     await expect(totals(canvasElement).getAllByRole("definition")[0]).toHaveTextContent("0");
     await expect(within(canvasElement).getAllByText("No applications sent in this period.").length).toBeGreaterThan(0);

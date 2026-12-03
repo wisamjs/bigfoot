@@ -115,7 +115,7 @@ The column down the left of every signed-in page from 1024 px wide. From the top
 _Avoid_: side menu, side nav, navbar, drawer
 
 **Reports**:
-The page at `/reports`, under Overview in the sidebar, showing how the job seeker's search is going over the last 30 days, 90 days, or all time: totals, applications sent each week, how far each role got from posting to Offer, days to a first reply, completed interviews by interview category, where every application stands, and the takeaways for next time they keep writing. Worked out each time, never stored. Mark applied keeps nothing that says an application began as a posting, so its postings saved are the period's postings plus every application sent in it.
+The page at `/reports`, under Overview in the sidebar, showing how the job seeker's search is going over the last 30 days, 90 days, or all time: totals, applications sent each week, how far each application got, from applying to an Offer, days to a first reply, completed interviews by interview category, where every application stands, and the takeaways for next time they keep writing. Worked out each time, never stored.
 _Avoid_: analytics, stats, insights
 
 **Heard back**:

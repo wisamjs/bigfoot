@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { DESKTOP, MOBILE, NARROW, PAGE, postings, reportsApplications, user } from "@/test/pages";
+import { DESKTOP, MOBILE, NARROW, PAGE, reportsApplications, user } from "@/test/pages";
 import { expectShellAddOnly } from "@/test/adds";
 import { ReportsPage, ReportsPageSkeleton } from "@/features/reports/reports-page/reports-page";
 
@@ -10,7 +10,7 @@ import { ReportsPage, ReportsPageSkeleton } from "@/features/reports/reports-pag
 const meta = {
   title: "Pages/Reports",
   component: ReportsPage,
-  args: { user, applications: reportsApplications, postings },
+  args: { user, applications: reportsApplications },
   ...PAGE,
   parameters: { ...PAGE.parameters, nextjs: { appDirectory: true, navigation: { pathname: "/reports" } } },
 } satisfies Meta<typeof ReportsPage>;
@@ -43,7 +43,7 @@ async function expectCards(canvasElement: HTMLElement) {
   await expect(headings).toEqual(
     expect.arrayContaining([
       "Applications sent, each week",
-      "From posting to Offer",
+      "From applying to Offer",
       "Days to a first reply",
       "Interviews completed, by category",
       "Where every application stands",
@@ -71,7 +71,7 @@ export const NinetyDaysDesktop: Story = {
     await ninetyDays.play!(context);
     await expect(context.canvas.getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
     // Two cards to a row beside the sidebar.
-    const [weeks, funnel] = ["Applications sent, each week", "From posting to Offer"].map((name) =>
+    const [weeks, funnel] = ["Applications sent, each week", "From applying to Offer"].map((name) =>
       context.canvas.getByRole("region", { name }).getBoundingClientRect(),
     );
     await expect(funnel.top).toBe(weeks.top);
@@ -104,7 +104,7 @@ const tables: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expectFrame(canvasElement, "90 days", "8");
     await userEvent.click(canvas.getByRole("button", { name: "Show these reports as tables" }));
-    const names = ["Applications sent each week", "From posting to Offer", "Days to a first reply", "Interviews completed, by category"];
+    const names = ["Applications sent each week", "From applying to Offer", "Days to a first reply", "Interviews completed, by category"];
     await expect(canvas.getAllByRole("table").map((table) => table.getAttribute("aria-label"))).toEqual(names);
     await userEvent.click(canvas.getByRole("button", { name: "Show these reports as charts" }));
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ export const TablesDesktop: Story = { ...tables, ...DESKTOP };
 export const TablesNarrow: Story = { ...tables, ...NARROW };
 
 const empty: Story = {
-  args: { applications: [], postings: [] },
+  args: { applications: [] },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Nothing to report yet" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Add application" })).toBeVisible();
