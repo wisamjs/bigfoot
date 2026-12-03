@@ -7,11 +7,23 @@ import { Button, Container, LoadingRegion, Skeleton, Card } from "@/components/u
 import { JourneyApplications } from "@/features/journey/journey-applications/journey-applications";
 import { JourneyCalendar } from "@/features/journey/journey-calendar/journey-calendar";
 import { JourneyHeader } from "@/features/journey/journey-header/journey-header";
+import { JourneyMonths } from "@/features/journey/journey-months/journey-months";
 import { JourneyNextInterview } from "@/features/journey/journey-next-interview/journey-next-interview";
+import { JourneyRounds } from "@/features/journey/journey-rounds/journey-rounds";
 import { FamilyBigfoot } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
 import { timeZoneName } from "@/lib/format";
-import { journeyCounts, journeyInterviews, upcomingJourneyInterviews, viewerCopy, type Journey, type JourneyCount } from "@/lib/journey";
+import {
+  howFarTitle,
+  interviewsByMonth,
+  journeyCounts,
+  journeyInterviews,
+  roundsReached,
+  upcomingJourneyInterviews,
+  viewerCopy,
+  type Journey,
+  type JourneyCount,
+} from "@/lib/journey";
 
 const COUNT_COLOUR: Record<JourneyCount["id"], string> = {
   offers: "text-fg-success-strong",
@@ -62,12 +74,15 @@ export function JourneyView({ id, journey, banner, now: fixedNow }: { id?: strin
 }
 
 /**
- * The counts, the next interview, the calendar and Where things stand. On a desktop the counts lead
- * and the calendar runs down the right; on a phone the next interview leads, as in the designs.
+ * On a desktop the counts lead, the two charts sit side by side under them, and the calendar runs
+ * down the right; on a phone the next interview leads, as in the designs, and the charts follow the counts.
  */
 function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
   const upcoming = upcomingJourneyInterviews(journey.applications, now);
   const [next, ...after] = upcoming;
+  const months = interviewsByMonth(journey, now);
+  const rounds = roundsReached(journey.applications);
+  const charts = months !== null || rounds.length > 0;
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <ul
@@ -83,12 +98,18 @@ function JourneyBody({ journey, now }: { journey: Journey; now: Date }) {
           </Card>
         ))}
       </ul>
+      {charts && (
+        <div className="grid gap-6 max-lg:order-2 lg:col-span-2 lg:row-start-2 lg:grid-cols-2">
+          {months && <JourneyMonths months={months} />}
+          {rounds.length > 0 && <JourneyRounds title={howFarTitle(journey.shared_by)} rounds={rounds} />}
+        </div>
+      )}
       {next && (
         <div className="max-lg:order-1 lg:col-start-1">
           <JourneyNextInterview next={next} now={now} />
         </div>
       )}
-      <div className="max-lg:order-3 lg:col-start-2 lg:row-span-2 lg:row-start-2">
+      <div className={`max-lg:order-3 lg:col-start-2 lg:row-span-2 ${charts ? "lg:row-start-3" : "lg:row-start-2"}`}>
         <JourneyCalendar interviews={journeyInterviews(journey.applications)} upcoming={next ? after : []} now={now} />
       </div>
       <div className="max-lg:order-4 lg:col-start-1">

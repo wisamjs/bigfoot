@@ -17,10 +17,15 @@ function interview(title: string, category: JourneyInterview["category"], days: 
   return { title, category, at: on(days, hour), completed: days < 0 };
 }
 
+/** Each company's number, as the API gives it: by first application. */
+const companyNumbers = new Map<string, number>();
+
 function application(fields: Partial<JourneyApplication> & Pick<JourneyApplication, "company" | "title">): JourneyApplication {
+  if (!companyNumbers.has(fields.company)) companyNumbers.set(fields.company, companyNumbers.size + 1);
   const interviews = fields.interviews ?? [];
   const waiting = !fields.offer && interviews.every((i) => i.completed);
   return {
+    company_number: companyNumbers.get(fields.company) ?? 0,
     applied_on: dayOf(-30),
     offer: false,
     is_waiting: waiting,
@@ -70,6 +75,7 @@ const quillon = application({ company: "Quillon Learning", title: "Senior Engine
 
 const journey: Journey = {
   shared_by: "Wisam Zaghal",
+  first_applied_on: dayOf(-30),
   applications: [cobalt, tilth, lumen, northwind, fernway, quillon],
   other_completed_interviews: [],
 };
@@ -115,6 +121,34 @@ export const WithOffers: Story = {
     await expect(canvas.getByRole("heading", { name: "After that" })).toBeVisible();
   },
 };
+
+/** What a viewer never sees on the journey: nothing that grades the job seeker. */
+const NEVER_SHOWN = /heard back|rejected|no offer|ghosted|gone quiet|pass rate|forecast|target|salary|they asked|takeaway/i;
+
+export const Charts: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const months = within(canvas.getByRole("region", { name: "Interviews each month" }));
+    // Cobalt's 4, Lumen's 2, Northwind's 1, and Fernway's 1, at 4 companies, all in the last 30 days.
+    await expect(months.getByText(/^8 interviews with 4 companies since \w+$/)).toBeVisible();
+    const rounds = within(canvas.getByRole("region", { name: "How far Wisam has got" }));
+    // Active applications only: Cobalt's Offer isn't listed.
+    const rows = within(rounds.getByRole("list", { name: "Round reached" })).getAllByRole("listitem");
+    await expect(rows.map((row) => row.textContent)).toEqual(["Lumen BioRound 2", "Fernway HealthRound 1", "Northwind LabsRound 1"]);
+    await expect(canvasElement.textContent).not.toMatch(NEVER_SHOWN);
+  },
+};
+
+export const ChartsPhone: Story = {
+  ...Charts,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async (context) => {
+    await Charts.play?.(context);
+    const doc = context.canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+
+export const ChartsDark: Story = { ...Charts, globals: { theme: "dark" } };
 
 export const BigfootLight: Story = {
   globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
@@ -225,7 +259,7 @@ export const Phone: Story = {
 };
 
 export const NothingBooked: Story = {
-  args: { journey: { shared_by: "Wisam Zaghal", applications: [fernway, quillon], other_completed_interviews: [] } },
+  args: { journey: { ...journey, applications: [fernway, quillon] } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText(/Next interview/)).not.toBeInTheDocument();
     await expect(showing(canvas.getAllByText("Nothing booked yet"))).toHaveLength(2);
@@ -236,7 +270,7 @@ export const NothingBooked: Story = {
 export const DateTbd: Story = {
   args: {
     journey: {
-      shared_by: "Wisam Zaghal",
+      ...journey,
       applications: [
         application({
           company: "Harbour Analytics",
@@ -261,17 +295,23 @@ export const DateTbd: Story = {
 };
 
 export const NoApplications: Story = {
-  args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [] } },
+  args: { journey: { shared_by: "Wisam Zaghal", first_applied_on: null, applications: [], other_completed_interviews: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
+    // With no completed interviews, neither chart.
+    await expect(canvas.queryByRole("region", { name: "Interviews each month" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("region", { name: /^How far/ })).not.toBeInTheDocument();
   },
 };
 
 export const ClosedApplicationsCounted: Story = {
-  args: { journey: { shared_by: "Wisam Zaghal", applications: [], other_completed_interviews: [on(0, 0)] } },
+  args: { journey: { ...journey, applications: [], other_completed_interviews: [{ at: on(0, 0), company_number: 99 }] } },
   play: async ({ canvas }) => {
     const completed = within(canvas.getByRole("list", { name: "At a glance" })).getByText("Interview completed this month");
     await expect(completed.previousElementSibling).toHaveTextContent("1");
+    // A Closed application's interview counts in the month, but it has no round to show.
+    await expect(canvas.getByText(/^1 interview with 1 company since \w+$/)).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: /^How far/ })).not.toBeInTheDocument();
     await expect(canvas.getByText("No applications active right now.")).toBeVisible();
   },
 };

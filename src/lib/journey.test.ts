@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   firstName,
+  howFarTitle,
+  interviewsByMonth,
   journeyCounts,
   journeyGroups,
+  roundsReached,
   upcomingJourneyInterviews,
   viewerCopy,
   waitingDays,
@@ -20,6 +23,7 @@ function interview(when: string, title = "Technical"): JourneyInterview {
 function app(fields: Partial<JourneyApplication>): JourneyApplication {
   return {
     company: "Acme",
+    company_number: 1,
     title: "Engineer",
     applied_on: "2026-11-02",
     offer: false,
@@ -100,13 +104,13 @@ describe("journeyCounts", () => {
   it("counts the other Closed applications' interviews completed this month too", () => {
     const journey = {
       applications: [app({ interviews: [interview(at(10, 10))] })],
-      other_completed_interviews: [at(9, 28), at(10, 4), at(10, 12)],
+      other_completed_interviews: [at(9, 28), at(10, 4), at(10, 12)].map((when) => ({ at: when, company_number: 2 })),
     };
     expect(journeyCounts(journey, NOW).find((c) => c.id === "completed")?.value).toBe(3);
   });
 
   it("says one completed interview in the singular", () => {
-    const journey = { applications: [], other_completed_interviews: [at(10, 4)] };
+    const journey = { applications: [], other_completed_interviews: [{ at: at(10, 4), company_number: 2 }] };
     expect(journeyCounts(journey, NOW).find((c) => c.id === "completed")?.label).toBe("Interview completed this month");
   });
 
@@ -154,5 +158,93 @@ describe("Unscheduled interviews on the journey (BIG-221)", () => {
     expect(upcomingJourneyInterviews([lumen, northwind], NOW).map(({ interview: i }) => i.title)).toEqual(["Onsite Loop"]);
     const [, upcoming] = journeyCounts({ applications: [lumen, northwind], other_completed_interviews: [] }, NOW);
     expect(upcoming).toMatchObject({ id: "upcoming", value: 1 });
+  });
+});
+
+describe("howFarTitle", () => {
+  it("names the job seeker without a pronoun, or the search without a name", () => {
+    expect(howFarTitle("Wisam Zaghal")).toBe("How far Wisam has got");
+    expect(howFarTitle(null)).toBe("How far the search has got");
+  });
+});
+
+describe("interviewsByMonth", () => {
+  // NOW is Nov 18, 2026; `at` takes a zero-based month.
+  const closed = (when: string, company_number = 9) => ({ at: when, company_number });
+
+  it("counts every completed interview per month, from the first application's month to this one", () => {
+    const journey = {
+      first_applied_on: "2026-09-08",
+      applications: [
+        app({ company_number: 1, interviews: [interview(at(8, 20)), interview(at(10, 2)), interview(at(10, 25))] }),
+        app({ company: "Offer Co", company_number: 2, offer: true, interviews: [interview(at(9, 5))] }),
+      ],
+      other_completed_interviews: [closed(at(9, 12)), closed(at(9, 30))],
+    };
+    const months = interviewsByMonth(journey, NOW);
+    expect(months?.months.map((m) => [m.start.getMonth(), m.count, m.current])).toEqual([
+      [8, 1, false],
+      [9, 3, false],
+      // Nov 25 is still ahead.
+      [10, 1, true],
+    ]);
+    expect(months?.line).toBe("5 interviews with 3 companies since September");
+  });
+
+  it("shows at most the last 6 months and counts only their interviews and companies", () => {
+    const journey = {
+      first_applied_on: "2026-01-10",
+      applications: [app({ company_number: 1, interviews: [interview(at(1, 3)), interview(at(10, 3))] })],
+      other_completed_interviews: [closed(at(5, 1), 4), closed(at(6, 1), 4)],
+    };
+    const months = interviewsByMonth(journey, NOW);
+    expect(months?.months.map((m) => m.start.getMonth())).toEqual([5, 6, 7, 8, 9, 10]);
+    expect(months?.line).toBe("3 interviews with 2 companies since June");
+  });
+
+  it("counts one company once however many applications or interviews it has", () => {
+    const journey = {
+      first_applied_on: "2026-11-01",
+      applications: [
+        app({ company_number: 1, interviews: [interview(at(10, 3))] }),
+        app({ title: "Lead", company_number: 1, interviews: [interview(at(10, 4))] }),
+      ],
+      other_completed_interviews: [],
+    };
+    expect(interviewsByMonth(journey, NOW)?.line).toBe("2 interviews with 1 company since November");
+  });
+
+  it("says one interview in the singular", () => {
+    const journey = { first_applied_on: "2026-11-01", applications: [], other_completed_interviews: [closed(at(10, 3))] };
+    expect(interviewsByMonth(journey, NOW)?.line).toBe("1 interview with 1 company since November");
+  });
+
+  it("is null with no completed interview in the months shown, or no applications", () => {
+    expect(
+      interviewsByMonth(
+        { first_applied_on: "2026-11-01", applications: [app({ interviews: [interview(at(10, 25))] })], other_completed_interviews: [] },
+        NOW,
+      ),
+    ).toBeNull();
+    expect(interviewsByMonth({ first_applied_on: null, applications: [], other_completed_interviews: [] }, NOW)).toBeNull();
+  });
+});
+
+describe("roundsReached", () => {
+  it("lists Active applications with a completed interview, furthest first, then company A to Z", () => {
+    const two = [interview(at(10, 1)), interview(at(10, 2))];
+    const rounds = roundsReached([
+      app({ company: "Northwind", interviews: [interview(at(10, 1)), interview(at(10, 25))] }),
+      app({ company: "Fernway", interviews: [...two, interview(at(10, 3))] }),
+      app({ company: "Cobalt", offer: true, interviews: [...two, interview(at(10, 3)), interview(at(10, 4))] }),
+      app({ company: "Lumen", interviews: [interview(at(10, 1))] }),
+      app({ company: "Quillon", interviews: [interview(at(10, 25))] }),
+      app({ company: "Applied Co" }),
+    ]);
+    expect(rounds.map(({ application, round }) => [application.company, round])).toEqual([
+      ["Fernway", 3],
+      ["Lumen", 1],
+      ["Northwind", 1],
+    ]);
   });
 });

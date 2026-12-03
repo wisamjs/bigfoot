@@ -10,8 +10,17 @@ PAST = (datetime.now(UTC) - timedelta(days=3)).isoformat()
 SOON = (datetime.now(UTC) + timedelta(days=1)).isoformat()
 LATER = (datetime.now(UTC) + timedelta(days=9)).isoformat()
 
-JOURNEY_KEYS = {"shared_by", "applications", "other_completed_interviews"}
-APPLICATION_KEYS = {"company", "title", "applied_on", "offer", "is_waiting", "waiting_since", "interviews"}
+JOURNEY_KEYS = {"shared_by", "first_applied_on", "applications", "other_completed_interviews"}
+APPLICATION_KEYS = {
+    "company",
+    "company_number",
+    "title",
+    "applied_on",
+    "offer",
+    "is_waiting",
+    "waiting_since",
+    "interviews",
+}
 INTERVIEW_KEYS = {"category", "title", "at", "completed"}
 
 
@@ -198,6 +207,12 @@ def test_the_journey_has_only_active_applications_and_offers_with_exactly_these_
         "Withdrawn Co",
         "Saved Co",
         "declined",
+        # Nothing that grades the job seeker: how applications ended, or why.
+        "no_offer",
+        "rejected",
+        "withdrawn",
+        "cause",
+        "outcome",
     ):
         assert private not in res.text
 
@@ -225,9 +240,39 @@ def test_other_closed_applications_give_only_when_their_completed_interviews_hap
     res = journey(client, link["id"], viewer_headers(client, link["id"]))
 
     other = res.json()["other_completed_interviews"]
-    assert [datetime.fromisoformat(at) for at in other] == [datetime.fromisoformat(PAST)]
+    assert [set(i) for i in other] == [{"at", "company_number"}]
+    assert [datetime.fromisoformat(i["at"]) for i in other] == [datetime.fromisoformat(PAST)]
     for private in ("Rejected Co", "Secret Loop", "Cancelled Loop"):
         assert private not in res.text
+
+
+def test_each_company_has_one_number_and_a_closed_ones_name_is_never_sent(client, token):
+    me = token()
+    first = application(client, me, "Lumen Bio", applied_on="2026-09-01")
+    rejected = application(client, me, "Rejected Co", applied_on="2026-09-08")
+    interview(client, me, rejected, PAST)
+    close(client, me, rejected, "no_offer")
+    again = application(client, me, " lumen bio ", applied_on="2026-10-01")
+    interview(client, me, first, PAST)
+    link = create(client, me)
+
+    body = journey(client, link["id"], viewer_headers(client, link["id"])).json()
+
+    assert [(a["company"], a["company_number"]) for a in body["applications"]] == [
+        (first["company"], 1),
+        (again["company"], 1),
+    ]
+    assert [i["company_number"] for i in body["other_completed_interviews"]] == [2]
+    assert "Rejected Co" not in str(body)
+
+
+def test_first_applied_on_counts_closed_applications_too(client, token):
+    me = token()
+    application(client, me, "Rejected Co", applied_on="2026-08-20", status="closed", outcome="no_offer")
+    application(client, me, "Lumen Bio", applied_on="2026-10-01")
+    link = create(client, me)
+    body = journey(client, link["id"], viewer_headers(client, link["id"])).json()
+    assert body["first_applied_on"] == "2026-08-20"
 
 
 def test_waiting_since_is_the_last_completed_interview(client, token):
@@ -278,7 +323,8 @@ def test_a_viewer_sees_only_the_job_seeker_who_made_the_link(client, token):
 
 def test_the_journey_with_no_applications_is_empty(client, token):
     link = create(client, token())
-    assert journey(client, link["id"], viewer_headers(client, link["id"])).json()["applications"] == []
+    body = journey(client, link["id"], viewer_headers(client, link["id"])).json()
+    assert (body["applications"], body["other_completed_interviews"], body["first_applied_on"]) == ([], [], None)
 
 
 def test_a_web_token_or_access_token_cannot_read_a_journey(client, token):

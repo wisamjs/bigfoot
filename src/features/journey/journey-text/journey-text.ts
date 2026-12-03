@@ -1,6 +1,15 @@
 import type { PasscodeState } from "@/app/journey/[id]/actions";
 import { UNSCHEDULED_PROGRESS_LABEL, waitLabel, type Status } from "@/lib/applications";
-import { LOCKED_MESSAGE, viewerCopy, waitingDays, type JourneyApplication, type JourneyGroup, type JourneyInterview } from "@/lib/journey";
+import { longMonth } from "@/lib/format";
+import {
+  LOCKED_MESSAGE,
+  viewerCopy,
+  waitingDays,
+  type JourneyApplication,
+  type JourneyGroup,
+  type JourneyInterview,
+  type JourneyMonth,
+} from "@/lib/journey";
 
 // What the journey's components choose to show, as plain functions so each choice has a unit test
 // (journey-text.test.ts). `now` is the viewer's: the journey renders in their browser.
@@ -50,4 +59,9 @@ export function passcodeError(status: PasscodeState["status"], locked: boolean, 
   if (status === "error") return "Couldn’t reach Bigfoot’s server. Try again.";
   if (status === "busy") return "Too many tries from this network. Wait a minute and try again.";
   return undefined;
+}
+
+/** A month's bar's name for a screen reader and its hover: the month and its count, this one marked as under way. */
+export function monthName(month: Pick<JourneyMonth, "start" | "count" | "current">): string {
+  return `${longMonth(month.start)}${month.current ? " so far" : ""}: ${month.count} ${month.count === 1 ? "interview" : "interviews"}`;
 }

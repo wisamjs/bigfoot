@@ -949,12 +949,33 @@ class JourneyInterview(BaseModel):
     completed: bool = Field(description=COMPLETED, examples=[False])
 
 
+COMPANY_NUMBER = Field(
+    description=(
+        "A number for the company, the same for each of the job seeker's applications to it (ignoring case and "
+        "spaces at the ends), numbered by first application: so a viewer can count different companies without "
+        "learning the names of Closed applications' companies. It means nothing outside this response."
+    ),
+    examples=[3],
+)
+
+
+class OtherCompletedInterview(BaseModel):
+    """A completed interview of a Closed application without an Offer: when it happened and a number for its
+    company, nothing else."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    at: datetime = Field(description="When the interview happened.", examples=["2026-11-12T15:00:00Z"])
+    company_number: int = COMPANY_NUMBER
+
+
 class JourneyApplication(BaseModel):
     """An Active application or an Offer as a viewer sees it: no salary, posting link, location, or notes."""
 
     model_config = ConfigDict(extra="forbid")
 
     company: str = COMPANY
+    company_number: int = COMPANY_NUMBER
     title: str = TITLE
     applied_on: date = Field(description="When the job seeker applied.", examples=["2026-11-02"])
     offer: bool = Field(description="Closed with an Offer; otherwise the application is Active.")
@@ -970,9 +991,9 @@ class JourneyApplication(BaseModel):
 
 
 class Journey(BaseModel):
-    """What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's In
-    progress applications and Offers, when their other Closed applications' interviews happened, and
-    nothing the job seeker keeps private."""
+    """What a viewer of a share link sees (GLOSSARY.md, journey; docs/adr/0008): the job seeker's Active
+    applications and Offers, when their other Closed applications' interviews happened, and nothing the
+    job seeker keeps private or that grades them."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -980,14 +1001,18 @@ class Journey(BaseModel):
         description="The job seeker's name as their viewers see it; null for a link made before Bigfoot stored it.",
         examples=["Wisam Zaghal"],
     )
+    first_applied_on: date | None = Field(
+        description="When the job seeker's first application, of any status, was sent: where Interviews each month "
+        "starts. Null with no applications.",
+        examples=["2026-09-08"],
+    )
     applications: list[JourneyApplication] = Field(description="Oldest applied first.")
-    other_completed_interviews: list[datetime] = Field(
+    other_completed_interviews: list[OtherCompletedInterview] = Field(
         description=(
-            "When each completed interview of the other Closed applications, those without an Offer, happened, oldest "
-            "first: for the count of interviews completed this month (BIG-206). Nothing else of those applications "
-            "is sent."
+            "Each completed interview of the other Closed applications, those without an Offer, oldest first: for "
+            "the count of interviews completed this month (BIG-206) and Interviews each month (BIG-361). Nothing "
+            "else of those applications is sent."
         ),
-        examples=[["2026-11-12T15:00:00Z"]],
     )
 
 
