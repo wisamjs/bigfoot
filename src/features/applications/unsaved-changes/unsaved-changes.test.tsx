@@ -56,7 +56,7 @@ const TYPED = "https://birch.test";
 function Body({ app }: { app: Application }) {
   return (
     <UnsavedChanges>
-      <ApplicationEditor app={app} usual={NO_HISTORY} />
+      <ApplicationEditor app={app} usual={NO_HISTORY} process={null} />
     </UnsavedChanges>
   );
 }

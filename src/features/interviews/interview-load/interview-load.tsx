@@ -4,6 +4,7 @@ import { ChartCard, ColumnBars, type Column } from "@/components/shared";
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
 import { busyDayRates, busyDayTitle, LOAD_WEEKS, type InterviewLoad } from "@/lib/interview-load";
 import { plural } from "@/lib/reports";
+import { REPORTS_PROGRESS_HREF } from "@/lib/routes";
 
 /**
  * The interviews page's Your load: a bar per week of Scheduled interviews, this week and the next
@@ -32,7 +33,7 @@ export function InterviewLoadCard({ load: { weeks, busyDay }, className }: { loa
         </Alert>
       )}
       <Button asChild variant="link" className="self-start text-sm">
-        <Link href="/reports?tab=progress">See reports</Link>
+        <Link href={REPORTS_PROGRESS_HREF}>See reports</Link>
       </Button>
     </ChartCard>
   );

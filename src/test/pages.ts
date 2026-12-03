@@ -486,3 +486,27 @@ export const ratedApplications: Application[] = [
   earlier("orbital", "Orbital", 180, null),
   earlier("parcel", "Parcel", 150, "Start from the read path."),
 ];
+
+/**
+ * Two rounds in, with System design tomorrow: in `processApplications` its This process card has a
+ * chance of an Offer and Next up, the job seeker having passed 1 of 4 System design rounds.
+ */
+export const marlow = active("marlow", {
+  company: "Marlow Robotics",
+  title: "Engineering Manager, Autonomy",
+  location: "hybrid",
+  office_days: 2,
+  applied_on: dayOf(-30),
+  interviews: [
+    round("marlow", "screen", { category: "recruiter", title: "Recruiter Screen" }, -22, 10),
+    round("marlow", "manager", { category: "hiring_manager", title: "Hiring Manager" }, -15, 11),
+    round("marlow", "design", { category: "system_design", title: "System Design" }, 1, 10),
+  ],
+});
+
+/**
+ * The search with an Offer and enough Closed processes for the offer forecast to give a chance at
+ * round 2, rounds usually 5 days apart (so Fernway Health, 13 days on, is Gone quiet), and Marlow
+ * Robotics' System design round ahead.
+ */
+export const processApplications: Application[] = [...ratedApplications, marlow];
