@@ -158,6 +158,70 @@ describe("Add interview", () => {
     expect(actions.createInterviewAction).not.toHaveBeenCalled();
   });
 
+  it("starts with Cancelled not ticked, with its hint", () => {
+    const { form } = openFor();
+    const box = within(form).getByRole("checkbox", { name: "Cancelled" });
+    expect(box).not.toBeChecked();
+    expect(box).toHaveAccessibleDescription("Booked, then called off. It keeps its date and counts as a round you reached.");
+  });
+
+  it("adds an Active application's interview as Cancelled, with its date or with Date TBD (BIG-368)", async () => {
+    const { user, form } = openFor();
+    await user.click(within(form).getByRole("checkbox", { name: "Cancelled" }));
+    await user.click(within(form).getByRole("button", { name: /^Date, / }));
+    await user.click(within(screen.getByRole("grid")).getByText("25"));
+    await user.type(within(form).getByLabelText("Time"), "10:00");
+    await meet(user, form);
+    await user.click(within(form).getByRole("button", { name: "Add interview" }));
+    expect(actions.createInterviewAction).toHaveBeenLastCalledWith(
+      "oak",
+      expect.objectContaining({ at: new Date(2026, 10, 25, 10).toISOString(), cancelled: true }),
+    );
+  });
+
+  it("on a Closed application, Cancelled offers Date TBD and any date; cleared, Date TBD goes (BIG-368)", async () => {
+    const { user, form } = openFor(cedar);
+    const box = within(form).getByRole("checkbox", { name: "Cancelled" });
+    await user.click(box);
+    const tbd = within(form).getByRole("checkbox", { name: "Date TBD" });
+    await user.click(tbd);
+    await user.click(box);
+    // Cleared, the interview took place: no Date TBD, and a date in the past is asked for.
+    expect(within(form).queryByRole("checkbox", { name: "Date TBD" })).not.toBeInTheDocument();
+    await user.click(box);
+    expect(within(form).getByRole("checkbox", { name: "Date TBD" })).not.toBeChecked();
+    await user.click(within(form).getByRole("checkbox", { name: "Date TBD" }));
+    await meet(user, form);
+    await user.click(within(form).getByRole("button", { name: "Add interview" }));
+    expect(actions.createInterviewAction).toHaveBeenCalledWith(
+      "cedar",
+      expect.objectContaining({ at: null, noDate: true, cancelled: true }),
+    );
+  });
+
+  it("adds a Closed application's Cancelled interview with a date still ahead (BIG-368)", async () => {
+    const { user, form } = openFor(cedar);
+    await user.click(within(form).getByRole("checkbox", { name: "Cancelled" }));
+    await user.click(within(form).getByRole("button", { name: /^Date, / }));
+    await user.click(within(screen.getByRole("grid")).getByText("25"));
+    await user.type(within(form).getByLabelText("Time"), "10:00");
+    await meet(user, form);
+    await user.click(within(form).getByRole("button", { name: "Add interview" }));
+    expect(actions.createInterviewAction).toHaveBeenCalledWith(
+      "cedar",
+      expect.objectContaining({ at: new Date(2026, 10, 25, 10).toISOString(), cancelled: true }),
+    );
+  });
+
+  it("keeps Cancelled ticked when a Closed application is chosen, and Date TBD with it (BIG-368)", async () => {
+    const { user, form } = openAdd();
+    await user.click(within(form!).getByRole("checkbox", { name: "Cancelled" }));
+    await user.click(within(form!).getByRole("checkbox", { name: "Date TBD" }));
+    await chooseOption(user, within(form!).getByLabelText("Application"), "Cedar · Manager");
+    expect(within(form!).getByRole("checkbox", { name: "Cancelled" })).toBeChecked();
+    expect(within(form!).getByRole("checkbox", { name: "Date TBD" })).toBeChecked();
+  });
+
   it("asks for the time when only a date is picked", async () => {
     const { user, form } = openFor();
     await pickDate(user, form!);
@@ -198,6 +262,7 @@ describe("Add interview", () => {
       category: "technical",
       title: "Technical",
       at: new Date(2026, 10, 15, 14, 30).toISOString(),
+      cancelled: false,
       how_it_went: "Went well",
       participants: [{ role: "Staff Engineer", name: "Sam" }],
     });

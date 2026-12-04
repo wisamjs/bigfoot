@@ -49,6 +49,7 @@ import {
   applicationParticipants,
   categoryLabel,
   CANCELLED,
+  CANCELLED_HINT,
   INTERVIEW_CATEGORIES,
   INTERVIEW_TITLE_MAX_LENGTH,
   closedLabel,
@@ -511,7 +512,7 @@ function CancelledField({
         {CANCELLED}
       </Label>
       <p id={`${id}-hint`} className="m-0 text-sm text-body">
-        Booked, then called off. It keeps its date and counts as a round you reached.
+        {CANCELLED_HINT}
       </p>
     </div>
   );

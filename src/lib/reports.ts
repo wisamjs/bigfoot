@@ -280,9 +280,17 @@ function lateCause(applications: Application[]): LateCause | null {
   );
 }
 
-/** The step with the lowest share of the step before: the first of a tie; null when none has a share. */
-export function weakestStep(steps: Step[]): Step | null {
-  return steps.reduce<Step | null>((low, step) => (step.share !== null && (low === null || step.share < low.share!) ? step : low), null);
+/** A funnel step the job seeker can fall short at: every one but Offer, which is the goal, not a step. */
+export type WeakStep = Step & { id: Exclude<Step["id"], "offer"> };
+
+/**
+ * The step with the lowest share of the step before, Offer left out: the first of a tie; null when
+ * none has a share.
+ */
+export function weakestStep(steps: Step[]): WeakStep | null {
+  return steps
+    .filter((step): step is WeakStep => step.id !== "offer")
+    .reduce<WeakStep | null>((low, step) => (step.share !== null && (low === null || step.share < low.share!) ? step : low), null);
 }
 
 /** A cause's label, for the late-outcome sentence. */
@@ -489,10 +497,10 @@ export type WeeklyTarget = { perOffer: number; weekly: number; sent: number };
 export type OfferForecast = {
   /** Highest chance first. */
   chances: Chance[];
-  /** Applications at a point too few Closed applications reached to tell, left out of `offers`. */
+  /** Applications at a point too few Closed applications reached to tell, left out of `atLeastOne`. */
   tooEarly: Application[];
-  /** The chances added up. */
-  offers: number;
+  /** The chance (0 to 1) that the counted applications lead to at least one Offer: 1 minus the product of each one's chance of none. */
+  atLeastOne: number;
   target: WeeklyTarget;
 };
 
@@ -523,7 +531,7 @@ export function offerForecast(applications: Application[], today: Date): OfferFo
   return {
     chances: chances.toSorted((a, b) => b.chance - a.chance || a.application.company.localeCompare(b.application.company)),
     tooEarly: tooEarly.toSorted((a, b) => a.company.localeCompare(b.company)),
-    offers: chances.reduce((sum, { chance }) => sum + chance, 0),
+    atLeastOne: 1 - chances.reduce((none, { chance }) => none * (1 - chance), 1),
     target: weeklyTarget(applications, offers, today),
   };
 }

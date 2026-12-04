@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NOW } from "@/test/clock";
 import { application, interview } from "@/test/applications";
-import { getReports, heardBack, parseReportPeriod, parseReportTab, passed, plural, weakestStep } from "@/lib/reports";
+import { getReports, heardBack, parseReportPeriod, parseReportTab, passed, plural, weakestStep, type Step } from "@/lib/reports";
 import type { Application } from "@/lib/applications";
 
 // Today is Tuesday 10 November 2026 (src/test/clock.ts). The last 30 days run from 12 October, the 30
@@ -143,6 +143,24 @@ describe("reports", () => {
     expect(weakestStep(steps)?.id).toBe("round-3");
     expect(lateCause).toBeNull();
     expect(getReports(apps, "all", NOW).funnel.steps).toEqual(steps);
+  });
+
+  it("never names Offer as the weakest step, even with the lowest share", () => {
+    const steps: Step[] = [
+      { id: "applied", value: 20, share: null },
+      { id: "heard-back", value: 10, share: 50 },
+      { id: "round-1", value: 8, share: 80 },
+      { id: "round-2", value: 6, share: 75 },
+      { id: "round-3", value: 5, share: 83 },
+      { id: "offer", value: 1, share: 20 },
+    ];
+    expect(weakestStep(steps)?.id).toBe("heard-back");
+    expect(
+      weakestStep([
+        { id: "applied", value: 3, share: null },
+        { id: "offer", value: 0, share: 0 },
+      ]),
+    ).toBeNull();
   });
 
   it("names a cause when every application with it, at least 3, reached round 3 or later", () => {

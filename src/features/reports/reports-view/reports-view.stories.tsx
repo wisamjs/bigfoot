@@ -40,7 +40,7 @@ export const Now: Story = {
     const panel = within(canvas.getByRole("tabpanel", { name: /^Now/ }));
     await expect(panel.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Nothing booked after Nov 29",
-      "Your 4 active processes add up to about 0.8 offers",
+      "Your 4 active processes give you about a 59% chance of an Offer",
       "Past your usual wait",
     ]);
     await expect(panel.getByRole("link", { name: "Open your 2 saved postings" })).toBeVisible();
@@ -125,7 +125,8 @@ export const NinetyDays: Story = {
     await expect(totals(canvasElement).getByText("Interviews ahead").nextElementSibling).toHaveTextContent(/^4$/);
     await expect(totals(canvasElement).getByText("In the next 14 days")).toBeVisible();
     await expect(canvas.queryByText("Interviews completed")).not.toBeInTheDocument();
-    // All time, round by round, whatever the period, the weakest step in the warning colour.
+    // All time, round by round, whatever the period, the weakest step in the warning colour: never
+    // Offer, the goal rather than a step, even with the lowest share; of the tie, the first.
     const funnel = within(canvas.getByRole("list", { name: "How far your applications get" })).getAllByRole("listitem");
     await expect(funnel.map((bar) => bar.textContent)).toEqual([
       "Applied11",
@@ -135,10 +136,10 @@ export const NinetyDays: Story = {
       "Round 3+Round 3 or later4 · 67%",
       "Offer1 · 25%",
     ]);
-    await expect(funnel.map((bar) => bar.querySelector(".bg-fg-warning") !== null)).toEqual([false, false, false, false, false, true]);
+    await expect(funnel.map((bar) => bar.querySelector(".bg-fg-warning") !== null)).toEqual([false, false, false, true, false, false]);
     await expect(
       canvas.getByText(
-        "Getting an Offer is your biggest step. Late on, all 3 Position filled came after round 3: ask about their timeline in round 2.",
+        "Getting past round 1 is your biggest step. Late on, all 3 Position filled came after round 3: ask about their timeline in round 2.",
       ),
     ).toBeVisible();
     // Each category's pass rate, highest first, the lowest in the warning colour with its latest takeaway.
