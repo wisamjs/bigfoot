@@ -2069,7 +2069,7 @@
           "Applications"
         ],
         "summary": "Edit an application",
-        "description": "Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's\nrules). `closed` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same\ntransaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).",
+        "description": "Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's\nrules). `closed` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same\ntransaction, and an interview still ahead that they leave out becomes Cancelled, with its date kept.",
         "operationId": "update_application_applications__application_id__patch",
         "security": [
           {
@@ -2355,7 +2355,7 @@
           "Interviews"
         ],
         "summary": "Add an interview",
-        "description": "Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`\nadds an Unscheduled one (docs/adr/0009), and a Closed application's needs a past date (422). A participant sent by\n`id` must be the application's (422), and the number of interviews per application is capped (409).",
+        "description": "Add an interview to an application, with a category, a title, `at`, and at least one participant. A Closed\napplication's needs a past date unless it is Cancelled (422). A participant sent by `id` must be the\napplication's (422), and the number of interviews per application is capped (409).",
         "operationId": "create_interview_applications__application_id__interviews_post",
         "security": [
           {
@@ -2467,7 +2467,7 @@
           "Interviews"
         ],
         "summary": "Edit an interview",
-        "description": "Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a\nClosed application's interview can't get a future date (422), a participant left in no interview is deleted, and an\n`id` that isn't one of the application's participants is refused (422).",
+        "description": "Change an interview's fields (InterviewPatch has each one's rules). A Closed application's interview that isn't\nCancelled needs a past date (422), a participant left in no interview is deleted, and an `id` that isn't one of\nthe application's participants is refused (422). Cancelling never changes the date.",
         "operationId": "update_interview_applications__application_id__interviews__interview_id__patch",
         "security": [
           {
@@ -2579,7 +2579,7 @@
           "Interviews"
         ],
         "summary": "Delete an interview",
-        "description": "Delete an interview, for example a cancelled one, and its interview notes and prep notes with it, and\nits participants who are in no other interview.",
+        "description": "Delete an interview added by mistake, and its interview notes and prep notes with it, and its participants who\nare in no other interview. One that was called off is Cancelled instead (docs/adr/0014).",
         "operationId": "delete_interview_applications__application_id__interviews__interview_id__delete",
         "security": [
           {
@@ -3570,10 +3570,11 @@
               }
             ],
             "title": "Interviews",
-            "description": "Only when closing an Active application (GLOSSARY.md, Abandoned): whether each Unscheduled interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each `id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too.",
+            "description": "Only when closing an Active application (GLOSSARY.md, Close dialog): what became of each Unscheduled interview, or each one still dated after now: it took place (`at`, in the past), it is still on (`at`, its date unchanged), or it was Cancelled (`cancelled`). Applied in the same transaction as the status. Each `id` is one of this application's interviews, listed once. One of them left out becomes Cancelled, keeping its date or its Date TBD. No answer clears a date.",
             "examples": [
               [
                 {
+                  "cancelled": true,
                   "id": "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d"
                 }
               ]
@@ -3583,7 +3584,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ApplicationPatch",
-        "description": "Only the fields sent are changed; send null to clear one. Reopening clears the outcome, cause, closed date, and\noutcome note; closing dates it today unless a date is sent, and `interviews` says whether each Unscheduled\ninterview, or each still dated after now, happened. Any location but hybrid clears the office days."
+        "description": "Only the fields sent are changed; send null to clear one. Reopening clears the outcome, cause, closed date, and\noutcome note; closing dates it today unless a date is sent, and `interviews` says what became of each interview\nstill ahead. Any location but hybrid clears the office days."
       },
       "ErrorMessage": {
         "properties": {
@@ -3681,9 +3682,17 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". A Cancelled interview keeps its date, or its Date TBD (docs/adr/0014).",
             "examples": [
               "2026-11-20T17:00:00Z"
+            ]
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "description": "Cancelled (GLOSSARY.md, docs/adr/0014): the interview was booked and called off, by the company or the job seeker. Stored, unlike Scheduled, Unscheduled, and Completed, which come from the date: a Cancelled interview keeps its date, or its Date TBD, reads \"Cancelled\", and is never completed. Turning it off gives back the status its date gives. Reopening its application leaves it Cancelled.",
+            "examples": [
+              false
             ]
           },
           "what_they_asked": {
@@ -3757,7 +3766,7 @@
           "completed": {
             "type": "boolean",
             "title": "Completed",
-            "description": "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never completed.",
+            "description": "Derived, never stored: the date is in the past and the interview isn't Cancelled. An Unscheduled interview (no date) is never completed, nor is a Cancelled one, whatever its date.",
             "examples": [
               false
             ]
@@ -3780,6 +3789,7 @@
           "category",
           "title",
           "at",
+          "cancelled",
           "what_they_asked",
           "how_it_went",
           "takeaway",
@@ -3811,20 +3821,28 @@
               }
             ],
             "title": "At",
-            "description": "When the interview took place, a date and time in the past with a time zone; or null when it didn't happen, which leaves it Abandoned. An interview still dated after now can keep that date by sending it unchanged.",
+            "description": "Only when it isn't cancelled: when the interview took place, a date and time in the past with a time zone. An interview still dated after now stays on by sending that date unchanged.",
             "examples": [
               "2026-11-20T17:00:00Z"
+            ]
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "description": "True when the interview was called off: it becomes Cancelled and keeps its date, or its Date TBD; send no `at` with it. False (the default) needs `at`.",
+            "default": false,
+            "examples": [
+              false
             ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "id",
-          "at"
+          "id"
         ],
         "title": "InterviewAnswer",
-        "description": "Whether one interview happened, sent with closing its application (GLOSSARY.md, Abandoned)."
+        "description": "What became of one interview, sent with closing its application (GLOSSARY.md, Close dialog): it took place,\nit is still on, or it was Cancelled."
       },
       "InterviewCreate": {
         "properties": {
@@ -3868,9 +3886,18 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Required: send null for an Unscheduled interview; leaving the key out is refused. On a Closed application, null and a date in the future are refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". A Cancelled interview keeps its date, or its Date TBD (docs/adr/0014). Required: send null for an Unscheduled interview; leaving the key out is refused. On a Closed application, null and a date in the future are refused (422) unless the interview is added Cancelled.",
             "examples": [
               "2026-11-20T17:00:00Z"
+            ]
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "description": "Cancelled (GLOSSARY.md, docs/adr/0014): the interview was booked and called off, by the company or the job seeker. Stored, unlike Scheduled, Unscheduled, and Completed, which come from the date: a Cancelled interview keeps its date, or its Date TBD, reads \"Cancelled\", and is never completed. Turning it off gives back the status its date gives. Reopening its application leaves it Cancelled.",
+            "default": false,
+            "examples": [
+              false
             ]
           },
           "what_they_asked": {
@@ -4026,9 +4053,24 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\". Send null to make it Unscheduled, or Abandoned on a Closed application, where a date in the future is refused (422).",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". A Cancelled interview keeps its date, or its Date TBD (docs/adr/0014). Send null to make it Unscheduled. On a Closed application, null and a date in the future are refused (422) unless the interview is, or is made, Cancelled.",
             "examples": [
               "2026-11-27T15:30:00Z"
+            ]
+          },
+          "cancelled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled",
+            "description": "Cancelled (GLOSSARY.md, docs/adr/0014): the interview was booked and called off, by the company or the job seeker. Stored, unlike Scheduled, Unscheduled, and Completed, which come from the date: a Cancelled interview keeps its date, or its Date TBD, reads \"Cancelled\", and is never completed. Turning it off gives back the status its date gives. Reopening its application leaves it Cancelled. Cannot be cleared.",
+            "examples": [
+              true
             ]
           },
           "what_they_asked": {
@@ -4127,7 +4169,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "InterviewPatch",
-        "description": "Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.\n`at: null` makes the interview Unscheduled, or Abandoned on a Closed application. `participants` replaces them all."
+        "description": "Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.\n`at: null` makes the interview Unscheduled, and `cancelled` makes it Cancelled, or not, keeping its date.\n`participants` replaces them all."
       },
       "JobSeeker": {
         "properties": {
@@ -4363,7 +4405,7 @@
               }
             ],
             "title": "At",
-            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". On a Closed Application, null means the interview is Abandoned: it never took place, shown as \"Didn't happen\".",
+            "description": "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled (GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as \"Date TBD\". A Cancelled interview keeps its date, or its Date TBD (docs/adr/0014).",
             "examples": [
               "2026-11-24T19:00:00Z"
             ]
@@ -4371,7 +4413,7 @@
           "completed": {
             "type": "boolean",
             "title": "Completed",
-            "description": "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never completed.",
+            "description": "Derived, never stored: the date is in the past and the interview isn't Cancelled. An Unscheduled interview (no date) is never completed, nor is a Cancelled one, whatever its date.",
             "examples": [
               false
             ]

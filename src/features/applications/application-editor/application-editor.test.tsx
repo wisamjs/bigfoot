@@ -344,21 +344,31 @@ describe("the interviews", () => {
     expect(within(tbd).queryByText(/AM|PM/)).not.toBeInTheDocument();
   });
 
-  it("puts a Closed application's Abandoned ones under one dashed grey tile, with their interview notes", () => {
+  it("puts the Cancelled ones under Cancelled: the undated under one dashed tile, the dated on their days, with their interview notes (BIG-367)", () => {
     open({
       ...oak,
       status: "closed",
       outcome: "no_offer",
-      cause: "rejected",
+      cause: "withdrawn",
       interviews: [
         ...oak.interviews.filter((i) => i.completed),
-        interview("onsite", { application_id: "oak", title: "Onsite", at: null, completed: false, how_it_went: "Cancelled on the day." }),
-        interview("exec", { application_id: "oak", title: "Executive Chat", at: null, completed: false }),
+        interview("onsite", {
+          application_id: "oak",
+          title: "Onsite",
+          at: null,
+          cancelled: true,
+          completed: false,
+          how_it_went: "Called off on the day.",
+        }),
+        interview("exec", { application_id: "oak", title: "Executive Chat", at: null, cancelled: true, completed: false }),
+        interview("panel", { application_id: "oak", title: "Panel", at: "2026-12-10T15:00:00Z", cancelled: true, completed: false }),
       ],
     });
-    expect(days("Didn’t happen")).toHaveLength(1);
-    expect(within(days("Didn’t happen")[0]).getAllByRole("link")).toHaveLength(2);
-    expect(screen.getByText("Cancelled on the day.")).toBeInTheDocument();
+    const cancelled = days("Cancelled");
+    expect(cancelled).toHaveLength(2);
+    expect(within(cancelled[0]).getByRole("link", { name: /Panel/ })).toBeInTheDocument();
+    expect(within(cancelled[1]).getAllByRole("link")).toHaveLength(2);
+    expect(screen.getByText("Called off on the day.")).toBeInTheDocument();
   });
 
   it("shows a completed interview's notes in full", () => {

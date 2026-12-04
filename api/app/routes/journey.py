@@ -188,18 +188,16 @@ def journey_of(conn: Connection[dict[str, Any]], job_seeker_id: str, shared_by: 
         " order by applied_on, created_at, id",
         (job_seeker_id,),
     ).fetchall()
-    # An Offer's interviews with no date are Abandoned (GLOSSARY.md): they never took place, so a viewer
-    # doesn't see them.
+    # Cancelled interviews (GLOSSARY.md) never took place, so a viewer doesn't see them.
     interviews = conn.execute(
         "select application_id, category, title, at from interviews where application_id = any(%s)"
-        " and (at is not null or application_id <> all(%s))"
-        " order by at nulls last, created_at, id",
-        ([a["id"] for a in applications], [a["id"] for a in applications if a["offer"]]),
+        " and not cancelled order by at nulls last, created_at, id",
+        ([a["id"] for a in applications],),
     ).fetchall()
     other_completed = conn.execute(
         "select i.application_id, i.at from interviews i join applications a on a.id = i.application_id"
         " where a.job_seeker_id = %s and a.status = 'closed' and a.outcome is distinct from 'offer'"
-        " and i.at <= now() order by i.at",
+        " and not i.cancelled and i.at <= now() order by i.at",
         (job_seeker_id,),
     ).fetchall()
     return Journey(
@@ -227,7 +225,9 @@ def _project(
     by_application: dict[Any, list[JourneyInterview]] = {a["id"]: [] for a in applications}
     for i in interviews:
         by_application[i["application_id"]].append(
-            JourneyInterview(category=i["category"], title=i["title"], at=i["at"], completed=is_completed(i["at"], now))
+            JourneyInterview(
+                category=i["category"], title=i["title"], at=i["at"], completed=is_completed(i["at"], False, now)
+            )
         )
     return [_application(a, by_application[a["id"]], company_number[a["id"]]) for a in applications]
 

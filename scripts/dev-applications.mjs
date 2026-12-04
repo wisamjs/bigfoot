@@ -29,8 +29,8 @@ function at(days, hour) {
   return d.toISOString();
 }
 
-// Interviews are [category, title, days from today, hour]; negative days are completed. Every one is Scheduled, with a
-// date and time (docs/adr/0009), and has its participants (PARTICIPANTS).
+// Interviews are [category, title, days from today, hour, other fields]; negative days are completed. Every one has a
+// date and time (docs/adr/0009), and its participants (PARTICIPANTS).
 function applications() {
   const applied_on = at(-14, 9).slice(0, 10);
   return [
@@ -110,7 +110,11 @@ function applications() {
       status: "closed",
       outcome: "no_offer",
       cause: "withdrawn",
-      interviews: [["recruiter", "Recruiter Screen", -10, 10]],
+      // Withdrawn with the next round booked: it's kept, Cancelled, with its date (docs/adr/0014).
+      interviews: [
+        ["recruiter", "Recruiter Screen", -10, 10],
+        ["technical", "Technical", 3, 10, { cancelled: true }],
+      ],
     },
     // Each has a salary, which the application page hides behind Reveal.
   ].map((a) => ({ applied_on, salary: "$150k–$180k", ...a }));
@@ -141,6 +145,19 @@ const PARTICIPANTS = {
   ],
 };
 
+/** An interview's notes: every completed one has interview notes, so cards show the notes mark, and
+ * technical ones prep notes, so the Before card and the folded prep notes show. */
+function interviewNotes(category, days) {
+  const notes = {};
+  if (days < 0) {
+    notes.what_they_asked = "Tell me about a past project.\nHow do you test your work?";
+    notes.how_it_went = "Went well. Asked about past projects.";
+    notes.takeaway = "Have a question ready about the team.";
+  }
+  if (category === "technical") notes.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
+  return notes;
+}
+
 export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
   const existing = await call(jobSeekerId, "GET", "/applications");
   if (existing.length) {
@@ -153,19 +170,10 @@ export async function addTestApplications(jobSeekerId = TEST_JOB_SEEKER_ID) {
     const application = await call(jobSeekerId, "POST", "/applications", fields);
     // Participants already on this application, by role, so a later interview sends them by id.
     const met = new Map();
-    for (const [category, title, days, hour] of interviews) {
+    for (const [category, title, days, hour, extra = {}] of interviews) {
       const people = PARTICIPANTS[category === "recruiter" ? "recruiter" : "other"];
       const participants = people.map((p) => (met.has(p.role) ? { id: met.get(p.role), ...p } : p));
-      const body = { category, title, at: at(days, hour), participants };
-      // Every completed interview has interview notes, so cards show the notes mark.
-      if (days < 0) {
-        body.what_they_asked = "Tell me about a past project.\nHow do you test your work?";
-        body.how_it_went = "Went well. Asked about past projects.";
-        body.takeaway = "Have a question ready about the team.";
-      }
-      // Technical interviews also have prep notes, so the Before card and the folded prep notes show.
-      if (category === "technical")
-        body.prep_notes = "Review the caching chapter.\nDraw the diagram first.\nAsk about the on-call rotation.";
+      const body = { ...interviewNotes(category, days), category, title, at: at(days, hour), participants, ...extra };
       const added = await call(jobSeekerId, "POST", `/applications/${application.id}/interviews`, body);
       for (const p of added.participants) met.set(p.role, p.id);
     }

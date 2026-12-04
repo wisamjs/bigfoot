@@ -31,35 +31,44 @@ const TBD_TONES: Record<DateTileTone, string> = {
   today: "border-2 border-dashed border-line-brand text-fg-brand",
 };
 
-/** An Abandoned interview's tile: a dash inside a dashed grey border, as its mark on the strip. */
-const ABANDONED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
+/** A Cancelled interview's tile: muted inside a dashed grey border, as its mark on the strip. */
+const CANCELLED_TILE = "border-2 border-dashed border-tone-gray-line text-tone-gray-fg";
+
+/**
+ * Which tile: a date (`at`) in a tone, or TBD (`at` null); or a Cancelled interview's, its date
+ * muted, or a dash with no date. A Cancelled tile has no tone of its own.
+ */
+type TileState = { at: string | null; cancelled?: false; tone?: DateTileTone } | { at: string | null; cancelled: true; tone?: never };
 
 /**
  * An interview's date as a small calendar tile, in the viewer's time zone, so skeletons hold its place
  * until hydration. Decorative: the date is always written out beside it, so screen readers skip it.
  */
 export function DateTile({
-  at,
-  tone = "outline",
   label = "month",
-  abandoned = false,
   className = "",
-}: {
-  at: string | null;
-  tone?: DateTileTone;
+  ...state
+}: TileState & {
   label?: keyof typeof LABELS;
-  abandoned?: boolean;
   className?: string;
 }) {
   const isClient = useIsClient();
-  if (abandoned) {
+  if (state.cancelled) {
+    if (state.at === null) {
+      return (
+        <span aria-hidden className={`${SHAPE} text-xl leading-none font-bold ${CANCELLED_TILE} ${className}`}>
+          –
+        </span>
+      );
+    }
     return (
-      <span aria-hidden className={`${SHAPE} text-xl leading-none font-bold ${ABANDONED_TILE} ${className}`}>
-        –
+      <span aria-hidden className={`${SHAPE} flex-col gap-1.5 ${CANCELLED_TILE} ${className}`}>
+        <TileLines date={isClient ? new Date(state.at) : null} label={label} />
       </span>
     );
   }
-  if (at === null) {
+  const tone = state.tone ?? "outline";
+  if (state.at === null) {
     return (
       <span aria-hidden className={`${SHAPE} text-base leading-none font-bold tracking-wide ${TBD_TONES[tone]} ${className}`}>
         TBD
@@ -68,7 +77,7 @@ export function DateTile({
   }
   return (
     <span aria-hidden className={`${SHAPE} flex-col gap-1.5 border ${TONES[tone]} ${className}`}>
-      <TileLines date={isClient ? new Date(at) : null} label={label} />
+      <TileLines date={isClient ? new Date(state.at) : null} label={label} />
     </span>
   );
 }

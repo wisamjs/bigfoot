@@ -186,20 +186,18 @@ def _has_a_time(value: Any) -> Any:
 # A Scheduled interview has a date and time together; an Unscheduled one has neither (docs/adr/0009).
 InterviewAt = Annotated[datetime, BeforeValidator(_has_a_time)]
 
-UNSCHEDULED_ON_CLOSED = "Only an Active application's interview can be added Unscheduled (at: null)."
+UNSCHEDULED_ON_CLOSED = "A Closed application's interview needs a date in the past (at), unless it is cancelled."
 FUTURE_ON_CLOSED = "A Closed application's interview can only be given a date in the past."
 
 
-def check_unscheduled(status: str, at: datetime | None) -> None:
-    """A new interview can be Unscheduled (no date) only on an Active application (docs/adr/0009)."""
-    if at is None and status != "active":
+def check_closed_interview(status: str, at: datetime | None, cancelled: bool, now: datetime) -> None:
+    """A Closed application's interview that isn't Cancelled took place: it has a date, and a date it is given is in
+    the past. A Cancelled one keeps whatever date it has, or none (docs/adr/0009, docs/adr/0014)."""
+    if status != "closed" or cancelled:
+        return
+    if at is None:
         raise ValueError(UNSCHEDULED_ON_CLOSED)
-
-
-def check_closed_interview_at(status: str, at: datetime | None, now: datetime) -> None:
-    """A Closed application's interview is given a date in the past, or none, which makes it Abandoned
-    (docs/adr/0009)."""
-    if status == "closed" and at is not None and at > now:
+    if at > now:
         raise ValueError(FUTURE_ON_CLOSED)
 
 
@@ -265,33 +263,44 @@ INTERVIEW_TITLE = (
 EXAMPLE_INTERVIEW_TITLE = "Retrospective System Design"
 AT = (
     "When the interview happens: a date and time, with a time zone. Null when the interview is Unscheduled "
-    '(GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as "Date TBD". On a Closed '
-    'Application, null means the interview is Abandoned: it never took place, shown as "Didn\'t happen".'
+    '(GLOSSARY.md, docs/adr/0009): upcoming, with no date and time yet, shown as "Date TBD". A Cancelled '
+    "interview keeps its date, or its Date TBD (docs/adr/0014)."
 )
 AT_CREATE = (
     f"{AT} Required: send null for an Unscheduled interview; leaving the key out is refused. On a Closed application, "
-    "null and a date in the future are refused (422)."
+    "null and a date in the future are refused (422) unless the interview is added Cancelled."
 )
 AT_PATCH = (
-    f"{AT} Send null to make it Unscheduled, or Abandoned on a Closed application, where a date in the future is "
-    "refused (422)."
+    f"{AT} Send null to make it Unscheduled. On a Closed application, null and a date in the future are refused (422) "
+    "unless the interview is, or is made, Cancelled."
+)
+CANCELLED = (
+    "Cancelled (GLOSSARY.md, docs/adr/0014): the interview was booked and called off, by the company or the job "
+    "seeker. Stored, unlike Scheduled, Unscheduled, and Completed, which come from the date: a Cancelled interview "
+    'keeps its date, or its Date TBD, reads "Cancelled", and is never completed. Turning it off gives back the '
+    "status its date gives. Reopening its application leaves it Cancelled."
 )
 INTERVIEW_ANSWER_AT = (
-    "When the interview took place, a date and time in the past with a time zone; or null when it didn't happen, "
-    "which leaves it Abandoned. An interview still dated after now can keep that date by sending it unchanged."
+    "Only when it isn't cancelled: when the interview took place, a date and time in the past with a time zone. An "
+    "interview still dated after now stays on by sending that date unchanged."
+)
+INTERVIEW_ANSWER_CANCELLED = (
+    "True when the interview was called off: it becomes Cancelled and keeps its date, or its Date TBD; send no `at` "
+    "with it. False (the default) needs `at`."
 )
 INTERVIEW_ANSWERS = (
-    "Only when closing an Active application (GLOSSARY.md, Abandoned): whether each Unscheduled "
-    "interview, or each one still dated after now, happened. Applied in the same transaction as the status. Each "
-    "`id` is one of this application's interviews, listed once. An Unscheduled interview left out stays undated "
-    "and becomes Abandoned; one still dated after now that is left out loses its date and becomes Abandoned too."
+    "Only when closing an Active application (GLOSSARY.md, Close dialog): what became of each Unscheduled "
+    "interview, or each one still dated after now: it took place (`at`, in the past), it is still on (`at`, its date "
+    "unchanged), or it was Cancelled (`cancelled`). Applied in the same transaction as the status. Each `id` is one "
+    "of this application's interviews, listed once. One of them left out becomes Cancelled, keeping its date or its "
+    "Date TBD. No answer clears a date."
 )
 WAITING = (
     "Derived (GLOSSARY.md, Waiting): Active with no upcoming interview, Scheduled or Unscheduled, including a new one."
 )
 COMPLETED = (
-    "Derived, never stored: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never "
-    "completed."
+    "Derived, never stored: the date is in the past and the interview isn't Cancelled. An Unscheduled interview (no "
+    "date) is never completed, nor is a Cancelled one, whatever its date."
 )
 # Interview notes (GLOSSARY.md) are these three fields together.
 WHAT_THEY_ASKED = (
@@ -458,12 +467,22 @@ class PostingProblem(BaseModel):
 
 
 class InterviewAnswer(BaseModel):
-    """Whether one interview happened, sent with closing its application (GLOSSARY.md, Abandoned)."""
+    """What became of one interview, sent with closing its application (GLOSSARY.md, Close dialog): it took place,
+    it is still on, or it was Cancelled."""
 
     model_config = ConfigDict(extra="forbid")
 
     id: UUID = Field(description="One of this application's interviews.")
-    at: InterviewAt | None = Field(description=INTERVIEW_ANSWER_AT, examples=["2026-11-20T17:00:00Z"])
+    at: InterviewAt | None = Field(default=None, description=INTERVIEW_ANSWER_AT, examples=["2026-11-20T17:00:00Z"])
+    cancelled: bool = Field(default=False, description=INTERVIEW_ANSWER_CANCELLED, examples=[False])
+
+    @model_validator(mode="after")
+    def _a_date_or_cancelled(self) -> "InterviewAnswer":
+        if self.cancelled and "at" in self.model_fields_set:
+            raise ValueError("send at or cancelled, not both: a Cancelled interview keeps its date")
+        if not self.cancelled and self.at is None:
+            raise ValueError("at is required unless the interview is cancelled")
+        return self
 
 
 def _distinct_answers(value: list[InterviewAnswer]) -> list[InterviewAnswer]:
@@ -479,8 +498,8 @@ InterviewAnswers = Annotated[
 
 class ApplicationPatch(BaseModel):
     """Only the fields sent are changed; send null to clear one. Reopening clears the outcome, cause, closed date, and
-    outcome note; closing dates it today unless a date is sent, and `interviews` says whether each Unscheduled
-    interview, or each still dated after now, happened. Any location but hybrid clears the office days."""
+    outcome note; closing dates it today unless a date is sent, and `interviews` says what became of each interview
+    still ahead. Any location but hybrid clears the office days."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -503,7 +522,7 @@ class ApplicationPatch(BaseModel):
     interviews: InterviewAnswers | None = Field(
         default=None,
         description=INTERVIEW_ANSWERS,
-        examples=[[{"id": "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d", "at": None}]],
+        examples=[[{"id": "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d", "cancelled": True}]],
     )
 
     @model_validator(mode="before")
@@ -619,6 +638,7 @@ class InterviewCreate(BaseModel):
     category: InterviewCategory = Field(description=CATEGORY, examples=["system_design"])
     title: InterviewTitle = Field(description=INTERVIEW_TITLE, examples=[EXAMPLE_INTERVIEW_TITLE])
     at: InterviewAt | None = Field(description=AT_CREATE, examples=["2026-11-20T17:00:00Z"])
+    cancelled: bool = Field(default=False, description=CANCELLED, examples=[False])
     what_they_asked: WhatTheyAsked = Field(
         default=None, description=f"{WHAT_THEY_ASKED} Blank is stored as null.", examples=[None]
     )
@@ -632,8 +652,8 @@ class InterviewCreate(BaseModel):
 
 class InterviewPatch(BaseModel):
     """Only the fields sent are changed; send null for an interview notes field or `prep_notes` to clear it.
-    `at: null` makes the interview Unscheduled, or Abandoned on a Closed application. `participants` replaces them all.
-    """
+    `at: null` makes the interview Unscheduled, and `cancelled` makes it Cancelled, or not, keeping its date.
+    `participants` replaces them all."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -646,6 +666,7 @@ class InterviewPatch(BaseModel):
         examples=["Strategic Alignment with Sr Director"],
     )
     at: InterviewAt | None = Field(default=None, description=AT_PATCH, examples=["2026-11-27T15:30:00Z"])
+    cancelled: bool | None = Field(default=None, description=f"{CANCELLED} Cannot be cleared.", examples=[True])
     what_they_asked: WhatTheyAsked = Field(
         default=None, description=f"{WHAT_THEY_ASKED} Blank is stored as null.", examples=[EXAMPLE_WHAT_THEY_ASKED]
     )
@@ -664,7 +685,7 @@ class InterviewPatch(BaseModel):
 
     @model_validator(mode="after")
     def _required_fields_not_cleared(self) -> "InterviewPatch":
-        for field in ("category", "title", "participants"):
+        for field in ("category", "title", "cancelled", "participants"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be cleared")
         return self
@@ -678,6 +699,7 @@ class Interview(BaseModel):
     category: InterviewCategory = Field(description=CATEGORY, examples=["system_design"])
     title: str = Field(description=INTERVIEW_TITLE, examples=[EXAMPLE_INTERVIEW_TITLE])
     at: datetime | None = Field(description=AT, examples=["2026-11-20T17:00:00Z"])
+    cancelled: bool = Field(description=CANCELLED, examples=[False])
     what_they_asked: str | None = Field(description=WHAT_THEY_ASKED, examples=[EXAMPLE_WHAT_THEY_ASKED])
     how_it_went: str | None = Field(description=HOW_IT_WENT, examples=[EXAMPLE_HOW_IT_WENT])
     takeaway: str | None = Field(description=TAKEAWAY, examples=[EXAMPLE_TAKEAWAY])

@@ -8,6 +8,8 @@ import { InterviewStrip, type StripInterview } from "@/components/shared/intervi
 const done: StripInterview = { completed: true, at: "2026-11-02T15:00:00Z" };
 const ahead: StripInterview = { completed: false, at: "2026-12-02T15:00:00Z" };
 const tbd: StripInterview = { completed: false, at: null };
+const cancelled: StripInterview = { completed: false, at: "2026-12-02T15:00:00Z", cancelled: true };
+const cancelledTbd: StripInterview = { completed: false, at: null, cancelled: true };
 
 const meta = {
   component: InterviewStrip,
@@ -44,12 +46,22 @@ export const NextRoundDateTbd: Story = {
 };
 
 export const Closed: Story = {
-  args: { interviews: [done, done, tbd], status: "closed" },
+  args: { interviews: [done, done, cancelled, cancelledTbd], status: "closed" },
   play: async ({ canvasElement }) => {
-    const [first, second, abandoned] = marks(canvasElement);
+    const [first, second, withDate, withoutDate] = marks(canvasElement);
     await expect(first).toContain("bg-tone-gray-fg");
     await expect(second).toContain("bg-tone-gray-fg");
-    await expect(abandoned).toContain("border-dashed");
+    await expect(withDate).toContain("border-dashed");
+    await expect(withoutDate).toContain("border-dashed");
+  },
+};
+
+export const CancelledWhileActive: Story = {
+  args: { interviews: [done, cancelled, ahead] },
+  play: async ({ canvasElement }) => {
+    const [, called, next] = marks(canvasElement);
+    await expect(called).toContain("border-dashed");
+    await expect(next).toContain("bg-brand");
   },
 };
 

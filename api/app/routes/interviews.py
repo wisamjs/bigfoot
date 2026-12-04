@@ -14,8 +14,7 @@ from app.models import (
     InterviewCreate,
     InterviewId,
     InterviewPatch,
-    check_closed_interview_at,
-    check_unscheduled,
+    check_closed_interview,
 )
 from app.participants import prune_participants, set_participants
 from app.queries import INTERVIEW_COLUMNS, INTERVIEW_ORDER, interview_views, owned, pool
@@ -63,12 +62,12 @@ def list_interviews(request: Request, job_seeker: JobSeekerId, application_id: A
 def create_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, body: InterviewCreate
 ) -> Interview:
-    """Add an interview to an application, with a category, a title, `at`, and at least one participant; `at: null`
-    adds an Unscheduled one (docs/adr/0009), and a Closed application's needs a past date (422). A participant sent by
-    `id` must be the application's (422), and the number of interviews per application is capped (409)."""
+    """Add an interview to an application, with a category, a title, `at`, and at least one participant. A Closed
+    application's needs a past date unless it is Cancelled (422). A participant sent by `id` must be the
+    application's (422), and the number of interviews per application is capped (409)."""
     with pool(request).connection() as conn, conn.transaction():
         application_status = owned(conn, job_seeker, application_id, lock=True)
-        _check_at(application_status, body.at, creating=True)
+        _check_closed(application_status, body.at, body.cancelled)
         count = conn.execute("select count(*) from interviews where application_id = %s", (application_id,)).fetchone()[
             "count"
         ]
@@ -80,14 +79,15 @@ def create_interview(
             )
         row = conn.execute(
             sql.SQL(
-                "insert into interviews (application_id, category, title, at, what_they_asked, how_it_went, takeaway,"
-                " prep_notes) values (%s, %s, %s, %s, %s, %s, %s, %s) returning {}"
+                "insert into interviews (application_id, category, title, at, cancelled, what_they_asked, how_it_went,"
+                " takeaway, prep_notes) values (%s, %s, %s, %s, %s, %s, %s, %s, %s) returning {}"
             ).format(INTERVIEW_COLUMNS),
             (
                 application_id,
                 body.category,
                 body.title,
                 body.at,
+                body.cancelled,
                 body.what_they_asked,
                 body.how_it_went,
                 body.takeaway,
@@ -106,16 +106,23 @@ def update_interview(
     interview_id: InterviewId,
     body: InterviewPatch,
 ) -> Interview:
-    """Change an interview's fields (InterviewPatch has each one's rules). The category and title can't be cleared, a
-    Closed application's interview can't get a future date (422), a participant left in no interview is deleted, and an
-    `id` that isn't one of the application's participants is refused (422)."""
+    """Change an interview's fields (InterviewPatch has each one's rules). A Closed application's interview that isn't
+    Cancelled needs a past date (422), a participant left in no interview is deleted, and an `id` that isn't one of
+    the application's participants is refused (422). Cancelling never changes the date."""
     changes = body.model_dump(exclude_unset=True, exclude={"participants"})
     assignments = [sql.SQL("{} = %s").format(sql.Identifier(name)) for name in changes]
     assignments.append(sql.SQL("updated_at = now()"))
     with pool(request).connection() as conn, conn.transaction():
         application_status = owned(conn, job_seeker, application_id)
-        if "at" in changes:
-            _check_at(application_status, changes["at"])
+        if "at" in changes or "cancelled" in changes:
+            saved = conn.execute(
+                "select at, cancelled from interviews where id = %s and application_id = %s for update",
+                (interview_id, application_id),
+            ).fetchone()
+            if saved is None:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "Interview not found")
+            after = {**saved, **changes}
+            _check_closed(application_status, after["at"], after["cancelled"])
         row = conn.execute(
             sql.SQL("update interviews set {} where id = %s and application_id = %s returning {}").format(
                 sql.SQL(", ").join(assignments), INTERVIEW_COLUMNS
@@ -133,8 +140,8 @@ def update_interview(
 def delete_interview(
     request: Request, job_seeker: JobSeekerId, application_id: ApplicationId, interview_id: InterviewId
 ) -> None:
-    """Delete an interview, for example a cancelled one, and its interview notes and prep notes with it, and
-    its participants who are in no other interview."""
+    """Delete an interview added by mistake, and its interview notes and prep notes with it, and its participants who
+    are in no other interview. One that was called off is Cancelled instead (docs/adr/0014)."""
     with pool(request).connection() as conn, conn.transaction():
         owned(conn, job_seeker, application_id)
         deleted = conn.execute(
@@ -145,11 +152,9 @@ def delete_interview(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Interview not found")
 
 
-def _check_at(application_status: str, at: datetime | None, *, creating: bool = False) -> None:
-    """A new interview is Unscheduled only on an Active application; a Closed one's dates are in the past."""
+def _check_closed(application_status: str, at: datetime | None, cancelled: bool) -> None:
+    """A Closed application's interview, as the change leaves it, took place in the past or is Cancelled."""
     try:
-        if creating:
-            check_unscheduled(application_status, at)
-        check_closed_interview_at(application_status, at, datetime.now(UTC))
+        check_closed_interview(application_status, at, cancelled, datetime.now(UTC))
     except ValueError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error

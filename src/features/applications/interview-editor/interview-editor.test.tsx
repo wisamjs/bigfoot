@@ -152,11 +152,18 @@ describe("the interview page", () => {
 });
 
 describe("Interview notes", () => {
-  // Abandoned (a Closed application's Unscheduled one), so it starts with Add interview notes rather
-  // than open fields, as a completed one does, or a folded line, as an upcoming one does.
-  const blank = interview("i1", { application_id: "oak", category: "recruiter", title: "Recruiter Screen", completed: false, at: null });
+  // Cancelled, so it starts with Add interview notes rather than open fields, as a completed one
+  // does, or a folded line, as an upcoming one does.
+  const blank = interview("i1", {
+    application_id: "oak",
+    category: "recruiter",
+    title: "Recruiter Screen",
+    completed: false,
+    at: null,
+    cancelled: true,
+  });
   const oak = application("oak", { company: "Oak", status: "closed", interviews: [blank] });
-  const upcomingBlank = { ...blank, at: new Date(Date.now() + 2 * 86_400_000).toISOString() };
+  const upcomingBlank = { ...blank, at: new Date(Date.now() + 2 * 86_400_000).toISOString(), cancelled: false };
 
   // The pause before notes save is a timer; user-event's own delays keep running with the clock.
   beforeEach(() => {
@@ -280,7 +287,7 @@ describe("Interview notes", () => {
 
   it.each([
     ["a Scheduled", upcomingBlank],
-    ["an Unscheduled", { ...blank, at: null }],
+    ["an Unscheduled", { ...blank, at: null, cancelled: false }],
   ])("folds %s interview's empty notes to one line until it's over, with no button", (_kind, current) => {
     openPage({ ...oak, status: "active", interviews: [current] }, current);
     const region = screen.getByRole("region", { name: "Interview notes" });
@@ -612,8 +619,8 @@ describe("typed script (BIG-89): the interview notes on the interview page", () 
 
   it.each(XSS_TEXT)("send %j exactly as typed", async (payload) => {
     const user = userEvent.setup();
-    // Abandoned, so its empty notes offer Add interview notes.
-    const current = interview("i1", { application_id: "birch", at: null, completed: false });
+    // Cancelled, so its empty notes offer Add interview notes.
+    const current = interview("i1", { application_id: "birch", at: null, completed: false, cancelled: true });
     render(
       <InterviewEditor app={application("birch", { company: "Birch", status: "closed", interviews: [current] })} interview={current} />,
     );

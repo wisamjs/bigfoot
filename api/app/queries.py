@@ -27,8 +27,8 @@ SHARE_LINK_COLUMNS = sql.SQL(
     "id, label, created_at, passcode_set_at, expires_at, last_opened_at, expires_at <= now() as expired"
 )
 INTERVIEW_COLUMNS = sql.SQL(
-    "id, application_id, category, title, at, what_they_asked, how_it_went, takeaway, prep_notes, created_at,"
-    " updated_at"
+    "id, application_id, category, title, at, cancelled, what_they_asked, how_it_went, takeaway, prep_notes,"
+    " created_at, updated_at"
 )
 # By date, then Unscheduled interviews (no date) last in the order added: Postgres sorts nulls last
 # (docs/adr/0009).
@@ -36,7 +36,7 @@ INTERVIEW_ORDER = sql.SQL("order by at nulls last, created_at, id")
 
 
 def interview_view(row: dict[str, Any], participants: list[dict[str, Any]], now: datetime) -> Interview:
-    return Interview(**row, participants=participants, completed=is_completed(row["at"], now))
+    return Interview(**row, participants=participants, completed=is_completed(row["at"], row["cancelled"], now))
 
 
 def participants_of(conn: Any, interview_ids: list[UUID]) -> dict[UUID, list[dict[str, Any]]]:
@@ -61,10 +61,11 @@ def interview_views(conn: Any, rows: list[dict[str, Any]], now: datetime) -> lis
 
 
 def _application(row: dict[str, Any], views: list[Interview], now: datetime) -> Application:
-    waiting = row["status"] == "active" and not any(not i.completed for i in views)
+    # A Cancelled interview is neither ahead nor completed (docs/adr/0014), so it never ends a wait or starts one.
+    waiting = row["status"] == "active" and all(i.completed or i.cancelled for i in views)
     since: datetime | date | None = None
     if waiting:
-        since = waiting_since([i.at for i in views], row["applied_on"])
+        since = waiting_since([i.at for i in views if i.completed], row["applied_on"])
     return Application(**row, interviews=views, is_waiting=waiting, waiting_since=since)
 
 

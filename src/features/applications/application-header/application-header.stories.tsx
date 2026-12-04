@@ -198,7 +198,7 @@ export const CloseAsks: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" });
-    await expect(within(dialog).getByRole("heading", { name: "Did these interviews happen?" })).toBeVisible();
+    await expect(within(dialog).getByRole("heading", { name: "What became of these interviews?" })).toBeVisible();
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
   },
 };

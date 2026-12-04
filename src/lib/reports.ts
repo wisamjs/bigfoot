@@ -8,12 +8,14 @@ import {
   CAUSE_OPTIONS,
   closedLabel,
   INTERVIEW_CATEGORIES,
+  isScheduled,
   lastCompletedInterview,
   nextInterview,
   parseDay,
   roundNumber,
   waitGroup,
   type Application,
+  type ScheduledInterview,
   type Ghosted,
   type Cause,
   type Interview,
@@ -180,7 +182,8 @@ function totals(
     interviewsAhead: applications
       .filter((app) => app.status === "active")
       .flatMap((app) => app.interviews)
-      .filter((i) => !i.completed && i.at !== null && inRange(dayOf(i.at), ahead)).length,
+      .filter((i): i is ScheduledInterview => !i.completed && isScheduled(i))
+      .filter((i) => inRange(dayOf(i.at), ahead)).length,
     offers: offers(sent).map((app) => ({ company: app.company, rounds: completedInterviews(app).length })),
   };
 }
@@ -230,11 +233,21 @@ const LATE_CAUSE_NEEDED = 3;
 const LATE_ROUND = 3;
 
 /**
+ * The latest round an application landed: the highest round number of its completed and Cancelled
+ * interviews (docs/adr/0014). A Cancelled round was booked, so the job seeker got that far.
+ */
+function roundsReached(app: Application): number {
+  return app.interviews
+    .toSorted(byInterviewOrder)
+    .reduce((latest, interview, i) => (interview.completed || interview.cancelled ? i + 1 : latest), 0);
+}
+
+/**
  * How far every application got, all time: applied, heard back, reached round 1, 2, and 3 or later
- * (its completed interviews, as round numbers count), and Offer, each with its share of the step before.
+ * (roundsReached), and Offer, each with its share of the step before.
  */
 function funnel(applications: Application[]): Funnel {
-  const reached = (rounds: number) => applications.filter((app) => completedInterviews(app).length >= rounds).length;
+  const reached = (rounds: number) => applications.filter((app) => roundsReached(app) >= rounds).length;
   const values: [Step["id"], number][] = [
     ["applied", applications.length],
     ["heard-back", applications.filter(heardBack).length],
@@ -261,7 +274,7 @@ function lateCause(applications: Application[]): LateCause | null {
   );
   return (
     [...byCause]
-      .filter(([, apps]) => apps.length >= LATE_CAUSE_NEEDED && apps.every((app) => completedInterviews(app).length >= LATE_ROUND))
+      .filter(([, apps]) => apps.length >= LATE_CAUSE_NEEDED && apps.every((app) => roundsReached(app) >= LATE_ROUND))
       .map(([cause, apps]) => ({ cause, count: apps.length }))
       .toSorted((a, b) => b.count - a.count || CAUSES.indexOf(a.cause) - CAUSES.indexOf(b.cause))[0] ?? null
   );
@@ -295,14 +308,15 @@ function daysToFirstReply(app: Application): number | null {
 }
 
 /**
- * Passed (GLOSSARY.md): true, false, or null when unknown. A Withdrawn application says nothing of
- * how its last interview went, and Abandoned and upcoming interviews are never completed.
+ * Passed (GLOSSARY.md): true, false, or null when unknown. A later completed or Cancelled round
+ * means it was passed, however the application closed; otherwise a Withdrawn application says
+ * nothing of how it went. Only a completed interview has a result.
  */
 export function passed(app: Application, interview: Interview): boolean | null {
-  const completed = completedInterviews(app).toSorted(byInterviewOrder);
-  const index = completed.findIndex((i) => i.id === interview.id);
-  if (index === -1) return null;
-  if (index < completed.length - 1 || app.outcome === "offer") return true;
+  const rounds = app.interviews.toSorted(byInterviewOrder);
+  const index = rounds.findIndex((i) => i.id === interview.id);
+  if (index === -1 || !rounds[index].completed) return null;
+  if (rounds.slice(index + 1).some((i) => i.completed || i.cancelled) || app.outcome === "offer") return true;
   return app.outcome === "no_offer" && app.cause !== "withdrawn" ? false : null;
 }
 
@@ -723,7 +737,7 @@ export function drySpell(applications: Application[], today: Date): DrySpell | n
   const booked = applications
     .filter((app) => app.status === "active")
     .flatMap((app) => app.interviews)
-    .flatMap((i) => (!i.completed && i.at !== null && dayOf(i.at) >= from ? [dayOf(i.at)] : []))
+    .flatMap((i) => (!i.completed && isScheduled(i) && dayOf(i.at) >= from ? [dayOf(i.at)] : []))
     .toSorted();
   const last = booked.at(-1) ?? null;
   if (last !== null && last > daysBefore(today, -AHEAD_DAYS)) return null;

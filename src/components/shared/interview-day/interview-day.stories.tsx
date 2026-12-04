@@ -6,7 +6,7 @@ import { InterviewDay, InterviewDays, InterviewDaysSkeleton } from "@/components
 import { MOBILE, on } from "@/test/pages";
 
 // Midday, so each tile reads the same day in every time zone. The props are a union (a date,
-// Unscheduled, or Abandoned), so each story renders its own day rather than taking args.
+// Unscheduled, or Cancelled), so each story renders its own day rather than taking args.
 
 const href = (id: string) => `/applications/birch/interviews/${id}`;
 
@@ -113,9 +113,21 @@ export const DateTbd: Story = {
   },
 };
 
-export const Abandoned: Story = {
+export const Cancelled: Story = {
   render: day({
-    abandoned: true,
+    at: on(2, 12),
+    cancelled: true,
+    children: <InterviewItem href={href("onsite")} title="Onsite" />,
+  }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Cancelled, /)).toHaveClass("sr-only");
+  },
+};
+
+export const CancelledWithoutADate: Story = {
+  render: day({
+    at: null,
+    cancelled: true,
     children: (
       <>
         <InterviewItem href={href("onsite")} title="Onsite" />
@@ -125,7 +137,7 @@ export const Abandoned: Story = {
   }),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("–")).toBeInTheDocument();
-    await expect(canvas.getByText("Didn’t happen")).toHaveClass("sr-only");
+    await expect(canvas.getByText("Cancelled, Date TBD")).toHaveClass("sr-only");
   },
 };
 

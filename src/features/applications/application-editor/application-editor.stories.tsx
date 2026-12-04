@@ -528,7 +528,7 @@ export const CloseAsks: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close…" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Close application" });
-    await expect(within(dialog).getByRole("heading", { name: "Did these interviews happen?" })).toBeVisible();
+    await expect(within(dialog).getByRole("heading", { name: "What became of these interviews?" })).toBeVisible();
     await expect(actions.updateApplicationAction).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Close application" }));
     await waitFor(() =>
@@ -539,8 +539,8 @@ export const CloseAsks: Story = {
         outcome_note: null,
         closed_on: todayLocal(),
         interviews: [
-          { id: "deep-dive", at: null },
-          { id: "leadership", at: null },
+          { id: "deep-dive", cancelled: true },
+          { id: "leadership", cancelled: true },
         ],
       }),
     );
@@ -559,21 +559,41 @@ export const CloseAsksThenEscape: Story = {
   },
 };
 
-export const ClosedWithAnAbandonedInterview: Story = {
-  args: { app: { ...rejected, interviews: [...rejected.interviews, { ...unscheduledLeadership, takeaway: "Ask who decides." }] } },
+/** Withdrawn with Leadership booked and Panel still Date TBD: both kept, Cancelled. */
+const withdrawn = {
+  ...rejected,
+  cause: "withdrawn" as const,
+  interviews: [
+    ...rejected.interviews,
+    { ...unscheduledLeadership, at: on(-1, 15), cancelled: true, takeaway: "Ask who decides." },
+    { ...unscheduledLeadership, id: "panel", title: "Panel", category: "culture" as const, cancelled: true, prep_notes: null },
+  ],
+};
+
+export const ClosedWithCancelledInterviews: Story = {
+  args: { app: withdrawn },
   play: async ({ canvas }) => {
     const segments = within(canvas.getByRole("list", { name: "Interviews by date" })).getAllByRole("link");
-    await expect(segments[2]).toHaveAccessibleName(/^Round 3 · Didn’t happen.*Leadership$/);
-    await expect(canvas.getByRole("list", { name: "Didn’t happen" })).toHaveTextContent("Leadership");
+    await expect(segments[2]).toHaveAccessibleName(/^Round 3 · .+ · Cancelled.*Leadership$/);
+    await expect(segments[3]).toHaveAccessibleName(/^Round 4 · Cancelled.*Panel$/);
+    const list = canvas.getByRole("list", { name: "Cancelled" });
+    await expect(list).toHaveTextContent("Leadership");
+    await expect(list).toHaveTextContent("Panel");
     await expect(canvas.getByText(/^After 2 interviews, /)).toBeVisible();
-    await expect(canvas.getByText("From Leadership · Didn’t happen")).toBeVisible();
+    await expect(
+      canvas.getByText((_, element) => element?.tagName === "P" && /^From Leadership · .+ · Cancelled$/.test(element.textContent ?? "")),
+    ).toBeVisible();
     await expect(canvas.queryByText(/Next up/i)).not.toBeInTheDocument();
   },
 };
 
-export const ClosedWithAnAbandonedInterviewOnAPhone: Story = {
-  ...ClosedWithAnAbandonedInterview,
+export const ClosedWithCancelledInterviewsOnAPhone: Story = {
+  ...ClosedWithCancelledInterviews,
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("region", { name: "Interviews" });
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
 };
 
 export const DeleteApplication: Story = {

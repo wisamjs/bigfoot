@@ -50,50 +50,65 @@ describe("Close dialog", () => {
   it("closes as No offer with no cause, today's closed date, and no interviews to ask about, in one click", async () => {
     const { user, dialog, onConfirm } = open(application("oak", { company: "Oak", applied_on: "2026-11-01" }));
     expect(within(dialog).getByRole("radio", { name: "No offer" })).toBeChecked();
-    expect(within(dialog).queryByRole("heading", { name: "Did these interviews happen?" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("heading", { name: "What became of these interviews?" })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({ ...DEFAULTS, interviews: [] });
   });
 
-  it("asks about each interview by its Round, every row starting on No / Didn't happen, and confirms in one click", async () => {
+  it("asks about each interview by its Round, every row starting on Cancelled, and confirms in one click (BIG-367)", async () => {
     const { user, dialog, onConfirm, onClose } = open();
     const technical = within(dialog).getByRole("radiogroup", { name: "Round 2 · Technical" });
     const leadership = within(dialog).getByRole("radiogroup", { name: "Round 3 · Leadership" });
-    expect(within(technical).getByRole("radio", { name: "Didn’t happen" })).toBeChecked();
-    expect(within(technical).getByRole("radio", { name: "Keep the date" })).not.toBeChecked();
-    expect(within(leadership).getByRole("radio", { name: "No" })).toBeChecked();
+    expect(within(technical).getByRole("radio", { name: "Cancelled" })).toBeChecked();
+    expect(within(technical).getByRole("radio", { name: "Happened" })).not.toBeChecked();
+    expect(within(technical).getByRole("radio", { name: "Still on" })).not.toBeChecked();
+    expect(within(leadership).getByRole("radio", { name: "Cancelled" })).toBeChecked();
+    // Still on is only for an interview with a date.
+    expect(within(leadership).queryByRole("radio", { name: "Still on" })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith({
       ...DEFAULTS,
       interviews: [
-        { id: "ahead", at: null },
-        { id: "tbd", at: null },
+        { id: "ahead", cancelled: true },
+        { id: "tbd", cancelled: true },
       ],
     });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it("keeps the date of an interview still ahead when asked to", async () => {
+  it("keeps an interview still ahead Scheduled when it's still on", async () => {
     const { user, dialog, onConfirm } = open();
-    await user.click(within(dialog).getByRole("radio", { name: "Keep the date" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Still on" }));
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm.mock.calls[0][0].interviews).toEqual([
       { id: "ahead", at: "2026-12-04T15:00:00Z" },
-      { id: "tbd", at: null },
+      { id: "tbd", cancelled: true },
+    ]);
+  });
+
+  it("asks when a dated interview still ahead happened, as it's dated after now", async () => {
+    const { user, dialog, onConfirm } = open();
+    const technical = row(dialog, "Round 2 · Technical");
+    await user.click(within(technical).getByRole("radio", { name: "Happened" }));
+    await pickDate(user, technical, "09:00");
+    await user.click(within(dialog).getByRole("button", { name: "Close application" }));
+    expect(onConfirm.mock.calls[0][0].interviews).toEqual([
+      { id: "ahead", at: new Date(2026, 10, 15, 9).toISOString() },
+      { id: "tbd", cancelled: true },
     ]);
   });
 
   it("asks when an Unscheduled interview happened, and saves that date", async () => {
     const { user, dialog, onConfirm } = open();
     const leadership = row(dialog, "Round 3 · Leadership");
-    await user.click(within(leadership).getByRole("radio", { name: "Yes" }));
+    await user.click(within(leadership).getByRole("radio", { name: "Happened" }));
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).not.toHaveBeenCalled();
     expect(within(leadership).getByRole("button", { name: /^Date, / })).toHaveAccessibleDescription("Enter when it happened.");
     await pickDate(user, leadership, "10:00");
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm.mock.calls[0][0].interviews).toEqual([
-      { id: "ahead", at: null },
+      { id: "ahead", cancelled: true },
       { id: "tbd", at: new Date(2026, 10, 15, 10).toISOString() },
     ]);
   });
@@ -101,7 +116,7 @@ describe("Close dialog", () => {
   it("refuses a date before the application was applied for", async () => {
     const { user, dialog, onConfirm } = open({ ...lumen, applied_on: "2026-11-20" });
     const leadership = row(dialog, "Round 3 · Leadership");
-    await user.click(within(leadership).getByRole("radio", { name: "Yes" }));
+    await user.click(within(leadership).getByRole("radio", { name: "Happened" }));
     await pickDate(user, leadership, "10:00");
     await user.click(within(dialog).getByRole("button", { name: "Close application" }));
     expect(onConfirm).not.toHaveBeenCalled();

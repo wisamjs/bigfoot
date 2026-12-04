@@ -71,13 +71,14 @@ describe("repeatedQuestions", () => {
     ]);
   });
 
-  it("leaves out upcoming, Unscheduled, and Abandoned interviews, and blank or punctuation-only lines", () => {
+  it("leaves out upcoming, Unscheduled, and Cancelled interviews, and blank or punctuation-only lines", () => {
     const apps = [
       application("a", {
         interviews: [
           asked("done", "2026-10-01T15:00:00Z", "Why us?\n?\n\n"),
           asked("ahead", "2026-11-20T15:00:00Z", "Why us?", { completed: false }),
           asked("undated", "", "Why us?", { at: null, completed: false }),
+          asked("called-off", "2026-10-05T15:00:00Z", "Why us?", { completed: false, cancelled: true }),
         ],
       }),
       application("b", { interviews: [asked("b1", "2026-10-02T15:00:00Z", "?")] }),

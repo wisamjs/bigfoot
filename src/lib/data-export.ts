@@ -5,6 +5,7 @@ import {
   locationText,
   INTERVIEW_NOTES_FIELDS,
   INTERVIEW_NOTES_LABELS,
+  CANCELLED,
   categoryLabel,
   CAUSE_OPTIONS,
   OUTCOME_OPTIONS,
@@ -108,10 +109,12 @@ const CSV_COLUMNS: {
 /**
  * `Retrospective System Design (System Design, 2026-11-11T15:30:00Z)`: its title, category and date.
  * An Unscheduled interview has no date, so that part is left empty: `Leadership (People Management)`.
+ * A Cancelled one says so last: `Leadership (People Management, Cancelled)`.
  */
 function interviewName(interview: Interview) {
   const when = interview.at === null ? "" : `, ${isoUtc(interview.at)}`;
-  return `${interview.title} (${categoryLabel(interview.category)}${when})`;
+  const cancelled = interview.cancelled ? `, ${CANCELLED}` : "";
+  return `${interview.title} (${categoryLabel(interview.category)}${when}${cancelled})`;
 }
 
 /** `2026-11-11T15:30:00Z`: ISO 8601 in UTC, to the second, which spreadsheets read as a date. */

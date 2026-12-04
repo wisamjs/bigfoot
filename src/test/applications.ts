@@ -11,6 +11,7 @@ export function interview(id: string, overrides: Partial<Interview> = {}): Inter
     category: "technical",
     title: "Technical",
     at: "2026-11-01T15:00:00Z",
+    cancelled: false,
     what_they_asked: null,
     how_it_went: null,
     takeaway: null,

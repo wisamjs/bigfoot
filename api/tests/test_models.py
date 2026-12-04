@@ -37,10 +37,9 @@ from app.models import (
     PostingPatch,
     ShareLinkCreate,
     check_closed,
-    check_closed_interview_at,
+    check_closed_interview,
     check_office_days,
     check_outcome,
-    check_unscheduled,
     latest_day,
     mark_applied_on,
 )
@@ -346,49 +345,38 @@ def test_an_interview_is_unscheduled_when_at_is_null_but_never_when_at_is_left_o
     assert errors(InterviewCreate, {k: v for k, v in INTERVIEW.items() if k != "at"}) == ["at: Field required"]
 
 
-@pytest.mark.parametrize(
-    ("status", "at", "refused"),
-    [
-        ("active", None, False),
-        ("active", datetime(2026, 11, 20, tzinfo=UTC), False),
-        ("closed", datetime(2026, 11, 20, tzinfo=UTC), False),
-        ("closed", None, True),
-    ],
-)
-def test_only_an_active_application_can_add_an_unscheduled_interview(status, at, refused):
-    if refused:
-        with pytest.raises(ValueError, match="Active"):
-            check_unscheduled(status, at)
-    else:
-        check_unscheduled(status, at)
-
-
 NOW = datetime(2026, 11, 28, 12, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(
-    ("status", "at", "refused"),
+    ("status", "at", "cancelled", "refused"),
     [
-        ("closed", None, False),
-        ("closed", NOW - timedelta(minutes=1), False),
-        ("closed", NOW + timedelta(minutes=1), True),
-        ("active", NOW + timedelta(days=1), False),
+        ("active", None, False, None),
+        ("active", NOW + timedelta(days=1), False, None),
+        ("closed", NOW - timedelta(minutes=1), False, None),
+        ("closed", None, False, "past"),
+        ("closed", NOW + timedelta(minutes=1), False, "past"),
+        ("closed", None, True, None),
+        ("closed", NOW + timedelta(days=1), True, None),
     ],
 )
-def test_a_closed_applications_interview_gets_a_past_date_or_none(status, at, refused):
+def test_a_closed_applications_interview_has_a_past_date_unless_it_is_cancelled(status, at, cancelled, refused):
     if refused:
-        with pytest.raises(ValueError, match="past"):
-            check_closed_interview_at(status, at, NOW)
+        with pytest.raises(ValueError, match=refused):
+            check_closed_interview(status, at, cancelled, NOW)
     else:
-        check_closed_interview_at(status, at, NOW)
+        check_closed_interview(status, at, cancelled, NOW)
 
 
-def test_close_answers_need_an_id_and_an_at_and_list_each_interview_once():
+def test_close_answers_give_a_date_or_cancel_and_list_each_interview_once():
     interview = "8a1f0c52-6f8e-4c43-9a5e-2b7d0e9b1c4d"
-    patch = ApplicationPatch.model_validate(CLOSED | {"interviews": [{"id": interview, "at": None}]})
-    assert patch.interviews is not None and patch.interviews[0].at is None
-    assert errors(ApplicationPatch, {"interviews": [{"id": interview}]}) == ["interviews.0.at: Field required"]
-    twice = [{"id": interview, "at": None}, {"id": interview, "at": None}]
+    patch = ApplicationPatch.model_validate(CLOSED | {"interviews": [{"id": interview, "cancelled": True}]})
+    assert patch.interviews is not None and patch.interviews[0].cancelled and patch.interviews[0].at is None
+    assert any("at is required" in e for e in errors(ApplicationPatch, {"interviews": [{"id": interview}]}))
+    assert any("at is required" in e for e in errors(ApplicationPatch, {"interviews": [{"id": interview, "at": None}]}))
+    both = [{"id": interview, "at": "2026-11-20T15:00:00Z", "cancelled": True}]
+    assert any("not both" in e for e in errors(ApplicationPatch, {"interviews": both}))
+    twice = [{"id": interview, "cancelled": True}, {"id": interview, "cancelled": True}]
     assert any("twice" in e for e in errors(ApplicationPatch, {"interviews": twice}))
     assert any("cannot be cleared" in e for e in errors(ApplicationPatch, {"interviews": None}))
 

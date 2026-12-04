@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { ItemGroup, Skeleton } from "@/components/ui";
 import { DateTile, DateTileSkeleton, type DateTileTone } from "@/components/shared/date-tile/date-tile";
 import { useIsClient } from "@/hooks/use-is-client";
-import { DIDNT_HAPPEN } from "@/lib/applications";
+import { CANCELLED } from "@/lib/applications";
 import { DATE_TBD, fullDay } from "@/lib/format";
 
 // Interviews grouped by day: every interview list in the app and the journey lists them this way,
@@ -45,11 +45,14 @@ export function InterviewDays({
   );
 }
 
-/** Which day: a date (`at`, any moment of it) with its tile's tone, Unscheduled (`at` null), or Abandoned. */
+/**
+ * Which day: a date (`at`, any moment of it) with its tile's tone, Unscheduled (`at` null), or
+ * Cancelled, with its date or without one.
+ */
 type Day =
-  | { at: string; tone?: DateTileTone; abandoned?: never }
-  | { at: null; tone?: never; abandoned?: never }
-  | { abandoned: true; at?: never; tone?: never };
+  | { at: string; tone?: DateTileTone; cancelled?: never }
+  | { at: null; tone?: never; cancelled?: never }
+  | { at: string | null; cancelled: true; tone?: never };
 
 /**
  * One day of interviews: its DateTile, then its rows stacked beside it. The tile is for the eye;
@@ -60,7 +63,7 @@ export function InterviewDay({ children, ...day }: Day & { children: ReactNode }
   return (
     <li className="flex gap-1 sm:gap-2">
       <div aria-hidden className={tileColumnClasses}>
-        <DateTile at={day.at ?? null} tone={day.tone} abandoned={day.abandoned} />
+        {day.cancelled ? <DateTile at={day.at} cancelled /> : <DateTile at={day.at} tone={day.tone} />}
         {today && (
           <>
             <span className="type-eyebrow text-tone-blue-fg">Today</span>
@@ -79,10 +82,10 @@ export function InterviewDay({ children, ...day }: Day & { children: ReactNode }
 /** The day written out for screen readers, in the viewer's time zone once in the browser. */
 function DayName(day: Day) {
   const isClient = useIsClient();
-  if (day.abandoned) return <span className="sr-only">{DIDNT_HAPPEN}</span>;
-  if (day.at === null) return <span className="sr-only">{DATE_TBD}</span>;
+  if (day.at === null) return <span className="sr-only">{day.cancelled ? `${CANCELLED}, ${DATE_TBD}` : DATE_TBD}</span>;
   if (!isClient) return null;
-  return <span className="sr-only">{fullDay(new Date(day.at))}</span>;
+  const name = fullDay(new Date(day.at));
+  return <span className="sr-only">{day.cancelled ? `${CANCELLED}, ${name}` : name}</span>;
 }
 
 /** `days` days of one row each while they wait for the browser, sized like the real ones. */

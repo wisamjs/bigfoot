@@ -5,8 +5,8 @@ import { Card } from "@/components/ui";
 import { Lightbulb } from "lucide-react";
 import { CelebratingBigfoot, SadBigfoot } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
-import { shortDay } from "@/lib/format";
-import { closedLabel, DIDNT_HAPPEN, outcomeSummary, parseDay, takeaways, type Application } from "@/lib/applications";
+import { DATE_TBD, shortDay } from "@/lib/format";
+import { CANCELLED, closedLabel, outcomeSummary, parseDay, takeaways, type Application, type Interview } from "@/lib/applications";
 
 // The card leaves out the year, as the application page's interviews do.
 
@@ -70,7 +70,7 @@ export function OutcomeCard({ app }: { app: Application }) {
                     <p className="m-0 mt-1 text-sm text-body">
                       From {from.title}
                       {" · "}
-                      {from.at === null ? DIDNT_HAPPEN : <ShortDay at={from.at} />}
+                      <FromWhen from={from} />
                     </p>
                   </div>
                 </li>
@@ -80,5 +80,16 @@ export function OutcomeCard({ app }: { app: Application }) {
         )}
       </section>
     </Card>
+  );
+}
+
+/** When a takeaway's interview was: its day, and Cancelled when it was called off. */
+function FromWhen({ from }: { from: Pick<Interview, "at" | "cancelled"> }) {
+  if (from.at === null) return <>{from.cancelled ? CANCELLED : DATE_TBD}</>;
+  return (
+    <>
+      <ShortDay at={from.at} />
+      {from.cancelled && ` · ${CANCELLED}`}
+    </>
   );
 }

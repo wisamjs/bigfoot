@@ -43,15 +43,14 @@ import {
   type ParticipantDraft,
   type ParticipantsProblem,
 } from "@/features/applications/participants-field/participants-field";
-import { ABANDONED_PILL, closedTone, UNSCHEDULED_PILL } from "@/components/shared";
+import { CANCELLED_PILL, closedTone, UNSCHEDULED_PILL } from "@/components/shared";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import {
   applicationParticipants,
   categoryLabel,
-  DIDNT_HAPPEN,
+  CANCELLED,
   INTERVIEW_CATEGORIES,
   INTERVIEW_TITLE_MAX_LENGTH,
-  isAbandoned,
   closedLabel,
   isClosed,
   roundNumber,
@@ -68,12 +67,12 @@ import {
 import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, type FieldErrors } from "@/lib/validation";
 
-type Saved = Pick<Interview, "category" | "title" | "at" | "participants">;
+type Saved = Pick<Interview, "category" | "title" | "at" | "cancelled" | "participants">;
 /**
- * `noDate` is the switch beside the date: Date TBD on an Active application, Didn't happen on a
- * Closed one. On, the date and time are cleared and the interview is Unscheduled, or Abandoned.
+ * `noDate` is Date TBD, the switch beside the date: on, the date and time are cleared. `cancelled`
+ * is the Cancelled switch under them, which keeps the date (docs/adr/0014).
  */
-type Values = Pick<Interview, "category" | "title"> & DateAndTime & { noDate: boolean; participants: ParticipantDraft[] };
+type Values = Pick<Interview, "category" | "title" | "cancelled"> & DateAndTime & { noDate: boolean; participants: ParticipantDraft[] };
 
 /** What the save status and Retry name: the fields Edit details changes. */
 const STATUS_LABEL = "Details";
@@ -88,6 +87,7 @@ function valuesOf(saved: Saved, addingDate = false): Values {
     title: saved.title,
     ...splitDateTime(toLocalInput(saved.at)),
     noDate: !addingDate && saved.at === null,
+    cancelled: saved.cancelled,
     // An interview from before participants starts with a blank row to fill in.
     participants: saved.participants.length > 0 ? draftsOf(saved.participants) : [blankDraft()],
   };
@@ -117,6 +117,7 @@ function sameValues(a: Values, b: Values) {
     a.category === b.category &&
     a.title.trim() === b.title.trim() &&
     a.noDate === b.noDate &&
+    a.cancelled === b.cancelled &&
     localOf(a) === localOf(b) &&
     JSON.stringify(participantInputs(a.participants).inputs) === JSON.stringify(participantInputs(b.participants).inputs)
   );
@@ -124,27 +125,42 @@ function sameValues(a: Values, b: Values) {
 
 /**
  * What differs from what's saved. A date without a time is no date: no time is assumed. Turning
- * Date TBD (or Didn't happen) on clears the date (`noDate`); turning it off sends the date given, or
- * no date for validation to ask for (docs/adr/0009).
+ * Date TBD on clears the date (`noDate`); turning it off sends the date given, or no date for
+ * validation to ask for (docs/adr/0009). Cancelled is sent on its own, and never touches the date.
  */
 function changesOf(values: Values, saved: Saved): Partial<InterviewFields> {
-  const changes: Partial<InterviewFields> = {};
-  const wasNoDate = saved.at === null;
+  const changes: Partial<InterviewFields> = dateChange(values, saved);
   if (values.category !== saved.category) changes.category = values.category;
   if (values.title.trim() !== saved.title) changes.title = values.title.trim();
-  if (values.noDate) {
-    if (!wasNoDate) Object.assign(changes, { at: null, noDate: true });
-  } else if (wasNoDate || localOf(values) !== toLocalInput(saved.at)) {
-    changes.at = values.date && values.time ? fromLocalInput(localOf(values)) : null;
-  }
+  if (values.cancelled !== saved.cancelled) changes.cancelled = values.cancelled;
   const { inputs } = participantInputs(values.participants);
   if (JSON.stringify(inputs) !== JSON.stringify(inputsOf(saved.participants))) changes.participants = inputs;
   return changes;
 }
 
+/** changesOf's date: none when it's as saved. */
+function dateChange(values: Values, saved: Saved): Partial<InterviewFields> {
+  const wasNoDate = saved.at === null;
+  if (values.noDate) return wasNoDate ? {} : { at: null, noDate: true };
+  if (!wasNoDate && localOf(values) === toLocalInput(saved.at)) return {};
+  return { at: values.date && values.time ? fromLocalInput(localOf(values)) : null };
+}
+
+/** Whether two saved versions of the interview are the same. */
+function sameSaved(a: Saved, b: Saved): boolean {
+  return (
+    a.category === b.category &&
+    a.title === b.title &&
+    a.at === b.at &&
+    a.cancelled === b.cancelled &&
+    sameParticipants(a.participants, b.participants)
+  );
+}
+
 /**
- * The title follows a new category while it's still the old category's name. The date switch makes
- * an interview Unscheduled on an Active application (docs/adr/0009), Abandoned on a Closed one.
+ * The title follows a new category while it's still the old category's name. Date TBD makes an
+ * interview Unscheduled (docs/adr/0009); on a Closed application only a Cancelled one can have it,
+ * as any other took place. Cancelled keeps the date, on Active and Closed applications alike.
  */
 export function InterviewHeading({ app, interview, editOnOpen = false }: { app: Application; interview: Interview; editOnOpen?: boolean }) {
   const id = useId();
@@ -152,6 +168,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
     category: interview.category,
     title: interview.title,
     at: interview.at,
+    cancelled: interview.cancelled,
     participants: interview.participants,
   };
   const [shown, setShown] = useState(saved);
@@ -174,17 +191,12 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   // Only read while the menu is open and when editing ends, so the server's guess never shows.
   const wide = useMediaQuery("(min-width: 640px)");
   const dateId = `${id}-at`;
-  // Date TBD is for an interview still ahead; a Closed application's interview either happened, with a
-  // date in the past, or didn't.
-  const noDateChoice = isClosed(app) ? DIDNT_HAPPEN : DATE_TBD;
+  // A Closed application's interview took place, with a date in the past, unless it was Cancelled.
+  const tookPlace = isClosed(app) && !values.cancelled;
+  const noDateChoice = tookPlace ? null : DATE_TBD;
 
   // Taken in when it changes elsewhere, set during render the way React advises for state that follows a prop.
-  if (
-    saved.category !== seen.category ||
-    saved.title !== seen.title ||
-    saved.at !== seen.at ||
-    !sameParticipants(saved.participants, seen.participants)
-  ) {
+  if (!sameSaved(saved, seen)) {
     setSeen(saved);
     setShown(saved);
   }
@@ -235,7 +247,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
       stopEditing();
       return;
     }
-    const problems = interviewErrors(changes, { noDateChoice, latest: isClosed(app) ? new Date() : undefined });
+    const problems = interviewErrors(changes, { noDateChoice, latest: tookPlace ? new Date() : undefined });
     if (people) problems.participants = people.message;
     setErrors(problems);
     setParticipantsKey(people?.key);
@@ -253,6 +265,7 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
         category: changes.category ?? prev.category,
         title: changes.title ?? prev.title,
         at: "at" in changes ? (changes.at ?? null) : prev.at,
+        cancelled: changes.cancelled ?? prev.cancelled,
         // Until the page reloads with their ids, someone new is shown by what was typed.
         participants: changes.participants
           ? changes.participants.map((p, i) => ({ id: p.id ?? `new-${i}`, role: p.role, name: p.name }))
@@ -288,8 +301,8 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
         <Participants participants={shown.participants} onAdd={() => startEditing(true)} />
       </div>
       <div className="col-start-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <WhenLine app={app} at={shown.at} />
-        <WhenBadge app={app} at={shown.at} completed={interview.completed} />
+        <WhenLine at={shown.at} />
+        <WhenBadge app={app} at={shown.at} cancelled={shown.cancelled} completed={interview.completed} />
         <ClosedBadge app={app} />
       </div>
       <div className="col-start-1">
@@ -387,6 +400,16 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
           setErrors((prev) => ({ ...prev, at: undefined }));
         }}
       />
+      <CancelledField
+        id={`${id}-cancelled`}
+        checked={values.cancelled}
+        saving={tracker.saving}
+        onChange={(cancelled) => {
+          // Turned off on a Closed application, Date TBD goes too: the interview took place, so it needs its date.
+          setValues((prev) => ({ ...prev, cancelled, noDate: prev.noDate && (cancelled || !isClosed(app)) }));
+          setErrors((prev) => ({ ...prev, at: undefined }));
+        }}
+      />
       <ParticipantsField
         id={participantsId}
         value={values.participants}
@@ -403,16 +426,14 @@ export function InterviewHeading({ app, interview, editOnOpen = false }: { app: 
   );
 }
 
-/** The day and time, or what stands in for them when the interview has no date. */
-function WhenLine({ app, at }: { app: Application; at: string | null }) {
-  const withoutDate = isAbandoned(app, { at }) ? "No date" : DATE_TBD;
-  return <p className="m-0 type-lead text-body">{at === null ? withoutDate : <InterviewDayTime at={at} />}</p>;
+/** The day and time, or Date TBD when the interview has no date, Cancelled or not. */
+function WhenLine({ at }: { at: string | null }) {
+  return <p className="m-0 type-lead text-body">{at === null ? DATE_TBD : <InterviewDayTime at={at} />}</p>;
 }
 
 /**
- * Edit details' date and time, and beside them the switch that leaves the date out: Date TBD on an
- * Active application, Didn't happen on a Closed one. On, it clears and
- * disables them, as the date picker mounts again empty.
+ * Edit details' date and time, and beside them Date TBD, which leaves the date out, where it's
+ * offered (`noDateChoice`). On, it clears and disables them, as the date picker mounts again empty.
  */
 function DateField({
   id,
@@ -427,7 +448,7 @@ function DateField({
   values: Values;
   error: string | undefined;
   saving: boolean;
-  noDateChoice: typeof DATE_TBD | typeof DIDNT_HAPPEN;
+  noDateChoice: typeof DATE_TBD | null;
   onInput: (next: DateAndTime) => void;
   onNoDate: (noDate: boolean) => void;
 }) {
@@ -450,21 +471,48 @@ function DateField({
             aria-describedby={`${id}-error`}
           />
         </div>
-        <Label
-          htmlFor={`${id}-no-date`}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
-        >
-          <Switch
-            id={`${id}-no-date`}
-            checked={values.noDate}
-            disabled={saving}
-            aria-describedby={error ? `${id}-error` : undefined}
-            onCheckedChange={onNoDate}
-          />
-          {noDateChoice}
-        </Label>
+        {noDateChoice && (
+          <Label
+            htmlFor={`${id}-no-date`}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading"
+          >
+            <Switch
+              id={`${id}-no-date`}
+              checked={values.noDate}
+              disabled={saving}
+              aria-describedby={error ? `${id}-error` : undefined}
+              onCheckedChange={onNoDate}
+            />
+            {noDateChoice}
+          </Label>
+        )}
       </fieldset>
       <FieldError id={`${id}-error`} error={error} />
+    </div>
+  );
+}
+
+/** The Cancelled switch: booked and called off, keeping its date (GLOSSARY.md, Cancelled). */
+function CancelledField({
+  id,
+  checked,
+  saving,
+  onChange,
+}: {
+  id: string;
+  checked: boolean;
+  saving: boolean;
+  onChange: (cancelled: boolean) => void;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading">
+        <Switch id={id} checked={checked} disabled={saving} aria-describedby={`${id}-hint`} onCheckedChange={onChange} />
+        {CANCELLED}
+      </Label>
+      <p id={`${id}-hint`} className="m-0 text-sm text-body">
+        Booked, then called off. It keeps its date and counts as a round you reached.
+      </p>
     </div>
   );
 }
@@ -482,12 +530,12 @@ function Participants({ participants, onAdd }: { participants: Participant[]; on
 }
 
 /** Where the interview stands, as a pill coloured by its state. */
-function WhenBadge({ app, at, completed }: { app: Application; at: string | null; completed: boolean }) {
-  if (isAbandoned(app, { at })) {
+function WhenBadge({ app, at, cancelled, completed }: { app: Application; at: string | null; cancelled: boolean; completed: boolean }) {
+  if (cancelled) {
     return (
-      <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${ABANDONED_PILL.pill}`}>
-        <span aria-hidden className={`size-2 rounded-full ${ABANDONED_PILL.dot}`} />
-        {DIDNT_HAPPEN}
+      <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${CANCELLED_PILL.pill}`}>
+        <span aria-hidden className={`size-2 rounded-full ${CANCELLED_PILL.dot}`} />
+        {CANCELLED}
       </span>
     );
   }

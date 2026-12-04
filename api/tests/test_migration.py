@@ -1,6 +1,6 @@
-"""Migrations that change what job seekers already recorded: interviews, locations, interview dates, interview notes,
-the date an application ended and its outcome note, interview category and title, Shortlisted applications moving
-to postings, statuses renamed to Active and Closed, and outcomes split into an outcome and a cause."""
+"""Migrations that change what job seekers already recorded: interviews, locations, interview dates and notes, closed
+dates, interview categories, Shortlisted applications moving to postings, statuses, outcomes and causes, and
+interviews that didn't happen becoming Cancelled."""
 
 from datetime import UTC
 
@@ -489,4 +489,49 @@ def test_each_old_outcome_becomes_offer_or_no_offer_with_the_old_outcome_as_its_
         ("position_filled", "closed", "no_offer", "position_filled"),
         ("rejected", "closed", "no_offer", "rejected"),
         ("withdrawn", "closed", "no_offer", "withdrawn"),
+    ]
+
+
+CANCELLED = "20261207000000_add_interview_cancelled.sql"
+
+
+@pytest.mark.rebuilds_schema
+def test_a_closed_applications_undated_interviews_become_cancelled_and_no_date_is_invented(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < CANCELLED]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        closed, active = (
+            conn.execute(
+                "insert into applications (job_seeker_id, company, title, applied_on, status, outcome)"
+                " values ('alice', %s, 't', '2026-11-01', %s, %s) returning id",
+                (company, status, outcome),
+            ).fetchone()[0]
+            for company, status, outcome in (("closed", "closed", "no_offer"), ("active", "active", None))
+        )
+        for application_id, title, at in (
+            (closed, "didnt_happen", None),
+            (closed, "completed", "2026-11-05T15:00:00Z"),
+            (active, "unscheduled", None),
+            (active, "scheduled", "2026-11-05T15:00:00Z"),
+        ):
+            conn.execute(
+                "insert into interviews (application_id, category, title, at) values (%s, 'technical', %s, %s)",
+                (application_id, title, at),
+            )
+
+        conn.execute((MIGRATIONS / CANCELLED).read_text())
+
+        rows = conn.execute("select title, at is null, cancelled from interviews order by title").fetchall()
+
+    assert rows == [
+        ("completed", False, False),
+        ("didnt_happen", True, True),
+        ("scheduled", False, False),
+        ("unscheduled", True, False),
     ]

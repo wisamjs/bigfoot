@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { InterviewPage, InterviewPageSkeleton } from "@/features/applications";
 import { EDIT_PARAM } from "@/lib/routes";
 import { getApplications } from "@/lib/api";
-import { isAbandoned, prepLookBack, takeawayShowsOn } from "@/lib/applications";
+import { isOver, prepLookBack, takeawayShowsOn } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/dal";
 import { categoryRecord } from "@/lib/repeated-questions";
 
@@ -36,8 +36,8 @@ async function InterviewPageBody({ params, searchParams }: Pick<Props, "params" 
       app={app}
       interview={interview}
       // Worked out here, from every application, so only what shows reaches the browser.
-      // An interview that is over, completed or Abandoned, has no prep still to come.
-      lookBack={interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(applications, app, interview)}
+      // An interview that is over, completed or Cancelled, has no prep still to come.
+      lookBack={isOver(interview) ? undefined : prepLookBack(applications, app, interview)}
       showsOn={takeawayShowsOn(applications, app, interview)}
       record={categoryRecord(applications, app, interview)}
       // Add the date on the application page: Edit details opens at once.

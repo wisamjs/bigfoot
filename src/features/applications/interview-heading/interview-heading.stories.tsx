@@ -210,29 +210,59 @@ export const Postpone: Story = {
   },
 };
 
-/** The Leadership interview of Lumen Bio once Rejected: it never took place, so it's Abandoned. */
-const rejected = {
+/** Lumen Bio once Withdrawn: the Leadership round was never booked, the Technical one was booked and called off. */
+const cancelledTbd = { ...unscheduled, cancelled: true };
+const cancelledDated = { ...upcoming, cancelled: true };
+const withdrawn = {
   ...lumen,
   status: "closed" as const,
   outcome: "no_offer" as const,
-  cause: "rejected" as const,
-  interviews: [completed, upcoming, unscheduled],
+  cause: "withdrawn" as const,
+  interviews: [completed, cancelledDated, cancelledTbd],
 };
 
-export const Abandoned: Story = {
-  args: { app: rejected, interview: unscheduled },
+export const Cancelled: Story = {
+  args: { app: withdrawn, interview: cancelledDated },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("No date")).toBeVisible();
-    await expect(canvas.getByText("Didn’t happen")).toBeVisible();
-    await expect(canvas.getByText("Closed · Rejected")).toBeVisible();
+    await expect(canvas.getByText("Cancelled", { selector: "span" })).toBeVisible();
+    await expect(canvas.queryByText("Upcoming", { exact: false })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Closed · Withdrawn")).toBeVisible();
   },
 };
 
-export const AbandonedEditing: Story = {
-  args: { ...Abandoned.args, editOnOpen: true },
+export const CancelledWithoutADate: Story = {
+  args: { app: withdrawn, interview: cancelledTbd },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Didn’t happen" })).toBeChecked();
-    await expect(canvas.queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Date TBD")).toBeVisible();
+    await expect(canvas.getByText("Cancelled", { selector: "span" })).toBeVisible();
+  },
+};
+
+export const CancelledEditing: Story = {
+  args: { ...CancelledWithoutADate.args, editOnOpen: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("switch", { name: "Cancelled" })).toBeChecked();
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
+  },
+};
+
+export const CancelOnAnActiveApplication: Story = {
+  args: { editOnOpen: true },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("switch", { name: "Cancelled" });
+    await expect(toggle).not.toBeChecked();
+    await userEvent.click(toggle);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(actions.updateInterviewAction).toHaveBeenCalledWith("lumen", upcoming.id, { cancelled: true }));
+  },
+};
+
+export const CancelledEditingOnAPhone: Story = {
+  ...CancelledEditing,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 

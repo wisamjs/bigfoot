@@ -33,6 +33,7 @@ function sample(
     category,
     title,
     at: completed ? `2026-11-0${i + 2}T17:00:00Z` : daysAhead(now, options.nextIn ?? 1),
+    cancelled: false,
     what_they_asked: null,
     how_it_went: null,
     takeaway: null,

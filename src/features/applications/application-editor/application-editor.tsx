@@ -29,7 +29,7 @@ export function ApplicationEditor({
   usual: UsualWait;
   process: ThisProcess | null;
 }) {
-  const { next, later, completed, abandoned } = interviewSections(app);
+  const { next, later, completed, cancelled } = interviewSections(app);
   // Every interview page, latest first, so the first click into one shows it at once.
   usePrefetchRoutes(prefetchHrefs(app));
   return (
@@ -42,7 +42,7 @@ export function ApplicationEditor({
         <div className="flex min-w-0 flex-col gap-6">
           {next && <NextInterviewCard app={app} interview={next} lookBack={lookBack} />}
           {isClosed(app) && <OutcomeCard app={app} />}
-          <InterviewList app={app} later={later} completed={completed} abandoned={abandoned} />
+          <InterviewList app={app} later={later} completed={completed} cancelled={cancelled} />
         </div>
         <DetailsCard app={app} />
       </div>
