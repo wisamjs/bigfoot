@@ -33,10 +33,18 @@ const oak = application("oak", { company: "Oak", title: "Engineer" });
 const birch = application("birch", { company: "Birch", title: "Designer" });
 const cedar = application("cedar", { company: "Cedar", title: "Manager", status: "closed", outcome: "no_offer", cause: "rejected" });
 
-function openAdd(applications: Application[] = [oak, birch, cedar], applicationId?: string) {
+/** Add interview from the + menu, with the Application field to choose from these. */
+function openAdd(applications: Application[] = [oak, birch, cedar]) {
   const user = userEvent.setup();
-  render(<NewInterviewForm applications={applications} applicationId={applicationId} />);
+  render(<NewInterviewForm applications={applications} />);
   return { user, form: screen.queryByRole("form", { name: "New interview" }) };
+}
+
+/** Add interview from an application's page, for that application. */
+function openFor(app: Application = oak) {
+  const user = userEvent.setup();
+  render(<NewInterviewForm application={app} />);
+  return { user, form: screen.getByRole("form", { name: "New interview" }) };
 }
 
 /** Picks the 15th of the shown month, and types a time when one is given. */
@@ -73,9 +81,10 @@ describe("Add interview", () => {
     await user.keyboard("{Escape}");
   });
 
-  it("starts with the application it was opened for chosen", () => {
-    const { form } = openAdd(undefined, "oak");
-    expect(within(form!).getByLabelText("Application")).toHaveTextContent("Oak · Engineer");
+  it("doesn't ask which application when opened from that application's page", () => {
+    const { form } = openFor();
+    expect(within(form).queryByLabelText("Application")).not.toBeInTheDocument();
+    expect(within(form).getByLabelText("Category")).toBeInTheDocument();
   });
 
   it("marks application, Category, Title and Date and time required, and starts with no time", async () => {
@@ -112,7 +121,7 @@ describe("Add interview", () => {
   });
 
   it("adds an Unscheduled interview when Date TBD is ticked, which clears and disables the date and time", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await pickDate(user, form!, "09:00");
     const tbd = within(form!).getByRole("checkbox", { name: "Date TBD" });
     await user.click(tbd);
@@ -132,8 +141,13 @@ describe("Add interview", () => {
     expect(within(form!).getByRole("button", { name: /^Date, / })).toBeEnabled();
   });
 
-  it("doesn't offer Date TBD for a Closed application, whose interviews have a date", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+  it("doesn't offer Date TBD for a Closed application's page, whose interviews have a date", () => {
+    const { form } = openFor(cedar);
+    expect(within(form).queryByRole("checkbox", { name: "Date TBD" })).not.toBeInTheDocument();
+  });
+
+  it("takes Date TBD away when a Closed application is chosen", async () => {
+    const { user, form } = openAdd();
     await user.click(within(form!).getByRole("checkbox", { name: "Date TBD" }));
     await chooseOption(user, within(form!).getByLabelText("Application"), "Cedar · Manager");
     expect(within(form!).queryByRole("checkbox", { name: "Date TBD" })).not.toBeInTheDocument();
@@ -145,7 +159,7 @@ describe("Add interview", () => {
   });
 
   it("asks for the time when only a date is picked", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await pickDate(user, form!);
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
 
@@ -158,7 +172,7 @@ describe("Add interview", () => {
   });
 
   it("opened from an application page, adds the interview and goes back to that application page", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await pickDate(user, form!, "09:00");
     await meet(user, form!);
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
@@ -191,7 +205,7 @@ describe("Add interview", () => {
   });
 
   it("keeps a title the job seeker wrote when the category changes, and sends it trimmed", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     const title = within(form!).getByLabelText("Title");
     await user.clear(title);
     await user.type(title, " Retrospective System Design ");
@@ -207,7 +221,7 @@ describe("Add interview", () => {
   });
 
   it("refuses an empty title, beside the field, and saves nothing", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await user.clear(within(form!).getByLabelText("Title"));
     await pickDate(user, form!, "09:00");
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
@@ -220,7 +234,7 @@ describe("Add interview", () => {
 
   it("stays on the page and shows why adding failed", async () => {
     vi.mocked(actions.createInterviewAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server." });
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await pickDate(user, form!, "09:00");
     await meet(user, form!);
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
@@ -229,7 +243,7 @@ describe("Add interview", () => {
   });
 
   it("needs someone the job seeker is meeting, and marks the row missing a role", async () => {
-    const { user, form } = openAdd(undefined, "oak");
+    const { user, form } = openFor();
     await pickDate(user, form!, "09:00");
     await user.click(within(form!).getByRole("button", { name: "Add interview" }));
     const add = within(form!).getByRole("group", { name: "Who you’re meeting" });
@@ -248,7 +262,7 @@ describe("Add interview", () => {
   it("offers the application's people already met, and adds someone new beside them", async () => {
     const dana = { id: "p1", role: "Recruiter", name: "Dana Lee" };
     const met = application("oak", { company: "Oak", interviews: [interview("i1", { application_id: "oak", participants: [dana] })] });
-    const { user, form } = openAdd([met, birch], "oak");
+    const { user, form } = openFor(met);
     await user.click(within(form!).getByRole("button", { name: "Remove person 1" }));
     await chooseOption(user, within(form!).getByLabelText("Add someone you’ve met"), /Dana Lee/);
     expect(within(form!).getByLabelText("Role")).toHaveValue("Recruiter");
@@ -269,7 +283,8 @@ describe("Add interview", () => {
   it("keeps the people typed when the application changes, as someone new", async () => {
     const dana = { id: "p1", role: "Recruiter", name: "Dana Lee" };
     const met = application("oak", { company: "Oak", interviews: [interview("i1", { application_id: "oak", participants: [dana] })] });
-    const { user, form } = openAdd([met, birch], "oak");
+    const { user, form } = openAdd([met, birch]);
+    await chooseOption(user, within(form!).getByLabelText("Application"), /^Oak/);
     await user.click(within(form!).getByRole("button", { name: "Remove person 1" }));
     await chooseOption(user, within(form!).getByLabelText("Add someone you’ve met"), /Dana Lee/);
     await chooseOption(user, within(form!).getByLabelText("Application"), "Birch · Designer");
@@ -323,7 +338,7 @@ describe("typed script (BIG-89): the Add interview form", () => {
 
   it.each(XSS_TEXT)("sends a participant %j exactly as typed, and how it went as Markdown that reads back as it", async (payload) => {
     const user = userEvent.setup();
-    render(<NewInterviewForm applications={[application("birch", { company: "Birch" })]} applicationId="birch" />);
+    render(<NewInterviewForm application={application("birch", { company: "Birch" })} />);
     await user.click(screen.getByRole("button", { name: /^Date, / }));
     await user.click(within(screen.getByRole("grid")).getByText("20"));
     await user.type(screen.getByLabelText("Time"), "10:00");
