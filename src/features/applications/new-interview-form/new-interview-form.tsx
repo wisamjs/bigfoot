@@ -40,6 +40,8 @@ import { ADD_APPLICATION_HREF, applicationHref } from "@/lib/routes";
 import { UnsavedChanges, useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
 import {
   applicationParticipants,
+  CANCELLED,
+  CANCELLED_HINT,
   categoryLabel,
   INTERVIEW_CATEGORIES,
   INTERVIEW_TITLE_MAX_LENGTH,
@@ -59,6 +61,7 @@ const CONTROLS = {
   date: "at",
   time: "at-time",
   unscheduled: "unscheduled",
+  cancelled: "cancelled",
   participants: "participants",
   how_it_went: "how-it-went",
 } as const;
@@ -75,7 +78,8 @@ type ForWhich = { application: Application; applications?: never } | { applicati
 
 /**
  * The title fills in from the category until the job seeker edits it. Date TBD (Unscheduled,
- * docs/adr/0009) isn't offered for a Closed application, and no time is assumed.
+ * docs/adr/0009) isn't offered for a Closed application unless the interview is Cancelled
+ * (docs/adr/0014), and no time is assumed.
  */
 export function NewInterviewForm(props: ForWhich) {
   if (props.applications?.length === 0) return <NoApplications />;
@@ -111,6 +115,7 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
   const [title, setTitle] = useState(() => categoryLabel(FIRST_CATEGORY));
   const [at, setAt] = useState<DateAndTime>({ date: "", time: "" });
   const [dateTbd, setDateTbd] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   const [howItWent, setHowItWent] = useState("");
   // One blank row to start, keyed the same on the server and in the browser.
   const [participants, setParticipants] = useState<ParticipantDraft[]>([{ key: "first", role: "", name: "" }]);
@@ -130,6 +135,7 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
       ["date", at.date !== ""],
       ["time", at.time !== ""],
       ["unscheduled", dateTbd],
+      ["cancelled", cancelled],
       ["participants", participantInputs(participants).inputs.length > 0 || participants.length !== 1],
       ["how_it_went", howItWent !== ""],
     ] as const
@@ -138,8 +144,8 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
     if (changed) focusControl(changed);
   });
 
-  // Date TBD is for an interview still ahead, so a Closed application's interviews always have a date.
-  const canBeUnscheduled = offersDateTbd(application);
+  // Date TBD is for an interview still ahead or Cancelled: a Closed application's others took place, with a date.
+  const canBeUnscheduled = offersDateTbd(application, cancelled);
   const unscheduled = dateTbd && canBeUnscheduled;
 
   /** Focus on a control; for participants, the row with the problem, or else the first row or Add someone. */
@@ -163,6 +169,7 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
       title: string;
       at: string | null;
       noDate?: boolean;
+      cancelled: boolean;
       how_it_went: string | null;
       participants: ParticipantInput[];
     },
@@ -170,7 +177,7 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
   ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
     if (!application) errors.application = "Choose the application this interview belongs to.";
-    // A Closed application's new interview took place already: a date in the past.
+    // A Closed application's new interview took place already, a date in the past, unless it was Cancelled.
     const api = interviewErrors(fields, {
       creating: true,
       noDateChoice: canBeUnscheduled ? DATE_TBD : null,
@@ -195,6 +202,7 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
       category,
       title: title.trim(),
       ...whenOf(at, unscheduled),
+      cancelled,
       how_it_went: howItWent.trim() || null,
       participants: inputs,
     };
@@ -293,6 +301,16 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
           clear("date", "time");
         }}
       />
+      <CancelledField
+        id={`${id}-cancelled`}
+        checked={cancelled}
+        onChange={(checked) => {
+          setCancelled(checked);
+          // Cleared on a Closed application, the interview took place, so Date TBD goes: it needs its date.
+          if (!checked && !offersDateTbd(application, false)) setDateTbd(false);
+          clear("date", "time");
+        }}
+      />
       <ParticipantsField
         id={`${id}-participants`}
         value={participants}
@@ -324,9 +342,9 @@ function NewInterviewFields({ application: fixed, applications }: ForWhich) {
   );
 }
 
-/** Whether Date TBD is offered: not for a Closed application, whose interviews always have a date. */
-function offersDateTbd(application: Application | undefined): boolean {
-  return application?.status !== "closed";
+/** Whether Date TBD is offered: not for a Closed application's interview that took place, which has a date. */
+function offersDateTbd(application: Application | undefined, cancelled: boolean): boolean {
+  return cancelled || application?.status !== "closed";
 }
 
 /** The people already met in the application's interviews, offered to pick from; none before one is chosen. */
@@ -453,5 +471,20 @@ function DateOrTbdField({
       )}
       <FieldError id={`${id}-at-error`} error={error} />
     </fieldset>
+  );
+}
+
+/** A round already called off: added as Cancelled, keeping its date or Date TBD (docs/adr/0014). */
+function CancelledField({ id, checked, onChange }: { id: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <div>
+      <Label htmlFor={id} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-heading">
+        <Checkbox id={id} checked={checked} aria-describedby={`${id}-hint`} onCheckedChange={(next) => onChange(next === true)} />
+        {CANCELLED}
+      </Label>
+      <p id={`${id}-hint`} className="m-0 text-sm text-body">
+        {CANCELLED_HINT}
+      </p>
+    </div>
   );
 }
