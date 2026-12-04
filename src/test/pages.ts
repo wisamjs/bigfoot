@@ -443,22 +443,6 @@ export const accessTokens: AccessToken[] = [
 
 export const API_URL = "https://api.bigfoot.example";
 
-/**
- * The search with one takeaway for next time written twice, in different case: Reports' takeaways
- * card lists it, naming Lumen Bio's Hiring Manager, the later of the two.
- */
-export const reportsApplications: Application[] = applications.map((app) =>
-  app.id === "fernway"
-    ? {
-        ...app,
-        interviews: app.interviews.map((i) => ({
-          ...i,
-          takeaway: "lead with the decision, then the trade-off, then what I would measure.",
-        })),
-      }
-    : app,
-);
-
 /** What each earlier process's rounds asked: the same questions, written a little differently each time. */
 type Asked = { screen: string; manager: string; design: string };
 
@@ -492,7 +476,7 @@ function earlier(id: string, company: string, daysAgo: number, takeaway: string 
  * filled: Reports rates three categories, System design lowest, and finds 7 questions asked twice or more.
  */
 export const ratedApplications: Application[] = [
-  ...reportsApplications,
+  ...applications,
   earlier("quarry", "Quarry", 200, "Draw the boxes before the details.", {
     screen: "why are you leaving your current role\nWhat are you looking for next?",
     manager: "Tell me about a time you disagreed with a peer\nHow do you give hard feedback?",
@@ -508,6 +492,62 @@ export const ratedApplications: Application[] = [
     manager: "How do you give hard feedback?\nWhat does your ideal team look like?",
     design: "Design a rate limiter\nHow would you shard this table?\nWhat would you monitor first?",
   }),
+];
+
+/**
+ * A later process for a Senior role on Greenhouse, with prep notes for its Recruiter screen: a Culture
+ * round passed, then a Hiring manager round where it ended, or the Culture round where it ended.
+ */
+function prepared(id: string, daysAgo: number, culture: { passed: boolean; prepNotes?: string; takeaway?: string }) {
+  const app = `prepared-${id}`;
+  const cultureRound = round(
+    app,
+    "culture",
+    { category: "culture", title: "Values", prep_notes: culture.prepNotes ?? null, takeaway: culture.takeaway ?? null },
+    -daysAgo + 10,
+    11,
+  );
+  return done(app, "no_offer", daysAgo - 20, {
+    company: id,
+    title: "Senior Engineer",
+    location: "hybrid",
+    salary: "$160k–$180k",
+    posting_url: `https://boards.greenhouse.io/${id.toLowerCase()}/jobs/1`,
+    applied_on: dayOf(-daysAgo),
+    cause: "rejected",
+    interviews: [
+      round(app, "screen", { category: "recruiter", title: "Recruiter Screen", prep_notes: "Know why this team." }, -daysAgo + 5, 10),
+      cultureRound,
+      ...(culture.passed ? [round(app, "manager", { category: "hiring_manager", title: "Hiring Manager" }, -daysAgo + 15, 10)] : []),
+    ],
+  });
+}
+
+/** A Staff role on Ashby, Remote, that never got past applying: Rejected with no interview, or no response. */
+function unanswered(id: string, daysAgo: number, rejected: boolean) {
+  return done(`staff-${id}`, "no_offer", daysAgo - 20, {
+    company: id,
+    title: "Staff Engineer",
+    location: "remote",
+    salary: "$200,000",
+    posting_url: `https://jobs.ashbyhq.com/${id.toLowerCase()}/1`,
+    applied_on: dayOf(-daysAgo),
+    cause: rejected ? "rejected" : "no_response",
+  });
+}
+
+/**
+ * Reports' Improve tab with something to say: five Senior processes, prep notes on most rounds and a
+ * Culture takeaway after two Culture rounds not passed; and six Staff roles, two of them answered.
+ */
+export const improveApplications: Application[] = [
+  ...ratedApplications,
+  prepared("Fjord", 130, { passed: false, prepNotes: "Read their values page." }),
+  prepared("Gable", 120, { passed: false, takeaway: "Bring a story about a disagreement." }),
+  prepared("Heron", 110, { passed: true, prepNotes: "The disagreement story." }),
+  prepared("Ingot", 100, { passed: true, prepNotes: "The disagreement story." }),
+  prepared("Jasper", 90, { passed: false }),
+  ...["Kiln", "Lumen", "Moss", "Nettle", "Opal", "Pike"].map((id, i) => unanswered(id, 70 - 3 * i, i < 2)),
 ];
 
 /**

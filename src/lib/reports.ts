@@ -6,7 +6,6 @@ import {
   calendarDaysBetween,
   CAUSES,
   CAUSE_OPTIONS,
-  categoryLabel,
   closedLabel,
   INTERVIEW_CATEGORIES,
   lastCompletedInterview,
@@ -121,7 +120,6 @@ export type PassRates = {
   /** The latest takeaway for next time from a completed interview in the lowest category. */
   takeaway: string | null;
 };
-export type RepeatedTakeaway = { text: string; times: number; category: InterviewCategory; company: string };
 
 export type Reports = {
   period: ReportPeriod;
@@ -131,8 +129,6 @@ export type Reports = {
   funnel: Funnel;
   /** All time, whatever the period. */
   passRates: PassRates;
-  /** All time, whatever the period. */
-  takeaways: RepeatedTakeaway[];
 };
 
 /** Every card's numbers for `period`, counted to `today`. */
@@ -146,7 +142,6 @@ export function getReports(applications: Application[], period: ReportPeriod, to
     weeks: weeks(applications, tooNew, period, today),
     funnel: funnel(applications),
     passRates: passRates(applications),
-    takeaways: repeatedTakeaways(applications),
   };
 }
 
@@ -161,7 +156,7 @@ function allCompleted(applications: Application[]): Completed[] {
  * Too new to count: an Active application that hasn't heard back, applied fewer days ago than the
  * usual wait for a first reply, so it isn't counted as not heard back yet.
  */
-function tooNewToCount(usual: UsualWait, today: Date): (app: Application) => boolean {
+export function tooNewToCount(usual: UsualWait, today: Date): (app: Application) => boolean {
   return (app) => app.status === "active" && !heardBack(app) && daysSince(app.applied_on, today) < usual.firstReply;
 }
 
@@ -341,40 +336,8 @@ export function categoryPassRate(applications: Application[], category: Intervie
   return passRates(applications).rows.find((row) => row.category === category) ?? null;
 }
 
-const TAKEAWAYS_SHOWN = 3;
-
-/**
- * Takeaways for next time written on more than one completed interview, all time, matched on
- * trimmed, case-insensitive text: most often first, then the latest. Each names its latest interview.
- */
-function repeatedTakeaways(applications: Application[]): RepeatedTakeaway[] {
-  const groups = new Map<string, Completed[]>();
-  for (const done of allCompleted(applications)) {
-    const text = done.interview.takeaway?.trim();
-    if (!text) continue;
-    const key = text.toLowerCase();
-    groups.set(key, [...(groups.get(key) ?? []), done]);
-  }
-  return [...groups.values()]
-    .filter((group) => group.length > 1)
-    .map((group) => ({ times: group.length, latest: group.toSorted(latestFirst)[0] }))
-    .toSorted((a, b) => b.times - a.times || latestFirst(a.latest, b.latest))
-    .slice(0, TAKEAWAYS_SHOWN)
-    .map(({ times, latest: { app, interview } }) => ({
-      text: interview.takeaway!.trim(),
-      times,
-      category: interview.category,
-      company: app.company,
-    }));
-}
-
 function latestFirst(a: Completed, b: Completed): number {
   return b.interview.at!.localeCompare(a.interview.at!);
-}
-
-/** Where a repeated takeaway was last written: its interview category and company. */
-export function takeawaySource({ category, company }: Pick<RepeatedTakeaway, "category" | "company">): string {
-  return `${categoryLabel(category)}, ${company}`;
 }
 
 /** Until this many applications have heard back, the usual wait for a first reply is `FIRST_REPLY_FALLBACK` days. */

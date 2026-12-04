@@ -34,7 +34,7 @@ const weeks: Week[] = COUNTS.map(([count, heardBack, tooNew], i) => {
 
 const rows = [
   { key: "applied", label: "Applied", value: 48, text: "48" },
-  { key: "heard", label: "Heard back", value: 19, text: "19 · 40%", warning: true },
+  { key: "heard", label: "Heard back", value: 19, text: "19 · 40%", fill: "warning" as const },
   { key: "round-1", label: "Round 1", value: 17, text: "17 · 89%" },
   { key: "offer", label: "Offer", value: 1, text: "1 · 20%" },
 ];
@@ -59,7 +59,7 @@ export const Bars: Story = {
   },
 };
 
-export const Zeroes: Story = { args: { rows: rows.map((row) => ({ ...row, value: 0, text: "0", warning: false })) } };
+export const Zeroes: Story = { args: { rows: rows.map((row) => ({ ...row, value: 0, text: "0", fill: "brand" as const })) } };
 
 export const Badges: Story = {
   args: {
@@ -68,10 +68,30 @@ export const Badges: Story = {
       { key: "recruiter", label: <CategoryBadge category="recruiter" />, value: 82, text: "9 of 11" },
       { key: "deep-dive", label: <CategoryBadge category="project_deep_dive" />, value: 67, text: "2 of 3" },
       { key: "people", label: <CategoryBadge category="people_management" />, value: 50, text: "2 of 4" },
-      { key: "design", label: <CategoryBadge category="system_design" />, value: 20, text: "1 of 5", warning: true },
+      { key: "design", label: <CategoryBadge category="system_design" />, value: 20, text: "1 of 5", fill: "warning" },
     ],
   },
   globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
+export const RatesWithTooFew: Story = {
+  args: {
+    label: "Pass rate with prep notes and without",
+    max: 100,
+    rows: [
+      { key: "with", label: "With prep notes", value: 79, text: "11 of 14" },
+      { key: "without", label: "Without", value: 44, text: "4 of 9", fill: "muted" },
+      { key: "none", label: "Unknown", value: null, text: "Too few to tell yet" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const items = within(canvas.getByRole("list", { name: "Pass rate with prep notes and without" })).getAllByRole("listitem");
+    // Out of 100, not of the longest bar; a row with too few has its words in place of a bar.
+    await expect(items[0].querySelector<HTMLElement>(".bg-brand")!.style.width).toBe("79%");
+    await expect(items[1].querySelector(".bg-line-brand-subtle")).not.toBeNull();
+    await expect(items[2]).toHaveTextContent(/^UnknownToo few to tell yet$/);
+    await expect(items[2].querySelector(".rounded-full")).toBeNull();
+  },
 };
 
 export const Weeks: Story = {
