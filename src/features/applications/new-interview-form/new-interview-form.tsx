@@ -68,14 +68,17 @@ type Control = keyof typeof CONTROLS;
 const FIRST_CATEGORY: InterviewCategory = "recruiter";
 
 /**
+ * Either the application the interview is for, as when an application page's Add interview opens
+ * this page, so nothing asks which; or the applications to choose it from.
+ */
+type ForWhich = { application: Application; applications?: never } | { applications: Application[]; application?: never };
+
+/**
  * The title fills in from the category until the job seeker edits it. Date TBD (Unscheduled,
  * docs/adr/0009) isn't offered for a Closed application, and no time is assumed.
  */
-export function NewInterviewForm(props: {
-  applications: Application[];
-  /** The application already chosen, as when an application page's Add interview opens this page. */
-  applicationId?: string;
-}) {
+export function NewInterviewForm(props: ForWhich) {
+  if (props.applications?.length === 0) return <NoApplications />;
   return (
     <UnsavedChanges>
       <NewInterviewFields {...props} />
@@ -83,11 +86,27 @@ export function NewInterviewForm(props: {
   );
 }
 
-function NewInterviewFields({ applications, applicationId: chosen = "" }: { applications: Application[]; applicationId?: string }) {
+/** An interview belongs to an application, so with none, the way to add one. */
+function NoApplications() {
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <p className="m-0 text-sm text-body">
+        An interview belongs to an application. Add the application for the role you’re interviewing for first.
+      </p>
+      <Button asChild size="sm">
+        <Link href={ADD_APPLICATION_HREF}>Add application</Link>
+      </Button>
+    </div>
+  );
+}
+
+function NewInterviewFields({ application: fixed, applications }: ForWhich) {
   const id = useId();
   const router = useRouter();
   const tracker = useSaveStatus();
-  const [applicationId, setApplicationId] = useState(chosen);
+  // Chosen in the Application field, when the form has one.
+  const [chosen, setChosen] = useState<Application>();
+  const application = fixed ?? chosen;
   const [category, setCategory] = useState<InterviewCategory>(FIRST_CATEGORY);
   const [title, setTitle] = useState(() => categoryLabel(FIRST_CATEGORY));
   const [at, setAt] = useState<DateAndTime>({ date: "", time: "" });
@@ -102,10 +121,10 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
   const [invalid, setInvalid] = useState<string | null>(null);
   // Once it's added, the page is on its way back to Home: nothing is lost by leaving.
   const [added, setAdded] = useState(false);
-  // The first control changed from where the form started; the application chosen for it doesn't count.
+  // The first control changed from where the form started.
   const changed = (
     [
-      ["application", applicationId !== chosen],
+      ["application", chosen !== undefined],
       ["category", category !== FIRST_CATEGORY],
       ["title", title !== categoryLabel(category)],
       ["date", at.date !== ""],
@@ -119,25 +138,9 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     if (changed) focusControl(changed);
   });
 
-  if (applications.length === 0) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <p className="m-0 text-sm text-body">
-          An interview belongs to an application. Add the application for the role you’re interviewing for first.
-        </p>
-        <Button asChild size="sm">
-          <Link href={ADD_APPLICATION_HREF}>Add application</Link>
-        </Button>
-      </div>
-    );
-  }
-
   // Date TBD is for an interview still ahead, so a Closed application's interviews always have a date.
-  const canBeUnscheduled = offersDateTbd(applications, applicationId);
+  const canBeUnscheduled = offersDateTbd(application);
   const unscheduled = dateTbd && canBeUnscheduled;
-  const byCompany = applications.toSorted((a, b) => a.company.localeCompare(b.company, "en-CA"));
-  const active = byCompany.filter((app) => app.status === "active");
-  const closed = byCompany.filter((app) => app.status !== "active");
 
   /** Focus on a control; for participants, the row with the problem, or else the first row or Add someone. */
   function focusControl(name: Control, rowKey?: string) {
@@ -166,7 +169,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     keys: string[],
   ): FieldErrors<Control> {
     const errors: FieldErrors<Control> = {};
-    if (!applicationId) errors.application = "Choose the application this interview belongs to.";
+    if (!application) errors.application = "Choose the application this interview belongs to.";
     // A Closed application's new interview took place already: a date in the past.
     const api = interviewErrors(fields, {
       creating: true,
@@ -197,7 +200,8 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     };
     const errors = check(fields, keys);
     setFieldErrors(errors);
-    if (!isValid(errors)) {
+    // No application is one of the errors; checked again here only to tell TypeScript it's chosen.
+    if (!application || !isValid(errors)) {
       // Each error beside its field, the first announced, and focus on that field.
       setInvalid(summarize(errors));
       const first = (Object.keys(CONTROLS) as Control[]).find((name) => errors[name]);
@@ -206,63 +210,37 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
     }
     setInvalid(null);
     void tracker
-      .run(() => createInterviewAction(applicationId, fields))
+      .run(() => createInterviewAction(application.id, fields))
       .then((result: ActionResult) => {
         if (!result.ok) {
           const { at: atError, ...rest } = result.fieldErrors ?? {};
           setFieldErrors({ ...rest, ...(atError ? { date: atError } : {}) });
         } else {
           setAdded(true);
-          // Back where it was opened from: an application page (the application it was added to,
-          // should another have been chosen), or Home.
-          router.push(chosen ? applicationHref(applicationId) : "/home");
+          // Back where it was opened from: the application's page, or Home.
+          router.push(fixed ? applicationHref(fixed.id) : "/home");
         }
       });
   }
-
-  /** One application as a choice: its company, and its role to tell two at one company apart. */
-  const option = (app: Application) => (
-    <SelectItem key={app.id} value={app.id}>
-      {app.company} · {app.title}
-    </SelectItem>
-  );
 
   return (
     // noValidate: every problem shows at once, beside its field, in Bigfoot's words.
     <form onSubmit={submit} noValidate aria-label="New interview" className="flex flex-col gap-4">
       <RequiredNote />
-      <Field id={`${id}-application`} label="Application" required error={fieldErrors.application}>
-        <Select
-          value={applicationId}
-          required
-          onValueChange={(value) => {
-            setApplicationId(value);
+      {applications && (
+        <ApplicationField
+          id={`${id}-application`}
+          applications={applications}
+          value={chosen}
+          error={fieldErrors.application}
+          onChange={(value) => {
+            setChosen(value);
             // People picked from the other application aren't this one's: they stay, as someone new.
             setParticipants((prev) => prev.map(({ key, role, name }) => ({ key, role, name })));
             clear("application");
           }}
-        >
-          <SelectTrigger id={`${id}-application`} {...invalidProps(`${id}-application-error`, fieldErrors.application)}>
-            <SelectValue placeholder="Choose an application" />
-          </SelectTrigger>
-          <SelectContent>
-            {closed.length > 0 ? (
-              <>
-                <SelectGroup>
-                  <SelectLabel>Active</SelectLabel>
-                  {active.map(option)}
-                </SelectGroup>
-                <SelectGroup>
-                  <SelectLabel>Closed</SelectLabel>
-                  {closed.map(option)}
-                </SelectGroup>
-              </>
-            ) : (
-              active.map(option)
-            )}
-          </SelectContent>
-        </Select>
-      </Field>
+        />
+      )}
       <Field id={`${id}-category`} label="Category" required error={fieldErrors.category}>
         <Select
           value={category}
@@ -323,7 +301,7 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
           setParticipantsKey(undefined);
           clear("participants");
         }}
-        known={applicationParticipants(applications.find((app) => app.id === applicationId) ?? { interviews: [] })}
+        known={knownPeople(application)}
         problem={fieldErrors.participants ? { message: fieldErrors.participants, key: participantsKey } : undefined}
       />
       <Field id={`${id}-how-it-went`} label="How it went" error={fieldErrors.how_it_went}>
@@ -347,8 +325,63 @@ function NewInterviewFields({ applications, applicationId: chosen = "" }: { appl
 }
 
 /** Whether Date TBD is offered: not for a Closed application, whose interviews always have a date. */
-function offersDateTbd(applications: Application[], applicationId: string): boolean {
-  return applications.find((app) => app.id === applicationId)?.status !== "closed";
+function offersDateTbd(application: Application | undefined): boolean {
+  return application?.status !== "closed";
+}
+
+/** The people already met in the application's interviews, offered to pick from; none before one is chosen. */
+function knownPeople(application: Application | undefined) {
+  return application ? applicationParticipants(application) : [];
+}
+
+/** Which application the interview is for: Active ones first, then Closed ones under their own heading. */
+function ApplicationField({
+  id,
+  applications,
+  value,
+  error,
+  onChange,
+}: {
+  id: string;
+  applications: Application[];
+  value: Application | undefined;
+  error: string | undefined;
+  onChange: (value: Application | undefined) => void;
+}) {
+  const byCompany = applications.toSorted((a, b) => a.company.localeCompare(b.company, "en-CA"));
+  const active = byCompany.filter((app) => app.status === "active");
+  const closed = byCompany.filter((app) => app.status !== "active");
+  /** One application as a choice: its company, and its role to tell two at one company apart. */
+  const option = (app: Application) => (
+    <SelectItem key={app.id} value={app.id}>
+      {app.company} · {app.title}
+    </SelectItem>
+  );
+  return (
+    <Field id={id} label="Application" required error={error}>
+      <Select value={value?.id ?? ""} required onValueChange={(next) => onChange(applications.find((app) => app.id === next))}>
+        <SelectTrigger id={id} {...invalidProps(`${id}-error`, error)}>
+          <SelectValue placeholder="Choose an application" />
+        </SelectTrigger>
+        <SelectContent>
+          {closed.length > 0 ? (
+            <>
+              <SelectGroup>
+                <SelectLabel>Active</SelectLabel>
+                {active.map(option)}
+              </SelectGroup>
+              <SelectGroup>
+                <SelectLabel>Closed</SelectLabel>
+                {closed.map(option)}
+              </SelectGroup>
+            </>
+          ) : (
+            active.map(option)
+          )}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
 }
 
 /** `at` and `noDate` as the form sends them: the date and time, or Date TBD's null. */

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import type { ComponentProps } from "react";
 import { expect, mocked, screen, waitFor, within } from "storybook/test";
 import { createInterviewAction } from "@/app/applications/actions";
 import { previewApplications } from "@/lib/mock-data";
@@ -6,24 +7,41 @@ import { NOW } from "@/test/pages";
 import { chooseOption } from "@/test/select";
 import { NewInterviewForm } from "@/features/applications/new-interview-form/new-interview-form";
 
-// The Add interview page's form, for the landing page's sample applications. Server Actions are
-// mocked (src/app/applications/__mocks__/actions.ts) and succeed unless a story says otherwise.
+// The Add interview page's form: from the + menu, choosing among the landing page's sample
+// applications, or from an application's page, for it. The props are a union, so each story renders
+// its own form. Server Actions are mocked (src/app/applications/__mocks__/actions.ts) and succeed.
+const applications = previewApplications(NOW);
+const datadog = applications.find((app) => app.id === "datadog")!;
+
+/** The story's form, for these props. */
+function form(props: ComponentProps<typeof NewInterviewForm>) {
+  return function Form() {
+    return <NewInterviewForm {...props} />;
+  };
+}
+
 const meta = {
   component: NewInterviewForm,
-  args: { applications: previewApplications(NOW) },
   decorators: [(Story) => <div className="max-w-2xl">{Story()}</div>],
 } satisfies Meta<typeof NewInterviewForm>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Meta>;
 
-export const Default: Story = {};
+export const Default: Story = { render: form({ applications }) };
 
-export const FromApplication: Story = { args: { applicationId: "datadog" } };
+export const FromApplication: Story = {
+  render: form({ application: datadog }),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("combobox", { name: /^Application/ })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("combobox", { name: /^Category/ })).toBeVisible();
+  },
+};
 
-export const NoApplications: Story = { args: { applications: [] } };
+export const NoApplications: Story = { render: form({ applications: [] }) };
 
 export const MissingFields: Story = {
+  render: form({ applications }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
     await expect(canvas.getByRole("combobox", { name: /^Application/ })).toHaveFocus();
@@ -36,7 +54,7 @@ export const MissingFields: Story = {
 };
 
 export const NoDateChosen: Story = {
-  args: { applicationId: "datadog" },
+  render: form({ application: datadog }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Recruiter");
     await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
@@ -48,7 +66,7 @@ export const NoDateChosen: Story = {
 };
 
 export const DateTbd: Story = {
-  args: { applicationId: "datadog" },
+  render: form({ application: datadog }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Date TBD" }));
     await expect(canvas.getByRole("button", { name: /^Date, / })).toBeDisabled();
@@ -60,7 +78,7 @@ export const DateTbd: Story = {
 };
 
 export const Add: Story = {
-  args: { applicationId: "datadog" },
+  render: form({ application: datadog }),
   play: async ({ canvas, userEvent }) => {
     await chooseOption(userEvent, canvas.getByRole("combobox", { name: /^Category/ }), "System design");
     const title = canvas.getByRole("textbox", { name: /^Title/ });
@@ -95,7 +113,7 @@ export const Add: Story = {
 };
 
 export const AddFails: Story = {
-  args: { applicationId: "datadog" },
+  render: form({ application: datadog }),
   beforeEach: () => {
     mocked(createInterviewAction).mockResolvedValue({ ok: false, error: "Couldn’t reach Bigfoot’s server. Try again." });
   },
@@ -110,15 +128,17 @@ export const AddFails: Story = {
 };
 
 export const LongText: Story = {
-  args: {
-    applicationId: "long",
+  render: form({
     applications: [
       {
-        ...previewApplications(NOW)[0],
+        ...datadog,
         id: "long",
         company: "Northern Lights Software Engineering Co-operative of British Columbia",
         title: "Senior Staff Software Engineer, Developer Experience and Internal Platform Tooling",
       },
     ],
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await chooseOption(userEvent, canvas.getByRole("combobox", { name: /^Application/ }), /Northern Lights/);
   },
 };

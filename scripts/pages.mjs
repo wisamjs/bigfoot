@@ -244,6 +244,12 @@ export const PAGES = [
         steps: [{ click: 'button[aria-label^="More actions"]' }, { click: '[role="menuitem"]', text: "Delete application" }],
         expect: "This can’t be undone",
       },
+      // Add interview from the application's page: for Datadog, with no Application field.
+      {
+        name: "add-interview-for-application",
+        steps: [{ click: "main a", text: "Add interview" }],
+        expect: "Datadog · Software Engineer",
+      },
     ],
   },
   // A Closed application: its outcome card with the outcome note and a takeaway, and Ended in
