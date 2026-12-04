@@ -7,6 +7,7 @@ export type Theme = "light" | "dark";
 
 export const THEME_KEY = "theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
+const THEME_COLOUR_META = 'meta[name="theme-color"]';
 
 /** The mode on the page now. */
 export function currentTheme(): Theme {
@@ -34,6 +35,22 @@ export function restoreTheme() {
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
+  showThemeColour();
+}
+
+/**
+ * Tells the browser the page's colour, for what it draws outside the page: the strip under an
+ * iPad's or iPhone's home indicator, and browser bars such as Vivaldi's that tint to match. Read
+ * from <html>'s background, so the colour lives only in globals.css and follows the mode.
+ */
+function showThemeColour() {
+  let meta = document.querySelector<HTMLMetaElement>(THEME_COLOUR_META);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+  }
+  meta.content = getComputedStyle(document.documentElement).getPropertyValue("background-color");
 }
 
 function savedTheme(): Theme | null {
@@ -47,8 +64,8 @@ function savedTheme(): Theme | null {
 
 /**
  * Runs in <head> before the first paint, so a page never flashes the other mode: the saved mode,
- * else the system's, which it keeps following while nothing is saved. The same rules as above, as
- * a string, since it runs before any bundle loads.
+ * else the system's, which it keeps following while nothing is saved, with the browser's theme
+ * colour to match. The same rules as above, as a string, since it runs before any bundle loads.
  */
 export const THEME_SCRIPT = `(function () {
   var query = matchMedia(${JSON.stringify(DARK_QUERY)});
@@ -61,7 +78,15 @@ export const THEME_SCRIPT = `(function () {
     }
   }
   function apply() {
-    document.documentElement.dataset.theme = saved() || (query.matches ? "dark" : "light");
+    var root = document.documentElement;
+    root.dataset.theme = saved() || (query.matches ? "dark" : "light");
+    var meta = document.querySelector(${JSON.stringify(THEME_COLOUR_META)});
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = getComputedStyle(root).getPropertyValue("background-color");
   }
   apply();
   query.addEventListener("change", function () {
