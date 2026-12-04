@@ -369,10 +369,10 @@ describe("Add application", () => {
 describe("Add interview", () => {
   const apps = [birch];
 
-  it("asks once anything is entered, but not for the application already chosen", async () => {
+  it("opened from an application's page, asks once anything is entered", async () => {
     render(
       <Page>
-        <NewInterviewForm applications={apps} applicationId="birch" />
+        <NewInterviewForm application={birch} />
       </Page>,
     );
     expect(clickGoesThrough("Home")).toBe(true);
@@ -381,7 +381,7 @@ describe("Add interview", () => {
     expect(screen.getByText(PROMPT)).toBeInTheDocument();
   });
 
-  it("asks when only the application was chosen, if it wasn't chosen to begin with", async () => {
+  it("opened from the + menu, asks when only the application was chosen", async () => {
     const user = userEvent.setup();
     render(
       <Page>
