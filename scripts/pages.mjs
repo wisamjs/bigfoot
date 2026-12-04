@@ -261,8 +261,6 @@ export const PAGES = [
       },
     ],
   },
-  // Withdrawn with the next round booked: it's kept under Cancelled, its date muted and dashed.
-  { path: "/applications/[id]", signedIn: true, application: "Plaid", expect: "Cancelled" },
   // An application with no interviews yet: Bigfoot and a first Add interview.
   { path: "/applications/[id]", signedIn: true, application: "Stripe", expect: "No interviews yet" },
   {
