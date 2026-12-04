@@ -53,7 +53,7 @@ function useRememberedHref(page: RememberedPage, path: string): string {
  * (hierarchy.md, Signifiers 2).
  */
 const WAY_BACK =
-  "touch-target inline-flex w-fit min-w-0 items-center gap-1.5 rounded-control text-base font-medium wrap-anywhere text-fg-brand transition-colors hover:text-fg-brand-strong";
+  "touch-target inline-flex w-fit min-w-0 pointer-coarse:min-w-11 items-center gap-1.5 rounded-control text-base font-medium wrap-anywhere text-fg-brand transition-colors hover:text-fg-brand-strong";
 
 /** "← <page>": the link over a page's heading, back to the page it belongs to. */
 export function BackLink({ href, children }: { href: string; children: string }) {

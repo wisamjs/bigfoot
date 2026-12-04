@@ -56,3 +56,11 @@ export const BreadcrumbLongNamePhone: Story = {
     await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
+
+export const BreadcrumbShortNamePhone: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  render: () => <ApplicationsBreadcrumb href="/applications/a1">Plaid</ApplicationsBreadcrumb>,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Plaid" })).toHaveClass("touch-target", "pointer-coarse:min-w-11");
+  },
+};
