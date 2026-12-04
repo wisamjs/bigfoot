@@ -92,6 +92,13 @@ describe("applicationErrors", () => {
     expect(applicationErrors({ ...valid, company: text, salary: text }, { creating: true })).toEqual({});
   });
 
+  it("takes a source only from its choices, and never clears it", () => {
+    expect(applicationErrors({ source: "referral" }, { creating: false })).toEqual({});
+    expect(applicationErrors({ company: "Ramp", title: "Engineer" }, { creating: true })).toEqual({});
+    expect(applicationErrors({ source: "applied" }, { creating: false })).toEqual({ source: "Choose how you applied." });
+    expect(applicationErrors({ source: null }, { creating: false })).toEqual({ source: "Choose how you applied." });
+  });
+
   it("takes a location only from its choices, and office days only for Hybrid", () => {
     expect(applicationErrors({ location: "remote", office_days: null }, { creating: false })).toEqual({});
     expect(applicationErrors({ location: "Toronto" }, { creating: false })).toEqual({ location: "Choose a location." });

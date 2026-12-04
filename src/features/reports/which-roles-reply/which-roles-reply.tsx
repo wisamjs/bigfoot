@@ -34,7 +34,7 @@ function Groups({ label, rows, tables }: { label: string; rows: BarRow[]; tables
 }
 
 /**
- * Reports' Improve tab: heard-back rate by level, location, salary, and job board. Only the gaps
+ * Reports' Improve tab: heard-back rate by source, level, location, salary, and job board. Only the gaps
  * worth acting on until Show all groups; with none, every group from the start.
  */
 export function WhichRolesReply({ roles, tables }: { roles: Roles; tables: boolean }) {
@@ -83,7 +83,7 @@ function AllGroups({ roles: { groupings, gaps }, tables }: { roles: Roles; table
     <>
       {gaps.length === 0 && <p className="m-0 text-sm text-body">No big differences yet.</p>}
       {groupings.length === 0 ? (
-        <p className="m-0 text-sm text-body">Groups show once 5 applications share a level, location, salary, or job board.</p>
+        <p className="m-0 text-sm text-body">Groups show once 5 applications share a source, level, location, salary, or job board.</p>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-10">
           {groupings.map((grouping) => (

@@ -1,7 +1,7 @@
 // Made-up applications for the landing-page preview, dated from `now` so the interviews stay
 // upcoming. A page built ahead of time can't read the clock, so landing/hero-preview.tsx passes the
 // visitor's today once hydrated.
-import type { Application, InterviewCategory } from "@/lib/applications";
+import type { Application, InterviewCategory, Source } from "@/lib/applications";
 
 /** An interview as its category and title, and who's in it as [role, name] (GLOSSARY.md, participant). */
 type Entry = [InterviewCategory, string, ([string, string | null][] | undefined)?];
@@ -25,6 +25,7 @@ function sample(
     next?: Entry;
     nextIn?: number;
     offer?: boolean;
+    source?: Source;
   } = {},
 ): Application {
   const interview = ([category, title, people = []]: Entry, i: number, completed: boolean) => ({
@@ -57,6 +58,7 @@ function sample(
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
+    source: options.source ?? "posting",
     status: options.offer ? "closed" : "active",
     outcome: options.offer ? "offer" : null,
     cause: null,
@@ -93,6 +95,7 @@ export function previewApplications(now: Date = new Date()): Application[] {
         ],
       ],
       nextIn: 3,
+      source: "referral",
     }),
     sample(now, "linear", "Linear", "Product Engineer", {
       done: [["hiring_manager", "Hiring Manager"]],
@@ -107,6 +110,7 @@ export function previewApplications(now: Date = new Date()): Application[] {
     sample(now, "ramp", "Ramp", "Staff Engineer", {
       done: [["hiring_manager", "Final Onsite"]],
       offer: true,
+      source: "recruiter",
     }),
   ];
 }

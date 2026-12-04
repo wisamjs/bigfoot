@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, mocked, waitFor } from "storybook/test";
+import { expect, mocked, screen, waitFor } from "storybook/test";
 import {
   createApplicationAction,
   createApplicationFromLinkAction,
@@ -38,14 +38,24 @@ export const Empty: Story = {
     await expect(canvas.getByText("or")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Company" })).not.toBeRequired();
     await expect(canvas.getByRole("textbox", { name: "Title" })).not.toBeRequired();
+    await expect(canvas.getByRole("combobox", { name: "Source" })).toHaveTextContent("Applied to the posting");
     await expect(canvas.getByRole("button", { name: "Add application" })).toHaveClass("btn-brand");
     await expect(canvas.getByRole("button", { name: "Save posting" })).not.toHaveClass("btn-brand");
   },
 };
 
 export const EmptyPhone: Story = {
-  ...Empty,
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async (context) => {
+    await Empty.play?.(context);
+    // The Source Select spans the form like the text fields, and its longest choice fits.
+    const { canvas, canvasElement } = context;
+    const source = canvas.getByRole("combobox", { name: "Source" }).getBoundingClientRect();
+    const company = canvas.getByRole("textbox", { name: "Company" }).getBoundingClientRect();
+    await expect(source.width).toBeCloseTo(company.width, 0);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
 };
 
 export const FromPostingLink: Story = {
@@ -55,6 +65,7 @@ export const FromPostingLink: Story = {
       expect(createApplicationFromLinkAction).toHaveBeenCalledWith({
         posting_url: LINK,
         applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        source: "posting",
       }),
     );
   },
@@ -126,8 +137,21 @@ export const Add: Story = {
         company: "Shopify",
         title: "Senior Developer",
         applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        source: "posting",
       }),
     );
+  },
+};
+
+export const AddAReferral: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Company" }), "Shopify");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Title" }), "Senior Developer");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Source" }));
+    await screen.findByRole("listbox");
+    await userEvent.click(screen.getByRole("option", { name: "Referral" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add application" }));
+    await waitFor(() => expect(createApplicationAction).toHaveBeenCalledWith(expect.objectContaining({ source: "referral" })));
   },
 };
 
@@ -149,6 +173,8 @@ export const SavesPosting: Story = {
     const save = context.canvas.getByRole("button", { name: "Save posting" });
     await expect(save).toHaveClass("btn-brand");
     await expect(save).toHaveAttribute("type", "submit");
+    // A posting has no source until it's marked applied.
+    await expect(context.canvas.queryByRole("combobox", { name: "Source" })).not.toBeInTheDocument();
     await addFromLink(context, "Save posting");
     await waitFor(() => expect(createPostingFromLinkAction).toHaveBeenCalledWith({ posting_url: LINK }));
     await expect(createPostingAction).not.toHaveBeenCalled();

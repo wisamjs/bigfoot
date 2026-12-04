@@ -129,6 +129,7 @@ def test_mark_applied_turns_it_into_an_application_with_the_same_id_and_every_fi
     assert {key: application[key] for key in EVERY_FIELD} == EVERY_FIELD
     assert (application["status"], application["applied_on"]) == ("active", utc_today().isoformat())
     assert (application["is_waiting"], application["interviews"]) == (True, [])
+    assert application["source"] == "posting"
     # It is no longer a posting, and its old address says so.
     assert client.get("/postings", headers=token()).json() == []
     assert client.get(f"/postings/{posting['id']}", headers=token()).status_code == 404

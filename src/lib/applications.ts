@@ -24,6 +24,10 @@ export const CAUSES = [
 ] as const;
 export type Cause = (typeof CAUSES)[number];
 
+/** Source (GLOSSARY.md): how the job seeker came to apply. Every application has one, Applied to the posting unless they say otherwise. */
+export const SOURCES = ["posting", "referral", "recruiter", "cold_contact", "other"] as const;
+export type Source = (typeof SOURCES)[number];
+
 /** Location: how often the role is in the office (GLOSSARY.md). */
 export const LOCATIONS = ["in_office", "remote", "hybrid"] as const;
 export type Location = (typeof LOCATIONS)[number];
@@ -169,6 +173,7 @@ export type Application = {
   salary: string | null;
   /** ISO date, YYYY-MM-DD */
   applied_on: string;
+  source: Source;
   status: Status;
   /** Set exactly when the status is closed. */
   outcome: Outcome | null;
@@ -227,7 +232,7 @@ export type ApplicationFields = Omit<
  * A new application from Add application's company and title, applied on the job seeker's today,
  * which the server doesn't know.
  */
-export type NewApplication = Pick<ApplicationFields, "company" | "title" | "applied_on">;
+export type NewApplication = Pick<ApplicationFields, "company" | "title" | "applied_on"> & Partial<Pick<ApplicationFields, "source">>;
 
 /** A new posting from Add application's Save posting: just its company and title. */
 export type NewPosting = Pick<PostingFields, "company" | "title">;
@@ -270,6 +275,14 @@ type Option = { label: string };
 export const STATUS_OPTIONS: Record<Status, Option> = {
   active: { label: "Active" },
   closed: { label: "Closed" },
+};
+
+export const SOURCE_OPTIONS: Record<Source, Option> = {
+  posting: { label: "Applied to the posting" },
+  referral: { label: "Referral" },
+  recruiter: { label: "A recruiter reached out" },
+  cold_contact: { label: "Cold contact" },
+  other: { label: "Other" },
 };
 
 export const LOCATION_OPTIONS: Record<Location, Option> = {

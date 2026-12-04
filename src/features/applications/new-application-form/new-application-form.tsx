@@ -14,9 +14,9 @@ import {
 import { Button, Field, hintedProps, Input, Separator, showToast } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions/add-form-actions";
-import { FormAlert, IdentityFields, useDetails, type Details } from "@/features/applications/details-fields/details-fields";
+import { FormAlert, IdentityFields, SourceField, useDetails, type Details } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { APPLICATION_MAX_LENGTHS } from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, type Source } from "@/lib/applications";
 import { LINK_OR_DETAILS } from "@/lib/posting-links";
 import type { FieldErrors } from "@/lib/validation";
 import { applicationAddedHref, applicationHref, postingHref, postingSavedHref } from "@/lib/routes";
@@ -45,6 +45,7 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
     company: "",
     title: "",
     applied_on: "",
+    source: "posting",
     closed_on: "",
     outcome_note: "",
     location: "",
@@ -93,13 +94,16 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
     const title = details.values.title.trim();
     // An application is applied on the job seeker's today, which the server doesn't know.
     const appliedOn = todayLocal();
+    const source = details.values.source as Source;
 
     if (link) {
       setAdding({ reading: true, kind });
       const fields = { posting_url: link, ...(company && { company }), ...(title && { title }) };
       void tracker
         .run(() =>
-          kind === "posting" ? createPostingFromLinkAction(fields) : createApplicationFromLinkAction({ ...fields, applied_on: appliedOn }),
+          kind === "posting"
+            ? createPostingFromLinkAction(fields)
+            : createApplicationFromLinkAction({ ...fields, applied_on: appliedOn, source }),
         )
         .then((result: AddedFromLinkResult) => {
           if (!result.ok) showLinkErrors(result.fieldErrors ?? {});
@@ -116,7 +120,9 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
     setAdding({ reading: false, kind });
     void tracker
       .run(() =>
-        kind === "posting" ? createPostingAction({ company, title }) : createApplicationAction({ company, title, applied_on: appliedOn }),
+        kind === "posting"
+          ? createPostingAction({ company, title })
+          : createApplicationAction({ company, title, applied_on: appliedOn, source }),
       )
       .then((result: CreateResult) => {
         if (!result.ok) details.setFieldErrors(result.fieldErrors ?? {});
@@ -131,6 +137,8 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
       <PostingLinkField details={details} />
       <Separator label="or" />
       <IdentityFields details={details} required={false} />
+      {/* Only an application has a source; a posting gets one when it's marked applied. */}
+      {saves === "application" && <SourceField details={details} />}
       <FormAlert message={details.invalid} />
       <AddFormActions
         tracker={tracker}

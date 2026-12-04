@@ -2921,6 +2921,21 @@
               "2026-11-02"
             ]
           },
+          "source": {
+            "type": "string",
+            "enum": [
+              "posting",
+              "referral",
+              "recruiter",
+              "cold_contact",
+              "other"
+            ],
+            "title": "Source",
+            "description": "Source (GLOSSARY.md): how the job seeker came to apply: `posting` (applied to the posting), `referral`, `recruiter` (a recruiter reached out), `cold_contact` (the job seeker reached out first), or `other`.",
+            "examples": [
+              "referral"
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -3061,6 +3076,7 @@
           "office_days",
           "salary",
           "applied_on",
+          "source",
           "status",
           "outcome",
           "cause",
@@ -3179,6 +3195,22 @@
             "description": "When the job seeker applied. Defaults to today.",
             "examples": [
               "2026-11-02"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "posting",
+              "referral",
+              "recruiter",
+              "cold_contact",
+              "other"
+            ],
+            "title": "Source",
+            "description": "Source (GLOSSARY.md): how the job seeker came to apply: `posting` (applied to the posting), `referral`, `recruiter` (a recruiter reached out), `cold_contact` (the job seeker reached out first), or `other`. Defaults to `posting`.",
+            "default": "posting",
+            "examples": [
+              "referral"
             ]
           },
           "status": {
@@ -3332,6 +3364,22 @@
             "examples": [
               "2026-11-02"
             ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "posting",
+              "referral",
+              "recruiter",
+              "cold_contact",
+              "other"
+            ],
+            "title": "Source",
+            "description": "Source (GLOSSARY.md): how the job seeker came to apply: `posting` (applied to the posting), `referral`, `recruiter` (a recruiter reached out), `cold_contact` (the job seeker reached out first), or `other`. Defaults to `posting`.",
+            "default": "posting",
+            "examples": [
+              "referral"
+            ]
           }
         },
         "additionalProperties": false,
@@ -3459,6 +3507,28 @@
             "description": "When the job seeker applied. Cannot be cleared.",
             "examples": [
               "2026-11-02"
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "posting",
+                  "referral",
+                  "recruiter",
+                  "cold_contact",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "Source (GLOSSARY.md): how the job seeker came to apply: `posting` (applied to the posting), `referral`, `recruiter` (a recruiter reached out), `cold_contact` (the job seeker reached out first), or `other`. Cannot be cleared.",
+            "examples": [
+              "referral"
             ]
           },
           "status": {

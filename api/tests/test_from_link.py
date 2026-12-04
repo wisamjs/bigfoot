@@ -45,7 +45,11 @@ def test_adds_an_ashby_posting_with_its_details(client, token, boards):
         "salary": "$160K – $210K",
         "posting_url": ASHBY_LINK,
     }
-    assert (application["status"], application["applied_on"]) == ("active", "2026-11-29")
+    assert (application["status"], application["applied_on"], application["source"]) == (
+        "active",
+        "2026-11-29",
+        "posting",
+    )
     # It is the job seeker's, like any other.
     assert [a["id"] for a in client.get("/applications", headers=token()).json()] == [application["id"]]
     assert client.get("/applications", headers=token("bob")).json() == []
@@ -76,6 +80,12 @@ def test_adds_a_greenhouse_posting_with_its_details(client, token, boards):
         "salary": "$55k–$65k USD",
         "posting_url": GREENHOUSE_LINK,
     }
+
+
+def test_an_application_from_a_link_keeps_the_source_sent(client, token, boards):
+    res = add(client, token, posting_url=ASHBY_LINK, source="recruiter")
+    assert res.status_code == 201, res.text
+    assert res.json()["source"] == "recruiter"
 
 
 def test_a_typed_company_and_title_win_over_the_postings(client, token, boards):
@@ -152,9 +162,14 @@ def test_a_link_that_gives_no_posting_saves_nothing(client, token, boards):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"posting_url": ASHBY_LINK, "applied_on": "2026-11-29"}, {"posting_url": ASHBY_LINK, "status": "active"}],
+    [
+        {},
+        {"posting_url": ASHBY_LINK, "applied_on": "2026-11-29"},
+        {"posting_url": ASHBY_LINK, "status": "active"},
+        {"posting_url": ASHBY_LINK, "source": "referral"},
+    ],
 )
-def test_a_posting_has_no_applied_date_or_status(client, token, boards, body):
+def test_a_posting_has_no_applied_date_status_or_source(client, token, boards, body):
     assert save(client, token, **body).status_code == 422
 
 

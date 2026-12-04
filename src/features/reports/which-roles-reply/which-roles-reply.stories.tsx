@@ -5,6 +5,14 @@ import type { RoleGrouping, WhichRolesReply as Roles } from "@/lib/which-roles-r
 
 const groupings: RoleGrouping[] = [
   {
+    grouping: "source",
+    groups: [
+      { name: "Referral", heardBack: 6, count: 8 },
+      { name: "Cold contact", heardBack: 2, count: 5 },
+      { name: "Applied to the posting", heardBack: 12, count: 37 },
+    ],
+  },
+  {
     grouping: "level",
     groups: [
       { name: "Senior", heardBack: 13, count: 25 },
@@ -33,8 +41,8 @@ const groupings: RoleGrouping[] = [
 const roles: Roles = {
   groupings,
   gaps: [
-    { grouping: "level", best: groupings[0].groups[0], worst: groupings[0].groups[2] },
-    { grouping: "location", best: groupings[1].groups[0], worst: groupings[1].groups[2] },
+    { grouping: "source", best: groupings[0].groups[0], worst: groupings[0].groups[2] },
+    { grouping: "level", best: groupings[1].groups[0], worst: groupings[1].groups[2] },
   ],
 };
 
@@ -55,7 +63,12 @@ export const Gaps: Story = {
     const bars = within(canvas.getByRole("list", { name: "Staff roles reply half as often as Senior" })).getAllByRole("listitem");
     await expect(bars.map((row) => row.textContent)).toEqual(["Senior13 of 25", "Staff4 of 18"]);
     await expect(bars[1].querySelector(".bg-fg-warning")).not.toBeNull();
-    await expect(canvas.getByRole("list", { name: "Remote roles reply half as often as Hybrid" })).toBeVisible();
+    const sources = within(canvas.getByRole("list", { name: "Applications to the posting reply half as often as referrals" }));
+    await expect(sources.getAllByRole("listitem").map((row) => row.textContent)).toEqual([
+      "Referral6 of 8",
+      "Applied to the posting12 of 37",
+    ]);
+    await expect(canvas.queryByRole("list", { name: "Remote roles reply half as often as Hybrid" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("heading", { name: "Job board" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Show all groups" })).toHaveAttribute("aria-expanded", "false");
   },
@@ -65,6 +78,7 @@ export const AllGroups: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show all groups" }));
     await expect(canvas.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      "How you applied",
       "Level in the title",
       "Location",
       "Salary on the posting",
@@ -81,7 +95,7 @@ export const AllGroups: Story = {
 };
 
 export const NoBigDifferences: Story = {
-  args: { roles: { groupings: groupings.slice(2), gaps: [] } },
+  args: { roles: { groupings: groupings.slice(3), gaps: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No big differences yet.")).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Job board" })).toBeVisible();
@@ -93,7 +107,7 @@ export const NoGroupsYet: Story = {
   args: { roles: { groupings: [], gaps: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No big differences yet.")).toBeVisible();
-    await expect(canvas.getByText("Groups show once 5 applications share a level, location, salary, or job board.")).toBeVisible();
+    await expect(canvas.getByText("Groups show once 5 applications share a source, level, location, salary, or job board.")).toBeVisible();
   },
 };
 
@@ -103,7 +117,7 @@ export const Tables: Story = {
     const level = canvas.getByRole("table", { name: "Staff roles reply half as often as Senior" });
     await expect(within(level).getByRole("row", { name: "Staff 4 of 18" })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Show all groups" }));
-    await expect(canvas.getAllByRole("table")).toHaveLength(4);
+    await expect(canvas.getAllByRole("table")).toHaveLength(5);
   },
 };
 

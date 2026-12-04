@@ -88,7 +88,9 @@ export type AddedFromLinkResult = ActionResult | { ok: true; id: string; company
  * back its id, company, and title, which may be the posting's, for the toast. A link that gives no
  * posting fails with why, as the link's field error, unless the company and title were both typed.
  */
-export async function createApplicationFromLinkAction(fields: api.FromLinkFields & { applied_on: string }): Promise<AddedFromLinkResult> {
+export async function createApplicationFromLinkAction(
+  fields: api.FromLinkFields & Pick<NewApplication, "applied_on" | "source">,
+): Promise<AddedFromLinkResult> {
   let added: { id: string; company: string; title: string } | undefined;
   const result = await run(
     async (jobSeekerId) => {

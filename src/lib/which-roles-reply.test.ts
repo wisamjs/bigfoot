@@ -75,6 +75,7 @@ describe("which roles reply", () => {
     ];
     const { groupings, gaps } = whichRolesReply(all, NOW);
     expect(groupings.map(({ grouping, groups }) => [grouping, groups.map((g) => `${g.name} ${g.heardBack}/${g.count}`)])).toEqual([
+      ["source", ["Applied to the posting 7/19"]],
       ["level", ["Senior 6/10", "Staff 1/5"]],
       ["location", ["Not set 7/19"]],
       ["salary", ["Not listed 7/19"]],
@@ -109,6 +110,23 @@ describe("which roles reply", () => {
     expect(whichRolesReply([], NOW)).toEqual({ groupings: [], gaps: [] });
   });
 
+  it("groups by source, and finds how much more often referrals reply", () => {
+    const all = [
+      ...apps("posted", 10, 2),
+      ...apps("referred", 5, 4, { source: "referral" }),
+      ...apps("cold", 4, 4, { source: "cold_contact" }),
+    ];
+    const { groupings, gaps } = whichRolesReply(all, NOW);
+    expect(groupings[0]).toEqual({
+      grouping: "source",
+      groups: [
+        { name: "Referral", heardBack: 4, count: 5 },
+        { name: "Applied to the posting", heardBack: 2, count: 10 },
+      ],
+    });
+    expect(gaps.map(gapSentence)).toEqual(["Applications to the posting reply a quarter as often as referrals"]);
+  });
+
   it("names each kind of group in its sentence", () => {
     const sentence = (grouping: Grouping, best: string, worst: string, share = 0.5) =>
       gapSentence({
@@ -125,5 +143,16 @@ describe("which roles reply", () => {
     );
     expect(sentence("board", "Other", "Ashby")).toBe("Roles on Ashby reply half as often as other job boards");
     expect(sentence("board", "Greenhouse", "Other")).toBe("Roles on other job boards reply half as often as Greenhouse");
+    expect(sentence("source", "Referral", "Applied to the posting", 0.3)).toBe(
+      "Applications to the posting reply a third as often as referrals",
+    );
+    expect(sentence("source", "Applied to the posting", "A recruiter reached out")).toBe(
+      "Roles a recruiter brought reply half as often as applications to the posting",
+    );
+    expect(sentence("source", "A recruiter reached out", "Cold contact")).toBe(
+      "Cold contacts reply half as often as roles a recruiter brought",
+    );
+    expect(sentence("source", "Cold contact", "Other")).toBe("Applications made another way reply half as often as cold contacts");
+    expect(sentence("source", "Other", "Referral")).toBe("Referrals reply half as often as those made another way");
   });
 });

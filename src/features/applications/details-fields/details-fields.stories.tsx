@@ -28,6 +28,7 @@ const NONE: DetailValues = {
   company: "",
   title: "",
   applied_on: "",
+  source: "",
   closed_on: "",
   outcome_note: "",
   location: "",
@@ -36,10 +37,10 @@ const NONE: DetailValues = {
   posting_url: "",
 };
 
-/** An application's dates and outcome note; none for a posting. */
+/** An application's dates, source, and outcome note; none for a posting. */
 function ending(app: Application | Posting): Partial<DetailValues> {
   if (isPosting(app)) return {};
-  return { applied_on: app.applied_on, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
+  return { applied_on: app.applied_on, source: app.source, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
 }
 
 /** What the fields hold for `app`, or nothing for a new one. */
