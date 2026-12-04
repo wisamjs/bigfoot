@@ -21,11 +21,21 @@ const POINT_SPOKEN: Record<ForecastPoint, string> = {
   "round-3": "round 3 or later",
 };
 
-/** The headline: how many offers the counted processes add up to, to one decimal. */
-export function forecastTitle({ chances, offers }: Forecast): string {
+/**
+ * The headline: the counted processes' chance of at least one Offer, as a whole percentage, never a
+ * number of offers, as nobody gets a fraction of one.
+ */
+export function forecastTitle({ chances, atLeastOne }: Forecast): string {
   if (chances.length === 0) return "Too early to tell what your active processes add up to";
-  const count = chances.length === 1 ? "Your 1 active process adds" : `Your ${chances.length} active processes add`;
-  return `${count} up to about ${offers.toFixed(1)} offers`;
+  const percent = Math.round(atLeastOne * 100);
+  if (percent === 0) return "Your active processes haven't reached a point that has led to an Offer yet";
+  const count = chances.length === 1 ? "Your 1 active process gives" : `Your ${chances.length} active processes give`;
+  return `${count} you about ${article(percent)} ${percent}% chance of an Offer`;
+}
+
+/** "an" before a percentage said with a vowel sound: 8, 11, 18, and 80 to 89. */
+function article(percent: number): "a" | "an" {
+  return percent === 8 || percent === 11 || percent === 18 || (percent >= 80 && percent <= 89) ? "an" : "a";
 }
 
 /**

@@ -61,6 +61,7 @@ import {
   type ReportPeriod,
   type ReportTab,
   type Step,
+  type WeakStep,
   type Reports,
   type Totals,
 } from "@/lib/reports";
@@ -413,14 +414,13 @@ const STEP_LABELS: Record<Step["id"], ReactNode> = {
   offer: "Offer",
 };
 
-/** The weakest step, as the funnel's note names it. */
-const STEP_SENTENCES: Record<Step["id"], string> = {
+/** The weakest step, as the funnel's note names it; never Offer, the goal rather than a step. */
+const STEP_SENTENCES: Record<WeakStep["id"], string> = {
   applied: "Applying",
   "heard-back": "Getting a reply",
   "round-1": "Getting to round 1",
   "round-2": "Getting past round 1",
   "round-3": "Getting past round 2",
-  offer: "Getting an Offer",
 };
 
 /** What to do when one cause keeps coming late, for the causes where there is something to do. */
