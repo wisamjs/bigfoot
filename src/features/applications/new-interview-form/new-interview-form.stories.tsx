@@ -142,3 +142,47 @@ export const LongText: Story = {
     await chooseOption(userEvent, canvas.getByRole("combobox", { name: /^Application/ }), /Northern Lights/);
   },
 };
+
+/** Withdrawn from Datadog: a Closed application, whose interviews took place unless Cancelled. */
+const withdrawn = { ...datadog, status: "closed", outcome: "no_offer", cause: "withdrawn", closed_on: "2026-11-01" } as const;
+
+export const Cancelled: Story = {
+  render: form({ application: datadog }),
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("checkbox", { name: "Cancelled" });
+    await expect(box).toHaveAccessibleDescription("Booked, then called off. It keeps its date and counts as a round you reached.");
+    await userEvent.click(box);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Date TBD" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Recruiter");
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
+    await waitFor(() =>
+      expect(createInterviewAction).toHaveBeenCalledWith("datadog", expect.objectContaining({ at: null, cancelled: true })),
+    );
+  },
+};
+
+export const CancelledOnAClosedApplication: Story = {
+  render: form({ application: withdrawn }),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("checkbox", { name: "Date TBD" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Cancelled" }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Date TBD" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Role" }), "Engineering Manager");
+    await userEvent.click(canvas.getByRole("button", { name: "Add interview" }));
+    await waitFor(() =>
+      expect(createInterviewAction).toHaveBeenCalledWith("datadog", expect.objectContaining({ at: null, noDate: true, cancelled: true })),
+    );
+  },
+};
+
+export const CancelledOnAPhone: Story = {
+  render: form({ application: withdrawn }),
+  decorators: [(Story) => <div className="px-6">{Story()}</div>],
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Cancelled" }));
+    await expect(canvas.getByRole("checkbox", { name: "Date TBD" })).toBeVisible();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};

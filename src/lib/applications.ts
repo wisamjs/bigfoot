@@ -381,6 +381,9 @@ export function isUnscheduled(interview: Pick<Interview, "at" | "cancelled">): b
 /** What a Cancelled interview reads as (GLOSSARY.md, Cancelled). */
 export const CANCELLED = "Cancelled";
 
+/** What the Cancelled switch or checkbox says under it, where an interview is added or edited. */
+export const CANCELLED_HINT = "Booked, then called off. It keeps its date and counts as a round you reached.";
+
 /** An interview known to have a date: a Scheduled one. */
 export type ScheduledInterview = Interview & { at: string };
 
