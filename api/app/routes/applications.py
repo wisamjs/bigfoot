@@ -17,6 +17,7 @@ from app.models import (
     ApplicationId,
     ApplicationPatch,
     ErrorMessage,
+    InterviewAnswer,
     check_closed,
     check_office_days,
     check_outcome,
@@ -49,30 +50,38 @@ def _settle_status(changes: dict[str, Any], current: dict[str, Any]) -> None:
         changes.setdefault("office_days", None)
 
 
-def _settle_interviews(conn: Any, application_id: Any, answers: list[dict[str, Any]], now: datetime) -> None:
-    """Closing (GLOSSARY.md, Abandoned): each answer dates its interview, keeps its date, or leaves it undated;
-    an interview still dated after now that no answer covers loses its date. 422 for an id that isn't this
-    application's, and for a future date that isn't the one the interview already has."""
+def _settle_interviews(conn: Any, application_id: Any, answers: list[InterviewAnswer], now: datetime) -> None:
+    """Closing (docs/adr/0014): each answer dates its interview, keeps its date, or makes it Cancelled; an interview
+    still ahead that no answer covers becomes Cancelled, and no date is cleared. 422 for another application's
+    interview, and for a future date that isn't the one the interview already has."""
     saved = {
-        row["id"]: row["at"]
+        row["id"]: row
         for row in conn.execute(
-            "select id, at from interviews where application_id = %s for update", (application_id,)
+            "select id, at, cancelled from interviews where application_id = %s for update", (application_id,)
         ).fetchall()
     }
-    answered: dict[Any, datetime | None] = {}
+    changes: dict[Any, dict[str, Any]] = {}
     for answer in answers:
-        if answer["id"] not in saved:
+        interview = saved.get(answer.id)
+        if interview is None:
             raise HTTPException(422, "interviews lists an interview that isn't this application's.")
-        at = answer["at"]
-        if at is not None and at > now and at != saved[answer["id"]]:
+        if answer.cancelled:
+            changes[answer.id] = {"cancelled": True}
+            continue
+        if answer.at is not None and answer.at > now and answer.at != interview["at"]:
             raise HTTPException(422, FUTURE_ON_CLOSED)
-        answered[answer["id"]] = at
-    for interview_id, at in saved.items():
-        if interview_id not in answered and at is not None and at > now:
-            answered[interview_id] = None
-    for interview_id, at in answered.items():
-        if at != saved[interview_id]:
-            conn.execute("update interviews set at = %s, updated_at = now() where id = %s", (at, interview_id))
+        changes[answer.id] = {"at": answer.at, "cancelled": False}
+    for interview_id, interview in saved.items():
+        still_ahead = interview["at"] is None or interview["at"] > now
+        if interview_id not in changes and still_ahead and not interview["cancelled"]:
+            changes[interview_id] = {"cancelled": True}
+    for interview_id, change in changes.items():
+        if any(saved[interview_id][name] != value for name, value in change.items()):
+            assignments = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(name)) for name in change)
+            conn.execute(
+                sql.SQL("update interviews set {}, updated_at = now() where id = %s").format(assignments),
+                [*change.values(), interview_id],
+            )
 
 
 def _check(application: dict[str, Any]) -> None:
@@ -184,10 +193,10 @@ def update_application(
 ) -> Application:
     """Change some of an application's fields and return it with its interviews (ApplicationPatch has each field's
     rules). `closed` needs an outcome, sent now or already set; the `interviews` it can send are applied in the same
-    transaction, and an interview they leave out stays, or becomes, undated: Abandoned (GLOSSARY.md).
+    transaction, and an interview still ahead that they leave out becomes Cancelled, with its date kept.
     """
-    changes = body.model_dump(exclude_unset=True)
-    answers = changes.pop("interviews", None)
+    changes = body.model_dump(exclude_unset=True, exclude={"interviews"})
+    answers = body.interviews if "interviews" in body.model_fields_set else None
     with pool(request).connection() as conn, conn.transaction():
         current = conn.execute(
             "select status, outcome, cause, closed_on, outcome_note, applied_on, location, office_days"

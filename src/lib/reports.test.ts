@@ -275,6 +275,7 @@ describe("reports", () => {
         at("edge", "2026-11-24T15:00:00Z"),
         at("later", "2026-11-26T15:00:00Z"),
         at("tbd", null),
+        { ...at("called-off", "2026-11-13T15:00:00Z"), cancelled: true },
       ],
     });
     const closed = application("ended", {
@@ -318,9 +319,45 @@ describe("passed", () => {
     expect(passed(closed("no_offer", "withdrawn"), second)).toBeNull();
   });
 
-  it("never counts an Abandoned or upcoming interview", () => {
+  it("never counts an upcoming interview", () => {
     expect(passed(closed("no_offer", "rejected"), undated)).toBeNull();
     expect(passed(closed("offer", "accepted"), undated)).toBeNull();
     expect(passed(application("active", { interviews: [first, ahead] }), ahead)).toBeNull();
+  });
+
+  it("passes an interview a later Cancelled one follows, Withdrawn included, and gives the Cancelled one no result (BIG-367)", () => {
+    const calledOff = { ...ahead, cancelled: true };
+    const noDate = { ...undated, cancelled: true };
+    const withdrawn = application("withdrawn", {
+      status: "closed",
+      outcome: "no_offer",
+      cause: "withdrawn",
+      interviews: [first, second, calledOff],
+    });
+    expect(passed(withdrawn, second)).toBe(true);
+    expect(passed(withdrawn, calledOff)).toBeNull();
+    expect(passed({ ...withdrawn, interviews: [first, second, noDate] }, second)).toBe(true);
+    expect(passed(application("active", { interviews: [first, second, calledOff] }), second)).toBe(true);
+  });
+});
+
+describe("how far applications get, with Cancelled rounds (BIG-367)", () => {
+  it("counts a Cancelled round as reached, in its round number's place", () => {
+    const done = (id: string, day: number) => interview(id, { at: `2026-10-0${day}T15:00:00Z` });
+    const withdrawn = application("withdrawn", {
+      applied_on: "2026-09-20",
+      status: "closed",
+      outcome: "no_offer",
+      cause: "withdrawn",
+      interviews: [
+        done("w1", 1),
+        done("w2", 2),
+        interview("w3", { at: "2026-12-01T15:00:00Z", completed: false, cancelled: true }),
+        interview("w4", { at: null, completed: false, cancelled: true }),
+      ],
+    });
+    const steps = getReports([withdrawn], "all", NOW).funnel.steps;
+    expect(steps.find((step) => step.id === "round-2")?.value).toBe(1);
+    expect(steps.find((step) => step.id === "round-3")?.value).toBe(1);
   });
 });

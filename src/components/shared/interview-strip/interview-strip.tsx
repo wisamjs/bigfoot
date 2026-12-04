@@ -1,9 +1,9 @@
-import { interviewMark } from "@/components/shared/status-tone/status-tone";
-import type { Status, Interview } from "@/lib/applications";
+import { interviewMark, type MarkedInterview } from "@/components/shared/status-tone/status-tone";
+import type { Status } from "@/lib/applications";
 import { interviewCount } from "@/lib/format";
 
 /** What the strip needs of an interview: the applications list's interviews and the journey's both have it. */
-export type StripInterview = Pick<Interview, "completed" | "at">;
+export type StripInterview = MarkedInterview;
 
 /**
  * An application's interviews as a strip of marks (colours from interviewMark), with how many are
@@ -11,7 +11,8 @@ export type StripInterview = Pick<Interview, "completed" | "at">;
  */
 export function InterviewStrip({ interviews, status }: { interviews: readonly StripInterview[]; status: Status }) {
   if (interviews.length === 0) return null;
-  const next = status === "active" ? interviews.findIndex((interview) => !interview.completed) : -1;
+  // The next one is the first still ahead: a Cancelled interview never is.
+  const next = status === "active" ? interviews.findIndex((interview) => !interview.completed && !interview.cancelled) : -1;
   const completed = interviews.filter((interview) => interview.completed).length;
   const total = interviews.length;
   return (

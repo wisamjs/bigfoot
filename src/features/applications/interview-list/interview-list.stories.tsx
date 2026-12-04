@@ -51,7 +51,7 @@ const lumen = application("lumen", {
 const meta = {
   component: InterviewList,
   // The next interview (the Technical Deep-Dive) has its own card, so it isn't listed.
-  args: { app: lumen, later: [leadership, panel], completed: [manager, screen], abandoned: [] },
+  args: { app: lumen, later: [leadership, panel], completed: [manager, screen], cancelled: [] },
   decorators: [(Story) => <main className="max-w-4xl">{Story()}</main>],
 } satisfies Meta<typeof InterviewList>;
 
@@ -67,7 +67,7 @@ export const LaterAndCompleted: Story = {
     await expect(later).toHaveTextContent("Panel");
     const completed = canvas.getByRole("list", { name: "Completed" });
     await expect(completed).toHaveTextContent(/Hiring Manager.*Recruiter Screen/);
-    await expect(canvas.queryByRole("list", { name: "Didn’t happen" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("list", { name: "Cancelled" })).not.toBeInTheDocument();
   },
 };
 
@@ -95,10 +95,40 @@ const rejected = {
   interviews: [screen, manager, panel],
 };
 
-export const DidntHappen: Story = {
-  args: { app: rejected, later: [], completed: [manager, screen], abandoned: [panel] },
+/** Withdrawn with the Leadership round booked and the Panel still Date TBD: both Cancelled, the dated one on its day. */
+const cancelledLeadership = { ...leadership, cancelled: true };
+const cancelledPanel = { ...panel, cancelled: true };
+
+export const Cancelled: Story = {
+  args: {
+    app: { ...rejected, cause: "withdrawn" as const, interviews: [screen, manager, cancelledLeadership, cancelledPanel] },
+    later: [],
+    completed: [manager, screen],
+    cancelled: [cancelledLeadership, cancelledPanel],
+  },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("list", { name: "Didn’t happen" })).toHaveTextContent("Panel");
+    const list = canvas.getByRole("list", { name: "Cancelled" });
+    await expect(list).toHaveTextContent("Leadership");
+    await expect(list).toHaveTextContent("Panel");
+    await expect(within(list).getByText("–")).toBeInTheDocument();
+    await expect(within(list).getByText("Cancelled, Date TBD")).toHaveClass("sr-only");
+  },
+};
+
+export const CancelledWhileActive: Story = {
+  args: { app: { ...lumen, interviews: [screen, manager, deepDive, cancelledLeadership] }, later: [], cancelled: [cancelledLeadership] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("list", { name: "Cancelled" })).toHaveTextContent("Leadership");
+    await expect(canvas.queryByText("–")).not.toBeInTheDocument();
+  },
+};
+
+export const CancelledOnAPhone: Story = {
+  ...Cancelled,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 

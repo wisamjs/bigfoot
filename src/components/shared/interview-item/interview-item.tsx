@@ -1,17 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from "@/components/ui";
-import { DateTile, type DateTileTone } from "@/components/shared/date-tile/date-tile";
+import { DateTile } from "@/components/shared/date-tile/date-tile";
 
-type Tile = {
-  /** The interview's moment; null when Unscheduled ("TBD"). */
-  at: string | null;
-  tone?: DateTileTone;
-  label?: "month" | "weekday";
-  abandoned?: boolean;
-};
+type Tile = ComponentProps<typeof DateTile>;
 
 type Common = {
   /** default: a row on its own (an agenda); compact: one short line, no tile. */
@@ -104,7 +98,7 @@ function rowMark(props: Linked | ReadOnly): ReactNode {
 function RowTile({ tile, hidden }: { tile: Tile; hidden: true | undefined }) {
   return (
     <ItemMedia aria-hidden={hidden}>
-      <DateTile at={tile.at} tone={tile.tone} label={tile.label} abandoned={tile.abandoned} />
+      <DateTile {...tile} />
     </ItemMedia>
   );
 }

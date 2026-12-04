@@ -398,21 +398,30 @@ describe("the interview page heading", () => {
     expect(actions.updateInterviewAction).not.toHaveBeenCalled();
   });
 
-  it("offers Didn't happen instead of Date TBD on a Closed application, which takes the date away (BIG-222)", async () => {
+  it("cancels an interview with the Cancelled switch, keeping its date, on an Active application (BIG-367)", async () => {
+    const { user } = openPage(technical);
+    await user.click(editButton());
+    await user.click(within(form()).getByRole("switch", { name: "Cancelled" }));
+    await user.click(within(form()).getByRole("button", { name: "Save" }));
+    expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { cancelled: true });
+    expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+  });
+
+  it("offers Date TBD on a Closed application only while the interview is Cancelled (BIG-367)", async () => {
     const closed = application("birch", {
       company: "Birch",
       status: "closed",
       outcome: "no_offer",
-      cause: "rejected",
+      cause: "withdrawn",
       interviews: [technical],
     });
     const { user } = openPage(technical, closed);
     await user.click(editButton());
     expect(within(form()).queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
-    await user.click(within(form()).getByRole("switch", { name: "Didn’t happen" }));
+    await user.click(within(form()).getByRole("switch", { name: "Cancelled" }));
+    expect(within(form()).getByRole("switch", { name: "Date TBD" })).not.toBeChecked();
     await user.click(within(form()).getByRole("button", { name: "Save" }));
-    expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { at: null, noDate: true });
-    expect(await screen.findByText("No date")).toBeInTheDocument();
+    expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { cancelled: true });
   });
 
   it("gives a Closed application's interview only a date in the past (BIG-222)", async () => {
@@ -438,21 +447,28 @@ describe("the interview page heading", () => {
     }
   });
 
-  it("shows an Abandoned interview as Didn't happen, opening on its prep notes, and gives it a past date (BIG-222)", async () => {
+  it("shows a Cancelled interview with no date as Cancelled and Date TBD, opening on its prep notes, and gives it a past date when turned off on a Closed application (BIG-367)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 10, 28, 12));
     try {
-      const never = interview("i1", { application_id: "birch", title: "Leadership", at: null, completed: false, participants: [dana] });
+      const never = interview("i1", {
+        application_id: "birch",
+        title: "Leadership",
+        at: null,
+        cancelled: true,
+        completed: false,
+        participants: [dana],
+      });
       const closed = application("birch", {
         company: "Birch",
         status: "closed",
         outcome: "no_offer",
-        cause: "rejected",
+        cause: "withdrawn",
         interviews: [never],
       });
       const { user } = openPage(never, closed);
-      expect(screen.getByText("Didn’t happen")).toBeInTheDocument();
-      expect(screen.getByText("No date")).toBeInTheDocument();
+      expect(screen.getAllByText("Cancelled").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Date TBD").length).toBeGreaterThan(0);
       expect(screen.queryByText("Get ready")).not.toBeInTheDocument();
       expect(screen.queryByText("How did it go?")).not.toBeInTheDocument();
       expect(screen.getByText("No interview notes yet.")).toBeInTheDocument();
@@ -460,19 +476,40 @@ describe("the interview page heading", () => {
       expect(first).toHaveTextContent("Prep notes");
 
       await user.click(editButton());
-      const toggle = within(form()).getByRole("switch", { name: "Didn’t happen" });
+      expect(within(form()).getByRole("switch", { name: "Date TBD" })).toBeChecked();
+      const toggle = within(form()).getByRole("switch", { name: "Cancelled" });
       expect(toggle).toBeChecked();
       await user.click(toggle);
+      // It took place, so Date TBD goes and the date is asked for.
+      expect(within(form()).queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
       await user.click(within(form()).getByRole("button", { name: /^Date, / }));
       await user.click(within(screen.getByRole("grid")).getByText("15"));
       await user.type(within(form()).getByLabelText("Time"), "10:00");
       await user.click(within(form()).getByRole("button", { name: "Save" }));
       expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", {
+        cancelled: false,
         at: new Date(2026, 10, 15, 10).toISOString(),
       });
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("turns Cancelled off on an Active application back to its date's status, keeping Date TBD (BIG-367)", async () => {
+    const tbd = interview("i1", {
+      application_id: "birch",
+      title: "Leadership",
+      at: null,
+      cancelled: true,
+      completed: false,
+      participants: [dana],
+    });
+    const { user } = openPage(tbd, application("birch", { company: "Birch", interviews: [tbd] }));
+    await user.click(editButton());
+    await user.click(within(form()).getByRole("switch", { name: "Cancelled" }));
+    expect(within(form()).getByRole("switch", { name: "Date TBD" })).toBeChecked();
+    await user.click(within(form()).getByRole("button", { name: "Save" }));
+    expect(actions.updateInterviewAction).toHaveBeenCalledExactlyOnceWith("birch", "i1", { cancelled: false });
   });
 
   it("puts back the saved category, title and date on Escape, without saving", async () => {

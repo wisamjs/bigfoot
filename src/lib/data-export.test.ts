@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Application, Interview } from "@/lib/applications";
 import { applicationsCsv, dataExportJson, exportFileName, neutralizeFormula } from "@/lib/data-export";
-import { posting } from "@/test/applications";
+import { interview, posting } from "@/test/applications";
 
 const ts = "2026-11-02T15:00:00.000Z";
 
@@ -95,6 +95,7 @@ describe("applicationsCsv", () => {
               prep_notes: "Know the salary range.",
               participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }],
               completed: true,
+              cancelled: false,
               created_at: ts,
               updated_at: ts,
             },
@@ -110,6 +111,7 @@ describe("applicationsCsv", () => {
               prep_notes: null,
               participants: [],
               completed: true,
+              cancelled: false,
               created_at: ts,
               updated_at: ts,
             },
@@ -128,6 +130,7 @@ describe("applicationsCsv", () => {
                 { id: "p1", role: "Recruiter", name: "Dana Lee" },
               ],
               completed: true,
+              cancelled: false,
               created_at: ts,
               updated_at: ts,
             },
@@ -183,11 +186,20 @@ describe("applicationsCsv", () => {
       prep_notes: null,
       participants: [],
       completed: false,
+      cancelled: false,
       created_at: ts,
       updated_at: ts,
     };
     const rows = parseCsv(applicationsCsv([application({ interviews: [unscheduled] })]).slice(1));
     expect(rows[1][rows[0].indexOf("Interviews")]).toBe("Leadership (People management)");
+  });
+
+  it("says when an interview was Cancelled, after its date when it has one", () => {
+    const cancelled: Interview = { ...interview("i2"), title: "Panel", at: null, cancelled: true, completed: false };
+    const dated: Interview = { ...cancelled, id: "i3", at: "2026-11-20T15:00:00Z" };
+    const rows = parseCsv(applicationsCsv([application({ interviews: [cancelled, dated] })]).slice(1));
+    expect(rows[1][rows[0].indexOf("Interviews")]).toContain("Panel (Technical, Cancelled)");
+    expect(rows[1][rows[0].indexOf("Interviews")]).toContain("Panel (Technical, 2026-11-20T15:00:00Z, Cancelled)");
   });
 
   it("quotes cells holding quotes and newlines", () => {
@@ -248,6 +260,7 @@ describe("dataExportJson", () => {
       prep_notes: "Review caching.",
       participants: [{ id: "p1", role: "Recruiter", name: "Dana Lee" }],
       completed: true,
+      cancelled: false,
       created_at: ts,
       updated_at: ts,
     };

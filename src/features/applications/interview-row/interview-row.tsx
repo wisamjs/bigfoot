@@ -7,7 +7,7 @@ import { CategoryBadge } from "@/components/shared";
 import { InterviewItem } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { TheyAsked } from "@/features/applications/interview-notes-form/interview-notes-form";
-import { INTERVIEW_NOTES_LABELS, hasInterviewNotes, paragraphs, questions, type Interview } from "@/lib/applications";
+import { INTERVIEW_NOTES_LABELS, hasInterviewNotes, isOver, paragraphs, questions, type Interview } from "@/lib/applications";
 
 /** Notes longer than this fold on a phone, behind Show all notes. */
 const FOLD_LENGTH = 140;
@@ -19,21 +19,18 @@ const FOLD_LENGTH = 140;
 export function InterviewRow({
   applicationId,
   interview,
-  abandoned = false,
   today = false,
 }: {
   applicationId: string;
   interview: Interview;
-  abandoned?: boolean;
   today?: boolean;
 }) {
   const completed = interview.completed;
-  // Over either way: it took place, or never will.
-  const over = completed || abandoned;
+  const over = isOver(interview);
   return (
     <InterviewItem
       href={interviewHref(applicationId, interview.id)}
-      overline={interview.at === null || abandoned ? undefined : <Time at={interview.at} today={today} />}
+      overline={interview.at === null ? undefined : <Time at={interview.at} today={today} />}
       title={interview.title}
       titleAside={
         <>

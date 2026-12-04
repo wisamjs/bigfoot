@@ -59,7 +59,7 @@ export const Defaults: Story = {
     const open = await dialog();
     await expect(within(open).getByRole("radio", { name: "No offer" })).toBeChecked();
     await expect(within(open).getByRole("combobox", { name: "Cause" })).toHaveTextContent("None");
-    await expect(within(open).queryByText("Did these interviews happen?")).not.toBeInTheDocument();
+    await expect(within(open).queryByText("What became of these interviews?")).not.toBeInTheDocument();
     await userEvent.click(closeButton(open));
     await expect(args.onConfirm).toHaveBeenCalledWith({
       status: "closed",
@@ -119,32 +119,44 @@ export const OfferDeclined: Story = {
 export const WithInterviews: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
-    await expect(within(open).getByRole("heading", { name: "Did these interviews happen?" })).toBeVisible();
-    await expect(within(open).getByRole("radiogroup", { name: "Round 2 · Technical Deep-Dive" })).toBeVisible();
-    await expect(within(open).getByRole("radio", { name: "Didn’t happen" })).toBeChecked();
-    await expect(within(open).getByRole("radio", { name: "No" })).toBeChecked();
+    await expect(within(open).getByRole("heading", { name: "What became of these interviews?" })).toBeVisible();
+    const deep = within(open).getByRole("radiogroup", { name: "Round 2 · Technical Deep-Dive" });
+    await expect(within(deep).getByRole("radio", { name: "Cancelled" })).toBeChecked();
+    await expect(within(deep).getByRole("radio", { name: "Still on" })).toBeVisible();
+    const tbd = within(open).getByRole("radiogroup", { name: "Round 3 · Leadership" });
+    await expect(within(tbd).getByRole("radio", { name: "Cancelled" })).toBeChecked();
     await userEvent.click(closeButton(open));
     await expect(args.onConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
         interviews: [
-          { id: "deep-dive", at: null },
-          { id: "leadership", at: null },
+          { id: "deep-dive", cancelled: true },
+          { id: "leadership", cancelled: true },
         ],
       }),
     );
   },
 };
 
-export const KeepTheDate: Story = {
+export const WithInterviewsOnAPhone: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const open = await dialog();
+    await expect(within(open).getAllByRole("radio", { name: "Still on" })).toHaveLength(1);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
+
+export const StillOn: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
-    await userEvent.click(within(open).getByRole("radio", { name: "Keep the date" }));
+    await userEvent.click(within(open).getByRole("radio", { name: "Still on" }));
     await userEvent.click(closeButton(open));
     await expect(args.onConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
         interviews: [
           { id: "deep-dive", at: deepDive.at },
-          { id: "leadership", at: null },
+          { id: "leadership", cancelled: true },
         ],
       }),
     );
@@ -154,7 +166,8 @@ export const KeepTheDate: Story = {
 export const HappenedNeedsADate: Story = {
   play: async ({ args, userEvent }) => {
     const open = await dialog();
-    await userEvent.click(within(open).getByRole("radio", { name: "Yes" }));
+    const tbd = within(open).getByRole("radiogroup", { name: "Round 3 · Leadership" });
+    await userEvent.click(within(tbd).getByRole("radio", { name: "Happened" }));
     await expect(within(open).getByRole("group", { name: "When did it happen?" })).toBeVisible();
     await userEvent.click(closeButton(open));
     await expect(within(open).getByText("Enter when it happened.")).toBeVisible();

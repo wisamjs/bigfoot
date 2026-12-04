@@ -34,7 +34,7 @@ import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders"
 import {
   APPLICATION_MAX_LENGTHS,
   CAUSE_OPTIONS,
-  DIDNT_HAPPEN,
+  CANCELLED,
   interviewsToAsk,
   OUTCOME_OPTIONS,
   OUTCOMES,
@@ -44,6 +44,7 @@ import {
   type ApplicationChanges,
   type Cause,
   type Interview,
+  type InterviewAnswer,
   type Outcome,
 } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
@@ -53,16 +54,21 @@ import { happenedError } from "@/lib/validation";
 const NO_CAUSE = "none";
 
 /**
- * One row's answer. An Unscheduled interview happened (with when) or didn't; one still dated
- * after now is kept or didn't happen. Every row starts on didn't happen.
+ * One row's choice: Cancelled, which keeps its date; Happened, with when; or, for one still dated
+ * after now, Still on, which keeps it Scheduled. Every row starts on Cancelled.
  */
-type Answer = { happened: boolean; when: DateAndTime };
+type Choice = "cancelled" | "happened" | "still_on";
 
-const NOT_YET: Answer = { happened: false, when: { date: "", time: "" } };
+type Answer = { choice: Choice; when: DateAndTime };
+
+const NOT_YET: Answer = { choice: "cancelled", when: { date: "", time: "" } };
+
+/** Each choice's label, in the order a row shows them: Cancelled first, where every row starts. */
+const CHOICES: Record<Choice, string> = { cancelled: CANCELLED, happened: "Happened", still_on: "Still on" };
 
 /**
  * The Close dialog (GLOSSARY.md). It starts on No offer (or `cause` and its outcome), and every interview
- * row on didn't happen, so one click closes. Everything saves in one request; an undated interview is Abandoned.
+ * row on Cancelled, so one click closes. Everything saves in one request, and no interview loses its date.
  */
 export function CloseDialog({
   app,
@@ -124,7 +130,7 @@ function CloseForm({
       document.getElementById(`${id}-${first.id}-at`)?.focus();
       return;
     }
-    const answers = checked.map(({ interview, at }) => ({ id: interview.id, at }));
+    const answers = checked.flatMap(({ answer }) => (answer ? [answer] : []));
     const changes = closeChanges(app, ending, answers, todayLocal());
     startTransition(async () => {
       const result = await onConfirm(changes);
@@ -198,10 +204,10 @@ function CloseForm({
           <section aria-labelledby={`${id}-interviews`} className="flex flex-col gap-4 border-t border-line pt-4">
             <div>
               <h3 id={`${id}-interviews`} className="m-0 text-base font-bold text-heading">
-                Did these interviews happen?
+                What became of these interviews?
               </h3>
               <p className="m-0 mt-1 type-body text-body">
-                An interview that didn’t happen is kept, marked “{DIDNT_HAPPEN}”, and isn’t counted.
+                A cancelled interview keeps its date, marked “{CANCELLED}”, and still counts as a round you reached.
               </p>
             </div>
             <ul className="m-0 flex list-none flex-col gap-5 p-0">
@@ -239,23 +245,24 @@ function CloseForm({
 }
 
 /**
- * What one answer sends, and its problem if it can't be sent. One still ahead is kept with the date
- * it has, or didn't happen (null). An Unscheduled one that happened needs when, in the past and not
- * before the applied date; one that didn't stays undated.
+ * What one answer sends, or its problem if it can't be sent. Cancelled keeps the date, and Still on
+ * sends the date the interview has. Happened needs when, in the past and not before the applied date.
  */
 function answerToSend(
   interview: Interview,
-  { happened, when }: Answer,
+  { choice, when }: Answer,
   appliedOn: string,
   now: Date,
-): { at: string | null; problem: string | null } {
-  if (interview.at !== null) return { at: happened ? interview.at : null, problem: null };
-  if (!happened) return { at: null, problem: null };
+): { answer: InterviewAnswer; problem?: never } | { problem: string; answer?: never } {
+  if (choice === "cancelled") return { answer: { id: interview.id, cancelled: true } };
+  if (choice === "still_on" && interview.at !== null) return { answer: { id: interview.id, at: interview.at } };
   const at = when.date && when.time ? fromLocalInput(`${when.date}T${when.time}`) : null;
-  return { at, problem: happenedError(at, appliedOn, now) };
+  const problem = happenedError(at, appliedOn, now);
+  if (problem !== null || at === null) return { problem: problem ?? "Enter when it happened." };
+  return { answer: { id: interview.id, at } };
 }
 
-/** One interview's row; Yes on an Unscheduled one opens its date and time. */
+/** One interview's row; Happened opens its date and time. Still on is only for one with a date. */
 function Question({
   id,
   round,
@@ -273,8 +280,7 @@ function Question({
   disabled: boolean;
   onAnswer: (next: Partial<Answer>) => void;
 }) {
-  const unscheduled = interview.at === null;
-  const [yes, no] = unscheduled ? ["Yes", "No"] : ["Keep the date", DIDNT_HAPPEN];
+  const choices = Object.keys(CHOICES).filter((choice) => choice !== "still_on" || interview.at !== null) as Choice[];
   return (
     <li aria-labelledby={`${id}-title`} className="flex flex-col gap-3 border-t border-line pt-5 first:border-t-0 first:pt-0">
       <div className="min-w-0">
@@ -288,16 +294,20 @@ function Question({
         // Its items are radios: one answer per row, named by the row's title.
         role="radiogroup"
         aria-labelledby={`${id}-title`}
-        value={answer.happened ? "yes" : "no"}
+        value={answer.choice}
         // Picking the chosen one again leaves it chosen: a row always has an answer.
-        onValueChange={(value) => value && onAnswer({ happened: value === "yes" })}
+        onValueChange={(value) => value && onAnswer({ choice: value as Choice })}
         disabled={disabled}
+        // Three choices share a 320 px row, each as wide as its label needs.
+        className="flex-wrap"
       >
-        {/* No / Didn't happen first: where every row starts. */}
-        <ToggleGroupItem value="no">{no}</ToggleGroupItem>
-        <ToggleGroupItem value="yes">{yes}</ToggleGroupItem>
+        {choices.map((choice) => (
+          <ToggleGroupItem key={choice} value={choice}>
+            {CHOICES[choice]}
+          </ToggleGroupItem>
+        ))}
       </ToggleGroup>
-      {unscheduled && answer.happened && (
+      {answer.choice === "happened" && (
         <fieldset aria-labelledby={`${id}-when`} className="m-0 min-w-0 border-0 p-0">
           <span id={`${id}-when`} className="mb-2 block text-sm font-medium text-heading">
             When did it happen?

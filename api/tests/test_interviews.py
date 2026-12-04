@@ -1,4 +1,4 @@
-"""Interviews (GLOSSARY.md): the list on an application, Unscheduled and Abandoned interviews, and the derived
+"""Interviews (GLOSSARY.md): the list on an application, Unscheduled and Cancelled interviews, and the derived
 Waiting data."""
 
 from datetime import UTC, datetime, timedelta
@@ -22,11 +22,14 @@ def create_application(client, headers, **fields):
     return res.json()
 
 
-def add(client, headers, application, category="technical", at=PAST, title=None, participants=RECRUITER):
+def add(
+    client, headers, application, category="technical", at=PAST, title=None, participants=RECRUITER, cancelled=False
+):
     body = {
         "category": category,
         "title": title or category.replace("_", " ").title(),
         "at": None if at is None else at.isoformat(),
+        "cancelled": cancelled,
         "participants": participants,
     }
     res = client.post(f"/applications/{application['id']}/interviews", json=body, headers=headers)
@@ -375,7 +378,7 @@ def test_a_closed_application_refuses_a_new_interview_with_no_date_or_a_future_o
     assert reread(client, token(), app)["interviews"] == []
 
 
-# Abandoned and closing
+# Cancelled and closing
 
 
 def close(client, headers, app, **fields):
@@ -386,62 +389,91 @@ def close(client, headers, app, **fields):
     )
 
 
-def test_a_closed_applications_interview_can_lose_its_date_and_get_a_past_one_but_not_a_future_one(client, token):
+def test_cancelling_keeps_the_date_and_is_never_completed_and_turning_it_off_gives_back_the_dates_status(client, token):
+    app = create_application(client, token())
+    interview = add(client, token(), app, "technical", PAST)
+    url = f"/applications/{app['id']}/interviews/{interview['id']}"
+    cancelled = client.patch(url, json={"cancelled": True}, headers=token())
+    assert cancelled.status_code == 200, cancelled.text
+    body = cancelled.json()
+    assert (datetime.fromisoformat(body["at"]), body["cancelled"], body["completed"]) == (PAST, True, False)
+    back = client.patch(url, json={"cancelled": False}, headers=token()).json()
+    assert (back["cancelled"], back["completed"]) == (False, True)
+    assert client.patch(url, json={"cancelled": None}, headers=token()).status_code == 422
+
+
+def test_an_active_applications_interview_can_be_added_cancelled_with_or_without_a_date(client, token):
+    app = create_application(client, token())
+    for at in (None, FUTURE):
+        interview = add(client, token(), app, at=at, cancelled=True)
+        saved = None if interview["at"] is None else datetime.fromisoformat(interview["at"])
+        assert (saved, interview["cancelled"], interview["completed"]) == (at, True, False)
+
+
+def test_a_closed_applications_interview_is_cancelled_or_given_a_past_date_but_never_left_undated(client, token):
     app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     dated = add(client, token(), app, "technical", PAST)
     url = f"/applications/{app['id']}/interviews/{dated['id']}"
-    abandoned = client.patch(url, json={"at": None}, headers=token())
-    assert abandoned.status_code == 200, abandoned.text
-    assert abandoned.json()["at"] is None and abandoned.json()["completed"] is False
+    undated = client.patch(url, json={"at": None}, headers=token())
+    assert undated.status_code == 422 and "cancelled" in undated.json()["detail"]
     future = client.patch(url, json={"at": FUTURE.isoformat()}, headers=token())
     assert future.status_code == 422 and "past" in future.json()["detail"]
-    completed = client.patch(url, json={"at": LONG_PAST.isoformat()}, headers=token()).json()
+    cancelled = client.patch(url, json={"cancelled": True}, headers=token()).json()
+    assert datetime.fromisoformat(cancelled["at"]) == PAST and cancelled["cancelled"] is True
+    tbd = client.patch(url, json={"at": None}, headers=token()).json()
+    assert tbd["at"] is None and tbd["cancelled"] is True
+    still_undated = client.patch(url, json={"cancelled": False}, headers=token())
+    assert still_undated.status_code == 422
+    completed = client.patch(url, json={"at": LONG_PAST.isoformat(), "cancelled": False}, headers=token()).json()
     assert datetime.fromisoformat(completed["at"]) == LONG_PAST and completed["completed"] is True
 
 
-def test_closing_saves_each_answer_with_the_status(client, token):
+def test_closing_saves_each_answer_with_the_status_and_clears_no_date(client, token):
     app = create_application(client, token())
     happened = add(client, token(), app, "recruiter", None)
-    skipped = add(client, token(), app, "technical", None)
-    cancelled = add(client, token(), app, "culture", FUTURE)
+    undated = add(client, token(), app, "technical", None)
+    dated = add(client, token(), app, "culture", FUTURE)
     kept = add(client, token(), app, "people_management", FUTURE)
     answers = [
         {"id": happened["id"], "at": PAST.isoformat()},
-        {"id": skipped["id"], "at": None},
-        {"id": cancelled["id"], "at": None},
+        {"id": undated["id"], "cancelled": True},
+        {"id": dated["id"], "cancelled": True},
         {"id": kept["id"], "at": kept["at"]},
     ]
     res = close(client, token(), app, interviews=answers)
     assert res.status_code == 200, res.text
     closed = res.json()
     assert closed["status"] == "closed"
-    at = {i["id"]: i["at"] for i in closed["interviews"]}
-    assert datetime.fromisoformat(at[happened["id"]]) == PAST
-    assert at[skipped["id"]] is None and at[cancelled["id"]] is None
-    assert at[kept["id"]] == kept["at"]
+    after = {i["id"]: (i["at"], i["cancelled"]) for i in closed["interviews"]}
+    happened_at, happened_cancelled = after[happened["id"]]
+    assert datetime.fromisoformat(happened_at) == PAST and happened_cancelled is False
+    assert after[undated["id"]] == (None, True)
+    assert after[dated["id"]] == (dated["at"], True)
+    assert after[kept["id"]] == (kept["at"], False)
 
 
-def test_closing_without_answers_leaves_unscheduled_ones_undated_and_clears_future_dates(client, token):
+def test_closing_without_answers_cancels_the_interviews_still_ahead_and_keeps_their_dates(client, token):
     app = create_application(client, token())
     unscheduled = add(client, token(), app, "recruiter", None)
     upcoming = add(client, token(), app, "technical", FUTURE)
     completed = add(client, token(), app, "culture", PAST)
     res = close(client, token(), app)
     assert res.status_code == 200, res.text
-    at = {i["id"]: i["at"] for i in res.json()["interviews"]}
-    assert at[unscheduled["id"]] is None and at[upcoming["id"]] is None
-    assert at[completed["id"]] == completed["at"]
+    after = {i["id"]: (i["at"], i["cancelled"]) for i in res.json()["interviews"]}
+    assert after[unscheduled["id"]] == (None, True)
+    assert after[upcoming["id"]] == (upcoming["at"], True)
+    assert after[completed["id"]] == (completed["at"], False)
 
 
-def test_reopening_makes_abandoned_interviews_unscheduled_again(client, token):
+def test_reopening_leaves_cancelled_interviews_cancelled(client, token):
     app = create_application(client, token())
     add(client, token(), app, "recruiter", PAST)
-    abandoned = add(client, token(), app, "technical", None)
+    cancelled = add(client, token(), app, "technical", None)
     assert close(client, token(), app).status_code == 200
     reopened = client.patch(f"/applications/{app['id']}", json={"status": "active"}, headers=token()).json()
-    again = next(i for i in reopened["interviews"] if i["id"] == abandoned["id"])
-    assert again["at"] is None and again["completed"] is False
-    assert reopened["is_waiting"] is False
+    again = next(i for i in reopened["interviews"] if i["id"] == cancelled["id"])
+    assert (again["at"], again["cancelled"], again["completed"]) == (None, True, False)
+    assert reopened["is_waiting"] is True
 
 
 @pytest.mark.parametrize(
@@ -463,12 +495,13 @@ def test_closing_refuses_bad_answers_and_saves_nothing(client, token, answer, me
     assert res.status_code == 422 and message in res.json()["detail"]
     after = reread(client, token(), app)
     assert after["status"] == "active" and after["interviews"][0]["at"] is None
+    assert after["interviews"][0]["cancelled"] is False
 
 
 def test_answers_are_only_sent_when_closing_an_active_application(client, token):
     app = create_application(client, token(), status="closed", outcome="no_offer", cause="rejected")
     dated = add(client, token(), app, "technical", PAST)
-    answers = [{"id": dated["id"], "at": None}]
+    answers = [{"id": dated["id"], "cancelled": True}]
     res = client.patch(
         f"/applications/{app['id']}",
         json={"outcome": "no_offer", "cause": "withdrawn", "interviews": answers},
@@ -480,12 +513,13 @@ def test_answers_are_only_sent_when_closing_an_active_application(client, token)
     assert res.status_code == 422
 
 
-def test_answers_list_each_interview_once_with_a_date_or_null(client, token):
+def test_answers_list_each_interview_once_with_a_date_or_cancelled(client, token):
     app = create_application(client, token())
     interview = add(client, token(), app, "technical", None)
-    twice = [{"id": interview["id"], "at": None}, {"id": interview["id"], "at": PAST.isoformat()}]
+    twice = [{"id": interview["id"], "cancelled": True}, {"id": interview["id"], "at": PAST.isoformat()}]
     assert close(client, token(), app, interviews=twice).status_code == 422
     assert close(client, token(), app, interviews=[{"id": interview["id"]}]).status_code == 422
+    assert close(client, token(), app, interviews=[{"id": interview["id"], "at": None}]).status_code == 422
     assert close(client, token(), app, interviews=None).status_code == 422
 
 
@@ -521,11 +555,20 @@ def test_an_unscheduled_interview_ends_the_wait(client, token):
     assert after["is_waiting"] is False and after["waiting_since"] is None
 
 
-def test_cancelling_the_upcoming_interview_resumes_the_wait(client, token):
+def test_deleting_the_upcoming_interview_resumes_the_wait(client, token):
     app = create_application(client, token())
     add(client, token(), app, "recruiter", PAST)
     upcoming = add(client, token(), app, "technical", FUTURE)
     client.delete(f"/applications/{app['id']}/interviews/{upcoming['id']}", headers=token())
+    after = reread(client, token(), app)
+    assert after["is_waiting"] is True and datetime.fromisoformat(after["waiting_since"]) == PAST
+
+
+def test_cancelling_the_upcoming_interview_resumes_the_wait_since_the_last_completed_one(client, token):
+    app = create_application(client, token())
+    add(client, token(), app, "recruiter", PAST)
+    upcoming = add(client, token(), app, "technical", FUTURE)
+    client.patch(f"/applications/{app['id']}/interviews/{upcoming['id']}", json={"cancelled": True}, headers=token())
     after = reread(client, token(), app)
     assert after["is_waiting"] is True and datetime.fromisoformat(after["waiting_since"]) == PAST
 

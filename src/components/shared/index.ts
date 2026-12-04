@@ -51,7 +51,7 @@ export { InterviewItem } from "@/components/shared/interview-item/interview-item
 export { SampleBadge } from "@/components/shared/sample-badge/sample-badge";
 export { TakeawayBox } from "@/components/shared/takeaway-box/takeaway-box";
 export {
-  ABANDONED_PILL,
+  CANCELLED_PILL,
   CATEGORY_TONE,
   closedTone,
   GROUP_TONE,

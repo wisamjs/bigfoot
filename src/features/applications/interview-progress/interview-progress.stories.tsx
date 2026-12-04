@@ -116,10 +116,35 @@ export const UnscheduledOnAPhone: Story = {
   },
 };
 
-export const DidntHappen: Story = {
-  args: { app: { ...lumen, status: "closed", outcome: "no_offer", cause: "rejected", interviews: [screen, manager, leadership] } },
+const withdrawn = {
+  ...lumen,
+  status: "closed" as const,
+  outcome: "no_offer" as const,
+  cause: "withdrawn" as const,
+  interviews: [screen, manager, { ...deepDive, cancelled: true }, { ...leadership, cancelled: true }],
+};
+
+export const Cancelled: Story = {
+  args: { app: withdrawn },
   play: async ({ canvas }) => {
-    await expect(segments(canvas)[2]).toHaveAccessibleName(/^Round 3 · Didn’t happen.*Leadership$/);
+    await expect(segments(canvas)[2]).toHaveAccessibleName(/^Round 3 · .+ · Cancelled.*Technical Deep-Dive$/);
+    await expect(segments(canvas)[3]).toHaveAccessibleName(/^Round 4 · Cancelled.*Leadership$/);
+  },
+};
+
+export const CancelledOnAPhone: Story = {
+  args: { app: withdrawn, current: "deep-dive" },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Round 3 of 4 · Cancelled")).toBeVisible();
+  },
+};
+
+export const CancelledWhileActive: Story = {
+  args: { app: { ...lumen, interviews: [screen, manager, { ...deepDive, cancelled: true }, leadership] } },
+  play: async ({ canvas }) => {
+    await expect(segments(canvas)[2]).toHaveAccessibleName(/^Round 3 · .+ · Cancelled.*Technical Deep-Dive$/);
+    await expect(segments(canvas)[3]).toHaveAccessibleName(/^Round 4 · Date TBD.*Leadership$/);
   },
 };
 

@@ -6,7 +6,7 @@ import {
   calendarDaysBetween,
   getUnscheduled,
   interviewsToAsk,
-  isAbandoned,
+  isOver,
   isScheduled,
   isUnscheduled,
   nextScheduledInterview,
@@ -71,6 +71,7 @@ function interview(id: string, at: string, completed: boolean): Interview {
     category: "technical",
     title: "Technical",
     at,
+    cancelled: false,
     what_they_asked: null,
     how_it_went: null,
     takeaway: null,
@@ -895,49 +896,59 @@ describe("Unscheduled interviews (BIG-221)", () => {
   });
 });
 
-describe("Abandoned interviews (BIG-222)", () => {
+describe("Cancelled interviews (BIG-367)", () => {
   const tbd = (id: string, created_at: string): Interview => ({ ...interview(id, "", false), at: null, title: id, created_at });
   const past = { ...interview("past", "2026-11-02T15:00:00Z", true), created_at: "2026-11-01T10:00:00Z" };
   const ahead = { ...interview("ahead", "2026-12-01T15:00:00Z", false), created_at: "2026-11-03T10:00:00Z" };
-  const never = tbd("never", "2026-11-04T10:00:00Z");
-  const open = application("open", { is_waiting: false, interviews: [past, ahead, never] });
+  const never = { ...tbd("never", "2026-11-04T10:00:00Z"), cancelled: true };
+  const calledOff = { ...ahead, id: "called-off", cancelled: true };
+  const open = application("open", { is_waiting: false, interviews: [past, ahead, tbd("tbd", "2026-11-04T10:00:00Z")] });
   const closed = {
     ...open,
     status: "closed" as const,
     outcome: "no_offer" as const,
-    cause: "rejected" as const,
+    cause: "withdrawn" as const,
     closed_on: "2026-11-10",
-    interviews: [past, never],
+    interviews: [past, calledOff, never],
   };
   const now = new Date("2026-11-20T12:00:00Z");
 
-  it("are the interviews with no date on a Closed application, and Unscheduled again once it's reopened", () => {
-    expect(isAbandoned(closed, never)).toBe(true);
-    expect(isAbandoned(closed, past)).toBe(false);
-    expect(isAbandoned(open, never)).toBe(false);
-    const reopened = { ...closed, status: "active" as const, outcome: null, closed_on: null };
-    expect(isAbandoned(reopened, never)).toBe(false);
-    expect(nextInterview(reopened)?.id).toBe("never");
-    expect(applicationProgress(reopened)).toEqual({ id: "unscheduled", label: "Next round · date TBD" });
+  it("are over, never Scheduled or Unscheduled, whatever their date, and stay Cancelled once reopened", () => {
+    expect(isOver(never)).toBe(true);
+    expect(isOver(calledOff)).toBe(true);
+    expect(isScheduled(calledOff)).toBe(false);
+    expect(isUnscheduled(never)).toBe(false);
+    const reopened = { ...closed, status: "active" as const, outcome: null, cause: null, closed_on: null };
+    expect(nextInterview(reopened)).toBeNull();
+    expect(applicationProgress(reopened)).toEqual({ id: "waiting", label: "Waiting" });
+  });
+
+  it("leave an Active application Applied when they're all it has", () => {
+    const applied = application("applied", { interviews: [calledOff] });
+    expect(applicationProgress(applied).id).toBe("applied");
   });
 
   it("are never ahead, keep their round number, and have their own section on the application page", () => {
     expect(upcomingInterviews(closed)).toEqual([]);
     expect(nextInterview(closed)).toBeNull();
-    expect(roundNumber(closed, never)).toBe(2);
-    expect(interviewSections(closed)).toEqual({ next: null, later: [], completed: [past], abandoned: [never] });
-    expect(interviewSections(open).abandoned).toEqual([]);
+    expect(roundNumber(closed, calledOff)).toBe(2);
+    expect(roundNumber(closed, never)).toBe(3);
+    expect(interviewSections(closed)).toEqual({ next: null, later: [], completed: [past], cancelled: [calledOff, never] });
+    expect(interviewSections(open).cancelled).toEqual([]);
   });
 
   it("are left out of the outcome's count, the calendar and the Date TBD group", () => {
     expect(outcomeSummary(closed)).toBe("After 1 interview, 9 days from applying.");
     expect(getCalendarInterviews([closed]).map((d) => d.interview.id)).toEqual(["past"]);
-    expect(getUnscheduled([closed])).toEqual([]);
+    const active = { ...open, interviews: [past, calledOff, never] };
+    expect(getCalendarInterviews([active]).map((d) => d.interview.id)).toEqual(["past"]);
+    expect(getUpcoming([active])).toEqual([]);
+    expect(getUnscheduled([active])).toEqual([]);
   });
 
-  it("are asked about, with interviews dated after now, when an Active application is closed", () => {
-    expect(interviewsToAsk(open, now).map((i) => i.id)).toEqual(["ahead", "never"]);
-    expect(interviewsToAsk(application("past-only", { interviews: [past] }), now)).toEqual([]);
+  it("are not asked about again when an Active application is closed", () => {
+    expect(interviewsToAsk(open, now).map((i) => i.id)).toEqual(["ahead", "tbd"]);
+    expect(interviewsToAsk({ ...open, interviews: [past, calledOff, never] }, now)).toEqual([]);
     expect(interviewsToAsk(closed, now)).toEqual([]);
   });
 

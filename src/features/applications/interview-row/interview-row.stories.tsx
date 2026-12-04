@@ -105,8 +105,18 @@ export const NotesOpenOnAPhone: Story = {
   },
 };
 
-export const Abandoned: Story = {
-  args: { interview: { ...ahead, at: null, takeaway: "Ask who decides." }, abandoned: true },
+export const Cancelled: Story = {
+  args: { interview: { ...ahead, cancelled: true, takeaway: "Ask who decides." } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Technical Deep-Dive")).toBeVisible();
+    await expect(canvas.queryByText("Completed")).not.toBeInTheDocument();
+    await expect(canvas.getByText("Ask who decides.")).toBeVisible();
+    await expect(await canvas.findByText("11:00 AM")).toBeVisible();
+  },
+};
+
+export const CancelledWithoutADate: Story = {
+  args: { interview: { ...ahead, at: null, cancelled: true, takeaway: "Ask who decides." } },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Technical Deep-Dive")).toBeVisible();
     await expect(canvas.queryByText("Completed")).not.toBeInTheDocument();

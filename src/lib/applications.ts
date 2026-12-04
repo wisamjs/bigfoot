@@ -137,8 +137,10 @@ export type Interview = {
   category: InterviewCategory;
   /** Interview title: the job seeker's own name for it, never blank. */
   title: string;
-  /** ISO timestamp; null when the interview is Unscheduled (docs/adr/0009), or Abandoned once its application is Closed. */
+  /** ISO timestamp; null when the interview is Unscheduled (docs/adr/0009). A Cancelled one keeps its date, or none. */
   at: string | null;
+  /** Cancelled (docs/adr/0014): booked and called off. Stored, unlike Scheduled, Unscheduled, and Completed. */
+  cancelled: boolean;
   /** Interview notes, what they asked: the questions, one per line; null when there are none. */
   what_they_asked: string | null;
   /** Interview notes, how it went: free text; null when there is none. */
@@ -149,7 +151,7 @@ export type Interview = {
   prep_notes: string | null;
   /** Participants: who the job seeker meets, in the order they listed them; empty for one from before Bigfoot recorded them. */
   participants: Participant[];
-  /** Derived by the API: the date is in the past. An interview with no date, Unscheduled or Abandoned, is never completed. */
+  /** Derived by the API: the date is in the past and it isn't Cancelled. An Unscheduled interview is never completed. */
   completed: boolean;
   created_at: string;
   updated_at: string;
@@ -231,22 +233,21 @@ export type NewApplication = Pick<ApplicationFields, "company" | "title" | "appl
 export type NewPosting = Pick<PostingFields, "company" | "title">;
 
 /**
- * Whether one interview happened, as the Close dialog answers it (GLOSSARY.md, Abandoned): the
- * date it took place, the date it already has (kept), or null when it didn't happen.
+ * What became of one interview, as the Close dialog answers it (GLOSSARY.md, Close dialog): the
+ * date it took place, the date it already has (still on), or Cancelled, which keeps its date.
  */
-export type InterviewAnswer = { id: string; at: string | null };
+export type InterviewAnswer = { id: string; at: string; cancelled?: never } | { id: string; cancelled: true; at?: never };
 
 /** A change to an application: its fields, and when closing it, the Close dialog's answers. */
 export type ApplicationChanges = Partial<ApplicationFields> & { interviews?: InterviewAnswer[] };
 
 /**
  * What a form sends: `at` is null while no date and time has been given. Validation refuses that
- * unless `noDate` is set: the job seeker chose no date (Date TBD, or Didn't happen on a Closed
- * application), so null is sent and the interview is Unscheduled, or Abandoned.
+ * unless `noDate` is set: the job seeker chose Date TBD, so null is sent.
  */
-export type InterviewFields = Pick<Interview, "category" | "title" | InterviewNotesField | "prep_notes"> & {
+export type InterviewFields = Pick<Interview, "category" | "title" | "cancelled" | InterviewNotesField | "prep_notes"> & {
   at: string | null;
-  /** No date was chosen (Date TBD, or Didn't happen): `at` is sent as null. */
+  /** Date TBD was chosen: `at` is sent as null. */
   noDate?: boolean;
   participants: ParticipantInput[];
 };
@@ -373,28 +374,19 @@ export function isClosed(app: Application) {
 }
 
 /** Unscheduled (GLOSSARY.md, docs/adr/0009): an upcoming interview with no date and time yet. */
-export function isUnscheduled(interview: Pick<Interview, "at">): boolean {
-  return interview.at === null;
+export function isUnscheduled(interview: Pick<Interview, "at" | "cancelled">): boolean {
+  return interview.at === null && !interview.cancelled;
 }
 
-/** What an Abandoned interview shows where its date would be. */
-export const DIDNT_HAPPEN = "Didn’t happen";
-
-/**
- * Abandoned (GLOSSARY.md, docs/adr/0009): an interview with no date on a Closed application. It never
- * took place because the application ended first. Worked out, never stored, so Reopen makes it
- * Unscheduled again.
- */
-export function isAbandoned(app: Pick<Application, "status">, interview: Pick<Interview, "at">): boolean {
-  return app.status === "closed" && interview.at === null;
-}
+/** What a Cancelled interview reads as (GLOSSARY.md, Cancelled). */
+export const CANCELLED = "Cancelled";
 
 /** An interview known to have a date: a Scheduled one. */
 export type ScheduledInterview = Interview & { at: string };
 
-/** Whether an interview is Scheduled: it has a date and time. */
+/** Whether an interview is Scheduled: it has a date and time, and isn't Cancelled. */
 export function isScheduled(interview: Interview): interview is ScheduledInterview {
-  return interview.at !== null;
+  return interview.at !== null && !interview.cancelled;
 }
 
 /**
@@ -410,13 +402,13 @@ export function byInterviewOrder(a: Pick<Interview, "at" | "created_at" | "id">,
   );
 }
 
-/** Interviews still ahead, soonest first, then Unscheduled ones in the order added. Abandoned ones never are. */
-export function upcomingInterviews(app: Pick<Application, "interviews" | "status">): Interview[] {
-  return app.interviews.filter((i) => !i.completed && !isAbandoned(app, i)).toSorted(byInterviewOrder);
+/** Interviews still ahead, soonest first, then Unscheduled ones in the order added. Cancelled ones never are. */
+export function upcomingInterviews(app: Pick<Application, "interviews">): Interview[] {
+  return app.interviews.filter((i) => !i.completed && !i.cancelled).toSorted(byInterviewOrder);
 }
 
 /** The soonest interview still ahead, or the first Unscheduled one when none is Scheduled. */
-export function nextInterview(app: Pick<Application, "interviews" | "status">): Interview | null {
+export function nextInterview(app: Pick<Application, "interviews">): Interview | null {
   return upcomingInterviews(app)[0] ?? null;
 }
 
@@ -427,11 +419,11 @@ export function nextInterview(app: Pick<Application, "interviews" | "status">): 
  */
 export function interviewsToAsk(app: Pick<Application, "interviews" | "status">, now: Date): Interview[] {
   if (app.status === "closed") return [];
-  return app.interviews.filter((i) => i.at === null || Date.parse(i.at) > now.getTime()).toSorted(byInterviewOrder);
+  return app.interviews.filter((i) => !i.cancelled && (i.at === null || Date.parse(i.at) > now.getTime())).toSorted(byInterviewOrder);
 }
 
 /** The soonest Scheduled interview still ahead, if any. */
-export function nextScheduledInterview(app: Pick<Application, "interviews" | "status">): ScheduledInterview | null {
+export function nextScheduledInterview(app: Pick<Application, "interviews">): ScheduledInterview | null {
   return upcomingInterviews(app).find(isScheduled) ?? null;
 }
 
@@ -516,7 +508,7 @@ export function getUnscheduled(apps: Application[]): DatedInterview<Interview>[]
 /**
  * The interviews calendar's interviews, by date: every Scheduled one of open applications, and the
  * completed ones of Closed applications. A Closed application's interviews still to come never
- * happen, and an Unscheduled interview has no day to show on.
+ * happen, an Unscheduled interview has no day to show on, and a Cancelled one never took place.
  */
 export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
   return apps
@@ -526,8 +518,7 @@ export function getCalendarInterviews(apps: Application[]): DatedInterview[] {
 
 /**
  * The interviews page's Completed list: every Completed interview, of Active and Closed
- * applications alike, newest first. Unscheduled and Abandoned interviews have no date, so are never
- * Completed.
+ * applications alike, newest first. Unscheduled and Cancelled interviews are never Completed.
  */
 export function getCompleted(apps: Application[]): DatedInterview[] {
   return apps
@@ -853,9 +844,9 @@ export function applicationsTag(jobSeekerId: string) {
 
 /**
  * The application page's interviews: the next one, the others still ahead, the completed
- * ones, newest first, and a Closed application's Abandoned ones, in Round order.
+ * ones, newest first, and the Cancelled ones, in Round order.
  */
-export type InterviewSections = { next: Interview | null; later: Interview[]; completed: Interview[]; abandoned: Interview[] };
+export type InterviewSections = { next: Interview | null; later: Interview[]; completed: Interview[]; cancelled: Interview[] };
 
 export function interviewSections(app: Application): InterviewSections {
   const [next = null, ...later] = upcomingInterviews(app);
@@ -863,7 +854,7 @@ export function interviewSections(app: Application): InterviewSections {
     next,
     later,
     completed: app.interviews.filter((i) => i.completed).toReversed(),
-    abandoned: app.interviews.filter((i) => isAbandoned(app, i)).toSorted(byInterviewOrder),
+    cancelled: app.interviews.filter((i) => i.cancelled).toSorted(byInterviewOrder),
   };
 }
 
@@ -896,24 +887,24 @@ export type PrepLookBack = {
 };
 
 /**
- * Whether an interview can be a source of takeaways: it is over, completed or Abandoned. A
+ * Whether an interview can be a source of takeaways: it is over, completed or Cancelled. A
  * lesson written for an interview that never took place still carries over.
  */
-function isOver(app: Application, interview: Interview): boolean {
-  return interview.completed || isAbandoned(app, interview);
+export function isOver(interview: Pick<Interview, "completed" | "cancelled">): boolean {
+  return interview.completed || interview.cancelled;
 }
 
 /** What counts as having a takeaway to show: one over (isOver) with a takeaway for next time. */
 type Counts = (candidate: DatedInterview<Interview>) => boolean;
 
-const hasTakeaway: Counts = ({ application, interview }) => isOver(application, interview) && Boolean(interview.takeaway?.trim());
+const hasTakeaway: Counts = ({ interview }) => isOver(interview) && Boolean(interview.takeaway?.trim());
 
 const DAY_MS = 86_400_000;
 
 /**
- * When a source of takeaways counts as from, to find the latest one. An Abandoned interview has no
- * date, so it takes the end of its application's closed date, or, for one Closed before Bigfoot kept
- * that date, its last dated interview or the day it was applied for.
+ * When a source of takeaways counts as from, to find the latest one. A Cancelled interview with no
+ * date takes the end of its application's closed date, or, without one, its last dated interview or
+ * the day it was applied for.
  */
 function overAt({ application, interview }: DatedInterview<Interview>): number {
   if (interview.at !== null) return Date.parse(interview.at);
@@ -996,7 +987,7 @@ export function prepLookBack(apps: Application[], app: Application, interview: I
  * whose prep would show it. Empty for an upcoming interview, and when a later takeaway shows instead.
  */
 export function takeawayShowsOn(apps: Application[], app: Application, interview: Interview): PrepTakeaway[] {
-  if (!isOver(app, interview)) return [];
+  if (!isOver(interview)) return [];
   const counts: Counts = (candidate) => candidate.interview.id === interview.id || hasTakeaway(candidate);
   const showsOn = (target: DatedInterview<Interview>, rule: PrepTakeaway["rule"]) =>
     findTakeaways(apps, target.application, target.interview, counts).some((t) => t.rule === rule && t.interview.id === interview.id);

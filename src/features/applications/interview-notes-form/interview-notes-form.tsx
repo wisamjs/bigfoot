@@ -66,8 +66,8 @@ export function InterviewNotesForm({
 }: {
   interview: Interview;
   /**
-   * Still ahead: neither completed nor Abandoned. Only then is an empty card folded until
-   * it's over; an Abandoned one never took place, so nothing is expected and nothing asks how it went.
+   * Still ahead: neither completed nor Cancelled. Only then is an empty card folded until
+   * it's over; a Cancelled one never took place, so nothing is expected and nothing asks how it went.
    */
   upcoming: boolean;
   /** The upcoming interviews whose prep shows this one's takeaway (takeawayShowsOn). */
@@ -527,7 +527,7 @@ export function PrepNotesForm({
 }: {
   interview: Interview;
   /**
-   * Still ahead: neither completed nor Abandoned. An Abandoned one's notes stay open, as before it,
+   * Still ahead: neither completed nor Cancelled. A Cancelled one's notes stay open, as before it,
    * with nothing ahead to get ready for.
    */
   upcoming: boolean;

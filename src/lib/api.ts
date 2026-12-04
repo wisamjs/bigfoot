@@ -459,9 +459,8 @@ export function listInterviews(jobSeekerId: string, applicationId: string) {
 }
 
 /**
- * The API's body for some interview fields: `noDate` is the forms' choice of no date (Date TBD, or
- * Didn't happen on a Closed application), which the API reads as `at: null` (docs/adr/0009), so it
- * becomes that and isn't sent itself.
+ * The API's body for some interview fields: `noDate` is the forms' choice of no date (Date TBD),
+ * which the API reads as `at: null` (docs/adr/0009), so it becomes that and isn't sent itself.
  */
 export function interviewBody({ noDate, ...fields }: Partial<InterviewFields>): Partial<InterviewFields> {
   return noDate ? { ...fields, at: null } : fields;

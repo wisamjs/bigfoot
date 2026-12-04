@@ -7,7 +7,6 @@ import {
   APPLICATION_MAX_LENGTHS,
   CAUSES,
   causeOutcome,
-  DIDNT_HAPPEN,
   INTERVIEW_CATEGORIES,
   INTERVIEW_NOTES_FIELDS,
   INTERVIEW_NOTES_LABELS,
@@ -172,12 +171,12 @@ function statusErrors(fields: ApplicationInput, creating: boolean): FieldErrors 
 
 /**
  * The Close dialog's answers, as the API checks their shape: only with a change that
- * closes the application, each one an interview id and a date and time or null, no interview
+ * closes the application, each one an interview id and a date and time or Cancelled, no interview
  * twice. Whether each id is the application's and each date is in the past is the API's to say.
  */
 function answersErrors(fields: ApplicationInput, creating: boolean): FieldErrors {
   if (!("interviews" in fields)) return {};
-  if (creating || fields.status !== "closed") return { interviews: "Say whether interviews happened only when closing it." };
+  if (creating || fields.status !== "closed") return { interviews: "Say what became of interviews only when closing it." };
   const answers = fields.interviews;
   if (!Array.isArray(answers) || answers.length > INTERVIEWS_PER_APPLICATION_MAX) return { interviews: "Answer for each interview." };
   const ids = new Set<unknown>();
@@ -188,12 +187,18 @@ function answersErrors(fields: ApplicationInput, creating: boolean): FieldErrors
   return {};
 }
 
-/** One answer's problem: an interview id not already answered, and a date and time or null. Adds the id to `ids`. */
+/**
+ * One answer's problem: an interview id not already answered, and either Cancelled, with no date,
+ * or a date and time. Adds the id to `ids`.
+ */
 function answerError(answer: unknown, ids: Set<unknown>): string | null {
-  const { id, at } = (answer ?? {}) as Record<string, unknown>;
+  const fields = (answer ?? {}) as Record<string, unknown>;
+  const { id, at, cancelled } = fields;
   if (typeof id !== "string" || ids.has(id)) return "Answer once for each interview.";
   ids.add(id);
-  return at === null || (typeof at === "string" && isTimestamp(at)) ? null : "Enter when it happened.";
+  if (cancelled === true) return "at" in fields ? "Choose Cancelled or when it happened, not both." : null;
+  if (cancelled !== undefined && cancelled !== false) return "Choose Cancelled or when it happened.";
+  return typeof at === "string" && isTimestamp(at) ? null : "Enter when it happened.";
 }
 
 /**
@@ -283,11 +288,10 @@ function interviewTitleError(fields: InterviewInput, creating: boolean) {
 const isBlankDate = (at: unknown) => at === undefined || at === null || at === "";
 
 /**
- * Where the date can be left out, the choice that leaves it out: Date TBD (Unscheduled), or, for a Closed
- * application's interview in Edit details, Didn't happen (Abandoned). Null where neither
- * is offered, a new interview of a Closed application, so no message points at one.
+ * Where the date can be left out, the choice that leaves it out: Date TBD. Null where it isn't
+ * offered, a Closed application's interview that isn't Cancelled, so no message points at it.
  */
-export type NoDateChoice = typeof DATE_TBD | typeof DIDNT_HAPPEN | null;
+export type NoDateChoice = typeof DATE_TBD | null;
 
 /**
  * docs/adr/0009: creating, or a change that sends `at`, needs a date and time or the no-date choice,
@@ -377,6 +381,10 @@ function personError(role: unknown, name: unknown): string | null {
   return CONTROL_CHARACTERS.test(`${role}${name ?? ""}`) ? "Use only characters you can see." : null;
 }
 
+function interviewCancelledError(fields: InterviewInput): string | null {
+  return "cancelled" in fields && typeof fields.cancelled !== "boolean" ? "Choose whether it was cancelled." : null;
+}
+
 /**
  * Without `creating`, only the fields given are checked, as a change, and none of those can be
  * cleared. `latest` is the latest date allowed, for a Closed application's interview.
@@ -395,6 +403,7 @@ export function interviewErrors(
     "title",
     "at",
     "noDate",
+    "cancelled",
     ...INTERVIEW_NOTES_FIELDS,
     "prep_notes",
     "participants",
@@ -404,6 +413,7 @@ export function interviewErrors(
     title: interviewTitleError(fields, creating),
     at: interviewDateError(fields, creating, choice, options.latest),
     participants: interviewParticipantsError(fields, creating),
+    cancelled: interviewCancelledError(fields),
   };
   for (const [field, problem] of Object.entries(required)) if (problem) errors[field] = problem;
   for (const field of INTERVIEW_NOTES_FIELDS) {

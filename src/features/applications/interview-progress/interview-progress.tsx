@@ -5,7 +5,7 @@ import { useIsClient } from "@/hooks/use-is-client";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
 import { interviewMark } from "@/components/shared";
-import { DIDNT_HAPPEN, isAbandoned, nextInterview, roundNumber, type Application, type Status, type Interview } from "@/lib/applications";
+import { CANCELLED, nextInterview, roundNumber, type Application, type Status, type Interview } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
 import { Button, TextSkeleton } from "@/components/ui";
 
@@ -42,7 +42,7 @@ export function InterviewProgress({ app, current }: { app: Application; current?
           <>
             <span>
               Round {roundNumber(app, app.interviews[position])} of {app.interviews.length}
-              {app.interviews[position].at === null && <> · {noDateText(app, app.interviews[position])}</>}
+              {standing(app.interviews[position]) && <> · {standing(app.interviews[position])}</>}
             </span>
             {following && (
               <Button asChild variant="link" className="pointer-fine:min-h-6">
@@ -98,7 +98,7 @@ function Segment({
               </span>
               <span className="sr-only">Round {round}</span>
               {" · "}
-              <SegmentWhen interview={interview} status={status} current={current} />
+              <SegmentWhen interview={interview} current={current} />
             </span>
             <span className={`mt-1 block text-base sm:truncate ${current ? "font-bold text-heading" : "font-semibold text-body"}`}>
               {title}
@@ -110,21 +110,28 @@ function Segment({
   );
 }
 
-/** What an interview with no date reads as, Abandoned or Unscheduled. */
-function noDateText(app: Pick<Application, "status">, interview: Interview): string {
-  return isAbandoned(app, interview) ? DIDNT_HAPPEN : DATE_TBD;
+/** What the phone's line adds after the round: Cancelled, or Date TBD for an Unscheduled interview. */
+function standing(interview: Interview): string | null {
+  if (interview.cancelled) return CANCELLED;
+  return interview.at === null ? DATE_TBD : null;
 }
 
 /** A segment's date and where it stands, or on an interview's own page, that it's this one. */
-function SegmentWhen({ interview, status, current }: { interview: Interview; status: Status; current: boolean }) {
+function SegmentWhen({ interview, current }: { interview: Interview; current: boolean }) {
   const isClient = useIsClient();
   if (interview.at === null) {
-    const noDate = noDateText({ status }, interview);
+    const noDate = interview.cancelled ? CANCELLED : DATE_TBD;
     return <>{current ? `This interview · ${noDate}` : noDate}</>;
   }
   if (!isClient) return <TextSkeleton className="w-28" />;
   const day = shortDay(new Date(interview.at));
-  if (current) return <>This interview · {day}</>;
+  if (current) return <>This interview · {interview.cancelled ? `${day} · ${CANCELLED}` : day}</>;
+  if (interview.cancelled)
+    return (
+      <>
+        {day} · {CANCELLED}
+      </>
+    );
   if (interview.completed) return <>{day} · Completed</>;
   return (
     <>

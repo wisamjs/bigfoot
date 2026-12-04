@@ -8,7 +8,7 @@ import { InterviewRow } from "@/features/applications/interview-row/interview-ro
 import { addInterviewHref } from "@/lib/routes";
 import { EmptyState, InterviewDay, InterviewDays, InterviewGroup, PonderingCalendarBigfoot, type DateTileTone } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
-import { DIDNT_HAPPEN, isClosed, type Application, type Interview } from "@/lib/applications";
+import { CANCELLED, isClosed, type Application, type Interview } from "@/lib/applications";
 import { dayKey, daysInOrder } from "@/lib/calendar";
 import { Button, Card } from "@/components/ui";
 
@@ -17,12 +17,12 @@ export function InterviewList({
   app,
   later,
   completed,
-  abandoned,
+  cancelled,
 }: {
   app: Application;
   later: Interview[];
   completed: Interview[];
-  abandoned: Interview[];
+  cancelled: Interview[];
 }) {
   const empty = app.interviews.length === 0;
 
@@ -46,22 +46,12 @@ export function InterviewList({
           <NoInterviews app={app} />
         ) : (
           <div className="mt-6 flex flex-col">
-            {later.length === 0 && completed.length === 0 && abandoned.length === 0 && (
+            {later.length === 0 && completed.length === 0 && cancelled.length === 0 && (
               <p className="m-0 mt-4 text-sm text-body">Nothing else booked yet.</p>
             )}
             <Group id="interviews-later" title="Later" interviews={later} applicationId={app.id} />
             <Group id="interviews-completed" title="Completed" interviews={completed} applicationId={app.id} />
-            {abandoned.length > 0 && (
-              <InterviewGroup id="interviews-abandoned" title={DIDNT_HAPPEN} padded>
-                <InterviewDays padded aria-labelledby="interviews-abandoned">
-                  <InterviewDay abandoned>
-                    {abandoned.map((interview) => (
-                      <InterviewRow key={interview.id} applicationId={app.id} interview={interview} abandoned />
-                    ))}
-                  </InterviewDay>
-                </InterviewDays>
-              </InterviewGroup>
-            )}
+            <CancelledGroup interviews={cancelled} applicationId={app.id} />
           </div>
         )}
       </section>
@@ -95,6 +85,36 @@ function Group({ id, title, interviews, applicationId }: { id: string; title: st
         {unscheduled.length > 0 && (
           <InterviewDay at={null}>
             {unscheduled.map((interview) => (
+              <InterviewRow key={interview.id} applicationId={applicationId} interview={interview} />
+            ))}
+          </InterviewDay>
+        )}
+      </InterviewDays>
+    </InterviewGroup>
+  );
+}
+
+/**
+ * The Cancelled interviews, in Round order: each dated one on its own day's muted, dashed tile, and
+ * the undated ones together under a dash.
+ */
+function CancelledGroup({ interviews, applicationId }: { interviews: Interview[]; applicationId: string }) {
+  const today = useToday();
+  if (interviews.length === 0) return null;
+  const undated = interviews.filter((interview) => interview.at === null);
+  return (
+    <InterviewGroup id="interviews-cancelled" title={CANCELLED} padded>
+      <InterviewDays padded aria-labelledby="interviews-cancelled">
+        {datedDays(interviews, today).map((day) => (
+          <InterviewDay key={day.key} at={day.at} cancelled>
+            {day.items.map((interview) => (
+              <InterviewRow key={interview.id} applicationId={applicationId} interview={interview} />
+            ))}
+          </InterviewDay>
+        ))}
+        {undated.length > 0 && (
+          <InterviewDay at={null} cancelled>
+            {undated.map((interview) => (
               <InterviewRow key={interview.id} applicationId={applicationId} interview={interview} />
             ))}
           </InterviewDay>

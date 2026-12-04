@@ -8,7 +8,7 @@ import { InterviewHeading } from "@/features/applications/interview-heading/inte
 import { InterviewNotesForm, PrepNotesForm, type NotesFieldName } from "@/features/applications/interview-notes-form/interview-notes-form";
 import { InterviewProgress } from "@/features/applications/interview-progress/interview-progress";
 import { RoundNav } from "@/features/applications/round-nav/round-nav";
-import { isAbandoned, type Application, type Interview, type PrepLookBack, type PrepTakeaway } from "@/lib/applications";
+import { isOver, type Application, type Interview, type PrepLookBack, type PrepTakeaway } from "@/lib/applications";
 import type { CategoryRecord as RecordData } from "@/lib/repeated-questions";
 import { prefetchHrefs } from "@/lib/routes";
 import { interviewErrors, isValid } from "@/lib/validation";
@@ -48,7 +48,7 @@ export function InterviewEditor({
     if (!isValid(problems)) return { problem: problems[field], sent: null };
     return { problem: undefined, sent: tracker.run(() => updateInterviewAction(app.id, interview.id, changes)) };
   };
-  const upcoming = !interview.completed && !isAbandoned(app, interview);
+  const upcoming = !isOver(interview);
   const interviewNotes = (
     <InterviewNotesForm
       key={`notes-${interview.id}`}

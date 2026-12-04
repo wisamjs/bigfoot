@@ -78,11 +78,13 @@ POSTINGS_MAX = 1_000
 INTERVIEWS_PER_APPLICATION_MAX = 50
 
 
-def is_completed(at: datetime | None, now: datetime) -> bool:
-    """Completed means the date is in the past; an Unscheduled interview (no date) never is (docs/adr/0009)."""
-    return at is not None and at <= now
+def is_completed(at: datetime | None, cancelled: bool, now: datetime) -> bool:
+    """Completed means the date is in the past; an Unscheduled interview (no date) never is (docs/adr/0009), nor is
+    a Cancelled one, whatever its date (docs/adr/0014)."""
+    return not cancelled and at is not None and at <= now
 
 
 def waiting_since(dates: list[datetime | None], applied_on: date) -> datetime | date:
-    """When the wait began: the last dated interview, or the applied date when there is none."""
+    """When the wait began: the last of these dates (the completed interviews'), or the applied date when there is
+    none."""
     return max((at for at in dates if at is not None), default=applied_on)

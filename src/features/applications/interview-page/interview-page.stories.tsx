@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fireEvent, screen, within } from "storybook/test";
-import { isAbandoned, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
+import { isOver, prepLookBack, takeawayShowsOn, type Application } from "@/lib/applications";
 import { categoryRecord } from "@/lib/repeated-questions";
 import { expectBigfootClear } from "@/test/art";
 import {
@@ -31,7 +31,7 @@ function page(app: Application, id: string, all = applications) {
   return {
     app,
     interview,
-    lookBack: interview.completed || isAbandoned(app, interview) ? undefined : prepLookBack(all, app, interview),
+    lookBack: isOver(interview) ? undefined : prepLookBack(all, app, interview),
     showsOn: takeawayShowsOn(all, app, interview),
     record: categoryRecord(all, app, interview),
   };
@@ -244,41 +244,47 @@ export const AddTheDateDesktop: Story = { ...addTheDate, ...DESKTOP };
 export const AddTheDateMobile: Story = { ...addTheDate, ...MOBILE };
 export const AddTheDateNarrow: Story = { ...addTheDate, ...NARROW };
 
-/** Harbour, Rejected before its Leadership interview was booked: that interview is Abandoned. */
-const harbourRejected: Application = {
+/** Harbour, Withdrawn before its Leadership interview was booked: that interview is Cancelled, with no date. */
+const harbourWithdrawn: Application = {
   ...harbour,
   status: "closed",
   outcome: "no_offer",
-  cause: "rejected",
+  cause: "withdrawn",
   closed_on: harbour.applied_on,
   is_waiting: false,
+  interviews: harbour.interviews.map((i) => (i.id === "harbour-leadership" ? { ...i, cancelled: true } : i)),
 };
 
-/** Abandoned: prep notes first, and interview notes that can still be added. */
-const abandoned: Story = {
+/** Cancelled: prep notes first, and interview notes that can still be added. */
+const cancelled: Story = {
   args: page(
-    harbourRejected,
+    harbourWithdrawn,
     "leadership",
-    unscheduledApplications.map((a) => (a.id === "harbour" ? harbourRejected : a)),
+    unscheduledApplications.map((a) => (a.id === "harbour" ? harbourWithdrawn : a)),
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("Didn’t happen")[0]).toBeVisible();
-    await expect(canvas.getByText("No date")).toBeVisible();
+    await expect(canvas.getAllByText("Cancelled")[0]).toBeVisible();
+    await expect(canvas.getAllByText("Date TBD")[0]).toBeVisible();
     await expect(canvas.queryByText("Get ready")).not.toBeInTheDocument();
     await expect(canvas.queryByText("How did it go?")).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Add interview notes" })).toBeVisible();
   },
 };
-export const AbandonedDesktop: Story = { ...abandoned, ...DESKTOP };
-export const AbandonedMobile: Story = { ...abandoned, ...MOBILE };
+export const CancelledDesktop: Story = { ...cancelled, ...DESKTOP };
+export const CancelledMobile: Story = { ...cancelled, ...MOBILE };
+export const CancelledNarrow: Story = { ...cancelled, ...NARROW };
 
-/** Edit details on an Abandoned interview: the Didn't happen switch is on, and turning it off asks for a past date. */
-const abandonedEditing: Story = {
-  args: { ...abandoned.args, editDetails: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Didn’t happen" })).toBeChecked();
+/** Edit details on a Cancelled interview: Cancelled and Date TBD are on; turning Cancelled off asks for a past date. */
+const cancelledEditing: Story = {
+  args: { ...cancelled.args, editDetails: true },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("switch", { name: "Cancelled" });
+    await expect(toggle).toBeChecked();
+    await expect(canvas.getByRole("switch", { name: "Date TBD" })).toBeChecked();
+    await userEvent.click(toggle);
     await expect(canvas.queryByRole("switch", { name: "Date TBD" })).not.toBeInTheDocument();
   },
 };
-export const AbandonedEditingDesktop: Story = { ...abandonedEditing, ...DESKTOP };
-export const AbandonedEditingMobile: Story = { ...abandonedEditing, ...MOBILE };
+export const CancelledEditingDesktop: Story = { ...cancelledEditing, ...DESKTOP };
+export const CancelledEditingMobile: Story = { ...cancelledEditing, ...MOBILE };
+export const CancelledEditingNarrow: Story = { ...cancelledEditing, ...NARROW };

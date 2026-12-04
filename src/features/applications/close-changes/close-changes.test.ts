@@ -53,7 +53,7 @@ describe("closeChanges", () => {
   const defaults = startingEnding(active);
 
   it("closes with the defaults as No offer, no cause, and today's closed date, with the answers", () => {
-    const answers = [{ id: "i1", at: null }];
+    const answers = [{ id: "i1", cancelled: true as const }];
     expect(closeChanges(active, defaults, answers, "2026-11-28")).toEqual({
       status: "closed",
       outcome: "no_offer",

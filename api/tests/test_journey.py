@@ -300,17 +300,32 @@ def test_an_unscheduled_interview_comes_last_undated_and_ends_the_wait(client, t
     assert (lumen["is_waiting"], lumen["waiting_since"]) == (False, None)
 
 
-def test_an_offers_abandoned_interviews_are_left_out(client, token):
+def test_cancelled_interviews_are_left_out_everywhere(client, token):
     me = token()
     offer = application(client, me, "Cobalt Genomics")
     interview(client, me, offer, PAST)
     interview(client, me, offer, None, title="Never Booked", category="decision_maker")
     close(client, me, offer, "offer")
+    active = application(client, me, "Lumen Bio")
+    called_off = interview(client, me, active, PAST, title="Called Off")
+    res = client.patch(
+        f"/applications/{active['id']}/interviews/{called_off['id']}", json={"cancelled": True}, headers=me
+    )
+    assert res.status_code == 200, res.text
+    withdrawn = application(client, me, "Harbour")
+    interview(client, me, withdrawn, PAST, title="Withdrew Before")
+    left = interview(client, me, withdrawn, PAST, title="Withdrew After")
+    close(client, me, withdrawn, "no_offer")
+    res = client.patch(f"/applications/{withdrawn['id']}/interviews/{left['id']}", json={"cancelled": True}, headers=me)
+    assert res.status_code == 200, res.text
     link = create(client, me)
     res = journey(client, link["id"], viewer_headers(client, link["id"]))
-    [cobalt] = res.json()["applications"]
+    body = res.json()
+    cobalt, lumen = body["applications"]
     assert [i["title"] for i in cobalt["interviews"]] == ["Hiring Manager"]
-    assert "Never Booked" not in res.text
+    assert lumen["interviews"] == [] and lumen["is_waiting"] is True
+    assert len(body["other_completed_interviews"]) == 1
+    assert "Never Booked" not in res.text and "Called Off" not in res.text
 
 
 def test_a_viewer_sees_only_the_job_seeker_who_made_the_link(client, token):

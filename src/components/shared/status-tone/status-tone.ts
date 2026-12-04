@@ -2,8 +2,6 @@ import { type Tone } from "@/components/ui";
 import {
   type Application,
   type Cause,
-  isAbandoned,
-  isUnscheduled,
   type ApplicationGroup,
   type Interview,
   type InterviewCategory,
@@ -85,19 +83,25 @@ export const UNSCHEDULED_MARK = "bg-[repeating-linear-gradient(90deg,var(--brand
 /** The neutral pill of an Unscheduled interview: neither warning nor blue. */
 export const UNSCHEDULED_PILL = { pill: "border-line-medium bg-card-strong text-heading", dot: "bg-body-subtle" };
 
-/** An Abandoned interview's mark: a dashed grey outline, empty inside, as it never took place. */
-export const ABANDONED_MARK = "border border-dashed border-tone-gray-fg";
+/** A Cancelled interview's mark: a dashed grey outline, empty inside, as it never took place. */
+export const CANCELLED_MARK = "border border-dashed border-tone-gray-fg";
 
-/** The grey pill of an Abandoned interview's page, as a Closed application's Completed ones. */
-export const ABANDONED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
+/** The grey pill of a Cancelled interview's page, as a Closed application's Completed ones. */
+export const CANCELLED_PILL = { pill: "border-tone-gray-line bg-tone-gray text-tone-gray-fg", dot: "bg-tone-gray-fg" };
 
 /**
- * Each interview's mark on an application's strip: an Unscheduled one dashed, an Abandoned one a dashed
+ * What a strip's mark needs of an interview. A viewer's journey never has Cancelled interviews, so
+ * its interviews leave `cancelled` out.
+ */
+export type MarkedInterview = Pick<Interview, "completed" | "at"> & Partial<Pick<Interview, "cancelled">>;
+
+/**
+ * Each interview's mark on an application's strip: an Unscheduled one dashed, a Cancelled one a dashed
  * grey outline, the next one in the brand colour, and the ones after it muted.
  */
-export function interviewMark(interview: Pick<Interview, "completed" | "at">, status: Status, next: boolean): string {
+export function interviewMark(interview: MarkedInterview, status: Status, next: boolean): string {
   if (interview.completed) return COMPLETED_MARK[status];
-  if (isAbandoned({ status }, interview)) return ABANDONED_MARK;
-  if (isUnscheduled(interview)) return UNSCHEDULED_MARK;
+  if (interview.cancelled) return CANCELLED_MARK;
+  if (interview.at === null) return UNSCHEDULED_MARK;
   return next ? "bg-brand" : "bg-line-medium";
 }

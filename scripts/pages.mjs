@@ -226,11 +226,11 @@ export const PAGES = [
         expect: "Stays hidden while you edit",
       },
       { name: "salary-revealed", steps: [{ click: "button", text: "Reveal" }], expect: "Hide" },
-      // Datadog's Technical is still ahead, so the Close dialog also asks whether it happened.
+      // Datadog's Technical is still ahead, so the Close dialog also asks what became of it.
       {
         name: "close-dialog",
         steps: [{ click: "button", text: "Close…" }],
-        expect: "Did these interviews happen?",
+        expect: "What became of these interviews?",
       },
       // ⋯ holds Delete application, and on a phone Close… too. Close…, the wide-screen button, is
       // checked by its story (application-editor.stories.tsx, Close).
@@ -261,6 +261,8 @@ export const PAGES = [
       },
     ],
   },
+  // Withdrawn with the next round booked: it's kept under Cancelled, its date muted and dashed.
+  { path: "/applications/[id]", signedIn: true, application: "Plaid", expect: "Cancelled" },
   // An application with no interviews yet: Bigfoot and a first Add interview.
   { path: "/applications/[id]", signedIn: true, application: "Stripe", expect: "No interviews yet" },
   {
@@ -277,6 +279,15 @@ export const PAGES = [
     signedIn: false,
     params: { id: "unknown", interviewId: "unknown" },
     redirect: "/sign-in",
+  },
+  {
+    // A Cancelled interview: its grey badge, and Edit details' Cancelled switch, on.
+    path: "/applications/[id]/interviews/[interviewId]",
+    signedIn: true,
+    application: "Plaid",
+    interview: "Technical",
+    expect: "Closed · Withdrawn",
+    states: [{ name: "cancelled-editing", steps: [{ click: "button", text: "Edit details" }], expect: "Booked, then called off." }],
   },
   {
     // A Closed application's interview: it opens with its status/Outcome badge, and its

@@ -353,8 +353,18 @@ export const DateTbdPhone: Story = {
   },
 };
 
-export const ClosedWithAnAbandonedInterview: Story = {
-  args: { applications: [{ ...lumenTbd, status: "closed", outcome: "offer", closed_on: lumenTbd.applied_on }] },
+export const ClosedWithACancelledInterview: Story = {
+  args: {
+    applications: [
+      {
+        ...lumenTbd,
+        status: "closed",
+        outcome: "offer",
+        closed_on: lumenTbd.applied_on,
+        interviews: lumenTbd.interviews.map((i) => (i.at === null ? { ...i, cancelled: true } : i)),
+      },
+    ],
+  },
   play: async ({ canvasElement }) => {
     const marks = progressMarks(canvasElement, "lumen-bio");
     await expect(marks.at(-1)?.className).toContain("border-dashed");

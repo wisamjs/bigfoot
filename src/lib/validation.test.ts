@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { XSS_TEXT, XSS_URLS } from "@/test/xss";
 import { ACCESS_TOKEN_NAME_MAX, PASSCODE_MAX_LENGTH, PASSCODE_MIN_LENGTH, SHARE_LINK_LABEL_MAX, SHARE_LINKS_MAX } from "@/lib/account";
-import { APPLICATION_MAX_LENGTHS, DIDNT_HAPPEN, INTERVIEW_NOTES_MAX_LENGTHS, OFFICE_DAYS } from "@/lib/applications";
+import { APPLICATION_MAX_LENGTHS, INTERVIEW_NOTES_MAX_LENGTHS, OFFICE_DAYS } from "@/lib/applications";
 import {
   accessTokenNameError,
   applicationErrors,
@@ -240,10 +240,10 @@ describe("interviewErrors", () => {
     expect(interviewErrors({ at: null }, { noDateChoice: null })).toEqual({ at: "Enter the date and time." });
   });
 
-  it("offers Didn't happen on a Closed application's interview, and only dates in the past (BIG-222)", () => {
-    const options = { noDateChoice: DIDNT_HAPPEN, latest: new Date("2026-11-28T12:00:00Z") } as const;
-    expect(interviewErrors({ at: null, noDate: true }, options)).toEqual({});
-    expect(interviewErrors({ at: null }, options)).toEqual({ at: "Enter the date and time, or turn on Didn’t happen." });
+  it("asks a Closed application's interview that isn't Cancelled for a date in the past, with no Date TBD (BIG-367)", () => {
+    const options = { noDateChoice: null, latest: new Date("2026-11-28T12:00:00Z") } as const;
+    expect(interviewErrors({ at: null, noDate: true }, options)).toEqual({ at: "Enter the date and time." });
+    expect(interviewErrors({ at: null }, options)).toEqual({ at: "Enter the date and time." });
     expect(interviewErrors({ at: "2026-11-28T11:00:00.000Z" }, options)).toEqual({});
     expect(interviewErrors({ at: "2026-11-28T13:00:00.000Z" }, options)).toEqual({
       at: "Enter a date and time in the past: the application is Closed.",
@@ -280,15 +280,15 @@ describe("interviewErrors", () => {
 
   it("checks the Close dialog's answers' shape, only when closing it (BIG-222)", () => {
     const done = { status: "closed", outcome: "no_offer", cause: "rejected" };
-    expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: null }] }, { creating: false })).toEqual({});
+    expect(applicationErrors({ ...done, interviews: [{ id: "i1", cancelled: true }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "2026-11-20T15:00:00.000Z" }] }, { creating: false })).toEqual({});
     expect(applicationErrors({ outcome: "no_offer", cause: "rejected", interviews: [] }, { creating: false })).toEqual({
-      interviews: "Say whether interviews happened only when closing it.",
+      interviews: "Say what became of interviews only when closing it.",
     });
     expect(applicationErrors({ ...done, interviews: "all" }, { creating: false })).toEqual({ interviews: "Answer for each interview." });
     const twice = [
-      { id: "i1", at: null },
-      { id: "i1", at: null },
+      { id: "i1", cancelled: true },
+      { id: "i1", at: "2026-11-20T15:00:00.000Z" },
     ];
     expect(applicationErrors({ ...done, interviews: twice }, { creating: false })).toEqual({
       interviews: "Answer once for each interview.",
@@ -296,6 +296,19 @@ describe("interviewErrors", () => {
     expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: "soon" }] }, { creating: false })).toEqual({
       interviews: "Enter when it happened.",
     });
+    expect(applicationErrors({ ...done, interviews: [{ id: "i1", at: null }] }, { creating: false })).toEqual({
+      interviews: "Enter when it happened.",
+    });
+    const both = [{ id: "i1", at: "2026-11-20T15:00:00.000Z", cancelled: true }];
+    expect(applicationErrors({ ...done, interviews: both }, { creating: false })).toEqual({
+      interviews: "Choose Cancelled or when it happened, not both.",
+    });
+  });
+
+  it("takes Cancelled on an interview only as true or false (BIG-367)", () => {
+    expect(interviewErrors({ cancelled: true })).toEqual({});
+    expect(interviewErrors({ cancelled: false })).toEqual({});
+    expect(interviewErrors({ cancelled: "yes" })).toEqual({ cancelled: "Choose whether it was cancelled." });
   });
 
   it("refuses clearing the date without Date TBD, or the category or the title of an interview", () => {
