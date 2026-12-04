@@ -15,7 +15,8 @@ const chance = (company: string, point: Chance["point"], value: number): Chance 
 const forecast: ForecastData = {
   chances: [chance("Fernway Health", "round-3", 0.34), chance("Northwind", "round-2", 0.22), chance("Maple", "round-1", 0.15)],
   tooEarly: [application("kestrel", { company: "Kestrel" }), application("brightline", { company: "Brightline" })],
-  offers: 0.71,
+  // 1 minus the chance none of the three ends in an Offer: 0.66 × 0.78 × 0.85.
+  atLeastOne: 1 - 0.66 * 0.78 * 0.85,
   target: { perOffer: 22, weekly: 6, sent: 3 },
 };
 
@@ -34,7 +35,7 @@ const bars = (canvas: HTMLElement) =>
 export const Forecast: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "Your 3 active processes add up to about 0.7 offers" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Your 3 active processes give you about a 56% chance of an Offer" })).toBeVisible();
     // Highest chance first, each heard as one sentence.
     await expect(bars(canvasElement).map((bar) => bar.querySelector(".sr-only")?.textContent)).toEqual([
       "Fernway Health, round 3 or later: 34% chance of an Offer",
@@ -60,7 +61,7 @@ export const PastTheTarget: Story = {
 };
 
 export const AllTooEarly: Story = {
-  args: { forecast: { ...forecast, chances: [], offers: 0 } },
+  args: { forecast: { ...forecast, chances: [], atLeastOne: 0 } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Too early to tell what your active processes add up to" })).toBeVisible();
@@ -76,7 +77,7 @@ export const Table: Story = {
   },
 };
 
-/** At 375 px and 320 px, each bar names its company only and the target's lines stack. */
+/** At 375 px and 320 px, the headline wraps, each bar names its company only, and the target's lines stack. */
 async function expectPhone(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   const points = [...canvasElement.querySelectorAll("ul .max-sm\\:hidden")];
@@ -88,6 +89,10 @@ async function expectPhone(canvasElement: HTMLElement) {
   const count = canvas.getByText(/sent this week$/).getBoundingClientRect();
   await expect(count.top).toBeGreaterThanOrEqual(lines[1].bottom);
   await expect(lines[1].top).toBeGreaterThanOrEqual(lines[0].bottom);
+  // The headline wraps inside the card rather than running past it.
+  const heading = canvas.getByRole("heading", { name: "Your 3 active processes give you about a 56% chance of an Offer" });
+  await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+  await expect(heading.getBoundingClientRect().right).toBeLessThanOrEqual(heading.parentElement!.getBoundingClientRect().right);
   const doc = canvasElement.ownerDocument.documentElement;
   await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
 }

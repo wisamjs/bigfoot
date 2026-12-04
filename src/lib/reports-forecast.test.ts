@@ -43,10 +43,11 @@ describe("offer forecast", () => {
       ["Fernway", "round-1", 33],
       ["Kestrel", "heard-back", 25],
     ]);
-    expect(forecast.offers).toBeCloseTo(1 / 3 + 1 / 4);
+    // At least one Offer: 1 minus the chance that neither ends in one.
+    expect(forecast.atLeastOne).toBeCloseTo(1 - (2 / 3) * (3 / 4));
   });
 
-  it("leaves a point fewer than 3 Closed applications reached out of the sum, as too early to tell", () => {
+  it("leaves a point fewer than 3 Closed applications reached out, as too early to tell", () => {
     expect(offerForecast(apps, today)!.tooEarly.map((app) => app.company)).toEqual(["Northwind"]);
   });
 

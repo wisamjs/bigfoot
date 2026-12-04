@@ -139,7 +139,7 @@ describe("Reports' Now, forecast and dry spell", () => {
       within(panel)
         .getAllByRole("heading", { level: 2 })
         .map((h) => h.textContent),
-    ).toEqual(["Nothing booked", "Your 1 active process adds up to about 0.3 offers"]);
+    ).toEqual(["Nothing booked", "Your 1 active process gives you about a 33% chance of an Offer"]);
     const bars = within(screen.getByRole("list", { name: "Chance of an Offer, by application" }));
     expect(bars.getAllByRole("listitem")).toHaveLength(1);
     expect(bars.getByText("Maple, round 1: 33% chance of an Offer")).toBeInTheDocument();
