@@ -1,6 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { changes, isDoc, isExtension } from "./code-changed.mjs";
+import { changes, isDoc, isExtension, report } from "./code-changed.mjs";
 
 const code = (paths: string[]) => changes(paths).code;
 
@@ -84,18 +83,16 @@ describe("isDoc and isExtension", () => {
 });
 
 describe("the command line", () => {
-  const run = (input: string) => execFileSync("node", ["scripts/code-changed.mjs"], { input, encoding: "utf8" }).trim();
-
   it("prints all false for .md-only paths", () => {
-    expect(run("README.md\ndocs/a.md\n")).toBe("code=false\napp=false\nextension=false");
+    expect(report("README.md\ndocs/a.md\n")).toBe("code=false\napp=false\nextension=false");
   });
 
   it("prints the app for app paths, and everything for no paths", () => {
-    expect(run("README.md\npackage.json\n")).toBe("code=true\napp=true\nextension=false");
-    expect(run("")).toBe("code=true\napp=true\nextension=true");
+    expect(report("README.md\npackage.json\n")).toBe("code=true\napp=true\nextension=false");
+    expect(report("")).toBe("code=true\napp=true\nextension=true");
   });
 
   it("prints the extension alone for extension paths", () => {
-    expect(run("extension/src/popup.js\n")).toBe("code=true\napp=false\nextension=true");
+    expect(report("extension/src/popup.js\n")).toBe("code=true\napp=false\nextension=true");
   });
 });

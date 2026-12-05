@@ -495,13 +495,16 @@ const eslintConfig = defineConfig([
   // with the core rule, still hold in test files.
   {
     files: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
+    // The repo project's tests beside their scripts (PROCESS_TESTS in vitest.config.mts).
+    ignores: ["scripts/commit-lock.test.ts", "e2e/signals.test.mts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
           paths: ["node:child_process", "child_process"].map((name) => ({
             name,
-            message: "A unit or component test doesn't start a process: a test that must run git or another tool goes in tests/config/.",
+            message:
+              "A unit or component test doesn't start a process: a test that must run git or another tool goes in the repo project (vitest.config.mts).",
           })),
         },
       ],

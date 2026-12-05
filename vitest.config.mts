@@ -3,7 +3,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { relative } from "node:path";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { BaseSequencer, type BrowserCommand, type TestSpecification } from "vitest/node";
 import { saveSnapshot as store, snapshotPath } from "./scripts/snapshot-store.mjs";
 
@@ -73,6 +73,12 @@ class SlowestFirst extends BaseSequencer {
   }
 }
 
+/**
+ * Tests of the repo's tooling beside their scripts that must start a process: a lock held across
+ * processes, and shutting down on a signal. They run with tests/ (eslint.config.mjs exempts them too).
+ */
+const PROCESS_TESTS = ["scripts/commit-lock.test.ts", "e2e/signals.test.mts"];
+
 const resolve = { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } };
 
 export default defineConfig({
@@ -88,16 +94,17 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
+          exclude: [...configDefaults.exclude, ...PROCESS_TESTS],
           setupFiles: ["./src/test/clock.ts"],
         },
       },
-      // That the repo's config and layout do what they claim, running the real tool (git, ESLint)
-      // where it must: `npm run test:config`, outside the unit tests and their coverage.
+      // That the repo's config, layout, and tooling do what they claim, running the real tool (git,
+      // ESLint, Node) where they must: `npm run test:repo`, outside the unit tests and their coverage.
       {
         test: {
-          name: "config",
+          name: "repo",
           environment: "node",
-          include: ["tests/**/*.test.ts"],
+          include: ["tests/**/*.test.ts", ...PROCESS_TESTS],
         },
       },
       // The Chrome extension's plain JavaScript, in Node; a test that needs a DOM asks for

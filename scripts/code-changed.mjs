@@ -47,9 +47,20 @@ export function changes(paths) {
   };
 }
 
+/**
+ * What the command line prints for the paths on its input, one per line: a `name=value` line
+ * each, which CI's `classify` job reads as its outputs.
+ * @param {string} input
+ */
+export function report(input) {
+  const paths = input.split("\n").filter((line) => line.trim() !== "");
+  return Object.entries(changes(paths))
+    .map(([name, value]) => `${name}=${value}`)
+    .join("\n");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
-  const paths = input.split("\n").filter((line) => line.trim() !== "");
-  for (const [name, value] of Object.entries(changes(paths))) console.log(`${name}=${value}`);
+  console.log(report(input));
 }

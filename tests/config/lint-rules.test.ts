@@ -345,12 +345,14 @@ describe("no process in a unit or component test", () => {
     ["scripts/pre-commit.test.ts", "node:child_process"],
     ["eslint-rules/comments.test.ts", "node:child_process"],
     ["e2e/browser.test.mts", "child_process"],
-  ])("refuse %s importing %s, pointing to tests/config/", async (filePath, source) => {
-    expect(await errors(source, filePath)).toEqual([expect.stringContaining("tests/config/")]);
+  ])("refuse %s importing %s, pointing to the repo project", async (filePath, source) => {
+    expect(await errors(source, filePath)).toEqual([expect.stringContaining("the repo project")]);
   });
 
-  it("let a config test, and a script, start one", async () => {
-    expect(await errors("node:child_process", "tests/config/vercel-ignore.test.ts")).toEqual([]);
-    expect(await errors("node:child_process", "scripts/pre-commit.mjs")).toEqual([]);
-  });
+  it.each(["tests/config/vercel-ignore.test.ts", "scripts/commit-lock.test.ts", "e2e/signals.test.mts", "scripts/pre-commit.mjs"])(
+    "let %s, in the repo project or a script, start one",
+    async (filePath) => {
+      expect(await errors("node:child_process", filePath)).toEqual([]);
+    },
+  );
 });
