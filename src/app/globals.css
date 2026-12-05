@@ -461,13 +461,18 @@
   letter-spacing: 0;
 }
 
+/*
+ * The page's colour is on <html>, not <body>, so it fills everything the browser draws past the
+ * page too: an overscroll, and the strip under an iPad's home indicator. theme.ts copies it into
+ * <meta name="theme-color"> for browsers that colour that strip from the meta.
+ */
 html {
+  background: var(--surface);
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
 }
 
 body {
-  background: var(--surface);
   color: var(--body);
   font-size: 16px;
   line-height: 1.7;

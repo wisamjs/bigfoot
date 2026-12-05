@@ -49,7 +49,7 @@ describe("which files a check looks at", () => {
   });
 
   it("runs types, tests, and story tests on the whole project, whatever is staged", () => {
-    for (const name of ["node-modules", "pytest", "openapi", "tsc", "test", "extension", "test-storybook"])
+    for (const name of ["node-modules", "pytest", "openapi", "tsc", "repo", "test", "extension", "test-storybook"])
       expect(pick(name, ["README.md"])).toBeUndefined();
   });
 });

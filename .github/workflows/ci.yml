@@ -27,7 +27,7 @@ jobs:
   # Everything without a database, cheapest first. Each step runs even when an earlier one failed,
   # so one red run names every problem. A PR that doesn't change the app stops after formatting.
   fast-checks:
-    name: "fast-checks: spelling, no tracked node_modules, formatting, Python lint, API unit tests, OpenAPI, types, ESLint, build"
+    name: "fast-checks: spelling, no tracked node_modules, formatting, Python lint, API unit tests, OpenAPI, types, ESLint, repo tests, build"
     needs: classify
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -58,6 +58,9 @@ jobs:
       - run: npm run typecheck
         if: ${{ !cancelled() && env.APP == 'true' }}
       - run: npm run lint
+        if: ${{ !cancelled() && env.APP == 'true' }}
+      # The tests of the repo's config, layout, and tooling, some running git, ESLint, or Node for real.
+      - run: npm run test:repo
         if: ${{ !cancelled() && env.APP == 'true' }}
       # Needs no secrets: only a Vercel Production build checks the environment (next.config.ts).
       - run: npm run build

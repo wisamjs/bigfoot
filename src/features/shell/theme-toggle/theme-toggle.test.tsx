@@ -43,13 +43,32 @@ function runThemeScript() {
   new Function(THEME_SCRIPT)();
 }
 
+/** Each mode's page colour, standing in for globals.css's --surface on <html>. */
+const LIGHT_PAGE = "lavenderblush";
+const DARK_PAGE = "purple";
+const pageColours = document.createElement("style");
+pageColours.textContent = `html { background-color: ${LIGHT_PAGE}; } html[data-theme="dark"] { background-color: ${DARK_PAGE}; }`;
+
+/** The page's theme-color meta tags: the script keeps exactly one. */
+function themeColourTags() {
+  return [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+}
+
+/** What the browser is told to draw outside the page, such as under an iPad's home indicator. */
+function themeColour() {
+  return themeColourTags()[0]?.content;
+}
+
 beforeEach(() => {
   delete html.dataset.theme;
   localStorage.clear();
+  document.head.append(pageColours);
 });
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  themeColourTags().forEach((meta) => meta.remove());
+  pageColours.remove();
 });
 
 describe("the theme script", () => {
@@ -78,6 +97,15 @@ describe("the theme script", () => {
     expect(html.dataset.theme).toBe("dark");
   });
 
+  it("gives the browser the page's colour in one theme-color meta, and changes it with the mode", () => {
+    const system = systemScheme(true);
+    runThemeScript();
+    expect(themeColour()).toBe(DARK_PAGE);
+    system.change(false);
+    expect(themeColour()).toBe(LIGHT_PAGE);
+    expect(themeColourTags()).toHaveLength(1);
+  });
+
   it("follows the system when storage is blocked", () => {
     localStorage.setItem(THEME_KEY, "light");
     blockStorage();
@@ -93,6 +121,7 @@ describe("restoreTheme", () => {
     systemScheme(false);
     restoreTheme();
     expect(html.dataset.theme).toBe("dark");
+    expect(themeColour()).toBe(DARK_PAGE);
   });
 });
 
@@ -108,10 +137,12 @@ describe("ThemeToggle", () => {
     expect(html.dataset.theme).toBe("dark");
     expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");
+    expect(themeColour()).toBe(DARK_PAGE);
 
     await user.click(toggle);
     expect(html.dataset.theme).toBe("light");
     expect(localStorage.getItem(THEME_KEY)).toBe("light");
+    expect(themeColour()).toBe(LIGHT_PAGE);
   });
 
   it("follows a change it didn't make, such as the system setting or another toggle", async () => {
