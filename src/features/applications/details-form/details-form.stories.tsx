@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, mocked, waitFor } from "storybook/test";
+import { expect, mocked, screen, waitFor } from "storybook/test";
 import { updateApplicationAction, updatePostingAction } from "@/app/applications/actions";
 import { application, posting } from "@/test/applications";
 import { dayOf } from "@/test/pages";
@@ -17,6 +17,7 @@ const lumen = application("lumen", {
   salary: "$210k–$240k",
   posting_url: "https://lumenbio.example/careers/em-ml-platform",
   applied_on: dayOf(-26),
+  source: "referral",
 });
 const alder = posting("alder", {
   company: "Alder & Finch",
@@ -38,6 +39,7 @@ export const AnApplication: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 2, name: "Details" })).toBeVisible();
     await expect(canvas.getByText("Applied")).toBeVisible();
+    await expect(canvas.getByText("Source").nextElementSibling).toHaveTextContent("Referral");
     await expect(canvas.getByText("Hidden")).toBeInTheDocument();
     await expect(canvas.getByRole("link")).toHaveAttribute("target", "_blank");
     await expect(canvas.queryByText("Ended")).not.toBeInTheDocument();
@@ -48,6 +50,7 @@ export const APosting: Story = {
   args: { app: alder },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("Applied")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Source")).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /^jobs\.ashbyhq\.com/ })).toBeVisible();
   },
 };
@@ -115,11 +118,25 @@ export const SaveADetail: Story = {
   },
 };
 
+export const ChangeTheSource: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
+    const source = canvas.getByRole("combobox", { name: /^Source/ });
+    await expect(source).toHaveTextContent("Referral");
+    await userEvent.click(source);
+    await screen.findByRole("listbox");
+    await userEvent.click(screen.getByRole("option", { name: "Cold contact" }));
+    await waitFor(() => expect(updateApplicationAction).toHaveBeenCalledWith("lumen", { source: "cold_contact" }));
+    await expect(source).toHaveTextContent("Cold contact");
+  },
+};
+
 export const EditingAPosting: Story = {
   args: { app: alder },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
     await expect(canvas.queryByText("Applied", { selector: "label" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("combobox", { name: /^Source/ })).not.toBeInTheDocument();
     const title = canvas.getByRole("textbox", { name: /^Title/ });
     await userEvent.clear(title);
     await userEvent.type(title, "Staff Platform Engineer");
@@ -160,6 +177,19 @@ export const Phone: Story = {
     // How long ago it was applied for shows from sm up only.
     await expect(canvas.getByRole("heading", { level: 2, name: "Details" })).toBeVisible();
     await expect(canvas.queryByText(/days ago/)).not.toBeVisible();
+  },
+};
+
+export const PhoneEditing: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit details" }));
+    // The Source Select spans the card like the text fields, and its longest choice fits.
+    const source = canvas.getByRole("combobox", { name: /^Source/ }).getBoundingClientRect();
+    const company = canvas.getByRole("textbox", { name: /^Company/ }).getBoundingClientRect();
+    await expect(source.width).toBeCloseTo(company.width, 0);
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
   },
 };
 

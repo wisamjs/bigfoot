@@ -32,6 +32,7 @@ from app.domain import (
     InterviewCategory,
     Location,
     Outcome,
+    Source,
     Status,
 )
 from app.job_boards import Board, Reason
@@ -227,6 +228,10 @@ OFFICE_DAYS = Field(
     examples=[3],
 )
 SALARY = Field(default=None, description="The pay range, as the job seeker writes it.", examples=["$120k–$140k"])
+SOURCE = (
+    "Source (GLOSSARY.md): how the job seeker came to apply: `posting` (applied to the posting), `referral`, "
+    "`recruiter` (a recruiter reached out), `cold_contact` (the job seeker reached out first), or `other`."
+)
 STATUS = "Where the application is in the job seeker's search (GLOSSARY.md, status): `active` or `closed`."
 APPLIED_ON = "When the job seeker applied."
 OUTCOME = (
@@ -390,6 +395,7 @@ class ApplicationCreate(BaseModel):
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
     )
+    source: Source = Field(default="posting", description=f"{SOURCE} Defaults to `posting`.", examples=["referral"])
     status: Status = Field(default="active", description=STATUS)
     outcome: Outcome | None = Field(default=None, description=OUTCOME)
     cause: Cause | None = Field(default=None, description=CAUSE, examples=["position_filled"])
@@ -444,6 +450,7 @@ class ApplicationFromLink(FromLink):
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Defaults to today.", examples=["2026-11-02"]
     )
+    source: Source = Field(default="posting", description=f"{SOURCE} Defaults to `posting`.", examples=["referral"])
 
 
 class PostingFromLink(FromLink):
@@ -512,6 +519,7 @@ class ApplicationPatch(BaseModel):
     applied_on: date | None = Field(
         default=None, description="When the job seeker applied. Cannot be cleared.", examples=["2026-11-02"]
     )
+    source: Source | None = Field(default=None, description=f"{SOURCE} Cannot be cleared.", examples=["referral"])
     status: Status | None = Field(default=None, description=f"{STATUS} Cannot be cleared.", examples=["closed"])
     outcome: Outcome | None = Field(default=None, description=OUTCOME, examples=["no_offer"])
     cause: Cause | None = Field(default=None, description=CAUSE, examples=["position_filled"])
@@ -532,7 +540,7 @@ class ApplicationPatch(BaseModel):
 
     @model_validator(mode="after")
     def _required_fields_not_cleared(self) -> "ApplicationPatch":
-        for name in ("company", "title", "applied_on", "status", "interviews"):
+        for name in ("company", "title", "applied_on", "source", "status", "interviews"):
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be cleared")
         return self
@@ -730,6 +738,7 @@ class Application(BaseModel):
     office_days: int | None = Field(description=OFFICE_DAYS.description, examples=OFFICE_DAYS.examples)
     salary: str | None = Field(description=SALARY.description, examples=SALARY.examples)
     applied_on: date = Field(description=APPLIED_ON, examples=["2026-11-02"])
+    source: Source = Field(description=SOURCE, examples=["referral"])
     status: Status = Field(description=STATUS)
     outcome: Outcome | None = Field(description=OUTCOME)
     cause: Cause | None = Field(description=CAUSE, examples=["position_filled"])

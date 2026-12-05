@@ -158,7 +158,7 @@ def create_application_from_link(
     details = from_link.details(body, read_posting)
     if not isinstance(details, dict):
         return details
-    return _insert(request, job_seeker, ApplicationCreate(**details, applied_on=body.applied_on))
+    return _insert(request, job_seeker, ApplicationCreate(**details, applied_on=body.applied_on, source=body.source))
 
 
 @router.patch(

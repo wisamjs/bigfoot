@@ -17,7 +17,16 @@ import {
   useDetails,
 } from "@/features/applications/details-fields/details-fields";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
-import { CAUSE_OPTIONS, isPosting, OUTCOME_OPTIONS, parseDay, postingHost, type Application, type Posting } from "@/lib/applications";
+import {
+  CAUSE_OPTIONS,
+  isPosting,
+  OUTCOME_OPTIONS,
+  parseDay,
+  postingHost,
+  SOURCE_OPTIONS,
+  type Application,
+  type Posting,
+} from "@/lib/applications";
 import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
 
@@ -26,6 +35,7 @@ const LABELS: Record<DetailField, string> = {
   company: "Company",
   title: "Title",
   applied_on: "Applied date",
+  source: "Source",
   closed_on: "Closed date",
   outcome_note: "Outcome note",
   location: "Location",
@@ -34,10 +44,10 @@ const LABELS: Record<DetailField, string> = {
   posting_url: "Posting link",
 };
 
-/** An application's dates and outcome note as saved; none for a posting, which has neither. */
-function savedEnding(app: Application | Posting): Pick<DetailValues, "applied_on" | "closed_on" | "outcome_note"> {
-  if (isPosting(app)) return { applied_on: "", closed_on: "", outcome_note: "" };
-  return { applied_on: app.applied_on, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
+/** An application's dates, source, and outcome note as saved; none for a posting, which has none of them. */
+function savedEnding(app: Application | Posting): Pick<DetailValues, "applied_on" | "source" | "closed_on" | "outcome_note"> {
+  if (isPosting(app)) return { applied_on: "", source: "", closed_on: "", outcome_note: "" };
+  return { applied_on: app.applied_on, source: app.source, closed_on: app.closed_on ?? "", outcome_note: app.outcome_note ?? "" };
 }
 
 /** The details as the application or posting has them saved: what each field is compared with when it's left. */
@@ -69,6 +79,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
     company: useSaveStatus(),
     title: useSaveStatus(),
     applied_on: useSaveStatus(),
+    source: useSaveStatus(),
     closed_on: useSaveStatus(),
     outcome_note: useSaveStatus(),
     location: useSaveStatus(),
@@ -163,7 +174,7 @@ export function DetailsCard({ app }: { app: Application | Posting }) {
 }
 
 /**
- * The details as text: the applied date and how long ago (none for a posting), when a Closed application ended, the salary
+ * The details as text: the applied date and how long ago, and the source (neither for a posting), when a Closed application ended, the salary
  * behind Reveal, and the posting link. A detail not added yet is an add link (hierarchy.md,
  * Hierarchy 5), which `onAdd` opens the fields at.
  */
@@ -175,6 +186,7 @@ function DetailsText({ app, onAdd }: { app: Application | Posting; onAdd: (name:
           <AppliedOn date={app.applied_on} />
         </Detail>
       )}
+      {!isPosting(app) && <Detail term="Source">{SOURCE_OPTIONS[app.source].label}</Detail>}
       {!isPosting(app) && app.status === "closed" && (
         <Detail term="Ended">
           <Ended app={app} onAdd={() => onAdd("closed_on")} />

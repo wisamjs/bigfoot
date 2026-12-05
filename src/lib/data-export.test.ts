@@ -15,6 +15,7 @@ function application(overrides: Partial<Application> = {}): Application {
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
+    source: "posting",
     status: "active",
     outcome: null,
     cause: null,
@@ -76,6 +77,7 @@ describe("applicationsCsv", () => {
       applicationsCsv([
         application({
           company: "Café, Inc.",
+          source: "referral",
           status: "closed",
           outcome: "no_offer",
           cause: "not_the_right_fit",
@@ -149,6 +151,7 @@ describe("applicationsCsv", () => {
       Location: "",
       Salary: "",
       "Applied date": "2026-11-01",
+      Source: "Referral",
       Status: "Closed",
       Outcome: "No offer",
       Cause: "Not the right fit",

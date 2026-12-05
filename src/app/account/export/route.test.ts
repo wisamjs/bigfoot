@@ -60,6 +60,7 @@ function app(id: string, company: string): Application {
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
+    source: "posting",
     status: "active",
     outcome: null,
     cause: null,

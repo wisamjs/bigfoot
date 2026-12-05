@@ -10,6 +10,7 @@ import {
   CAUSE_OPTIONS,
   OUTCOME_OPTIONS,
   participantText,
+  SOURCE_OPTIONS,
   STATUS_OPTIONS,
   type Application,
   type Interview,
@@ -61,6 +62,7 @@ const CSV_COLUMNS: {
   { header: "Location", value: locationText },
   { header: "Salary", value: (a) => a.salary },
   { header: "Applied date", value: (a) => a.applied_on },
+  { header: "Source", value: (a) => SOURCE_OPTIONS[a.source].label },
   { header: "Status", value: (a) => STATUS_OPTIONS[a.status].label },
   {
     header: "Outcome",

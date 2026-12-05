@@ -72,6 +72,7 @@ describe("Add application", () => {
       company: "Birch",
       title: "Engineer",
       applied_on: todayLocal(),
+      source: "posting",
     });
     expect(push).toHaveBeenCalledWith("/applications?added=new-id");
   });
@@ -127,7 +128,11 @@ describe("Add application from a posting link (BIG-284)", () => {
     await user.type(within(form).getByLabelText("Posting link"), ` ${LINK} `);
     await user.click(within(form).getByRole("button", { name: "Add application" }));
 
-    expect(actions.createApplicationFromLinkAction).toHaveBeenCalledWith({ posting_url: LINK, applied_on: todayLocal() });
+    expect(actions.createApplicationFromLinkAction).toHaveBeenCalledWith({
+      posting_url: LINK,
+      applied_on: todayLocal(),
+      source: "posting",
+    });
     expect(actions.createApplicationAction).not.toHaveBeenCalled();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/applications?added=new-id"));
     expect(showToast).toHaveBeenCalledWith(
@@ -147,6 +152,7 @@ describe("Add application from a posting link (BIG-284)", () => {
       company: "Dunder Mifflin Paper",
       title: "EM",
       applied_on: todayLocal(),
+      source: "posting",
     });
   });
 

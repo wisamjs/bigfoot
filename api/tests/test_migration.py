@@ -1,6 +1,6 @@
 """Migrations that change what job seekers already recorded: interviews, locations, interview dates and notes, closed
-dates, interview categories, Shortlisted applications moving to postings, statuses, outcomes and causes, and
-interviews that didn't happen becoming Cancelled."""
+dates, interview categories, Shortlisted applications moving to postings, statuses, outcomes and causes,
+interviews that didn't happen becoming Cancelled, and every application getting a source."""
 
 from datetime import UTC
 
@@ -535,3 +535,36 @@ def test_a_closed_applications_undated_interviews_become_cancelled_and_no_date_i
         ("scheduled", False, False),
         ("unscheduled", True, False),
     ]
+
+
+SOURCE = "20261208000000_add_application_source.sql"
+
+
+@pytest.mark.rebuilds_schema
+def test_every_existing_application_gets_the_posting_source_and_no_other_value_is_stored(settings):
+    before = [m for m in sorted(MIGRATIONS.glob("*.sql")) if m.name < SOURCE]
+    schema = sql.Identifier(TEST_SCHEMA)
+    with psycopg.connect(settings.database_url, prepare_threshold=None, autocommit=True) as conn:
+        conn.execute(sql.SQL("drop schema if exists {} cascade").format(schema))
+        conn.execute(sql.SQL("create schema {}").format(schema))
+        conn.execute(sql.SQL("set search_path to {}").format(schema))
+        for migration in before:
+            conn.execute(migration.read_text())
+
+        for company, status, outcome in (("going", "active", None), ("ended", "closed", "no_offer")):
+            conn.execute(
+                "insert into applications (job_seeker_id, company, title, applied_on, status, outcome)"
+                " values ('alice', %s, 't', '2026-11-01', %s, %s)",
+                (company, status, outcome),
+            )
+
+        conn.execute((MIGRATIONS / SOURCE).read_text())
+
+        rows = conn.execute("select company, source from applications order by company").fetchall()
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("update applications set source = 'applied' where company = 'going'")
+        with pytest.raises(psycopg.errors.NotNullViolation):
+            conn.execute("update applications set source = null where company = 'going'")
+        conn.execute("update applications set source = 'cold_contact' where company = 'going'")
+
+    assert rows == [("ended", "posting"), ("going", "posting")]

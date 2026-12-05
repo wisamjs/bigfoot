@@ -1,13 +1,14 @@
 // Which roles reply (GLOSSARY.md, Reports): how often each kind of role has heard back, all time,
 // so the job seeker aims where companies answer. Worked out each time, never stored.
-import { LOCATION_OPTIONS, postingHost, type Application } from "@/lib/applications";
+import { LOCATION_OPTIONS, postingHost, SOURCE_OPTIONS, SOURCES, type Application, type Source } from "@/lib/applications";
 import { heardBack, tooNewToCount, usualWait } from "@/lib/reports";
 
 /** The ways applications are grouped, in the order the card lists them. */
-export const GROUPINGS = ["level", "location", "salary", "board"] as const;
+export const GROUPINGS = ["source", "level", "location", "salary", "board"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
 export const GROUPING_LABELS: Record<Grouping, string> = {
+  source: "How you applied",
   level: "Level in the title",
   location: "Location",
   salary: "Salary on the posting",
@@ -84,6 +85,7 @@ export function boardGroup(url: string | null): string {
 }
 
 const GROUP_OF: Record<Grouping, (app: Application) => string> = {
+  source: (app) => SOURCE_OPTIONS[app.source].label,
   level: (app) => levelGroup(app.title),
   location: (app) => (app.location ? LOCATION_OPTIONS[app.location].label : NO_LOCATION),
   salary: (app) => salaryGroup(app.salary),
@@ -119,7 +121,7 @@ function gap({ grouping, groups }: RoleGrouping): Gap[] {
     : [];
 }
 
-/** Heard-back rates by level, location, salary, and job board, all time, over applications not too new to count. */
+/** Heard-back rates by source, level, location, salary, and job board, all time, over applications not too new to count. */
 export function whichRolesReply(applications: Application[], today: Date): WhichRolesReply {
   const tooNew = tooNewToCount(usualWait(applications), today);
   const counted = applications.filter((app) => !tooNew(app));
@@ -133,8 +135,25 @@ export function whichRolesReply(applications: Application[], today: Date): Which
   };
 }
 
+/** A source as a gap's sentence names it, as its subject and as what it's compared with. */
+const SOURCE_WORDS: Record<Source, { subject: string; object: string }> = {
+  posting: { subject: "Applications to the posting", object: "applications to the posting" },
+  referral: { subject: "Referrals", object: "referrals" },
+  recruiter: { subject: "Roles a recruiter brought", object: "roles a recruiter brought" },
+  cold_contact: { subject: "Cold contacts", object: "cold contacts" },
+  other: { subject: "Applications made another way", object: "those made another way" },
+};
+
+/** The source a group's name, its label, stands for. */
+function sourceNamed(name: string): Source {
+  const source = SOURCES.find((s) => SOURCE_OPTIONS[s].label === name);
+  if (!source) throw new Error(`No source is labelled ${name}`);
+  return source;
+}
+
 /** A group as the subject of a gap's sentence: the group that replies less. */
 const SUBJECTS: Record<Grouping, (name: string) => string> = {
+  source: (name) => SOURCE_WORDS[sourceNamed(name)].subject,
   level: (name) => (name === NO_LEVEL ? "Roles with no level" : `${name} roles`),
   location: (name) => (name === NO_LOCATION ? "Roles with no location" : `${name} roles`),
   salary: (name) => (name === NO_SALARY ? "Roles with no salary listed" : `Roles paying ${name}`),
@@ -143,6 +162,7 @@ const SUBJECTS: Record<Grouping, (name: string) => string> = {
 
 /** A group as what a gap's sentence compares with: the group that replies most. */
 const OBJECTS: Record<Grouping, (name: string) => string> = {
+  source: (name) => SOURCE_WORDS[sourceNamed(name)].object,
   level: (name) => (name === NO_LEVEL ? "those with no level" : name),
   location: (name) => (name === NO_LOCATION ? "those with no location" : name),
   salary: (name) => (name === NO_SALARY ? "those with no salary listed" : name),

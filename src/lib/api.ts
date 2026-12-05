@@ -124,6 +124,7 @@ const FIELD_LABELS: Record<string, string> = {
   office_days: "Days in office",
   salary: "Salary",
   applied_on: "Applied date",
+  source: "Source",
   status: "Status",
   outcome: "Outcome",
   cause: "Cause",
@@ -414,7 +415,7 @@ export type FromLinkFields = { posting_url: string; company?: string; title?: st
  * `applied_on`. A link that gives no posting throws an ApiError with its `postingProblem`, unless the
  * company and title were both sent.
  */
-export function createApplicationFromLink(jobSeekerId: string, fields: FromLinkFields & { applied_on: string }) {
+export function createApplicationFromLink(jobSeekerId: string, fields: FromLinkFields & Pick<NewApplication, "applied_on" | "source">) {
   return request<Application>(jobSeekerId, "/applications/from-link", { method: "POST", body: fields });
 }
 

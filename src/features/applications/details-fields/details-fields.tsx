@@ -2,7 +2,22 @@
 
 import { ExternalLink as ExternalLinkIcon, Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Button, DatePicker, ExternalLink, Field, invalidProps, Input, Textarea, ToggleGroup, ToggleGroupItem } from "@/components/ui";
+import {
+  Button,
+  DatePicker,
+  ExternalLink,
+  Field,
+  invalidProps,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/components/ui";
 import { PLACEHOLDERS } from "@/features/applications/placeholders/placeholders";
 import {
   APPLICATION_MAX_LENGTHS,
@@ -10,6 +25,8 @@ import {
   LOCATION_OPTIONS,
   LOCATIONS,
   OFFICE_DAYS,
+  SOURCE_OPTIONS,
+  SOURCES,
   type Application,
   type Posting,
 } from "@/lib/applications";
@@ -19,6 +36,7 @@ export const DETAIL_FIELDS = [
   "company",
   "title",
   "applied_on",
+  "source",
   "closed_on",
   "outcome_note",
   "location",
@@ -293,6 +311,41 @@ export function FormAlert({ message }: { message: string | null }) {
   );
 }
 
+/** Source (GLOSSARY.md): how the job seeker came to apply. Picking one commits it. */
+export function SourceField({
+  details,
+  onCommit,
+  status,
+}: {
+  details: Details;
+  onCommit?: (name: DetailField, value: string) => void;
+  status?: ReactNode;
+}) {
+  const { id, values, set, fieldErrors } = details;
+  return (
+    <Field id={`${id}-source`} label="Source" error={fieldErrors.source} status={status}>
+      <Select
+        value={values.source}
+        onValueChange={(value) => {
+          set("source", value);
+          onCommit?.("source", value);
+        }}
+      >
+        <SelectTrigger id={`${id}-source`} className="w-full" {...invalidProps(`${id}-source-error`, fieldErrors.source)}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SOURCES.map((source) => (
+            <SelectItem key={source} value={source}>
+              {SOURCE_OPTIONS[source].label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
 /**
  * When it was applied for (none for a posting) and, once Closed, when it ended and the
  * outcome note.
@@ -325,6 +378,7 @@ function WhenFields({
           />
         </Field>
       )}
+      {!(app && isPosting(app)) && <SourceField details={details} onCommit={onCommit} status={field("source").status} />}
       {app && !isPosting(app) && app.status === "closed" && (
         <>
           <Field label="Closed date" {...field("closed_on")}>

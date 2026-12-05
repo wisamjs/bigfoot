@@ -54,6 +54,8 @@ import {
   participantText,
   withParticipants,
   OUTCOMES,
+  SOURCE_OPTIONS,
+  SOURCES,
   STATUS_OPTIONS,
   STATUSES,
   type Application,
@@ -93,6 +95,7 @@ function application(id: string, overrides: Partial<Application>): Application {
     office_days: null,
     salary: null,
     applied_on: "2026-11-01",
+    source: "posting",
     status: "active",
     outcome: null,
     cause: null,
@@ -394,6 +397,7 @@ describe.each([
   ["Status", STATUSES, STATUS_OPTIONS],
   ["Outcome", OUTCOMES, OUTCOME_OPTIONS],
   ["Location", LOCATIONS, LOCATION_OPTIONS],
+  ["Source", SOURCES, SOURCE_OPTIONS],
   ["InterviewCategory", INTERVIEW_CATEGORIES, INTERVIEW_CATEGORY_OPTIONS],
 ] as const)("%s options", (name, values, options) => {
   it("match the API's allowed values, in order", () => {

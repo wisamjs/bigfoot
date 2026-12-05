@@ -77,6 +77,7 @@ export const Add: Story = {
         company: "Shopify",
         title: "Senior Developer",
         applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        source: "posting",
       }),
     );
   },
@@ -140,6 +141,7 @@ export const AddFromLink: Story = {
       expect(createApplicationFromLinkAction).toHaveBeenCalledWith({
         posting_url: LINK,
         applied_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        source: "posting",
       }),
     );
   },

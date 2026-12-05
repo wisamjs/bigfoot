@@ -19,6 +19,7 @@ import {
   OUTCOMES,
   PARTICIPANT_MAX_LENGTHS,
   PARTICIPANTS_PER_INTERVIEW_MAX,
+  SOURCES,
   STATUSES,
   type ApplicationFields,
   type Cause,
@@ -39,6 +40,7 @@ const OUTCOME_SET = new Set<unknown>(OUTCOMES);
 const CAUSE_SET = new Set<unknown>(CAUSES);
 const CATEGORY_SET = new Set<unknown>(INTERVIEW_CATEGORIES);
 const LOCATION_SET = new Set<unknown>(LOCATIONS);
+const SOURCE_SET = new Set<unknown>(SOURCES);
 const OFFICE_DAYS_SET = new Set<unknown>(OFFICE_DAYS);
 
 const APPLICATION_LABELS: Record<keyof ApplicationFields, string> = {
@@ -49,6 +51,7 @@ const APPLICATION_LABELS: Record<keyof ApplicationFields, string> = {
   office_days: "Days in office",
   salary: "Salary",
   applied_on: "Applied date",
+  source: "Source",
   status: "Status",
   outcome: "Outcome",
   cause: "Cause",
@@ -201,6 +204,23 @@ function answerError(answer: unknown, ids: Set<unknown>): string | null {
   return typeof at === "string" && isTimestamp(at) ? null : "Enter when it happened.";
 }
 
+/** The applied date, the source, and the closed date, each when sent. */
+function datesAndSourceErrors(fields: ApplicationInput): FieldErrors {
+  const errors: FieldErrors = {};
+  // Optional when creating (the API defaults it to today), but never cleared once set.
+  if ("applied_on" in fields && (typeof fields.applied_on !== "string" || !isIsoDate(fields.applied_on))) {
+    errors.applied_on = "Enter the date you applied.";
+  }
+  // Optional when creating (the API defaults it to Applied to the posting), but never cleared.
+  if ("source" in fields && !SOURCE_SET.has(fields.source)) errors.source = "Choose how you applied.";
+  // Optional, and only for a Closed application: the API checks that against the saved status.
+  const closedOn = fields.closed_on;
+  if (closedOn !== undefined && closedOn !== null && (typeof closedOn !== "string" || !isIsoDate(closedOn))) {
+    errors.closed_on = "Enter the date it ended.";
+  }
+  return errors;
+}
+
 /**
  * Problems with an application's fields. `creating` checks a whole new application, so Company
  * and Title are required; otherwise only the fields given are checked, as a change.
@@ -211,15 +231,7 @@ export function applicationErrors(input: unknown, { creating }: { creating: bool
   const errors: FieldErrors = unknownFields(input, [...Object.keys(APPLICATION_LABELS), "interviews"]);
   Object.assign(errors, answersErrors(fields, creating));
   Object.assign(errors, applicationTextErrors(fields, creating), locationErrors(fields));
-  // Optional when creating (the API defaults it to today), but never cleared once set.
-  if ("applied_on" in fields && (typeof fields.applied_on !== "string" || !isIsoDate(fields.applied_on))) {
-    errors.applied_on = "Enter the date you applied.";
-  }
-  // Optional, and only for a Closed application: the API checks that against the saved status.
-  const closedOn = fields.closed_on;
-  if (closedOn !== undefined && closedOn !== null && (typeof closedOn !== "string" || !isIsoDate(closedOn))) {
-    errors.closed_on = "Enter the date it ended.";
-  }
+  Object.assign(errors, datesAndSourceErrors(fields));
   return Object.assign(errors, statusErrors(fields, creating));
 }
 
@@ -244,12 +256,12 @@ export function postingErrors(input: unknown, { creating }: { creating: boolean 
 export function fromLinkErrors(input: unknown, { applying }: { applying: boolean }): FieldErrors {
   if (typeof input !== "object" || input === null) return { form: "Nothing to save." };
   const { posting_url: link, ...details } = input as Record<string, unknown>;
-  const errors = unknownFields(input, ["posting_url", "company", "title", ...(applying ? ["applied_on"] : [])]);
+  const errors = unknownFields(input, ["posting_url", "company", "title", ...(applying ? ["applied_on", "source"] : [])]);
   if (typeof link !== "string" || link.trim() === "") errors.posting_url = LINK_OR_DETAILS;
   else if (link.length > APPLICATION_MAX_LENGTHS.posting_url)
     errors.posting_url = tooLong("Posting link", APPLICATION_MAX_LENGTHS.posting_url);
-  const { company, title, applied_on } = applicationErrors(details, { creating: false });
-  return Object.fromEntries(Object.entries({ company, title, applied_on, ...errors }).filter(([, problem]) => problem));
+  const { company, title, applied_on, source } = applicationErrors(details, { creating: false });
+  return Object.fromEntries(Object.entries({ company, title, applied_on, source, ...errors }).filter(([, problem]) => problem));
 }
 
 /**

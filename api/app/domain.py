@@ -31,6 +31,10 @@ Cause = Literal[
 ]
 OFFER_CAUSES = frozenset({"accepted", "declined_offer"})
 
+# Source (GLOSSARY.md): how the job seeker came to apply. Every application has one, `posting` unless they say
+# otherwise.
+Source = Literal["posting", "referral", "recruiter", "cold_contact", "other"]
+
 # Interview category (GLOSSARY.md, docs/adr/0007): what an interview assesses. Fixed, so a
 # takeaway for next time can match across applications on it.
 InterviewCategory = Literal[

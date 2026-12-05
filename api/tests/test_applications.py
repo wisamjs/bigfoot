@@ -58,6 +58,27 @@ def test_rejects_tokens_signed_with_another_secret(client):
 def test_create_applies_defaults(client, token):
     app = create(client, token())
     assert app["status"] == "active" and app["outcome"] is None
+
+
+def test_an_application_is_applied_to_the_posting_unless_another_source_is_sent(client, token):
+    assert create(client, token())["source"] == "posting"
+    referred = create(client, token(), source="referral")
+    assert referred["source"] == "referral"
+    assert [a["source"] for a in client.get("/applications", headers=token()).json()] == ["posting", "referral"]
+
+
+def test_a_source_is_one_of_the_choices(client, token):
+    res = client.post("/applications", json={**NEW, "source": "applied"}, headers=token())
+    assert res.status_code == 422
+    assert res.json()["detail"][0]["loc"] == ["body", "source"]
+
+
+def test_patch_changes_the_source_but_never_clears_it(client, token):
+    app = create(client, token())
+    url = f"/applications/{app['id']}"
+    assert client.patch(url, json={"source": "cold_contact"}, headers=token()).json()["source"] == "cold_contact"
+    res = client.patch(url, json={"source": None}, headers=token())
+    assert res.status_code == 422 and "source cannot be cleared" in res.text
     # The UI always sends the job seeker's local date; this server default is the UTC date.
     assert app["applied_on"] == datetime.now(UTC).date().isoformat()
     assert app["interviews"] == []
