@@ -106,6 +106,7 @@ exports[`lint rules on for src/components/ui/modal/modal.test.tsx > match the sn
   "@typescript-eslint/no-namespace",
   "@typescript-eslint/no-non-null-asserted-optional-chain",
   "@typescript-eslint/no-require-imports",
+  "@typescript-eslint/no-restricted-imports",
   "@typescript-eslint/no-this-alias",
   "@typescript-eslint/no-unnecessary-type-constraint",
   "@typescript-eslint/no-unsafe-declaration-merging",

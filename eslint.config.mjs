@@ -490,6 +490,27 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // A unit or component test never starts a process (CODING_STANDARDS.md, "Which layer a frontend
+  // test goes in"). The typescript-eslint copy of the rule, so the import boundaries above, set
+  // with the core rule, still hold in test files.
+  {
+    files: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
+    // The repo project's tests beside their scripts (PROCESS_TESTS in vitest.config.mts).
+    ignores: ["scripts/commit-lock.test.ts", "e2e/signals.test.mts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: ["node:child_process", "child_process"].map((name) => ({
+            name,
+            message:
+              "A unit or component test doesn't start a process: a test that must run git or another tool goes in the repo project (vitest.config.mts).",
+          })),
+        },
+      ],
+    },
+  },
+
   // Testing Library and jest-dom, in component tests only.
   { ...asErrors(testingLibrary.configs["flat/react"]), files: componentTestFiles },
   { ...asErrors(jestDom.configs["flat/recommended"]), files: componentTestFiles },

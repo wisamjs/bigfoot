@@ -17,7 +17,15 @@ const ignoreCommand = (project: string) =>
 const env: NodeJS.ProcessEnv = { ...process.env };
 for (const name of Object.keys(env).filter((name) => name.startsWith("GIT_"))) delete env[name];
 
+/** The repo a test works in: the last newRepo(). */
 let repo: string;
+const repos: string[] = [];
+/** A new, empty repo in a folder of its own, which afterEach removes. */
+function newRepo() {
+  repo = mkdtempSync(join(tmpdir(), "vercel-ignore-"));
+  repos.push(repo);
+  git("init", "-q");
+}
 const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8", env });
 function commit(...files: string[]) {
   for (const file of files) {
@@ -33,12 +41,14 @@ function builds(project: keyof typeof PROJECTS) {
   return run.status !== 0;
 }
 
+const BASE = ["package.json", "api/index.py", "extension/manifest.json"];
 beforeEach(() => {
-  repo = mkdtempSync(join(tmpdir(), "vercel-ignore-"));
-  git("init", "-q");
-  commit("package.json", "api/index.py", "extension/manifest.json");
+  newRepo();
+  commit(...BASE);
 });
-afterEach(() => rmSync(repo, { recursive: true, force: true }));
+afterEach(() => {
+  for (const folder of repos.splice(0)) rmSync(folder, { recursive: true, force: true });
+});
 
 describe.each(Object.keys(PROJECTS) as (keyof typeof PROJECTS)[])("the %s project", (project) => {
   it("skips a commit only under extension/", () => {
@@ -57,9 +67,10 @@ describe.each(Object.keys(PROJECTS) as (keyof typeof PROJECTS)[])("the %s projec
   });
 
   it("builds when there is no parent to compare with", () => {
-    rmSync(join(repo, ".git"), { recursive: true });
-    git("init", "-q");
-    commit("extension/src/popup.js");
+    // A fresh folder: deleting .git and running git init again in the same one failed on CI's
+    // runner with "could not parse HEAD".
+    newRepo();
+    commit(...BASE, "extension/src/popup.js");
     expect(builds(project)).toBe(true);
   });
 });
