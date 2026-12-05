@@ -87,8 +87,17 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts", "eslint-rules/**/*.test.ts", "e2e/**/*.test.mts"],
           setupFiles: ["./src/test/clock.ts"],
+        },
+      },
+      // That the repo's config and layout do what they claim, running the real tool (git, ESLint)
+      // where it must: `npm run test:config`, outside the unit tests and their coverage.
+      {
+        test: {
+          name: "config",
+          environment: "node",
+          include: ["tests/**/*.test.ts"],
         },
       },
       // The Chrome extension's plain JavaScript, in Node; a test that needs a DOM asks for

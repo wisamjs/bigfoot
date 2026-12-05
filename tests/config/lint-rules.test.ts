@@ -332,3 +332,25 @@ describe("the design system's components, never their raw elements (BIG-82)", ()
     expect(await errors("export const at = Date.now();\n", story)).toEqual([expect.stringContaining("reads the real clock")]);
   });
 });
+
+describe("no process in a unit or component test", () => {
+  async function errors(source: string, filePath: string) {
+    const [result] = await eslint.lintText(`import { execFileSync } from "${source}";\nexport { execFileSync };\n`, { filePath });
+    return result.messages.filter((m) => m.ruleId === "@typescript-eslint/no-restricted-imports").map((m) => m.message);
+  }
+
+  it.each([
+    ["src/lib/api.test.ts", "node:child_process"],
+    ["src/components/ui/modal/modal.test.tsx", "child_process"],
+    ["scripts/pre-commit.test.ts", "node:child_process"],
+    ["eslint-rules/comments.test.ts", "node:child_process"],
+    ["e2e/browser.test.mts", "child_process"],
+  ])("refuse %s importing %s, pointing to tests/config/", async (filePath, source) => {
+    expect(await errors(source, filePath)).toEqual([expect.stringContaining("tests/config/")]);
+  });
+
+  it("let a config test, and a script, start one", async () => {
+    expect(await errors("node:child_process", "tests/config/vercel-ignore.test.ts")).toEqual([]);
+    expect(await errors("node:child_process", "scripts/pre-commit.mjs")).toEqual([]);
+  });
+});

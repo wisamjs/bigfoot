@@ -97,6 +97,12 @@ export const CHECKS = [
     parse: eslintErrors,
   },
   {
+    name: "config",
+    report: "config.json",
+    commands: (_, tmp) => [npmRun("test:config", ...vitestReport(tmp, "config.json"))],
+    parse: vitestErrors,
+  },
+  {
     name: "test",
     heavy: true,
     report: "test.json",
