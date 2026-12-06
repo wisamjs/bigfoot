@@ -28,6 +28,9 @@ REQUIRED_ENV = ("DATABASE_URL", "API_SECRET")
 # Variables the API checks but doesn't need. SENTRY_DSN is required in production only.
 OPTIONAL_ENV = ("SENTRY_DSN",)
 
+# bigfoot-prod's Supabase project ref. A Preview API must never reach it (docs/runbooks/database.md).
+PRODUCTION_DATABASE_REF = "bvgfhfuofzfmjmqyraee"
+
 
 def env_problems(env: Mapping[str, str]) -> list[str]:
     """Everything wrong with the environment; empty when it is fine."""
@@ -40,6 +43,8 @@ def env_problems(env: Mapping[str, str]) -> list[str]:
         problems.append("API_DOCS must not be true in production")
     if env.get("VERCEL_ENV") == "production" and not env.get("SENTRY_DSN", "").strip():
         problems.append("Missing in production: SENTRY_DSN (see .env.example)")
+    if env.get("VERCEL_ENV") == "preview" and PRODUCTION_DATABASE_REF in env.get("DATABASE_URL", ""):
+        problems.append("DATABASE_URL must not be the Production database in a Preview")
     schema = env.get("DB_SCHEMA", "public")
     if not re.fullmatch(r"[a-z_][a-z0-9_]*", schema):
         problems.append(f"Invalid DB_SCHEMA: {schema!r}")
