@@ -2,6 +2,7 @@
 
 import { Target } from "lucide-react";
 import { ChartCard } from "@/components/shared";
+import { Progress } from "@/components/ui";
 import { BarRows, barCells, ReportTable, type BarRow } from "@/features/reports/report-charts/report-charts";
 import { plural, type ForecastPoint, type OfferForecast as Forecast, type WeeklyTarget } from "@/lib/reports";
 
@@ -101,9 +102,7 @@ function WeeklyTargetBlock({ target: { perOffer, weekly, sent } }: { target: Wee
           </span>{" "}
           sent this week
         </p>
-        <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-surface">
-          <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.round((sent / weekly) * 100))}%` }} />
-        </span>
+        <Progress aria-hidden value={sent} max={weekly} />
       </div>
     </div>
   );

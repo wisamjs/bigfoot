@@ -278,6 +278,14 @@ export const applications = [lumen, tilth, northwind, fernway, quillon, cobalt, 
 /** The job search with a Ghosted application beside the Applied one. */
 export const ghostedApplications = [...applications, kestrel];
 
+/** Northwind's onsite moved three weeks out, so the calendar isn't running dry: Home's nudge is Fernway, Gone quiet. */
+export const bookedApplications = applications.map((app) =>
+  app.id === "northwind" ? { ...app, interviews: app.interviews.map((i, n) => (n === 1 ? { ...i, at: on(21, 9) } : i)) } : app,
+);
+
+/** Booked, without Fernway: nothing is past the usual wait, so Home's nudge is the weekly target. */
+export const calmApplications = bookedApplications.filter((app) => app.id !== "fernway");
+
 /** Only one heard back, so the usual wait is the 14-day fallback: Quillon is Applied, Kestrel Ghosted. */
 export const fewHeardBack = [fernway, quillon, kestrel];
 

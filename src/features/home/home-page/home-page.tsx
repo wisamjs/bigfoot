@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { AppShell } from "@/features/shell";
+import { NudgeCard } from "@/features/home/nudge-card/nudge-card";
 import { NextInterviewCard, NextInterviewCardSkeleton, NoApplications } from "@/features/applications";
 import { UpcomingInterviews, UpcomingInterviewsSkeleton } from "@/features/interviews";
 import { Card, CardHeader, CardTitle, Container, LoadingRegion } from "@/components/ui";
@@ -8,8 +9,8 @@ import { getStats, getUpcoming, prepTakeaways, type Application } from "@/lib/ap
 import type { CurrentUser } from "@/lib/current-user";
 
 /**
- * Home is for what's coming next: the next up card beside the interviews card. The applications
- * page holds the applications, so Home has no card of them.
+ * Home is for what's coming next: the next up card beside the interviews card, then the nudge. The
+ * applications page holds the applications, so Home has no card of them.
  */
 export function HomePage({ user, applications }: { user: CurrentUser; applications: Application[] }) {
   if (applications.length === 0) {
@@ -37,6 +38,7 @@ export function HomePage({ user, applications }: { user: CurrentUser; applicatio
           />
         )
       }
+      nudge={<NudgeCard applications={applications} />}
     >
       <InterviewsCard>
         <UpcomingInterviews upcoming={upcoming} waiting={getStats(applications).waiting} />
@@ -63,11 +65,20 @@ export function HomePageSkeleton() {
 }
 
 /**
- * Home's layout, shared by the page and its skeleton so they can't drift apart: a
- * screen-reader heading, then the next up card beside `children` on wide screens, above it on narrow
- * ones. With no next up card, `children` takes the whole row, leaving no empty column.
+ * Home's layout, shared by the page and its skeleton so they can't drift apart. With no next up card,
+ * `children` takes the whole row; the `nudge` sits above `children` under 1024 px, under both from there.
  */
-function HomeLayout({ user, nextUp, children }: { user?: CurrentUser; nextUp: ReactNode; children: ReactNode }) {
+function HomeLayout({
+  user,
+  nextUp,
+  nudge,
+  children,
+}: {
+  user?: CurrentUser;
+  nextUp: ReactNode;
+  nudge?: ReactElement;
+  children: ReactNode;
+}) {
   return (
     <AppShell user={user} current="/home">
       <main id="main" className="py-8 sm:pb-16">
@@ -77,6 +88,7 @@ function HomeLayout({ user, nextUp, children }: { user?: CurrentUser; nextUp: Re
           <h1 className="sr-only">Home</h1>
           <div className={cn("grid items-start gap-6", nextUp && "xl:grid-cols-[minmax(0,1fr)_23.75rem]")}>
             {nextUp}
+            {nudge !== undefined && <div className={cn("min-w-0 empty:hidden lg:order-last", nextUp && "xl:col-span-2")}>{nudge}</div>}
             {children}
           </div>
         </Container>

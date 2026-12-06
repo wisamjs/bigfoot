@@ -5,13 +5,8 @@ import Link from "next/link";
 import { useId } from "react";
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
 import { shortDay } from "@/lib/format";
-import { plural, type DrySpell } from "@/lib/reports";
+import { drySpellTitle, plural, type DrySpell } from "@/lib/reports";
 import { ADD_APPLICATION_HREF, POSTINGS_HREF } from "@/lib/routes";
-
-/** The heading: the last day booked, or nothing at all. */
-export function drySpellTitle({ lastBooked }: DrySpell): string {
-  return lastBooked === null ? "Nothing booked" : `Nothing booked after ${shortDay(lastBooked)}`;
-}
 
 /**
  * Dry-spell warning (GLOSSARY.md): nothing booked more than 14 days ahead, how long the job seeker's

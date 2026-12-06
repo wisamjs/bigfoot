@@ -55,8 +55,8 @@ export const PastTheTarget: Story = {
   args: { forecast: { ...forecast, target: { perOffer: 4, weekly: 1, sent: 3 } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText(/sent this week$/)).toHaveTextContent("3 of 1 sent this week");
-    const fill = canvasElement.querySelector<HTMLElement>("[style*='width: 100%']");
-    await expect(fill).not.toBeNull();
+    // The bar shows full, never past its end.
+    await expect(canvasElement.querySelector("[data-slot=progress]")).toHaveAttribute("data-state", "complete");
   },
 };
 

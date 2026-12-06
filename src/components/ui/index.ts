@@ -95,6 +95,7 @@ export {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover/popover";
+export { Progress } from "@/components/ui/progress/progress";
 export { FORMATS, RichTextEditor } from "@/components/ui/rich-text-editor/rich-text-editor";
 export { SaveStatus } from "@/components/ui/save-status/save-status";
 export { SectionHeader } from "@/components/ui/section-header/section-header";

@@ -21,6 +21,9 @@ export const SAVE_POSTING_HREF = `${ADD_APPLICATION_HREF}?${new URLSearchParams(
 /** The postings list. */
 export const POSTINGS_HREF = "/postings";
 
+/** Reports, on its Now tab, where Home's nudge and the applications list's summary line send the job seeker. */
+export const REPORTS_HREF = "/reports";
+
 /** Reports' Progress tab, where Your load and an application's This process card send the job seeker. */
 export const REPORTS_PROGRESS_HREF = "/reports?tab=progress";
 

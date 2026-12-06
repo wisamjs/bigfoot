@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, within } from "storybook/test";
 import { application } from "@/test/applications";
-import type { NeedsNudge, Nudge } from "@/lib/reports";
+import type { NeedsNudge, NeedsNudgeRow } from "@/lib/reports";
 import { NeedsANudge } from "@/features/reports/needs-a-nudge/needs-a-nudge";
 
 // Reports' first card, given its rows as worked out from the applications (src/lib/reports.ts).
 
-const ghosted = (company: string, title: string, days: number): Nudge => ({
+const ghosted = (company: string, title: string, days: number): NeedsNudgeRow => ({
   kind: "ghosted",
   application: application(company.toLowerCase(), { company, title }),
   days,
 });
-const fernway: Nudge = {
+const fernway: NeedsNudgeRow = {
   kind: "gone-quiet",
   application: application("fernway", { company: "Fernway", title: "Senior engineer" }),
   days: 15,
