@@ -423,11 +423,11 @@ export function ghostedIn(applications: Application[], today: Date): Ghosted {
  * quiet one, its days since its last Completed interview, that interview's round, and the usual
  * gap between rounds.
  */
-export type Nudge =
+export type NeedsNudgeRow =
   | { kind: "ghosted"; application: Application; days: number }
   | { kind: "gone-quiet"; application: Application; days: number; round: number; usually: number };
 
-export type NeedsNudge = { usual: UsualWait; nudges: Nudge[] };
+export type NeedsNudge = { usual: UsualWait; nudges: NeedsNudgeRow[] };
 
 /**
  * Needs a nudge (GLOSSARY.md): every Gone quiet application, then every Ghosted one, each longest
@@ -435,14 +435,15 @@ export type NeedsNudge = { usual: UsualWait; nudges: Nudge[] };
  */
 export function needsNudge(applications: Application[], today: Date): NeedsNudge {
   const usual = usualWait(applications);
-  const goneQuiet = applications.flatMap((app): Nudge[] => {
+  const goneQuiet = applications.flatMap((app): NeedsNudgeRow[] => {
     const quiet = goneQuietFor(app, usual, today);
     return quiet === null ? [] : [{ kind: "gone-quiet", application: app, ...quiet }];
   });
   const ghosted = applications
     .filter((app) => isGhosted(app, usual, today))
-    .map((app): Nudge => ({ kind: "ghosted", application: app, days: daysSince(app.applied_on, today) }));
-  const longestFirst = (a: Nudge, b: Nudge) => b.days - a.days || a.application.company.localeCompare(b.application.company);
+    .map((app): NeedsNudgeRow => ({ kind: "ghosted", application: app, days: daysSince(app.applied_on, today) }));
+  const longestFirst = (a: NeedsNudgeRow, b: NeedsNudgeRow) =>
+    b.days - a.days || a.application.company.localeCompare(b.application.company);
   return { usual, nudges: [...goneQuiet.toSorted(longestFirst), ...ghosted.toSorted(longestFirst)] };
 }
 
@@ -738,6 +739,11 @@ const FIRST_INTERVIEWS_NEEDED = 5;
  */
 export type DrySpell = { lastBooked: Date | null; firstInterview: number | null; fillsWeekOf: Date | null };
 
+/** The dry-spell warning's heading: the last day booked, or nothing at all. */
+export function drySpellTitle({ lastBooked }: DrySpell): string {
+  return lastBooked === null ? "Nothing booked" : `Nothing booked after ${shortDay(lastBooked)}`;
+}
+
 /** The dry-spell warning, or null when an interview is booked more than 14 days ahead or there are no applications. */
 export function drySpell(applications: Application[], today: Date): DrySpell | null {
   if (applications.length === 0) return null;
@@ -763,4 +769,36 @@ export function drySpell(applications: Application[], today: Date): DrySpell | n
 function daysToFirstInterview(app: Application): number | null {
   const first = app.interviews.flatMap((i) => (i.at === null ? [] : [dayOf(i.at)])).toSorted()[0];
   return first === undefined ? null : Math.max(0, calendarDaysBetween(parseDay(app.applied_on), parseDay(first)));
+}
+
+/** A Gone quiet row of Needs a nudge, which a nudge can hold as it is. */
+export type GoneQuietRow = Extract<NeedsNudgeRow, { kind: "gone-quiet" }>;
+
+/**
+ * Nudge (GLOSSARY.md): the one item from Reports' Now tab that Home shows. The dry-spell warning
+ * carries the weekly target, null until the job seeker has one; Ghosted carries how many and the
+ * usual wait they're past.
+ */
+export type Nudge =
+  | { kind: "dry-spell"; drySpell: DrySpell; target: WeeklyTarget | null }
+  | GoneQuietRow
+  | { kind: "ghosted"; count: number; usual: UsualWait }
+  | { kind: "weekly-target"; target: WeeklyTarget };
+
+/**
+ * The nudge, from the same helpers as the Now tab, in a fixed order: the dry-spell warning, the
+ * longest Gone quiet application, the Ghosted ones, then the weekly target while it isn't met this
+ * week. Null when none applies.
+ */
+export function pickNudge(applications: Application[], today: Date): Nudge | null {
+  const target = offerForecast(applications, today)?.target ?? null;
+  const spell = drySpell(applications, today);
+  if (spell !== null) return { kind: "dry-spell", drySpell: spell, target };
+  const { usual, nudges } = needsNudge(applications, today);
+  // Gone quiet rows come first, longest wait first.
+  const [first] = nudges;
+  if (first?.kind === "gone-quiet") return first;
+  if (first?.kind === "ghosted") return { kind: "ghosted", count: nudges.length, usual };
+  if (target !== null && target.sent < target.weekly) return { kind: "weekly-target", target };
+  return null;
 }

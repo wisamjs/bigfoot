@@ -43,7 +43,7 @@ A job seeker's search as a viewer sees it, at the share link's URL (`/journey/<i
 _Avoid_: shared view, shared home, public page, progress page
 
 **Home**:
-The page a signed-in job seeker lands on, at `/home`, reached from Bigfoot and the sidebar's Home, or the header's menu under 1024 px. It opens on the **next up card**, when there is one, beside the interviews card (the next three interviews after the next up card, and a link to the interviews page) on wide screens and above it on a phone; with no next up card, the interviews card takes the whole row. With no applications, Home is Bigfoot and "Add your first application" instead. It has no visible heading or summary line, and no card of applications: the applications page holds them. Its old address redirects here.
+The page a signed-in job seeker lands on, at `/home`, reached from Bigfoot and the sidebar's Home, or the header's menu under 1024 px. It opens on the **next up card**, when there is one, beside the interviews card (the next three interviews after the next up card, and a link to the interviews page) on wide screens and above it on a phone; with no next up card, the interviews card takes the whole row. The **nudge** sits between them under 1024 px and spans the row under both from there. With no applications, Home is Bigfoot and "Add your first application" instead. It has no visible heading or summary line, and no card of applications: the applications page holds them. Its old address redirects here.
 _Avoid_: home page (the signed-out page at `/` is the landing page), overview
 
 **Application**:
@@ -149,6 +149,10 @@ _Avoid_: stalled, stuck
 
 **Needs a nudge**:
 The Reports card listing every Ghosted and Gone quiet application, so the job seeker follows up or lets go. Headed "Past your usual wait", over a line saying what their usual wait is. Gone quiet rows come first, then Ghosted ones, each longest wait first, four at most, then "Show all 5 in applications", the applications list filtered to Ghosted. A Ghosted row has Close as No response, which opens the **Close dialog** on No offer and No response; a Gone quiet row has Open, to its application page. Left out when nothing is past the usual wait.
+
+**Nudge**:
+The one card on Home holding the most urgent item from Reports' Now tab, in a fixed order: dry-spell warning, Gone quiet, Ghosted, then the weekly target. Left out when none applies. Each has an icon, a one-line title, one line of detail, and See reports, which opens Reports' Now tab: the dry-spell warning, "Nothing booked after Dec 12", with "You usually get a first interview 9 days after applying. 3 of your 5 sent this week."; the longest Gone quiet application, "Fernway: 15 days since round 2", with "Your rounds are usually 7 days apart."; the Ghosted ones, "7 applications are Ghosted", with "Past your usual 18 days for a reply."; or the weekly target while it isn't met this week, "3 of 5 sent this week". The dry-spell warning and the weekly target show the weekly target's bar, once the job seeker has one. Left out on Home's empty state too.
+_Avoid_: alert, insight, tip
 
 **Offer forecast**:
 The chance that the job seeker's Active applications that have heard back lead to at least one Offer, as a whole percentage, on Reports' Now tab, with each application's own chance as a bar. An application's chance is the share of their own Closed applications, Withdrawn ones left out, that reached the same point (heard back, or round 1, 2, or 3 or later, by Completed interviews) and ended in an Offer; the headline's chance is 1 minus the product of each application's chance of no Offer. A point fewer than 3 of them reached is too early to tell, and its applications are named but left out. Never shown as a number of offers. Worked out each time, never stored, and only once they have an Offer.

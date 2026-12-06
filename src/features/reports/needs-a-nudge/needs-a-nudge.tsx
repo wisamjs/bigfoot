@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { Badge, Button, Card, CardHeader, CardTitle } from "@/components/ui";
 import { CloseAsNoResponse } from "@/features/applications";
-import { plural, type NeedsNudge, type Nudge, type UsualWait } from "@/lib/reports";
+import { plural, type NeedsNudge, type NeedsNudgeRow, type UsualWait } from "@/lib/reports";
 import { applicationHref, applicationsHref } from "@/lib/routes";
 
 /** The rows the card shows; its Show all link leads to the rest. */
@@ -59,7 +59,7 @@ export function usualWaitText({ firstReply, fromHistory, betweenRounds }: UsualW
  * One application: the company and its wait on one line, the role under them, and its action, which
  * drops below on a phone. Screen readers hear one sentence in place of the pieces.
  */
-function NudgeRow({ nudge }: { nudge: Nudge }) {
+function NudgeRow({ nudge }: { nudge: NeedsNudgeRow }) {
   const { application: app, days } = nudge;
   const waited = plural(days, "day", "days");
   const [detail, badge, spoken] =

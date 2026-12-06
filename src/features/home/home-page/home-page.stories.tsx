@@ -2,9 +2,12 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor, within } from "storybook/test";
 import {
   applications,
+  bookedApplications,
   brightwater,
+  calmApplications,
   DESKTOP,
   fernway,
+  kestrel,
   MOBILE,
   NARROW,
   PAGE,
@@ -82,6 +85,7 @@ const empty: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("link", { name: "Add your first application" })).toBeVisible();
     await expect(canvas.queryByRole("region", { name: "Interviews" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("link", { name: "See reports" })).not.toBeInTheDocument();
     await expectNoApplicationsCard(canvasElement);
   },
 };
@@ -194,6 +198,114 @@ const dateTbd: Story = {
 export const DateTbdDesktop: Story = { ...dateTbd, ...DESKTOP };
 export const DateTbdMobile: Story = { ...dateTbd, ...MOBILE };
 export const DateTbdNarrow: Story = { ...dateTbd, ...NARROW };
+
+const PHONE = { globals: { viewport: { value: "phone", isRotated: false } } } satisfies StoryObj;
+const BELOW_SIDEBAR = { globals: { viewport: { value: "belowSidebar", isRotated: false } } } satisfies StoryObj;
+const SIDEBAR = { globals: { viewport: { value: "sidebar", isRotated: false } } } satisfies StoryObj;
+/** `story` at `viewport`, in dark mode. */
+const dark = (story: Story, viewport: { globals: StoryObj["globals"] }): Story => ({
+  ...story,
+  globals: { ...viewport.globals, theme: "dark" },
+});
+
+/**
+ * The nudge named `name`: its icon and title on one line, See reports at least 44 px tall and
+ * opening Reports, and the page never scrolling sideways. Under 1024 px it sits between the next up
+ * card and the interviews card; from there it spans the row under both.
+ */
+async function expectNudge(canvasElement: HTMLElement, name: string) {
+  const nudge = await within(canvasElement).findByRole("region", { name });
+  const icon = nudge.querySelector("svg")!.getBoundingClientRect();
+  const title = within(nudge).getByRole("heading", { level: 2 }).getBoundingClientRect();
+  await expect(title.top).toBeLessThan(icon.bottom);
+  const link = within(nudge).getByRole("link", { name: "See reports" });
+  await expect(link).toHaveAttribute("href", "/reports");
+  await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  const doc = canvasElement.ownerDocument.documentElement;
+  await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+
+  const box = nudge.getBoundingClientRect();
+  const next = within(canvasElement)
+    .getByRole("region", { name: /Hiring Manager/ })
+    .getBoundingClientRect();
+  const interviews = within(canvasElement).getByRole("region", { name: "Interviews" }).getBoundingClientRect();
+  if (canvasElement.ownerDocument.defaultView!.innerWidth < 1024) {
+    await expect(box.top).toBeGreaterThan(next.bottom);
+    await expect(box.bottom).toBeLessThan(interviews.top);
+  } else {
+    await expect(box.top).toBeGreaterThan(Math.max(next.bottom, interviews.bottom));
+    await expect(box.left).toBeCloseTo(next.left, 0);
+    await expect(box.right).toBeCloseTo(Math.max(next.right, interviews.right), 0);
+  }
+  return nudge;
+}
+
+/** The calendar runs dry first: the weekly target's bar under the detail. */
+const nudgeDrySpell: Story = {
+  play: async ({ canvasElement }) => {
+    const nudge = await expectNudge(canvasElement, "Nothing booked after Nov 29");
+    await expect(nudge).toHaveTextContent("You usually get a first interview 9 days after applying. 0 of your 2 sent this week.");
+    await expect(within(nudge).getByRole("progressbar", { name: "0 of 2 sent this week" })).toBeVisible();
+  },
+};
+export const NudgeDrySpellDesktop: Story = { ...nudgeDrySpell, ...DESKTOP };
+export const NudgeDrySpellSidebar: Story = { ...nudgeDrySpell, ...SIDEBAR };
+export const NudgeDrySpellBelowSidebar: Story = { ...nudgeDrySpell, ...BELOW_SIDEBAR };
+export const NudgeDrySpellPhone: Story = { ...nudgeDrySpell, ...PHONE };
+export const NudgeDrySpellNarrow: Story = { ...nudgeDrySpell, ...NARROW };
+export const NudgeDrySpellPhoneDark: Story = dark(nudgeDrySpell, PHONE);
+export const NudgeDrySpellNarrowDark: Story = dark(nudgeDrySpell, NARROW);
+export const NudgeDrySpellDesktopDark: Story = dark(nudgeDrySpell, DESKTOP);
+
+/** Booked ahead, so the longest Gone quiet application, with no bar. */
+const nudgeGoneQuiet: Story = {
+  args: { applications: bookedApplications },
+  play: async ({ canvasElement }) => {
+    const nudge = await expectNudge(canvasElement, "Fernway Health: 13 days since round 1");
+    await expect(nudge).toHaveTextContent("Your rounds are usually 5 days apart.");
+    await expect(within(nudge).queryByRole("progressbar")).not.toBeInTheDocument();
+  },
+};
+export const NudgeGoneQuietDesktop: Story = { ...nudgeGoneQuiet, ...DESKTOP };
+export const NudgeGoneQuietPhone: Story = { ...nudgeGoneQuiet, ...PHONE };
+export const NudgeGoneQuietNarrow: Story = { ...nudgeGoneQuiet, ...NARROW };
+
+/** Nothing Gone quiet, so the Ghosted ones, counted. */
+const nudgeGhosted: Story = {
+  args: { applications: [...calmApplications, kestrel] },
+  play: async ({ canvasElement }) => {
+    const nudge = await expectNudge(canvasElement, "1 application is Ghosted");
+    await expect(nudge).toHaveTextContent("Past your usual 23 days for a reply.");
+    await expect(within(nudge).queryByRole("progressbar")).not.toBeInTheDocument();
+  },
+};
+export const NudgeGhostedDesktop: Story = { ...nudgeGhosted, ...DESKTOP };
+export const NudgeGhostedPhone: Story = { ...nudgeGhosted, ...PHONE };
+export const NudgeGhostedNarrow: Story = { ...nudgeGhosted, ...NARROW };
+
+/** Nothing past the usual wait, so the weekly target, not yet met, with its bar. */
+const nudgeWeeklyTarget: Story = {
+  args: { applications: calmApplications },
+  play: async ({ canvasElement }) => {
+    const nudge = await expectNudge(canvasElement, "0 of 2 sent this week");
+    await expect(nudge).toHaveTextContent("At your rates, one offer takes about 6 applications.");
+    await expect(within(nudge).getByRole("progressbar", { name: "0 of 2 sent this week" })).toBeVisible();
+  },
+};
+export const NudgeWeeklyTargetDesktop: Story = { ...nudgeWeeklyTarget, ...DESKTOP };
+export const NudgeWeeklyTargetPhone: Story = { ...nudgeWeeklyTarget, ...PHONE };
+export const NudgeWeeklyTargetNarrowDark: Story = dark(nudgeWeeklyTarget, NARROW);
+
+/** No Offer yet, so no weekly target, and nothing else applies: no nudge. */
+const nudgeNone: Story = {
+  args: { applications: calmApplications.filter((app) => app.id !== "cobalt") },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("region", { name: "Interviews" })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "See reports" })).not.toBeInTheDocument();
+  },
+};
+export const NudgeNoneDesktop: Story = { ...nudgeNone, ...DESKTOP };
+export const NudgeNonePhone: Story = { ...nudgeNone, ...PHONE };
 
 /** While the applications load: the next up card beside the interviews card, in skeleton shapes. */
 const loading: Story = {
