@@ -22,7 +22,7 @@ from app.models import (
     check_office_days,
     check_outcome,
 )
-from app.queries import COLUMNS, application_views, make_room, pool
+from app.queries import COLUMNS, application_views, job_seeker_applications, make_room, pool
 from app.responses import APPLICATION_NOT_FOUND, TOO_MANY_REQUESTS, UNAUTHORIZED
 
 router = APIRouter(prefix="/applications", tags=["Applications"], responses={**UNAUTHORIZED, **TOO_MANY_REQUESTS})
@@ -100,11 +100,7 @@ def _check(application: dict[str, Any]) -> None:
 def list_applications(request: Request, job_seeker: JobSeekerId) -> list[Application]:
     """Every application of the job seeker, oldest first, each with its interviews and Waiting data."""
     with pool(request).connection() as conn, conn.transaction():
-        rows = conn.execute(
-            sql.SQL("select {} from applications where job_seeker_id = %s order by created_at, id").format(COLUMNS),
-            (job_seeker,),
-        ).fetchall()
-        return application_views(conn, rows)
+        return job_seeker_applications(conn, job_seeker)
 
 
 @router.post(

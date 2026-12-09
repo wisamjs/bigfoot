@@ -85,6 +85,24 @@ def application_views(conn: Any, rows: list[dict[str, Any]]) -> list[Application
     return [_application(row, by_application[row["id"]], now) for row in rows]
 
 
+def job_seeker_applications(conn: Any, job_seeker: str) -> list[Application]:
+    """Every application of the job seeker, oldest first, each with its interviews and Waiting data."""
+    rows = conn.execute(
+        sql.SQL("select {} from applications where job_seeker_id = %s order by created_at, id").format(COLUMNS),
+        (job_seeker,),
+    ).fetchall()
+    return application_views(conn, rows)
+
+
+def job_seeker_application(conn: Any, job_seeker: str, application_id: UUID) -> Application | None:
+    """One application of the job seeker with its interviews; None unless it is theirs."""
+    row = conn.execute(
+        sql.SQL("select {} from applications where id = %s and job_seeker_id = %s").format(COLUMNS),
+        (application_id, job_seeker),
+    ).fetchone()
+    return None if row is None else application_views(conn, [row])[0]
+
+
 def owned(conn: Any, job_seeker: str, application_id: UUID, *, lock: bool = False) -> str:
     """The application's status; 404 unless the application is the job seeker's. `lock` holds its row
     until the transaction ends, so concurrent interview inserts on it take turns."""
