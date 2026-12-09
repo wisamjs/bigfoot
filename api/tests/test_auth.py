@@ -19,9 +19,13 @@ from app.auth import (
     ACCESS_TOKEN_PREFIX,
     AUDIENCE,
     ISSUER,
+    MCP_ACCESS_TOKENS_ONLY,
+    MCP_INVALID_TOKEN,
+    MCP_NO_TOKEN,
     SHARE_LINK_ID_PATTERN,
     access_token_hash,
     job_seeker_id,
+    mcp_job_seeker_id,
     new_access_token,
     new_share_link_id,
     new_viewer_token,
@@ -65,7 +69,10 @@ def request(pool: Pool | None = None) -> Any:
 def counted(monkeypatch) -> list[tuple]:
     """What each request was counted against for the rate limits; test_rate_limits.py counts for real."""
     calls: list[tuple] = []
-    monkeypatch.setattr("app.auth.rate_limits.count_job_seeker", lambda _request, *args: calls.append(args))
+    monkeypatch.setattr(
+        "app.auth.rate_limits.count_job_seeker",
+        lambda _request, *args, **kwargs: calls.append(args + tuple(kwargs.items())),
+    )
     return calls
 
 
@@ -245,3 +252,35 @@ def test_a_viewer_token_with_malformed_claims_is_refused(claims):
     payload = {"sub": "k7Qm2x9PaB", "ver": 1, "aud": "bigfoot-viewer", "iss": "bigfoot-api"} | claims
     token = jwt.encode(payload | {"exp": int(IN_A_WEEK.timestamp())}, SECRET, algorithm="HS256")
     refused(lambda: viewer(request(), bearer(token)))
+
+
+# /mcp: access tokens only
+
+
+def mcp_request(authorization: str | None, pool: Pool | None = None) -> Any:
+    sent = request(pool)
+    sent.headers = {} if authorization is None else {"Authorization": authorization}
+    return sent
+
+
+def test_mcp_takes_an_access_token_and_counts_it_as_a_read(counted):
+    pool = Pool({"id": "token-1", "job_seeker_id": "alice"})
+    assert mcp_job_seeker_id(mcp_request(f"Bearer {ACCESS_TOKEN}", pool)) == "alice"
+    assert counted == [("alice", "token-1", ("read", True))]
+
+
+@pytest.mark.parametrize("authorization", [None, "", "Bearer", "Basic abc"], ids=["none", "empty", "bare", "basic"])
+def test_mcp_refuses_a_missing_token(authorization, counted):
+    assert refused(lambda: mcp_job_seeker_id(mcp_request(authorization))) == MCP_NO_TOKEN
+    assert counted == []
+
+
+def test_mcp_refuses_a_web_token_or_any_other_jwt(counted):
+    assert refused(lambda: mcp_job_seeker_id(mcp_request(f"Bearer {web_token()}"))) == MCP_ACCESS_TOKENS_ONLY
+    assert counted == []
+
+
+@pytest.mark.parametrize("token", [ACCESS_TOKEN, ACCESS_TOKEN_PREFIX + "short"], ids=["unknown", "malformed"])
+def test_mcp_refuses_an_access_token_it_cant_find(token, counted):
+    assert refused(lambda: mcp_job_seeker_id(mcp_request(f"Bearer {token}", Pool(None)))) == MCP_INVALID_TOKEN
+    assert counted == []

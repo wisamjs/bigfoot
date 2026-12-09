@@ -12,7 +12,7 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import monitoring, rate_limits
+from app import mcp_server, monitoring, rate_limits
 from app.routes import (
     access_tokens,
     account,
@@ -47,6 +47,9 @@ typing the link's passcode, and it reads only that link's journey
 
 Terms such as posting, application, interview, Waiting, sample application, and access token are defined in
 [GLOSSARY.md](https://github.com/wisamjs/bigfoot/blob/main/GLOSSARY.md).
+
+`/mcp`, not listed here, is an MCP server over Streamable HTTP whose tools only read: a job seeker's own Claude calls
+it with one of their access tokens, and each call counts as a read against the rate limits below.
 
 To try a request, click **Authorize** and paste an access token from the Account page, or a web
 token from `node scripts/dev-api-token.mjs`.
@@ -96,6 +99,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         conn.execute("set timezone to 'UTC'")
         conn.commit()
 
+    mcp = mcp_server.create_server()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         pool = ConnectionPool(
@@ -108,7 +113,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         app.state.pool = pool
         try:
-            yield
+            async with mcp.session_manager.run():
+                yield
         finally:
             pool.close()
 
@@ -129,6 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for module in (health, account, access_tokens, share_links, journey, postings, applications, interviews):
         app.include_router(module.router)
     app.include_router(journey.preview_router)
+    app.add_route(mcp_server.PATH, mcp_server.Authenticated(mcp), include_in_schema=False)
     return app
 
 

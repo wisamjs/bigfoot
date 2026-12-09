@@ -68,9 +68,13 @@ def count(request: Request, callers: list[tuple[Limit, str]]) -> None:
         )
 
 
-def count_job_seeker(request: Request, job_seeker: str, access_token_id: str | None = None) -> None:
-    """A job seeker's request, and their access token's when one made it."""
-    read = is_read(request.method)
+def count_job_seeker(
+    request: Request, job_seeker: str, access_token_id: str | None = None, *, read: bool | None = None
+) -> None:
+    """A job seeker's request, and their access token's when one made it. `read` overrides the method: an MCP tool
+    call reads, but arrives as a `POST`."""
+    if read is None:
+        read = is_read(request.method)
     callers = [(JOB_SEEKER_READS if read else JOB_SEEKER_WRITES, job_seeker)]
     if access_token_id is not None:
         callers.append((ACCESS_TOKEN_READS if read else ACCESS_TOKEN_WRITES, access_token_id))

@@ -38,6 +38,17 @@ A script can read and change your applications and interviews without a browser,
 
 Every route and field is in [`api/openapi.json`](api/openapi.json). Treat a token like a password: it can do anything to your applications and interviews, though not to your account or tokens. It expires after a year, and you can revoke it on the Account page.
 
+### Ask Claude about your search
+
+The API also serves an MCP server at `/mcp`, so Claude can answer "Who am I interviewing this week?" or "How many interviews have I had?" from your own data. Its tools only read: your upcoming interviews, your applications, one application with its interviews and notes, and counts. Add it to Claude Code with an access token:
+
+```bash
+claude mcp add --transport http bigfoot https://bigfoot-api.vercel.app/mcp \
+  --header "Authorization: Bearer bigfoot_…"
+```
+
+Tool calls count against the token's read rate limits, like `GET` requests.
+
 ## Add jobs from Chrome
 
 [`extension/`](extension) is a Chrome extension that adds the job you're looking at, on LinkedIn or a company's careers page, to your applications or your shortlist. To load it, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked**, and pick the `extension/` folder. Its [README](extension/README.md) has the rest of the setup.

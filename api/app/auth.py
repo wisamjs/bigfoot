@@ -17,6 +17,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from argon2.low_level import Type
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security.utils import get_authorization_scheme_param
 
 from app import rate_limits
 from app.monitoring import tag_job_seeker
@@ -233,6 +234,34 @@ def signed_in_job_seeker_id(request: Request, web_token: Annotated[Credentials, 
         )
     job_seeker = _from_web_token(request, token)
     rate_limits.count_job_seeker(request, job_seeker)
+    return job_seeker
+
+
+MCP_NO_TOKEN = (
+    "Missing access token. Create one on your Bigfoot Account page and send it as "
+    f"`Authorization: Bearer {ACCESS_TOKEN_PREFIX}…`."
+)
+MCP_ACCESS_TOKENS_ONLY = (
+    f"Bigfoot's MCP server takes an access token only, a secret starting with `{ACCESS_TOKEN_PREFIX}`. "
+    "Create one on your Bigfoot Account page."
+)
+MCP_INVALID_TOKEN = "This access token is invalid, revoked, or expired. Create a new one on your Bigfoot Account page."
+
+
+def mcp_job_seeker_id(request: Request) -> str:
+    """The job seeker's id for `/mcp` (app/mcp_server.py), from an access token only: a web token or a viewer token
+    is refused. Counts the request as a read against the job seeker's and the token's rate limits, whatever its
+    method. The one place `/mcp` checks a token, so another kind it accepts is added here."""
+    scheme, token = get_authorization_scheme_param(request.headers.get("Authorization"))
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, MCP_NO_TOKEN)
+    if not token.startswith(ACCESS_TOKEN_PREFIX):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, MCP_ACCESS_TOKENS_ONLY)
+    try:
+        job_seeker, access_token_id = _from_access_token(request, token)
+    except HTTPException as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, MCP_INVALID_TOKEN) from exc
+    rate_limits.count_job_seeker(request, job_seeker, access_token_id, read=True)
     return job_seeker
 
 
