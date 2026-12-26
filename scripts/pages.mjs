@@ -57,6 +57,8 @@ const DEMO_PAGES = [
   ...demoPages({ path: "/demo/interviews", loaded: "Larchmont Labs" }),
   ...demoPages({ path: "/demo/interviews/new", loaded: "Choose an application" }),
   ...demoPages({ path: "/demo/reports", loaded: "Past your usual wait" }),
+  { path: "/demo/reports", signedIn: false, query: "tab=progress", expect: DEMO_BANNER, loaded: "How far your applications get" },
+  { path: "/demo/reports", signedIn: false, query: "tab=improve", expect: DEMO_BANNER, loaded: "Questions you keep getting" },
   ...demoPages({
     path: "/demo/account",
     loaded: "robin@example.com",
