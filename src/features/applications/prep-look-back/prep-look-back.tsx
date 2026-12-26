@@ -1,9 +1,8 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { useId } from "react";
-import { TakeawayBox } from "@/components/shared";
+import { Link, TakeawayBox } from "@/components/shared";
 import { DaysFromToday, ShortDay } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
 import { categoryLabel, roundTitle, type PrepLookBack as LookBack, type PrepTakeaway } from "@/lib/applications";

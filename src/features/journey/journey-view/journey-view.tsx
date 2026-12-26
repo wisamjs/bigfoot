@@ -1,7 +1,6 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Container, LoadingRegion, Skeleton, Card } from "@/components/ui";
 import { JourneyApplications } from "@/features/journey/journey-applications/journey-applications";
@@ -10,7 +9,7 @@ import { JourneyHeader } from "@/features/journey/journey-header/journey-header"
 import { JourneyMonths } from "@/features/journey/journey-months/journey-months";
 import { JourneyNextInterview } from "@/features/journey/journey-next-interview/journey-next-interview";
 import { JourneyRounds } from "@/features/journey/journey-rounds/journey-rounds";
-import { FamilyBigfoot } from "@/components/shared";
+import { FamilyBigfoot, Link } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
 import { timeZoneName } from "@/lib/format";
 import {

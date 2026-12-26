@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { Button, Container } from "@/components/ui";
 
 // Legal links for signed-in pages, which are too busy for the landing Footer.

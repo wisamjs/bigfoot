@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared/app-link/app-link";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from "@/components/ui";

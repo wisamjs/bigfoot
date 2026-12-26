@@ -162,6 +162,15 @@ def test_a_malformed_access_token_is_refused_before_any_lookup(token):
     assert pool.params == []
 
 
+def test_a_demo_access_token_is_refused_before_any_lookup():
+    # The Demo shows a made-up `demo_` token once (docs/adr/0015); pasted into a script, it opens nothing.
+    demo = "demo_" + "a" * 32
+    pool = Pool({"job_seeker_id": "alice"})
+    assert refused(lambda: job_seeker_id(request(pool), bearer(demo), None)) == "Invalid token"
+    assert refused(lambda: job_seeker_id(request(pool), None, bearer(demo))) == "Invalid token"
+    assert pool.params == []
+
+
 def test_an_access_token_cannot_use_the_account_routes():
     pool = Pool({"job_seeker_id": "alice"})
     detail = refused(lambda: signed_in_job_seeker_id(request(pool), bearer(ACCESS_TOKEN)), status=403)

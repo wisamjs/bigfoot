@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useIsClient } from "@/hooks/use-is-client";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { interviewHref } from "@/lib/routes";
-import { interviewMark } from "@/components/shared";
+import { interviewMark, Link } from "@/components/shared";
 import { CANCELLED, nextInterview, roundNumber, type Application, type Status, type Interview } from "@/lib/applications";
 import { DATE_TBD, shortDay } from "@/lib/format";
 import { Button, TextSkeleton } from "@/components/ui";

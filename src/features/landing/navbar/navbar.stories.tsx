@@ -20,6 +20,7 @@ export const Desktop: Story = {
     await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
     await expect(canvas.getByRole("link", { name: "Find your Bigfoot" })).toHaveAttribute("href", "/sign-up");
+    await expect(canvas.getByRole("link", { name: "Try the Demo" })).toHaveAttribute("href", "/demo/home");
     await expect(canvas.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
   },
 };
@@ -30,6 +31,8 @@ export const Phone: Story = {
     await expect(canvas.getByRole("button", { name: "Dark mode" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
     await expect(canvas.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
+    // The hero's Try the Demo is just below: the navbar keeps to one action on a phone.
+    await expect(canvas.queryByRole("link", { name: "Try the Demo" })).not.toBeInTheDocument();
   },
 };
 

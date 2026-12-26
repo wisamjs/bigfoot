@@ -135,7 +135,7 @@ export async function markAppliedAction(id: string, appliedOn: string) {
  * page. The posting page it was pressed on would redirect there once refreshed, so this redirects
  * instead of refreshing.
  */
-export async function markAppliedAndOpenAction(id: string, appliedOn: string) {
+export async function markAppliedAndOpenAction(id: string, appliedOn: string): Promise<ActionResult> {
   const result = await run(
     (jobSeekerId) => api.markApplied(jobSeekerId, id, appliedOn),
     applicationErrors({ applied_on: appliedOn }, { creating: false }),
@@ -146,7 +146,7 @@ export async function markAppliedAndOpenAction(id: string, appliedOn: string) {
 }
 
 /** Deletes the posting and goes to the postings list. */
-export async function deletePostingAction(id: string) {
+export async function deletePostingAction(id: string): Promise<ActionResult> {
   const result = await run((jobSeekerId) => api.deletePosting(jobSeekerId, id), {}, { refreshes: false });
   if (result.ok) redirect(POSTINGS_HREF);
   return result;
@@ -160,7 +160,7 @@ export async function updateApplicationAction(id: string, changes: ApplicationCh
  * Deletes the application and goes to Home. The page it was deleted from would be a
  * not-found page once refreshed, so this redirects instead of refreshing.
  */
-export async function deleteApplicationAction(id: string) {
+export async function deleteApplicationAction(id: string): Promise<ActionResult> {
   const result = await run((jobSeekerId) => api.deleteApplication(jobSeekerId, id), {}, { refreshes: false });
   if (result.ok) redirect("/home");
   return result;
@@ -179,7 +179,7 @@ export async function updateInterviewAction(applicationId: string, id: string, c
  * deleted notice. Like deleteApplicationAction, it redirects instead of refreshing a page that
  * would now be not found.
  */
-export async function deleteInterviewAndLeaveAction(applicationId: string, id: string) {
+export async function deleteInterviewAndLeaveAction(applicationId: string, id: string): Promise<ActionResult> {
   const result = await run((jobSeekerId) => api.deleteInterview(jobSeekerId, applicationId, id), {}, { refreshes: false });
   if (result.ok) redirect(interviewDeletedHref(applicationId));
   return result;

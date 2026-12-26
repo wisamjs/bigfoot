@@ -112,3 +112,22 @@ export const DELETED_PARAM = "deleted";
 export function interviewDeletedHref(applicationId: string) {
   return `${applicationHref(applicationId)}?${new URLSearchParams({ [DELETED_PARAM]: "interview" })}`;
 }
+
+/** Where the Demo (GLOSSARY.md) lives: every signed-in page, and a share link's journey, has a twin under it. */
+export const DEMO_BASE = "/demo";
+
+/** The Demo's first page, where Try the Demo opens it. */
+export const DEMO_HOME_HREF = `${DEMO_BASE}/home`;
+
+/** The first part of every signed-in page's address, and of a share link's journey. */
+const APP_SECTIONS = ["/home", "/applications", "/postings", "/interviews", "/reports", "/account", "/journey"];
+
+/**
+ * `href` under `base`, as a page under `base` links: a signed-in page's address, or a share link's
+ * journey, gets `base` before it; any other, such as the landing page or the Privacy Policy, stays.
+ */
+export function underBase(base: string, href: string): string {
+  if (!base) return href;
+  const path = href.split(/[?#]/, 1)[0];
+  return APP_SECTIONS.some((section) => path === section || path.startsWith(`${section}/`)) ? `${base}${href}` : href;
+}

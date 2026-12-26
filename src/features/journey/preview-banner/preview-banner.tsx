@@ -1,5 +1,5 @@
 import { ArrowLeft, Eye } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { Alert, Button, Container } from "@/components/ui";
 
 /**

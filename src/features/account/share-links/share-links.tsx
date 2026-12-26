@@ -1,15 +1,9 @@
 "use client";
 
 import { Check, CircleCheck, Copy, Eye, EyeOff, Info, KeyRound, Link2, Plus, RefreshCw, Unlink } from "lucide-react";
-import Link from "next/link";
+import { Link, useAppHref } from "@/components/shared";
 import { useActionState, useId, useState, useTransition, type ReactElement, type ReactNode } from "react";
-import {
-  changePasscodeAction,
-  createShareLinkAction,
-  renewShareLinkAction,
-  stopSharingAction,
-  type CreateShareLinkState,
-} from "@/app/account/actions";
+import type { CreateShareLinkState } from "@/app/account/actions";
 import { Button, ConfirmDialog, Field, invalidProps, Input, Label, Modal, MoreMenu, MoreMenuItem } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { useToday } from "@/hooks/use-today";
@@ -19,6 +13,7 @@ import { expiry, followingText, JOURNEY_PREVIEW_PATH, lastOpened, shareLinkPath,
 import { siteOrigin } from "@/lib/site-origin";
 import { passcodeError, shareLinkLabelError } from "@/lib/validation";
 import { PasscodeField } from "@/features/account/passcode-field/passcode-field";
+import { useAppActions } from "@/features/shell";
 
 const THEY_SEE = [
   "Interview dates and times in their own time zone",
@@ -31,7 +26,11 @@ const STAYS_PRIVATE = ["Your prep notes and interview notes", "Salary and job li
 /** The link a viewer opens. The browser knows the site's address; the server render shows the path. */
 function useShareUrl() {
   const isClient = useIsClient();
-  return (id: string) => (isClient ? `${siteOrigin()}${shareLinkPath(id)}` : shareLinkPath(id));
+  const appHref = useAppHref();
+  return (id: string) => {
+    const path = appHref(shareLinkPath(id));
+    return isClient ? `${siteOrigin()}${path}` : path;
+  };
 }
 
 /**
@@ -55,6 +54,7 @@ export function PreviewJourneyLink({ firstName }: { firstName: string }) {
  * names the preview in the Link ready dialog.
  */
 export function ShareLinks({ links, firstName }: { links: ShareLink[]; firstName: string }) {
+  const { createShareLinkAction } = useAppActions();
   const [state, create, isCreating] = useActionState(createShareLinkAction, { error: null, created: null });
   // The id of a created link whose Link ready dialog the job seeker has closed.
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -305,6 +305,7 @@ function ShareLinkCard({
   onStop: () => void;
   onRenewed: (link: ShareLink) => void;
 }) {
+  const { renewShareLinkAction } = useAppActions();
   const [error, setError] = useState<string | null>(null);
   const [isRenewing, startRenew] = useTransition();
 
@@ -577,6 +578,7 @@ function StopSharingDialog({
   onClose: () => void;
   onStopped: (link: ShareLink) => void;
 }) {
+  const { stopSharingAction } = useAppActions();
   if (!link) return null;
   return (
     <ConfirmDialog
@@ -622,6 +624,7 @@ function ChangePasscodeForm({
   onCancel: () => void;
   onChanged: (link: NewShareLink) => void;
 }) {
+  const { changePasscodeAction } = useAppActions();
   const id = useId();
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

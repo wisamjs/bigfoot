@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button, Container, Card } from "@/components/ui";
 import { DoubleThumbsUpBigfoot } from "@/components/shared";
+import { DEMO_HOME_HREF } from "@/lib/routes";
 
 /** The landing page's last word before the footer: Bigfoot cheers the job seeker on to sign up. */
 export function SignUpCall() {
@@ -18,9 +19,14 @@ export function SignUpCall() {
                 Sign in with Google, add your first application, and let Bigfoot help you stay organized along the way.
               </p>
             </div>
-            <Button asChild size="xl" className="shrink-0">
-              <Link href="/sign-up">Find your Bigfoot</Link>
-            </Button>
+            <div className="flex w-full shrink-0 flex-col gap-4 sm:w-auto sm:flex-row">
+              <Button asChild size="xl">
+                <Link href="/sign-up">Find your Bigfoot</Link>
+              </Button>
+              <Button asChild variant="secondary" size="xl">
+                <Link href={DEMO_HOME_HREF}>Try the Demo</Link>
+              </Button>
+            </div>
           </div>
         </Card>
       </Container>

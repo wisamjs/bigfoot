@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { deleteAccountAction } from "@/app/account/actions";
 import { DELETE_CONFIRMATION } from "@/lib/account";
 import { Button, Input, Label } from "@/components/ui";
+import { useAppActions } from "@/features/shell";
 
 /** Type DELETE, then delete: the button stays disabled until the word matches. */
 export function DeleteAccountForm() {
+  const { deleteAccountAction } = useAppActions();
   const [state, action, isPending] = useActionState(deleteAccountAction, { error: null });
   const [confirmation, setConfirmation] = useState("");
   const inputId = useId();

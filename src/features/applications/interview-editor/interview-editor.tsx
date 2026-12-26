@@ -1,7 +1,7 @@
 "use client";
 
-import { updateInterviewAction } from "@/app/applications/actions";
 import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
+import { useAppHref } from "@/components/shared";
 import { useSaveStatus, type SaveTracker } from "@/hooks/use-save-status";
 import { CategoryRecord } from "@/features/applications/category-record/category-record";
 import { InterviewHeading } from "@/features/applications/interview-heading/interview-heading";
@@ -12,6 +12,7 @@ import { isOver, type Application, type Interview, type PrepLookBack, type PrepT
 import type { CategoryRecord as RecordData } from "@/lib/repeated-questions";
 import { prefetchHrefs } from "@/lib/routes";
 import { interviewErrors, isValid } from "@/lib/validation";
+import { useAppActions } from "@/features/shell";
 
 /**
  * Leaving with an edit not yet saved asks first: the page puts this inside UnsavedChanges. The page
@@ -34,8 +35,10 @@ export function InterviewEditor({
   /** Opens Edit details at once, as the application page's Add the date asks. */
   editDetails?: boolean;
 }) {
+  const { updateInterviewAction } = useAppActions();
   // The other Rounds, latest first, then the application page, also after a save expires them.
-  usePrefetchRoutes(prefetchHrefs(app, interview.id));
+  const appHref = useAppHref();
+  usePrefetchRoutes(prefetchHrefs(app, interview.id).map(appHref));
   const trackers = {
     what_they_asked: useSaveStatus(),
     how_it_went: useSaveStatus(),

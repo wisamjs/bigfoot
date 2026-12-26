@@ -17,6 +17,7 @@ export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { name: "Ready to find yours?" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Find your Bigfoot" })).toHaveAttribute("href", "/sign-up");
+    await expect(canvas.getByRole("link", { name: "Try the Demo" })).toHaveAttribute("href", "/demo/home");
     await expect(canvasElement.querySelector('img[src*="bigfoot-double-thumbs-up"]')).toBeVisible();
   },
 };
@@ -26,6 +27,11 @@ export const Phone: Story = {
   play: async ({ canvas, canvasElement }) => {
     const doc = canvasElement.ownerDocument.documentElement;
     await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-    await expect(canvas.getByRole("link", { name: "Find your Bigfoot" }).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    const find = canvas.getByRole("link", { name: "Find your Bigfoot" }).getBoundingClientRect();
+    const demo = canvas.getByRole("link", { name: "Try the Demo" }).getBoundingClientRect();
+    await expect(find.height).toBeGreaterThanOrEqual(44);
+    // Stacked, each as wide as the other.
+    await expect(demo.top).toBeGreaterThan(find.bottom);
+    await expect(demo.width).toBe(find.width);
   },
 };

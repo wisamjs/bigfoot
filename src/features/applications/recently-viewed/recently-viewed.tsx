@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useEffect, useSyncExternalStore } from "react";
 import { applicationHref } from "@/lib/routes";
 

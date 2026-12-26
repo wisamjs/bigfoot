@@ -1,16 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useAppHref, useAppRouter } from "@/components/shared";
 import { useState, type FormEvent } from "react";
-import {
-  createApplicationAction,
-  createApplicationFromLinkAction,
-  createPostingAction,
-  createPostingFromLinkAction,
-  type AddedFromLinkResult,
-  type CreateResult,
-} from "@/app/applications/actions";
+import { type AddedFromLinkResult, type CreateResult } from "@/app/applications/actions";
 import { Button, Field, hintedProps, Input, Separator, showToast } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { AddFormActions } from "@/features/applications/add-form-actions/add-form-actions";
@@ -21,6 +13,7 @@ import { LINK_OR_DETAILS } from "@/lib/posting-links";
 import type { FieldErrors } from "@/lib/validation";
 import { applicationAddedHref, applicationHref, postingHref, postingSavedHref } from "@/lib/routes";
 import { useUnsavedChanges } from "@/features/applications/unsaved-changes/unsaved-changes";
+import { useAppActions } from "@/features/shell";
 
 /** What Add application asks for: a posting link, or the details that name an application. */
 const ASKED = ["posting_url", "company", "title"] as const;
@@ -39,7 +32,9 @@ type Added = { id: string; company: string; title: string; kind: Kind };
  * no posting. Leaving with anything typed asks first, through the nearest `UnsavedChanges`.
  */
 export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) {
-  const router = useRouter();
+  const { createApplicationAction, createApplicationFromLinkAction, createPostingAction, createPostingFromLinkAction } = useAppActions();
+  const router = useAppRouter();
+  const appHref = useAppHref();
   const tracker = useSaveStatus();
   const details = useDetails({
     company: "",
@@ -66,7 +61,7 @@ export function NewApplicationForm({ saves = "application" }: { saves?: Kind }) 
   function done(result: Added) {
     setAdded(true);
     router.push(result.kind === "posting" ? postingSavedHref(result.id) : applicationAddedHref(result.id));
-    announceAdded(result);
+    announceAdded(result, appHref(result.kind === "posting" ? postingHref(result.id) : applicationHref(result.id)));
   }
 
   /**
@@ -183,14 +178,17 @@ function savingText({ reading, kind }: { reading: boolean; kind: Kind }) {
   return kind === "posting" ? "Saving…" : "Adding…";
 }
 
-/** The toast for an added application or a saved posting, whose Open opens its page. */
-function announceAdded({ id, company, title, kind }: Added) {
+/**
+ * The toast for an added application or a saved posting, whose Open opens its page at `href`,
+ * worked out where the Demo's base path is known: the toast draws outside it.
+ */
+function announceAdded({ company, title, kind }: Added, href: string) {
   showToast({
     title: `${kind === "posting" ? "Saved" : "Added"} ${company}`,
     description: title,
     action: (
       <Button asChild variant="secondary" size="sm">
-        <Link href={kind === "posting" ? postingHref(id) : applicationHref(id)}>
+        <Link href={href}>
           Open<span className="sr-only"> {company}</span>
         </Link>
       </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { Button } from "@/components/ui";
 import { SummaryLine } from "@/features/shell";
 import { useGhosted } from "@/features/applications/use-ghosted/use-ghosted";

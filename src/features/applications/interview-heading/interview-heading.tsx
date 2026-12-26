@@ -1,9 +1,7 @@
 "use client";
 
 import { Pencil, Trash2, UserPlus } from "lucide-react";
-import Link from "next/link";
 import { useId, useRef, useState, type Ref } from "react";
-import { deleteInterviewAndLeaveAction, updateInterviewAction } from "@/app/applications/actions";
 import {
   Badge,
   Button,
@@ -29,7 +27,7 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DeleteInterviewDialog } from "@/features/applications/application-dialogs/application-dialogs";
-import { CategoryBadge } from "@/components/shared";
+import { CategoryBadge, Link } from "@/components/shared";
 import { DaysFromToday, InterviewDayTime } from "@/features/applications/application-when/application-when";
 import { EditableHeading } from "@/features/applications/editable-heading/editable-heading";
 import { fromLocalInput, toLocalInput } from "@/features/applications/local-datetime/local-datetime";
@@ -67,6 +65,7 @@ import {
 } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, type FieldErrors } from "@/lib/validation";
+import { useAppActions } from "@/features/shell";
 
 type Saved = Pick<Interview, "category" | "title" | "at" | "cancelled" | "participants">;
 /**
@@ -164,6 +163,7 @@ function sameSaved(a: Saved, b: Saved): boolean {
  * as any other took place. Cancelled keeps the date, on Active and Closed applications alike.
  */
 export function InterviewHeading({ app, interview, editOnOpen = false }: { app: Application; interview: Interview; editOnOpen?: boolean }) {
+  const { deleteInterviewAndLeaveAction, updateInterviewAction } = useAppActions();
   const id = useId();
   const saved: Saved = {
     category: interview.category,

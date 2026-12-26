@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarX, Clock, Ghost, Target } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useId, type ReactElement } from "react";
 import { Button, Card, Progress } from "@/components/ui";
 import { useToday } from "@/hooks/use-today";

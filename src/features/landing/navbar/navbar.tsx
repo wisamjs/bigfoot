@@ -6,6 +6,7 @@ import Link from "next/link";
 import { SignInNote } from "@/features/auth";
 import { Button, Container } from "@/components/ui";
 import { ThemeToggle, Wordmark } from "@/features/shell";
+import { DEMO_HOME_HREF } from "@/lib/routes";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,9 @@ export function Navbar() {
           <ThemeToggle />
           <Button asChild variant="tertiary" size="sm" className="hidden md:inline-flex">
             <Link href="/sign-in">Sign in</Link>
+          </Button>
+          <Button asChild variant="secondary" size="sm" className="hidden md:inline-flex">
+            <Link href={DEMO_HOME_HREF}>Try the Demo</Link>
           </Button>
           <Button asChild size="sm" className="hidden md:inline-flex">
             <Link href="/sign-up">Find your Bigfoot</Link>

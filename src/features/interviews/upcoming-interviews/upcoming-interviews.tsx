@@ -1,10 +1,9 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Skeleton } from "@/components/ui";
-import { InterviewDaysSkeleton } from "@/components/shared";
+import { InterviewDaysSkeleton, Link } from "@/components/shared";
 import { AgendaDays, NothingScheduled, useAgendaClock } from "@/features/interviews/agenda/agenda";
 import type { DatedInterview } from "@/lib/applications";
 

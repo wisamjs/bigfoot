@@ -3,12 +3,13 @@
 import { AlertTriangle } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState } from "react";
-import { openJourneyAction, type PasscodeState } from "@/app/journey/[id]/actions";
+import type { PasscodeState } from "@/app/journey/[id]/actions";
 import { Button, invalidProps, Label, PasswordInput } from "@/components/ui";
 import { ShareLinkFrame } from "@/features/journey/share-link-frame/share-link-frame";
 import { initials, PeekRightBigfoot } from "@/components/shared";
 import { passcodeError } from "@/features/journey/journey-text/journey-text";
 import { viewerCopy } from "@/lib/journey";
+import { useAppActions } from "@/features/shell";
 
 const IDLE: PasscodeState = { status: "idle" };
 
@@ -17,6 +18,7 @@ const IDLE: PasscodeState = { status: "idle" };
  * or the 5th try). A try the firewall turns away says to wait, rather than opening the error page.
  */
 export function PasscodeForm({ id, sharedBy, locked = false }: { id: string; sharedBy: string | null; locked?: boolean }) {
+  const { openJourneyAction } = useAppActions();
   const copy = viewerCopy(sharedBy);
   const [state, submit, pending] = useActionState(async (previous: PasscodeState, form: FormData): Promise<PasscodeState> => {
     try {

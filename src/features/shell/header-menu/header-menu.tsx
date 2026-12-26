@@ -1,7 +1,6 @@
 "use client";
 
 import { Moon, Sun, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import {
   DropdownMenu,
@@ -11,15 +10,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui";
-import { Avatar } from "@/components/shared";
+import { Avatar, Link } from "@/components/shared";
 import { PhoneMenu } from "@/features/shell/phone-menu/phone-menu";
 import { switchMode, useDarkMode } from "@/features/shell/theme-toggle/theme-toggle";
 
 /** A page the menu links to at every width, with its icon on wide screens: Account. */
 export type HeaderMenuLink = { href: string; label: string; Icon: LucideIcon };
 
-/** The menu's last item, a Server Action that leaves the page: Sign out, or the journey's Lock. */
-export type HeaderMenuAction = { label: string; Icon: LucideIcon; run: () => Promise<void> };
+/**
+ * One of the menu's last items: an action that leaves the page, such as Sign out or the journey's
+ * Lock, or the Demo's Reset Demo, which `opensDialog` of its own, so the phone's menu closes first.
+ */
+export type HeaderMenuAction = { label: string; Icon: LucideIcon; run: () => Promise<void> | void; opensDialog?: boolean };
 
 /** Who the menu is for, written at its top: the job seeker's name and email, or the journey's share info. */
 export type HeaderMenuWho = { title: string; detail?: string };
@@ -27,19 +29,19 @@ export type HeaderMenuWho = { title: string; detail?: string };
 /** No pages or links: one array, so a default prop stays the same between renders. */
 export const NONE: readonly never[] = [];
 
-/** What the menu holds at every width: who it is for, its links, Dark mode, and its action. */
-export type MenuItems = { who: HeaderMenuWho; links?: readonly HeaderMenuLink[]; action?: HeaderMenuAction };
+/** What the menu holds at every width: who it is for, its links, Dark mode, and its actions. */
+export type MenuItems = { who: HeaderMenuWho; links?: readonly HeaderMenuLink[]; actions?: readonly HeaderMenuAction[] };
 
 /**
  * The wide screen's menu, opened by a button holding `trigger`: who it is for, `links`, Dark mode,
- * and `action`. `side="top"` opens it above, for the sidebar's foot.
+ * and `actions`. `side="top"` opens it above, for the sidebar's foot.
  */
 export function MenuDropdown({
   trigger,
   triggerClassName,
   who,
   links = NONE,
-  action,
+  actions = NONE,
   side = "bottom",
   className,
 }: MenuItems & { trigger: ReactNode; triggerClassName: string; side?: "top" | "bottom"; className?: string }) {
@@ -83,12 +85,12 @@ export function MenuDropdown({
             <Sun className="hidden dark:block" aria-hidden />
             Dark mode
           </DropdownMenuItem>
-          {action && (
-            <DropdownMenuItem disabled={running} onSelect={() => startRun(action.run)}>
-              <action.Icon aria-hidden />
-              {action.label}
+          {actions.map(({ label, Icon, run }) => (
+            <DropdownMenuItem key={label} disabled={running} onSelect={() => startRun(run)}>
+              <Icon aria-hidden />
+              {label}
             </DropdownMenuItem>
-          )}
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -107,7 +109,7 @@ export type HeaderMenuProps = MenuItems & {
  * width, so CSS shows one from the first paint; the hidden one is `display: none`, out of the tab
  * order and the accessibility tree.
  */
-export function HeaderMenu({ label, avatar, who, links = NONE, action }: HeaderMenuProps) {
+export function HeaderMenu({ label, avatar, who, links = NONE, actions = NONE }: HeaderMenuProps) {
   return (
     <>
       {/* ml-auto: with nothing else to fill the line, the avatar sits at its end. */}
@@ -115,7 +117,7 @@ export function HeaderMenu({ label, avatar, who, links = NONE, action }: HeaderM
         className="relative ml-auto shrink-0 max-sm:hidden"
         who={who}
         links={links}
-        action={action}
+        actions={actions}
         triggerClassName="grid size-11 cursor-pointer place-items-center rounded-full transition-shadow hover:ring-2 hover:ring-line-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand data-[state=open]:ring-2 data-[state=open]:ring-line-brand"
         trigger={
           <>
@@ -125,7 +127,7 @@ export function HeaderMenu({ label, avatar, who, links = NONE, action }: HeaderM
           </>
         }
       />
-      <PhoneMenu who={who} links={links} action={action} />
+      <PhoneMenu who={who} links={links} actions={actions} />
     </>
   );
 }

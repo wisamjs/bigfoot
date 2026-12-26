@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { cn } from "cn";
-import { ChartCard, ColumnBars, type Column } from "@/components/shared";
+import { ChartCard, type Column, ColumnBars, Link } from "@/components/shared";
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
 import { busyDayRates, busyDayTitle, LOAD_WEEKS, type InterviewLoad } from "@/lib/interview-load";
 import { plural } from "@/lib/reports";
