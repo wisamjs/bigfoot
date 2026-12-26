@@ -1,6 +1,6 @@
 // npm run a11y: axe-core's WCAG 2.2 A and AA rules on every page in scripts/pages.mjs and its
 // states, in both colour schemes, plus reflow at 320px, the skip link, the phone rules, dialog
-// keyboard use, and the header's links. `A11Y_SHARD=1/2` runs one of CI's two shards.
+// keyboard use, and the header's links. `A11Y_SHARD=1/3` runs one of CI's three shards.
 import type { BrowserContext, Page } from "@playwright/test";
 import { needsData, pagePath } from "../scripts/page-path.mjs";
 import { loadedText } from "../scripts/pages.mjs";

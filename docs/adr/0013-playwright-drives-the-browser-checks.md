@@ -7,7 +7,7 @@ Before this, the four commands drove Chrome through about 2,700 lines of our own
 How the checks run:
 
 - **Servers**: Playwright's `webServer` starts this checkout's dev server and API when they aren't running, and stops them at the end, on a time-out, or on any signal. `e2e/servers.mts` keeps the one thing `webServer` can't do: when another checkout's server holds the usual port, it picks a free one, so a check never passes against someone else's code.
-- **CI**: the same local servers, on the runner's Postgres, not a preview deployment, so a PR is checked before anything deploys. CI uses the runner's own Chrome (`channel: "chrome"`) rather than downloading Playwright's browsers, and the accessibility job splits its tests into two shards with Playwright's own sharding.
+- **CI**: the same local servers, on the runner's Postgres, not a preview deployment, so a PR is checked before anything deploys. CI uses the runner's own Chrome (`channel: "chrome"`) rather than downloading Playwright's browsers, and the accessibility job splits its tests into shards with Playwright's own sharding.
 - **Failures**: each failed test keeps Playwright's trace and a screenshot, which CI uploads as an artifact of the job.
 - **Tools**: `capture` and `screenshots` make pictures rather than check anything, but run as Playwright tests too, so they share the server start, the sign-in, and the page states with the checks. `scripts/capture.mjs` keeps its command line and passes Playwright what to capture.
 

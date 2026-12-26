@@ -144,7 +144,7 @@ jobs:
           path: .next/playwright/
           if-no-files-found: ignore
 
-  # axe-core in the runner's preinstalled Chrome, light and dark, half of the checks on each runner
+  # axe-core in the runner's preinstalled Chrome, light and dark, a third of the checks on each runner
   # (Playwright's shards, playwright.config.mts). Each shard starts its own servers cold.
   accessibility:
     name: "accessibility: WCAG 2.2 AA, shard ${{ matrix.shard }}"
@@ -155,7 +155,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/2", "2/2"]
+        shard: ["1/3", "2/3", "3/3"]
     services:
       postgres: *postgres
     env: *database-env
