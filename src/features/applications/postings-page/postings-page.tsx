@@ -1,5 +1,5 @@
 import { Bookmark } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import type { ReactNode } from "react";
 import { PostingsList } from "@/features/applications/postings-list/postings-list";
 import { AppShell } from "@/features/shell";

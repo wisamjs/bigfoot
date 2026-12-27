@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useId, type ReactNode } from "react";
 import { Badge, Button, Card, Skeleton } from "@/components/ui";
-import { CategoryBadge } from "@/components/shared";
+import { CategoryBadge, Link } from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
 import { nextInterview, type Application } from "@/lib/applications";
 import {

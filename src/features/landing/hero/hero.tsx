@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button, Container } from "@/components/ui";
+import { DEMO_HOME_HREF } from "@/lib/routes";
 import { HeroPreview } from "@/features/landing/hero-preview/hero-preview";
 import { PeekOverBigfoot, WelcomeBigfoot } from "@/components/shared";
 
@@ -23,6 +24,9 @@ export function Hero() {
             <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
               <Button asChild size="xl">
                 <Link href="/sign-up">Find your Bigfoot</Link>
+              </Button>
+              <Button asChild variant="secondary" size="xl">
+                <Link href={DEMO_HOME_HREF}>Try the Demo</Link>
               </Button>
             </div>
           </div>

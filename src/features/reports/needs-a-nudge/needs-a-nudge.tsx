@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useId } from "react";
 import { Badge, Button, Card, CardHeader, CardTitle } from "@/components/ui";
 import { CloseAsNoResponse } from "@/features/applications";

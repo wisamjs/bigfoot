@@ -1,12 +1,19 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
 import { InterviewRow } from "@/features/applications/interview-row/interview-row";
 import { addInterviewHref } from "@/lib/routes";
-import { EmptyState, InterviewDay, InterviewDays, InterviewGroup, PonderingCalendarBigfoot, type DateTileTone } from "@/components/shared";
+import {
+  type DateTileTone,
+  EmptyState,
+  InterviewDay,
+  InterviewDays,
+  InterviewGroup,
+  Link,
+  PonderingCalendarBigfoot,
+} from "@/components/shared";
 import { useToday } from "@/hooks/use-today";
 import { CANCELLED, isClosed, type Application, type Interview } from "@/lib/applications";
 import { dayKey, daysInOrder } from "@/lib/calendar";

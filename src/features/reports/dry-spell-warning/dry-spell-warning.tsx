@@ -1,7 +1,7 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useId } from "react";
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
 import { shortDay } from "@/lib/format";

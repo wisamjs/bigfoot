@@ -13,7 +13,7 @@ const meta = {
     sections: NAV_SECTIONS,
     current: "/home",
     links: [{ href: "/account", label: "Account", Icon: UserRound }],
-    action: { label: "Sign out", Icon: LogOut, run: signOut },
+    actions: [{ label: "Sign out", Icon: LogOut, run: signOut }],
     home: "/home",
     until: "lg",
   },
@@ -84,7 +84,14 @@ export const Closes: Story = {
 };
 
 export const ForAViewer: Story = {
-  args: { who: { title: "Shared by Alex Morgan" }, sections: undefined, links: undefined, action: undefined, home: undefined, until: "sm" },
+  args: {
+    who: { title: "Shared by Alex Morgan" },
+    sections: undefined,
+    links: undefined,
+    actions: undefined,
+    home: undefined,
+    until: "sm",
+  },
   play: async ({ canvasElement, userEvent }) => {
     const menu = await open(canvasElement, userEvent);
     await expect(within(menu).queryByRole("navigation")).not.toBeInTheDocument();

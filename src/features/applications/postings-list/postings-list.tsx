@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Button,
   Card,
@@ -13,7 +12,7 @@ import {
   ItemLink,
   ItemTitle,
 } from "@/components/ui";
-import { MARKED_ROW_CLASSES, SampleBadge } from "@/components/shared";
+import { Link, MARKED_ROW_CLASSES, SampleBadge } from "@/components/shared";
 import { ShortDay } from "@/features/applications/application-when/application-when";
 import { useAddedApplication } from "@/features/applications/filtered-applications/applications-view";
 import { MarkApplied } from "@/features/applications/mark-applied/mark-applied";

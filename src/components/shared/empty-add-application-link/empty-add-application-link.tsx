@@ -1,5 +1,5 @@
 import { Bookmark, Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared/app-link/app-link";
 import { ADD_APPLICATION_HREF, SAVE_POSTING_HREF } from "@/lib/routes";
 import { Button } from "@/components/ui";
 

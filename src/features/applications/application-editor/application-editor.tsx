@@ -1,6 +1,7 @@
 "use client";
 
 import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
+import { useAppHref } from "@/components/shared";
 import { ApplicationHeader, PostingHeader } from "@/features/applications/application-header/application-header";
 import { DetailsCard } from "@/features/applications/details-form/details-form";
 import { InterviewList } from "@/features/applications/interview-list/interview-list";
@@ -31,7 +32,8 @@ export function ApplicationEditor({
 }) {
   const { next, later, completed, cancelled } = interviewSections(app);
   // Every interview page, latest first, so the first click into one shows it at once.
-  usePrefetchRoutes(prefetchHrefs(app));
+  const appHref = useAppHref();
+  usePrefetchRoutes(prefetchHrefs(app).map(appHref));
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <RememberViewed id={app.id} />

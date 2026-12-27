@@ -2,13 +2,14 @@
 
 import { Check, Copy, Plus } from "lucide-react";
 import { useActionState, useId, useState, type ReactNode } from "react";
-import { createAccessTokenAction, revokeAccessTokenAction } from "@/app/account/actions";
 import { Badge, Button, ConfirmDialog, Input, Label, TextSkeleton } from "@/components/ui";
 import { useIsClient } from "@/hooks/use-is-client";
 import { ACCESS_TOKEN_NAME_MAX } from "@/lib/account";
 import type { AccessToken, NewAccessToken } from "@/lib/api";
 import { dayTimeWithYear, dayWithYear } from "@/lib/format";
 import { accessTokenNameError } from "@/lib/validation";
+import type { CreateAccessTokenState } from "@/app/account/actions";
+import { useAppActions } from "@/features/shell";
 
 /** A date in the viewer's time zone, which the server doesn't know: rendered after hydration. */
 function When({ at, time = false }: { at: string; time?: boolean }) {
@@ -22,6 +23,7 @@ function When({ at, time = false }: { at: string; time?: boolean }) {
  * shown, see each token's dates, and revoke it. `apiUrl` is the address scripts call.
  */
 export function AccessTokens({ tokens, apiUrl }: { tokens: AccessToken[]; apiUrl: string }) {
+  const { createAccessTokenAction, revokeAccessTokenAction } = useAppActions();
   const [state, create, isCreating] = useActionState(createAccessTokenAction, { error: null, created: null });
   // The id of a created token whose secret the job seeker has put away, or revoked.
   const [hidden, setHidden] = useState<string | null>(null);
@@ -93,16 +95,22 @@ function TokenRow({ token, onRevoke }: { token: AccessToken; onRevoke: () => voi
   );
 }
 
-type CreateState = ReturnType<typeof useActionState<Awaited<ReturnType<typeof createAccessTokenAction>>, FormData>>[0];
-
-function CreateTokenForm({ state, create, isCreating }: { state: CreateState; create: (payload: FormData) => void; isCreating: boolean }) {
+function CreateTokenForm({
+  state,
+  create,
+  isCreating,
+}: {
+  state: CreateAccessTokenState;
+  create: (payload: FormData) => void;
+  isCreating: boolean;
+}) {
   const nameId = useId();
   const hintId = useId();
   const nameErrorId = useId();
   // Found before sending; the Server Action's own check comes back in state.nameError.
   const [clientNameError, setClientNameError] = useState<string | null>(null);
   // The state the job seeker has typed since: its name error is out of date.
-  const [editedState, setEditedState] = useState<CreateState | null>(null);
+  const [editedState, setEditedState] = useState<CreateAccessTokenState | null>(null);
   const nameError = clientNameError ?? (editedState === state ? null : (state.nameError ?? null));
 
   return (

@@ -1,6 +1,5 @@
 import { Footprints } from "lucide-react";
-import Link from "next/link";
-import { HeaderBigfoot } from "@/components/shared";
+import { HeaderBigfoot, Link } from "@/components/shared";
 
 /** What sits before the name: a bare footprint, or Bigfoot (the headers and share link pages). */
 type Mark = "footprint" | "bigfoot";

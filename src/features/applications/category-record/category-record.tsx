@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useId } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import { categoryLabel } from "@/lib/applications";

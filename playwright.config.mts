@@ -48,7 +48,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "smoke", testMatch: "smoke.spec.mts" },
+    // The Demo is clicked through with smoke, as both check that pages work end to end.
+    { name: "smoke", testMatch: ["smoke.spec.mts", "demo.spec.mts"] },
     { name: "a11y", testMatch: "a11y.spec.mts", fullyParallel: true },
     { name: "capture", testMatch: "capture.spec.mts", use: { trace: "off", screenshot: "off" } },
     { name: "screenshots", testMatch: "screenshots.spec.mts", use: { trace: "off", screenshot: "off" } },

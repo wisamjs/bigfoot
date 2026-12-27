@@ -1,14 +1,14 @@
 "use client";
 
 import { Send } from "lucide-react";
-import Link from "next/link";
+import { Link, useAppHref } from "@/components/shared";
 import { useId, useState, useTransition } from "react";
-import { markAppliedAction, markAppliedAndOpenAction } from "@/app/applications/actions";
 import { Button, DatePicker, Field, invalidProps, Modal, showToast } from "@/components/ui";
 import { todayLocal } from "@/features/applications/local-datetime/local-datetime";
 import type { Posting } from "@/lib/applications";
 import { applicationHref } from "@/lib/routes";
 import { applicationErrors } from "@/lib/validation";
+import { useAppActions } from "@/features/shell";
 
 /**
  * Where Mark applied is pressed: from the `list` the row leaves and a toast opens the new
@@ -48,6 +48,8 @@ function AppliedOn({
   place: MarkAppliedPlace;
   onClose: () => void;
 }) {
+  const { markAppliedAction, markAppliedAndOpenAction } = useAppActions();
+  const appHref = useAppHref();
   const id = `${useId()}-applied_on`;
   const [appliedOn, setAppliedOn] = useState(todayLocal);
   const [problem, setProblem] = useState<string | undefined>();
@@ -70,7 +72,7 @@ function AppliedOn({
         return;
       }
       onClose();
-      if (place === "list") announceApplied(posting);
+      if (place === "list") announceApplied(posting, appHref(applicationHref(posting.id)));
     });
   }
 
@@ -108,14 +110,17 @@ function AppliedOn({
   );
 }
 
-/** The toast, whose Open opens the new application's page. */
-function announceApplied({ id, company, title }: Pick<Posting, "id" | "company" | "title">) {
+/**
+ * The toast, whose Open opens the new application's page at `href`, worked out where the
+ * Demo's base path is known: the toast draws outside it.
+ */
+function announceApplied({ company, title }: Pick<Posting, "company" | "title">, href: string) {
   showToast({
     title: `Applied to ${company}`,
     description: title,
     action: (
       <Button asChild variant="secondary" size="sm">
-        <Link href={applicationHref(id)}>
+        <Link href={href}>
           Open<span className="sr-only"> {company}</span>
         </Link>
       </Button>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { updateApplicationAction } from "@/app/applications/actions";
 import { Button } from "@/components/ui";
 import { CloseDialog } from "@/features/applications/close-dialog/close-dialog";
 import type { Application } from "@/lib/applications";
+import { useAppActions } from "@/features/shell";
 
 type Look = { variant: "link"; size?: never } | { variant?: "secondary"; size?: "sm" | "md" };
 
@@ -14,6 +14,7 @@ type Look = { variant: "link"; size?: never } | { variant?: "secondary"; size?: 
  * A `link` in a card's row, or a `secondary` button, which alone takes a size.
  */
 export function CloseAsNoResponse({ app, className, ...look }: { app: Application; className?: string } & Look) {
+  const { updateApplicationAction } = useAppActions();
   const [open, setOpen] = useState(false);
   return (
     <>

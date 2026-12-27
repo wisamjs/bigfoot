@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, Moon, Sun, X } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useState, useTransition } from "react";
 import { Button, Container, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui";
 import { NONE, type MenuItems } from "@/features/shell/header-menu/header-menu";
@@ -32,7 +32,7 @@ export function PhoneMenu({
   sections = NONE,
   current,
   links = NONE,
-  action,
+  actions = NONE,
   home,
   until = "sm",
 }: MenuItems & { sections?: Sections; current?: CurrentPage; home?: string; until?: keyof typeof UNTIL }) {
@@ -76,11 +76,19 @@ export function PhoneMenu({
             <Moon className="size-5 dark:hidden" aria-hidden />
             <Sun className="hidden size-5 dark:block" aria-hidden />
           </Button>
-          {action && (
-            <Button variant="row" disabled={running} onClick={() => startRun(action.run)}>
-              {action.label}
+          {actions.map(({ label, run, opensDialog }) => (
+            <Button
+              key={label}
+              variant="row"
+              disabled={running}
+              onClick={() => {
+                if (opensDialog) close();
+                startRun(run);
+              }}
+            >
+              {label}
             </Button>
-          )}
+          ))}
         </Container>
       </DialogContent>
     </Dialog>

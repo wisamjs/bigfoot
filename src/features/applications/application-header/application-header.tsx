@@ -2,7 +2,6 @@
 
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { updateApplicationAction } from "@/app/applications/actions";
 import { Alert, AlertDescription, Button, DropdownMenuSeparator, MoreMenu, MoreMenuItem, SaveStatus } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSaveStatus } from "@/hooks/use-save-status";
@@ -25,6 +24,7 @@ import {
   type Progress,
 } from "@/lib/applications";
 import { ghostedDays, plural, type UsualWait } from "@/lib/reports";
+import { useAppActions } from "@/features/shell";
 
 type Pill = { pill: string; dot: string };
 
@@ -48,6 +48,7 @@ const PROGRESS_TONE: Record<Progress["id"], Pill> = {
  * wait (worked out by the page from every application), asks under it whether to close it as No response.
  */
 export function ApplicationHeader({ app, usual }: { app: Application; usual: UsualWait }) {
+  const { updateApplicationAction } = useAppActions();
   const tracker = useSaveStatus();
   const [deleting, setDeleting] = useState(false);
   const [closing, setClosing] = useState(false);

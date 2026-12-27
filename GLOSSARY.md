@@ -18,6 +18,10 @@ A field's label named in a sentence ("Retry, Location", "Copy: Passcode") keeps 
 The product itself. Refer to the software by name. The name comes from the brand idea that job hunting is chasing Bigfoot, and an offer is finding yours. That hunt is a voice for marketing and microcopy only: it never renames a domain term.
 _Avoid_: the application, the platform; hunt words as nouns (sighting, trail, tracks)
 
+**Demo**:
+Bigfoot with made-up data, opened from Try the Demo on the landing page, sign-in, or sign-up, without an account. Every page of the app works in it, but changes stay in that browser and never reach Bigfoot. Things that need Bigfoot's servers, such as access tokens, share links, the data download, and deleting the account, look as if they worked but make nothing real.
+_Avoid_: demo mode, demo user, guest, sandbox
+
 **Job seeker**:
 The person running a job search in Bigfoot: its user. A job seeker has one account, created the first time they sign in with Google; there is no separate sign-up. On the Account page they can make and manage share links, download a copy of their data (a CSV of their applications, or JSON with their profile, every application, their share links' labels and dates, and their access tokens' names and dates; both include participants, interview notes, and prep notes), manage their access tokens, and delete their account. Deleting the account removes the job seeker and all of their applications, interviews, participants, interview notes, prep notes, access tokens, and share links.
 _Avoid_: user, owner, candidate, applicant
@@ -63,8 +67,8 @@ An application on a page of its own, at `/applications/[id]`, with an "Applicati
 _Avoid_: panel, side panel, detail view
 
 **Sample application**:
-An application that Bigfoot created for a new job seeker who signed up before BIG-326, to show how Bigfoot works before they added their own, along with one sample posting. Bigfoot no longer creates them. Existing ones stay as they were: they can be edited or deleted like any other application, and are always marked as samples.
-_Avoid_: demo, example, placeholder, seed data
+An application that Bigfoot created for a new job seeker who signed up before BIG-326, to show how Bigfoot works before they added their own, along with one sample posting. Bigfoot no longer creates them. Existing ones stay as they were: they can be edited or deleted like any other application, and are always marked as samples. Unlike the Demo's applications, sample applications are real, saved applications in a job seeker's account.
+_Avoid_: example, placeholder, seed data
 
 **Location**:
 How often an application's role is in the office: In-office, Remote, or Hybrid, picked from a toggle group rather than typed; none is picked until the job seeker picks one, and picking the picked one again clears it. Picking Hybrid asks "Days in office": 1, 2, 3, or 4 a week, also optional. It reads as one line of text wherever it is shown: "In-office", "Remote", "Hybrid", or "Hybrid - 3x a week". It is not a city.

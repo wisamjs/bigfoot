@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight, Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useState } from "react";
 import { Button, Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/use-media-query";

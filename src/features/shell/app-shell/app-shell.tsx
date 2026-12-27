@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePrefetchRoutes } from "@/hooks/use-prefetch-routes";
+import { useAppHref } from "@/components/shared";
 import { AppFooter } from "@/features/shell/app-footer/app-footer";
 import { AppHeader } from "@/features/shell/app-header/app-header";
 import { AppSidebar } from "@/features/shell/app-sidebar/app-sidebar";
@@ -26,7 +27,8 @@ export type ShellProps = {
  * `children` (its <main>) over the footer in the column beside the sidebar.
  */
 export function AppShell({ user, current, onAddPage, children }: ShellProps & { children: ReactNode }) {
-  usePrefetchRoutes(MENU_HREFS);
+  const appHref = useAppHref();
+  usePrefetchRoutes(MENU_HREFS.map(appHref));
   return (
     <div className="flex min-h-dvh">
       <AppSidebar user={user} current={current} />

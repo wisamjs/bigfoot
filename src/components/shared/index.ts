@@ -8,6 +8,7 @@ export {
   type NextInterview,
   type NextRow,
 } from "@/components/shared/application-next/application-next";
+export { BasePathProvider, Link, useAppHref, useAppRouter } from "@/components/shared/app-link/app-link";
 export { ApplicationProgress } from "@/components/shared/application-progress/application-progress";
 export {
   ApplicationTableRow,

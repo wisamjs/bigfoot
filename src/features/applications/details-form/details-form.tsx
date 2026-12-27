@@ -2,7 +2,6 @@
 
 import { Eye, EyeOff, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { updateApplicationAction, updatePostingAction } from "@/app/applications/actions";
 import { Button, Card, EditButton, ExternalLink, RequiredNote, SaveStatus } from "@/components/ui";
 import { useSaveStatus } from "@/hooks/use-save-status";
 import { DaysFromToday } from "@/features/applications/application-when/application-when";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/applications";
 import { dayWithYear } from "@/lib/format";
 import { dateOrderError } from "@/lib/validation";
+import { useAppActions } from "@/features/shell";
 
 /** What screen readers hear before each detail's save status. */
 const LABELS: Record<DetailField, string> = {
@@ -68,6 +68,7 @@ function savedDetails(app: Application | Posting): DetailValues {
  * takes a saved value only when nothing was typed over the old one, so a save never resets it.
  */
 export function DetailsCard({ app }: { app: Application | Posting }) {
+  const { updateApplicationAction, updatePostingAction } = useAppActions();
   const saved = savedDetails(app);
   const [seen, setSeen] = useState(saved);
   const [editing, setEditing] = useState(false);

@@ -2,13 +2,94 @@
 // fails when a page.tsx has no entry for either state. page-path.mjs fills a dynamic route, and
 // e2e/browser.mts's enterState runs a state's steps: a click on the first shown match, or a fill.
 /**
- * The text that says `page` has loaded when opened for `state`: an empty state (`applications:
- * "none"`, no steps) is the page as it loads for a job seeker with no applications, so its own
- * `expect`, as the page's may need applications to show.
+ * The text that says `page` has loaded for `state`: an empty state's own `expect`, as the page's may
+ * need applications; else `loaded`, a Demo page's text once the browser has read its data, or `expect`.
  */
 export function loadedText(page, state) {
-  return state?.applications === "none" && state.steps.length === 0 ? state.expect : page.expect;
+  return state?.applications === "none" && state.steps.length === 0 ? state.expect : (page.loaded ?? page.expect);
 }
+
+const DEMO_BANNER = "This is the Demo.";
+
+/**
+ * A Demo page (docs/adr/0015), signed out and signed in: a job seeker signed in sees the same Demo.
+ * Its made-up data has fixed ids (src/lib/demo-data.ts), so a dynamic route takes `params`.
+ */
+function demoPages({ path, loaded, params, states }) {
+  return [
+    { path, signedIn: false, expect: DEMO_BANNER, loaded, params, states },
+    { path, signedIn: true, expect: DEMO_BANNER, loaded, params },
+  ];
+}
+
+/** Every Demo page. */
+const DEMO_PAGES = [
+  { path: "/demo", signedIn: false, redirect: "/demo/home" },
+  { path: "/demo", signedIn: true, redirect: "/demo/home" },
+  ...demoPages({
+    path: "/demo/home",
+    loaded: "View all interviews",
+    states: [
+      {
+        name: "reset-demo-confirmation",
+        steps: [{ click: 'aside[aria-label="Demo"] button', text: "Reset Demo" }],
+        expect: "Reset the Demo?",
+      },
+      // The avatar's menu on a laptop, the header's three-line menu on a phone.
+      {
+        name: "demo-account-menu",
+        steps: [{ click: ':is(header, [data-slot="sidebar"]) button[aria-expanded]:not([aria-label="Add"])' }],
+        expect: "Leave the Demo",
+      },
+    ],
+  }),
+  ...demoPages({ path: "/demo/applications", loaded: "Larchmont Labs" }),
+  { path: "/demo/applications/new", signedIn: false, redirect: "/demo/applications" },
+  { path: "/demo/applications/new", signedIn: true, redirect: "/demo/applications" },
+  ...demoPages({ path: "/demo/applications/[id]", params: { id: "demo-application-01" }, loaded: "Senior Frontend Engineer" }),
+  ...demoPages({
+    path: "/demo/applications/[id]/interviews/[interviewId]",
+    params: { id: "demo-application-01", interviewId: "demo-application-01-i2" },
+    loaded: "Build an autocomplete with debounced search",
+  }),
+  ...demoPages({ path: "/demo/postings", loaded: "Alderbrook Studio" }),
+  ...demoPages({ path: "/demo/postings/[id]", params: { id: "demo-posting-1" }, loaded: "Alderbrook Studio" }),
+  ...demoPages({ path: "/demo/interviews", loaded: "Larchmont Labs" }),
+  ...demoPages({ path: "/demo/interviews/new", loaded: "Choose an application" }),
+  ...demoPages({ path: "/demo/reports", loaded: "Past your usual wait" }),
+  { path: "/demo/reports", signedIn: false, query: "tab=progress", expect: DEMO_BANNER, loaded: "How far your applications get" },
+  { path: "/demo/reports", signedIn: false, query: "tab=improve", expect: DEMO_BANNER, loaded: "Questions you keep getting" },
+  ...demoPages({
+    path: "/demo/account",
+    loaded: "robin@example.com",
+    states: [
+      {
+        name: "demo-token-created",
+        steps: [
+          { fill: 'input[name="name"]', value: "Laptop script" },
+          { click: "button", text: "Create access token" },
+        ],
+        expect: "Copy your access token now",
+      },
+    ],
+  }),
+  ...demoPages({ path: "/demo/account/journey-preview", loaded: "This is what your viewers see." }),
+  ...demoPages({
+    path: "/demo/journey/[id]",
+    params: { id: "demoFamily" },
+    loaded: "Robin shared a job search with you",
+    states: [
+      {
+        name: "demo-share-link-journey",
+        steps: [
+          { fill: 'input[name="passcode"]', value: "maple-syrup-trail" },
+          { click: 'button[type="submit"]', text: "See Robin" },
+        ],
+        expect: "Where things stand",
+      },
+    ],
+  }),
+];
 
 /**
  * Opens Add application as a job seeker does: the sidebar's "+ Add", then its menu's Add
@@ -495,4 +576,5 @@ export const PAGES = [
       },
     ],
   },
+  ...DEMO_PAGES,
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { useSyncExternalStore } from "react";
 import { POSTINGS_HREF } from "@/lib/routes";
 

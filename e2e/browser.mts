@@ -12,6 +12,7 @@ export type PageEntry = {
   path: string;
   signedIn: boolean;
   expect?: string;
+  loaded?: string;
   redirect?: string | boolean;
   query?: string;
   params?: Record<string, string>;

@@ -12,7 +12,7 @@ const meta = {
     avatar: { name: "Alex Morgan" },
     who: { title: "Alex Morgan", detail: "alex.morgan@example.com" },
     links: [{ href: "/account", label: "Account", Icon: UserRound }],
-    action: { label: "Lock", Icon: LogOut, run: lock },
+    actions: [{ label: "Lock", Icon: LogOut, run: lock }],
   },
   decorators: [
     (Story) => (
@@ -48,7 +48,7 @@ export const Open: Story = {
 };
 
 export const NoLinksOrAction: Story = {
-  args: { links: undefined, action: undefined, who: { title: "Shared by Alex Morgan" } },
+  args: { links: undefined, actions: undefined, who: { title: "Shared by Alex Morgan" } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Menu for Alex Morgan" }));
     const menu = await screen.findByRole("menu");

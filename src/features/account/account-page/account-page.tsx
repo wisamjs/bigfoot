@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ChevronDown, Download } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Avatar } from "@/components/shared";
 import { AppShell } from "@/features/shell";
 import { AccessTokens } from "@/features/account/access-tokens/access-tokens";
+import { DataDownload } from "@/features/account/data-download/data-download";
 import { deletedApplicationsText } from "@/features/account/account-page/account-text";
 import { DeleteAccountForm } from "@/features/account/delete-account-form/delete-account-form";
 import { PreviewJourneyLink, ShareLinks } from "@/features/account/share-links/share-links";
@@ -10,7 +11,7 @@ import { Button, Container, LoadingRegion, Skeleton, Card } from "@/components/u
 import { ACCESS_TOKEN_LIFETIME, GOOGLE_PERMISSIONS_URL } from "@/lib/account";
 import type { AccessToken, ShareLink } from "@/lib/api";
 import type { CurrentUser } from "@/lib/current-user";
-import { EXPORT_CONTENT_TYPES, type ExportFormat } from "@/lib/data-export";
+import type { ExportFormat } from "@/lib/data-export";
 import { BACKUP_DAYS, SERVER_LOG_RETENTION } from "@/lib/legal/privacy";
 
 /**
@@ -101,14 +102,9 @@ function AccountLayout({
                   store.
                 </p>
                 <ul className="m-0 flex list-none flex-col gap-4 p-0 sm:flex-row">
-                  {DOWNLOADS.map(({ format, label, type, description }) => (
+                  {DOWNLOADS.map(({ format, label, description }) => (
                     <li key={format} className="flex flex-1 flex-col items-start gap-2">
-                      <Button asChild variant="secondary">
-                        <a href={`/account/export?format=${format}`} download type={type} aria-describedby={`download-${format}-hint`}>
-                          <Download aria-hidden="true" className="size-4" />
-                          Download {label}
-                        </a>
-                      </Button>
+                      <DataDownload format={format} label={label} hintId={`download-${format}-hint`} />
                       <p id={`download-${format}-hint`} className="m-0 type-meta text-body">
                         {description}
                       </p>
@@ -201,17 +197,15 @@ function ShareSection({ user, shareLinks }: { user?: CurrentUser; shareLinks?: S
   );
 }
 
-const DOWNLOADS: { format: ExportFormat; label: string; type: string; description: string }[] = [
+const DOWNLOADS: { format: ExportFormat; label: string; description: string }[] = [
   {
     format: "csv",
     label: "CSV",
-    type: EXPORT_CONTENT_TYPES.csv,
     description: "A spreadsheet of your applications, one per row. Opens in Excel or Google Sheets.",
   },
   {
     format: "json",
     label: "JSON",
-    type: EXPORT_CONTENT_TYPES.json,
     description:
       "Everything, for moving to another tool: your profile, every field of every posting and application, your share links’ labels and dates (never their passcodes), and your access tokens’ names and dates (never their secrets).",
   },

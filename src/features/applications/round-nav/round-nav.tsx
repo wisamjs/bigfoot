@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/shared";
 import { interviewHref } from "@/lib/routes";
 import { roundNumber, type Application, type Interview } from "@/lib/applications";
 

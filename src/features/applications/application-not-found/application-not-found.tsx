@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { RecentlyViewed, type ViewedApplication } from "@/features/applications/recently-viewed/recently-viewed";
-import { EmptyState, MagnifierBigfoot } from "@/components/shared";
+import { EmptyState, Link, MagnifierBigfoot } from "@/components/shared";
 import { Button } from "@/components/ui";
 import { POSTINGS_HREF } from "@/lib/routes";
 

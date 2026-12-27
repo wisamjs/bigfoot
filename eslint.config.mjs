@@ -311,6 +311,9 @@ const eslintConfig = defineConfig([
               // The landing page draws the applications list as a picture; it moves to shared
               // later. Sign in is the auth feature's.
               landing: ["applications", "auth", "shell"],
+              // The Demo shows every signed-in page's own component with its made-up data, so it needs
+              // each feature that has one (docs/adr/0015).
+              demo: ["account", "applications", "home", "interviews", "journey", "reports", "shell"],
             }).map(([from, to]) => ({
               from: { element: { type: "feature", captured: { feature: from } } },
               allow: { to: { element: { type: "feature", captured: { feature: to } } } },

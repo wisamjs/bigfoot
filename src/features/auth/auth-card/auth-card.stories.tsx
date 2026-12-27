@@ -16,6 +16,9 @@ export const Default: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Welcome to Bigfoot" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    const demo = canvas.getByRole("link", { name: "Try the Demo" });
+    await expect(demo).toHaveAttribute("href", "/demo/home");
+    await expect(demo).toHaveAccessibleDescription("The Demo uses made-up data that stays in this browser.");
     const note = within(canvas.getByText(/By continuing, you agree to our/));
     await expect(note.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
     await expect(canvasElement.querySelector('input[name="next"]')).not.toBeInTheDocument();

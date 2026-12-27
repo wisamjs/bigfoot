@@ -1,10 +1,10 @@
 "use client";
 
-import { deleteApplicationAction, deletePostingAction } from "@/app/applications/actions";
 import { ConfirmDialog } from "@/components/ui";
 import type { SaveResult } from "@/hooks/use-save-status";
 import { hasInterviewNotes, type Application, type Interview, type Posting } from "@/lib/applications";
 import { shortDay } from "@/lib/format";
+import { useAppActions } from "@/features/shell";
 
 /** The Delete application? dialog. On success the action redirects, so only a failure shows. */
 export function DeleteApplicationDialog({
@@ -16,6 +16,7 @@ export function DeleteApplicationDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { deleteApplicationAction } = useAppActions();
   return (
     <ConfirmDialog
       open={open}
@@ -43,6 +44,7 @@ export function DeletePostingDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { deletePostingAction } = useAppActions();
   return (
     <ConfirmDialog
       open={open}

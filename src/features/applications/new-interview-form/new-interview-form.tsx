@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useAppRouter } from "@/components/shared";
 import { useId, useState, type FormEvent } from "react";
-import { createInterviewAction, type ActionResult } from "@/app/applications/actions";
+import type { ActionResult } from "@/app/applications/actions";
 import {
   Button,
   Checkbox,
@@ -52,6 +51,7 @@ import {
 } from "@/lib/applications";
 import { DATE_TBD } from "@/lib/format";
 import { interviewErrors, isValid, participantsError, summarize, type FieldErrors } from "@/lib/validation";
+import { useAppActions } from "@/features/shell";
 
 /** Each field's control id, after the form's own id, in the order focus looks for an error. */
 const CONTROLS = {
@@ -105,8 +105,9 @@ function NoApplications() {
 }
 
 function NewInterviewFields({ application: fixed, applications }: ForWhich) {
+  const { createInterviewAction } = useAppActions();
   const id = useId();
-  const router = useRouter();
+  const router = useAppRouter();
   const tracker = useSaveStatus();
   // Chosen in the Application field, when the form has one.
   const [chosen, setChosen] = useState<Application>();
